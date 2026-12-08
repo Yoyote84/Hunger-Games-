@@ -306,7 +306,7 @@ function parseArena(value: unknown): ArenaState {
   const weather = parseArenaWeather(raw.weather, fallback.weather);
   const resources = Array.isArray(raw.resources)
     ? raw.resources.filter((entry) => entry && typeof entry.id === "string" && typeof entry.label === "string")
-      .slice(0, 20).map((entry) => ({
+      .slice(0, 20).map((entry): ArenaResource => ({
         id: entry.id.slice(0, 80), label: entry.label.slice(0, 80),
         description: typeof entry.description === "string" ? entry.description.slice(0, 240) : "",
         abundance: entry.abundance === "rare" || entry.abundance === "abondante" ? entry.abundance : "moderee"
@@ -314,7 +314,7 @@ function parseArena(value: unknown): ArenaState {
     : fallback.resources;
   const hazards = Array.isArray(raw.hazards)
     ? raw.hazards.filter((entry) => entry && typeof entry.id === "string" && typeof entry.label === "string")
-      .slice(0, 20).map((entry) => ({
+      .slice(0, 20).map((entry): ArenaHazard => ({
         id: entry.id.slice(0, 80), label: entry.label.slice(0, 80),
         description: typeof entry.description === "string" ? entry.description.slice(0, 240) : "",
         severity: entry.severity === "elevee" || entry.severity === "extreme" ? entry.severity : "moderee"
