@@ -1,0 +1,19 @@
+# Journal des modifications
+
+## 2026-12-08 — Initialisation du depot et base applicative 0.2.1
+
+- Initialisation du depot GitHub Hunger-Games-.
+- Ajout de la structure Next.js App Router et TypeScript.
+- Ajout d'une interface francaise responsive.
+- Ajout du tableau de bord et de la configuration initiale des Jeux.
+- Ajout du createur de tributs : fiches, districts, statistiques, traits et relations.
+- Ajout de la compression de portraits dans le navigateur.
+- Ajout de l'import/export JSON et du stockage local.
+- Ajout des fichiers PROJECT_STATUS.md, ROADMAP.md et TECHNICAL_SPEC.md.
+
+### Limites connues de cette version
+- Le build de production n'a pas encore ete execute.
+- Les fonctionnalites doivent encore etre validees dans un navigateur.
+- Les donnees restent sur l'appareil via localStorage.
+- Supabase, la synchronisation multijoueur et le moteur de simulation ne sont pas encore implementes.
+- Aucune fonctionnalite narrative basee sur l'IA n'est prevue.
