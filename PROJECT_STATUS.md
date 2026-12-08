@@ -47,7 +47,7 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Effets de jeu : éliminations, blessures, soins et alliances
 - [x] Progression déclenchée manuellement par l'organisateur
 - [x] Historique, survivants, vainqueur et état de partie sauvegardés localement
-- [x] Six tests automatisés du moteur
+- [x] Sept tests automatisés du moteur
 - [ ] Tester le parcours complet dans un vrai navigateur, notamment sur Android
 - [ ] Ajuster l'équilibrage des probabilités après des parties de test
 
@@ -60,7 +60,7 @@ Aucune etape n'est officiellement declaree terminee.
 
 - GitHub : depot Yoyote84/Hunger-Games- verifie vide avant initialisation.
 - GitHub : la premiere base de fichiers est maintenant presente sur main.
-- Dernière CI (run #34, commit da7432b7a4a4f51036a512944dfce07e0d021e62) : installation, TypeScript, 6 tests narratifs sur 6 et build Next.js **réussis**.
+- Dernière CI (run #34, commit da7432b7a4a4f51036a512944dfce07e0d021e62) : installation, TypeScript, 7 tests narratifs sur 7 et build Next.js **réussis**.
 - Vercel : statut du déploiement du commit da7432b7a4a4f51036a512944dfce07e0d021e62 : **success**.
 - Supabase : non configure.
 
@@ -141,7 +141,7 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 ### Vérifications effectuées
 - GitHub Actions run #34 : installation des dépendances réussie.
 - TypeScript : réussi.
-- Tests narratifs : **6 réussis, 0 échec**.
+- Tests narratifs : **7 réussis, 0 échec**.
 - Build Next.js de production : réussi.
 - Vercel : statut du commit de correction da7432b7a4a4f51036a512944dfce07e0d021e62 en **success**.
 - Test réel dans un navigateur Android : **non effectué**.

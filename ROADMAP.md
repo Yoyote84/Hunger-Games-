@@ -64,3 +64,7 @@ Architecture, interface, navigation, configuration et base technique.
 La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, du Capitole monumental et du contraste entre l'aube doree, les compositions florales colorees et la menace de l'arene. L'interface utilise une palette de charbon chaud, ivoire, or patine, rouge profond et mauve floral. L'ecran d'ouverture accueille la video fournie par l'utilisateur.
 
 **Statut :** styles et ecran d'ouverture integres ; fichier video et verification mobile restent a faire.
+
+- Les relations créées dans les fiches influencent également les choix du moteur : rivalité, amitié, famille et alliances préexistantes.
+- Les alliances déclarées avant le lancement sont importées dans l'état initial de la simulation.
+

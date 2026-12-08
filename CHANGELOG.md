@@ -68,7 +68,7 @@
 - Ajout de l'onglet Simulation : lancement, contrôle manuel, liste des survivants, alliances et chronologie.
 - Ajout de la sauvegarde locale de l'état de simulation et de son historique.
 - Verrouillage des fiches de tributs pendant une simulation en cours.
-- Ajout de six tests automatisés et de leur exécution dans GitHub Actions.
+- Ajout de sept tests automatisés et de leur exécution dans GitHub Actions.
 - Version applicative portée à 0.3.0.
 
 ### Vérifications
@@ -78,3 +78,6 @@
 - Déploiement Vercel : statut success sur le commit `da7432b7a4a4f51036a512944dfce07e0d021e62`.
 - Le test de navigation sur Android reste à effectuer.
 - Le stockage partagé Supabase et le multijoueur réel restent réservés aux étapes 5 et 6.
+
+- Les alliances définies dans les fiches sont actives dès le lancement ; rivalités, amitiés et liens familiaux modifient les probabilités de ciblage.
+- Le test de démarrage vérifie les alliances préexistantes (suite portée à 7 tests).

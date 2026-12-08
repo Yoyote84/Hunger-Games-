@@ -89,3 +89,9 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 - L'état n'est pas partagé entre navigateurs : Supabase et Realtime relèvent de l'étape 5.
 - L'équilibrage des probabilités doit être confirmé par des essais de jeu dans le navigateur.
 - Aucune génération de texte, aucun modèle de langage et aucune API d'IA ne sont utilisés.
+
+### Relations et ciblage
+- Les relations de type alliance définies dans les fiches deviennent des alliances actives dès le lancement.
+- Les rivalités augmentent le poids de ciblage entre les deux personnages.
+- Les alliances, amitiés et liens familiaux réduisent ce poids sans rendre une trahison impossible.
+- Les événements peuvent aussi créer de nouvelles alliances pendant la partie.

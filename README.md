@@ -36,7 +36,7 @@ Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance 
 
 ## Étape 3 — Moteur narratif
 
-La console **Simulation** permet de lancer une partie avec douze tributs nommés, puis de faire avancer les événements manuellement. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
+La console **Simulation** permet de lancer une partie avec douze tributs nommés, puis de faire avancer les événements manuellement. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
 
 Pour lancer une partie :
 1. Compléter les douze fiches de tributs.
