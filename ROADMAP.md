@@ -60,7 +60,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Le fonds de district, les prix, les règles d'éligibilité et les transferts continuent d'être contrôlés par lib/sponsorship.ts.
 - Schéma SQL, RLS, fonctions RPC et instructions de configuration dans supabase/.
 
-**Statut : socle de code intégré en 0.7.0. En attente de configuration Supabase, tests de deux appareils et contrôle des cas de déconnexion. Pas encore validée.
+**Statut : schéma installé sur le projet Supabase Hunger games ; RLS et publication Realtime vérifiées. En attente de l'activation/confirmation des connexions anonymes, des variables Vercel et des essais à deux appareils. Pas encore validée.
 
 ## Etape 6/6 — Finalisation
 - Sauvegardes serveur et reprise de partie

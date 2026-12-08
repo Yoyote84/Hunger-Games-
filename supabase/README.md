@@ -1,13 +1,12 @@
 # Configuration du multijoueur Hunger Games
 
-## 1. Créer le projet Supabase
+## 1. Projet Supabase relié
 
-1. Crée un projet sur https://supabase.com/dashboard.
-2. Dans **Authentication → Sign In / Providers**, active les connexions anonymes (*Anonymous Sign-Ins*).
-3. Ouvre **SQL Editor**, colle le contenu de `migrations/20261208000000_multiplayer.sql`, puis exécute-le.
-4. Dans **Project Settings → API**, récupère l'URL du projet et la clé publique (*anon/public*).
+Le projet existant **Hunger games** est `jdmfsognudrxdfwekfbr` (région `eu-west-2`). La migration `hunger_games_multiplayer` a été appliquée le 9 décembre 2026 et vérifiée : tables `hg_rooms`, `hg_room_members`, `hg_sponsor_requests`, RLS activée et publication Realtime configurée.
 
-La migration crée les salons, les membres, les rôles, les inscriptions de tributs, les districts de mentor, la file de demandes sponsors, les règles RLS et les fonctions utilisées par le site. Les tables sont ajoutées à la publication Realtime.
+Pour un nouveau projet, applique la migration SQL versionnée du dépôt. Dans **Authentication → Sign In / Providers**, active les connexions anonymes (*Anonymous Sign-Ins*) : ce réglage reste à confirmer dans le projet actuel.
+
+La migration crée les salons, les membres, les rôles, les inscriptions de tributs, les districts de mentor, la file de demandes sponsors, les règles RLS et les fonctions utilisées par le site. Les tables sont ajoutées à la publication Realtime. Les fonctions RPC privilégiées sont réservées au rôle `authenticated`; le helper RLS est dans le schéma `private`.
 
 ## 2. Variables d'environnement
 
@@ -16,7 +15,7 @@ Dans Vercel → projet `hunger-games-multiplayer` → **Settings → Environment
 - `NEXT_PUBLIC_SUPABASE_URL` : URL du projet Supabase.
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` : clé publique anon.
 
-Ajoute les mêmes variables dans un fichier local `.env.local` pour lancer le projet sur ton ordinateur. Redéploie ensuite le site.
+Ajoute les mêmes variables dans un fichier local `.env.local` pour lancer le projet sur ton ordinateur. Redéploie ensuite le site. L'accès automatisé aux variables du projet Vercel a été refusé (403) le 9 décembre 2026 : leur présence dans Vercel n'est donc pas confirmée.
 
 **Ne renseigne jamais la clé `service_role` dans le navigateur, dans GitHub ou dans une variable `NEXT_PUBLIC_*`.** Le code client utilise uniquement la clé publique et les fonctions SQL protégées par RLS.
 

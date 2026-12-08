@@ -219,3 +219,14 @@
 - Guide de configuration Supabase dans supabase/README.md.
 - Version applicative portée à 0.7.0.
 - Configuration Supabase, test réel à deux appareils, reprise après déconnexion et validation complète : encore à faire ; l'étape 5 reste ouverte.
+
+
+## 2026-12-09 — Installation réelle de la base Supabase
+
+- Connexion au projet existant Hunger games (`jdmfsognudrxdfwekfbr`), statut ACTIVE_HEALTHY, région eu-west-2.
+- Application de la migration SQL multijoueur.
+- Vérification directe : tables hg_rooms, hg_room_members et hg_sponsor_requests présentes, RLS activée sur chacune.
+- Vérification de l'inscription des trois tables dans la publication supabase_realtime.
+- Huit fonctions RPC contrôlées : EXECUTE accordé au rôle authenticated, retiré de PUBLIC et anon ; helper RLS déplacé dans private.
+- Validation renforcée du nom, de l'âge et du district des tributs ainsi que de la taille des états de partie.
+- Réglage Auth anonyme non vérifié ; variables d'environnement Vercel non accessibles (API 403) ; essai à deux appareils non effectué. L'étape 5 reste ouverte.

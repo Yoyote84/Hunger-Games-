@@ -1,8 +1,8 @@
 # Etat du projet — Hunger Games Multiplayer
 
-Derniere mise a jour : 8 decembre 2026
+Derniere mise a jour : 9 decembre 2026
 
-Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, inscriptions de tributs, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le code est en attente de configuration Supabase et de tests réels à deux appareils.
+Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, inscriptions de tributs, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le schéma SQL a été installé et vérifié dans le projet Supabase Hunger games (jdmfsognudrxdfwekfbr). Les réglages Auth anonymes et les variables Vercel restent à confirmer ; les tests réels à deux appareils restent à effectuer.
 
 ## 1. Etape actuelle
 
@@ -44,7 +44,7 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] Son du canon configuré avec le fichier présent dans le dépôt
 - [ ] Validation d'une partie complète dans un navigateur et équilibrage après essais
 
-### Étape 4 — Générateur d'arènes (étape actuelle)
+### Étape 4 — Générateur d'arènes
 - [x] Catalogue de 12 biomes avec noms d'arène, descriptions et climats distincts
 - [x] Tirage aléatoire pondéré du biome et de son nom à chaque nouvelle partie
 - [x] Ressources et dangers propres au biome, avec rareté/abondance et sévérité tirées au sort
@@ -67,7 +67,12 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] Choix de district mentor enregistré sur le serveur et verrouillé pour le membre dans la partie.
 - [x] Demandes de parachutage et de transfert des mentors transmises en temps réel à l'organisateur ; le moteur existant valide fonds, prix, district et survivants avant application.
 - [x] Migration SQL avec tables, fonctions RPC, RLS et publication Realtime ; guide de configuration ajouté dans supabase/README.md.
-- [ ] Créer/configurer le projet Supabase, activer les connexions anonymes, exécuter la migration et renseigner les variables Vercel.
+- [x] Projet Supabase existant identifié et actif (région eu-west-2).
+- [x] Migration `hunger_games_multiplayer` appliquée ; trois tables créées avec RLS activée.
+- [x] Trois tables ajoutées à la publication `supabase_realtime`.
+- [x] Huit fonctions RPC installées avec droits `authenticated` uniquement ; helper RLS déplacé dans le schéma privé.
+- [ ] Confirmer l'activation des connexions anonymes Supabase Auth.
+- [ ] Ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` dans Vercel Production/Preview/Development ; l'accès Vercel par API a répondu 403 lors de cette session.
 - [ ] Vérifier une création de salon, deux connexions, l'inscription d'un tribut, la progression partagée et un parachutage réel sur deux appareils.
 - [ ] Afficher aux mentors le statut final de leur demande sponsor et renforcer les contrôles serveur à l'étape 6.
 - [ ] Tester les cas de déconnexion/reconnexion, départ d'un joueur et fermeture de l'organisateur.
@@ -84,13 +89,14 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - GitHub Actions #79 sur le commit b6742225f78614d147cb62b1ac399c5382742aa5 : TypeScript réussi, 32/32 tests narratifs réussis et build Next.js réussi.
 - Vercel : success sur le commit b6742225f78614d147cb62b1ac399c5382742aa5.
 - Le code ajoute @supabase/supabase-js, le client navigateur, le panneau multijoueur, les statuts des demandes sponsors et la migration supabase/migrations/20261208000000_multiplayer.sql.
-- Vérification réelle de la base SQL non effectuée : aucun projet Supabase ni identifiant d'environnement n'est configuré dans ce dépôt.
-- Aucun test multi-appareils n'est revendiqué.
+- 9 décembre 2026 : projet Supabase `jdmfsognudrxdfwekfbr` ACTIVE_HEALTHY ; migration `hunger_games_multiplayer` appliquée et vérifiée ; 3 tables RLS actives, 3 tables dans Realtime, 8 RPC avec ACL authentifié, helper privé.
+- Les paramètres Auth anonymes n'ont pas pu être lus/confirmés par l'intégration disponible.
+- Vercel Environment Variables : lecture refusée (403) ; aucune variable n'a été créée ou modifiée.
 - Aucun test multi-appareils n'est revendiqué.
 
 ## 5. Prochaine action concrète
 
-Configurer Supabase en suivant supabase/README.md, exécuter la migration SQL, ajouter les deux variables publiques dans Vercel, puis vérifier un salon avec deux appareils avant de déclarer l'étape 5 terminée.
+Activer Anonymous Sign-Ins dans Supabase Auth, ajouter les deux variables publiques dans Vercel, puis effectuer le test de salon sur deux appareils. La migration SQL est déjà appliquée.
 
 ## Principes non negociables
 
