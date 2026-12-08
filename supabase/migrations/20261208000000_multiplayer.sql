@@ -175,7 +175,7 @@ begin
   if not found then return; end if;
   if v_role='organisateur' then raise exception 'L’organisateur ne peut pas quitter la partie active.'; end if;
   delete from public.hg_room_members where room_id=p_room_id and user_id=auth.uid();
-end; $;
+end; $function$;
 
 create or replace function public.resolve_hg_sponsor_request(p_request_id uuid,p_status text,p_result text)
 returns void language plpgsql security definer set search_path=public as $$
