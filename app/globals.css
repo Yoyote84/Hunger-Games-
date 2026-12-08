@@ -1099,3 +1099,9 @@ body {
 .multiplayer-leave { margin-top: 18px; }
 .nav-item:disabled { opacity: .35; cursor: not-allowed; }
 @media(max-width:700px) { .multiplayer-actions { grid-template-columns: 1fr; } .multiplayer-room-heading { align-items: flex-start; flex-direction: column; } .multiplayer-form-grid { grid-template-columns: 1fr 1fr; } .multiplayer-form-grid .multiplayer-field:first-child { grid-column: 1/-1; } }
+
+.multiplayer-requests { display: grid; gap: 7px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.multiplayer-requests h3 { margin: 0 0 3px; font: 500 17px Georgia,serif; }
+.multiplayer-request { display: grid; gap: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); }
+.multiplayer-request strong { font-size: 10px; }
+.multiplayer-request small { color: var(--muted); font-size: 9px; line-height: 1.5; }
