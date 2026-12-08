@@ -28,15 +28,15 @@ Architecture, interface, navigation, configuration et base technique.
 - Probabilites, eliminations et alliances
 - Jour, nuit, bain de sang, ravitaillement, finale
 - Aucune generation de texte par IA
-- 25 événements fixes, tirés par poids selon la phase et les aptitudes
+- 43 événements préécrits (25 événements initiaux et 18 événements environnementaux), tirés par poids selon phase, aptitudes, biome et météo
 - Éliminations, blessures, soins, alliances et chronologie conservée
 - Progression automatique configurable, 15 secondes par défaut (8 à 60), pause/reprise et passage manuel immédiat
-- Son de canon configurable, lu à chaque événement d'élimination via `public/audio/canon/canon.mp3`
+- Son de canon configurable, lu à chaque événement d'élimination via `public/audio/canon/The_Hunger_Games_Canon.mp3`
 - Taille des parties de 2 à 48 tributs
 - 12 districts fixes ; chaque tribut choisit un district de 1 à 12 et plusieurs tributs peuvent partager un district
 - Réserve de personnages non sélectionnés conservée
 
-**Statut : moteur intégré avec défilement automatique et groupes configurables ; tests CI et validation dans un navigateur réel à confirmer pour cette mise à jour. La synchronisation entre appareils reste à l'étape 5.**
+**Statut : moteur intégré ; contrôle TypeScript, 17 tests, build Next.js et déploiement Vercel réussis sur le commit f38518ce. La validation navigateur reste requise. La synchronisation entre appareils reste à l'étape 5.**
 
 ## Etape 4/6 — Générateur d'arènes
 - Catalogue de 12 biomes distincts : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée.
@@ -47,7 +47,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Sauvegarde de l'arène et de l'historique météo dans l'état local de la simulation.
 - Migration des anciennes parties sans arène ni inventaire.
 
-**Statut : fonctionnalités intégrées dans le code préparé ; CI, build et tests navigateur restent à confirmer. L'étape n'est pas déclarée terminée.**
+**Statut : générateur et interface intégrés ; TypeScript, 17/17 tests, build Next.js et déploiement Vercel réussis sur le commit f38518ce. Tests réels sur mobile/ordinateur et équilibrage encore à faire ; l'étape n'est pas déclarée terminée.**
 
 ## Etape 5/6 — Multijoueur
 - Comptes ou acces invites
@@ -85,7 +85,7 @@ La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, d
 - Le nombre de tributs (2 à 48) est indépendant du nombre de districts ; les doublons de district sont autorisés.
 - Les fiches qui ne participent pas restent en réserve et peuvent être réintégrées plus tard.
 - La narration avance seule, 15 secondes par événement par défaut (8 à 60 réglables) ; pause, reprise et passage manuel restent possibles.
-- Un MP3 de canon peut être ajouté dans `public/audio/canon/canon.mp3` et est joué à chaque élimination.
+- Un MP3 de canon peut être ajouté dans `public/audio/canon/The_Hunger_Games_Canon.mp3` et est joué à chaque élimination.
 
 
 ## Mise à jour du suivi — 8 décembre 2026

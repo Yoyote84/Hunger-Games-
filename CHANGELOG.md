@@ -133,5 +133,8 @@
 
 ### Vérifications
 - État initial inspecté : commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b.
-- Les tests CI, le build et le déploiement de cette version restent à confirmer.
+- GitHub Actions run #46 : installation réussie, TypeScript réussi, 17 tests sur 17 réussis et build Next.js réussi.
+- Vercel : statut success sur le commit f38518ce127cdc97b225f0f28e5dbf14427ae198.
 - Le test réel sur Android/ordinateur et l'équilibrage après plusieurs parties restent à effectuer.
+
+- Le fichier audio The_Hunger_Games_Canon.mp3 a été ajouté au dépôt par l'utilisateur et son chemin a été raccordé à l'application.

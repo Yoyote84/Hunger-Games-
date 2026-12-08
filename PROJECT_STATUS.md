@@ -4,9 +4,9 @@ Derniere mise a jour : 8 decembre 2026
 
 ## 1. Etape actuelle
 
-**Etape actuelle : 4/6 — générateur d'arènes intégré au moteur ; vérifications automatisées et validation navigateur encore à effectuer.**
+**Etape actuelle : 4/6 — générateur d'arènes intégré ; CI, tests automatisés, build et déploiement vérifiés. La validation navigateur reste à effectuer.**
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Le dernier état examiné avant cette construction était le commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b. La version de travail est portée à 0.5.0.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit de l'étape 4 vérifié : f38518ce127cdc97b225f0f28e5dbf14427ae198. Version : 0.5.0.
 
 ## 2. Étapes validées
 
@@ -51,7 +51,7 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Le dernier ét
 - [x] Découverte de ressources et inventaire individuel des tributs
 - [x] Présentation de l'arène, de la météo, des ressources, des dangers et des inventaires dans la console
 - [x] Migration des anciennes sauvegardes sans arène ni inventaire, sans supprimer leur historique
-- [ ] Vérifier CI : TypeScript, tests automatisés et build
+- [x] Vérifier CI : TypeScript, 17 tests automatisés sur 17 et build de production (run GitHub Actions #46)
 - [ ] Tester plusieurs parties réelles sur mobile et ordinateur, et équilibrer la fréquence des événements de biome/météo
 
 ### Étape 5 — Multijoueur
@@ -71,13 +71,15 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Le dernier ét
 - État source examiné : commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b, branche main.
 - Déploiement Vercel du commit source : statut success.
 - Fichier audio présent : public/audio/canon/The_Hunger_Games_Canon.mp3 (74 395 octets). Le lecteur de la console est maintenant aligné sur ce nom.
-- Modifications de l'étape 4 préparées dans des blobs Git ; elles ne sont pas encore intégrées à main.
-- CI de l'étape 4, nouveau déploiement et test navigateur : en attente.
+- Commit de l'étape 4 : f38518ce127cdc97b225f0f28e5dbf14427ae198.
+- GitHub Actions run #46 : TypeScript réussi, 17/17 tests réussis, build Next.js réussi.
+- Vercel : statut success sur le commit f38518ce127cdc97b225f0f28e5dbf14427ae198.
+- Validation navigateur sur Android/ordinateur et équilibrage en parties réelles : en attente.
 - Supabase : non configuré ; aucune synchronisation multi-appareils n'est revendiquée.
 
 ## 5. Prochaine action concrète
 
-Intégrer les modules et l'interface de l'étape 4, exécuter la CI complète et corriger toute régression avant de valider le déploiement.
+Ouvrir le déploiement sur Android et ordinateur, lancer plusieurs parties, vérifier les tirages de biomes, les changements météo, les découvertes de ressources et les dangers avant de déclarer l'étape 4 terminée.
 
 ## Principes non negociables
 
