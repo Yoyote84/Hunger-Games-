@@ -3,6 +3,7 @@
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
 import { chooseIntroVideo } from "@/lib/intro";
+import { SPONSOR_GIFTS, contributeToTribute, getSponsorGift, getSponsorGiftPrice, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -18,7 +19,9 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 
-type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "settings";
+type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "sponsors" | "settings";
+
+const SPONSOR_PROFILE_KEY = "hunger-games-sponsor-profile:v1";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -51,6 +54,13 @@ export default function Home() {
   const [cannonSoundEnabled, setCannonSoundEnabled] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
+  const [sponsorProfile, setSponsorProfile] = useState({ name: "Habitant du Capitole", credits: 15000 });
+  const [sponsorProfileReady, setSponsorProfileReady] = useState(false);
+  const [sponsorTributeId, setSponsorTributeId] = useState("");
+  const [sponsorContributionAmount, setSponsorContributionAmount] = useState(1000);
+  const [mentorDistrict, setMentorDistrict] = useState(12);
+  const [mentorTributeId, setMentorTributeId] = useState("");
+  const [mentorGiftId, setMentorGiftId] = useState("water_bottle");
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
@@ -88,7 +98,32 @@ export default function Home() {
 
   useEffect(() => {
     setIntroVideoSrc(chooseIntroVideo());
+    try {
+      const storedSponsor = window.localStorage.getItem(SPONSOR_PROFILE_KEY);
+      if (storedSponsor) {
+        const profile = JSON.parse(storedSponsor) as { name?: unknown; credits?: unknown };
+        setSponsorProfile({
+          name: typeof profile.name === "string" && profile.name.trim() ? profile.name.slice(0, 32) : "Habitant du Capitole",
+          credits: typeof profile.credits === "number" && Number.isFinite(profile.credits) ? Math.min(1000000, Math.max(0, Math.floor(profile.credits))) : 15000
+        });
+      }
+    } catch {
+      setNotice("Le profil de sponsor local n'a pas pu être lu. Un nouveau portefeuille fictif est chargé.");
+    }
+    setSponsorProfileReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!sponsorProfileReady) return;
+    try {
+      window.localStorage.setItem(SPONSOR_PROFILE_KEY, JSON.stringify({
+        name: sponsorProfile.name.slice(0, 32),
+        credits: sponsorProfile.credits
+      }));
+    } catch {
+      setNotice("Impossible de sauvegarder le portefeuille sponsor sur cet appareil.");
+    }
+  }, [sponsorProfile, sponsorProfileReady]);
 
   useEffect(() => {
     if (!ready) return;
@@ -137,6 +172,25 @@ export default function Home() {
   const livingTributes = simulation ? game.tributes.filter((tribute) => livingIds.has(tribute.id)) : [];
   const winnerTribute = simulation?.winnerTributeId ? game.tributes.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
   const canLaunchSimulation = selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit;
+  const sponsorEligibleTributes = simulation
+    ? game.tributes.filter((tribute) => livingIds.has(tribute.id))
+    : [];
+  const selectedSponsorTributeId = sponsorEligibleTributes.some((tribute) => tribute.id === sponsorTributeId)
+    ? sponsorTributeId
+    : sponsorEligibleTributes[0]?.id ?? "";
+  const sponsorTargetTribute = sponsorEligibleTributes.find((tribute) => tribute.id === selectedSponsorTributeId);
+  const mentorEligibleTributes = sponsorEligibleTributes.filter((tribute) => tribute.district === mentorDistrict);
+  const selectedMentorTributeId = mentorEligibleTributes.some((tribute) => tribute.id === mentorTributeId)
+    ? mentorTributeId
+    : mentorEligibleTributes[0]?.id ?? "";
+  const mentorTargetTribute = mentorEligibleTributes.find((tribute) => tribute.id === selectedMentorTributeId);
+  const currentMentorName = simulation?.sponsorship.mentors[String(mentorDistrict)]
+    ?? (mentorDistrict === 12 ? "Haymitch Abernathy" : "Mentor du District " + mentorDistrict);
+  const selectedSponsorGift = getSponsorGift(mentorGiftId) ?? SPONSOR_GIFTS[0];
+  const currentSponsorGiftPrice = simulation ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : selectedSponsorGift.basePrice;
+  const mentorAvailableFunds = simulation && mentorTargetTribute
+    ? simulation.sponsorship.fundsByTribute[mentorTargetTribute.id] ?? 0
+    : 0;
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -460,6 +514,82 @@ export default function Home() {
     });
   }
 
+  function playParachuteSound() {
+    try {
+      const context = new window.AudioContext();
+      void context.resume();
+      const notes = [1174.66, 1567.98, 1975.53];
+      notes.forEach((frequency, index) => {
+        const start = context.currentTime + index * 0.16;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.5);
+      });
+      window.setTimeout(() => { void context.close(); }, 1200);
+    } catch {
+      setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
+    }
+  }
+
+  function contributeSponsorCredits() {
+    if (!simulation || !sponsorTargetTribute) {
+      setNotice("Aucun tribut vivant n'est disponible pour recevoir un soutien.");
+      return;
+    }
+    const amount = Math.floor(Number(sponsorContributionAmount));
+    if (!Number.isFinite(amount) || amount < 100 || amount > sponsorProfile.credits) {
+      setNotice("Choisis un don d'au moins 100 crédits, sans dépasser ton portefeuille.");
+      return;
+    }
+    try {
+      const nextSimulation = contributeToTribute(simulation, sponsorTargetTribute.id, sponsorProfile.name, amount);
+      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      setSponsorProfile((current) => ({ ...current, credits: current.credits - amount }));
+      setNotice(amount.toLocaleString("fr-FR") + " crédits versés au fonds de " + sponsorTargetTribute.name + ".");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Le don n'a pas pu être enregistré.");
+    }
+  }
+
+  function updateMentorName(value: string) {
+    setGame((current) => {
+      if (!current.simulation) return current;
+      return {
+        ...current,
+        simulation: {
+          ...current.simulation,
+          sponsorship: {
+            ...current.simulation.sponsorship,
+            mentors: { ...current.simulation.sponsorship.mentors, [String(mentorDistrict)]: value.slice(0, 48) }
+          }
+        }
+      };
+    });
+  }
+
+  function dispatchSponsorGift() {
+    if (!simulation || !mentorTargetTribute) {
+      setNotice("Aucun tribut vivant de ce district ne peut recevoir de colis.");
+      return;
+    }
+    try {
+      const nextSimulation = sendSponsorGift(simulation, mentorTargetTribute, selectedSponsorGift.id, currentMentorName);
+      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      playParachuteSound();
+      setNotice("Colis expédié par " + currentMentorName + " : " + selectedSponsorGift.name + ".");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Le colis n'a pas pu être envoyé.");
+    }
+  }
+
   function advanceGame() {
     if (!game.simulation || game.simulation.status !== "running") return;
     const previousEventCount = game.simulation.events.length;
@@ -518,6 +648,10 @@ export default function Home() {
             <span className="nav-icon">✦</span> Simulation
             {simulation && <span className="nav-count">{livingTributes.length}</span>}
           </button>
+          <button className={activeTab === "sponsors" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("sponsors")}>
+            <span className="nav-icon">◇</span> Sponsors
+            {simulation && <span className="nav-count">{simulation.sponsorship.deliveries.length}</span>}
+          </button>
           <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("settings")}>
             <span className="nav-icon">⚙</span> Configuration
           </button>
@@ -532,7 +666,7 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : "PARAMETRES"}</div>
+          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : activeTab === "sponsors" ? "SPONSORS" : "PARAMETRES"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? "Sauvegarde active" : "Chargement..."}</span>
             <span className="avatar-organizer">O</span>
@@ -873,9 +1007,10 @@ export default function Home() {
                       {livingTributes.map((tribute) => {
                         const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
                         const inventory = (status?.resources ?? []).map((resourceId) => simulation.arena.resources.find((resource) => resource.id === resourceId)?.label).filter(Boolean);
+                        const sponsorInventory = (status?.sponsorItems ?? []).map((giftId) => getSponsorGift(giftId)?.name).filter(Boolean);
                         return <div className="survivor-item" key={tribute.id}>
                           <div className="survivor-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
-                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span>{inventory.length > 0 && <small className="survivor-inventory">Sac : {inventory.join(" · ")}</small>}</div>
+                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span>{inventory.length > 0 && <small className="survivor-inventory">Sac : {inventory.join(" · ")}</small>}{sponsorInventory.length > 0 && <small className="survivor-inventory sponsor-inventory">Sponsors : {sponsorInventory.join(" · ")}</small>}</div>
                           <span className={status?.condition === "blesse" ? "survivor-condition injured" : "survivor-condition"}>{status?.condition === "blesse" ? "Blessé" : "Indemne"}</span>
                         </div>;
                       })}
@@ -897,16 +1032,164 @@ export default function Home() {
                   <div className="event-timeline">
                     {[...simulation.events].reverse().map((entry) => {
                       const names = entry.participantIds.map((id) => game.tributes.find((tribute) => tribute.id === id)?.name).filter(Boolean);
-                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : entry.outcome === "ressource" ? "RESSOURCE" : "ÉVÉNEMENT";
+                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : entry.outcome === "ressource" ? "RESSOURCE" : entry.outcome === "cadeau_sponsor" ? "CADEAU SPONSOR" : "ÉVÉNEMENT";
                       return <article className={"event-entry event-" + entry.outcome} key={entry.id}>
                         <div className="event-index">{String(entry.sequence).padStart(2, "0")}</div>
-                        <div className="event-entry-main"><div className="event-meta"><span>JOUR {entry.day} · {getPhaseLabel(entry.phase)}</span><b>{outcomeLabel}</b></div><h3>{entry.title}</h3><p>{entry.text}</p><small>{names.join(" · ")}</small></div>
+                        <div className="event-entry-main"><div className="event-meta"><span>JOUR {entry.day} · {getPhaseLabel(entry.phase)}</span><b>{outcomeLabel}</b></div><h3>{entry.title}</h3><p>{entry.text}</p><small>{names.join(" · ")}{entry.giftCost ? " · " + entry.giftCost.toLocaleString("fr-FR") + " crédits" : ""}</small>{entry.outcome === "cadeau_sponsor" && <span className="event-parachute-tag">✧ PARACHUTE ARGENTÉ · {entry.mentorName}</span>}</div>
                       </article>;
                     })}
                   </div>
                 </section>
               </>
             )}
+          </div>
+        )}
+
+
+        {activeTab === "sponsors" && (
+          <div className="content sponsor-content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">LE CAPITOLE · MÉCÉNAT DES JEUX</div>
+                <h1>Les <em>sponsors.</em></h1>
+                <p>Les habitants soutiennent leurs favoris. Les mentors contrôlent les fonds et choisissent le moment des livraisons.</p>
+              </div>
+              <button className="button button-outline" onClick={() => setActiveTab("simulation")}>Retour à la simulation</button>
+            </div>
+
+            <section className="sponsor-intro panel-card">
+              <div className="sponsor-intro-emblem">✧</div>
+              <div>
+                <span className="eyebrow">FONDS DE SOUTIEN DU CAPITOLE</span>
+                <h2>Un cadeau peut tout changer.</h2>
+                <p>Les dons sont attribués à un tribut précis. Son mentor décide quand acheter un article et le faire descendre dans l'arène. Le coût augmente chaque jour.</p>
+              </div>
+              <div className="sponsor-wallet">
+                <small>TON PORTEFEUILLE</small>
+                <strong>{sponsorProfile.credits.toLocaleString("fr-FR")}</strong>
+                <span>crédits capitoliens</span>
+              </div>
+            </section>
+
+            {!simulation ? (
+              <section className="panel-card sponsor-locked">
+                <span className="eyebrow">LES JEUX N'ONT PAS COMMENCÉ</span>
+                <h2>Les sponsors attendent le signal.</h2>
+                <p>Lance une partie pour permettre aux joueurs de choisir leur tribut favori et de financer son fonds de soutien.</p>
+                <button className="button button-primary" onClick={() => setActiveTab("simulation")}>Ouvrir la simulation</button>
+              </section>
+            ) : (
+              <>
+                <div className="sponsor-columns">
+                  <section className="panel-card sponsor-panel">
+                    <div className="section-heading">
+                      <div><span className="eyebrow">01 · CITOYEN DU CAPITOLE</span><h2>Soutenir un tribut</h2></div>
+                      <span className="sponsor-status">JOUEUR SPONSOR</span>
+                    </div>
+                    <label className="sponsor-field">Nom du sponsor
+                      <input value={sponsorProfile.name} maxLength={32} onChange={(event) => setSponsorProfile((current) => ({ ...current, name: event.target.value }))} placeholder="Ton nom au Capitole" />
+                    </label>
+                    <label className="sponsor-field">Ton tribut favori
+                      <select value={selectedSponsorTributeId} onChange={(event) => setSponsorTributeId(event.target.value)} disabled={sponsorEligibleTributes.length === 0}>
+                        {sponsorEligibleTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
+                      </select>
+                    </label>
+                    <div className="sponsor-target-card">
+                      {sponsorTargetTribute?.portrait ? <img src={sponsorTargetTribute.portrait} alt="" /> : <span>♙</span>}
+                      <div><strong>{sponsorTargetTribute?.name ?? "Aucun tribut disponible"}</strong><small>{sponsorTargetTribute ? "District " + sponsorTargetTribute.district + " · " + (simulation.roster.find((entry) => entry.tributeId === sponsorTargetTribute.id)?.condition === "blesse" ? "Blessé" : "Indemne") : "Tous les tributs ont été éliminés."}</small></div>
+                    </div>
+                    <label className="sponsor-field">Montant de ton don
+                      <input type="number" min="100" max={Math.max(100, sponsorProfile.credits)} step="100" value={sponsorContributionAmount} onChange={(event) => setSponsorContributionAmount(Math.max(0, Math.floor(Number(event.target.value) || 0)))} />
+                    </label>
+                    <div className="sponsor-donation-preview"><span>Ton solde après ce don</span><strong>{Math.max(0, sponsorProfile.credits - sponsorContributionAmount).toLocaleString("fr-FR")} crédits</strong></div>
+                    <button className="button button-primary sponsor-action" onClick={contributeSponsorCredits} disabled={simulation.status !== "running" || !sponsorTargetTribute || sponsorProfile.credits < 100 || sponsorContributionAmount < 100 || sponsorContributionAmount > sponsorProfile.credits}>Verser au fonds du tribut <span>→</span></button>
+                    <p className="sponsor-help">Chaque appareil possède actuellement son propre profil local de sponsor. Les comptes et dons partagés entre joueurs arriveront avec la synchronisation multijoueur de l'étape 5.</p>
+                  </section>
+
+                  <section className="panel-card sponsor-panel mentor-panel">
+                    <div className="section-heading">
+                      <div><span className="eyebrow">02 · ESPACE DES MENTORS</span><h2>Préparer un colis</h2></div>
+                      <span className="sponsor-status mentor-status">DÉCISION DU MENTOR</span>
+                    </div>
+                    <label className="sponsor-field">District pris en charge
+                      <select value={mentorDistrict} onChange={(event) => { setMentorDistrict(Number(event.target.value)); setMentorTributeId(""); }}>
+                        {Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}
+                      </select>
+                    </label>
+                    <label className="sponsor-field">Nom du mentor
+                      <input value={currentMentorName} maxLength={48} onChange={(event) => updateMentorName(event.target.value)} />
+                    </label>
+                    <label className="sponsor-field">Tribut à aider
+                      <select value={selectedMentorTributeId} onChange={(event) => setMentorTributeId(event.target.value)} disabled={mentorEligibleTributes.length === 0}>
+                        {mentorEligibleTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name}</option>)}
+                      </select>
+                    </label>
+                    {mentorEligibleTributes.length === 0 ? (
+                      <div className="sponsor-empty-mentor">Aucun tribut vivant de ce district n'est actuellement dans l'arène.</div>
+                    ) : (
+                      <>
+                        <div className="mentor-fund-line"><span>Fonds disponibles pour ce tribut</span><strong>{mentorAvailableFunds.toLocaleString("fr-FR")} crédits</strong></div>
+                        <label className="sponsor-field">Catalogue des cadeaux
+                          <select value={selectedSponsorGift.id} onChange={(event) => setMentorGiftId(event.target.value)}>
+                            {SPONSOR_GIFTS.map((gift) => <option value={gift.id} key={gift.id}>{gift.name} · {gift.category}</option>)}
+                          </select>
+                        </label>
+                        <p className="sponsor-gift-description">{selectedSponsorGift.description}</p>
+                        <div className="sponsor-price-box">
+                          <div><small>PRIX INITIAL</small><strong>{selectedSponsorGift.basePrice.toLocaleString("fr-FR")}</strong></div>
+                          <div><small>PRIX AU JOUR {simulation.day}</small><strong>{currentSponsorGiftPrice.toLocaleString("fr-FR")}</strong></div>
+                          <span>+28 % par jour composé</span>
+                        </div>
+                        <button className="button button-primary sponsor-action" onClick={dispatchSponsorGift} disabled={simulation.status !== "running" || mentorAvailableFunds < currentSponsorGiftPrice}>Envoyer par parachute argenté <span>✧</span></button>
+                        {mentorAvailableFunds < currentSponsorGiftPrice && <p className="sponsor-help">Le fonds est insuffisant pour cet article. Le mentor peut attendre de nouveaux dons ou choisir un colis moins cher.</p>}
+                      </>
+                    )}
+                    <p className="sponsor-help">Chaque district possède son propre mentor. Le mentor dépense uniquement les fonds attribués au tribut choisi ; il peut attendre pour envoyer le colis au meilleur moment.</p>
+                  </section>
+                </div>
+
+                <div className="sponsor-columns sponsor-history-columns">
+                  <section className="panel-card sponsor-panel">
+                    <div className="section-heading"><div><span className="eyebrow">SOUTIEN DU PUBLIC</span><h2>Derniers dons reçus</h2></div><span className="simulation-count">{simulation.sponsorship.contributions.length} don(s)</span></div>
+                    {simulation.sponsorship.contributions.length ? (
+                      <div className="sponsor-history-list">
+                        {[...simulation.sponsorship.contributions].reverse().slice(0, 8).map((entry) => {
+                          const tribute = game.tributes.find((item) => item.id === entry.tributeId);
+                          return <div className="sponsor-history-row" key={entry.id}><span className="sponsor-history-icon">◇</span><div><strong>{entry.sponsorName}</strong><small>Jour {entry.day} · Pour {tribute?.name ?? "un tribut"}</small></div><b>+{entry.amount.toLocaleString("fr-FR")}</b></div>;
+                        })}
+                      </div>
+                    ) : <p className="empty-inline">Aucun sponsor n'a encore effectué de don.</p>}
+                  </section>
+                  <section className="panel-card sponsor-panel">
+                    <div className="section-heading"><div><span className="eyebrow">LIVRAISONS DANS L'ARÈNE</span><h2>Parachutes expédiés</h2></div><span className="simulation-count">{simulation.sponsorship.deliveries.length} colis</span></div>
+                    {simulation.sponsorship.deliveries.length ? (
+                      <div className="sponsor-history-list">
+                        {[...simulation.sponsorship.deliveries].reverse().slice(0, 8).map((entry) => {
+                          const tribute = game.tributes.find((item) => item.id === entry.tributeId);
+                          return <div className="sponsor-history-row sponsor-delivery-row" key={entry.id}><span className="sponsor-parachute">🪂</span><div><strong>{entry.giftName}</strong><small>Jour {entry.day} · {tribute?.name ?? "Tribut"} · {entry.mentorName}</small></div><b>{entry.cost.toLocaleString("fr-FR")}</b></div>;
+                        })}
+                      </div>
+                    ) : <p className="empty-inline">Aucun cadeau n'a encore été envoyé dans l'arène.</p>}
+                  </section>
+                </div>
+              </>
+            )}
+
+            <section className="panel-card sponsor-catalog">
+              <div className="section-heading"><div><span className="eyebrow">ARCHIVES DES JEUX</span><h2>Catalogue des cadeaux sponsors</h2></div><span className="simulation-count">{SPONSOR_GIFTS.length} articles</span></div>
+              <p className="sponsor-catalog-note">Le catalogue rassemble les cadeaux nommés dans les différentes éditions et les catégories d'aide citées dans les récits. Le même catalogue est disponible aux mentors de tous les districts.</p>
+              <div className="sponsor-catalog-grid">
+                {SPONSOR_GIFTS.map((gift) => (
+                  <article className="sponsor-gift-card" key={gift.id}>
+                    <span>{gift.category.toUpperCase()}</span>
+                    <strong>{gift.name}</strong>
+                    <p>{gift.description}</p>
+                    <small>{gift.source}</small>
+                    <b>{gift.basePrice.toLocaleString("fr-FR")} crédits · prix initial</b>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
         )}
 
