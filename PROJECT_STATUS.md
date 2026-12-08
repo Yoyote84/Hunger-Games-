@@ -81,7 +81,7 @@ La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La
 - [x] Commande pour entrer dans le site ou passer l'introduction
 - [x] Ecran de repli visuel si le fichier video n'est pas encore present
 - [x] Direction visuelle retrofuturiste, inspirée de Panem, des tons d'aube, du Capitole et de l'arene florale
-- [ ] Deposer le fichier video dans `public/media/hunger-games-intro.mp4` (guide dans MEDIA_GUIDE.md)
+- [ ] Deposer le fichier video dans `public/media/Intro_HungerGames.mp4` (guide dans MEDIA_GUIDE.md)
 - [ ] Verifier la lecture video et le son sur Android apres mise en ligne
 
 **Important :** le composant et le chemin video sont integres, mais le fichier MP4 n'a pas encore ete ajoute au depot. Tant que ce fichier manque, le site affiche l'ecran de repli. Ne pas declarer la video comme livree avant son ajout et son test.
@@ -91,6 +91,18 @@ La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La
 
 - GitHub Actions : installation, verification TypeScript et build Next.js reussis.
 - Vercel : dernier statut de commit reussi.
-- L'ecran d'introduction est pret a lire `/media/hunger-games-intro.mp4`.
-- Le MP4 optimise n'est pas encore commite dans le depot. Il est donc normal que l'ecran de repli soit visible jusqu'a l'ajout du fichier dans `public/media/hunger-games-intro.mp4`.
+- L'ecran d'introduction est pret a lire `/media/Intro_HungerGames.mp4`.
+- Le MP4 optimise n'est pas encore commite dans le depot. Il est donc normal que l'ecran de repli soit visible jusqu'a l'ajout du fichier dans `public/media/Intro_HungerGames.mp4`.
 - Prochaine action concrete : ajouter le MP4 au depot via le guide `MEDIA_GUIDE.md`, puis tester lecture, son et bouton d'entree sur Android.
+
+
+## Personnalisation de l'apparence — 8 decembre 2026
+
+- [x] Choix de trois ambiances : Capitole, District 12 et Arene florale
+- [x] Choix d'une couleur d'accent
+- [x] Modification du nom et du sous-titre visibles du site
+- [x] Activation ou desactivation de l'ecran video de lancement
+- [x] Preferences sauvegardees dans le navigateur local
+- [ ] Centraliser ces preferences pour tous les visiteurs avec une configuration serveur et les droits organisateur lors de l'etape multijoueur
+
+Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise. Ils ne sont pas encore synchronises entre visiteurs.
