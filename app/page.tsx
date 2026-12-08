@@ -102,6 +102,10 @@ export default function Home() {
 
   useEffect(() => {
     if (!ready) return;
+    if (multiplayerSession) {
+      setMentorDistrict(multiplayerSession.mentorDistrict);
+      return;
+    }
     if (!game.simulation) {
       setMentorDistrict(null);
       setTransferTargetDistrict("");
@@ -121,7 +125,7 @@ export default function Home() {
     } catch {
       setMentorDistrict(null);
     }
-  }, [ready, game.simulation?.id]);
+  }, [ready, game.simulation?.id, multiplayerSession]);
 
   useEffect(() => {
     if (!ready) return;

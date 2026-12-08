@@ -71,12 +71,12 @@ begin
   insert into public.hg_rooms(code,name,owner_id,state) values(v_code,v_name,auth.uid(),p_state) returning id into v_id;
   insert into public.hg_room_members(room_id,user_id,display_name,role)
   values(v_id,auth.uid(),left(coalesce(nullif(trim(p_display_name),''),'Organisateur'),32),'organisateur');
-  return jsonb_build_object('room_id',v_id,'code',v_code,'role','organisateur','user_id',auth.uid());
+  return jsonb_build_object('room_id',v_id,'code',v_code,'role','organisateur','mentor_district',null,'user_id',auth.uid());
 end; $$;
 
 create or replace function public.join_hg_room(p_code text,p_display_name text,p_role text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare v_room public.hg_rooms%rowtype; v_role text; v_actual_role text;
+declare v_room public.hg_rooms%rowtype; v_role text; v_actual_role text; v_mentor_district integer;
 begin
   if auth.uid() is null then raise exception 'Connexion invité requise.'; end if;
   v_role := case when p_role='spectateur' then 'spectateur' else 'joueur' end;
@@ -85,8 +85,8 @@ begin
   insert into public.hg_room_members(room_id,user_id,display_name,role)
   values(v_room.id,auth.uid(),left(coalesce(nullif(trim(p_display_name),''),'Invité'),32),v_role)
   on conflict(room_id,user_id) do update set display_name=excluded.display_name,role=case when hg_room_members.role='organisateur' then 'organisateur' else excluded.role end
-  returning role into v_actual_role;
-  return jsonb_build_object('room_id',v_room.id,'code',v_room.code,'role',v_actual_role,'user_id',auth.uid());
+  returning role,mentor_district into v_actual_role,v_mentor_district;
+  return jsonb_build_object('room_id',v_room.id,'code',v_room.code,'role',v_actual_role,'mentor_district',v_mentor_district,'user_id',auth.uid());
 end; $$;
 
 create or replace function public.update_hg_room_state(p_room_id uuid,p_state jsonb)

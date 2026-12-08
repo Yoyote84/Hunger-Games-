@@ -126,14 +126,16 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     const code = String(result.code ?? "");
     const role = String(result.role ?? "joueur") as MultiplayerSession["role"];
     const uid = String(result.user_id ?? userId);
+    const mentorDistrict = result.mentor_district === null || result.mentor_district === undefined ? null : Number(result.mentor_district);
     if (!roomId || !code) throw new Error("Le serveur n'a pas renvoyé le code de partie.");
     const { data: room, error } = await supabase.from("hg_rooms").select("state").eq("id", roomId).single();
     if (error) throw error;
-    const next: MultiplayerSession = { client: supabase, roomId, code, role, userId: uid, mentorDistrict: null };
+    const next: MultiplayerSession = { client: supabase, roomId, code, role, userId: uid, mentorDistrict };
     setSession(next);
     onSessionChange(next);
     lastRemoteState.current = JSON.stringify(room.state);
     onGameState(parseGame(room.state));
+    onMentorDistrict(mentorDistrict);
     window.localStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, code }));
     await refreshMembers(supabase, roomId, role === "organisateur");
     setMessage(role === "organisateur" ? "Partie créée. Partage ce code aux autres joueurs." : "Tu as rejoint la partie.");
@@ -244,7 +246,8 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         <div className="multiplayer-room-meta"><span>{members.length} participant(s) connecté(s)</span><span>{session.role==="organisateur"?"Tu contrôles le déroulement des Jeux.":session.role==="joueur"?"Tu participes comme mentor.":"Tu observes la simulation."}</span></div>
         <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Organisateur":member.role==="joueur"?"Joueur / mentor":"Spectateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
         {session.role==="joueur" && !members.find(m=>m.user_id===session.userId)?.tribute && <form className="multiplayer-tribute-form" onSubmit={submitTribute}><h3>Inscrire ton tribut</h3><div className="multiplayer-form-grid"><label className="multiplayer-field">Nom du tribut<input value={tributeName} onChange={e=>setTributeName(e.target.value)} maxLength={48} required/></label><label className="multiplayer-field">Âge<input type="number" min="10" max="99" value={tributeAge} onChange={e=>setTributeAge(e.target.value)}/></label><label className="multiplayer-field">District<select value={tributeDistrict} onChange={e=>setTributeDistrict(e.target.value)}>{Array.from({length:12},(_,i)=><option key={i+1} value={i+1}>District {i+1}</option>)}</select></label></div><button className="button button-primary">Envoyer mon tribut à l'organisateur</button></form>}
-        <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>
+        {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
+        {session.role === "organisateur" && <p className="multiplayer-message">En tant qu'organisateur, garde cet onglet ouvert pour contrôler la simulation et traiter les demandes de sponsors.</p>}
       </section>
     </>}
     {message&&<p className="multiplayer-message" role="status">{message}</p>}
