@@ -324,8 +324,8 @@ export default function Home() {
         <div className="brand">
           <div className="brand-mark">H</div>
           <div>
-            <strong>HUNGER GAMES</strong>
-            <span>MULTIPLAYER</span>
+            <strong>{brandTitle || "HUNGER GAMES"}</strong>
+            <span>{brandSubtitle || "MULTIPLAYER"}</span>
           </div>
         </div>
 
