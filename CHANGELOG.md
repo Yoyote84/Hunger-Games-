@@ -17,3 +17,10 @@
 - Les donnees restent sur l'appareil via localStorage.
 - Supabase, la synchronisation multijoueur et le moteur de simulation ne sont pas encore implementes.
 - Aucune fonctionnalite narrative basee sur l'IA n'est prevue.
+
+## 2026-12-08 — Premiere verification CI reussie
+
+- Installation des dependances reussie dans GitHub Actions.
+- Verification TypeScript reussie.
+- Build de production Next.js reussi.
+- Le deploiement Vercel et les tests dans un vrai navigateur restent a verifier.
