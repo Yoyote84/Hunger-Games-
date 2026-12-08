@@ -27,3 +27,8 @@ Une fois le depot connecte, chaque push sur main declenche un nouveau deploiemen
 
 ## Etat reel
 Consulter PROJECT_STATUS.md, ROADMAP.md et CHANGELOG.md. La version actuelle est une base applicative de travail : le build, le test navigateur, Supabase et le multijoueur doivent encore etre valides ou construits.
+
+
+## Personnaliser l'apparence
+
+Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance (Capitole, District 12 ou Arene florale), changer la couleur d'accent, le nom et le sous-titre, ou masquer la video d'ouverture. Pour le moment, ces preferences sont conservees uniquement dans le navigateur utilise. Une configuration centrale pour tous les visiteurs sera ajoutee avec le systeme de comptes et de droits organisateur.
