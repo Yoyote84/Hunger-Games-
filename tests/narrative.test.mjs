@@ -272,7 +272,7 @@ test("chaque district dispose de son propre fonds de mentor", () => {
   const initial = startSimulation(tributes);
   assert.equal(getSponsorDistrictFund(initial, 1)?.balance, 2000);
   assert.equal(getSponsorDistrictFund(initial, 2)?.balance, 2000);
-  assert.equal(getSponsorDistrictFund(initial, 3), undefined);
+  assert.equal(getSponsorDistrictFund(initial, 5), undefined);
 });
 
 test("un mentor ne peut envoyer que dans son district tant qu'un de ses tributs vit", () => {
@@ -284,7 +284,7 @@ test("un mentor ne peut envoyer que dans son district tant qu'un de ses tributs 
   assert.equal(getSponsorDistrictFund(sent, 1)?.balance, 1750);
   assert.equal(getSponsorDistrictFund(sent, 2)?.balance, 2000);
   assert.ok(getAvailableSponsorGifts(sent, 1).length > 0);
-  assert.equal(getAvailableSponsorGifts(sent, 3).length, 0);
+  assert.equal(getAvailableSponsorGifts(sent, 5).length, 0);
 });
 
 test("un mentor peut aider les autres districts uniquement après l'élimination de tous ses tributs", () => {
