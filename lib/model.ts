@@ -93,7 +93,7 @@ export function parseGame(value: unknown): GameState {
 
   const tributes = raw.tributes.map((entry, index) => {
     const item = (entry && typeof entry === "object" ? entry : {}) as Partial<Tribute>;
-    const stats = item.stats && typeof item.stats === "object" ? item.stats : {};
+    const stats = (item.stats && typeof item.stats === "object" ? item.stats : {}) as Partial<Record<StatKey, unknown>>;
     return {
       ...emptyTribute(index + 1),
       ...item,
