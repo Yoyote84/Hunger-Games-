@@ -17,11 +17,12 @@ Aucune etape n'est officiellement declaree terminee.
 ### Etape 1 — Fondation du site
 - [x] Structure Next.js App Router et TypeScript
 - [x] Interface francaise responsive
-- [x] Navigation entre tableau de bord, tributs et configuration
+- [x] Navigation separee entre accueil, fondation de l'etape 1, tributs et configuration
+- [x] Page Fondation autonome avec architecture technique, reglages initiaux, principes et feuille de route
 - [x] Configuration initiale : 12 tributs, arene aleatoire, mortalite normale, controle organisateur, meteo activee
 - [x] Executer une installation propre des dependances (GitHub Actions)
 - [x] Reussir le build de production Next.js (GitHub Actions)
-- [ ] Verifier le site sur mobile et ordinateur
+- [ ] Verifier le site sur mobile et ordinateur apres deploiement
 - [ ] Relier le projet Vercel au depot GitHub et verifier un deploiement
 
 ### Etape 2 — Createur de personnages
@@ -66,3 +67,8 @@ Connecter le depot GitHub au projet Vercel existant, verifier le deploiement et 
 - Interface entierement en francais.
 - Ne pas supprimer une fonctionnalite validee.
 - Ne pas declarer une etape terminee sans verification reelle.
+
+
+## Correction de preservation des etapes — 8 decembre 2026
+
+La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La navigation offre Accueil, Fondation, Mes tributs et Configuration. Le createur n'est plus l'unique section de travail. Cette reconstruction restaure les informations de fondation documentees ; elle ne pretend pas restaurer a l'identique une ancienne interface dont les sources ne sont pas presentes dans le depot.
