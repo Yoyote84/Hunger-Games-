@@ -477,14 +477,16 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
       : { balance: 2_000, totalReceived: 2_000, totalSpent: 0, transferredIn: 0, transferredOut: 0, lastFundingDay: simulationDay };
   }
   // Les sauvegardes 0.6.2 avaient une réserve unique : elle sera affectée au district choisi par le mentor.
-  const legacyReserve = !rawFundsByDistrict && Number.isFinite(rawSponsorship.balance)
-    ? parseFund({
-        balance: rawSponsorship.balance,
-        totalReceived: rawSponsorship.totalReceived,
-        totalSpent: rawSponsorship.totalSpent,
-        lastFundingDay: rawSponsorship.lastFundingDay
-      }, simulationDay)
-    : null;
+  const legacyReserve = rawSponsorship.legacyReserve && typeof rawSponsorship.legacyReserve === "object"
+    ? parseFund(rawSponsorship.legacyReserve, simulationDay)
+    : !rawFundsByDistrict && Number.isFinite(rawSponsorship.balance)
+      ? parseFund({
+          balance: rawSponsorship.balance,
+          totalReceived: rawSponsorship.totalReceived,
+          totalSpent: rawSponsorship.totalSpent,
+          lastFundingDay: rawSponsorship.lastFundingDay
+        }, simulationDay)
+      : null;
   const deliveries = Array.isArray(rawSponsorship.deliveries)
     ? rawSponsorship.deliveries.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.giftId === "string" && typeof entry.giftName === "string" && Number.isFinite(entry.cost) && entry.cost >= 0)
       .map((entry) => ({

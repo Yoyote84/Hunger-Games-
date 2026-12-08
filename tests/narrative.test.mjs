@@ -4,7 +4,7 @@ import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrat
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, applyDailySponsorFunding, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
+import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -287,6 +287,18 @@ test("un mentor ne peut envoyer que dans son district tant qu'un de ses tributs 
   assert.equal(getAvailableSponsorGifts(sent, 5).length, 0);
 });
 
+test("tous les tributs du district doivent être éliminés avant de débloquer les autres", () => {
+  const tributes = makeTributes(4).map((tribute, index) => index === 1 ? { ...tribute, district: 1 } : tribute);
+  const initial = startSimulation(tributes);
+  const oneDead = { ...initial, roster: initial.roster.map((entry) => entry.tributeId === "tribute-1" ? { ...entry, alive: false } : entry) };
+  assert.equal(isMentorDistrictEliminated(oneDead, tributes, 1), false);
+  assert.deepEqual(getEligibleSponsorTributes(oneDead, tributes, 1).map((tribute) => tribute.id), ["tribute-2"]);
+  assert.throws(() => sendSponsorGift(oneDead, tributes[2], "water_bottle", 1, tributes), /uniquement aider ton propre district/);
+  const allDead = { ...oneDead, roster: oneDead.roster.map((entry) => entry.tributeId === "tribute-2" ? { ...entry, alive: false } : entry) };
+  assert.equal(isMentorDistrictEliminated(allDead, tributes, 1), true);
+  assert.deepEqual(getEligibleSponsorTributes(allDead, tributes, 1).map((tribute) => tribute.id), ["tribute-3", "tribute-4"]);
+});
+
 test("un mentor peut aider les autres districts uniquement après l'élimination de tous ses tributs", () => {
   const tributes = makeTributes(4);
   const initial = startSimulation(tributes);
@@ -358,6 +370,28 @@ test("les soins sponsorisés remettent un tribut blessé en état", () => {
   assert.equal(sent.roster[0].condition, "indemne");
 });
 
+test("la réserve des anciennes sauvegardes survit au rechargement puis est affectée au district choisi", () => {
+  const tributes = makeTributes(2);
+  const simulation = startSimulation(tributes);
+  const legacy = JSON.parse(JSON.stringify({ ...createInitialGame(), tributes, simulation }));
+  legacy.simulation.sponsorship = {
+    balance: 1375,
+    totalReceived: 2200,
+    totalSpent: 825,
+    lastFundingDay: 2,
+    deliveries: []
+  };
+  const migrated = parseGame(legacy);
+  assert.ok(migrated.simulation);
+  assert.equal(migrated.simulation.sponsorship.legacyReserve?.balance, 1375);
+  const reloaded = parseGame(JSON.parse(JSON.stringify(migrated)));
+  assert.equal(reloaded.simulation?.sponsorship.legacyReserve?.balance, 1375);
+  const district = tributes[0].district;
+  const claimed = claimLegacySponsorReserve(reloaded.simulation, district);
+  assert.equal(claimed.sponsorship.legacyReserve, null);
+  assert.equal(getSponsorDistrictFund(claimed, district)?.balance, 1375);
+  assert.equal(getSponsorDistrictFund(claimed, district)?.totalSpent, 825);
+});
 test("les anciennes sauvegardes perdent les cagnottes mais gardent l'historique des parachutes", () => {
   const tributes = makeTributes(2);
   const simulation = startSimulation(tributes);

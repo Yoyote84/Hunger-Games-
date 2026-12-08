@@ -106,7 +106,13 @@ export default function Home() {
       const stored = window.localStorage.getItem("hunger-games-mentor-district:" + game.simulation.id);
       const district = stored ? Number(stored) : NaN;
       const represented = new Set(game.simulation.roster.map((entry) => game.tributes.find((tribute) => tribute.id === entry.tributeId)?.district));
-      setMentorDistrict(Number.isInteger(district) && district >= 1 && district <= 12 && represented.has(district) ? district : null);
+      const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented.has(district);
+      setMentorDistrict(validDistrict ? district : null);
+      if (validDistrict && game.simulation.sponsorship.legacyReserve) {
+        setGame((current) => current.simulation
+          ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
+          : current);
+      }
     } catch {
       setMentorDistrict(null);
     }
@@ -643,7 +649,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
           <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.6.2 · FONDS SPONSORS</div>
+          <div className="version-label">VERSION 0.6.3 · MENTORS PAR DISTRICT</div>
         </div>
       </aside>
 
@@ -996,14 +1002,14 @@ export default function Home() {
                         <option value="">Sélectionner un district représenté…</option>
                         {mentorDistrictChoices.map((district) => <option value={district} key={district}>District {district}</option>)}
                       </select>
-                      <small>Ce choix sera verrouillé jusqu'à la fin de cette partie.</small>
+                      <small>Choix verrouillé pour cette partie sur cet appareil. La synchronisation entre appareils arrivera avec le multijoueur.</small>
                     </div>
                   ) : (
                     <div className="sponsor-mentor-lock"><span>TON DISTRICT POUR CETTE PARTIE</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Tous les tributs de ton district sont éliminés." : mentorLivingCount + " tribut(s) encore vivant(s) dans ton district."} · Choix verrouillé</small></div>
                   )}
                   <div className="sponsor-budget-summary" aria-label="Réserve du mentor">
                     <div className="sponsor-budget-cell sponsor-budget-primary"><span>FONDS DU DISTRICT {mentorDistrict ?? "—"}</span><strong>{mentorFund?.balance.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>Crédits disponibles pour ton mentorat</small></div>
-                    <div className="sponsor-budget-cell"><span>DÉJÀ DÉPENSÉ</span><strong>{mentorFund?.totalSpent.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>{mentorFund?.transferredOut.toLocaleString("fr-FR") ?? 0} transférés</small></div>
+                    <div className="sponsor-budget-cell"><span>DÉJÀ DÉPENSÉ</span><strong>{mentorFund?.totalSpent.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>{mentorFund?.transferredOut.toLocaleString("fr-FR") ?? 0} transférés · {mentorFund?.transferredIn.toLocaleString("fr-FR") ?? 0} reçus</small></div>
                     <div className="sponsor-budget-cell"><span>PROCHAIN SOUTIEN</span><strong>{mentorDistrictDead ? "Terminé" : mentorDistrict !== null ? "+" + nextSponsorFunding.toLocaleString("fr-FR") : "—"}</strong><small>{mentorDistrictDead ? "District éliminé" : "À l'ouverture du prochain jour"}</small></div>
                   </div>
                   {mentorDistrict !== null && (
