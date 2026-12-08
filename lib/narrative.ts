@@ -169,6 +169,9 @@ function interpolate(template: string, actor: string, target?: string): string {
 }
 
 function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationState, "phase" | "day" | "phaseEventCount" | "status" | "winnerTributeId"> {
+  if (state.phase === "terminee") {
+    return { phase: "terminee", day: state.day, phaseEventCount: 0, status: "finished", winnerTributeId: state.winnerTributeId };
+  }
   if (aliveCount <= 1) {
     const winner = state.roster.find((entry) => entry.alive)?.tributeId ?? null;
     return { phase: "terminee", day: state.day, phaseEventCount: 0, status: "finished", winnerTributeId: winner };
@@ -194,9 +197,8 @@ function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationS
         : { phase: "jour", day: state.day + 1, phaseEventCount: 0, status: "running", winnerTributeId: null };
     case "ravitaillement":
       return { phase: "jour", day: state.day + 1, phaseEventCount: 0, status: "running", winnerTributeId: null };
-    case "finale":
-      return { phase: "finale", day: state.day, phaseEventCount: 0, status: "running", winnerTributeId: null };
   }
+  return { phase: "jour", day: state.day + 1, phaseEventCount: 0, status: "running", winnerTributeId: null };
 }
 
 export function getPhaseLabel(phase: SimulationPhase): string {
