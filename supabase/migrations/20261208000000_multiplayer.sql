@@ -39,15 +39,22 @@ alter table public.hg_rooms enable row level security;
 alter table public.hg_room_members enable row level security;
 alter table public.hg_sponsor_requests enable row level security;
 
+create or replace function public.is_hg_room_member(p_room_id uuid)
+returns boolean language sql stable security definer set search_path=public as $
+  select exists(select 1 from public.hg_room_members m where m.room_id=p_room_id and m.user_id=auth.uid());
+$;
+revoke all on function public.is_hg_room_member(uuid) from public;
+grant execute on function public.is_hg_room_member(uuid) to authenticated;
+
 drop policy if exists hg_rooms_member_read on public.hg_rooms;
 create policy hg_rooms_member_read on public.hg_rooms for select to authenticated
-using (exists(select 1 from public.hg_room_members m where m.room_id=id and m.user_id=auth.uid()));
+using (public.is_hg_room_member(id));
 drop policy if exists hg_members_room_read on public.hg_room_members;
 create policy hg_members_room_read on public.hg_room_members for select to authenticated
-using (exists(select 1 from public.hg_room_members mine where mine.room_id=hg_room_members.room_id and mine.user_id=auth.uid()));
+using (public.is_hg_room_member(room_id));
 drop policy if exists hg_sponsor_requests_member_read on public.hg_sponsor_requests;
 create policy hg_sponsor_requests_member_read on public.hg_sponsor_requests for select to authenticated
-using (exists(select 1 from public.hg_room_members m where m.room_id=hg_sponsor_requests.room_id and m.user_id=auth.uid()));
+using (public.is_hg_room_member(room_id));
 
 create or replace function public.create_hg_room(p_name text,p_state jsonb,p_display_name text)
 returns jsonb language plpgsql security definer set search_path=public as $$
@@ -69,7 +76,7 @@ end; $$;
 
 create or replace function public.join_hg_room(p_code text,p_display_name text,p_role text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare v_room public.hg_rooms%rowtype; v_role text;
+declare v_room public.hg_rooms%rowtype; v_role text; v_actual_role text;
 begin
   if auth.uid() is null then raise exception 'Connexion invité requise.'; end if;
   v_role := case when p_role='spectateur' then 'spectateur' else 'joueur' end;
@@ -77,8 +84,9 @@ begin
   if not found then raise exception 'Code de partie introuvable.'; end if;
   insert into public.hg_room_members(room_id,user_id,display_name,role)
   values(v_room.id,auth.uid(),left(coalesce(nullif(trim(p_display_name),''),'Invité'),32),v_role)
-  on conflict(room_id,user_id) do update set display_name=excluded.display_name,role=case when hg_room_members.role='organisateur' then 'organisateur' else excluded.role end;
-  return jsonb_build_object('room_id',v_room.id,'code',v_room.code,'role',v_role,'user_id',auth.uid());
+  on conflict(room_id,user_id) do update set display_name=excluded.display_name,role=case when hg_room_members.role='organisateur' then 'organisateur' else excluded.role end
+  returning role into v_actual_role;
+  return jsonb_build_object('room_id',v_room.id,'code',v_room.code,'role',v_actual_role,'user_id',auth.uid());
 end; $$;
 
 create or replace function public.update_hg_room_state(p_room_id uuid,p_state jsonb)
@@ -159,6 +167,16 @@ begin
   return v_id;
 end; $$;
 
+create or replace function public.leave_hg_room(p_room_id uuid)
+returns void language plpgsql security definer set search_path=public as $
+declare v_role text;
+begin
+  select role into v_role from public.hg_room_members where room_id=p_room_id and user_id=auth.uid();
+  if not found then return; end if;
+  if v_role='organisateur' then raise exception 'L’organisateur ne peut pas quitter la partie active.'; end if;
+  delete from public.hg_room_members where room_id=p_room_id and user_id=auth.uid();
+end; $;
+
 create or replace function public.resolve_hg_sponsor_request(p_request_id uuid,p_status text,p_result text)
 returns void language plpgsql security definer set search_path=public as $$
 begin
@@ -175,6 +193,7 @@ grant execute on function public.update_hg_room_state(uuid,jsonb) to authenticat
 grant execute on function public.set_hg_mentor_district(uuid,integer) to authenticated;
 grant execute on function public.submit_hg_tribute(uuid,jsonb) to authenticated;
 grant execute on function public.request_hg_sponsor_action(uuid,text,jsonb) to authenticated;
+grant execute on function public.leave_hg_room(uuid) to authenticated;
 grant execute on function public.resolve_hg_sponsor_request(uuid,text,text) to authenticated;
 
 do $$ begin

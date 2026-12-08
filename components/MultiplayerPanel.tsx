@@ -57,6 +57,8 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
   const lastRemoteState = useRef("");
   const importedTributes = useRef(new Set<string>());
   const processedRequests = useRef(new Set<string>());
+  const activeRoomId = session?.roomId ?? null;
+  useEffect(() => { importedTributes.current.clear(); processedRequests.current.clear(); }, [activeRoomId]);
 
   const refreshMembers = useCallback(async (supabase: SupabaseClient, roomId: string, owner: boolean) => {
     const { data, error } = await supabase.from("hg_room_members")
@@ -232,6 +234,8 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
 
   async function leaveRoom() {
     if (!session) return;
+    const { error } = await session.client.rpc("leave_hg_room", { p_room_id: session.roomId });
+    if (error) { setMessage(error.message); return; }
     window.localStorage.removeItem(SESSION_KEY);
     setSession(null); setMembers([]); onSessionChange(null); onMentorDistrict(null);
     setMessage("Tu as quitté cette session sur cet appareil.");
