@@ -57,6 +57,7 @@ export default function Home() {
   const [selectedSponsorGiftId, setSelectedSponsorGiftId] = useState("water_bottle");
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
+  const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
   const gameRef = useRef(game);
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
@@ -192,14 +193,23 @@ export default function Home() {
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
-    return game.tributes.filter((tribute) => {
+    const source = multiplayerSession?.role === "joueur" ? (playerTribute ? [playerTribute] : []) : game.tributes;
+    return source.filter((tribute) => {
       const matchesName = !query || tribute.name.toLocaleLowerCase("fr").includes(query);
       const matchesDistrict = districtFilter === "all" || String(tribute.district) === districtFilter;
       return matchesName && matchesDistrict;
     });
-  }, [game.tributes, search, districtFilter]);
+  }, [game.tributes, multiplayerSession?.role, playerTribute, search, districtFilter]);
 
   function openEditor(tribute: Tribute) {
+    if (multiplayerSession?.role === "joueur" && playerTribute?.id !== tribute.id) {
+      setNotice("Tu peux uniquement modifier le personnage que tu as inscrit avec ce compte.");
+      return;
+    }
+    if (multiplayerSession?.role === "joueur" && game.simulation) {
+      setNotice("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
+      return;
+    }
     if (game.simulation?.status === "running") {
       setNotice("La simulation est en cours. Termine ou réinitialise les Jeux avant de modifier les tributs.");
       return;
@@ -212,6 +222,19 @@ export default function Home() {
   }
 
   function addTribute() {
+    if (multiplayerSession?.role === "joueur") {
+      if (game.simulation) {
+        setNotice("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
+        return;
+      }
+      if (playerTribute) { openEditor(playerTribute); return; }
+      setDraft(emptyTribute(12));
+      setTraitInput("");
+      setRelationshipTarget("");
+      setRelationshipType("alliance");
+      setFormError("");
+      return;
+    }
     if (game.simulation?.status === "running") {
       setNotice("La liste des tributs est verrouillée pendant une simulation.");
       return;
@@ -251,13 +274,33 @@ export default function Home() {
     setFormError("");
   }
 
-  function saveDraft() {
+  async function saveDraft() {
     if (!draft) return;
     if (!draft.name.trim()) {
       setFormError("Donne un nom a ce tribut avant de l'enregistrer.");
       return;
     }
-    const saved = { ...draft, name: draft.name.trim() };
+    const isPlayer = multiplayerSession?.role === "joueur";
+    const saved = { ...draft, name: draft.name.trim(), selectedForGame: isPlayer ? true : draft.selectedForGame };
+    if (isPlayer) {
+      if (game.simulation) {
+        setFormError("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
+        return;
+      }
+      try {
+        const { error } = await multiplayerSession.client.rpc("submit_hg_tribute", {
+          p_room_id: multiplayerSession.roomId,
+          p_tribute: saved
+        });
+        if (error) throw error;
+        setPlayerTribute(saved);
+        setDraft(null);
+        setNotice("Ton personnage complet a été enregistré et transmis à l'organisateur.");
+      } catch (error) {
+        setFormError(error instanceof Error ? error.message : "Impossible d'enregistrer ton personnage dans la partie.");
+      }
+      return;
+    }
     setGame((current) => {
       const exists = current.tributes.some((tribute) => tribute.id === saved.id);
       return {
@@ -625,12 +668,21 @@ export default function Home() {
   }
 
   function importPlayerTribute(tribute: Tribute) {
+    let wasAlreadyRegistered = false;
     setGame((current) => {
-      if (current.tributes.some((entry) => entry.id === tribute.id)) return current;
+      const existing = current.tributes.find((entry) => entry.id === tribute.id);
+      wasAlreadyRegistered = Boolean(existing);
+      if (existing && JSON.stringify(existing) === JSON.stringify(tribute)) return current;
       const selectedCount = current.tributes.filter((entry) => entry.selectedForGame).length;
-      return { ...current, tributes: [...current.tributes, { ...tribute, selectedForGame: selectedCount < current.settings.tributeLimit }] };
+      const registered = { ...tribute, selectedForGame: existing?.selectedForGame ?? selectedCount < current.settings.tributeLimit };
+      return {
+        ...current,
+        tributes: existing
+          ? current.tributes.map((entry) => entry.id === tribute.id ? registered : entry)
+          : [...current.tributes, registered]
+      };
     });
-    setNotice("Un tribut envoyé par un joueur a rejoint les fiches de la partie.");
+    setNotice(wasAlreadyRegistered ? "Le personnage modifié par son joueur a été synchronisé." : "Un personnage complet envoyé par un joueur a rejoint les fiches de la partie.");
   }
 
   async function processSponsorRequest(request: SponsorRequest) {
@@ -704,7 +756,8 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
-  const editorIsExisting = draft ? game.tributes.some((tribute) => tribute.id === draft.id) : false;
+  const isPlayer = multiplayerSession?.role === "joueur";
+  const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
 
   return (
     <main className="app-shell" data-theme={siteTheme} style={appearanceStyle}>
@@ -725,9 +778,9 @@ export default function Home() {
           <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
             <span className="nav-icon">▦</span> Fondation
           </button>
-          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"} onClick={() => setActiveTab("tributes")}>
-            <span className="nav-icon">♙</span> Mes tributs
-            <span className="nav-count">{game.tributes.length}</span>
+          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={!!multiplayerSession && multiplayerSession.role === "spectateur"} onClick={() => setActiveTab("tributes")}>
+            <span className="nav-icon">♙</span> {multiplayerSession?.role === "joueur" ? "Mon personnage" : "Mes tributs"}
+            <span className="nav-count">{multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}</span>
           </button>
           <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("simulation")}>
             <span className="nav-icon">✦</span> Simulation
@@ -767,6 +820,8 @@ export default function Home() {
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
           onPlayerTribute={importPlayerTribute}
+          onOwnTribute={setPlayerTribute}
+          onOpenTributes={() => setActiveTab("tributes")}
         />
 
         {notice && (
@@ -950,11 +1005,11 @@ export default function Home() {
           <div className="content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">ETAPE 2 · CREATION DES PERSONNAGES</div>
-                <h1>Les <em>tributs.</em></h1>
-                <p>Chaque personnage possede son identite, ses aptitudes et ses relations.</p>
+                <div className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "ETAPE 2 · CREATION DES PERSONNAGES"}</div>
+                <h1>{isPlayer ? <>Mon <em>personnage.</em></> : <>Les <em>tributs.</em></>}</h1>
+                <p>{isPlayer ? "Crée ton propre tribut avec son portrait, ses statistiques, ses traits et ses relations. Il sera ajouté à la liste commune de la partie." : "Chaque personnage possede son identite, ses aptitudes et ses relations."}</p>
               </div>
-              <button className="button button-primary" onClick={addTribute} disabled={game.tributes.length >= 48}>＋ Ajouter un personnage</button>
+              <button className="button button-primary" onClick={addTribute} disabled={isPlayer ? Boolean(game.simulation) : game.tributes.length >= 48}>{isPlayer ? (playerTribute ? "✎ Modifier mon personnage" : "＋ Créer mon personnage") : "＋ Ajouter un personnage"}</button>
             </div>
 
             <div className="toolbar">
@@ -964,12 +1019,14 @@ export default function Home() {
                 {Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
               </select>
               <div className="toolbar-spacer" />
-              <button className="button button-soft" onClick={exportTributes}>↓ Exporter</button>
-              <button className="button button-soft" onClick={() => importInput.current?.click()}>↑ Importer</button>
-              <input ref={importInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={importTributes} />
+              {!isPlayer && <>
+                <button className="button button-soft" onClick={exportTributes}>↓ Exporter</button>
+                <button className="button button-soft" onClick={() => importInput.current?.click()}>↑ Importer</button>
+                <input ref={importInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={importTributes} />
+              </>}
             </div>
 
-            <div className="roster-summary"><span><strong>{namedCount}</strong> / {game.settings.tributeLimit} participants nommés</span><span>{selectedCount} retenu(s) · {reserveCount} en réserve · {visibleTributes.length} fiche(s) affichée(s)</span></div>
+            <div className="roster-summary"><span><strong>{isPlayer ? (playerTribute?.name ? 1 : 0) : namedCount}</strong> / {isPlayer ? 1 : game.settings.tributeLimit} personnage(s) renseigné(s)</span><span>{isPlayer ? (playerTribute ? "Ton inscription est enregistrée" : "Aucun personnage inscrit") : `${selectedCount} retenu(s) · ${reserveCount} en réserve · ${visibleTributes.length} fiche(s) affichée(s)`}</span></div>
             <div className="tribute-grid">
               {visibleTributes.map((tribute, index) => (
                 <button className="tribute-card" key={tribute.id} onClick={() => openEditor(tribute)}>
@@ -989,7 +1046,7 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            {visibleTributes.length === 0 && <div className="empty-state">Aucun tribut ne correspond a cette recherche.</div>}
+            {visibleTributes.length === 0 && <div className="empty-state">{isPlayer ? "Tu n'as pas encore créé ton personnage. Appuie sur « Créer mon personnage » pour commencer ton inscription." : "Aucun tribut ne correspond a cette recherche."}</div>}
           </div>
         )}
 
@@ -1351,7 +1408,7 @@ export default function Home() {
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
           <section className="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
             <div className="modal-header">
-              <div><span className="eyebrow">DOSSIER PERSONNAGE</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
+              <div><span className="eyebrow">{isPlayer ? "TON PERSONNAGE · INSCRIPTION MULTIJOUEUR" : "DOSSIER PERSONNAGE"}</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
               <button className="close-button" onClick={() => setDraft(null)} aria-label="Fermer">×</button>
             </div>
             <div className="editor-body">
@@ -1368,7 +1425,7 @@ export default function Home() {
                 <label className="field">Age<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
                 <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
                 <label className="field">Pronoms<input value={draft.pronouns} onChange={(event) => updateDraftField("pronouns", event.target.value)} placeholder="il/elle" maxLength={24} /></label>
-                <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Inclure dans la prochaine partie</strong><small>Décoche pour garder ce personnage en réserve, sans le supprimer.</small></span></label>
+                {!isPlayer && <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Inclure dans la prochaine partie</strong><small>Décoche pour garder ce personnage en réserve, sans le supprimer.</small></span></label>}
                 <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Personnalite, histoire, apparence, motivations..." rows={3} maxLength={600} /></label>
               </div>
 
@@ -1415,10 +1472,10 @@ export default function Home() {
             </div>
             <div className="modal-footer">
               <div className="modal-footer-left">
-                {editorIsExisting && <button className="danger-text" type="button" onClick={deleteDraft}>Supprimer</button>}
-                {editorIsExisting && <button className="text-button" type="button" onClick={duplicateDraft}>Dupliquer</button>}
+                {editorIsExisting && !isPlayer && <button className="danger-text" type="button" onClick={deleteDraft}>Supprimer</button>}
+                {editorIsExisting && !isPlayer && <button className="text-button" type="button" onClick={duplicateDraft}>Dupliquer</button>}
               </div>
-              <div className="modal-footer-right"><button className="button button-outline" type="button" onClick={() => setDraft(null)}>Annuler</button><button className="button button-primary" type="button" onClick={saveDraft}>Enregistrer la fiche</button></div>
+              <div className="modal-footer-right"><button className="button button-outline" type="button" onClick={() => setDraft(null)}>Annuler</button><button className="button button-primary" type="button" onClick={saveDraft}>{isPlayer ? "Enregistrer et inscrire mon tribut" : "Enregistrer la fiche"}</button></div>
             </div>
           </section>
         </div>
