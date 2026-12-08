@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
 import {
   createId,
@@ -36,6 +36,12 @@ export default function Home() {
   const [districtFilter, setDistrictFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
+  const [siteTheme, setSiteTheme] = useState<"capitole" | "district" | "arena">("capitole");
+  const [accentColor, setAccentColor] = useState("#d5a35e");
+  const [brandTitle, setBrandTitle] = useState("HUNGER GAMES");
+  const [brandSubtitle, setBrandSubtitle] = useState("MULTIPLAYER");
+  const [introEnabled, setIntroEnabled] = useState(true);
+  const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
   const [introMuted, setIntroMuted] = useState(true);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
@@ -47,10 +53,30 @@ export default function Home() {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) setGame(parseGame(JSON.parse(stored)));
+
+      const savedAppearance = window.localStorage.getItem("hunger-games-appearance:v1");
+      if (savedAppearance) {
+        const appearance = JSON.parse(savedAppearance) as {
+          theme?: "capitole" | "district" | "arena";
+          accentColor?: string;
+          brandTitle?: string;
+          brandSubtitle?: string;
+          introEnabled?: boolean;
+        };
+        if (appearance.theme === "capitole" || appearance.theme === "district" || appearance.theme === "arena") setSiteTheme(appearance.theme);
+        if (typeof appearance.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(appearance.accentColor)) setAccentColor(appearance.accentColor);
+        if (typeof appearance.brandTitle === "string") setBrandTitle(appearance.brandTitle.slice(0, 32));
+        if (typeof appearance.brandSubtitle === "string") setBrandSubtitle(appearance.brandSubtitle.slice(0, 32));
+        if (typeof appearance.introEnabled === "boolean") {
+          setIntroEnabled(appearance.introEnabled);
+          setIntroVisible(appearance.introEnabled);
+        }
+      }
     } catch {
-      setNotice("La sauvegarde locale est illisible. Une nouvelle configuration a ete chargee.");
+      setNotice("Une sauvegarde locale n'a pas pu etre lue. Les valeurs par defaut sont chargees.");
     }
     setReady(true);
+    setAppearanceReady(true);
   }, []);
 
   useEffect(() => {
@@ -62,6 +88,33 @@ export default function Home() {
       setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
     }
   }, [game, ready]);
+
+  useEffect(() => {
+    if (!appearanceReady) return;
+    try {
+      window.localStorage.setItem("hunger-games-appearance:v1", JSON.stringify({
+        theme: siteTheme,
+        accentColor,
+        brandTitle: brandTitle.slice(0, 32),
+        brandSubtitle: brandSubtitle.slice(0, 32),
+        introEnabled
+      }));
+    } catch {
+      setNotice("Impossible de sauvegarder les preferences d'apparence sur cet appareil.");
+    }
+  }, [appearanceReady, siteTheme, accentColor, brandTitle, brandSubtitle, introEnabled]);
+
+  const appearanceStyle = { "--user-accent": accentColor } as CSSProperties;
+
+  function resetAppearance() {
+    setSiteTheme("capitole");
+    setAccentColor("#d5a35e");
+    setBrandTitle("HUNGER GAMES");
+    setBrandSubtitle("MULTIPLAYER");
+    setIntroEnabled(true);
+    setIntroVisible(true);
+    setNotice("L'apparence du site a ete restauree.");
+  }
 
   const namedCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
   const slotsToFill = Math.max(0, game.settings.tributeLimit - namedCount);
@@ -266,7 +319,7 @@ export default function Home() {
   const editorIsExisting = draft ? game.tributes.some((tribute) => tribute.id === draft.id) : false;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-theme={siteTheme} style={appearanceStyle}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">H</div>
@@ -571,6 +624,53 @@ export default function Home() {
               <div className="settings-note"><strong>Narration sans intelligence artificielle</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
             </section>
 
+            <section className="panel-card appearance-panel">
+              <div className="section-heading">
+                <div><span className="eyebrow">PERSONNALISATION DU SITE</span><h2>Ton identite visuelle</h2></div>
+                <button className="text-button" type="button" onClick={resetAppearance}>Restaurer les valeurs initiales</button>
+              </div>
+
+              <div className="appearance-block">
+                <strong>Choisir une ambiance</strong>
+                <p>Les couleurs changent immediatement pour te permettre de comparer les styles.</p>
+                <div className="theme-choices">
+                  <button type="button" className={siteTheme === "capitole" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("capitole")}>
+                    <span className="theme-preview theme-preview-capitole"><i /><i /><i /></span>
+                    <b>Capitole</b><small>Rouge, bleu poudre et or</small>
+                  </button>
+                  <button type="button" className={siteTheme === "district" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("district")}>
+                    <span className="theme-preview theme-preview-district"><i /><i /><i /></span>
+                    <b>District 12</b><small>Charbon, olive et cuivre</small>
+                  </button>
+                  <button type="button" className={siteTheme === "arena" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("arena")}>
+                    <span className="theme-preview theme-preview-arena"><i /><i /><i /></span>
+                    <b>Arene florale</b><small>Sauge, rose et sable</small>
+                  </button>
+                </div>
+              </div>
+
+              <div className="appearance-form">
+                <label className="appearance-field">
+                  <span>Nom affiche dans l'en-tete</span>
+                  <input value={brandTitle} maxLength={32} onChange={(event) => setBrandTitle(event.target.value)} placeholder="HUNGER GAMES" />
+                </label>
+                <label className="appearance-field">
+                  <span>Sous-titre</span>
+                  <input value={brandSubtitle} maxLength={32} onChange={(event) => setBrandSubtitle(event.target.value)} placeholder="MULTIPLAYER" />
+                </label>
+                <label className="appearance-field color-field">
+                  <span>Couleur d'accent personnalisee</span>
+                  <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
+                </label>
+              </div>
+
+              <div className="appearance-row">
+                <div><strong>Video d'ouverture</strong><p>Afficher la sequence du Capitole a chaque chargement du site.</p></div>
+                <label className="switch"><input type="checkbox" checked={introEnabled} onChange={(event) => { setIntroEnabled(event.target.checked); setIntroVisible(event.target.checked); }} /><span /></label>
+              </div>
+              <p className="appearance-local-note">Ces preferences sont actuellement sauvegardees sur cet appareil et dans ce navigateur. Elles ne changent pas encore l'apparence des autres visiteurs. Le reglage commun a tous sera ajoute avec les comptes et les sauvegardes partagees.</p>
+            </section>
+
             <section className="panel-card roadmap-card">
               <span className="eyebrow">PROCHAINES CONSTRUCTIONS</span>
               <h2>Les six etapes du projet</h2>
@@ -586,7 +686,7 @@ export default function Home() {
           </div>
         )}
 
-        <footer className="site-footer"><span>HUNGER GAMES MULTIPLAYER</span><span>Une simulation partagee, des histoires imprevisibles.</span></footer>
+        <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>Une simulation partagee, des histoires imprevisibles.</span></footer>
       </section>
 
       {draft && (
@@ -664,8 +764,8 @@ export default function Home() {
           </section>
         </div>
       )}
-      {introVisible && (
-        <section className="intro-screen" role="dialog" aria-modal="true" aria-label="Introduction des Jeux">
+      {introEnabled && introVisible && (
+        <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction des Jeux">
           <div className="intro-grain" aria-hidden="true" />
           <div className="intro-topline">
             <span>CAPITOL BROADCAST <b>·</b> PANEM</span>
@@ -699,7 +799,7 @@ export default function Home() {
                     preload="auto"
                     onError={() => setIntroVideoUnavailable(true)}
                   >
-                    <source src="/media/hunger-games-intro.mp4" type="video/mp4" />
+                    <source src="/media/Intro_HungerGames.mp4" type="video/mp4" />
                   </video>
                 ) : (
                   <div className="intro-video-fallback">
