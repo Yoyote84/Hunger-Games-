@@ -2,6 +2,7 @@
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
+import { chooseIntroVideo } from "@/lib/intro";
 import {
   createId,
   createInitialGame,
@@ -49,6 +50,7 @@ export default function Home() {
   const [autoPaused, setAutoPaused] = useState(false);
   const [cannonSoundEnabled, setCannonSoundEnabled] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
+  const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
@@ -82,6 +84,10 @@ export default function Home() {
     }
     setReady(true);
     setAppearanceReady(true);
+  }, []);
+
+  useEffect(() => {
+    setIntroVideoSrc(chooseIntroVideo());
   }, []);
 
   useEffect(() => {
@@ -1120,8 +1126,9 @@ export default function Home() {
             <div className="intro-media-card">
               <div className="intro-media-heading"><span>TRANSMISSION DU CAPITOLE</span><b>REC ●</b></div>
               <div className="intro-video-frame">
-                {!introVideoUnavailable ? (
+                {introVideoSrc && !introVideoUnavailable ? (
                   <video
+                    key={introVideoSrc}
                     ref={introVideo}
                     className="intro-video"
                     autoPlay
@@ -1129,23 +1136,29 @@ export default function Home() {
                     loop
                     playsInline
                     preload="auto"
-                    onError={() => setIntroVideoUnavailable(true)}
+                    onError={() => {
+                      if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
+                        setIntroVideoSrc("/media/Intro_HungerGames.mp4");
+                      } else {
+                        setIntroVideoUnavailable(true);
+                      }
+                    }}
                   >
-                    <source src="/media/Intro_HungerGames.mp4" type="video/mp4" />
+                    <source src={introVideoSrc} type="video/mp4" />
                   </video>
                 ) : (
                   <div className="intro-video-fallback">
                     <div className="fallback-sun" />
                     <div className="fallback-spire" />
-                    <span>TRANSMISSION EN ATTENTE</span>
-                    <small>La video sera lue ici des que le fichier sera present dans le projet.</small>
+                    <span>{introVideoSrc ? "TRANSMISSION EN ATTENTE" : "SELECTION DE LA TRANSMISSION"}</span>
+                    <small>{introVideoSrc ? "Cette archive ne peut pas etre lue. La video originale est utilisee en secours." : "Une archive de Panem est en cours de selection."}</small>
                   </div>
                 )}
                 <div className="intro-video-vignette" aria-hidden="true" />
               </div>
               <div className="intro-media-footer">
                 <span>ENREGISTREMENT OFFICIEL <b>·</b> 19 SEC.</span>
-                <button onClick={toggleIntroSound} disabled={introVideoUnavailable}>{introMuted ? "Activer le son" : "Couper le son"} <span>{introMuted ? "◖" : "◗"}</span></button>
+                <button onClick={toggleIntroSound} disabled={!introVideoSrc || introVideoUnavailable}>{introMuted ? "Activer le son" : "Couper le son"} <span>{introMuted ? "◖" : "◗"}</span></button>
               </div>
               <div className="intro-film-line"><span /></div>
             </div>

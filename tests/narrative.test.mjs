@@ -3,6 +3,7 @@ import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
+import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -235,4 +236,16 @@ test("une ancienne sauvegarde de simulation sans arène est conservée et migré
   assert.equal(migrated.simulation.roster.length, 2);
   assert.equal(migrated.simulation.roster[0].resources.length, 0);
   assert.equal(migrated.simulation.arena.arenaName, "Arène d'une partie existante");
+});
+
+
+test("les sept vidéos MP4 d'introduction sont toutes candidates au tirage aléatoire", () => {
+  assert.equal(INTRO_VIDEO_PATHS.length, 7);
+  const selected = INTRO_VIDEO_PATHS.map((_, index) =>
+    chooseIntroVideo(() => index / INTRO_VIDEO_PATHS.length)
+  );
+  assert.deepEqual(selected, [...INTRO_VIDEO_PATHS]);
+  assert.equal(chooseIntroVideo(() => 0.999999), INTRO_VIDEO_PATHS[6]);
+  assert.equal(chooseIntroVideo(() => -1), INTRO_VIDEO_PATHS[0]);
+  assert.equal(chooseIntroVideo(() => Number.NaN), INTRO_VIDEO_PATHS[0]);
 });

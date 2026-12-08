@@ -91,3 +91,10 @@ La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, d
 ## Mise à jour du suivi — 8 décembre 2026
 
 Le travail est passé à l'étape 4/6. Les étapes 1 à 3 restent intégrées mais en attente de validation complète en navigateur. L'étape 5 (multijoueur Supabase) et l'étape 6 (finalisation) n'ont pas commencé.
+
+
+## Tirage des vidéos d'ouverture — 8 décembre 2026
+
+- Les sept MP4 de `public/media` sont candidates au tirage aléatoire à chaque chargement : `Intro_HungerGames.mp4`, `Panem.mp4`, `Panem2.mp4`, `Panem3.mp4`, `Panem4.mp4`, `Panem5.mp4` et `Panem6.mp4`.
+- Le tirage est local et indépendant sur chaque navigateur. Il ne garantit pas des vidéos différentes entre les joueurs ; une coordination serveur appartiendra à l'étape 5.
+- Vérification de lecture réelle des sept vidéos sur mobile et ordinateur encore requise.

@@ -196,3 +196,12 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - Emplacement prévu pour le fichier utilisateur : `public/audio/canon/canon.mp3`.
 - Le MP3 n'est pas fourni dans le dépôt : il doit être ajouté par l'utilisateur. Le déclenchement audio devra ensuite être testé sur Android.
 - L'activation du son demande une action explicite dans le navigateur pour autoriser la lecture audio ultérieure.
+
+
+## Tirage aléatoire des introductions vidéo — 8 décembre 2026
+
+- [x] Les sept MP4 de `public/media` sont inclus dans le tirage : `Intro_HungerGames.mp4` et `Panem.mp4` à `Panem6.mp4`.
+- [x] Une sélection aléatoire est faite dans le navigateur à chaque chargement du site ; chaque appareil effectue son propre tirage.
+- [x] Le lecteur vidéo charge le fichier sélectionné, conserve les commandes de son et de passage, et retente `Intro_HungerGames.mp4` si une autre archive ne peut pas être lue.
+- [ ] Vérifier la lecture des sept fichiers sur Android et ordinateur après déploiement.
+- La sélection est indépendante par appareil : deux joueurs peuvent recevoir la même vidéo. L'attribution coordonnée et éventuellement sans doublon nécessite l'étape 5 (multijoueur).

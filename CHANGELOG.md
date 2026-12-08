@@ -138,3 +138,13 @@
 - Le test réel sur Android/ordinateur et l'équilibrage après plusieurs parties restent à effectuer.
 
 - Le fichier audio The_Hunger_Games_Canon.mp3 a été ajouté au dépôt par l'utilisateur et son chemin a été raccordé à l'application.
+
+
+## 2026-12-08 — Tirage aléatoire des sept introductions MP4
+
+- Remplacement de la vidéo d'ouverture fixe par un tirage aléatoire parmi les sept vidéos présentes dans `public/media`.
+- Chaque navigateur effectue son propre tirage au chargement du site.
+- Ajout d'une fonction de sélection testable et d'un test couvrant les sept choix ainsi que les limites du tirage.
+- Conservation de l'écran d'introduction, de la lecture vidéo, du bouton de son et du passage de l'introduction.
+- En cas d'échec de lecture d'une archive Panem, nouvelle tentative avec `Intro_HungerGames.mp4`.
+- Aucune synchronisation ni garantie d'absence de doublon entre joueurs avant l'étape 5.
