@@ -1,0 +1,548 @@
+"use client";
+
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { compressPortrait } from "@/lib/image";
+import {
+  createId,
+  createInitialGame,
+  emptyTribute,
+  GameState,
+  parseGame,
+  RelationType,
+  STAT_DEFINITIONS,
+  StatKey,
+  Tribute,
+  STORAGE_KEY
+} from "@/lib/model";
+
+type Tab = "dashboard" | "tributes" | "settings";
+
+const RELATION_LABELS: Record<RelationType, string> = {
+  alliance: "Alliance",
+  amitie: "Amitie",
+  rivalite: "Rivalite",
+  famille: "Famille"
+};
+
+export default function Home() {
+  const [game, setGame] = useState<GameState>(() => createInitialGame());
+  const [ready, setReady] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  const [draft, setDraft] = useState<Tribute | null>(null);
+  const [traitInput, setTraitInput] = useState("");
+  const [relationshipTarget, setRelationshipTarget] = useState("");
+  const [relationshipType, setRelationshipType] = useState<RelationType>("alliance");
+  const [search, setSearch] = useState("");
+  const [districtFilter, setDistrictFilter] = useState("all");
+  const [notice, setNotice] = useState("");
+  const [formError, setFormError] = useState("");
+  const portraitInput = useRef<HTMLInputElement | null>(null);
+  const importInput = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored) setGame(parseGame(JSON.parse(stored)));
+    } catch {
+      setNotice("La sauvegarde locale est illisible. Une nouvelle configuration a ete chargee.");
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+    } catch {
+      setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
+    }
+  }, [game, ready]);
+
+  const namedCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
+  const slotsToFill = Math.max(0, game.settings.tributeLimit - namedCount);
+
+  const visibleTributes = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("fr");
+    return game.tributes.filter((tribute) => {
+      const matchesName = !query || tribute.name.toLocaleLowerCase("fr").includes(query);
+      const matchesDistrict = districtFilter === "all" || String(tribute.district) === districtFilter;
+      return matchesName && matchesDistrict;
+    });
+  }, [game.tributes, search, districtFilter]);
+
+  function openEditor(tribute: Tribute) {
+    setDraft(JSON.parse(JSON.stringify(tribute)) as Tribute);
+    setTraitInput("");
+    setRelationshipTarget("");
+    setRelationshipType("alliance");
+    setFormError("");
+  }
+
+  function addTribute() {
+    if (game.tributes.length >= 24) {
+      setNotice("La limite technique actuelle est de 24 tributs.");
+      return;
+    }
+    const next = emptyTribute((game.tributes.length % 12) + 1);
+    setDraft(next);
+    setTraitInput("");
+    setRelationshipTarget("");
+    setFormError("");
+  }
+
+  function updateDraftField<K extends keyof Tribute>(key: K, value: Tribute[K]) {
+    setDraft((current) => current ? { ...current, [key]: value } : current);
+  }
+
+  function updateStatistic(key: StatKey, value: number) {
+    setDraft((current) => current ? {
+      ...current,
+      stats: { ...current.stats, [key]: value }
+    } : current);
+  }
+
+  function saveDraft() {
+    if (!draft) return;
+    if (!draft.name.trim()) {
+      setFormError("Donne un nom a ce tribut avant de l'enregistrer.");
+      return;
+    }
+    const saved = { ...draft, name: draft.name.trim() };
+    setGame((current) => {
+      const exists = current.tributes.some((tribute) => tribute.id === saved.id);
+      return {
+        ...current,
+        tributes: exists
+          ? current.tributes.map((tribute) => tribute.id === saved.id ? saved : tribute)
+          : [...current.tributes, saved]
+      };
+    });
+    setDraft(null);
+    setNotice("Fiche de tribut enregistree sur cet appareil.");
+  }
+
+  function deleteDraft() {
+    if (!draft) return;
+    const exists = game.tributes.some((tribute) => tribute.id === draft.id);
+    if (!exists) {
+      setDraft(null);
+      return;
+    }
+    if (!window.confirm("Supprimer definitivement cette fiche de tribut ?")) return;
+    setGame((current) => ({
+      ...current,
+      tributes: current.tributes
+        .filter((tribute) => tribute.id !== draft.id)
+        .map((tribute) => ({
+          ...tribute,
+          relations: tribute.relations.filter((relation) => relation.targetId !== draft.id)
+        }))
+    }));
+    setDraft(null);
+    setNotice("Tribut supprime.");
+  }
+
+  function duplicateDraft() {
+    if (!draft) return;
+    const copy: Tribute = {
+      ...draft,
+      id: createId(),
+      name: (draft.name || "Tribut") + " (copie)",
+      relations: []
+    };
+    setGame((current) => ({ ...current, tributes: [...current.tributes, copy] }));
+    setDraft(copy);
+    setNotice("Une copie independante a ete creee. Ses relations ont ete reinitialisees.");
+  }
+
+  function addTrait() {
+    const value = traitInput.trim();
+    if (!draft || !value) return;
+    if (draft.traits.length >= 3) {
+      setFormError("Trois traits maximum par tribut.");
+      return;
+    }
+    if (draft.traits.some((trait) => trait.toLocaleLowerCase("fr") === value.toLocaleLowerCase("fr"))) {
+      setFormError("Ce trait est deja present.");
+      return;
+    }
+    updateDraftField("traits", [...draft.traits, value]);
+    setTraitInput("");
+    setFormError("");
+  }
+
+  function addRelationship() {
+    if (!draft || !relationshipTarget) return;
+    if (relationshipTarget === draft.id) return;
+    if (draft.relations.some((relation) => relation.targetId === relationshipTarget)) {
+      setFormError("Une relation avec ce tribut existe deja.");
+      return;
+    }
+    updateDraftField("relations", [...draft.relations, { targetId: relationshipTarget, type: relationshipType }]);
+    setRelationshipTarget("");
+    setFormError("");
+  }
+
+  async function handlePortrait(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file || !draft) return;
+    try {
+      const portrait = await compressPortrait(file);
+      updateDraftField("portrait", portrait);
+      setFormError("");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Impossible de charger ce portrait.");
+    } finally {
+      event.target.value = "";
+    }
+  }
+
+  function exportTributes() {
+    const data = {
+      format: "hunger-games-multiplayer",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      game
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "hunger-games-tributs.json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setNotice("Export JSON prepare.");
+  }
+
+  function importTributes(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = () => setNotice("Impossible de lire le fichier JSON.");
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as { game?: unknown; tributes?: unknown };
+        const candidate = parsed.game ?? parsed;
+        if (!candidate || typeof candidate !== "object" || !Array.isArray((candidate as { tributes?: unknown }).tributes)) {
+          throw new Error("Format invalide : la liste des tributs est absente.");
+        }
+        const imported = parseGame(candidate);
+        if (!window.confirm("Remplacer les tributs actuellement enregistres par ceux du fichier ?")) return;
+        setGame(imported);
+        setNotice("Import termine. Verifie les fiches avant de lancer une partie.");
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : "Ce fichier JSON ne peut pas etre importe.");
+      } finally {
+        event.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function updateSetting<K extends keyof GameState["settings"]>(key: K, value: GameState["settings"][K]) {
+    setGame((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));
+  }
+
+  const editorIsExisting = draft ? game.tributes.some((tribute) => tribute.id === draft.id) : false;
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">H</div>
+          <div>
+            <strong>HUNGER GAMES</strong>
+            <span>MULTIPLAYER</span>
+          </div>
+        </div>
+
+        <div className="season-label">ESPACE DE SIMULATION</div>
+        <nav className="main-nav" aria-label="Navigation principale">
+          <button className={activeTab === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("dashboard")}>
+            <span className="nav-icon">⌂</span> Vue generale
+          </button>
+          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("tributes")}>
+            <span className="nav-icon">♙</span> Mes tributs
+            <span className="nav-count">{game.tributes.length}</span>
+          </button>
+          <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("settings")}>
+            <span className="nav-icon">⚙</span> Configuration
+          </button>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
+          <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
+          <div className="version-label">VERSION 0.2.1 · BASE DE TRAVAIL</div>
+        </div>
+      </aside>
+
+      <section className="main-panel">
+        <header className="topbar">
+          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "tributes" ? "TRIBUTS" : "PARAMETRES"}</div>
+          <div className="topbar-right">
+            <span className="save-label"><span className="status-dot" /> {ready ? "Sauvegarde active" : "Chargement..."}</span>
+            <span className="avatar-organizer">O</span>
+            <span className="organizer-name">Organisateur</span>
+          </div>
+        </header>
+
+        {notice && (
+          <div className="notice" role="status">
+            <span>{notice}</span>
+            <button onClick={() => setNotice("")} aria-label="Fermer le message">×</button>
+          </div>
+        )}
+
+        {activeTab === "dashboard" && (
+          <div className="content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">BIENVENUE DANS L'ARENE</div>
+                <h1>Prepare tes <em>Jeux.</em></h1>
+                <p>Compose les tributs et configure la prochaine simulation.</p>
+              </div>
+              <button className="button button-primary" onClick={() => setActiveTab("tributes")}>Composer les tributs <span>→</span></button>
+            </div>
+
+            <div className="stats-grid">
+              <article className="metric-card">
+                <span className="metric-caption">TRIBUTS NOMMES</span>
+                <div className="metric-value">{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></div>
+                <div className="metric-foot">{slotsToFill === 0 ? "Tous les emplacements sont remplis" : slotsToFill + " fiche(s) a personnaliser"}</div>
+              </article>
+              <article className="metric-card">
+                <span className="metric-caption">DISTRICTS</span>
+                <div className="metric-value">12</div>
+                <div className="metric-foot">Deux tributs par district au maximum conseille</div>
+              </article>
+              <article className="metric-card">
+                <span className="metric-caption">MORTALITE</span>
+                <div className="metric-value metric-word">Normale</div>
+                <div className="metric-foot">Parametre initial de la simulation</div>
+              </article>
+              <article className="metric-card">
+                <span className="metric-caption">ETAT DE LA PARTIE</span>
+                <div className="metric-value metric-word">Preparation</div>
+                <div className="metric-foot"><span className="mini-dot" /> Partie non demarree</div>
+              </article>
+            </div>
+
+            <div className="dashboard-columns">
+              <section className="panel-card roster-panel">
+                <div className="section-heading">
+                  <div><span className="eyebrow">PARTICIPANTS</span><h2>Les 12 emplacements</h2></div>
+                  <button className="text-button" onClick={() => setActiveTab("tributes")}>Tout afficher →</button>
+                </div>
+                <div className="roster-grid">
+                  {game.tributes.slice(0, 12).map((tribute, index) => (
+                    <button className="roster-slot" key={tribute.id} onClick={() => openEditor(tribute)}>
+                      <span className="slot-number">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="slot-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
+                      <span className="slot-copy"><strong>{tribute.name || "Emplacement libre"}</strong><small>District {tribute.district}</small></span>
+                      <span className={tribute.name ? "slot-state filled" : "slot-state"}>{tribute.name ? "PRET" : "A CREER"}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <aside className="panel-card arena-card">
+                <div className="arena-art"><div className="arena-sun" /><div className="arena-tree tree-one" /><div className="arena-tree tree-two" /><div className="arena-tree tree-three" /><span>APERÇU ALEATOIRE</span></div>
+                <div className="arena-info">
+                  <span className="eyebrow">PROCHAINE ARENE</span>
+                  <h2>Biome aleatoire</h2>
+                  <p>La carte, les ressources et les dangers seront generes au lancement de la partie.</p>
+                  <div className="arena-tags"><span>12 biomes prevus</span><span>Meteo activee</span></div>
+                </div>
+              </aside>
+            </div>
+
+            <section className="preparation-strip">
+              <div className="strip-icon">✦</div>
+              <div><strong>La preparation est en cours.</strong><p>Personnalise les tributs avant de passer au moteur de simulation.</p></div>
+              <button className="button button-outline" onClick={() => setActiveTab("settings")}>Voir les regles</button>
+            </section>
+          </div>
+        )}
+
+        {activeTab === "tributes" && (
+          <div className="content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">ETAPE 2 · CREATION DES PERSONNAGES</div>
+                <h1>Les <em>tributs.</em></h1>
+                <p>Chaque personnage possede son identite, ses aptitudes et ses relations.</p>
+              </div>
+              <button className="button button-primary" onClick={addTribute}>＋ Ajouter un tribut</button>
+            </div>
+
+            <div className="toolbar">
+              <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un personnage..." /></label>
+              <select className="filter-select" value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)} aria-label="Filtrer par district">
+                <option value="all">Tous les districts</option>
+                {Array.from({ length: 12 }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
+              </select>
+              <div className="toolbar-spacer" />
+              <button className="button button-soft" onClick={exportTributes}>↓ Exporter</button>
+              <button className="button button-soft" onClick={() => importInput.current?.click()}>↑ Importer</button>
+              <input ref={importInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={importTributes} />
+            </div>
+
+            <div className="roster-summary"><span><strong>{namedCount}</strong> / {game.settings.tributeLimit} tributs nommes</span><span>{visibleTributes.length} fiche(s) affichee(s)</span></div>
+            <div className="tribute-grid">
+              {visibleTributes.map((tribute, index) => (
+                <button className="tribute-card" key={tribute.id} onClick={() => openEditor(tribute)}>
+                  <div className="tribute-card-top">
+                    <span className="district-pill">DISTRICT {String(tribute.district).padStart(2, "0")}</span>
+                    <span className={tribute.name ? "card-status complete" : "card-status"}>{tribute.name ? "PERSONNALISE" : "A COMPLETER"}</span>
+                  </div>
+                  <div className="tribute-identity">
+                    <div className="tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
+                    <div><strong>{tribute.name || "Emplacement libre"}</strong><span>{tribute.age} ans · {tribute.pronouns}</span></div>
+                  </div>
+                  <div className="stat-preview">
+                    {STAT_DEFINITIONS.map((stat) => <div key={stat.key} title={stat.label}><span>{stat.label.slice(0, 3).toUpperCase()}</span><strong>{tribute.stats[stat.key]}</strong></div>)}
+                  </div>
+                  <div className="trait-preview">{tribute.traits.length ? tribute.traits.map((trait) => <span key={trait}>{trait}</span>) : <span className="muted-trait">Aucun trait defini</span>}</div>
+                  <div className="card-footer"><span>{tribute.relations.length} relation(s)</span><span>Modifier la fiche →</span></div>
+                </button>
+              ))}
+            </div>
+            {visibleTributes.length === 0 && <div className="empty-state">Aucun tribut ne correspond a cette recherche.</div>}
+          </div>
+        )}
+
+        {activeTab === "settings" && (
+          <div className="content settings-content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">ETAPE 1 · CONFIGURATION INITIALE</div>
+                <h1>Regles des <em>Jeux.</em></h1>
+                <p>Les valeurs initiales du projet sont conservees ici.</p>
+              </div>
+            </div>
+
+            <section className="panel-card settings-panel">
+              <div className="settings-row">
+                <div><strong>Nombre de tributs</strong><p>Configuration de depart fixee a douze participants.</p></div>
+                <div className="setting-value">12 tributs</div>
+              </div>
+              <div className="settings-row">
+                <div><strong>Generation de l'arene</strong><p>Une arene sera tiree aleatoirement pour chaque partie.</p></div>
+                <div className="setting-value">Aleatoire</div>
+              </div>
+              <div className="settings-row">
+                <div><strong>Mortalite</strong><p>Frequence standard des eliminations et des dangers.</p></div>
+                <div className="setting-value">Normale</div>
+              </div>
+              <div className="settings-row">
+                <div><strong>Deroulement</strong><p>L'organisateur controle le passage aux evenements et aux phases.</p></div>
+                <div className="setting-value">Organisateur</div>
+              </div>
+              <div className="settings-row">
+                <div><strong>Meteo dynamique</strong><p>La meteo influencera l'arene et certains evenements.</p></div>
+                <label className="switch"><input type="checkbox" checked={game.settings.weather} onChange={(event) => updateSetting("weather", event.target.checked)} /><span /></label>
+              </div>
+              <div className="settings-row">
+                <div><strong>Sauvegarde sur cet appareil</strong><p>Conserve les fiches dans le navigateur actuel. Ce n'est pas encore une sauvegarde en ligne.</p></div>
+                <label className="switch"><input type="checkbox" checked={game.settings.autoSave} onChange={(event) => updateSetting("autoSave", event.target.checked)} /><span /></label>
+              </div>
+              <div className="settings-note"><strong>Narration sans intelligence artificielle</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
+            </section>
+
+            <section className="panel-card roadmap-card">
+              <span className="eyebrow">PROCHAINES CONSTRUCTIONS</span>
+              <h2>Les six etapes du projet</h2>
+              <div className="roadmap-mini">
+                <div className="roadmap-done"><span>01</span><div><strong>Fondation du site</strong><small>Interface, architecture et configuration</small></div><b>EN COURS</b></div>
+                <div><span>02</span><div><strong>Creat eur de personnages</strong><small>Fiches, portraits, statistiques et relations</small></div><b>EN COURS</b></div>
+                <div><span>03</span><div><strong>Moteur narratif</strong><small>Evenements preecrits et phases de jeu</small></div><b>A VENIR</b></div>
+                <div><span>04</span><div><strong>Generateur d'arenes</strong><small>Biomes, meteo, ressources et dangers</small></div><b>A VENIR</b></div>
+                <div><span>05</span><div><strong>Multijoueur</strong><small>Comptes, codes et synchronisation en direct</small></div><b>A VENIR</b></div>
+                <div><span>06</span><div><strong>Finalisation</strong><small>Sauvegardes, securite, tests et deploiement</small></div><b>A VENIR</b></div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        <footer className="site-footer"><span>HUNGER GAMES MULTIPLAYER</span><span>Une simulation partagee, des histoires imprevisibles.</span></footer>
+      </section>
+
+      {draft && (
+        <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
+          <section className="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+            <div className="modal-header">
+              <div><span className="eyebrow">DOSSIER PERSONNAGE</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
+              <button className="close-button" onClick={() => setDraft(null)} aria-label="Fermer">×</button>
+            </div>
+            <div className="editor-body">
+              <div className="editor-identity">
+                <div className="editor-portrait">{draft.portrait ? <img src={draft.portrait} alt="Portrait du tribut" /> : <span>♙</span>}</div>
+                <div><strong>Portrait du tribut</strong><p>Image redimensionnee et compressee avant sauvegarde.</p><button className="button button-soft" type="button" onClick={() => portraitInput.current?.click()}>Choisir une image</button>
+                  <input ref={portraitInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePortrait} />
+                  {draft.portrait && <button className="remove-portrait" type="button" onClick={() => updateDraftField("portrait", "")}>Retirer le portrait</button>}
+                </div>
+              </div>
+
+              <div className="form-grid">
+                <label className="field field-wide">Nom du personnage<input autoFocus value={draft.name} onChange={(event) => updateDraftField("name", event.target.value)} placeholder="Ex. Katniss Everdeen" maxLength={48} /></label>
+                <label className="field">Age<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
+                <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
+                <label className="field">Pronoms<input value={draft.pronouns} onChange={(event) => updateDraftField("pronouns", event.target.value)} placeholder="il/elle" maxLength={24} /></label>
+                <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Personnalite, histoire, apparence, motivations..." rows={3} maxLength={600} /></label>
+              </div>
+
+              <div className="editor-section">
+                <div className="editor-section-heading"><div><span className="eyebrow">APTITUDES</span><h3>Statistiques</h3></div><span>De 0 a 10</span></div>
+                <div className="stat-editor">
+                  {STAT_DEFINITIONS.map((stat) => (
+                    <label className="stat-control" key={stat.key}>
+                      <span><b>{stat.icon}</b>{stat.label}<strong>{draft.stats[stat.key]}</strong></span>
+                      <input type="range" min="0" max="10" value={draft.stats[stat.key]} onChange={(event) => updateStatistic(stat.key, Number(event.target.value))} />
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="editor-section">
+                <div className="editor-section-heading"><div><span className="eyebrow">PERSONNALITE</span><h3>Traits de caractere</h3></div><span>{draft.traits.length} / 3</span></div>
+                <div className="trait-list">{draft.traits.map((trait) => <button type="button" key={trait} onClick={() => updateDraftField("traits", draft.traits.filter((entry) => entry !== trait))}>{trait} <b>×</b></button>)}</div>
+                <div className="inline-add"><input value={traitInput} onChange={(event) => setTraitInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTrait(); } }} placeholder="Ajouter un trait (ex. Loyal)" maxLength={32} /><button className="button button-soft" type="button" onClick={addTrait} disabled={draft.traits.length >= 3}>Ajouter</button></div>
+              </div>
+
+              <div className="editor-section">
+                <div className="editor-section-heading"><div><span className="eyebrow">LIENS ENTRE PERSONNAGES</span><h3>Relations</h3></div><span>{draft.relations.length} relation(s)</span></div>
+                <div className="relation-list">
+                  {draft.relations.map((relation) => {
+                    const target = game.tributes.find((tribute) => tribute.id === relation.targetId);
+                    return <div className="relation-item" key={relation.targetId}><span>{target?.name || "Tribut sans nom"}</span><small>{RELATION_LABELS[relation.type]}</small><button type="button" onClick={() => updateDraftField("relations", draft.relations.filter((entry) => entry.targetId !== relation.targetId))} aria-label="Supprimer la relation">×</button></div>;
+                  })}
+                  {draft.relations.length === 0 && <p className="empty-inline">Aucune relation ajoutee pour le moment.</p>}
+                </div>
+                <div className="relation-add">
+                  <select value={relationshipTarget} onChange={(event) => setRelationshipTarget(event.target.value)}>
+                    <option value="">Choisir un tribut</option>
+                    {game.tributes.filter((tribute) => tribute.id !== draft.id && tribute.name.trim()).map((tribute) => <option key={tribute.id} value={tribute.id}>{tribute.name}</option>)}
+                  </select>
+                  <select value={relationshipType} onChange={(event) => setRelationshipType(event.target.value as RelationType)}>
+                    <option value="alliance">Alliance</option><option value="amitie">Amitie</option><option value="rivalite">Rivalite</option><option value="famille">Famille</option>
+                  </select>
+                  <button className="button button-soft" type="button" onClick={addRelationship} disabled={!relationshipTarget}>Lier</button>
+                </div>
+              </div>
+
+              {formError && <p className="form-error" role="alert">{formError}</p>}
+            </div>
+            <div className="modal-footer">
+              <div className="modal-footer-left">
+                {editorIsExisting && <button className="danger-text" type="button" onClick={deleteDraft}>Supprimer</button>}
+                {editorIsExisting && <button className="text-button" type="button" onClick={duplicateDraft}>Dupliquer</button>}
+              </div>
+              <div className="modal-footer-right"><button className="button button-outline" type="button" onClick={() => setDraft(null)}>Annuler</button><button className="button button-primary" type="button" onClick={saveDraft}>Enregistrer la fiche</button></div>
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
