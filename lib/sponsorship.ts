@@ -115,10 +115,10 @@ export function getEligibleSponsorTributes(current: SimulationState, tributes: r
 
 export function getTransferRecipientDistricts(current: SimulationState, tributes: readonly Tribute[], mentorDistrict: number): number[] {
   if (!isMentorDistrictEliminated(current, tributes, mentorDistrict)) return [];
-  return [...new Set(tributes
-    .filter((tribute) => tribute.district !== mentorDistrict && getMentorDistrictLivingCount(current, tributes, tribute.district) > 0)
-    .map((tribute) => tribute.district)
-    .filter((district) => Boolean(getSponsorDistrictFund(current, district))))]
+  // Tout mentor inscrit à la partie peut recevoir un transfert, même si son district est déjà éliminé.
+  return Object.keys(current.sponsorship.fundsByDistrict)
+    .map(Number)
+    .filter((district) => Number.isInteger(district) && district !== mentorDistrict)
     .sort((a, b) => a - b);
 }
 
@@ -181,8 +181,8 @@ export function transferSponsorCredits(
   if (!isMentorDistrictEliminated(current, tributes, fromDistrict)) {
     throw new Error("Le dernier tribut de ton district est encore vivant : les crédits restent réservés à ton district.");
   }
-  if (fromDistrict === toDistrict || getMentorDistrictLivingCount(current, tributes, toDistrict) === 0) {
-    throw new Error("Choisis un autre district qui possède encore au moins un tribut vivant.");
+  if (fromDistrict === toDistrict) {
+    throw new Error("Choisis un autre mentor de la partie.");
   }
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Indique un montant de crédits valide.");
   const source = getSponsorDistrictFund(current, fromDistrict);

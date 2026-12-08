@@ -1034,7 +1034,7 @@ export default function Home() {
                       )}
                       {mentorDistrictDead && transferRecipientDistricts.length > 0 && (
                         <div className="sponsor-transfer-panel">
-                          <div><strong>Transférer des crédits à un autre mentor</strong><small>Ton district étant éliminé, tu peux soutenir le fonds d'un district encore en jeu.</small></div>
+                          <div><strong>Transférer des crédits à un autre mentor</strong><small>Ton district étant éliminé, tu peux aider les survivants ou transférer des crédits à un autre mentor de la partie.</small></div>
                           <div className="sponsor-transfer-controls">
                             <select aria-label="Mentor destinataire" value={String(selectedTransferDistrict)} onChange={(event) => setTransferTargetDistrict(event.target.value)}>
                               {transferRecipientDistricts.map((district) => <option value={district} key={district}>Mentor du District {district}</option>)}

@@ -4,7 +4,7 @@ import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrat
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
+import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -321,6 +321,21 @@ test("le mentor ne peut transférer ses crédits qu'après l'élimination compl�
   assert.equal(getSponsorDistrictFund(transferred, 2)?.balance, 2300);
   assert.equal(getSponsorDistrictFund(transferred, 2)?.transferredIn, 300);
   assert.equal(transferred.sponsorship.transfers.length, 1);
+});
+
+test("un mentor éliminé peut transférer ses crédits à un autre mentor même si son district est déjà éliminé", () => {
+  const tributes = makeTributes(4);
+  const initial = startSimulation(tributes);
+  const eliminatedDistricts = {
+    ...initial,
+    roster: initial.roster.map((entry) =>
+      entry.tributeId === "tribute-1" || entry.tributeId === "tribute-2" ? { ...entry, alive: false } : entry
+    )
+  };
+  assert.deepEqual(getTransferRecipientDistricts(eliminatedDistricts, tributes, 1), [2, 3, 4]);
+  const transferred = transferSponsorCredits(eliminatedDistricts, tributes, 1, 2, 500);
+  assert.equal(getSponsorDistrictFund(transferred, 2)?.balance, 2500);
+  assert.equal(getSponsorDistrictFund(transferred, 2)?.transferredIn, 500);
 });
 
 test("le soutien sponsor est calculé et versé séparément à chaque district encore vivant", () => {
