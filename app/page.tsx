@@ -52,7 +52,8 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+      if (game.settings.autoSave) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+      else window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
     }
@@ -455,7 +456,7 @@ export default function Home() {
               <h2>Les six etapes du projet</h2>
               <div className="roadmap-mini">
                 <div className="roadmap-done"><span>01</span><div><strong>Fondation du site</strong><small>Interface, architecture et configuration</small></div><b>EN COURS</b></div>
-                <div><span>02</span><div><strong>Creat eur de personnages</strong><small>Fiches, portraits, statistiques et relations</small></div><b>EN COURS</b></div>
+                <div><span>02</span><div><strong>Createur de personnages</strong><small>Fiches, portraits, statistiques et relations</small></div><b>EN COURS</b></div>
                 <div><span>03</span><div><strong>Moteur narratif</strong><small>Evenements preecrits et phases de jeu</small></div><b>A VENIR</b></div>
                 <div><span>04</span><div><strong>Generateur d'arenes</strong><small>Biomes, meteo, ressources et dangers</small></div><b>A VENIR</b></div>
                 <div><span>05</span><div><strong>Multijoueur</strong><small>Comptes, codes et synchronisation en direct</small></div><b>A VENIR</b></div>
