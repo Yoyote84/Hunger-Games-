@@ -1,0 +1,23 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Hunger Games Multiplayer",
+  description: "Cree tes tributs, compose ton arene et partage une simulation des Jeux.",
+  applicationName: "Hunger Games Multiplayer",
+  appleWebApp: { capable: true, title: "Hunger Games", statusBarStyle: "black-translucent" }
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#11130f"
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="fr">
+      <body>{children}</body>
+    </html>
+  );
+}
