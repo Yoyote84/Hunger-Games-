@@ -2,13 +2,13 @@
 
 Derniere mise a jour : 8 decembre 2026
 
-Version applicative actuelle : 0.6.2. Le code sponsor avec réserve visible est poussé sur main ; la validation CI/Vercel du changement est en cours.
+Version applicative actuelle : 0.6.3. Le système des mentors par district est intégré sur main ; GitHub Actions #63 a validé TypeScript, 31 tests et le build Next.js. Le déploiement Vercel est vérifié sur le commit précédent ; le nouveau statut Vercel reste à contrôler.
 
 ## 1. Etape actuelle
 
 **Etape actuelle : 4/6 — générateur d'arènes intégré ; CI, tests automatisés, build et déploiement vérifiés. La validation navigateur reste à effectuer.**
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit du générateur d'arènes déjà validé : f38518ce127cdc97b225f0f28e5dbf14427ae198. Les ajouts sponsors sont en 0.6.2 ; ils restent soumis à leur propre validation CI/Vercel et à un essai navigateur.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit du générateur d'arènes déjà validé : f38518ce127cdc97b225f0f28e5dbf14427ae198. Le système de mentors par district est en 0.6.3 ; CI validée sur le commit 1c0cc4a8fb0ba12830f734e36714c9cdb3ca9c1a. Les tests réels dans les navigateurs mobiles et ordinateurs restent à effectuer.
 
 ## 2. Étapes validées
 
@@ -60,7 +60,11 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [ ] Comptes ou accès invités
 - [ ] Codes de partie et inscriptions
 - [ ] Rôles organisateur, joueurs et spectateurs
-- [ ] Synchronisation du même état et de la timeline sur tous les appareils avec Supabase Realtime
+- [ ] Chaque joueur choisit un district de mentor à l'inscription ; ce choix reste fixe pour toute la partie.
+- [ ] Fonds distincts par district, visibles par le mentor concerné.
+- [ ] Le mentor aide uniquement les tributs de son district tant qu'il en reste un vivant.
+- [ ] Après élimination de tous les tributs de son district, il peut aider les autres survivants ou transférer son solde à un autre mentor.
+- [ ] Synchronisation des choix de district, fonds, transferts, parachutes et timeline sur tous les appareils avec Supabase Realtime
 
 ### Étape 6 — Finalisation
 - [ ] Sauvegardes serveur et reprise de partie
@@ -251,3 +255,21 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [ ] Étape 5 : attribuer un fonds à chaque compte de mentor et synchroniser les soldes, dépenses et parachutes avec Supabase Realtime.
 
 **Équilibrage :** les 2 000 crédits initiaux et le calcul du soutien quotidien sont des règles propres au simulateur, pas des montants officiels indiqués par les romans ou les films. Ils devront être ajustés après plusieurs parties.
+
+## Mentors attachés à un district — version 0.6.3 — 8 décembre 2026
+
+- [x] Au premier accès au panneau de parachutage, le joueur choisit un district parmi ceux présents dans la partie.
+- [x] Le choix est verrouillé pour toute la simulation et conservé sur l'appareil par identifiant de partie.
+- [x] Chaque district représenté possède une réserve propre ; les fonds et dépenses ne sont plus partagés entre tous les districts.
+- [x] Le catalogue n'affiche que les cadeaux finançables par la réserve du district choisi.
+- [x] Tant qu'au moins un tribut du district choisi est vivant, la carte de sponsor ne présente que les tributs de ce district.
+- [x] L'accès aux autres districts est débloqué seulement après l'élimination de tous les tributs du district du mentor.
+- [x] Après cette élimination, le mentor peut envoyer directement un cadeau à un autre survivant avec son solde restant.
+- [x] Il peut également transférer une somme vers la réserve d'un autre district encore représenté dans la partie.
+- [x] Les transferts entrants/sortants et les montants sont conservés dans l'historique de la simulation.
+- [x] Les anciennes réserves uniques sont conservées jusqu'au choix du district, y compris après un rechargement de la sauvegarde.
+- [x] Tests de règles ajoutés : 31/31 réussis ; TypeScript et build Next.js réussis sur GitHub Actions #63.
+- [ ] Essai réel du choix verrouillé, des livraisons par district et du transfert sur Android/ordinateur.
+- [ ] Étape 5 : attacher le district et les fonds à l'identité de chaque mentor côté serveur et synchroniser toutes les opérations en temps réel.
+
+**Limite actuelle :** la sélection du district est mémorisée dans le navigateur, et les réserves sont conservées dans la sauvegarde locale de simulation. Plusieurs appareils ne partagent pas encore la même partie ; le verrouillage d'identité et la circulation réelle des crédits entre mentors ne seront effectifs qu'avec les comptes/invitations et Supabase Realtime de l'étape 5.

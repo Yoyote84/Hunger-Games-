@@ -183,3 +183,17 @@
 - Vérification du solde dans le moteur au moment du largage.
 - Migration des anciennes sauvegardes sans perte de l'historique des parachutes.
 - La version locale utilise un fonds commun à la partie ; la séparation des réserves par compte de mentor et la synchronisation sont prévues à l'étape 5.
+
+## 2026-12-08 — Mentors fixes par district et transferts après élimination 0.6.3
+
+- Chaque joueur choisit un district de mentor parmi les districts présents dans la partie ; le choix est verrouillé jusqu'à la fin de la simulation et mémorisé par navigateur.
+- Remplacement du fonds commun par des réserves indépendantes pour chaque district représenté.
+- Le mentor ne voit et ne peut aider que les tributs de son district tant qu'au moins un y est vivant.
+- Une fois tous les tributs de son district éliminés, le mentor peut envoyer des cadeaux à des survivants d'autres districts avec son solde.
+- Après élimination complète, le mentor peut aussi transférer des crédits à un autre fonds de district représenté.
+- Les fonds par district, transferts et montants sont enregistrés dans la sauvegarde.
+- Migration améliorée : les réserves des anciennes sauvegardes restent conservées après rechargement et sont attribuées au district choisi.
+- Ajout de tests sur plusieurs tributs dans un même district, restrictions de ciblage, déblocage après élimination, transferts et migration.
+- Version applicative portée à 0.6.3.
+- GitHub Actions #63 : TypeScript réussi, 31 tests sur 31 réussis et build Next.js réussi.
+- Synchronisation réelle entre appareils et comptes des mentors : toujours prévue à l'étape 5 (Supabase Realtime).

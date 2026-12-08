@@ -53,11 +53,13 @@ Architecture, interface, navigation, configuration et base technique.
 - Comptes ou acces invites
 - Codes de partie et inscriptions
 - Organisateur, joueurs et spectateurs
-- Chaque joueur choisit directement un cadeau dans le catalogue et touche un tribut vivant sur la carte pour envoyer le parachute.
-- Aucun portefeuille individuel, aucune cagnotte à alimenter et aucun achat intermédiaire à gérer.
-- Prix sponsor calculé automatiquement par le jeu, avec hausse quotidienne ; les joueurs ne gèrent pas de monnaie.
-- Attribution automatique du mentor selon le district, sans écran ou choix supplémentaire.
-- Synchronisation des actions de sponsor et des parachutes sur tous les appareils avec Supabase Realtime
+- Chaque joueur choisit son district de mentor une seule fois à l'inscription ; ce district reste verrouillé pendant toute la partie.
+- Chaque district possède une réserve dédiée, consultable par son mentor ; les cadeaux non finançables ne sont pas proposés.
+- Tant qu'un tribut du district du mentor est vivant, les cadeaux ne peuvent viser que ce district.
+- Après l'élimination du dernier tribut de son district, le mentor peut viser les survivants des autres districts ou transférer une partie/tout son solde à un autre mentor.
+- Les prix sponsor augmentent quotidiennement ; les réserves et leurs apports sont calculés séparément par district.
+- Pas de dons manuels ni d'achats intermédiaires : le mentor choisit le cadeau et touche le tribut cible sur la carte.
+- Synchronisation des affectations de district, fonds, transferts, livraisons et chronologie sur tous les appareils avec Supabase Realtime
 - Meme evenement visible pour tous les participants
 
 **Statut : a venir.**
@@ -122,3 +124,7 @@ Le joueur ne gère plus de cagnotte et ne verse plus de crédits. Depuis la simu
 ## Mise à jour — réserve et décisions du mentor
 
 Le parcours direct reste inchangé : le joueur choisit un cadeau puis touche un tribut vivant sur la carte. La réserve du mentor est maintenant visible, le coût de chaque livraison est réellement débité et le catalogue ne présente que les cadeaux finançables au prix du jour. Un soutien supplémentaire arrive automatiquement à chaque nouveau jour selon le charisme et les performances des tributs. En version locale, le fonds est commun à la simulation ; l'étape 5 devra l'individualiser par compte de mentor et le synchroniser en direct.
+
+## Règles des mentors par district — version 0.6.3
+
+La version locale implémente déjà le choix unique d'un district par navigateur et par simulation, les fonds séparés, le ciblage limité à son district et le déblocage après élimination totale. Elle gère aussi les transferts vers les fonds d'autres districts représentés. L'étape 5 devra remplacer le verrouillage local par une affectation liée au compte du joueur, empêcher les changements en cours de partie et synchroniser les soldes et transferts sur tous les appareils. La version actuelle ne revendique pas encore ce multijoueur synchronisé.
