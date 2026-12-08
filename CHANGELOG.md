@@ -40,4 +40,14 @@
 - Ajout d'un ecran de repli si le MP4 manque.
 - Refonte des couleurs vers une ambiance retrofuturiste chaude : charbon, ivoire, or, rouge profond et mauve.
 - Ajout de textures et d'un traitement de l'aube et de l'arene florale.
-- Le fichier MP4 reste a ajouter manuellement dans public/media/hunger-games-intro.mp4.
+- Le fichier MP4 reste a ajouter manuellement dans public/media/Intro_HungerGames.mp4.
+
+## 2026-12-08 — Renommage du media et atelier de personnalisation
+
+- Nouveau nom obligatoire du media : `public/media/Intro_HungerGames.mp4`.
+- Retrait de l'ancien chemin `hunger-games-intro.mp4` dans l'application.
+- Ajout des palettes Capitole, District 12 et Arene florale.
+- Ajout du choix de couleur d'accent.
+- Ajout de champs pour modifier le titre et le sous-titre de l'en-tete.
+- Ajout d'une option pour afficher ou masquer l'introduction video.
+- Les preferences sont locales au navigateur en attendant la configuration globale cote serveur.
