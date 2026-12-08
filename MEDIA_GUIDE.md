@@ -1,24 +1,21 @@
 # Media du lancement
 
-Le site attend la video a cet emplacement exact :
+Le fichier video est deja present dans le depot a cet emplacement exact :
 
 `public/media/Intro_HungerGames.mp4`
 
-Le nom respecte les majuscules et le soulignement. L'ancien nom `hunger-games-intro.mp4` n'est plus utilise.
+Le doublon `hunger-games-intro.mp4` a ete supprime. Ne pas reintroduire cet ancien nom.
 
 Le composant d'ouverture lit le fichier automatiquement, en muet (restriction habituelle des navigateurs mobiles). Le visiteur peut activer le son puis entrer dans le site ou passer l'introduction.
 
-## Ajouter la video depuis GitHub sur Android
+## Verifier le media
 
-1. Telecharger le fichier `Intro_HungerGames.mp4` fourni dans cette conversation.
-2. Ouvrir le depot `Yoyote84/Hunger-Games-`.
-3. Ouvrir le dossier `public/media`.
-4. Choisir **Add file** puis **Upload files**.
-5. Selectionner `Intro_HungerGames.mp4` sans renommer le fichier.
-6. Committer sur la branche `main`.
-
-Le depot doit alors contenir `public/media/Intro_HungerGames.mp4`. Vercel lancera automatiquement un nouveau deploiement.
+1. Ouvrir le depot `Yoyote84/Hunger-Games-`.
+2. Aller dans le dossier `public/media`.
+3. Verifier que seul `Intro_HungerGames.mp4` est conserve (en plus du fichier technique `.gitkeep`).
+4. Une fois Vercel redeploye, ouvrir le site sur Android.
+5. Verifier la lecture muette, le bouton d'activation du son et le bouton « Entrer dans Panem ».
 
 ## Etat actuel
 
-L'ecran d'ouverture et son ecran de repli sont integres. Le chemin du composant est maintenant `/media/Intro_HungerGames.mp4`. Le MP4 n'est pas encore dans GitHub ; le repli est affiche tant que le fichier n'est pas present. Le statut du projet ne devra etre mis a jour qu'apres verification de lecture sur le site.
+Le fichier existe dans GitHub sur la branche `main` (1 532 090 octets). Le code de lancement utilise `/media/Intro_HungerGames.mp4`. La lecture sur un vrai navigateur mobile reste a confirmer.
