@@ -204,3 +204,17 @@
 - Le mentor destinataire peut recevoir des crédits même si tous ses tributs sont déjà éliminés, afin de les employer pour d'autres survivants.
 - Vérification GitHub Actions #65 : 32 tests réussis, TypeScript et build Next.js réussis.
 - Déploiement Vercel du commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : success.
+
+## 2026-12-08 — Socle multijoueur Supabase 0.7.0
+
+- Ajout de Supabase JS et d'un client navigateur utilisant uniquement l'URL et la clé publique anon.
+- Connexion invitée anonyme, création de salons et codes à six caractères, accès joueur/mentor ou spectateur.
+- Synchronisation de l'état de partie publié par l'organisateur via Supabase Realtime.
+- Contrôle du déroulement des Jeux réservé à l'organisateur ; les autres rôles consultent la simulation.
+- Inscription d'un tribut par joueur (nom, âge, district), avec validation et intégration à la liste de l'organisateur.
+- Choix du district mentor stocké dans la base et verrouillé pour toute la partie.
+- Demandes de parachutage et de transfert transmises à l'organisateur via une file Realtime ; le moteur sponsor existant applique les vérifications et les coûts.
+- Migration SQL : salons, membres, demandes sponsor, fonctions RPC, RLS et publication Realtime.
+- Guide de configuration Supabase dans supabase/README.md.
+- Version applicative portée à 0.7.0.
+- Configuration Supabase, test réel à deux appareils, reprise après déconnexion et validation complète : encore à faire ; l'étape 5 reste ouverte.

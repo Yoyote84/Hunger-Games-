@@ -2,13 +2,13 @@
 
 Derniere mise a jour : 8 decembre 2026
 
-Version applicative actuelle : 0.6.3. Le système des mentors par district est intégré sur main ; GitHub Actions #63 a validé TypeScript, 31 tests et le build Next.js. Le déploiement Vercel est vérifié sur le commit précédent ; le nouveau statut Vercel reste à contrôler.
+Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, inscriptions de tributs, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le code est en attente de configuration Supabase et de tests réels à deux appareils.
 
 ## 1. Etape actuelle
 
-**Etape actuelle : 4/6 — générateur d'arènes intégré ; CI, tests automatisés, build et déploiement vérifiés. La validation navigateur reste à effectuer.**
+**Étape actuelle : 5/6 — Multijoueur.** L'étape 4 reste intégrée mais non validée en navigateur. L'étape 5 dispose de son socle applicatif et SQL ; elle ne sera pas déclarée terminée avant configuration d'un projet Supabase et vérification sur au moins deux appareils.
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit du générateur d'arènes déjà validé : f38518ce127cdc97b225f0f28e5dbf14427ae198. Le système de mentors par district est en 0.6.3 ; dernier code validé sur le commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 (GitHub Actions #65 : 32 tests, TypeScript et build réussis ; Vercel : success). Les tests réels dans les navigateurs mobiles et ordinateurs restent à effectuer.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Version 0.7.0, socle multijoueur intégré dans les commits 1cd0855 à d3103dc. Le run GitHub Actions #71 a validé TypeScript, les tests narratifs et le build sur le commit f2a1f3134022f405cb1568c7edb34bbc805ab6db ; les commits suivants attendent leur propre CI. Le déploiement Vercel du dernier commit reste à contrôler.
 
 ## 2. Étapes validées
 
@@ -56,15 +56,21 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] Vérifier CI : TypeScript, 17 tests automatisés sur 17 et build de production (run GitHub Actions #46)
 - [ ] Tester plusieurs parties réelles sur mobile et ordinateur, et équilibrer la fréquence des événements de biome/météo
 
-### Étape 5 — Multijoueur
-- [ ] Comptes ou accès invités
-- [ ] Codes de partie et inscriptions
-- [ ] Rôles organisateur, joueurs et spectateurs
-- [ ] Chaque joueur choisit un district de mentor à l'inscription ; ce choix reste fixe pour toute la partie.
-- [ ] Fonds distincts par district, visibles par le mentor concerné.
-- [ ] Le mentor aide uniquement les tributs de son district tant qu'il en reste un vivant.
-- [ ] Après élimination de tous les tributs de son district, il peut aider les autres survivants ou transférer son solde à un autre mentor.
-- [ ] Synchronisation des choix de district, fonds, transferts, parachutes et timeline sur tous les appareils avec Supabase Realtime
+### Étape 5 — Multijoueur (étape actuelle)
+- [x] Accès invités anonymes via Supabase Auth ; aucune clé privée dans le navigateur.
+- [x] Création de salon avec code à six caractères et accès par code.
+- [x] Rôles organisateur, joueur/mentor et spectateur.
+- [x] Salon partagé avec liste des participants et présence des rôles.
+- [x] Inscription d'un tribut joueur (nom, âge, district) ; l'organisateur reçoit la fiche et choisit de l'inclure au roster.
+- [x] Publication de l'état complet par l'organisateur et réception en direct via Supabase Realtime.
+- [x] Contrôle de la progression réservé à l'organisateur ; joueurs et spectateurs consultent la même simulation.
+- [x] Choix de district mentor enregistré sur le serveur et verrouillé pour le membre dans la partie.
+- [x] Demandes de parachutage et de transfert des mentors transmises en temps réel à l'organisateur ; le moteur existant valide fonds, prix, district et survivants avant application.
+- [x] Migration SQL avec tables, fonctions RPC, RLS et publication Realtime ; guide de configuration ajouté dans supabase/README.md.
+- [ ] Créer/configurer le projet Supabase, activer les connexions anonymes, exécuter la migration et renseigner les variables Vercel.
+- [ ] Vérifier une création de salon, deux connexions, l'inscription d'un tribut, la progression partagée et un parachutage réel sur deux appareils.
+- [ ] Afficher aux mentors le statut final de leur demande sponsor et renforcer les contrôles serveur à l'étape 6.
+- [ ] Tester les cas de déconnexion/reconnexion, départ d'un joueur et fermeture de l'organisateur.
 
 ### Étape 6 — Finalisation
 - [ ] Sauvegardes serveur et reprise de partie
@@ -74,18 +80,16 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 
 ## 4. Dernière vérification effectuée
 
-- État source examiné : commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b, branche main.
-- Déploiement Vercel du commit source : statut success.
-- Fichier audio présent : public/audio/canon/The_Hunger_Games_Canon.mp3 (74 395 octets). Le lecteur de la console est maintenant aligné sur ce nom.
-- Commit de l'étape 4 : f38518ce127cdc97b225f0f28e5dbf14427ae198.
-- GitHub Actions run #46 : TypeScript réussi, 17/17 tests réussis, build Next.js réussi.
-- Vercel : statut success sur le commit f38518ce127cdc97b225f0f28e5dbf14427ae198.
-- Validation navigateur sur Android/ordinateur et équilibrage en parties réelles : en attente.
-- Supabase : non configuré ; aucune synchronisation multi-appareils n'est revendiquée.
+- Dépôt examiné avant modification ; branche main.
+- GitHub Actions #71 sur le commit f2a1f3134022f405cb1568c7edb34bbc805ab6db : TypeScript réussi, tests narratifs réussis, build Next.js réussi. Les commits suivants (migration SQL, stabilisation Realtime et contrôles de rôles) nécessitent la validation CI correspondante.
+- Le code ajoute @supabase/supabase-js, le client navigateur, le panneau multijoueur et la migration supabase/migrations/20261208000000_multiplayer.sql.
+- Vérification réelle de la base SQL non effectuée : aucun projet Supabase ni identifiant d'environnement n'est configuré dans ce dépôt.
+- Vercel : le dernier déploiement est en attente au moment de cette mise à jour.
+- Aucun test multi-appareils n'est revendiqué.
 
 ## 5. Prochaine action concrète
 
-Ouvrir le déploiement sur Android et ordinateur, lancer plusieurs parties, vérifier les tirages de biomes, les changements météo, les découvertes de ressources et les dangers avant de déclarer l'étape 4 terminée.
+Configurer Supabase en suivant supabase/README.md, exécuter la migration SQL, ajouter les deux variables publiques dans Vercel, puis vérifier un salon avec deux appareils avant de déclarer l'étape 5 terminée.
 
 ## Principes non negociables
 

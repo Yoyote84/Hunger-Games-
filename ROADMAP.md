@@ -50,19 +50,17 @@ Architecture, interface, navigation, configuration et base technique.
 **Statut : générateur et interface intégrés ; TypeScript, 17/17 tests, build Next.js et déploiement Vercel réussis sur le commit f38518ce. Tests réels sur mobile/ordinateur et équilibrage encore à faire ; l'étape n'est pas déclarée terminée.**
 
 ## Etape 5/6 — Multijoueur
-- Comptes ou acces invites
-- Codes de partie et inscriptions
-- Organisateur, joueurs et spectateurs
-- Chaque joueur choisit son district de mentor une seule fois à l'inscription ; ce district reste verrouillé pendant toute la partie.
-- Chaque district possède une réserve dédiée, consultable par son mentor ; les cadeaux non finançables ne sont pas proposés.
-- Tant qu'un tribut du district du mentor est vivant, les cadeaux ne peuvent viser que ce district.
-- Après l'élimination du dernier tribut de son district, le mentor peut viser les survivants des autres districts ou transférer une partie/tout son solde à un autre mentor.
-- Les prix sponsor augmentent quotidiennement ; les réserves et leurs apports sont calculés séparément par district.
-- Pas de dons manuels ni d'achats intermédiaires : le mentor choisit le cadeau et touche le tribut cible sur la carte.
-- Synchronisation des affectations de district, fonds, transferts, livraisons et chronologie sur tous les appareils avec Supabase Realtime
-- Meme evenement visible pour tous les participants
+- Connexion invitée anonyme avec Supabase Auth ; liaison à des comptes durables à compléter si souhaitée.
+- Création d'un salon, code à six caractères, accès joueur/mentor ou spectateur.
+- Liste des membres et inscription d'un tribut individuel (nom, âge, district) avant le lancement.
+- Le créateur du salon est l'organisateur ; lui seul lance, fait avancer, met en pause et publie l'état de la simulation.
+- Les autres appareils reçoivent la même simulation par Supabase Realtime.
+- Le choix du district mentor est sauvegardé sur le serveur et verrouillé par membre.
+- Les demandes de sponsors et de transferts sont envoyées à une file partagée ; l'organisateur les applique avec le moteur sponsor existant.
+- Le fonds de district, les prix, les règles d'éligibilité et les transferts continuent d'être contrôlés par lib/sponsorship.ts.
+- Schéma SQL, RLS, fonctions RPC et instructions de configuration dans supabase/.
 
-**Statut : a venir.**
+**Statut : socle de code intégré en 0.7.0. En attente de configuration Supabase, tests de deux appareils et contrôle des cas de déconnexion. Pas encore validée.
 
 ## Etape 6/6 — Finalisation
 - Sauvegardes serveur et reprise de partie

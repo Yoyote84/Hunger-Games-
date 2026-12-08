@@ -18,7 +18,8 @@ import {
   STORAGE_KEY
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
-import MultiplayerPanel, { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
+import MultiplayerPanel from "@/components/MultiplayerPanel";
+import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 
 type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "multiplayer" | "settings";
 
