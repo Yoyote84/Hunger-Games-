@@ -1015,7 +1015,7 @@ export default function Home() {
                     <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
                     <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
                   </div>
-                  <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation}>Lancer les Jeux <span>→</span></button>
+                  <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>
                   <p className="simulation-local-note">Défilement automatique : un événement toutes les {game.settings.eventIntervalSeconds} secondes. La pause et le passage manuel restent disponibles. La synchronisation entre appareils arrivera à l'étape 5.</p>
                 </section>
                 <section className="panel-card simulation-rules-card">
@@ -1034,13 +1034,13 @@ export default function Home() {
                   <div className="simulation-command-copy">
                     <span className="eyebrow">{simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + String(simulation.day).padStart(2, "0") + " · " + getPhaseLabel(simulation.phase).toUpperCase()}</span>
                     <h2>{simulation.status === "finished" ? "Le vainqueur est connu." : getPhaseLabel(simulation.phase) + " : la partie continue."}</h2>
-                    <p>{simulation.status === "finished" ? "La chronologie complète est conservée dans l'historique local de cette partie." : game.settings.automaticProgression ? (autoPaused ? "La narration est en pause. Reprends le direct ou passe un événement." : `La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`) : "Le défilement automatique est désactivé : utilise le bouton pour révéler chaque événement."}</p>
+                    <p>{simulation.status === "finished" ? "La chronologie complète est conservée {multiplayerSession ? "dans la partie partagée." : "dans l'historique local de cette partie."}" : game.settings.automaticProgression ? (autoPaused ? "La narration est en pause. Reprends le direct ou passe un événement." : `La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`) : "Le défilement automatique est désactivé : utilise le bouton pour révéler chaque événement."}</p>
                   </div>
                   <div className="simulation-command-actions">
-                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running"}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
-                    {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running"}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
+                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
+                    {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
                     <button className="button button-soft" onClick={toggleCannonSound}>{cannonSoundEnabled ? "Canon activé · Couper le son" : "Activer le son du canon"}</button>
-                    <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>
+                    {(!multiplayerSession || multiplayerSession.role === "organisateur") && <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>}
                   </div>
                 </section>
 
