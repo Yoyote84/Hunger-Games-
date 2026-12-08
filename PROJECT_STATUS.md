@@ -19,8 +19,8 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Interface francaise responsive
 - [x] Navigation entre tableau de bord, tributs et configuration
 - [x] Configuration initiale : 12 tributs, arene aleatoire, mortalite normale, controle organisateur, meteo activee
-- [ ] Executer une installation propre des dependances
-- [ ] Reussir le build de production Next.js
+- [x] Executer une installation propre des dependances (GitHub Actions)
+- [x] Reussir le build de production Next.js (GitHub Actions)
 - [ ] Verifier le site sur mobile et ordinateur
 - [ ] Relier le projet Vercel au depot GitHub et verifier un deploiement
 
@@ -49,13 +49,13 @@ Aucune etape n'est officiellement declaree terminee.
 
 - GitHub : depot Yoyote84/Hunger-Games- verifie vide avant initialisation.
 - GitHub : la premiere base de fichiers est maintenant presente sur main.
-- Tests TypeScript, installation npm, build Next.js et test navigateur : **pas encore executes**.
+- Installation npm, verification TypeScript et build Next.js : **reussis** dans GitHub Actions (run #2). Test navigateur et deploiement Vercel : pas encore verifies.
 - Vercel : connexion et premier deploiement non verifies.
 - Supabase : non configure.
 
 ## 5. Prochaine action concrete
 
-Installer les dependances, corriger toute erreur TypeScript/build, puis connecter le depot GitHub au projet Vercel existant et verifier le deploiement.
+Connecter le depot GitHub au projet Vercel existant, verifier le deploiement et tester le site dans un navigateur mobile.
 
 ## Principes non negociables
 
