@@ -32,3 +32,12 @@
 - Retablissement des reglages initiaux, de l'architecture cible, des principes non negociables et de la feuille de route depuis la page Fondation.
 - Adaptation de la navigation et des cartes Fondation aux petits ecrans.
 - Le createur de personnages est conserve.
+
+## 2026-12-08 — Ecran d'ouverture et identite visuelle
+
+- Ajout d'un ecran de lancement cinematographique.
+- Preparation de la lecture automatique muette, du bouton de son et de la commande de passage.
+- Ajout d'un ecran de repli si le MP4 manque.
+- Refonte des couleurs vers une ambiance retrofuturiste chaude : charbon, ivoire, or, rouge profond et mauve.
+- Ajout de textures et d'un traitement de l'aube et de l'arene florale.
+- Le fichier MP4 reste a ajouter manuellement dans public/media/hunger-games-intro.mp4.
