@@ -40,9 +40,9 @@ alter table public.hg_room_members enable row level security;
 alter table public.hg_sponsor_requests enable row level security;
 
 create or replace function public.is_hg_room_member(p_room_id uuid)
-returns boolean language sql stable security definer set search_path=public as $
+returns boolean language sql stable security definer set search_path=public as $function$
   select exists(select 1 from public.hg_room_members m where m.room_id=p_room_id and m.user_id=auth.uid());
-$;
+$function$;
 revoke all on function public.is_hg_room_member(uuid) from public;
 grant execute on function public.is_hg_room_member(uuid) to authenticated;
 
@@ -168,7 +168,7 @@ begin
 end; $$;
 
 create or replace function public.leave_hg_room(p_room_id uuid)
-returns void language plpgsql security definer set search_path=public as $
+returns void language plpgsql security definer set search_path=public as $function$
 declare v_role text;
 begin
   select role into v_role from public.hg_room_members where room_id=p_room_id and user_id=auth.uid();
