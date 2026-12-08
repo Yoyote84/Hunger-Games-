@@ -5,7 +5,8 @@ Site web francophone de simulation multijoueur inspire des mecanismes generiques
 ## Principes du projet
 - 12 tributs par défaut, configurable de 2 à 48.
 - Personnages personnalisables.
-- De 1 à 24 districts configurables, sans obligation de les remplir tous.
+- Les 12 districts de Panem restent fixes ; chaque tribut choisit l'un des 12 districts.
+- Plusieurs tributs peuvent provenir du même district.
 - Personnages non sélectionnés conservés en réserve.
 - Arènes aléatoires et météo activée.
 - Mortalite normale et progression controlee par l'organisateur.
@@ -38,11 +39,11 @@ Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance 
 
 ## Étape 3 — Moteur narratif
 
-La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, répartis sur 1 à 24 districts. Les autres fiches restent en réserve. Les événements défilent automatiquement (4 secondes par défaut), avec commandes de pause, reprise et passage manuel immédiat. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
+La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (4 secondes par défaut), avec commandes de pause, reprise et passage manuel immédiat. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
 
 Pour lancer une partie :
-1. Dans **Configuration**, choisir le nombre de tributs (2 à 48) et de districts (1 à 24).
-2. Dans **Mes tributs**, choisir les personnages qui participent et compléter leurs noms.
+1. Dans **Configuration**, choisir le nombre de tributs (2 à 48). Les 12 districts de Panem restent fixes.
+2. Dans **Mes tributs**, choisir les personnages qui participent, compléter leurs noms et affecter chacun à l'un des 12 districts.
 3. Ouvrir **Simulation** et lancer les Jeux.
 4. La narration avance automatiquement ; utilise **Mettre en pause**, **Reprendre la narration** ou **Passer l'événement maintenant** selon le rythme souhaité.
 

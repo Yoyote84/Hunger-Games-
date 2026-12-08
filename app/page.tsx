@@ -5,6 +5,7 @@ import { compressPortrait } from "@/lib/image";
 import {
   createId,
   createInitialGame,
+  DISTRICT_COUNT,
   emptyTribute,
   GameState,
   parseGame,
@@ -160,7 +161,7 @@ export default function Home() {
       return;
     }
     const next = {
-      ...emptyTribute((game.tributes.length % game.settings.districtCount) + 1, game.settings.districtCount),
+      ...emptyTribute((game.tributes.length % DISTRICT_COUNT) + 1),
       selectedForGame: selectedCount < game.settings.tributeLimit
     };
     setDraft(next);
@@ -357,16 +358,13 @@ export default function Home() {
     setGame((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));
   }
 
-  function configureRoster(tributeLimit: number, districtCount: number) {
+  function configureRoster(tributeLimit: number) {
     if (game.simulation?.status === "running") {
       setNotice("La taille de la partie ne peut pas changer pendant les Jeux.");
       return;
     }
     setGame((current) => {
-      let nextTributes = current.tributes.map((tribute) => ({
-        ...tribute,
-        district: Math.min(districtCount, Math.max(1, tribute.district))
-      }));
+      let nextTributes = [...current.tributes];
       let selected = nextTributes.filter((tribute) => tribute.selectedForGame).length;
       if (selected > tributeLimit) {
         let remaining = tributeLimit;
@@ -383,14 +381,14 @@ export default function Home() {
           return { ...tribute, selectedForGame: true };
         });
         while (needed > 0 && nextTributes.length < 48) {
-          const district = (nextTributes.length % districtCount) + 1;
-          nextTributes.push({ ...emptyTribute(district, districtCount), selectedForGame: true });
+          const district = (nextTributes.length % DISTRICT_COUNT) + 1;
+          nextTributes.push({ ...emptyTribute(district), selectedForGame: true });
           needed -= 1;
         }
       }
-      return { ...current, settings: { ...current.settings, tributeLimit, districtCount }, tributes: nextTributes };
+      return { ...current, settings: { ...current.settings, tributeLimit }, tributes: nextTributes };
     });
-    setNotice(`Configuration enregistrée : ${tributeLimit} participants et ${districtCount} district(s). Les personnages non retenus sont conservés en réserve.`);
+    setNotice(`Configuration enregistrée : ${tributeLimit} tributs. Les personnages non retenus sont conservés en réserve. Les 12 districts restent disponibles.`);
   }
 
   function launchSimulation() {
@@ -509,8 +507,8 @@ export default function Home() {
               </article>
               <article className="metric-card">
                 <span className="metric-caption">DISTRICTS</span>
-                <div className="metric-value">{game.settings.districtCount}</div>
-                <div className="metric-foot">Répartition libre sur les districts choisis</div>
+                <div className="metric-value">{DISTRICT_COUNT}</div>
+                <div className="metric-foot">Les 12 districts de Panem sont disponibles</div>
               </article>
               <article className="metric-card">
                 <span className="metric-caption">MORTALITE</span>
@@ -615,7 +613,7 @@ export default function Home() {
                 <div><span>Type d'arene</span><strong>Aleatoire</strong><small>Nouvelle arene par partie</small></div>
                 <div><span>Mortalite</span><strong>Normale</strong><small>Reglage standard</small></div>
                 <div><span>Deroulement</span><strong>Automatique</strong><small>Pause et passage manuel disponibles</small></div>
-                <div><span>Districts</span><strong>{game.settings.districtCount}</strong><small>De 1 à 24 districts</small></div>
+                <div><span>Districts</span><strong>{DISTRICT_COUNT}</strong><small>Les 12 districts fixes de Panem</small></div>
                 <div><span>Meteo</span><strong>{game.settings.weather ? "Activee" : "Desactivee"}</strong><small>Influence prévue sur les événements</small></div>
                 <div><span>Sauvegarde</span><strong>{game.settings.autoSave ? "Locale active" : "Desactivee"}</strong><small>Sur cet appareil uniquement</small></div>
               </div>
@@ -675,7 +673,7 @@ export default function Home() {
               <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un personnage..." /></label>
               <select className="filter-select" value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)} aria-label="Filtrer par district">
                 <option value="all">Tous les districts</option>
-                {Array.from({ length: game.settings.districtCount }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
+                {Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
               </select>
               <div className="toolbar-spacer" />
               <button className="button button-soft" onClick={exportTributes}>↓ Exporter</button>
@@ -828,15 +826,13 @@ export default function Home() {
             <section className="panel-card settings-panel">
               <div className="settings-row">
                 <div><strong>Nombre de tributs</strong><p>Choisis un groupe de 2 à 48 personnages. Les autres fiches restent dans la réserve.</p></div>
-                <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value), game.settings.districtCount)}>
+                <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value))}>
                   {Array.from({ length: 47 }, (_, index) => <option value={index + 2} key={index}>{index + 2} tributs</option>)}
                 </select>
               </div>
               <div className="settings-row">
-                <div><strong>Nombre de districts</strong><p>Choisis librement de 1 à 24 districts. Il n'est pas nécessaire de remplir chaque district.</p></div>
-                <select className="filter-select setting-select" value={game.settings.districtCount} onChange={(event) => configureRoster(game.settings.tributeLimit, Number(event.target.value))}>
-                  {Array.from({ length: 24 }, (_, index) => <option value={index + 1} key={index}>{index + 1} district(s)</option>)}
-                </select>
+                <div><strong>Districts de Panem</strong><p>Les 12 districts restent fixes. Chaque fiche peut être affectée librement à l'un d'eux ; plusieurs tributs peuvent venir du même district.</p></div>
+                <div className="setting-value">12 districts</div>
               </div>
               <div className="settings-row">
                 <div><strong>Generation de l'arene</strong><p>Une arene sera tiree aleatoirement pour chaque partie.</p></div>
@@ -951,7 +947,7 @@ export default function Home() {
               <div className="form-grid">
                 <label className="field field-wide">Nom du personnage<input autoFocus value={draft.name} onChange={(event) => updateDraftField("name", event.target.value)} placeholder="Ex. Katniss Everdeen" maxLength={48} /></label>
                 <label className="field">Age<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
-                <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: game.settings.districtCount }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
+                <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
                 <label className="field">Pronoms<input value={draft.pronouns} onChange={(event) => updateDraftField("pronouns", event.target.value)} placeholder="il/elle" maxLength={24} /></label>
                 <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Inclure dans la prochaine partie</strong><small>Décoche pour garder ce personnage en réserve, sans le supprimer.</small></span></label>
                 <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Personnalite, histoire, apparence, motivations..." rows={3} maxLength={600} /></label>

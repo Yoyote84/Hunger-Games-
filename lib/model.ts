@@ -1,4 +1,5 @@
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
+export const DISTRICT_COUNT = 12;
 
 export const STAT_DEFINITIONS = [
   { key: "force", label: "Force", icon: "✦" },
@@ -33,7 +34,6 @@ export interface Tribute {
 
 export interface GameSettings {
   tributeLimit: number;
-  districtCount: number;
   automaticProgression: boolean;
   eventIntervalSeconds: number;
   arenaMode: "random";
@@ -98,7 +98,6 @@ export interface GameState {
 
 export const DEFAULT_SETTINGS: GameSettings = {
   tributeLimit: 12,
-  districtCount: 12,
   automaticProgression: true,
   eventIntervalSeconds: 4,
   arenaMode: "random",
@@ -114,13 +113,13 @@ export function createId(): string {
   return "tribut-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
 }
 
-export function emptyTribute(slot = 1, districtCount = 12): Tribute {
+export function emptyTribute(slot = 1): Tribute {
   return {
     id: createId(),
     selectedForGame: true,
     name: "",
     age: 18,
-    district: Math.min(districtCount, Math.max(1, slot)),
+    district: Math.min(DISTRICT_COUNT, Math.max(1, slot)),
     pronouns: "il/elle",
     portrait: "",
     description: "",
@@ -154,7 +153,6 @@ export function parseGame(value: unknown): GameState {
     ...DEFAULT_SETTINGS,
     ...rawSettings,
     tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, 48),
-    districtCount: clampInteger(rawSettings.districtCount, 12, 1, 24),
     automaticProgression: typeof rawSettings.automaticProgression === "boolean" ? rawSettings.automaticProgression : true,
     eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 4, 2, 30),
     arenaMode: "random",
@@ -171,13 +169,13 @@ export function parseGame(value: unknown): GameState {
     const selectedForGame = requestedSelection && selectedCount < settings.tributeLimit;
     if (selectedForGame) selectedCount += 1;
     return {
-      ...emptyTribute(index + 1, settings.districtCount),
+      ...emptyTribute(index + 1),
       ...item,
       id: typeof item.id === "string" ? item.id : createId(),
       selectedForGame,
       name: typeof item.name === "string" ? item.name : "",
       age: Number.isFinite(item.age) ? Math.min(99, Math.max(10, Number(item.age))) : 18,
-      district: Number.isFinite(item.district) ? Math.min(settings.districtCount, Math.max(1, Number(item.district))) : ((index % settings.districtCount) + 1),
+      district: Number.isFinite(item.district) ? Math.min(DISTRICT_COUNT, Math.max(1, Number(item.district))) : ((index % DISTRICT_COUNT) + 1),
       pronouns: typeof item.pronouns === "string" ? item.pronouns : "il/elle",
       portrait: typeof item.portrait === "string" ? item.portrait : "",
       description: typeof item.description === "string" ? item.description : "",

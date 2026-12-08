@@ -94,3 +94,13 @@
 - Extension des tests : groupes de 2, 4, 12, 24 et 48 tributs, limites invalides et nom obligatoire.
 - Toujours aucune génération narrative par IA ni aucun appel à une API d'IA.
 - La synchronisation multi-appareils n'est pas encore implémentée ; elle reste prévue à l'étape 5.
+
+
+## 2026-12-08 — Correction du modèle des districts
+
+- Correction de la configuration : Panem conserve toujours ses 12 districts fixes.
+- Suppression du réglage qui proposait à tort de choisir entre 1 et 24 districts.
+- Chaque fiche de tribut propose toujours les Districts 1 à 12.
+- Plusieurs tributs peuvent appartenir au même district ; le nombre de tributs (2 à 48) est indépendant.
+- Les anciennes sauvegardes sont ramenées aux districts 1 à 12 sans supprimer les personnages.
+- Ajout d'un test pour 48 tributs dans le même district et pour la normalisation des anciennes sauvegardes.

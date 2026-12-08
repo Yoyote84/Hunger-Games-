@@ -31,7 +31,8 @@ Architecture, interface, navigation, configuration et base technique.
 - 25 événements fixes, tirés par poids selon la phase et les aptitudes
 - Éliminations, blessures, soins, alliances et chronologie conservée
 - Progression automatique configurable, pause/reprise et passage manuel immédiat
-- Taille des parties de 2 à 48 tributs et 1 à 24 districts, sans obligation de remplir chaque district
+- Taille des parties de 2 à 48 tributs
+- 12 districts fixes ; chaque tribut choisit un district de 1 à 12 et plusieurs tributs peuvent partager un district
 - Réserve de personnages non sélectionnés conservée
 
 **Statut : moteur intégré avec défilement automatique et groupes configurables ; tests CI et validation dans un navigateur réel à confirmer pour cette mise à jour. La synchronisation entre appareils reste à l'étape 5.**
@@ -75,6 +76,7 @@ La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, d
 ## Ajustements de jouabilité — 8 décembre 2026
 
 - Le moteur ne force plus un groupe de douze : minimum 2, maximum 48.
-- Le nombre de districts peut être choisi indépendamment entre 1 et 24.
+- Les 12 districts restent fixes et chaque tribut peut appartenir à l'un d'eux.
+- Le nombre de tributs (2 à 48) est indépendant du nombre de districts ; les doublons de district sont autorisés.
 - Les fiches qui ne participent pas restent en réserve et peuvent être réintégrées plus tard.
 - La narration avance seule, 4 secondes par événement par défaut ; pause, reprise et passage manuel restent possibles.

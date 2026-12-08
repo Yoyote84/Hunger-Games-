@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
+import { createInitialGame, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -99,4 +100,27 @@ test("les alliances déclarées sur les fiches sont actives dès le départ", ()
   assert.equal(state.alliances.length, 2);
   assert.ok(state.alliances.some((entry) => entry.memberIds.includes(tributes[0].id) && entry.memberIds.includes(tributes[1].id)));
   assert.ok(state.alliances.every((entry) => entry.formedAtSequence === 0));
+});
+
+
+test("les 12 districts restent fixes et tous les tributs peuvent choisir le même district", () => {
+  const legacyGame = createInitialGame();
+  const legacy = {
+    ...legacyGame,
+    settings: { ...legacyGame.settings, districtCount: 24 },
+    tributes: makeTributes(48).map((tribute, index) => ({
+      ...tribute,
+      district: index < 12 ? index + 1 : 24
+    }))
+  };
+  const parsed = parseGame(legacy);
+  assert.equal(DISTRICT_COUNT, 12);
+  assert.equal(parsed.tributes.length, 48);
+  assert.ok(parsed.tributes.every((tribute) => tribute.district >= 1 && tribute.district <= 12));
+  assert.equal(parsed.tributes[47].district, 12);
+
+  const sameDistrict = makeTributes(48).map((tribute) => ({ ...tribute, district: 12 }));
+  const simulation = startSimulation(sameDistrict);
+  assert.equal(simulation.roster.length, 48);
+  assert.ok(sameDistrict.every((tribute) => tribute.district === 12));
 });

@@ -20,7 +20,9 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Navigation separee entre accueil, fondation de l'etape 1, tributs et configuration
 - [x] Page Fondation autonome avec architecture technique, reglages initiaux, principes et feuille de route
 - [x] Configuration initiale : 12 tributs par défaut, arène aléatoire, mortalité normale et météo activée
-- [x] Taille de partie configurable de 2 à 48 tributs et de 1 à 24 districts
+- [x] Taille de partie configurable de 2 à 48 tributs
+- [x] 12 districts fixes, sélectionnables individuellement sur chaque fiche de tribut
+- [x] Plusieurs tributs peuvent être affectés au même district
 - [x] Personnages non sélectionnés conservés en réserve, sans suppression
 - [x] Executer une installation propre des dependances (GitHub Actions)
 - [x] Reussir le build de production Next.js (GitHub Actions)
@@ -156,7 +158,8 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 ## Mise à jour — narration automatique et groupes personnalisables — 8 décembre 2026
 
 - Le lancement accepte désormais de 2 à 48 tributs ; 12 reste la valeur initiale.
-- Le nombre de districts est réglable indépendamment de 1 à 24. Aucun district ne doit obligatoirement contenir deux tributs.
+- Les 12 districts de Panem sont fixes et restent tous sélectionnables sur chaque fiche.
+- Le nombre de tributs est indépendant des districts : jusqu'à 48, avec plusieurs tributs possibles dans un même district.
 - Chaque personnage peut être inclus dans la prochaine partie ou conservé en réserve. La réduction du groupe ne supprime pas les fiches.
 - Les événements avancent automatiquement toutes les 4 secondes par défaut ; le rythme peut être réglé de 2 à 30 secondes.
 - Pendant la simulation, l'organisateur peut mettre en pause, reprendre ou passer immédiatement l'événement.
@@ -164,3 +167,13 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - Limite inchangée : cette lecture automatique tourne dans le navigateur local. La diffusion synchronisée en direct entre plusieurs appareils relève toujours de l'étape 5 (Supabase Realtime).
 
 **Vérifications de cette mise à jour :** commit et CI à confirmer ; test sur navigateur Android non encore effectué.
+
+
+## Correction des districts — 8 décembre 2026
+
+- Les districts de Panem sont fixes : il y en a toujours 12 dans la configuration du site.
+- Chaque tribut choisit librement un district parmi les districts 1 à 12.
+- Plusieurs tributs peuvent provenir du même district ; aucune règle de deux tributs par district n'est imposée au simulateur personnalisé.
+- Le nombre de tributs reste réglable indépendamment, de 2 à 48.
+- Les sauvegardes créées avec l'ancien réglage expérimental de 1 à 24 districts sont normalisées sur les districts 1 à 12. Les fiches de personnages sont conservées.
+- Nouvelle vérification ajoutée : 48 tributs peuvent être affectés au même district, et les anciens numéros de district supérieurs à 12 sont ramenés dans la plage valide.

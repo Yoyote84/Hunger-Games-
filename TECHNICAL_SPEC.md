@@ -13,7 +13,8 @@ Un site web multijoueur en francais pour creer des personnages et suivre ensembl
 
 ## Configuration initiale
 - 12 tributs par défaut ; quantité configurable de 2 à 48.
-- Nombre de districts configurable de 1 à 24 ; aucun remplissage obligatoire par district.
+- 12 districts fixes (Districts 1 à 12), sélectionnables individuellement pour chaque tribut.
+- Plusieurs tributs peuvent venir du même district ; le nombre de tributs reste indépendant, de 2 à 48.
 - Arène aléatoire.
 - Mortalite normale.
 - Progression automatique des événements par défaut, avec pause, reprise et passage manuel.
@@ -80,12 +81,12 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 1. Le lancement exige le nombre configuré (2 à 48) de personnages retenus et nommés.
 2. Le prologue est un texte fixe qui annonce le nombre réel de participants.
 3. Les événements s'enchaînent automatiquement selon l'intervalle choisi ; pause, reprise et passage immédiat restent disponibles.
-3. Chaque définition possède une phase, un poids, un effet et un texte préécrit.
-4. Les statistiques influencent les tirages des acteurs et des cibles.
-5. Le bain de sang comporte trois événements ; une journée et une nuit comportent chacune deux événements.
-6. Un ravitaillement survient après la nuit du deuxième jour, puis tous les deux jours.
-7. La finale commence lorsqu'il reste trois tributs ou moins et se poursuit jusqu'à ce qu'un seul vainqueur subsiste.
-8. Une simulation en cours est sauvegardée sur l'appareil actuel. Les personnages sont verrouillés pendant son déroulement.
+4. Chaque définition possède une phase, un poids, un effet et un texte préécrit.
+5. Les statistiques influencent les tirages des acteurs et des cibles.
+6. Le bain de sang comporte trois événements ; une journée et une nuit comportent chacune deux événements.
+7. Un ravitaillement survient après la nuit du deuxième jour, puis tous les deux jours.
+8. La finale commence lorsqu'il reste trois tributs ou moins et se poursuit jusqu'à ce qu'un seul vainqueur subsiste.
+9. Une simulation en cours est sauvegardée sur l'appareil actuel. Les personnages sont verrouillés pendant son déroulement.
 
 ### Limites connues
 - Le défilement automatique fonctionne dans le navigateur qui exécute la partie ; il ne synchronise pas encore les autres appareils.
@@ -104,7 +105,8 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 ## Taille du groupe et lecture automatique — version 0.4.0
 
 - `GameSettings.tributeLimit` est compris entre 2 et 48 (12 par défaut).
-- `GameSettings.districtCount` est compris entre 1 et 24 (12 par défaut).
+- `DISTRICT_COUNT` fixe à 12 le nombre de districts disponibles.
+- `Tribute.district` est toujours compris entre 1 et 12, sans unicité requise entre les tributs.
 - `Tribute.selectedForGame` distingue les participants actifs des personnages en réserve. Les personnages non retenus restent dans la bibliothèque locale.
 - `GameSettings.automaticProgression` active la progression périodique ; `eventIntervalSeconds` règle l'intervalle de 2 à 30 secondes.
 - La console permet de mettre en pause, reprendre ou avancer immédiatement d'un événement.
