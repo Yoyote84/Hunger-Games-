@@ -54,3 +54,10 @@ Architecture, interface, navigation, configuration et base technique.
 - Tests complets, deploiement et documentation
 
 **Statut : a venir.**
+
+
+## Direction artistique — interface globale
+
+La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, du Capitole monumental et du contraste entre l'aube doree, les compositions florales colorees et la menace de l'arene. L'interface utilise une palette de charbon chaud, ivoire, or patine, rouge profond et mauve floral. L'ecran d'ouverture accueille la video fournie par l'utilisateur.
+
+**Statut :** styles et ecran d'ouverture integres ; fichier video et verification mobile restent a faire.
