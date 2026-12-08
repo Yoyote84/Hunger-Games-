@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
-import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
+import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, parseGame } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
@@ -431,4 +431,23 @@ test("les anciennes sauvegardes perdent les cagnottes mais gardent l'historique 
   assert.equal("fundsByTribute" in parsed.simulation.sponsorship, false);
   assert.equal("contributions" in parsed.simulation.sponsorship, false);
   assert.equal(parsed.simulation.roster[0].sponsorItems.length, 0);
+});
+
+
+test("une fiche joueur complète conserve portrait, statistiques, traits et relations après synchronisation JSON", () => {
+  const tribute = {
+    ...emptyTribute(7),
+    id: "player-custom-tribute",
+    name: "Tribut personnalisé",
+    age: 24,
+    pronouns: "elle",
+    portrait: "data:image/jpeg;base64,portrait-compresse",
+    description: "Une fiche créée par un joueur depuis un autre appareil.",
+    stats: { force: 8, agilite: 7, intelligence: 6, survie: 9, charisme: 5, discretion: 4 },
+    traits: ["Loyale", "Observatrice"],
+    relations: [{ targetId: "another-tribute", type: "alliance" }]
+  };
+  const saved = { ...createInitialGame(), tributes: [tribute] };
+  const restored = parseGame(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(restored.tributes[0], tribute);
 });

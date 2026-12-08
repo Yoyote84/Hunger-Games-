@@ -239,3 +239,16 @@
 - Les deux variables sont ciblées sur Production, Preview et Development ; présence relue et confirmée via Vercel.
 - Seule la clé publique Supabase publishable est utilisée ; aucune clé service_role n'est exposée.
 - Le redéploiement et le test réel à deux appareils restent à faire.
+
+
+## 2026-12-09 — Créateur de personnage complet pour les joueurs multijoueurs
+
+- Correction du parcours d'inscription : le rôle « Joueur / mentor » peut ouvrir « Mon personnage » au lieu de voir le créateur de tributs désactivé.
+- Réutilisation du créateur existant : portrait compressé, nom, âge, district, pronoms, description, six statistiques, traits et relations.
+- Chaque joueur ne voit et ne modifie que sa propre fiche ; les spectateurs gardent l'accès en lecture seule.
+- Enregistrement de la fiche complète par la RPC Supabase `submit_hg_tribute`, avant le lancement des Jeux.
+- L'organisateur importe la fiche complète dans le roster partagé ; les modifications d'une fiche existante sont synchronisées par identifiant au lieu de créer un doublon.
+- Le joueur peut ouvrir le créateur depuis le panneau du salon et depuis la navigation « Mon personnage ».
+- GitHub Actions #83 : TypeScript réussi, 32/32 tests existants réussis et build Next.js réussi.
+- Vercel : déploiement Production READY sur le commit `e143c6745e5caa39a94562d42320f3217adc38eb`.
+- Test réel à deux appareils non encore effectué ; l'étape 5 reste ouverte.

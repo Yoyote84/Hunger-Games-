@@ -52,7 +52,9 @@ Architecture, interface, navigation, configuration et base technique.
 ## Etape 5/6 — Multijoueur
 - Connexion invitée anonyme avec Supabase Auth ; liaison à des comptes durables à compléter si souhaitée.
 - Création d'un salon, code à six caractères, accès joueur/mentor ou spectateur.
-- Liste des membres et inscription d'un tribut individuel (nom, âge, district) avant le lancement.
+- Chaque joueur crée son propre tribut depuis le créateur complet déjà utilisé par l'organisateur : portrait, âge, district, pronoms, description, six statistiques, traits et relations.
+- Chaque joueur ne peut modifier que sa propre fiche ; elle est enregistrée par RPC dans le membre du salon et importée dans le roster de l'organisateur.
+- Les modifications remplacent la fiche existante du joueur et ne créent pas de doublon.
 - Le créateur du salon est l'organisateur ; lui seul lance, fait avancer, met en pause et publie l'état de la simulation.
 - Les autres appareils reçoivent la même simulation par Supabase Realtime.
 - Le choix du district mentor est sauvegardé sur le serveur et verrouillé par membre.
@@ -60,7 +62,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Le fonds de district, les prix, les règles d'éligibilité et les transferts continuent d'être contrôlés par lib/sponsorship.ts.
 - Schéma SQL, RLS, fonctions RPC et instructions de configuration dans supabase/.
 
-**Statut : schéma installé sur le projet Supabase Hunger games ; RLS et publication Realtime vérifiées. Anonymous Sign-Ins confirmé activé ; variables publiques présentes dans Vercel sur les trois environnements. En attente du redéploiement avec ces variables et des essais à deux appareils. Pas encore validée.
+**Statut : schéma installé et vérifié sur Supabase ; Anonymous Sign-Ins et variables Vercel configurés. Créateur complet joueur déployé ; TypeScript, tests et build réussis (GitHub Actions #83) ; déploiement Vercel READY. L'essai réel à deux appareils reste obligatoire : étape 5 non validée.
 
 ## Etape 6/6 — Finalisation
 - Sauvegardes serveur et reprise de partie
