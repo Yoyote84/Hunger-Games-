@@ -173,3 +173,13 @@
 - Le mentor est attribué automatiquement selon le district et intervient dans le texte préécrit de livraison ; le District 12 est associé à Haymitch Abernathy.
 - Migration compatible : les anciennes livraisons et leur chronologie sont conservées ; les vieilles cagnottes et contributions ne sont plus utilisées.
 - Ajout de tests pour l'envoi direct, le refus des tributs éliminés et la migration des anciennes sauvegardes.
+
+## 2026-12-08 — Fonds visibles des mentors et catalogue finançable 0.6.2
+
+- Réserve de départ de 2 000 crédits affichée dans le panneau de largage.
+- Déduction réelle du prix de chaque parachute et suivi des dépenses.
+- Soutien sponsor automatique à chaque nouveau jour, calculé selon le charisme moyen des tributs vivants et leurs performances.
+- Catalogue filtré pour ne montrer que les cadeaux que la réserve permet effectivement d'envoyer.
+- Vérification du solde dans le moteur au moment du largage.
+- Migration des anciennes sauvegardes sans perte de l'historique des parachutes.
+- La version locale utilise un fonds commun à la partie ; la séparation des réserves par compte de mentor et la synchronisation sont prévues à l'étape 5.

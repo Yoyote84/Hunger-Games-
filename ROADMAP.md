@@ -104,7 +104,7 @@ Le travail est passé à l'étape 4/6. Les étapes 1 à 3 restent intégrées ma
 - Vérification de lecture réelle des sept vidéos sur mobile et ordinateur encore requise.
 
 
-## Extension — mécénat des sponsors
+## Historique — première extension de mécénat des sponsors (remplacée)
 
 - Catalogue de 26 cadeaux documentés/inspirés des différentes éditions : nourriture, eau, médicaments, outils et armes.
 - Chaque profil de sponsor possède un portefeuille fictif local ; il choisit un tribut vivant et verse des crédits à son fonds.
@@ -118,3 +118,7 @@ Le travail est passé à l'étape 4/6. Les étapes 1 à 3 restent intégrées ma
 ## Correction du mécénat — envoi direct depuis la carte
 
 Le joueur ne gère plus de cagnotte et ne verse plus de crédits. Depuis la simulation, il choisit simplement un cadeau, puis touche le tribut sur la carte interactive pour déclencher immédiatement le parachute. La hausse de prix reste calculée par le moteur et inscrite dans l'historique ; elle n'est pas débitée à l'utilisateur. Le mentor est affecté automatiquement par district et intervient uniquement dans la narration. Les anciennes livraisons sont préservées.
+
+## Mise à jour — réserve et décisions du mentor
+
+Le parcours direct reste inchangé : le joueur choisit un cadeau puis touche un tribut vivant sur la carte. La réserve du mentor est maintenant visible, le coût de chaque livraison est réellement débité et le catalogue ne présente que les cadeaux finançables au prix du jour. Un soutien supplémentaire arrive automatiquement à chaque nouveau jour selon le charisme et les performances des tributs. En version locale, le fonds est commun à la simulation ; l'étape 5 devra l'individualiser par compte de mentor et le synchroniser en direct.

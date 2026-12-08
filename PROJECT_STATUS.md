@@ -2,11 +2,13 @@
 
 Derniere mise a jour : 8 decembre 2026
 
+Version applicative actuelle : 0.6.2. Le code sponsor avec réserve visible est poussé sur main ; la validation CI/Vercel du changement est en cours.
+
 ## 1. Etape actuelle
 
 **Etape actuelle : 4/6 — générateur d'arènes intégré ; CI, tests automatisés, build et déploiement vérifiés. La validation navigateur reste à effectuer.**
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit de l'étape 4 vérifié : f38518ce127cdc97b225f0f28e5dbf14427ae198. Version : 0.5.0.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit du générateur d'arènes déjà validé : f38518ce127cdc97b225f0f28e5dbf14427ae198. Les ajouts sponsors sont en 0.6.2 ; ils restent soumis à leur propre validation CI/Vercel et à un essai navigateur.
 
 ## 2. Étapes validées
 
@@ -236,3 +238,16 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [x] Les livraisons déjà réalisées sont conservées lors de la migration des anciennes sauvegardes ; les anciens fonds et dons ne sont plus utilisés.
 - [ ] Vérification visuelle et tactile dans le navigateur mobile et ordinateur.
 - [ ] Synchronisation des choix et livraisons entre joueurs via Supabase Realtime à l'étape 5.
+
+## Mise à jour des fonds des mentors — 8 décembre 2026
+
+- [x] Réserve de 2 000 crédits visible dès le début de la simulation locale.
+- [x] Chaque envoi débite réellement la réserve et actualise les totaux reçus/dépensés.
+- [x] Le sélecteur n'affiche que les cadeaux dont le prix du jour est couvert par le solde.
+- [x] Le moteur revérifie le montant au moment du largage afin qu'un cadeau non finançable ne puisse pas partir.
+- [x] Un soutien sponsor automatique est versé une seule fois à chaque nouveau jour ; son montant dépend du charisme moyen des tributs vivants et de leurs éliminations.
+- [x] Les sauvegardes existantes conservent les livraisons historiques ; les parties sans nouveau solde reçoivent le capital initial de 2 000 crédits.
+- [ ] Validation visuelle et tactile sur Android et ordinateur.
+- [ ] Étape 5 : attribuer un fonds à chaque compte de mentor et synchroniser les soldes, dépenses et parachutes avec Supabase Realtime.
+
+**Équilibrage :** les 2 000 crédits initiaux et le calcul du soutien quotidien sont des règles propres au simulateur, pas des montants officiels indiqués par les romans ou les films. Ils devront être ajustés après plusieurs parties.
