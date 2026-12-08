@@ -23,7 +23,7 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Executer une installation propre des dependances (GitHub Actions)
 - [x] Reussir le build de production Next.js (GitHub Actions)
 - [ ] Verifier le site sur mobile et ordinateur apres deploiement
-- [ ] Relier le projet Vercel au depot GitHub et verifier un deploiement
+- [x] Relier le projet Vercel au depot GitHub et verifier un deploiement
 
 ### Etape 2 — Createur de personnages
 - [x] 12 emplacements initiaux de tributs
