@@ -8,7 +8,7 @@ Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégré
 
 **Étape actuelle : 5/6 — Multijoueur.** L'étape 4 reste intégrée mais non validée en navigateur. L'étape 5 dispose de son socle applicatif et SQL ; elle ne sera pas déclarée terminée avant configuration d'un projet Supabase et vérification sur au moins deux appareils.
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Version 0.7.0, socle multijoueur intégré dans les commits 1cd0855 à d3103dc. Le run GitHub Actions #71 a validé TypeScript, les tests narratifs et le build sur le commit f2a1f3134022f405cb1568c7edb34bbc805ab6db ; les commits suivants attendent leur propre CI. Le déploiement Vercel du dernier commit reste à contrôler.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit de code multijoueur vérifié : b6742225f78614d147cb62b1ac399c5382742aa5. GitHub Actions #79 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi. Vercel : success sur ce commit. Les identifiants Supabase ne sont pas encore configurés et les tests réels à deux appareils restent à effectuer.
 
 ## 2. Étapes validées
 
@@ -81,10 +81,11 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Version 0.7.0,
 ## 4. Dernière vérification effectuée
 
 - Dépôt examiné avant modification ; branche main.
-- GitHub Actions #71 sur le commit f2a1f3134022f405cb1568c7edb34bbc805ab6db : TypeScript réussi, tests narratifs réussis, build Next.js réussi. Les commits suivants (migration SQL, stabilisation Realtime et contrôles de rôles) nécessitent la validation CI correspondante.
-- Le code ajoute @supabase/supabase-js, le client navigateur, le panneau multijoueur et la migration supabase/migrations/20261208000000_multiplayer.sql.
+- GitHub Actions #79 sur le commit b6742225f78614d147cb62b1ac399c5382742aa5 : TypeScript réussi, 32/32 tests narratifs réussis et build Next.js réussi.
+- Vercel : success sur le commit b6742225f78614d147cb62b1ac399c5382742aa5.
+- Le code ajoute @supabase/supabase-js, le client navigateur, le panneau multijoueur, les statuts des demandes sponsors et la migration supabase/migrations/20261208000000_multiplayer.sql.
 - Vérification réelle de la base SQL non effectuée : aucun projet Supabase ni identifiant d'environnement n'est configuré dans ce dépôt.
-- Vercel : le dernier déploiement est en attente au moment de cette mise à jour.
+- Aucun test multi-appareils n'est revendiqué.
 - Aucun test multi-appareils n'est revendiqué.
 
 ## 5. Prochaine action concrète

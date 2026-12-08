@@ -214,6 +214,7 @@
 - Inscription d'un tribut par joueur (nom, âge, district), avec validation et intégration à la liste de l'organisateur.
 - Choix du district mentor stocké dans la base et verrouillé pour toute la partie.
 - Demandes de parachutage et de transfert transmises à l'organisateur via une file Realtime ; le moteur sponsor existant applique les vérifications et les coûts.
+- Affichage aux mentors du statut de chaque demande (en attente, validée ou refusée) et reprise des demandes encore en attente lorsque l'organisateur se reconnecte.
 - Migration SQL : salons, membres, demandes sponsor, fonctions RPC, RLS et publication Realtime.
 - Guide de configuration Supabase dans supabase/README.md.
 - Version applicative portée à 0.7.0.
