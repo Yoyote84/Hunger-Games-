@@ -9,7 +9,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Tableau de bord, navigation et regles initiales
 - Preparation du deploiement Vercel
 
-**Statut : en cours — build et test navigateur requis.**
+**Statut : interface Fondation restauree comme section autonome. Build a verifier a chaque modification ; test navigateur et Vercel restent requis.**
 
 ## Etape 2/6 — Createur de personnages
 - Creation, modification, suppression et duplication
