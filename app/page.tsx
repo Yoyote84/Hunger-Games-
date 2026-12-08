@@ -18,8 +18,9 @@ import {
   STORAGE_KEY
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
+import MultiplayerPanel, { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 
-type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "settings";
+type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "multiplayer" | "settings";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -54,6 +55,10 @@ export default function Home() {
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [selectedSponsorGiftId, setSelectedSponsorGiftId] = useState("water_bottle");
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
+  const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
+  const gameRef = useRef(game);
+  const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => { gameRef.current = game; }, [game]);
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
   const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
@@ -442,6 +447,10 @@ export default function Home() {
   }
 
   function launchSimulation() {
+    if (multiplayerSession && multiplayerSession.role !== "organisateur") {
+      setNotice("Seul l'organisateur peut lancer les Jeux.");
+      return;
+    }
     try {
       const participants = game.tributes.filter((tribute) => tribute.selectedForGame);
       if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
@@ -527,14 +536,21 @@ export default function Home() {
     }
   }
 
-  function chooseMentorDistrict(value: string) {
+  async function chooseMentorDistrict(value: string) {
     if (mentorDistrict !== null || !simulation) return;
     const district = Number(value);
     if (!Number.isInteger(district) || !mentorDistrictChoices.includes(district)) {
       setNotice("Choisis un district représenté dans cette partie.");
       return;
     }
-    setMentorDistrict(district);
+    if (multiplayerSession && multiplayerSession.role !== "spectateur") {
+      const { data, error } = await multiplayerSession.client.rpc("set_hg_mentor_district", { p_room_id: multiplayerSession.roomId, p_district: district });
+      if (error) { setNotice(error.message); return; }
+      setMentorDistrict(Number(data));
+      setMultiplayerSession({ ...multiplayerSession, mentorDistrict: Number(data) });
+    } else {
+      setMentorDistrict(district);
+    }
     setGame((current) => current.simulation
       ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
       : current);
@@ -546,7 +562,7 @@ export default function Home() {
     setNotice("Tu es désormais le mentor du District " + district + " pour toute cette partie.");
   }
 
-  function dispatchSponsorGift(tributeId: string) {
+  async function dispatchSponsorGift(tributeId: string) {
     if (!simulation || simulation.status !== "running") {
       setNotice("Les sponsors ne peuvent envoyer de colis qu'avant la fin des Jeux.");
       return;
@@ -561,6 +577,16 @@ export default function Home() {
       return;
     }
     try {
+      if (multiplayerSession?.role === "joueur") {
+        const { error } = await multiplayerSession.client.rpc("request_hg_sponsor_action", {
+          p_room_id: multiplayerSession.roomId, p_action: "cadeau",
+          p_payload: { tribute_id: tributeId, gift_id: selectedSponsorGift.id }
+        });
+        if (error) throw error;
+        setNotice("Demande de parachute transmise à l'organisateur. Livraison après validation des fonds.");
+        return;
+      }
+      if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas envoyer de sponsors.");
       const nextSimulation = sendSponsorGift(simulation, target, selectedSponsorGift.id, mentorDistrict, game.tributes);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       playParachuteSound();
@@ -570,10 +596,20 @@ export default function Home() {
     }
   }
 
-  function transferMentorCredits() {
+  async function transferMentorCredits() {
     if (!simulation || mentorDistrict === null || !mentorDistrictDead) return;
     const amount = Number(transferCredits);
     try {
+      if (multiplayerSession?.role === "joueur") {
+        const { error } = await multiplayerSession.client.rpc("request_hg_sponsor_action", {
+          p_room_id: multiplayerSession.roomId, p_action: "transfert",
+          p_payload: { to_district: selectedTransferDistrict, amount }
+        });
+        if (error) throw error;
+        setNotice("Demande de transfert transmise à l'organisateur.");
+        return;
+      }
+      if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas transférer de crédits.");
       const nextSimulation = transferSponsorCredits(simulation, game.tributes, mentorDistrict, selectedTransferDistrict, amount);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setNotice(amount.toLocaleString("fr-FR") + " crédits transférés au mentor du District " + selectedTransferDistrict + ".");
@@ -583,7 +619,58 @@ export default function Home() {
     }
   }
 
+  function importPlayerTribute(tribute: Tribute) {
+    setGame((current) => {
+      if (current.tributes.some((entry) => entry.id === tribute.id)) return current;
+      const selectedCount = current.tributes.filter((entry) => entry.selectedForGame).length;
+      return { ...current, tributes: [...current.tributes, { ...tribute, selectedForGame: selectedCount < current.settings.tributeLimit }] };
+    });
+    setNotice("Un tribut envoyé par un joueur a rejoint les fiches de la partie.");
+  }
+
+  async function processSponsorRequest(request: SponsorRequest) {
+    if (!multiplayerSession || multiplayerSession.role !== "organisateur") return;
+    let status: "accepte" | "refuse" = "accepte";
+    let result = "Action sponsor appliquée.";
+    try {
+      const current = gameRef.current;
+      if (!current.simulation) throw new Error("Aucune simulation active.");
+      let nextSimulation = current.simulation;
+      if (request.action === "cadeau") {
+        const tributeId = String(request.payload.tribute_id ?? "");
+        const giftId = String(request.payload.gift_id ?? "");
+        const target = current.tributes.find((entry) => entry.id === tributeId);
+        if (!target) throw new Error("Tribut cible introuvable.");
+        nextSimulation = sendSponsorGift(current.simulation, target, giftId, request.district, current.tributes);
+        result = "Parachute envoyé à " + target.name + ".";
+      } else {
+        const toDistrict = Number(request.payload.to_district);
+        const amount = Number(request.payload.amount);
+        nextSimulation = transferSponsorCredits(current.simulation, current.tributes, request.district, toDistrict, amount);
+        result = amount.toLocaleString("fr-FR") + " crédits transférés au District " + toDistrict + ".";
+      }
+      const nextGame = { ...current, simulation: nextSimulation };
+      gameRef.current = nextGame;
+      setGame(nextGame);
+      if (request.action === "cadeau") playParachuteSound();
+    } catch (error) {
+      status = "refuse";
+      result = error instanceof Error ? error.message : "Action sponsor refusée.";
+    }
+    await multiplayerSession.client.rpc("resolve_hg_sponsor_request", {
+      p_request_id: request.id, p_status: status, p_result: result
+    });
+    setNotice(result);
+  }
+
+  function queueSponsorRequest(request: SponsorRequest) {
+    sponsorQueue.current = sponsorQueue.current.then(() => processSponsorRequest(request)).catch((error) => {
+      setNotice(error instanceof Error ? error.message : "Erreur lors du traitement de la demande sponsor.");
+    });
+  }
+
   function advanceGame() {
+    if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
     if (!game.simulation || game.simulation.status !== "running") return;
     const previousEventCount = game.simulation.events.length;
     const nextSimulation = advanceSimulation(game.simulation, game.tributes);
@@ -607,10 +694,10 @@ export default function Home() {
   }
 
   useEffect(() => {
-    if (!ready || !game.settings.automaticProgression || autoPaused || !game.simulation || game.simulation.status !== "running") return;
+    if (!ready || (multiplayerSession && multiplayerSession.role !== "organisateur") || !game.settings.automaticProgression || autoPaused || !game.simulation || game.simulation.status !== "running") return;
     const timer = window.setTimeout(advanceGame, game.settings.eventIntervalSeconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [ready, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
+  }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
   const editorIsExisting = draft ? game.tributes.some((tribute) => tribute.id === draft.id) : false;
 
@@ -633,7 +720,7 @@ export default function Home() {
           <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
             <span className="nav-icon">▦</span> Fondation
           </button>
-          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("tributes")}>
+          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"} onClick={() => setActiveTab("tributes")}>
             <span className="nav-icon">♙</span> Mes tributs
             <span className="nav-count">{game.tributes.length}</span>
           </button>
@@ -641,27 +728,41 @@ export default function Home() {
             <span className="nav-icon">✦</span> Simulation
             {simulation && <span className="nav-count">{livingTributes.length}</span>}
           </button>
-          <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("settings")}>
+          <button className={activeTab === "multiplayer" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("multiplayer")}>
+            <span className="nav-icon">◎</span> Multijoueur
+            {multiplayerSession && <span className="nav-count">{multiplayerSession.code}</span>}
+          </button>
+          <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"} onClick={() => setActiveTab("settings")}>
             <span className="nav-icon">⚙</span> Configuration
           </button>
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
-          <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.6.3 · MENTORS PAR DISTRICT</div>
+          <div className="sync-indicator"><span className="status-dot" /> {multiplayerSession ? "Partie synchronisée" : "Sauvegarde locale"}</div>
+          <p>{multiplayerSession ? "Code " + multiplayerSession.code + " · " + multiplayerSession.role : "Crée ou rejoins une partie pour jouer ensemble."}</p>
+          <div className="version-label">VERSION 0.7.0 · MULTIJOUEUR</div>
         </div>
       </aside>
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : "PARAMETRES"}</div>
+          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : activeTab === "multiplayer" ? "MULTIJOUEUR" : "PARAMETRES"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? "Sauvegarde active" : "Chargement..."}</span>
-            <span className="avatar-organizer">O</span>
-            <span className="organizer-name">Organisateur</span>
+            <span className="avatar-organizer">{multiplayerSession?.role === "joueur" ? "M" : multiplayerSession?.role === "spectateur" ? "S" : "O"}</span>
+            <span className="organizer-name">{multiplayerSession?.role === "joueur" ? "Mentor" : multiplayerSession?.role === "spectateur" ? "Spectateur" : "Organisateur"}</span>
           </div>
         </header>
+
+        <MultiplayerPanel
+          active={activeTab === "multiplayer"}
+          game={game}
+          onGameState={(next) => { gameRef.current = next; setGame(next); }}
+          onSessionChange={setMultiplayerSession}
+          onMentorDistrict={setMentorDistrict}
+          onSponsorRequest={queueSponsorRequest}
+          onPlayerTribute={importPlayerTribute}
+        />
 
         {notice && (
           <div className="notice" role="status">
@@ -678,7 +779,7 @@ export default function Home() {
                 <h1>Prepare tes <em>Jeux.</em></h1>
                 <p>Compose les tributs et configure la prochaine simulation.</p>
               </div>
-              <button className="button button-primary" onClick={() => setActiveTab("tributes")}>Composer les tributs <span>→</span></button>
+              <button className="button button-primary" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>Composer les tributs <span>→</span></button>
             </div>
 
             <div className="stats-grid">
@@ -998,11 +1099,11 @@ export default function Home() {
                   {mentorDistrict === null ? (
                     <div className="sponsor-district-choice">
                       <label htmlFor="mentor-district-choice">CHOISIR MON DISTRICT DE MENTOR</label>
-                      <select id="mentor-district-choice" value="" onChange={(event) => chooseMentorDistrict(event.target.value)}>
+                      <select id="mentor-district-choice" value="" onChange={(event) => void chooseMentorDistrict(event.target.value)}>
                         <option value="">Sélectionner un district représenté…</option>
                         {mentorDistrictChoices.map((district) => <option value={district} key={district}>District {district}</option>)}
                       </select>
-                      <small>Choix verrouillé pour cette partie sur cet appareil. La synchronisation entre appareils arrivera avec le multijoueur.</small>
+                      <small>{multiplayerSession ? "Choix enregistré sur le serveur et verrouillé pour toute la partie." : "Choix verrouillé pour cette partie sur cet appareil."}</small>
                     </div>
                   ) : (
                     <div className="sponsor-mentor-lock"><span>TON DISTRICT POUR CETTE PARTIE</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Tous les tributs de ton district sont éliminés." : mentorLivingCount + " tribut(s) encore vivant(s) dans ton district."} · Choix verrouillé</small></div>
@@ -1040,7 +1141,7 @@ export default function Home() {
                               {transferRecipientDistricts.map((district) => <option value={district} key={district}>Mentor du District {district}</option>)}
                             </select>
                             <input aria-label="Montant à transférer" type="number" min="1" max={mentorFund?.balance ?? 0} step="1" value={transferCredits} onChange={(event) => setTransferCredits(event.target.value)} />
-                            <button type="button" onClick={transferMentorCredits} disabled={!selectedTransferDistrict || !Number.isSafeInteger(Number(transferCredits)) || Number(transferCredits) <= 0 || Number(transferCredits) > (mentorFund?.balance ?? 0)}>Transférer</button>
+                            <button type="button" onClick={() => void transferMentorCredits()} disabled={!selectedTransferDistrict || !Number.isSafeInteger(Number(transferCredits)) || Number(transferCredits) <= 0 || Number(transferCredits) > (mentorFund?.balance ?? 0)}>Transférer</button>
                           </div>
                         </div>
                       )}
@@ -1055,7 +1156,7 @@ export default function Home() {
                       const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
                       const inventoryCount = status?.sponsorItems.length ?? 0;
                       return (
-                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
+                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
                           <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
                           <strong>{tribute.name}</strong>
                           <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>

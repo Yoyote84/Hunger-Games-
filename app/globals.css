@@ -1071,3 +1071,31 @@ body {
   .sponsor-drop-map { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; padding: 10px; }
   .sponsor-map-pin { width: 36px; height: 36px; }
 }
+
+
+/* Étape 5 — salon multijoueur et inscriptions partagées */
+.multiplayer-content { max-width: 1180px; }
+.multiplayer-card, .multiplayer-room-card { padding: clamp(16px,3vw,26px); }
+.multiplayer-field { display: grid; gap: 7px; color: var(--muted); font-size: 10px; }
+.multiplayer-field input, .multiplayer-field select, .multiplayer-mentor-form select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--text); font: inherit; }
+.multiplayer-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 20px; }
+.multiplayer-actions form { display: grid; align-content: start; gap: 12px; padding: 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.multiplayer-actions h2, .multiplayer-room-heading h2 { margin: 0; font: 500 22px Georgia,serif; color: var(--gold-bright); }
+.multiplayer-room-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.multiplayer-room-heading h2 { margin-top: 5px; font-size: clamp(32px,6vw,48px); letter-spacing: .16em; }
+.multiplayer-room-heading p, .multiplayer-mentor-form p { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.multiplayer-room-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 17px 0; padding: 11px; background: var(--panel-2); color: var(--muted); font-size: 9px; }
+.multiplayer-member-list { display: grid; gap: 7px; }
+.multiplayer-member { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.multiplayer-member-mark { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: rgba(215,180,107,.13); color: var(--gold-bright); font-weight: 800; }
+.multiplayer-member > div { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.multiplayer-member strong { font-size: 11px; }
+.multiplayer-member small, .multiplayer-member > b { color: var(--muted); font-size: 9px; }
+.multiplayer-tribute-form, .multiplayer-mentor-form { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); }
+.multiplayer-tribute-form h3, .multiplayer-mentor-form h3 { margin: 0; font: 500 18px Georgia,serif; }
+.multiplayer-form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.multiplayer-mentor-form select { max-width: 320px; }
+.multiplayer-message { padding: 11px 13px; border: 1px solid rgba(215,180,107,.3); border-radius: 8px; color: var(--gold-bright); font-size: 10px; }
+.multiplayer-leave { margin-top: 18px; }
+.nav-item:disabled { opacity: .35; cursor: not-allowed; }
+@media(max-width:700px) { .multiplayer-actions { grid-template-columns: 1fr; } .multiplayer-room-heading { align-items: flex-start; flex-direction: column; } .multiplayer-form-grid { grid-template-columns: 1fr 1fr; } .multiplayer-form-grid .multiplayer-field:first-child { grid-column: 1/-1; } }
