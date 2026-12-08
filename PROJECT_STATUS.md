@@ -51,7 +51,7 @@ Aucune etape n'est officiellement declaree terminee.
 - GitHub : depot Yoyote84/Hunger-Games- verifie vide avant initialisation.
 - GitHub : la premiere base de fichiers est maintenant presente sur main.
 - Installation npm, verification TypeScript et build Next.js : **reussis** dans GitHub Actions (run #2). Test navigateur et deploiement Vercel : pas encore verifies.
-- Vercel : connexion et premier deploiement non verifies.
+- Vercel : statut du deploiement de la derniere version verifie reussi.
 - Supabase : non configure.
 
 ## 5. Prochaine action concrete
@@ -85,3 +85,12 @@ La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La
 - [ ] Verifier la lecture video et le son sur Android apres mise en ligne
 
 **Important :** le composant et le chemin video sont integres, mais le fichier MP4 n'a pas encore ete ajoute au depot. Tant que ce fichier manque, le site affiche l'ecran de repli. Ne pas declarer la video comme livree avant son ajout et son test.
+
+
+## Verification de la version avec introduction — 8 decembre 2026
+
+- GitHub Actions : installation, verification TypeScript et build Next.js reussis.
+- Vercel : dernier statut de commit reussi.
+- L'ecran d'introduction est pret a lire `/media/hunger-games-intro.mp4`.
+- Le MP4 optimise n'est pas encore commite dans le depot. Il est donc normal que l'ecran de repli soit visible jusqu'a l'ajout du fichier dans `public/media/hunger-games-intro.mp4`.
+- Prochaine action concrete : ajouter le MP4 au depot via le guide `MEDIA_GUIDE.md`, puis tester lecture, son et bouton d'entree sur Android.
