@@ -197,3 +197,10 @@
 - Version applicative portée à 0.6.3.
 - GitHub Actions #63 : TypeScript réussi, 31 tests sur 31 réussis et build Next.js réussi.
 - Synchronisation réelle entre appareils et comptes des mentors : toujours prévue à l'étape 5 (Supabase Realtime).
+
+### Correctif complémentaire — transferts entre mentors après élimination
+
+- Un mentor dont le district est éliminé peut transférer ses crédits au fonds de tout autre mentor inscrit à la partie.
+- Le mentor destinataire peut recevoir des crédits même si tous ses tributs sont déjà éliminés, afin de les employer pour d'autres survivants.
+- Vérification GitHub Actions #65 : 32 tests réussis, TypeScript et build Next.js réussis.
+- Déploiement Vercel du commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : success.

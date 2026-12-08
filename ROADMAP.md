@@ -128,3 +128,7 @@ Le parcours direct reste inchangé : le joueur choisit un cadeau puis touche un 
 ## Règles des mentors par district — version 0.6.3
 
 La version locale implémente déjà le choix unique d'un district par navigateur et par simulation, les fonds séparés, le ciblage limité à son district et le déblocage après élimination totale. Elle gère aussi les transferts vers les fonds d'autres districts représentés. L'étape 5 devra remplacer le verrouillage local par une affectation liée au compte du joueur, empêcher les changements en cours de partie et synchroniser les soldes et transferts sur tous les appareils. La version actuelle ne revendique pas encore ce multijoueur synchronisé.
+
+## Précision sur les transferts de crédits — 0.6.3
+
+Après élimination complète de son district, un mentor peut transférer des crédits à n'importe quel autre mentor représenté dans la partie, même si le district du destinataire est déjà éliminé. Le destinataire conserve ce fonds et peut l'utiliser pour soutenir des tributs encore vivants d'autres districts. Cette règle est couverte par un test dédié.

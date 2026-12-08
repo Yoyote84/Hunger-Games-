@@ -8,7 +8,7 @@ Version applicative actuelle : 0.6.3. Le système des mentors par district est i
 
 **Etape actuelle : 4/6 — générateur d'arènes intégré ; CI, tests automatisés, build et déploiement vérifiés. La validation navigateur reste à effectuer.**
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit du générateur d'arènes déjà validé : f38518ce127cdc97b225f0f28e5dbf14427ae198. Le système de mentors par district est en 0.6.3 ; CI validée sur le commit 1c0cc4a8fb0ba12830f734e36714c9cdb3ca9c1a. Les tests réels dans les navigateurs mobiles et ordinateurs restent à effectuer.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit du générateur d'arènes déjà validé : f38518ce127cdc97b225f0f28e5dbf14427ae198. Le système de mentors par district est en 0.6.3 ; dernier code validé sur le commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 (GitHub Actions #65 : 32 tests, TypeScript et build réussis ; Vercel : success). Les tests réels dans les navigateurs mobiles et ordinateurs restent à effectuer.
 
 ## 2. Étapes validées
 
@@ -273,3 +273,11 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [ ] Étape 5 : attacher le district et les fonds à l'identité de chaque mentor côté serveur et synchroniser toutes les opérations en temps réel.
 
 **Limite actuelle :** la sélection du district est mémorisée dans le navigateur, et les réserves sont conservées dans la sauvegarde locale de simulation. Plusieurs appareils ne partagent pas encore la même partie ; le verrouillage d'identité et la circulation réelle des crédits entre mentors ne seront effectifs qu'avec les comptes/invitations et Supabase Realtime de l'étape 5.
+
+## Vérification finale des transferts entre mentors — 8 décembre 2026
+
+- [x] Un mentor dont tous les tributs sont éliminés peut transférer ses crédits à tout autre mentor représenté dans la partie.
+- [x] Le mentor destinataire peut recevoir le transfert même si son propre district a déjà été éliminé ; il pourra employer cette réserve pour aider d'autres survivants.
+- [x] GitHub Actions #65 sur le commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi.
+- [x] Vercel : statut success sur ce même commit.
+- [ ] Essai tactile réel sur Android et ordinateur ; le statut des tests navigateur reste en attente.
