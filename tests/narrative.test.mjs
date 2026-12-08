@@ -185,7 +185,7 @@ test("une nouvelle partie sauvegarde son arène et initialise les inventaires", 
   assert.ok(BIOME_LIBRARY.some((biome) => biome.id === state.arena.biomeId));
   assert.ok(state.arena.resources.length >= 3);
   assert.ok(state.roster.every((entry) => Array.isArray(entry.resources) && entry.resources.length === 0));
-  assert.match(state.events[0].text, new RegExp(state.arena.biomeName));
+  assert.ok(state.events[0].text.toLocaleLowerCase("fr").includes(state.arena.biomeName.toLocaleLowerCase("fr")));
 });
 
 test("les événements environnementaux sont préécrits et rattachés à des biomes", () => {

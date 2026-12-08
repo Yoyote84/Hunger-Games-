@@ -118,7 +118,7 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 
 - `eventIntervalSeconds` : valeur initiale 15, borne minimale 8, borne maximale 60.
 - Les sauvegardes locales plus anciennes sont normalisées à 8 secondes minimum pour éviter de conserver un rythme trop rapide.
-- L'interface charge le fichier `/audio/canon/canon.mp3`.
+- L'interface charge le fichier `/audio/canon/The_Hunger_Games_Canon.mp3`.
 - Un événement dont `outcome === "elimination"` et qui possède `eliminatedTributeId` déclenche le son une fois.
 - Le contrôle « Activer le son du canon » déverrouille d'abord la lecture audio depuis une action utilisateur, pour respecter les restrictions des navigateurs mobiles.
 - Le fichier audio doit être ajouté manuellement dans `public/audio/canon/The_Hunger_Games_Canon.mp3` ; aucun son propriétaire ou protégé n'est inclus.
