@@ -36,6 +36,10 @@ export default function Home() {
   const [districtFilter, setDistrictFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
+  const [introVisible, setIntroVisible] = useState(true);
+  const [introMuted, setIntroMuted] = useState(true);
+  const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
+  const introVideo = useRef<HTMLVideoElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
@@ -238,6 +242,21 @@ export default function Home() {
       }
     };
     reader.readAsText(file);
+  }
+
+  function closeIntro() {
+    if (introVideo.current) introVideo.current.pause();
+    setIntroVisible(false);
+  }
+
+  function toggleIntroSound() {
+    const video = introVideo.current;
+    const nextMuted = !introMuted;
+    setIntroMuted(nextMuted);
+    if (video) {
+      video.muted = nextMuted;
+      if (!nextMuted) void video.play().catch(() => setNotice("Appuie sur le bouton de lecture de la video pour activer le son."));
+    }
   }
 
   function updateSetting<K extends keyof GameState["settings"]>(key: K, value: GameState["settings"][K]) {
@@ -644,6 +663,68 @@ export default function Home() {
             </div>
           </section>
         </div>
+      )}
+      {introVisible && (
+        <section className="intro-screen" role="dialog" aria-modal="true" aria-label="Introduction des Jeux">
+          <div className="intro-grain" aria-hidden="true" />
+          <div className="intro-topline">
+            <span>CAPITOL BROADCAST <b>·</b> PANEM</span>
+            <span>ARCHIVES OFFICIELLES <b>·</b> 001</span>
+          </div>
+
+          <div className="intro-layout">
+            <div className="intro-copy">
+              <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>H</b></div>
+              <p className="intro-kicker">LE CAPITOLE VOUS SOUHAITE LA BIENVENUE</p>
+              <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
+              <p className="intro-description">Une nouvelle edition des Jeux s'ouvre. Douze districts, douze tributs, une arene et une histoire qui n'appartient qu'a vous.</p>
+              <div className="intro-actions">
+                <button className="intro-enter-button" onClick={closeIntro}>Entrer dans Panem <span>→</span></button>
+                <button className="intro-skip-button" onClick={closeIntro}>Passer l'introduction</button>
+              </div>
+              <div className="intro-motto"><span>ORDRE</span><i>✦</i><span>PROSPERITE</span><i>✦</i><span>UNITE</span></div>
+            </div>
+
+            <div className="intro-media-card">
+              <div className="intro-media-heading"><span>TRANSMISSION DU CAPITOLE</span><b>REC ●</b></div>
+              <div className="intro-video-frame">
+                {!introVideoUnavailable ? (
+                  <video
+                    ref={introVideo}
+                    className="intro-video"
+                    autoPlay
+                    muted={introMuted}
+                    loop
+                    playsInline
+                    preload="auto"
+                    onError={() => setIntroVideoUnavailable(true)}
+                  >
+                    <source src="/media/hunger-games-intro.mp4" type="video/mp4" />
+                  </video>
+                ) : (
+                  <div className="intro-video-fallback">
+                    <div className="fallback-sun" />
+                    <div className="fallback-spire" />
+                    <span>TRANSMISSION EN ATTENTE</span>
+                    <small>La video sera lue ici des que le fichier sera present dans le projet.</small>
+                  </div>
+                )}
+                <div className="intro-video-vignette" aria-hidden="true" />
+              </div>
+              <div className="intro-media-footer">
+                <span>ENREGISTREMENT OFFICIEL <b>·</b> 19 SEC.</span>
+                <button onClick={toggleIntroSound} disabled={introVideoUnavailable}>{introMuted ? "Activer le son" : "Couper le son"} <span>{introMuted ? "◖" : "◗"}</span></button>
+              </div>
+              <div className="intro-film-line"><span /></div>
+            </div>
+          </div>
+
+          <div className="intro-bottomline">
+            <span>HUNGER GAMES MULTIPLAYER</span>
+            <span>LE SPECTACLE COMMENCE A L'AUBE</span>
+            <span>50<sup>e</sup> EDITION <b>·</b> PANEM</span>
+          </div>
+        </section>
       )}
     </main>
   );
