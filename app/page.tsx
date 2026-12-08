@@ -675,7 +675,7 @@ export default function Home() {
               <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un personnage..." /></label>
               <select className="filter-select" value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)} aria-label="Filtrer par district">
                 <option value="all">Tous les districts</option>
-                {Array.from({ length: 12 }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
+                {Array.from({ length: game.settings.districtCount }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
               </select>
               <div className="toolbar-spacer" />
               <button className="button button-soft" onClick={exportTributes}>↓ Exporter</button>
