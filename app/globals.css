@@ -226,7 +226,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .sidebar { width: 100%; min-height: auto; padding: 13px 14px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .brand { padding: 0 3px 12px; }
   .brand-mark { width: 33px; height: 33px; font-size: 20px; }
-  .main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .main-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .nav-item { min-height: 39px; justify-content: center; gap: 5px; padding: 0 5px; font-size: 9px; }
   .nav-icon { width: auto; font-size: 15px; }
   .nav-count, .season-label, .sidebar-bottom { display: none; }
@@ -293,4 +293,64 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .modal-footer { align-items: flex-start; flex-direction: column; }
   .modal-footer-right { width: 100%; }
   .modal-footer-right .button { flex: 1; }
+}
+
+
+/* Fondation — section autonome conservee a cote du createur */
+.foundation-content { max-width: 1160px; }
+.foundation-banner { display: flex; align-items: center; gap: 19px; margin: 4px 0 15px; padding: 23px; border: 1px solid rgba(215,180,107,.26); border-radius: 15px; background: radial-gradient(ellipse at 92% 10%, rgba(215,180,107,.15), transparent 40%), linear-gradient(120deg, #24271d, #191d16); }
+.foundation-banner-mark { width: 62px; height: 62px; flex: 0 0 62px; display: grid; place-items: center; border: 1px solid rgba(215,180,107,.55); border-radius: 17px 17px 17px 5px; color: var(--gold-bright); font-family: Georgia, serif; font-size: 39px; background: rgba(215,180,107,.08); }
+.foundation-banner h2 { margin: 6px 0; color: #f0ead9; font-family: Georgia, serif; font-size: 24px; font-weight: 500; }
+.foundation-banner p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.foundation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.foundation-card { min-height: 185px; padding: 18px; }
+.foundation-symbol { width: 35px; height: 35px; display: grid; place-items: center; margin-bottom: 14px; border: 1px solid rgba(215,180,107,.23); border-radius: 9px; background: rgba(215,180,107,.08); color: var(--gold-bright); font-size: 18px; }
+.foundation-card h3 { margin: 7px 0 6px; color: #e8e5d9; font-family: Georgia, serif; font-size: 19px; font-weight: 500; }
+.foundation-card p { min-height: 45px; margin: 0 0 12px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.foundation-card .text-button { padding: 0; }
+.foundation-settings { margin-top: 13px; padding: 20px; }
+.foundation-state { padding: 6px 9px; border: 1px solid rgba(215,180,107,.25); border-radius: 20px; color: var(--gold); font-size: 7px; font-weight: 800; letter-spacing: .12em; }
+.foundation-rules { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.foundation-rules > div { min-height: 75px; display: flex; flex-direction: column; gap: 4px; padding: 11px; border: 1px solid #30372b; border-radius: 9px; background: #1d211a; }
+.foundation-rules span { color: var(--dim); font-size: 8px; }
+.foundation-rules strong { color: #e6dfc9; font-family: Georgia, serif; font-size: 17px; font-weight: 500; }
+.foundation-rules small { color: #929888; font-size: 8px; }
+.foundation-lower { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 13px; }
+.foundation-lower-card { padding: 19px; }
+.foundation-lower-card h2, .foundation-roadmap h2 { margin: 7px 0 13px; color: #e9e6da; font-family: Georgia, serif; font-size: 21px; font-weight: 500; }
+.architecture-list { display: grid; }
+.architecture-list > div { min-height: 49px; display: flex; align-items: center; gap: 10px; border-top: 1px solid #30362d; }
+.architecture-list > div > b { color: var(--gold); font-family: Georgia, serif; font-size: 12px; }
+.architecture-list > div > span { flex: 1; }
+.architecture-list strong, .architecture-list small { display: block; }
+.architecture-list strong { color: #e5e3d8; font-size: 9px; }
+.architecture-list small { margin-top: 3px; color: var(--dim); font-size: 8px; }
+.architecture-list i { color: #aab297; font-size: 8px; font-style: normal; }
+.foundation-principles { display: grid; gap: 11px; margin: 0; padding: 8px 0 0; list-style: none; }
+.foundation-principles li { display: flex; gap: 9px; align-items: center; color: #c8cbbf; font-size: 9px; }
+.foundation-principles b { color: var(--green); font-size: 12px; }
+.foundation-roadmap { margin-top: 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.foundation-roadmap h2 { margin-bottom: 14px; }
+.foundation-steps { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 7px; }
+.foundation-step { min-height: 100px; display: flex; flex-direction: column; gap: 5px; padding: 10px; border: 1px solid #30362d; border-radius: 8px; background: #1d211a; }
+.foundation-step > b { color: #818879; font-family: Georgia, serif; font-size: 15px; font-weight: 500; }
+.foundation-step strong { color: #d7d9cd; font-size: 9px; }
+.foundation-step small { min-height: 25px; color: var(--dim); font-size: 7px; line-height: 1.5; }
+.foundation-step > span { margin-top: auto; color: #858b7b; font-size: 7px; }
+.foundation-step.current { border-color: rgba(215,180,107,.31); background: rgba(215,180,107,.045); }
+.foundation-step.current > b, .foundation-step.current > span { color: var(--gold); }
+
+@media (max-width: 900px) {
+  .foundation-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .foundation-banner { align-items: flex-start; padding: 16px; }
+  .foundation-banner-mark { width: 47px; height: 47px; flex-basis: 47px; font-size: 30px; }
+  .foundation-banner h2 { font-size: 19px; }
+  .foundation-grid { grid-template-columns: 1fr; }
+  .foundation-card { min-height: auto; }
+  .foundation-card p { min-height: auto; }
+  .foundation-rules { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .foundation-lower { grid-template-columns: 1fr; }
+  .foundation-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
