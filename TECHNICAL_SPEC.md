@@ -59,3 +59,8 @@ Supabase Auth gere les comptes ou sessions invitees. PostgreSQL conserve les par
 
 ## Etat et limites
 La base 0.2.1 contient une premiere interface et un createur avec sauvegarde locale. Elle n'est pas encore un jeu multijoueur : aucune table Supabase, fonction serveur, authentification ou diffusion Realtime n'est activee.
+
+
+## Personnalisation de l'apparence
+
+L'interface propose trois ambiances predefinies (Capitole, District 12, Arene florale), une couleur d'accent, un nom et un sous-titre editables, et l'activation/desactivation de l'ecran d'introduction. Les preferences sont conservees localement dans le navigateur. Leur synchronisation pour tous les visiteurs necessitera une configuration serveur controlee par le proprietaire, prevue avec l'etape multijoueur.
