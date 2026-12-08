@@ -24,3 +24,11 @@
 - Verification TypeScript reussie.
 - Build de production Next.js reussi.
 - Le deploiement Vercel et les tests dans un vrai navigateur restent a verifier.
+
+## 2026-12-08 — Preservation de l'etape 1
+
+- Retablissement d'une section Fondation autonome, distincte du createur de personnages.
+- Ajout des acces Accueil, Fondation, Mes tributs et Configuration dans la navigation.
+- Retablissement des reglages initiaux, de l'architecture cible, des principes non negociables et de la feuille de route depuis la page Fondation.
+- Adaptation de la navigation et des cartes Fondation aux petits ecrans.
+- Le createur de personnages est conserve.
