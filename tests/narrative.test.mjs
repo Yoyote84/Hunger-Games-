@@ -323,4 +323,3 @@ test("les anciennes sauvegardes perdent les cagnottes mais gardent l'historique 
   assert.equal("contributions" in parsed.simulation.sponsorship, false);
   assert.equal(parsed.simulation.roster[0].sponsorItems.length, 0);
 });
-});
