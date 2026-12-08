@@ -19,6 +19,7 @@ export interface Relationship {
 
 export interface Tribute {
   id: string;
+  selectedForGame: boolean;
   name: string;
   age: number;
   district: number;
@@ -32,6 +33,9 @@ export interface Tribute {
 
 export interface GameSettings {
   tributeLimit: number;
+  districtCount: number;
+  automaticProgression: boolean;
+  eventIntervalSeconds: number;
   arenaMode: "random";
   mortality: "normal";
   progression: "organisateur";
@@ -94,6 +98,9 @@ export interface GameState {
 
 export const DEFAULT_SETTINGS: GameSettings = {
   tributeLimit: 12,
+  districtCount: 12,
+  automaticProgression: true,
+  eventIntervalSeconds: 4,
   arenaMode: "random",
   mortality: "normal",
   progression: "organisateur",
@@ -107,12 +114,13 @@ export function createId(): string {
   return "tribut-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
 }
 
-export function emptyTribute(slot = 1): Tribute {
+export function emptyTribute(slot = 1, districtCount = 12): Tribute {
   return {
     id: createId(),
+    selectedForGame: true,
     name: "",
     age: 18,
-    district: Math.min(12, Math.max(1, slot)),
+    district: Math.min(districtCount, Math.max(1, slot)),
     pronouns: "il/elle",
     portrait: "",
     description: "",
@@ -139,16 +147,37 @@ export function parseGame(value: unknown): GameState {
   const raw = value as Partial<GameState>;
   if (!Array.isArray(raw.tributes)) return fallback;
 
-  const tributes = raw.tributes.map((entry, index) => {
+  const rawSettings = raw.settings && typeof raw.settings === "object"
+    ? raw.settings as Partial<GameSettings>
+    : DEFAULT_SETTINGS;
+  const settings: GameSettings = {
+    ...DEFAULT_SETTINGS,
+    ...rawSettings,
+    tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, 48),
+    districtCount: clampInteger(rawSettings.districtCount, 12, 1, 24),
+    automaticProgression: typeof rawSettings.automaticProgression === "boolean" ? rawSettings.automaticProgression : true,
+    eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 4, 2, 30),
+    arenaMode: "random",
+    mortality: "normal",
+    progression: "organisateur",
+    narrative: "prewritten"
+  };
+
+  let selectedCount = 0;
+  const tributes = raw.tributes.slice(0, 48).map((entry, index) => {
     const item = (entry && typeof entry === "object" ? entry : {}) as Partial<Tribute>;
     const stats = (item.stats && typeof item.stats === "object" ? item.stats : {}) as Partial<Record<StatKey, unknown>>;
+    const requestedSelection = typeof item.selectedForGame === "boolean" ? item.selectedForGame : index < settings.tributeLimit;
+    const selectedForGame = requestedSelection && selectedCount < settings.tributeLimit;
+    if (selectedForGame) selectedCount += 1;
     return {
-      ...emptyTribute(index + 1),
+      ...emptyTribute(index + 1, settings.districtCount),
       ...item,
       id: typeof item.id === "string" ? item.id : createId(),
+      selectedForGame,
       name: typeof item.name === "string" ? item.name : "",
       age: Number.isFinite(item.age) ? Math.min(99, Math.max(10, Number(item.age))) : 18,
-      district: Number.isFinite(item.district) ? Math.min(12, Math.max(1, Number(item.district))) : ((index % 12) + 1),
+      district: Number.isFinite(item.district) ? Math.min(settings.districtCount, Math.max(1, Number(item.district))) : ((index % settings.districtCount) + 1),
       pronouns: typeof item.pronouns === "string" ? item.pronouns : "il/elle",
       portrait: typeof item.portrait === "string" ? item.portrait : "",
       description: typeof item.description === "string" ? item.description : "",
@@ -165,20 +194,12 @@ export function parseGame(value: unknown): GameState {
     } satisfies Tribute;
   });
 
-  const settings = raw.settings && typeof raw.settings === "object" ? raw.settings : DEFAULT_SETTINGS;
-  return {
-    settings: {
-      ...DEFAULT_SETTINGS,
-      ...settings,
-      tributeLimit: 12,
-      arenaMode: "random",
-      mortality: "normal",
-      progression: "organisateur",
-      narrative: "prewritten"
-    },
-    tributes,
-    simulation: parseSimulation(raw.simulation, tributes)
-  };
+  return { settings, tributes, simulation: parseSimulation(raw.simulation, tributes) };
+}
+
+function clampInteger(value: unknown, fallback: number, min: number, max: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.min(max, Math.max(min, Math.round(parsed))) : fallback;
 }
 
 function clampStat(value: unknown): number {

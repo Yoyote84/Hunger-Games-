@@ -3,9 +3,11 @@
 Site web francophone de simulation multijoueur inspire des mecanismes generiques des simulateurs de Hunger Games.
 
 ## Principes du projet
-- 12 tributs au depart.
+- 12 tributs par défaut, configurable de 2 à 48.
 - Personnages personnalisables.
-- Arenes aleatoires et meteo activee.
+- De 1 à 24 districts configurables, sans obligation de les remplir tous.
+- Personnages non sélectionnés conservés en réserve.
+- Arènes aléatoires et météo activée.
 - Mortalite normale et progression controlee par l'organisateur.
 - Narration entierement preecrite.
 - Aucune IA narrative et aucun appel a une API d'IA.
@@ -36,12 +38,12 @@ Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance 
 
 ## Étape 3 — Moteur narratif
 
-La console **Simulation** permet de lancer une partie avec douze tributs nommés, puis de faire avancer les événements manuellement. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
+La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, répartis sur 1 à 24 districts. Les autres fiches restent en réserve. Les événements défilent automatiquement (4 secondes par défaut), avec commandes de pause, reprise et passage manuel immédiat. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
 
 Pour lancer une partie :
-1. Compléter les douze fiches de tributs.
-2. Ouvrir **Simulation** dans la navigation.
-3. Lancer les Jeux.
-4. Utiliser **Déclencher le prochain événement** pour faire avancer la partie.
+1. Dans **Configuration**, choisir le nombre de tributs (2 à 48) et de districts (1 à 24).
+2. Dans **Mes tributs**, choisir les personnages qui participent et compléter leurs noms.
+3. Ouvrir **Simulation** et lancer les Jeux.
+4. La narration avance automatiquement ; utilise **Mettre en pause**, **Reprendre la narration** ou **Passer l'événement maintenant** selon le rythme souhaité.
 
 La synchronisation entre plusieurs appareils n'est pas encore disponible ; elle sera construite à l'étape 5.

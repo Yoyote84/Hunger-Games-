@@ -81,3 +81,16 @@
 
 - Les alliances définies dans les fiches sont actives dès le lancement ; rivalités, amitiés et liens familiaux modifient les probabilités de ciblage.
 - Le test de démarrage vérifie les alliances préexistantes (suite portée à 7 tests).
+
+
+## 2026-12-08 — Groupes configurables et narration en direct 0.4.0
+
+- Passage de la limite fixe de 12 tributs à une configuration de 2 à 48 participants.
+- Ajout du réglage indépendant de 1 à 24 districts ; les districts peuvent contenir un nombre variable de tributs.
+- Ajout de l'état « participant / réserve » pour conserver les personnages non retenus.
+- Défilement automatique des événements par défaut, avec intervalle ajustable de 2 à 30 secondes.
+- Ajout des commandes de pause, reprise et passage manuel immédiat.
+- Mise à jour du prologue pour annoncer le nombre réel de tributs.
+- Extension des tests : groupes de 2, 4, 12, 24 et 48 tributs, limites invalides et nom obligatoire.
+- Toujours aucune génération narrative par IA ni aucun appel à une API d'IA.
+- La synchronisation multi-appareils n'est pas encore implémentée ; elle reste prévue à l'étape 5.

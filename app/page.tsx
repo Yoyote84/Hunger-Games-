@@ -45,6 +45,7 @@ export default function Home() {
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
   const [introMuted, setIntroMuted] = useState(true);
+  const [autoPaused, setAutoPaused] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
@@ -117,13 +118,16 @@ export default function Home() {
     setNotice("L'apparence du site a ete restauree.");
   }
 
-  const namedCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
+  const selectedTributes = game.tributes.filter((tribute) => tribute.selectedForGame);
+  const selectedCount = selectedTributes.length;
+  const namedCount = selectedTributes.filter((tribute) => tribute.name.trim().length > 0).length;
   const slotsToFill = Math.max(0, game.settings.tributeLimit - namedCount);
+  const reserveCount = game.tributes.length - selectedCount;
   const simulation = game.simulation;
   const livingIds = new Set(simulation?.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId) ?? []);
   const livingTributes = simulation ? game.tributes.filter((tribute) => livingIds.has(tribute.id)) : [];
   const winnerTribute = simulation?.winnerTributeId ? game.tributes.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
-  const canLaunchSimulation = namedCount === game.settings.tributeLimit;
+  const canLaunchSimulation = selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit;
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -151,11 +155,14 @@ export default function Home() {
       setNotice("La liste des tributs est verrouillée pendant une simulation.");
       return;
     }
-    if (game.tributes.length >= 24) {
-      setNotice("La limite technique actuelle est de 24 tributs.");
+    if (game.tributes.length >= 48) {
+      setNotice("La réserve peut contenir jusqu'à 48 personnages.");
       return;
     }
-    const next = emptyTribute((game.tributes.length % 12) + 1);
+    const next = {
+      ...emptyTribute((game.tributes.length % game.settings.districtCount) + 1, game.settings.districtCount),
+      selectedForGame: selectedCount < game.settings.tributeLimit
+    };
     setDraft(next);
     setTraitInput("");
     setRelationshipTarget("");
@@ -171,6 +178,16 @@ export default function Home() {
       ...current,
       stats: { ...current.stats, [key]: value }
     } : current);
+  }
+
+  function updateDraftParticipation(selected: boolean) {
+    if (!draft) return;
+    if (selected && !draft.selectedForGame && selectedCount >= game.settings.tributeLimit) {
+      setFormError("Le nombre de participants prévu est déjà atteint. Augmente la limite ou retire un autre tribut.");
+      return;
+    }
+    updateDraftField("selectedForGame", selected);
+    setFormError("");
   }
 
   function saveDraft() {
@@ -216,15 +233,20 @@ export default function Home() {
 
   function duplicateDraft() {
     if (!draft) return;
+    if (game.tributes.length >= 48) {
+      setFormError("La réserve ne peut pas dépasser 48 personnages.");
+      return;
+    }
     const copy: Tribute = {
       ...draft,
       id: createId(),
       name: (draft.name || "Tribut") + " (copie)",
+      selectedForGame: selectedCount < game.settings.tributeLimit,
       relations: []
     };
     setGame((current) => ({ ...current, tributes: [...current.tributes, copy] }));
     setDraft(copy);
-    setNotice("Une copie independante a ete creee. Ses relations ont ete reinitialisees.");
+    setNotice("Une copie indépendante a été créée. Ses relations ont été réinitialisées.");
   }
 
   function addTrait() {
@@ -335,12 +357,52 @@ export default function Home() {
     setGame((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));
   }
 
+  function configureRoster(tributeLimit: number, districtCount: number) {
+    if (game.simulation?.status === "running") {
+      setNotice("La taille de la partie ne peut pas changer pendant les Jeux.");
+      return;
+    }
+    setGame((current) => {
+      let nextTributes = current.tributes.map((tribute) => ({
+        ...tribute,
+        district: Math.min(districtCount, Math.max(1, tribute.district))
+      }));
+      let selected = nextTributes.filter((tribute) => tribute.selectedForGame).length;
+      if (selected > tributeLimit) {
+        let remaining = tributeLimit;
+        nextTributes = nextTributes.map((tribute) => {
+          if (!tribute.selectedForGame) return tribute;
+          if (remaining > 0) { remaining -= 1; return tribute; }
+          return { ...tribute, selectedForGame: false };
+        });
+      } else if (selected < tributeLimit) {
+        let needed = tributeLimit - selected;
+        nextTributes = nextTributes.map((tribute) => {
+          if (tribute.selectedForGame || needed <= 0) return tribute;
+          needed -= 1;
+          return { ...tribute, selectedForGame: true };
+        });
+        while (needed > 0 && nextTributes.length < 48) {
+          const district = (nextTributes.length % districtCount) + 1;
+          nextTributes.push({ ...emptyTribute(district, districtCount), selectedForGame: true });
+          needed -= 1;
+        }
+      }
+      return { ...current, settings: { ...current.settings, tributeLimit, districtCount }, tributes: nextTributes };
+    });
+    setNotice(`Configuration enregistrée : ${tributeLimit} participants et ${districtCount} district(s). Les personnages non retenus sont conservés en réserve.`);
+  }
+
   function launchSimulation() {
     try {
-      const nextSimulation = startSimulation(game.tributes);
+      const participants = game.tributes.filter((tribute) => tribute.selectedForGame);
+      if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
+      if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
+      const nextSimulation = startSimulation(participants);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
+      setAutoPaused(false);
       setActiveTab("simulation");
-      setNotice("Les Jeux ont commencé. L'organisateur contrôle chaque nouvel événement.");
+      setNotice(`Les Jeux commencent. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes ; tu peux la mettre en pause ou passer un événement.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation.");
     }
@@ -360,8 +422,15 @@ export default function Home() {
     if (!game.simulation) return;
     if (!window.confirm("Réinitialiser cette simulation ? Son historique local sera effacé.")) return;
     setGame((current) => ({ ...current, simulation: null }));
+    setAutoPaused(false);
     setNotice("La simulation a été réinitialisée. Les fiches de tributs sont conservées.");
   }
+
+  useEffect(() => {
+    if (!ready || !game.settings.automaticProgression || autoPaused || !game.simulation || game.simulation.status !== "running") return;
+    const timer = window.setTimeout(advanceGame, game.settings.eventIntervalSeconds * 1000);
+    return () => window.clearTimeout(timer);
+  }, [ready, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
   const editorIsExisting = draft ? game.tributes.some((tribute) => tribute.id === draft.id) : false;
 
@@ -400,7 +469,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
           <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.3.0 · MOTEUR NARRATIF</div>
+          <div className="version-label">VERSION 0.4.0 · NARRATION EN DIRECT</div>
         </div>
       </aside>
 
@@ -436,12 +505,12 @@ export default function Home() {
               <article className="metric-card">
                 <span className="metric-caption">TRIBUTS NOMMES</span>
                 <div className="metric-value">{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></div>
-                <div className="metric-foot">{slotsToFill === 0 ? "Tous les emplacements sont remplis" : slotsToFill + " fiche(s) a personnaliser"}</div>
+                <div className="metric-foot">{slotsToFill === 0 && selectedCount === game.settings.tributeLimit ? "Tous les participants sont prêts" : slotsToFill + " fiche(s) à personnaliser"}</div>
               </article>
               <article className="metric-card">
                 <span className="metric-caption">DISTRICTS</span>
-                <div className="metric-value">12</div>
-                <div className="metric-foot">Deux tributs par district au maximum conseille</div>
+                <div className="metric-value">{game.settings.districtCount}</div>
+                <div className="metric-foot">Répartition libre sur les districts choisis</div>
               </article>
               <article className="metric-card">
                 <span className="metric-caption">MORTALITE</span>
@@ -458,11 +527,11 @@ export default function Home() {
             <div className="dashboard-columns">
               <section className="panel-card roster-panel">
                 <div className="section-heading">
-                  <div><span className="eyebrow">PARTICIPANTS</span><h2>Les 12 emplacements</h2></div>
+                  <div><span className="eyebrow">PARTICIPANTS</span><h2>{game.settings.tributeLimit} emplacements retenus</h2></div>
                   <button className="text-button" onClick={() => setActiveTab("tributes")}>Tout afficher →</button>
                 </div>
                 <div className="roster-grid">
-                  {game.tributes.slice(0, 12).map((tribute, index) => (
+                  {game.tributes.filter((tribute) => tribute.selectedForGame).slice(0, 12).map((tribute, index) => (
                     <button className="roster-slot" key={tribute.id} onClick={() => openEditor(tribute)}>
                       <span className="slot-number">{String(index + 1).padStart(2, "0")}</span>
                       <span className="slot-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
@@ -486,7 +555,7 @@ export default function Home() {
 
             <section className="preparation-strip">
               <div className="strip-icon">✦</div>
-              <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "Personnalise les douze tributs avant de lancer les Jeux."}</p></div>
+              <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "Personnalise les {game.settings.tributeLimit} participants avant de lancer les Jeux."}</p></div>
               <button className="button button-outline" onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}>{simulation ? "Voir la simulation" : "Préparer les tributs"}</button>
             </section>
           </div>
@@ -507,8 +576,8 @@ export default function Home() {
               <div className="foundation-banner-mark">H</div>
               <div>
                 <span className="eyebrow">HUNGER GAMES MULTIPLAYER</span>
-                <h2>Une partie. Douze tributs. Une arene.</h2>
-                <p>Prepare, configure et organise une simulation commune. La fondation est separee des fiches de personnages.</p>
+                <h2>Une partie. Un groupe choisi. Une arene.</h2>
+                <p>Choisis le nombre de participants et de districts sans supprimer les personnages conservés en réserve.</p>
               </div>
             </section>
 
@@ -542,11 +611,12 @@ export default function Home() {
                 <span className="foundation-state">BASE DU PROJET</span>
               </div>
               <div className="foundation-rules">
-                <div><span>Nombre de tributs</span><strong>12</strong><small>12 emplacements au depart</small></div>
+                <div><span>Nombre de tributs</span><strong>{game.settings.tributeLimit}</strong><small>De 2 à 48 participants</small></div>
                 <div><span>Type d'arene</span><strong>Aleatoire</strong><small>Nouvelle arene par partie</small></div>
                 <div><span>Mortalite</span><strong>Normale</strong><small>Reglage standard</small></div>
-                <div><span>Deroulement</span><strong>Organisateur</strong><small>Progression controlee manuellement</small></div>
-                <div><span>Meteo</span><strong>{game.settings.weather ? "Activee" : "Desactivee"}</strong><small>Influence prevue sur les evenements</small></div>
+                <div><span>Deroulement</span><strong>Automatique</strong><small>Pause et passage manuel disponibles</small></div>
+                <div><span>Districts</span><strong>{game.settings.districtCount}</strong><small>De 1 à 24 districts</small></div>
+                <div><span>Meteo</span><strong>{game.settings.weather ? "Activee" : "Desactivee"}</strong><small>Influence prévue sur les événements</small></div>
                 <div><span>Sauvegarde</span><strong>{game.settings.autoSave ? "Locale active" : "Desactivee"}</strong><small>Sur cet appareil uniquement</small></div>
               </div>
             </section>
@@ -598,7 +668,7 @@ export default function Home() {
                 <h1>Les <em>tributs.</em></h1>
                 <p>Chaque personnage possede son identite, ses aptitudes et ses relations.</p>
               </div>
-              <button className="button button-primary" onClick={addTribute}>＋ Ajouter un tribut</button>
+              <button className="button button-primary" onClick={addTribute} disabled={game.tributes.length >= 48}>＋ Ajouter un personnage</button>
             </div>
 
             <div className="toolbar">
@@ -613,13 +683,13 @@ export default function Home() {
               <input ref={importInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={importTributes} />
             </div>
 
-            <div className="roster-summary"><span><strong>{namedCount}</strong> / {game.settings.tributeLimit} tributs nommes</span><span>{visibleTributes.length} fiche(s) affichee(s)</span></div>
+            <div className="roster-summary"><span><strong>{namedCount}</strong> / {game.settings.tributeLimit} participants nommés</span><span>{selectedCount} retenu(s) · {reserveCount} en réserve · {visibleTributes.length} fiche(s) affichée(s)</span></div>
             <div className="tribute-grid">
               {visibleTributes.map((tribute, index) => (
                 <button className="tribute-card" key={tribute.id} onClick={() => openEditor(tribute)}>
                   <div className="tribute-card-top">
                     <span className="district-pill">DISTRICT {String(tribute.district).padStart(2, "0")}</span>
-                    <span className={tribute.name ? "card-status complete" : "card-status"}>{tribute.name ? "PERSONNALISE" : "A COMPLETER"}</span>
+                    <span className={tribute.selectedForGame ? (tribute.name ? "card-status complete" : "card-status") : "card-status reserve"}>{tribute.selectedForGame ? (tribute.name ? "PARTICIPANT" : "A COMPLETER") : "EN RESERVE"}</span>
                   </div>
                   <div className="tribute-identity">
                     <div className="tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
@@ -653,15 +723,15 @@ export default function Home() {
               <div className="simulation-preflight">
                 <section className="panel-card simulation-launch-card">
                   <span className="eyebrow">AVANT LE SIGNAL</span>
-                  <h2>Douze tributs. Une seule victoire.</h2>
-                  <p>Le moteur démarre au bain de sang, puis déroule les journées, les nuits, les ravitaillements et la finale. L'organisateur déclenche chaque événement manuellement.</p>
+                  <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
+                  <p>Le moteur déroule le bain de sang, les journées, les nuits, les ravitaillements et la finale. La narration avance seule, comme une partie de jeu de rôle.</p>
                   <div className="simulation-readiness">
-                    <div className="readiness-count"><strong>{namedCount}</strong><span>/ 12 tributs nommés</span></div>
-                    <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / 12 * 100) + "%" }} /></div>
-                    <div className="readiness-note">{canLaunchSimulation ? "Les douze fiches sont prêtes." : "Il manque " + Math.max(0, 12 - namedCount) + " tribut(s) nommé(s)."}</div>
+                    <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} participants nommés</span></div>
+                    <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
+                    <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
                   </div>
                   <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation}>Lancer les Jeux <span>→</span></button>
-                  <p className="simulation-local-note">La partie et son historique sont sauvegardés dans ce navigateur. La synchronisation entre appareils arrivera à l'étape 5.</p>
+                  <p className="simulation-local-note">Défilement automatique : un événement toutes les {game.settings.eventIntervalSeconds} secondes. La pause et le passage manuel restent disponibles. La synchronisation entre appareils arrivera à l'étape 5.</p>
                 </section>
                 <section className="panel-card simulation-rules-card">
                   <span className="eyebrow">DÉROULEMENT PRÉVU</span>
@@ -679,10 +749,11 @@ export default function Home() {
                   <div className="simulation-command-copy">
                     <span className="eyebrow">{simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + String(simulation.day).padStart(2, "0") + " · " + getPhaseLabel(simulation.phase).toUpperCase()}</span>
                     <h2>{simulation.status === "finished" ? "Le vainqueur est connu." : getPhaseLabel(simulation.phase) + " : la partie continue."}</h2>
-                    <p>{simulation.status === "finished" ? "La chronologie est conservée dans l'historique local de cette partie." : "L'organisateur décide quand révéler le prochain événement. Aucun événement ne se déclenche tout seul."}</p>
+                    <p>{simulation.status === "finished" ? "La chronologie complète est conservée dans l'historique local de cette partie." : game.settings.automaticProgression ? (autoPaused ? "La narration est en pause. Reprends le direct ou passe un événement." : `La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`) : "Le défilement automatique est désactivé : utilise le bouton pour révéler chaque événement."}</p>
                   </div>
                   <div className="simulation-command-actions">
-                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running"}>{simulation.status === "finished" ? "Simulation terminée" : "Déclencher le prochain événement →"}</button>
+                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running"}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
+                    {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running"}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
                     <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>
                   </div>
                 </section>
@@ -695,7 +766,7 @@ export default function Home() {
                 )}
 
                 <div className="simulation-metrics">
-                  <article className="metric-card"><span className="metric-caption">SURVIVANTS</span><div className="metric-value">{String(livingTributes.length).padStart(2, "0")}<small> / 12</small></div><div className="metric-foot">Tributs encore en vie</div></article>
+                  <article className="metric-card"><span className="metric-caption">SURVIVANTS</span><div className="metric-value">{String(livingTributes.length).padStart(2, "0")}<small> / {simulation.roster.length}</small></div><div className="metric-foot">Tributs encore en vie</div></article>
                   <article className="metric-card"><span className="metric-caption">ÉLIMINATIONS</span><div className="metric-value">{String(simulation.roster.filter((entry) => !entry.alive).length).padStart(2, "0")}</div><div className="metric-foot">Sorties de l'arène</div></article>
                   <article className="metric-card"><span className="metric-caption">ALLIANCES</span><div className="metric-value">{String(simulation.alliances.length).padStart(2, "0")}</div><div className="metric-foot">Liens formés en jeu</div></article>
                   <article className="metric-card"><span className="metric-caption">ÉVÉNEMENTS</span><div className="metric-value">{String(simulation.events.length - 1).padStart(2, "0")}</div><div className="metric-foot">Événements après le prologue</div></article>
@@ -756,8 +827,16 @@ export default function Home() {
 
             <section className="panel-card settings-panel">
               <div className="settings-row">
-                <div><strong>Nombre de tributs</strong><p>Configuration de depart fixee a douze participants.</p></div>
-                <div className="setting-value">12 tributs</div>
+                <div><strong>Nombre de tributs</strong><p>Choisis un groupe de 2 à 48 personnages. Les autres fiches restent dans la réserve.</p></div>
+                <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value), game.settings.districtCount)}>
+                  {Array.from({ length: 47 }, (_, index) => <option value={index + 2} key={index}>{index + 2} tributs</option>)}
+                </select>
+              </div>
+              <div className="settings-row">
+                <div><strong>Nombre de districts</strong><p>Choisis librement de 1 à 24 districts. Il n'est pas nécessaire de remplir chaque district.</p></div>
+                <select className="filter-select setting-select" value={game.settings.districtCount} onChange={(event) => configureRoster(game.settings.tributeLimit, Number(event.target.value))}>
+                  {Array.from({ length: 24 }, (_, index) => <option value={index + 1} key={index}>{index + 1} district(s)</option>)}
+                </select>
               </div>
               <div className="settings-row">
                 <div><strong>Generation de l'arene</strong><p>Une arene sera tiree aleatoirement pour chaque partie.</p></div>
@@ -768,8 +847,14 @@ export default function Home() {
                 <div className="setting-value">Normale</div>
               </div>
               <div className="settings-row">
-                <div><strong>Deroulement</strong><p>L'organisateur controle le passage aux evenements et aux phases.</p></div>
-                <div className="setting-value">Organisateur</div>
+                <div><strong>Narration automatique</strong><p>Les événements se succèdent sans clic. Tu peux suspendre le direct ou passer un événement immédiatement.</p></div>
+                <label className="switch"><input type="checkbox" checked={game.settings.automaticProgression} onChange={(event) => updateSetting("automaticProgression", event.target.checked)} /><span /></label>
+              </div>
+              <div className="settings-row">
+                <div><strong>Intervalle entre les événements</strong><p>Choisis le rythme de lecture de la narration.</p></div>
+                <select className="filter-select setting-select" value={game.settings.eventIntervalSeconds} onChange={(event) => updateSetting("eventIntervalSeconds", Number(event.target.value))}>
+                  {[2, 3, 4, 5, 6, 8, 10, 15, 20, 30].map((seconds) => <option value={seconds} key={seconds}>{seconds} secondes</option>)}
+                </select>
               </div>
               <div className="settings-row">
                 <div><strong>Meteo dynamique</strong><p>La meteo influencera l'arene et certains evenements.</p></div>
@@ -866,8 +951,9 @@ export default function Home() {
               <div className="form-grid">
                 <label className="field field-wide">Nom du personnage<input autoFocus value={draft.name} onChange={(event) => updateDraftField("name", event.target.value)} placeholder="Ex. Katniss Everdeen" maxLength={48} /></label>
                 <label className="field">Age<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
-                <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: 12 }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
+                <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: game.settings.districtCount }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
                 <label className="field">Pronoms<input value={draft.pronouns} onChange={(event) => updateDraftField("pronouns", event.target.value)} placeholder="il/elle" maxLength={24} /></label>
+                <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Inclure dans la prochaine partie</strong><small>Décoche pour garder ce personnage en réserve, sans le supprimer.</small></span></label>
                 <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Personnalite, histoire, apparence, motivations..." rows={3} maxLength={600} /></label>
               </div>
 
@@ -935,7 +1021,7 @@ export default function Home() {
               <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>H</b></div>
               <p className="intro-kicker">LE CAPITOLE VOUS SOUHAITE LA BIENVENUE</p>
               <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
-              <p className="intro-description">Une nouvelle edition des Jeux s'ouvre. Douze districts, douze tributs, une arene et une histoire qui n'appartient qu'a vous.</p>
+              <p className="intro-description">Une nouvelle édition des Jeux s'ouvre. Choisis tes districts, réunis tes tributs et découvre une histoire qui n'appartient qu'à vous.</p>
               <div className="intro-actions">
                 <button className="intro-enter-button" onClick={closeIntro}>Entrer dans Panem <span>→</span></button>
                 <button className="intro-skip-button" onClick={closeIntro}>Passer l'introduction</button>

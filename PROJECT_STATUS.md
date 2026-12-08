@@ -4,7 +4,7 @@ Derniere mise a jour : 8 decembre 2026
 
 ## 1. Etape actuelle
 
-**Etape actuelle : 3/6 — moteur narratif intégré, validation navigateur restante. Les étapes 1/6 et 2/6 restent en validation.**
+**Etape actuelle : 3/6 — moteur narratif avec progression automatique et groupes configurables ; validation navigateur restante. Les étapes 1/6 et 2/6 restent en validation.**
 
 Le depot etait vide au debut de cette session. Une base Next.js et une premiere interface francaise ont ete ajoutees directement sur la branche main.
 
@@ -19,7 +19,9 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Interface francaise responsive
 - [x] Navigation separee entre accueil, fondation de l'etape 1, tributs et configuration
 - [x] Page Fondation autonome avec architecture technique, reglages initiaux, principes et feuille de route
-- [x] Configuration initiale : 12 tributs, arene aleatoire, mortalite normale, controle organisateur, meteo activee
+- [x] Configuration initiale : 12 tributs par défaut, arène aléatoire, mortalité normale et météo activée
+- [x] Taille de partie configurable de 2 à 48 tributs et de 1 à 24 districts
+- [x] Personnages non sélectionnés conservés en réserve, sans suppression
 - [x] Executer une installation propre des dependances (GitHub Actions)
 - [x] Reussir le build de production Next.js (GitHub Actions)
 - [ ] Verifier le site sur mobile et ordinateur apres deploiement
@@ -45,7 +47,8 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Tirage pondéré par phase et aptitudes des tributs
 - [x] Phases : bain de sang, journée, nuit, ravitaillement périodique et finale
 - [x] Effets de jeu : éliminations, blessures, soins et alliances
-- [x] Progression déclenchée manuellement par l'organisateur
+- [x] Défilement automatique par défaut, avec intervalle réglable de 2 à 30 secondes
+- [x] Pause, reprise et passage manuel immédiat d'un événement
 - [x] Historique, survivants, vainqueur et état de partie sauvegardés localement
 - [x] Sept tests automatisés du moteur
 - [ ] Tester le parcours complet dans un vrai navigateur, notamment sur Android
@@ -148,3 +151,16 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - Supabase et synchronisation multi-appareils : **non configurés**, prévus à l'étape 5.
 
 **Statut de l'étape 3 : implémentation intégrée, validation fonctionnelle sur navigateur restante.**
+
+
+## Mise à jour — narration automatique et groupes personnalisables — 8 décembre 2026
+
+- Le lancement accepte désormais de 2 à 48 tributs ; 12 reste la valeur initiale.
+- Le nombre de districts est réglable indépendamment de 1 à 24. Aucun district ne doit obligatoirement contenir deux tributs.
+- Chaque personnage peut être inclus dans la prochaine partie ou conservé en réserve. La réduction du groupe ne supprime pas les fiches.
+- Les événements avancent automatiquement toutes les 4 secondes par défaut ; le rythme peut être réglé de 2 à 30 secondes.
+- Pendant la simulation, l'organisateur peut mettre en pause, reprendre ou passer immédiatement l'événement.
+- Les événements restent préécrits et sélectionnés par le moteur aléatoire. Aucune IA ni API d'IA n'est utilisée.
+- Limite inchangée : cette lecture automatique tourne dans le navigateur local. La diffusion synchronisée en direct entre plusieurs appareils relève toujours de l'étape 5 (Supabase Realtime).
+
+**Vérifications de cette mise à jour :** commit et CI à confirmer ; test sur navigateur Android non encore effectué.

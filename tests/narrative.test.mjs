@@ -6,8 +6,9 @@ function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
     id: "tribute-" + (index + 1),
     name: "Tribut " + (index + 1),
+    selectedForGame: true,
     age: 18,
-    district: index + 1,
+    district: (index % 12) + 1,
     pronouns: "il/elle",
     portrait: "",
     description: "",
@@ -27,27 +28,33 @@ function seededRandom(seed) {
   };
 }
 
-test("le lancement exige exactement douze tributs nommés", () => {
-  assert.throws(() => startSimulation(makeTributes(11)), /exactement 12/);
-  assert.throws(() => startSimulation(makeTributes(13)), /exactement 12/);
+test("le moteur accepte de 2 à 48 tributs et refuse les groupes hors limites", () => {
+  assert.throws(() => startSimulation(makeTributes(1)), /entre 2 et 48/);
+  assert.throws(() => startSimulation(makeTributes(49)), /entre 2 et 48/);
+  assert.equal(startSimulation(makeTributes(2)).roster.length, 2);
+  assert.equal(startSimulation(makeTributes(48)).roster.length, 48);
 });
-test("le lancement crée douze survivants et un prologue préécrit", () => {
-  const state = startSimulation(makeTributes(), new Date("2026-12-08T12:00:00.000Z"));
-  assert.equal(state.status, "running");
-  assert.equal(state.phase, "bain_de_sang");
-  assert.equal(state.roster.filter((entry) => entry.alive).length, 12);
-  assert.equal(state.events.length, 1);
-  assert.match(state.events[0].text, /douze tributs/);
+test("le lancement crée le nombre exact de survivants et un prologue préécrit", () => {
+  for (const count of [2, 4, 12, 24, 48]) {
+    const state = startSimulation(makeTributes(count), new Date("2026-12-08T12:00:00.000Z"));
+    assert.equal(state.status, "running");
+    assert.equal(state.phase, "bain_de_sang");
+    assert.equal(state.roster.filter((entry) => entry.alive).length, count);
+    assert.equal(state.events.length, 1);
+    assert.match(state.events[0].text, new RegExp(String(count) + " tributs"));
+  }
+});
+test("le moteur refuse un participant sélectionné sans nom", () => {
+  const tributes = makeTributes(3);
+  tributes[1].name = "  ";
+  assert.throws(() => startSimulation(tributes), /doivent avoir un nom/);
 });
 test("la bibliothèque contient des textes préécrits dans chaque phase", () => {
   assert.ok(EVENT_LIBRARY.length >= 20);
   for (const phase of ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale"]) {
     assert.ok(EVENT_LIBRARY.some((entry) => entry.phase === phase), "phase manquante : " + phase);
   }
-  for (const entry of EVENT_LIBRARY) {
-    assert.ok(entry.title.length > 0);
-    assert.ok(entry.template.length > 0);
-  }
+  for (const entry of EVENT_LIBRARY) { assert.ok(entry.title.length > 0); assert.ok(entry.template.length > 0); }
 });
 test("trois événements du bain de sang font passer à la journée", () => {
   const tributes = makeTributes();
@@ -72,24 +79,18 @@ test("une simulation aléatoire complète se termine avec un seul vainqueur", ()
   assert.ok(state.winnerTributeId);
   assert.equal(state.roster.filter((entry) => entry.alive).length, 1);
   assert.ok(state.events.length > 12);
-  for (const event of state.events) {
-    assert.ok(!event.text.includes("{{actor}}"));
-    assert.ok(!event.text.includes("{{target}}"));
-  }
+  for (const event of state.events) { assert.ok(!event.text.includes("{{actor}}")); assert.ok(!event.text.includes("{{target}}")); }
 });
 test("la progression est reproductible avec la même suite de tirages", () => {
   const tributes = makeTributes();
   const play = () => {
     let state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"));
     const random = seededRandom(42);
-    for (let index = 0; index < 10 && state.status === "running"; index += 1) {
-      state = advanceSimulation(state, tributes, random, new Date("2026-12-08T12:00:00.000Z"));
-    }
+    for (let index = 0; index < 10 && state.status === "running"; index += 1) state = advanceSimulation(state, tributes, random, new Date("2026-12-08T12:00:00.000Z"));
     return state.events.map((event) => event.title + "|" + event.text);
   };
   assert.deepEqual(play(), play());
 });
-
 test("les alliances déclarées sur les fiches sont actives dès le départ", () => {
   const tributes = makeTributes();
   tributes[0].relations.push({ targetId: tributes[1].id, type: "alliance" });

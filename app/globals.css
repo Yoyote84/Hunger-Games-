@@ -924,3 +924,18 @@ body {
   background: var(--panel);
   border: 1px solid var(--line);
 }
+
+
+/* Gestion d'un groupe flexible et lecture automatique de la narration. */
+.card-status.reserve { border-color: var(--line); background: var(--panel-2); color: var(--muted); }
+.editor-participation { display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel-2); }
+.editor-participation input { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--gold); }
+.editor-participation span, .editor-participation strong, .editor-participation small { display: block; }
+.editor-participation strong { font-size: 12px; }
+.editor-participation small { margin-top: 4px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.setting-select { min-width: 150px; }
+.simulation-command-actions .button-soft { justify-content: center; }
+@media (max-width: 600px) {
+  .settings-row { align-items: flex-start; }
+  .setting-select { min-width: 125px; max-width: 46%; }
+}

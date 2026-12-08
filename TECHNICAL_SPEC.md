@@ -12,10 +12,12 @@ Un site web multijoueur en francais pour creer des personnages et suivre ensembl
 - Ne pas supprimer les fonctions validees.
 
 ## Configuration initiale
-- 12 tributs.
-- Arene aleatoire.
+- 12 tributs par défaut ; quantité configurable de 2 à 48.
+- Nombre de districts configurable de 1 à 24 ; aucun remplissage obligatoire par district.
+- Arène aléatoire.
 - Mortalite normale.
-- Controle de progression par l'organisateur.
+- Progression automatique des événements par défaut, avec pause, reprise et passage manuel.
+- Intervalle de lecture réglable de 2 à 30 secondes (4 secondes par défaut).
 - Meteo activee.
 - Narration preecrite.
 - Sauvegarde des parties prevue.
@@ -75,8 +77,9 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 - `tests/narrative.test.mjs` : tests du démarrage, du nombre de tributs, de la bibliothèque, des transitions, de la fin de partie et de la reproductibilité avec un générateur aléatoire fourni.
 
 ### Règles actuelles du moteur
-1. Le lancement exige exactement 12 tributs avec un nom.
-2. Le prologue est un texte fixe. Chaque clic de l'organisateur déclenche ensuite un seul événement.
+1. Le lancement exige le nombre configuré (2 à 48) de personnages retenus et nommés.
+2. Le prologue est un texte fixe qui annonce le nombre réel de participants.
+3. Les événements s'enchaînent automatiquement selon l'intervalle choisi ; pause, reprise et passage immédiat restent disponibles.
 3. Chaque définition possède une phase, un poids, un effet et un texte préécrit.
 4. Les statistiques influencent les tirages des acteurs et des cibles.
 5. Le bain de sang comporte trois événements ; une journée et une nuit comportent chacune deux événements.
@@ -85,6 +88,7 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 8. Une simulation en cours est sauvegardée sur l'appareil actuel. Les personnages sont verrouillés pendant son déroulement.
 
 ### Limites connues
+- Le défilement automatique fonctionne dans le navigateur qui exécute la partie ; il ne synchronise pas encore les autres appareils.
 - Aucun biome, danger ou effet météorologique n'est encore fourni au moteur : cela relève de l'étape 4.
 - L'état n'est pas partagé entre navigateurs : Supabase et Realtime relèvent de l'étape 5.
 - L'équilibrage des probabilités doit être confirmé par des essais de jeu dans le navigateur.
@@ -95,3 +99,13 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 - Les rivalités augmentent le poids de ciblage entre les deux personnages.
 - Les alliances, amitiés et liens familiaux réduisent ce poids sans rendre une trahison impossible.
 - Les événements peuvent aussi créer de nouvelles alliances pendant la partie.
+
+
+## Taille du groupe et lecture automatique — version 0.4.0
+
+- `GameSettings.tributeLimit` est compris entre 2 et 48 (12 par défaut).
+- `GameSettings.districtCount` est compris entre 1 et 24 (12 par défaut).
+- `Tribute.selectedForGame` distingue les participants actifs des personnages en réserve. Les personnages non retenus restent dans la bibliothèque locale.
+- `GameSettings.automaticProgression` active la progression périodique ; `eventIntervalSeconds` règle l'intervalle de 2 à 30 secondes.
+- La console permet de mettre en pause, reprendre ou avancer immédiatement d'un événement.
+- La simulation demeure stockée localement. Le contrôle unique de l'organisateur et la diffusion Realtime entre joueurs devront être réalisés à l'étape 5.
