@@ -51,3 +51,9 @@
 - Ajout de champs pour modifier le titre et le sous-titre de l'en-tete.
 - Ajout d'une option pour afficher ou masquer l'introduction video.
 - Les preferences sont locales au navigateur en attendant la configuration globale cote serveur.
+
+## 2026-12-08 — Nettoyage final du media
+
+- Conservation du fichier original `public/media/Intro_HungerGames.mp4`.
+- Suppression du doublon `public/media/hunger-games-intro.mp4` du depot.
+- Alignement du composant de lancement et du guide sur le nom final.
