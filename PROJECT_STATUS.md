@@ -72,3 +72,16 @@ Connecter le depot GitHub au projet Vercel existant, verifier le deploiement et 
 ## Correction de preservation des etapes — 8 decembre 2026
 
 La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La navigation offre Accueil, Fondation, Mes tributs et Configuration. Le createur n'est plus l'unique section de travail. Cette reconstruction restaure les informations de fondation documentees ; elle ne pretend pas restaurer a l'identique une ancienne interface dont les sources ne sont pas presentes dans le depot.
+
+
+## Identite visuelle et ouverture — 8 decembre 2026
+
+- [x] Ecran d'introduction plein ecran au lancement
+- [x] Lecture video automatique muette avec commande d'activation du son
+- [x] Commande pour entrer dans le site ou passer l'introduction
+- [x] Ecran de repli visuel si le fichier video n'est pas encore present
+- [x] Direction visuelle retrofuturiste, inspirée de Panem, des tons d'aube, du Capitole et de l'arene florale
+- [ ] Deposer le fichier video dans `public/media/hunger-games-intro.mp4` (guide dans MEDIA_GUIDE.md)
+- [ ] Verifier la lecture video et le son sur Android apres mise en ligne
+
+**Important :** le composant et le chemin video sont integres, mais le fichier MP4 n'a pas encore ete ajoute au depot. Tant que ce fichier manque, le site affiche l'ecran de repli. Ne pas declarer la video comme livree avant son ajout et son test.
