@@ -3,7 +3,7 @@
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
 import { chooseIntroVideo } from "@/lib/intro";
-import { SPONSOR_GIFTS, getSponsorGift, getSponsorGiftPrice, sendSponsorGift } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, getAvailableSponsorGifts, getDailySponsorFunding, getSponsorGift, getSponsorGiftPrice, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -139,8 +139,10 @@ export default function Home() {
   const livingTributes = simulation ? game.tributes.filter((tribute) => livingIds.has(tribute.id)) : [];
   const winnerTribute = simulation?.winnerTributeId ? game.tributes.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
   const canLaunchSimulation = selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit;
-  const selectedSponsorGift = getSponsorGift(selectedSponsorGiftId) ?? SPONSOR_GIFTS[0];
-  const currentSponsorGiftPrice = simulation ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : selectedSponsorGift.basePrice;
+  const availableSponsorGifts = simulation ? getAvailableSponsorGifts(simulation) : [];
+  const selectedSponsorGift = availableSponsorGifts.find((gift) => gift.id === selectedSponsorGiftId) ?? availableSponsorGifts[0];
+  const currentSponsorGiftPrice = simulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : 0;
+  const nextSponsorFunding = simulation ? getDailySponsorFunding(simulation, game.tributes) : 0;
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -494,6 +496,10 @@ export default function Home() {
       setNotice("Les sponsors ne peuvent envoyer de colis qu'avant la fin des Jeux.");
       return;
     }
+    if (!selectedSponsorGift) {
+      setNotice("Aucun cadeau n'est actuellement finançable avec la réserve des sponsors.");
+      return;
+    }
     const target = game.tributes.find((tribute) => tribute.id === tributeId);
     if (!target) {
       setNotice("Ce tribut n'existe plus dans la partie.");
@@ -575,7 +581,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
           <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.6.1 · SPONSORS DIRECTS</div>
+          <div className="version-label">VERSION 0.6.2 · FONDS SPONSORS</div>
         </div>
       </aside>
 
@@ -920,40 +926,50 @@ export default function Home() {
                     <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
                     <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
                   </div>
-                  <p className="sponsor-drop-instructions">Choisis un cadeau, puis touche directement le tribut sur la carte de l'arène. Le colis part immédiatement : aucun portefeuille, don ou écran de mentor à gérer.</p>
-                  <div className="sponsor-gift-shelf" role="group" aria-label="Choisir le cadeau à envoyer">
-                    {SPONSOR_GIFTS.map((gift) => {
-                      const price = getSponsorGiftPrice(gift.id, simulation.day);
-                      const selected = selectedSponsorGift.id === gift.id;
-                      return (
-                        <button type="button" className={selected ? "sponsor-gift-pick selected" : "sponsor-gift-pick"} key={gift.id} onClick={() => setSelectedSponsorGiftId(gift.id)} aria-pressed={selected}>
-                          <span>{gift.category.toUpperCase()}</span>
-                          <strong>{gift.name}</strong>
-                          <small>{price.toLocaleString("fr-FR")} crédits · jour {simulation.day}</small>
-                        </button>
-                      );
-                    })}
+                  <p className="sponsor-drop-instructions">Tu incarnes le mentor : vérifie d'abord les crédits disponibles, choisis un colis finançable, puis touche ton tribut sur la carte. Aucun cadeau hors budget ne sera proposé.</p>
+                  <div className="sponsor-budget-summary" aria-label="Réserve des sponsors">
+                    <div className="sponsor-budget-cell sponsor-budget-primary"><span>FONDS DISPONIBLES</span><strong>{simulation.sponsorship.balance.toLocaleString("fr-FR")} crédits</strong><small>Pour les prochains parachutes</small></div>
+                    <div className="sponsor-budget-cell"><span>DÉJÀ DÉPENSÉ</span><strong>{simulation.sponsorship.totalSpent.toLocaleString("fr-FR")} crédits</strong><small>{simulation.sponsorship.deliveries.length} colis livrés</small></div>
+                    <div className="sponsor-budget-cell"><span>PROCHAIN SOUTIEN</span><strong>+{nextSponsorFunding.toLocaleString("fr-FR")}</strong><small>À l'ouverture du prochain jour</small></div>
                   </div>
+                  <div className="sponsor-gift-shelf-heading"><strong>Cadeaux actuellement finançables</strong><span>{availableSponsorGifts.length} / {SPONSOR_GIFTS.length} disponibles</span></div>
+                  {availableSponsorGifts.length > 0 ? (
+                    <div className="sponsor-gift-shelf" role="group" aria-label="Choisir uniquement parmi les cadeaux finançables">
+                      {availableSponsorGifts.map((gift) => {
+                        const price = getSponsorGiftPrice(gift.id, simulation.day);
+                        const selected = selectedSponsorGift?.id === gift.id;
+                        return (
+                          <button type="button" className={selected ? "sponsor-gift-pick selected" : "sponsor-gift-pick"} key={gift.id} onClick={() => setSelectedSponsorGiftId(gift.id)} aria-pressed={selected}>
+                            <span>{gift.category.toUpperCase()}</span>
+                            <strong>{gift.name}</strong>
+                            <small>{price.toLocaleString("fr-FR")} crédits · jour {simulation.day}</small>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="sponsor-gift-unavailable">Aucun colis n'est actuellement abordable. Les sponsors apporteront automatiquement un nouveau soutien au prochain jour : environ {nextSponsorFunding.toLocaleString("fr-FR")} crédits selon le charisme et les performances des tributs.</div>
+                  )}
                   <div className="sponsor-map-heading">
                     <div><span className="eyebrow">CARTE INTERACTIVE DE L'ARÈNE</span><h3>Touche le tribut à aider</h3></div>
-                    <div className="sponsor-selected-gift"><span>COLIS SÉLECTIONNÉ</span><strong>{selectedSponsorGift.name}</strong><small>Valeur sponsor : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits</small></div>
+                    <div className="sponsor-selected-gift"><span>COLIS SÉLECTIONNÉ</span>{selectedSponsorGift ? <><strong>{selectedSponsorGift.name}</strong><small>Coût : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits</small></> : <strong>Aucun colis finançable</strong>}</div>
                   </div>
                   <div className="sponsor-drop-map">
                     {livingTributes.map((tribute) => {
                       const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
                       const inventoryCount = status?.sponsorItems.length ?? 0;
                       return (
-                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running"} aria-label={"Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district}>
+                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
                           <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
                           <strong>{tribute.name}</strong>
                           <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>
-                          <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : "Cliquer pour envoyer"}</em>
+                          <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift ? "Toucher pour envoyer" : "Aucun cadeau abordable"}</em>
                         </button>
                       );
                     })}
                     {livingTributes.length === 0 && <p className="sponsor-map-empty">Aucun tribut ne peut recevoir de colis.</p>}
                   </div>
-                  <p className="sponsor-drop-footnote">Le coût sponsor augmente automatiquement de 28 % par jour et est seulement inscrit dans l'historique des Jeux. Tu n'as ni argent à verser ni cagnotte à gérer. Le mentor du district organise la réception en arrière-plan.</p>
+                  <p className="sponsor-drop-footnote">Chaque parachute débite réellement la réserve affichée. Les prix augmentent de 28 % par jour ; un apport sponsor automatique arrive à chaque nouveau jour, selon le charisme et les performances des tributs. Les cadeaux trop chers disparaissent du catalogue au lieu de provoquer un refus.</p>
                   {simulation.sponsorship.deliveries.length > 0 && (() => {
                     const latest = simulation.sponsorship.deliveries[simulation.sponsorship.deliveries.length - 1];
                     const recipient = game.tributes.find((tribute) => tribute.id === latest.tributeId);

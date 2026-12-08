@@ -4,7 +4,7 @@ import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrat
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, getSponsorGiftPrice, sendSponsorGift } from "../lib/sponsorship.ts";
+import { SPONSOR_GIFTS, applyDailySponsorFunding, getAvailableSponsorGifts, getDailySponsorFunding, getSponsorGiftPrice, sendSponsorGift } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -267,7 +267,31 @@ test("le prix d'un cadeau augmente à chaque journée", () => {
   assert.ok(getSponsorGiftPrice("water_bottle", 8) > getSponsorGiftPrice("water_bottle", 4));
 });
 
-test("un joueur envoie directement un cadeau sur un tribut vivant, sans cagnotte ni mentor à sélectionner", () => {
+test("la réserve du mentor est visible et le catalogue ne montre que les cadeaux finançables", () => {
+  const tributes = makeTributes(4);
+  const initial = startSimulation(tributes);
+  assert.equal(initial.sponsorship.balance, 2000);
+  const available = getAvailableSponsorGifts(initial);
+  assert.ok(available.some((gift) => gift.id === "spile"));
+  assert.ok(available.some((gift) => gift.id === "water_bottle"));
+  assert.ok(!available.some((gift) => gift.id === "golden_trident"));
+  assert.throws(() => sendSponsorGift(initial, tributes[0], "golden_trident"), /Fonds sponsors insuffisants/);
+});
+
+test("un soutien automatique est versé une seule fois à chaque nouveau jour", () => {
+  const tributes = makeTributes(4);
+  const initial = startSimulation(tributes);
+  const dailyAmount = getDailySponsorFunding(initial, tributes);
+  assert.ok(dailyAmount >= 275 && dailyAmount <= 500);
+  const dayTwo = { ...initial, day: 2 };
+  const funded = applyDailySponsorFunding(dayTwo, tributes, 2);
+  assert.equal(funded.sponsorship.balance, 2000 + dailyAmount);
+  assert.equal(funded.sponsorship.totalReceived, 2000 + dailyAmount);
+  const repeated = applyDailySponsorFunding(funded, tributes, 2);
+  assert.equal(repeated.sponsorship.balance, funded.sponsorship.balance);
+});
+
+test("un joueur envoie directement un cadeau sur un tribut vivant, sans portefeuille ni mentor à sélectionner", () => {
   const tributes = makeTributes(4);
   const initial = startSimulation(tributes);
   const sent = sendSponsorGift(initial, tributes[1], "spile", new Date("2026-12-08T12:05:00.000Z"));
@@ -279,6 +303,8 @@ test("un joueur envoie directement un cadeau sur un tribut vivant, sans cagnotte
   assert.match(sent.events.at(-1).text, /mentor du District 2/i);
   assert.equal(sent.sequence, 2);
   assert.equal(sent.sponsorship.deliveries[0].cost, getSponsorGiftPrice("spile", 1));
+  assert.equal(sent.sponsorship.balance, 400);
+  assert.equal(sent.sponsorship.totalSpent, 1600);
   assert.equal("fundsByTribute" in sent.sponsorship, false);
   assert.equal("contributions" in sent.sponsorship, false);
 });
@@ -319,6 +345,8 @@ test("les anciennes sauvegardes perdent les cagnottes mais gardent l'historique 
   assert.ok(parsed.simulation);
   assert.equal(parsed.simulation.sponsorship.deliveries.length, 1);
   assert.equal(parsed.simulation.sponsorship.deliveries[0].id, "old-parachute");
+  assert.equal(parsed.simulation.sponsorship.balance, 2000);
+  assert.equal(parsed.simulation.sponsorship.lastFundingDay, parsed.simulation.day);
   assert.equal("fundsByTribute" in parsed.simulation.sponsorship, false);
   assert.equal("contributions" in parsed.simulation.sponsorship, false);
   assert.equal(parsed.simulation.roster[0].sponsorItems.length, 0);

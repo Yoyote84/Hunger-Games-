@@ -111,6 +111,10 @@ export interface SponsorDeliveryRecord {
 }
 
 export interface SponsorCampaignState {
+  balance: number;
+  totalReceived: number;
+  totalSpent: number;
+  lastFundingDay: number;
   deliveries: SponsorDeliveryRecord[];
 }
 
@@ -419,7 +423,20 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
   const rawSponsorship = raw.sponsorship && typeof raw.sponsorship === "object"
     ? raw.sponsorship as Partial<SponsorCampaignState> & { deliveries?: unknown[]; contributions?: unknown[]; fundsByTribute?: unknown; mentors?: unknown }
     : {};
-  // Les anciennes cagnottes et contributions sont ignorées ; les livraisons restent conservées.
+  // Les anciennes cagnottes personnelles sont ignorées ; la nouvelle réserve mentor reçoit son capital initial.
+  const simulationDay = Number.isFinite(raw.day) ? Math.max(1, Math.floor(Number(raw.day))) : 1;
+  const balance = Number.isFinite(rawSponsorship.balance)
+    ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(rawSponsorship.balance))))
+    : 2_000;
+  const totalReceived = Number.isFinite(rawSponsorship.totalReceived)
+    ? Math.min(1_000_000_000, Math.max(balance, Math.floor(Number(rawSponsorship.totalReceived))))
+    : balance;
+  const totalSpent = Number.isFinite(rawSponsorship.totalSpent)
+    ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(rawSponsorship.totalSpent))))
+    : 0;
+  const lastFundingDay = Number.isFinite(rawSponsorship.lastFundingDay)
+    ? Math.min(simulationDay, Math.max(1, Math.floor(Number(rawSponsorship.lastFundingDay))))
+    : simulationDay;
   const deliveries = Array.isArray(rawSponsorship.deliveries)
     ? rawSponsorship.deliveries.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.giftId === "string" && typeof entry.giftName === "string" && Number.isFinite(entry.cost) && entry.cost >= 0)
       .map((entry) => ({
@@ -433,12 +450,12 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
         createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
       }))
     : [];
-  const sponsorship: SponsorCampaignState = { deliveries };
+  const sponsorship: SponsorCampaignState = { balance, totalReceived, totalSpent, lastFundingDay, deliveries };
   return {
     id: typeof raw.id === "string" ? raw.id : createId(),
     status: raw.status,
     phase: raw.phase as SimulationPhase,
-    day: Number.isFinite(raw.day) ? Math.max(1, Math.floor(Number(raw.day))) : 1,
+    day: simulationDay,
     phaseEventCount: Number.isFinite(raw.phaseEventCount) ? Math.max(0, Math.floor(Number(raw.phaseEventCount))) : 0,
     sequence: Number.isFinite(raw.sequence) ? Math.max(1, Math.floor(Number(raw.sequence))) : events.length,
     startedAt: typeof raw.startedAt === "string" ? raw.startedAt : new Date(0).toISOString(),

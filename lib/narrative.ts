@@ -12,7 +12,7 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
 
@@ -395,7 +395,8 @@ export function advanceSimulation(
   };
   const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
   if (nextState.status === "running" && nextState.day > current.day) {
-    return { ...nextState, arena: advanceArenaWeather(nextState.arena, nextState.day, random) };
+    const fundedState = applyDailySponsorFunding(nextState, tributes, nextState.day);
+    return { ...fundedState, arena: advanceArenaWeather(fundedState.arena, fundedState.day, random) };
   }
   return nextState;
 }

@@ -60,8 +60,54 @@ export function getSponsorGiftPrice(giftId: string, day: number): number {
 }
 
 
+export const INITIAL_SPONSOR_CREDITS = 2_000;
+
 export function createSponsorshipState(): SimulationState["sponsorship"] {
-  return { deliveries: [] };
+  return {
+    balance: INITIAL_SPONSOR_CREDITS,
+    totalReceived: INITIAL_SPONSOR_CREDITS,
+    totalSpent: 0,
+    lastFundingDay: 1,
+    deliveries: []
+  };
+}
+
+/** Soutien quotidien calculé automatiquement : charisme et résultats attirent les sponsors. */
+export function getDailySponsorFunding(current: SimulationState, tributes: readonly Tribute[]): number {
+  if (current.status !== "running") return 0;
+  const living = current.roster.filter((entry) => entry.alive);
+  if (living.length === 0) return 0;
+
+  const averageCharisma = living.reduce((total, entry) => {
+    const tribute = tributes.find((item) => item.id === entry.tributeId);
+    return total + (tribute?.stats.charisme ?? 5);
+  }, 0) / living.length;
+  const totalKills = current.roster.reduce((total, entry) => total + entry.kills, 0);
+  return 250 + Math.round(averageCharisma * 25) + Math.min(3, totalKills) * 80;
+}
+
+/** Verse une seule fois le nouveau soutien à l'ouverture d'une journée. */
+export function applyDailySponsorFunding(
+  current: SimulationState,
+  tributes: readonly Tribute[],
+  newDay: number
+): SimulationState {
+  if (current.status !== "running" || newDay <= current.sponsorship.lastFundingDay) return current;
+  const amount = getDailySponsorFunding(current, tributes);
+  return {
+    ...current,
+    sponsorship: {
+      ...current.sponsorship,
+      balance: current.sponsorship.balance + amount,
+      totalReceived: current.sponsorship.totalReceived + amount,
+      lastFundingDay: newDay
+    }
+  };
+}
+
+/** Seuls les colis intégralement finançables apparaissent dans le sélecteur. */
+export function getAvailableSponsorGifts(current: SimulationState): SponsorGiftDefinition[] {
+  return SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, current.day) <= current.sponsorship.balance);
 }
 
 const MENTOR_BY_DISTRICT: Record<number, string> = {
@@ -84,6 +130,13 @@ export function sendSponsorGift(
   const gift = getSponsorGift(giftId);
   if (!gift) throw new Error("Choisis un cadeau du catalogue.");
   const cost = getSponsorGiftPrice(giftId, current.day);
+  if (cost > current.sponsorship.balance) {
+    throw new Error(
+      "Fonds sponsors insuffisants : il reste " +
+      current.sponsorship.balance.toLocaleString("fr-FR") + " crédits, alors que ce colis coûte " +
+      cost.toLocaleString("fr-FR") + " crédits."
+    );
+  }
   const mentorName = MENTOR_BY_DISTRICT[tribute.district] ?? "Mentor du District " + tribute.district;
   const timestamp = now.toISOString();
   const event: SimulationEventLog = {
@@ -114,7 +167,12 @@ export function sendSponsorGift(
       condition: gift.effect === "soin" ? "indemne" : entry.condition,
       sponsorItems: [...entry.sponsorItems, gift.id].slice(-100)
     }),
-    sponsorship: { deliveries },
+    sponsorship: {
+      ...current.sponsorship,
+      balance: current.sponsorship.balance - cost,
+      totalSpent: current.sponsorship.totalSpent + cost,
+      deliveries
+    },
     events: [...current.events, event]
   };
 }

@@ -1002,6 +1002,17 @@ body {
 /* Commande directe de colis sponsors depuis la carte de l'arène */
 .sponsor-drop-panel { margin: 14px 0; padding: 20px; overflow: hidden; }
 .sponsor-drop-instructions { margin: -5px 0 15px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.sponsor-budget-summary { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+.sponsor-budget-cell { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 11px 12px; border: 1px solid rgba(202,189,145,.2); border-radius: 9px; background: rgba(15,21,17,.62); }
+.sponsor-budget-cell span { color: var(--dim); font-size: 7px; font-weight: 850; letter-spacing: .12em; }
+.sponsor-budget-cell strong { color: #eee9dc; font-family: Georgia,serif; font-size: clamp(13px,1.5vw,19px); font-weight: 500; line-height: 1.2; }
+.sponsor-budget-cell small { color: var(--muted); font-size: 8px; line-height: 1.35; }
+.sponsor-budget-primary { border-color: rgba(215,180,107,.5); background: linear-gradient(135deg,rgba(215,180,107,.13),rgba(15,21,17,.72)); }
+.sponsor-budget-primary strong { color: var(--gold-bright); }
+.sponsor-gift-shelf-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.sponsor-gift-shelf-heading strong { color: #eee9dc; font-family: Georgia,serif; font-size: 14px; font-weight: 500; }
+.sponsor-gift-shelf-heading span { color: var(--gold); font-size: 8px; white-space: nowrap; }
+.sponsor-gift-unavailable { padding: 16px; border: 1px dashed rgba(215,180,107,.35); border-radius: 9px; background: rgba(15,21,17,.55); color: var(--muted); font-size: 10px; line-height: 1.6; }
 .sponsor-gift-shelf { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; max-height: 236px; overflow-y: auto; padding: 2px 3px 9px 0; }
 .sponsor-gift-pick { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 9px 10px; border: 1px solid #3b4435; border-radius: 8px; background: #1d241c; color: var(--text); text-align: left; }
 .sponsor-gift-pick:hover { border-color: rgba(215,180,107,.55); background: #252d22; }
@@ -1033,9 +1044,12 @@ body {
 .survivor-inventory.sponsor-inventory { color: #d4c38e !important; }
 .event-cadeau_sponsor { border-color: rgba(200,206,211,.25); background: linear-gradient(90deg, rgba(200,206,211,.045), transparent); }
 .event-parachute-tag { display: inline-block; margin-top: 7px; color: #c9cdd0; font-size: 7px; font-weight: 800; letter-spacing: .13em; }
-@media (max-width: 850px) { .sponsor-gift-shelf { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 850px) { .sponsor-budget-summary { grid-template-columns: 1fr 1fr; } .sponsor-budget-primary { grid-column: 1/-1; } .sponsor-gift-shelf { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 560px) {
   .sponsor-drop-panel { padding: 14px; }
+  .sponsor-budget-summary { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sponsor-budget-cell { padding: 9px; }
+  .sponsor-budget-cell strong { font-size: 14px; }
   .sponsor-gift-shelf { grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 260px; }
   .sponsor-map-heading { align-items: flex-start; flex-direction: column; }
   .sponsor-selected-gift { text-align: left; }
