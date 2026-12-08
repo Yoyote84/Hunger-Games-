@@ -300,7 +300,8 @@ test("un joueur envoie directement un cadeau sur un tribut vivant, sans portefeu
   assert.deepEqual(sent.roster[1].sponsorItems, ["spile"]);
   assert.equal(sent.events.at(-1).outcome, "cadeau_sponsor");
   assert.match(sent.events.at(-1).text, /parachute argenté/);
-  assert.match(sent.events.at(-1).text, /mentor du District 2/i);
+  assert.match(sent.events.at(-1).text, /Tu décides, en tant que mentor/i);
+  assert.equal(sent.events.at(-1).mentorName, "Le joueur mentor");
   assert.equal(sent.sequence, 2);
   assert.equal(sent.sponsorship.deliveries[0].cost, getSponsorGiftPrice("spile", 1));
   assert.equal(sent.sponsorship.balance, 400);

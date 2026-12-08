@@ -137,13 +137,13 @@ export function sendSponsorGift(
       cost.toLocaleString("fr-FR") + " crédits."
     );
   }
-  const mentorName = MENTOR_BY_DISTRICT[tribute.district] ?? "Mentor du District " + tribute.district;
+  const mentorName = "Le joueur mentor";
   const timestamp = now.toISOString();
   const event: SimulationEventLog = {
     id: createId(),
     definitionId: "sponsor_delivery_" + gift.id,
     title: "Un parachute argenté descend dans l'arène",
-    text: "Un sponsor du Capitole choisit d'envoyer « " + gift.name + " » à " + tribute.name + ". " + mentorName + " organise la livraison : un parachute argenté descend du ciel et dépose le colis tout près du tribut. Valeur du parrainage au jour " + current.day + " : " + cost.toLocaleString("fr-FR") + " crédits.",
+    text: "Tu décides, en tant que mentor, de faire parvenir « " + gift.name + " » à " + tribute.name + ". Les sponsors financent le colis et, sous ton ordre, un parachute argenté descend du ciel pour le déposer tout près du tribut. Valeur du parrainage au jour " + current.day + " : " + cost.toLocaleString("fr-FR") + " crédits.",
     day: current.day,
     phase: current.phase as SimulationEventLog["phase"],
     sequence: current.sequence + 1,
