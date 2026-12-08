@@ -721,7 +721,7 @@ export default function Home() {
                     {simulation.alliances.length ? simulation.alliances.map((alliance, index) => {
                       const first = game.tributes.find((tribute) => tribute.id === alliance.memberIds[0]);
                       const second = game.tributes.find((tribute) => tribute.id === alliance.memberIds[1]);
-                      return <div className="alliance-row" key={alliance.memberIds.join("-") + index}><span>✦</span><strong>{first?.name ?? "Tribut"} + {second?.name ?? "Tribut"}</strong><small>Formée à l'événement {alliance.formedAtSequence}</small></div>;
+                      return <div className="alliance-row" key={alliance.memberIds.join("-") + index}><span>✦</span><strong>{first?.name ?? "Tribut"} + {second?.name ?? "Tribut"}</strong><small>{alliance.formedAtSequence === 0 ? "Alliance déclarée avant les Jeux" : "Formée à l'événement " + alliance.formedAtSequence}</small></div>;
                     }) : <p className="empty-inline">Aucune alliance n'a encore été formée.</p>}
                   </section>
                 </div>

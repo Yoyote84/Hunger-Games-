@@ -234,7 +234,7 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     entry.memberIds[0] !== entry.memberIds[1] && knownIds.has(entry.memberIds[0]) && knownIds.has(entry.memberIds[1])
   ).map((entry) => ({
     memberIds: [entry.memberIds[0], entry.memberIds[1]] as [string, string],
-    formedAtSequence: Number.isFinite(entry.formedAtSequence) ? Math.max(1, Math.floor(Number(entry.formedAtSequence))) : 1
+    formedAtSequence: Number.isFinite(entry.formedAtSequence) ? Math.max(0, Math.floor(Number(entry.formedAtSequence))) : 1
   }));
 
   const winnerTributeId = typeof raw.winnerTributeId === "string" && knownIds.has(raw.winnerTributeId) ? raw.winnerTributeId : null;

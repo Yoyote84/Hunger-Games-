@@ -89,3 +89,13 @@ test("la progression est reproductible avec la même suite de tirages", () => {
   };
   assert.deepEqual(play(), play());
 });
+
+test("les alliances déclarées sur les fiches sont actives dès le départ", () => {
+  const tributes = makeTributes();
+  tributes[0].relations.push({ targetId: tributes[1].id, type: "alliance" });
+  tributes[2].relations.push({ targetId: tributes[1].id, type: "alliance" });
+  const state = startSimulation(tributes);
+  assert.equal(state.alliances.length, 2);
+  assert.ok(state.alliances.some((entry) => entry.memberIds.includes(tributes[0].id) && entry.memberIds.includes(tributes[1].id)));
+  assert.ok(state.alliances.every((entry) => entry.formedAtSequence === 0));
+});

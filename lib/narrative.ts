@@ -160,7 +160,18 @@ function chooseTarget(
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     if (!tribute) return 1;
     const defence = tribute.stats.agilite + tribute.stats.survie + tribute.stats.discretion;
-    return Math.max(1, 31 - defence + (entry.condition === "blesse" ? 4 : 0));
+    const baseWeight = Math.max(1, 31 - defence + (entry.condition === "blesse" ? 4 : 0));
+    const actorTribute = tributes.find((item) => item.id === actor.tributeId);
+    const relationTypes = [
+      ...(actorTribute?.relations.filter((relation) => relation.targetId === entry.tributeId).map((relation) => relation.type) ?? []),
+      ...tribute.relations.filter((relation) => relation.targetId === actor.tributeId).map((relation) => relation.type)
+    ];
+    // Une rivalité rend une confrontation plus probable ; les liens amicaux et familiaux la rendent moins probable.
+    if (relationTypes.includes("rivalite")) return baseWeight * 2.2;
+    if (hasAlliance(state.alliances, actor.tributeId, entry.tributeId) || relationTypes.includes("alliance")) return baseWeight * 0.45;
+    if (relationTypes.includes("famille")) return baseWeight * 0.35;
+    if (relationTypes.includes("amitie")) return baseWeight * 0.65;
+    return baseWeight;
   });
 }
 
@@ -227,9 +238,21 @@ export function startSimulation(tributes: readonly Tribute[], now = new Date()):
     createdAt: timestamp
   };
 
+  const knownIds = new Set(roster.map((entry) => entry.tributeId));
+  const initialAlliances: SimulationAlliance[] = [];
+  for (const tribute of namedTributes) {
+    for (const relation of tribute.relations) {
+      if (relation.type !== "alliance" || !knownIds.has(relation.targetId) || relation.targetId === tribute.id) continue;
+      const memberIds = [tribute.id, relation.targetId].sort() as [string, string];
+      if (!initialAlliances.some((alliance) => alliance.memberIds[0] === memberIds[0] && alliance.memberIds[1] === memberIds[1])) {
+        initialAlliances.push({ memberIds, formedAtSequence: 0 });
+      }
+    }
+  }
+
   return {
     id: createId(), status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
-    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, alliances: [], events: [prologue], winnerTributeId: null
+    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, alliances: initialAlliances, events: [prologue], winnerTributeId: null
   };
 }
 
