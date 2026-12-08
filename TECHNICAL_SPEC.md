@@ -18,7 +18,8 @@ Un site web multijoueur en francais pour creer des personnages et suivre ensembl
 - Arène aléatoire.
 - Mortalite normale.
 - Progression automatique des événements par défaut, avec pause, reprise et passage manuel.
-- Intervalle de lecture réglable de 2 à 30 secondes (4 secondes par défaut).
+- Intervalle de lecture réglable de 8 à 60 secondes (15 secondes par défaut).
+- Son du canon facultatif : `public/audio/canon/canon.mp3`, joué à chaque élimination après activation explicite par l'utilisateur.
 - Meteo activee.
 - Narration preecrite.
 - Sauvegarde des parties prevue.
@@ -111,3 +112,13 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 - `GameSettings.automaticProgression` active la progression périodique ; `eventIntervalSeconds` règle l'intervalle de 2 à 30 secondes.
 - La console permet de mettre en pause, reprendre ou avancer immédiatement d'un événement.
 - La simulation demeure stockée localement. Le contrôle unique de l'organisateur et la diffusion Realtime entre joueurs devront être réalisés à l'étape 5.
+
+
+## Lecture, tempo et effets sonores — version 0.4.1
+
+- `eventIntervalSeconds` : valeur initiale 15, borne minimale 8, borne maximale 60.
+- Les sauvegardes locales plus anciennes sont normalisées à 8 secondes minimum pour éviter de conserver un rythme trop rapide.
+- L'interface charge le fichier `/audio/canon/canon.mp3`.
+- Un événement dont `outcome === "elimination"` et qui possède `eliminatedTributeId` déclenche le son une fois.
+- Le contrôle « Activer le son du canon » déverrouille d'abord la lecture audio depuis une action utilisateur, pour respecter les restrictions des navigateurs mobiles.
+- Le fichier audio doit être ajouté manuellement dans `public/audio/canon/canon.mp3` ; aucun son propriétaire ou protégé n'est inclus.

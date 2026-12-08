@@ -104,3 +104,15 @@
 - Plusieurs tributs peuvent appartenir au même district ; le nombre de tributs (2 à 48) est indépendant.
 - Les anciennes sauvegardes sont ramenées aux districts 1 à 12 sans supprimer les personnages.
 - Ajout d'un test pour 48 tributs dans le même district et pour la normalisation des anciennes sauvegardes.
+
+
+## 2026-12-08 — Tempo de lecture et son du canon 0.4.1
+
+- Le rythme initial de la narration passe à 15 secondes par événement.
+- La vitesse peut être choisie entre 8, 10, 12, 15, 20, 30, 45 et 60 secondes.
+- Les sauvegardes contenant un ancien intervalle inférieur à 8 secondes sont migrées automatiquement.
+- Ajout du bouton d'activation/désactivation du canon dans la console de simulation.
+- Le son est déclenché à chaque nouvel événement qui élimine un tribut.
+- Création du dossier `public/audio/canon/` avec consignes pour y déposer `canon.mp3`.
+- Le fichier MP3 reste à fournir par l'utilisateur.
+- Ajout d'un test du tempo par défaut, des anciennes sauvegardes et du réglage à 45 secondes.

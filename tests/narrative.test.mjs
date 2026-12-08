@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
-import { createInitialGame, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
+import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -123,4 +123,20 @@ test("les 12 districts restent fixes et tous les tributs peuvent choisir le mêm
   const simulation = startSimulation(sameDistrict);
   assert.equal(simulation.roster.length, 48);
   assert.ok(sameDistrict.every((tribute) => tribute.district === 12));
+});
+
+
+test("la narration laisse au moins huit secondes pour lire chaque événement", () => {
+  assert.equal(DEFAULT_SETTINGS.eventIntervalSeconds, 15);
+  const legacyGame = createInitialGame();
+  const oldSavedGame = parseGame({
+    ...legacyGame,
+    settings: { ...legacyGame.settings, eventIntervalSeconds: 4 }
+  });
+  assert.equal(oldSavedGame.settings.eventIntervalSeconds, 8);
+  const slowerGame = parseGame({
+    ...legacyGame,
+    settings: { ...legacyGame.settings, eventIntervalSeconds: 45 }
+  });
+  assert.equal(slowerGame.settings.eventIntervalSeconds, 45);
 });

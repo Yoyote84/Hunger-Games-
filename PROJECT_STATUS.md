@@ -49,7 +49,7 @@ Aucune etape n'est officiellement declaree terminee.
 - [x] Tirage pondéré par phase et aptitudes des tributs
 - [x] Phases : bain de sang, journée, nuit, ravitaillement périodique et finale
 - [x] Effets de jeu : éliminations, blessures, soins et alliances
-- [x] Défilement automatique par défaut, avec intervalle réglable de 2 à 30 secondes
+- [x] Défilement automatique par défaut, 15 secondes par événement (réglable de 8 à 60 secondes)
 - [x] Pause, reprise et passage manuel immédiat d'un événement
 - [x] Historique, survivants, vainqueur et état de partie sauvegardés localement
 - [x] Sept tests automatisés du moteur
@@ -177,3 +177,14 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - Le nombre de tributs reste réglable indépendamment, de 2 à 48.
 - Les sauvegardes créées avec l'ancien réglage expérimental de 1 à 24 districts sont normalisées sur les districts 1 à 12. Les fiches de personnages sont conservées.
 - Nouvelle vérification ajoutée : 48 tributs peuvent être affectés au même district, et les anciens numéros de district supérieurs à 12 sont ramenés dans la plage valide.
+
+
+## Mise à jour — lecture plus lente et son du canon — 8 décembre 2026
+
+- Le rythme initial passe de 4 à 15 secondes par événement.
+- La plage de vitesse est désormais de 8 à 60 secondes. Les anciennes sauvegardes contenant 2 à 7 secondes sont automatiquement corrigées à 8 secondes minimum.
+- Un contrôle permet d'activer/désactiver le son du canon depuis la console de simulation.
+- Lorsqu'un nouvel événement élimine un tribut, le fichier `/audio/canon/canon.mp3` est relancé depuis le début.
+- Emplacement prévu pour le fichier utilisateur : `public/audio/canon/canon.mp3`.
+- Le MP3 n'est pas fourni dans le dépôt : il doit être ajouté par l'utilisateur. Le déclenchement audio devra ensuite être testé sur Android.
+- L'activation du son demande une action explicite dans le navigateur pour autoriser la lecture audio ultérieure.

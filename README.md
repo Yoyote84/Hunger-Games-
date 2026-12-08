@@ -39,7 +39,7 @@ Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance 
 
 ## Étape 3 — Moteur narratif
 
-La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (4 secondes par défaut), avec commandes de pause, reprise et passage manuel immédiat. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
+La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (15 secondes par défaut, réglables de 8 à 60), avec commandes de pause, reprise et passage manuel immédiat. Le son du canon peut être ajouté dans `public/audio/canon/canon.mp3` ; il retentit à chaque élimination après activation dans la console. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
 
 Pour lancer une partie :
 1. Dans **Configuration**, choisir le nombre de tributs (2 à 48). Les 12 districts de Panem restent fixes.
@@ -48,3 +48,8 @@ Pour lancer une partie :
 4. La narration avance automatiquement ; utilise **Mettre en pause**, **Reprendre la narration** ou **Passer l'événement maintenant** selon le rythme souhaité.
 
 La synchronisation entre plusieurs appareils n'est pas encore disponible ; elle sera construite à l'étape 5.
+
+
+## Ajouter le son du canon
+
+Dépose ton fichier MP3 dans `public/audio/canon/` et nomme-le exactement **`canon.mp3`**. Le chemin final doit être `public/audio/canon/canon.mp3`. Dans la page **Simulation**, appuie sur **Activer le son du canon** une fois : le navigateur autorisera alors le son, qui sera joué à chaque élimination. Le fichier audio n'est pas inclus dans le dépôt.

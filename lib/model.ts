@@ -99,7 +99,7 @@ export interface GameState {
 export const DEFAULT_SETTINGS: GameSettings = {
   tributeLimit: 12,
   automaticProgression: true,
-  eventIntervalSeconds: 4,
+  eventIntervalSeconds: 15,
   arenaMode: "random",
   mortality: "normal",
   progression: "organisateur",
@@ -154,7 +154,7 @@ export function parseGame(value: unknown): GameState {
     ...rawSettings,
     tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, 48),
     automaticProgression: typeof rawSettings.automaticProgression === "boolean" ? rawSettings.automaticProgression : true,
-    eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 4, 2, 30),
+    eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 15, 8, 60),
     arenaMode: "random",
     mortality: "normal",
     progression: "organisateur",

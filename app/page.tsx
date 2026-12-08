@@ -47,8 +47,10 @@ export default function Home() {
   const [introVisible, setIntroVisible] = useState(true);
   const [introMuted, setIntroMuted] = useState(true);
   const [autoPaused, setAutoPaused] = useState(false);
+  const [cannonSoundEnabled, setCannonSoundEnabled] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const introVideo = useRef<HTMLVideoElement | null>(null);
+  const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
@@ -406,10 +408,61 @@ export default function Home() {
     }
   }
 
+  async function toggleCannonSound() {
+    const audio = cannonAudio.current;
+    if (!audio) return;
+
+    if (cannonSoundEnabled) {
+      audio.pause();
+      audio.currentTime = 0;
+      setCannonSoundEnabled(false);
+      setNotice("Le son du canon est désactivé.");
+      return;
+    }
+
+    try {
+      // Déverrouille la lecture audio à partir d'une action explicite de l'utilisateur.
+      audio.muted = true;
+      audio.volume = 0;
+      audio.currentTime = 0;
+      await audio.play();
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+      audio.volume = 1;
+      setCannonSoundEnabled(true);
+      setNotice("Le canon est activé. Il retentira à chaque élimination.");
+    } catch {
+      audio.muted = false;
+      audio.volume = 1;
+      setCannonSoundEnabled(false);
+      setNotice("Impossible de charger le canon. Vérifie que le fichier public/audio/canon/canon.mp3 est bien présent.");
+    }
+  }
+
+  function playCannonSound() {
+    if (!cannonSoundEnabled) return;
+    const audio = cannonAudio.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    audio.muted = false;
+    audio.volume = 1;
+    void audio.play().catch(() => {
+      setCannonSoundEnabled(false);
+      setNotice("Le navigateur a bloqué le son du canon. Réactive-le avec le bouton prévu.");
+    });
+  }
+
   function advanceGame() {
     if (!game.simulation || game.simulation.status !== "running") return;
+    const previousEventCount = game.simulation.events.length;
     const nextSimulation = advanceSimulation(game.simulation, game.tributes);
     setGame((current) => ({ ...current, simulation: nextSimulation }));
+    const newestEvent = nextSimulation.events.length > previousEventCount
+      ? nextSimulation.events[nextSimulation.events.length - 1]
+      : undefined;
+    if (newestEvent?.outcome === "elimination" && newestEvent.eliminatedTributeId) playCannonSound();
     if (nextSimulation.status === "finished") {
       const champion = game.tributes.find((tribute) => tribute.id === nextSimulation.winnerTributeId);
       setNotice(champion ? champion.name + " remporte les Jeux." : "Les Jeux sont terminés.");
@@ -752,6 +805,7 @@ export default function Home() {
                   <div className="simulation-command-actions">
                     <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running"}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
                     {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running"}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
+                    <button className="button button-soft" onClick={toggleCannonSound}>{cannonSoundEnabled ? "Canon activé · Couper le son" : "Activer le son du canon"}</button>
                     <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>
                   </div>
                 </section>
@@ -847,9 +901,9 @@ export default function Home() {
                 <label className="switch"><input type="checkbox" checked={game.settings.automaticProgression} onChange={(event) => updateSetting("automaticProgression", event.target.checked)} /><span /></label>
               </div>
               <div className="settings-row">
-                <div><strong>Intervalle entre les événements</strong><p>Choisis le rythme de lecture de la narration.</p></div>
+                <div><strong>Intervalle entre les événements</strong><p>Un délai plus long laisse le temps de lire chaque scène. Le réglage initial est de 15 secondes.</p></div>
                 <select className="filter-select setting-select" value={game.settings.eventIntervalSeconds} onChange={(event) => updateSetting("eventIntervalSeconds", Number(event.target.value))}>
-                  {[2, 3, 4, 5, 6, 8, 10, 15, 20, 30].map((seconds) => <option value={seconds} key={seconds}>{seconds} secondes</option>)}
+                  {[8, 10, 12, 15, 20, 30, 45, 60].map((seconds) => <option value={seconds} key={seconds}>{seconds} secondes</option>)}
                 </select>
               </div>
               <div className="settings-row">
@@ -1004,6 +1058,7 @@ export default function Home() {
           </section>
         </div>
       )}
+      <audio ref={cannonAudio} src="/audio/canon/canon.mp3" preload="auto" />
       {introEnabled && introVisible && (
         <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction des Jeux">
           <div className="intro-grain" aria-hidden="true" />

@@ -30,7 +30,8 @@ Architecture, interface, navigation, configuration et base technique.
 - Aucune generation de texte par IA
 - 25 événements fixes, tirés par poids selon la phase et les aptitudes
 - Éliminations, blessures, soins, alliances et chronologie conservée
-- Progression automatique configurable, pause/reprise et passage manuel immédiat
+- Progression automatique configurable, 15 secondes par défaut (8 à 60), pause/reprise et passage manuel immédiat
+- Son de canon configurable, lu à chaque événement d'élimination via `public/audio/canon/canon.mp3`
 - Taille des parties de 2 à 48 tributs
 - 12 districts fixes ; chaque tribut choisit un district de 1 à 12 et plusieurs tributs peuvent partager un district
 - Réserve de personnages non sélectionnés conservée
@@ -79,4 +80,5 @@ La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, d
 - Les 12 districts restent fixes et chaque tribut peut appartenir à l'un d'eux.
 - Le nombre de tributs (2 à 48) est indépendant du nombre de districts ; les doublons de district sont autorisés.
 - Les fiches qui ne participent pas restent en réserve et peuvent être réintégrées plus tard.
-- La narration avance seule, 4 secondes par événement par défaut ; pause, reprise et passage manuel restent possibles.
+- La narration avance seule, 15 secondes par événement par défaut (8 à 60 réglables) ; pause, reprise et passage manuel restent possibles.
+- Un MP3 de canon peut être ajouté dans `public/audio/canon/canon.mp3` et est joué à chaque élimination.
