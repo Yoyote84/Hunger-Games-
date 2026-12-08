@@ -12,6 +12,7 @@ import {
   GameState,
   parseGame,
   RelationType,
+  registerPlayerTribute,
   STAT_DEFINITIONS,
   StatKey,
   Tribute,
@@ -668,21 +669,18 @@ export default function Home() {
   }
 
   function importPlayerTribute(tribute: Tribute) {
-    let wasAlreadyRegistered = false;
-    setGame((current) => {
-      const existing = current.tributes.find((entry) => entry.id === tribute.id);
-      wasAlreadyRegistered = Boolean(existing);
-      if (existing && JSON.stringify(existing) === JSON.stringify(tribute)) return current;
-      const selectedCount = current.tributes.filter((entry) => entry.selectedForGame).length;
-      const registered = { ...tribute, selectedForGame: existing?.selectedForGame ?? selectedCount < current.settings.tributeLimit };
-      return {
-        ...current,
-        tributes: existing
-          ? current.tributes.map((entry) => entry.id === tribute.id ? registered : entry)
-          : [...current.tributes, registered]
-      };
-    });
-    setNotice(wasAlreadyRegistered ? "Le personnage modifié par son joueur a été synchronisé." : "Un personnage complet envoyé par un joueur a rejoint les fiches de la partie.");
+    try {
+      const current = gameRef.current;
+      const wasAlreadyRegistered = current.tributes.some((entry) => entry.id === tribute.id);
+      const next = registerPlayerTribute(current, tribute);
+      gameRef.current = next;
+      setGame(next);
+      setNotice(wasAlreadyRegistered
+        ? "Le personnage modifié par son joueur a été synchronisé."
+        : "Le personnage du joueur est inscrit dans les participants de l'arène.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible d'ajouter ce personnage au roster.");
+    }
   }
 
   async function processSponsorRequest(request: SponsorRequest) {

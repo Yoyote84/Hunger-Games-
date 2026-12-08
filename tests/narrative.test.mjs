@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
-import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, parseGame } from "../lib/model.ts";
+import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, parseGame, registerPlayerTribute } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
@@ -450,4 +450,44 @@ test("une fiche joueur complète conserve portrait, statistiques, traits et rela
   const saved = { ...createInitialGame(), tributes: [tribute] };
   const restored = parseGame(JSON.parse(JSON.stringify(saved)));
   assert.deepEqual(restored.tributes[0], tribute);
+});
+
+
+test("les joueurs remplacent automatiquement les emplacements vides des 12 tributs", () => {
+  let game = createInitialGame();
+  for (let index = 0; index < 12; index += 1) {
+    game = registerPlayerTribute(game, {
+      ...emptyTribute((index % 12) + 1),
+      id: "player-" + (index + 1),
+      name: "Personnage " + (index + 1)
+    });
+  }
+  assert.equal(game.tributes.length, 12);
+  assert.equal(game.settings.tributeLimit, 12);
+  assert.equal(game.tributes.filter((entry) => entry.selectedForGame).length, 12);
+  assert.deepEqual(game.tributes.map((entry) => entry.name), Array.from({ length: 12 }, (_, index) => "Personnage " + (index + 1)));
+});
+
+test("le 13e joueur rejoint automatiquement l'arène et augmente la limite sans écraser un personnage", () => {
+  let game = createInitialGame();
+  for (let index = 0; index < 13; index += 1) {
+    game = registerPlayerTribute(game, {
+      ...emptyTribute((index % 12) + 1),
+      id: "player-" + (index + 1),
+      name: "Personnage " + (index + 1)
+    });
+  }
+  assert.equal(game.tributes.length, 13);
+  assert.equal(game.settings.tributeLimit, 13);
+  assert.equal(game.tributes.filter((entry) => entry.selectedForGame).length, 13);
+  assert.ok(game.tributes.some((entry) => entry.id === "player-13" && entry.selectedForGame));
+});
+
+test("modifier un personnage joueur met à jour son slot sans créer de doublon", () => {
+  const first = { ...emptyTribute(4), id: "player-edit", name: "Avant" };
+  const initial = registerPlayerTribute(createInitialGame(), first);
+  const updated = registerPlayerTribute(initial, { ...first, name: "Après", description: "Fiche mise à jour" });
+  assert.equal(updated.tributes.length, initial.tributes.length);
+  assert.equal(updated.tributes.filter((entry) => entry.id === "player-edit").length, 1);
+  assert.equal(updated.tributes.find((entry) => entry.id === "player-edit")?.name, "Après");
 });

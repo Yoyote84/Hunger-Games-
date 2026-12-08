@@ -227,6 +227,43 @@ export function createInitialGame(): GameState {
   };
 }
 
+/**
+ * Inscrit un tribut venant d'un compte joueur dans le roster commun.
+ * Les emplacements vides du roster sont remplis en priorité. Si tous les
+ * emplacements sont occupés, le nombre de participants augmente jusqu'à 48.
+ */
+export function registerPlayerTribute(game: GameState, tribute: Tribute): GameState {
+  if (!tribute.name.trim()) throw new Error("Le personnage doit avoir un nom avant son inscription.");
+  const tributes = [...game.tributes];
+  const existingIndex = tributes.findIndex((entry) => entry.id === tribute.id);
+
+  if (existingIndex >= 0) {
+    tributes[existingIndex] = { ...tribute, selectedForGame: true };
+  } else {
+    let emptyIndex = tributes.findIndex((entry) => entry.selectedForGame && !entry.name.trim());
+    if (emptyIndex < 0) emptyIndex = tributes.findIndex((entry) => !entry.name.trim());
+
+    if (emptyIndex >= 0) {
+      tributes[emptyIndex] = { ...tribute, selectedForGame: true };
+    } else if (tributes.length < 48) {
+      tributes.push({ ...tribute, selectedForGame: true });
+    } else {
+      throw new Error("La partie contient déjà 48 personnages. L'organisateur doit libérer une place avant une nouvelle inscription.");
+    }
+  }
+
+  const selectedCount = tributes.filter((entry) => entry.selectedForGame).length;
+  if (selectedCount > 48) throw new Error("La partie ne peut pas dépasser 48 tributs.");
+  return {
+    ...game,
+    settings: {
+      ...game.settings,
+      tributeLimit: Math.max(game.settings.tributeLimit, selectedCount)
+    },
+    tributes
+  };
+}
+
 export function parseGame(value: unknown): GameState {
   const fallback = createInitialGame();
   if (!value || typeof value !== "object") return fallback;
