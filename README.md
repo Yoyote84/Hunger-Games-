@@ -32,3 +32,16 @@ Consulter PROJECT_STATUS.md, ROADMAP.md et CHANGELOG.md. La version actuelle est
 ## Personnaliser l'apparence
 
 Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance (Capitole, District 12 ou Arene florale), changer la couleur d'accent, le nom et le sous-titre, ou masquer la video d'ouverture. Pour le moment, ces preferences sont conservees uniquement dans le navigateur utilise. Une configuration centrale pour tous les visiteurs sera ajoutee avec le systeme de comptes et de droits organisateur.
+
+
+## Étape 3 — Moteur narratif
+
+La console **Simulation** permet de lancer une partie avec douze tributs nommés, puis de faire avancer les événements manuellement. La bibliothèque contient 25 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
+
+Pour lancer une partie :
+1. Compléter les douze fiches de tributs.
+2. Ouvrir **Simulation** dans la navigation.
+3. Lancer les Jeux.
+4. Utiliser **Déclencher le prochain événement** pour faire avancer la partie.
+
+La synchronisation entre plusieurs appareils n'est pas encore disponible ; elle sera construite à l'étape 5.

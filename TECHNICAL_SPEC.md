@@ -64,3 +64,28 @@ La base 0.2.1 contient une premiere interface et un createur avec sauvegarde loc
 ## Personnalisation de l'apparence
 
 L'interface propose trois ambiances predefinies (Capitole, District 12, Arene florale), une couleur d'accent, un nom et un sous-titre editables, et l'activation/desactivation de l'ecran d'introduction. Les preferences sont conservees localement dans le navigateur. Leur synchronisation pour tous les visiteurs necessitera une configuration serveur controlee par le proprietaire, prevue avec l'etape multijoueur.
+
+
+## Implémentation du moteur narratif — version 0.3.0
+
+### Modules
+- `lib/narrative.ts` : bibliothèque d'événements statiques, tirage pondéré, choix des participants, effets et transitions de phases.
+- `lib/model.ts` : modèles persistables de simulation, états des tributs, alliances et entrées d'historique.
+- `app/page.tsx` : console de simulation et commandes de progression de l'organisateur.
+- `tests/narrative.test.mjs` : tests du démarrage, du nombre de tributs, de la bibliothèque, des transitions, de la fin de partie et de la reproductibilité avec un générateur aléatoire fourni.
+
+### Règles actuelles du moteur
+1. Le lancement exige exactement 12 tributs avec un nom.
+2. Le prologue est un texte fixe. Chaque clic de l'organisateur déclenche ensuite un seul événement.
+3. Chaque définition possède une phase, un poids, un effet et un texte préécrit.
+4. Les statistiques influencent les tirages des acteurs et des cibles.
+5. Le bain de sang comporte trois événements ; une journée et une nuit comportent chacune deux événements.
+6. Un ravitaillement survient après la nuit du deuxième jour, puis tous les deux jours.
+7. La finale commence lorsqu'il reste trois tributs ou moins et se poursuit jusqu'à ce qu'un seul vainqueur subsiste.
+8. Une simulation en cours est sauvegardée sur l'appareil actuel. Les personnages sont verrouillés pendant son déroulement.
+
+### Limites connues
+- Aucun biome, danger ou effet météorologique n'est encore fourni au moteur : cela relève de l'étape 4.
+- L'état n'est pas partagé entre navigateurs : Supabase et Realtime relèvent de l'étape 5.
+- L'équilibrage des probabilités doit être confirmé par des essais de jeu dans le navigateur.
+- Aucune génération de texte, aucun modèle de langage et aucune API d'IA ne sont utilisés.

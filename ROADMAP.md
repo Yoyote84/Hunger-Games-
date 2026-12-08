@@ -28,8 +28,11 @@ Architecture, interface, navigation, configuration et base technique.
 - Probabilites, eliminations et alliances
 - Jour, nuit, bain de sang, ravitaillement, finale
 - Aucune generation de texte par IA
+- 25 événements fixes, tirés par poids selon la phase et les aptitudes
+- Éliminations, blessures, soins, alliances et chronologie conservée
+- Progression manuelle par l'organisateur, avec sauvegarde locale de la simulation
 
-**Statut : a venir.**
+**Statut : moteur intégré et tests automatisés réussis ; validation dans un navigateur réel encore nécessaire.**
 
 ## Etape 4/6 — Generateur d'arenes
 - Tirage aleatoire d'un biome

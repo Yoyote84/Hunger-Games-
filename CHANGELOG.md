@@ -57,3 +57,24 @@
 - Conservation du fichier original `public/media/Intro_HungerGames.mp4`.
 - Suppression du doublon `public/media/hunger-games-intro.mp4` du depot.
 - Alignement du composant de lancement et du guide sur le nom final.
+
+
+## 2026-12-08 — Étape 3/6 : moteur narratif 0.3.0
+
+- Ajout de `lib/narrative.ts` avec une bibliothèque de 25 événements dont tous les textes sont préécrits.
+- Ajout du tirage pondéré par phase et par aptitudes.
+- Ajout des éliminations, blessures, soins et alliances.
+- Ajout de l'enchaînement bain de sang, journées, nuits, ravitaillements périodiques et finale.
+- Ajout de l'onglet Simulation : lancement, contrôle manuel, liste des survivants, alliances et chronologie.
+- Ajout de la sauvegarde locale de l'état de simulation et de son historique.
+- Verrouillage des fiches de tributs pendant une simulation en cours.
+- Ajout de six tests automatisés et de leur exécution dans GitHub Actions.
+- Version applicative portée à 0.3.0.
+
+### Vérifications
+- TypeScript : réussi.
+- Tests narratifs : 6/6 réussis.
+- Build Next.js : réussi.
+- Déploiement Vercel : statut success sur le commit `da7432b7a4a4f51036a512944dfce07e0d021e62`.
+- Le test de navigation sur Android reste à effectuer.
+- Le stockage partagé Supabase et le multijoueur réel restent réservés aux étapes 5 et 6.

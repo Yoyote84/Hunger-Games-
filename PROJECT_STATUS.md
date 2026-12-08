@@ -4,7 +4,7 @@ Derniere mise a jour : 8 decembre 2026
 
 ## 1. Etape actuelle
 
-**Etapes 1/6 et 2/6 : en cours de construction et de validation.**
+**Etape actuelle : 3/6 — moteur narratif intégré, validation navigateur restante. Les étapes 1/6 et 2/6 restent en validation.**
 
 Le depot etait vide au debut de cette session. Une base Next.js et une premiere interface francaise ont ete ajoutees directement sur la branche main.
 
@@ -40,8 +40,18 @@ Aucune etape n'est officiellement declaree terminee.
 - [ ] Ajouter des tests automatises pour les regles et les imports
 - [ ] Preparer le stockage distant Supabase (sans activer le multijoueur avant l'etape 5)
 
-### Etapes 3 a 6
-- [ ] Etape 3 : moteur narratif aleatoire avec textes exclusivement preecrits
+### Etape 3 — Moteur narratif
+- [x] Bibliothèque de 25 événements rédigés à l'avance
+- [x] Tirage pondéré par phase et aptitudes des tributs
+- [x] Phases : bain de sang, journée, nuit, ravitaillement périodique et finale
+- [x] Effets de jeu : éliminations, blessures, soins et alliances
+- [x] Progression déclenchée manuellement par l'organisateur
+- [x] Historique, survivants, vainqueur et état de partie sauvegardés localement
+- [x] Six tests automatisés du moteur
+- [ ] Tester le parcours complet dans un vrai navigateur, notamment sur Android
+- [ ] Ajuster l'équilibrage des probabilités après des parties de test
+
+### Etapes 4 a 6
 - [ ] Etape 4 : generation des arenes, biomes, meteo, ressources et dangers
 - [ ] Etape 5 : comptes ou invites, codes de partie, organisateur, spectateurs et Supabase Realtime
 - [ ] Etape 6 : sauvegardes serveur, historique, statistiques, securite, tests et deploiement final
@@ -50,13 +60,13 @@ Aucune etape n'est officiellement declaree terminee.
 
 - GitHub : depot Yoyote84/Hunger-Games- verifie vide avant initialisation.
 - GitHub : la premiere base de fichiers est maintenant presente sur main.
-- Installation npm, verification TypeScript et build Next.js : **reussis** dans GitHub Actions (run #2). Test navigateur et deploiement Vercel : pas encore verifies.
-- Vercel : statut du deploiement de la derniere version verifie reussi.
+- Dernière CI (run #34, commit da7432b7a4a4f51036a512944dfce07e0d021e62) : installation, TypeScript, 6 tests narratifs sur 6 et build Next.js **réussis**.
+- Vercel : statut du déploiement du commit da7432b7a4a4f51036a512944dfce07e0d021e62 : **success**.
 - Supabase : non configure.
 
 ## 5. Prochaine action concrete
 
-Connecter le depot GitHub au projet Vercel existant, verifier le deploiement et tester le site dans un navigateur mobile.
+Ouvrir le site déployé sur Android, nommer les douze tributs, lancer une partie et vérifier le déroulement des phases, les éliminations et la chronologie.
 
 ## Principes non negociables
 
@@ -115,3 +125,26 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [x] Ancien doublon `public/media/hunger-games-intro.mp4` supprime du depot.
 - [x] Composant d'ouverture configure sur le nom exact `/media/Intro_HungerGames.mp4`.
 - [ ] Lecture video/audio et entree du site a tester dans le navigateur Android.
+
+
+## Etape 3/6 — Moteur narratif intégré — 8 décembre 2026
+
+### Fonctionnalités présentes
+- 25 définitions d'événements dont les textes sont statiques et écrits à l'avance dans `lib/narrative.ts`.
+- Tirages pondérés par phase. Les aptitudes des personnages influencent le choix des acteurs et la sélection des cibles.
+- Phases enchaînées : bain de sang, journées, nuits, ravitaillements tous les deux jours et finale déclenchée à trois survivants ou moins.
+- Résultats gérés par le moteur : élimination, blessure, soin et alliance.
+- L'organisateur avance chaque événement avec une action explicite ; aucun déroulement automatique.
+- La chronologie, les survivants, les états de blessure, les éliminations, les alliances et le vainqueur sont enregistrés avec l'état local de la partie.
+- La liste des personnages est verrouillée pendant une simulation en cours afin de ne pas modifier les participants en cours de partie.
+
+### Vérifications effectuées
+- GitHub Actions run #34 : installation des dépendances réussie.
+- TypeScript : réussi.
+- Tests narratifs : **6 réussis, 0 échec**.
+- Build Next.js de production : réussi.
+- Vercel : statut du commit de correction da7432b7a4a4f51036a512944dfce07e0d021e62 en **success**.
+- Test réel dans un navigateur Android : **non effectué**.
+- Supabase et synchronisation multi-appareils : **non configurés**, prévus à l'étape 5.
+
+**Statut de l'étape 3 : implémentation intégrée, validation fonctionnelle sur navigateur restante.**
