@@ -205,3 +205,21 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [x] Le lecteur vidéo charge le fichier sélectionné, conserve les commandes de son et de passage, et retente `Intro_HungerGames.mp4` si une autre archive ne peut pas être lue.
 - [ ] Vérifier la lecture des sept fichiers sur Android et ordinateur après déploiement.
 - La sélection est indépendante par appareil : deux joueurs peuvent recevoir la même vidéo. L'attribution coordonnée et éventuellement sans doublon nécessite l'étape 5 (multijoueur).
+
+
+## Mécénat et cadeaux sponsors — 8 décembre 2026
+
+- [x] Nouvel espace « Sponsors » accessible dans la navigation.
+- [x] Portefeuille fictif de 15 000 crédits par profil de sponsor et par navigateur ; le nom et le solde sont conservés localement.
+- [x] Un joueur choisit un tribut vivant et verse une partie de ses crédits à son fonds personnel.
+- [x] Les dons, fonds disponibles, mentors et livraisons sont conservés dans l'état de la simulation.
+- [x] Les douze districts disposent chacun d'un mentor modifiable ; le District 12 utilise Haymitch Abernathy par défaut.
+- [x] Catalogue initial de 26 cadeaux et provisions documentés ou inspirés des catégories de dons de plusieurs éditions.
+- [x] Le prix augmente de 28 % par jour composé.
+- [x] Le mentor choisit le tribut, le cadeau et le moment de livraison ; le fonds est débité au prix du jour.
+- [x] La livraison ajoute un événement à la chronologie, un article à l'inventaire du tribut et un son synthétique de cloche de parachute.
+- [x] Les médicaments peuvent soigner un tribut blessé ; les outils, armes et provisions ajoutent des bonus aux aptitudes du moteur.
+- [ ] Vérifier les interactions et les sons dans le navigateur mobile et ordinateur.
+- [ ] Étape 5 : remplacer les portefeuilles locaux par des comptes sponsor individuels, synchroniser les dons et faire appliquer les rôles de mentor via Supabase Realtime.
+
+**Limite actuelle :** ce système fonctionne dans la sauvegarde locale de l'appareil. Il ne permet pas encore à plusieurs joueurs connectés depuis des appareils différents de partager leurs dons ou de piloter ensemble les mentors. Aucun paiement réel n'est effectué.

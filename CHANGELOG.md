@@ -148,3 +148,17 @@
 - Conservation de l'écran d'introduction, de la lecture vidéo, du bouton de son et du passage de l'introduction.
 - En cas d'échec de lecture d'une archive Panem, nouvelle tentative avec `Intro_HungerGames.mp4`.
 - Aucune synchronisation ni garantie d'absence de doublon entre joueurs avant l'étape 5.
+
+
+## 2026-12-08 — Mécénat des sponsors et livraisons par parachute
+
+- Ajout de l'espace Sponsors et du profil local de sponsor avec 15 000 crédits fictifs au départ.
+- Les joueurs peuvent soutenir un tribut vivant ; les crédits vont dans le fonds dédié à ce personnage.
+- Ajout d'un mentor pour chacun des douze districts ; le mentor du District 12 est Haymitch Abernathy par défaut.
+- Ajout d'un catalogue de 26 objets et provisions : eau, pommes, pains de plusieurs districts, fromages, jus de raisin, bouillon, ragoût, panier de provisions, sauce, pudding, chocolat, lait, gobelet, pommades, sirop de sommeil, spile, fil métallique, allumettes, jumelles, couteau et trident doré.
+- Le mentor choisit le cadeau à acheter, le tribut à aider et le moment de l'envoi.
+- Le prix augmente de 28 % chaque journée (coefficient composé).
+- Chaque livraison débite le fonds du tribut, ajoute le cadeau à son inventaire, inscrit un événement dans la chronologie et joue une cloche de parachute synthétique.
+- Les médicaments soignent les blessures ; les cadeaux d'équipement et de ravitaillement apportent des bonus aux aptitudes pendant les tirages narratifs.
+- Ajout de tests sur le catalogue, les prix, les dons, les fonds insuffisants, les livraisons, les soins et la migration des anciennes sauvegardes.
+- Les portefeuilles et actions restent locaux en attendant la synchronisation multijoueur Supabase de l'étape 5 ; aucun paiement réel.

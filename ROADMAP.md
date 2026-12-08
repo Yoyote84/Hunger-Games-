@@ -53,7 +53,10 @@ Architecture, interface, navigation, configuration et base technique.
 - Comptes ou acces invites
 - Codes de partie et inscriptions
 - Organisateur, joueurs et spectateurs
-- Synchronisation de la timeline avec Supabase Realtime
+- Comptes sponsors individuels et portefeuilles de crédits fictifs
+- Dons vers le fonds d’un tribut, favoris et historique par joueur
+- Rôles de mentor par district et autorisation des livraisons
+- Synchronisation de l’état, des contributions, des achats et des colis sur tous les appareils avec Supabase Realtime
 - Meme evenement visible pour tous les participants
 
 **Statut : a venir.**
@@ -98,3 +101,14 @@ Le travail est passé à l'étape 4/6. Les étapes 1 à 3 restent intégrées ma
 - Les sept MP4 de `public/media` sont candidates au tirage aléatoire à chaque chargement : `Intro_HungerGames.mp4`, `Panem.mp4`, `Panem2.mp4`, `Panem3.mp4`, `Panem4.mp4`, `Panem5.mp4` et `Panem6.mp4`.
 - Le tirage est local et indépendant sur chaque navigateur. Il ne garantit pas des vidéos différentes entre les joueurs ; une coordination serveur appartiendra à l'étape 5.
 - Vérification de lecture réelle des sept vidéos sur mobile et ordinateur encore requise.
+
+
+## Extension — mécénat des sponsors
+
+- Catalogue de 26 cadeaux documentés/inspirés des différentes éditions : nourriture, eau, médicaments, outils et armes.
+- Chaque profil de sponsor possède un portefeuille fictif local ; il choisit un tribut vivant et verse des crédits à son fonds.
+- Les douze mentors de district peuvent être nommés ; le mentor choisit le cadeau et le moment de la livraison.
+- Hausse du coût des cadeaux de 28 % par jour composé.
+- Livraison événementielle par parachute argenté, avec son dédié, ajout à l'inventaire et effet sur l'état ou les aptitudes du tribut.
+- **État : moteur et interface locale intégrés ; vérification navigateur encore requise.**
+- La synchronisation réelle des comptes, portefeuilles, dons, permissions de mentor et livraisons relève de l'étape 5 avec Supabase Realtime.

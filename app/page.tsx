@@ -660,7 +660,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
           <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.5.0 · GÉNÉRATEUR D’ARÈNES</div>
+          <div className="version-label">VERSION 0.6.0 · SPONSORS</div>
         </div>
       </aside>
 
