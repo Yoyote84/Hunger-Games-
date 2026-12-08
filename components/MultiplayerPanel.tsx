@@ -57,6 +57,8 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
   const importedTributes = useRef(new Set<string>());
   const processedRequests = useRef(new Set<string>());
   const activeRoomId = session?.roomId ?? null;
+  const callbacks = useRef({ onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute });
+  useEffect(() => { callbacks.current = { onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute }; }, [onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute]);
   useEffect(() => { importedTributes.current.clear(); processedRequests.current.clear(); }, [activeRoomId]);
 
   const refreshMembers = useCallback(async (supabase: SupabaseClient, roomId: string, owner: boolean) => {
@@ -69,12 +71,12 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     if (owner) rows.forEach((member) => {
       if (member.tribute && !importedTributes.current.has(member.user_id)) {
         importedTributes.current.add(member.user_id);
-        onPlayerTribute(member.tribute);
+        callbacks.current.onPlayerTribute(member.tribute);
       }
     });
     const mine = rows.find((member) => member.user_id === userId);
-    if (mine?.mentor_district) onMentorDistrict(mine.mentor_district);
-  }, [onMentorDistrict, onPlayerTribute, onSessionChange, userId]);
+    if (mine?.mentor_district) callbacks.current.onMentorDistrict(mine.mentor_district);
+  }, [userId]);
 
   const restoreRoom = useCallback(async (supabase: SupabaseClient, uid: string) => {
     const saved = window.localStorage.getItem(SESSION_KEY);
@@ -88,13 +90,13 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
       if (memberError || !member) return;
       const restored: MultiplayerSession = { client: supabase, roomId: room.id, code: room.code, role: member.role, userId: uid, mentorDistrict: member.mentor_district };
       setSession(restored);
-      onSessionChange(restored);
+      callbacks.current.onSessionChange(restored);
       lastRemoteState.current = JSON.stringify(room.state);
-      onGameState(parseGame(room.state));
-      onMentorDistrict(member.mentor_district);
+      callbacks.current.onGameState(parseGame(room.state));
+      callbacks.current.onMentorDistrict(member.mentor_district);
       await refreshMembers(supabase, room.id, restored.role === "organisateur");
     } catch { window.localStorage.removeItem(SESSION_KEY); }
-  }, [onGameState, onMentorDistrict, onSessionChange, refreshMembers]);
+  }, [refreshMembers]);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
@@ -132,14 +134,14 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     if (error) throw error;
     const next: MultiplayerSession = { client: supabase, roomId, code, role, userId: uid, mentorDistrict };
     setSession(next);
-    onSessionChange(next);
+    callbacks.current.onSessionChange(next);
     lastRemoteState.current = JSON.stringify(room.state);
     onGameState(parseGame(room.state));
-    onMentorDistrict(mentorDistrict);
+    callbacks.current.onMentorDistrict(mentorDistrict);
     window.localStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, code }));
     await refreshMembers(supabase, roomId, role === "organisateur");
     setMessage(role === "organisateur" ? "Partie créée. Partage ce code aux autres joueurs." : "Tu as rejoint la partie.");
-  }, [onGameState, onSessionChange, refreshMembers, userId]);
+  }, [refreshMembers, userId]);
 
   async function createRoom(event: FormEvent) {
     event.preventDefault();
@@ -172,7 +174,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         const state = (payload.new as { state?: unknown }).state;
         if (state && JSON.stringify(state) !== lastRemoteState.current) {
           lastRemoteState.current = JSON.stringify(state);
-          onGameState(parseGame(state));
+          callbacks.current.onGameState(parseGame(state));
         }
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "hg_room_members", filter: "room_id=eq." + session.roomId }, () => {
@@ -183,7 +185,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         const request = payload.new as SponsorRequest;
         if (!processedRequests.current.has(request.id)) {
           processedRequests.current.add(request.id);
-          onSponsorRequest(request);
+          callbacks.current.onSponsorRequest(request);
         }
       })
       .subscribe((status) => {
@@ -191,7 +193,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setMessage("Connexion temps réel interrompue. Vérifie la configuration Realtime de Supabase.");
       });
     return () => { void session.client.removeChannel(channel); };
-  }, [session, onGameState, onSponsorRequest, refreshMembers]);
+  }, [session, refreshMembers]);
 
   useEffect(() => {
     if (!session || session.role !== "organisateur") return;
