@@ -14,8 +14,9 @@ import {
   Tribute,
   STORAGE_KEY
 } from "@/lib/model";
+import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 
-type Tab = "dashboard" | "foundation" | "tributes" | "settings";
+type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "settings";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -118,6 +119,11 @@ export default function Home() {
 
   const namedCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
   const slotsToFill = Math.max(0, game.settings.tributeLimit - namedCount);
+  const simulation = game.simulation;
+  const livingIds = new Set(simulation?.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId) ?? []);
+  const livingTributes = simulation ? game.tributes.filter((tribute) => livingIds.has(tribute.id)) : [];
+  const winnerTribute = simulation?.winnerTributeId ? game.tributes.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
+  const canLaunchSimulation = namedCount === game.settings.tributeLimit;
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -129,6 +135,10 @@ export default function Home() {
   }, [game.tributes, search, districtFilter]);
 
   function openEditor(tribute: Tribute) {
+    if (game.simulation?.status === "running") {
+      setNotice("La simulation est en cours. Termine ou réinitialise les Jeux avant de modifier les tributs.");
+      return;
+    }
     setDraft(JSON.parse(JSON.stringify(tribute)) as Tribute);
     setTraitInput("");
     setRelationshipTarget("");
@@ -137,6 +147,10 @@ export default function Home() {
   }
 
   function addTribute() {
+    if (game.simulation?.status === "running") {
+      setNotice("La liste des tributs est verrouillée pendant une simulation.");
+      return;
+    }
     if (game.tributes.length >= 24) {
       setNotice("La limite technique actuelle est de 24 tributs.");
       return;
@@ -273,6 +287,11 @@ export default function Home() {
   }
 
   function importTributes(event: ChangeEvent<HTMLInputElement>) {
+    if (game.simulation?.status === "running") {
+      setNotice("Impossible de remplacer les tributs pendant une simulation en cours.");
+      event.target.value = "";
+      return;
+    }
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -316,6 +335,34 @@ export default function Home() {
     setGame((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));
   }
 
+  function launchSimulation() {
+    try {
+      const nextSimulation = startSimulation(game.tributes);
+      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      setActiveTab("simulation");
+      setNotice("Les Jeux ont commencé. L'organisateur contrôle chaque nouvel événement.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation.");
+    }
+  }
+
+  function advanceGame() {
+    if (!game.simulation || game.simulation.status !== "running") return;
+    const nextSimulation = advanceSimulation(game.simulation, game.tributes);
+    setGame((current) => ({ ...current, simulation: nextSimulation }));
+    if (nextSimulation.status === "finished") {
+      const champion = game.tributes.find((tribute) => tribute.id === nextSimulation.winnerTributeId);
+      setNotice(champion ? champion.name + " remporte les Jeux." : "Les Jeux sont terminés.");
+    }
+  }
+
+  function resetSimulation() {
+    if (!game.simulation) return;
+    if (!window.confirm("Réinitialiser cette simulation ? Son historique local sera effacé.")) return;
+    setGame((current) => ({ ...current, simulation: null }));
+    setNotice("La simulation a été réinitialisée. Les fiches de tributs sont conservées.");
+  }
+
   const editorIsExisting = draft ? game.tributes.some((tribute) => tribute.id === draft.id) : false;
 
   return (
@@ -341,6 +388,10 @@ export default function Home() {
             <span className="nav-icon">♙</span> Mes tributs
             <span className="nav-count">{game.tributes.length}</span>
           </button>
+          <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("simulation")}>
+            <span className="nav-icon">✦</span> Simulation
+            {simulation && <span className="nav-count">{livingTributes.length}</span>}
+          </button>
           <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("settings")}>
             <span className="nav-icon">⚙</span> Configuration
           </button>
@@ -349,13 +400,13 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
           <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.2.1 · BASE DE TRAVAIL</div>
+          <div className="version-label">VERSION 0.3.0 · MOTEUR NARRATIF</div>
         </div>
       </aside>
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "tributes" ? "TRIBUTS" : "PARAMETRES"}</div>
+          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : "PARAMETRES"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? "Sauvegarde active" : "Chargement..."}</span>
             <span className="avatar-organizer">O</span>
@@ -399,8 +450,8 @@ export default function Home() {
               </article>
               <article className="metric-card">
                 <span className="metric-caption">ETAT DE LA PARTIE</span>
-                <div className="metric-value metric-word">Preparation</div>
-                <div className="metric-foot"><span className="mini-dot" /> Partie non demarree</div>
+                <div className="metric-value metric-word">{!simulation ? "Preparation" : simulation.status === "finished" ? "Terminee" : "En cours"}</div>
+                <div className="metric-foot"><span className="mini-dot" /> {!simulation ? "Partie non demarree" : "Jour " + simulation.day + " · " + livingTributes.length + " survivant(s)"}</div>
               </article>
             </div>
 
@@ -435,8 +486,8 @@ export default function Home() {
 
             <section className="preparation-strip">
               <div className="strip-icon">✦</div>
-              <div><strong>La preparation est en cours.</strong><p>Personnalise les tributs avant de passer au moteur de simulation.</p></div>
-              <button className="button button-outline" onClick={() => setActiveTab("settings")}>Voir les regles</button>
+              <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "Personnalise les douze tributs avant de lancer les Jeux."}</p></div>
+              <button className="button button-outline" onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}>{simulation ? "Voir la simulation" : "Préparer les tributs"}</button>
             </section>
           </div>
         )}
@@ -530,7 +581,7 @@ export default function Home() {
               <div className="foundation-steps">
                 <div className="foundation-step current"><b>01</b><strong>Fondation</strong><small>Interface et architecture</small><span>En validation</span></div>
                 <div className="foundation-step current"><b>02</b><strong>Personnages</strong><small>Fiches et relations</small><span>En validation</span></div>
-                <div className="foundation-step"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>A venir</span></div>
+                <div className="foundation-step current"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>En construction</span></div>
                 <div className="foundation-step"><b>04</b><strong>Arenes</strong><small>Biomes et meteo</small><span>A venir</span></div>
                 <div className="foundation-step"><b>05</b><strong>Multijoueur</strong><small>Realtime et inscriptions</small><span>A venir</span></div>
                 <div className="foundation-step"><b>06</b><strong>Finalisation</strong><small>Tests et deploiement</small><span>A venir</span></div>
@@ -583,6 +634,113 @@ export default function Home() {
               ))}
             </div>
             {visibleTributes.length === 0 && <div className="empty-state">Aucun tribut ne correspond a cette recherche.</div>}
+          </div>
+        )}
+
+
+        {activeTab === "simulation" && (
+          <div className="content simulation-content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">ETAPE 3 / 6 · MOTEUR NARRATIF</div>
+                <h1>Le cours des <em>Jeux.</em></h1>
+                <p>Chaque événement provient d'une bibliothèque écrite à l'avance et tirée au sort par des règles explicites.</p>
+              </div>
+              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour à l'accueil</button>
+            </div>
+
+            {!simulation ? (
+              <div className="simulation-preflight">
+                <section className="panel-card simulation-launch-card">
+                  <span className="eyebrow">AVANT LE SIGNAL</span>
+                  <h2>Douze tributs. Une seule victoire.</h2>
+                  <p>Le moteur démarre au bain de sang, puis déroule les journées, les nuits, les ravitaillements et la finale. L'organisateur déclenche chaque événement manuellement.</p>
+                  <div className="simulation-readiness">
+                    <div className="readiness-count"><strong>{namedCount}</strong><span>/ 12 tributs nommés</span></div>
+                    <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / 12 * 100) + "%" }} /></div>
+                    <div className="readiness-note">{canLaunchSimulation ? "Les douze fiches sont prêtes." : "Il manque " + Math.max(0, 12 - namedCount) + " tribut(s) nommé(s)."}</div>
+                  </div>
+                  <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation}>Lancer les Jeux <span>→</span></button>
+                  <p className="simulation-local-note">La partie et son historique sont sauvegardés dans ce navigateur. La synchronisation entre appareils arrivera à l'étape 5.</p>
+                </section>
+                <section className="panel-card simulation-rules-card">
+                  <span className="eyebrow">DÉROULEMENT PRÉVU</span>
+                  <div className="phase-preview"><b>01</b><div><strong>Bain de sang</strong><small>Ouverture et premiers événements</small></div></div>
+                  <div className="phase-preview"><b>02</b><div><strong>Journée</strong><small>Déplacements, ressources et rencontres</small></div></div>
+                  <div className="phase-preview"><b>03</b><div><strong>Nuit</strong><small>Repos, alliances et dangers</small></div></div>
+                  <div className="phase-preview"><b>04</b><div><strong>Ravitaillement</strong><small>Colis et affrontements périodiques</small></div></div>
+                  <div className="phase-preview"><b>05</b><div><strong>Finale</strong><small>Déclenchée automatiquement à trois survivants</small></div></div>
+                  <div className="simulation-rule-note"><strong>Hasard encadré</strong><p>Les poids des événements et les aptitudes des tributs influencent les tirages. Les phrases ne sont jamais générées.</p></div>
+                </section>
+              </div>
+            ) : (
+              <>
+                <section className="simulation-command-panel panel-card">
+                  <div className="simulation-command-copy">
+                    <span className="eyebrow">{simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + String(simulation.day).padStart(2, "0") + " · " + getPhaseLabel(simulation.phase).toUpperCase()}</span>
+                    <h2>{simulation.status === "finished" ? "Le vainqueur est connu." : getPhaseLabel(simulation.phase) + " : la partie continue."}</h2>
+                    <p>{simulation.status === "finished" ? "La chronologie est conservée dans l'historique local de cette partie." : "L'organisateur décide quand révéler le prochain événement. Aucun événement ne se déclenche tout seul."}</p>
+                  </div>
+                  <div className="simulation-command-actions">
+                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running"}>{simulation.status === "finished" ? "Simulation terminée" : "Déclencher le prochain événement →"}</button>
+                    <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>
+                  </div>
+                </section>
+
+                {simulation.status === "finished" && (
+                  <section className="simulation-winner panel-card">
+                    <span className="winner-seal">✦</span>
+                    <div><span className="eyebrow">VAINQUEUR DES JEUX</span><h2>{winnerTribute?.name ?? "Vainqueur inconnu"}</h2><p>District {winnerTribute?.district ?? "—"} · {simulation.events.length - 1} événements archivés</p></div>
+                  </section>
+                )}
+
+                <div className="simulation-metrics">
+                  <article className="metric-card"><span className="metric-caption">SURVIVANTS</span><div className="metric-value">{String(livingTributes.length).padStart(2, "0")}<small> / 12</small></div><div className="metric-foot">Tributs encore en vie</div></article>
+                  <article className="metric-card"><span className="metric-caption">ÉLIMINATIONS</span><div className="metric-value">{String(simulation.roster.filter((entry) => !entry.alive).length).padStart(2, "0")}</div><div className="metric-foot">Sorties de l'arène</div></article>
+                  <article className="metric-card"><span className="metric-caption">ALLIANCES</span><div className="metric-value">{String(simulation.alliances.length).padStart(2, "0")}</div><div className="metric-foot">Liens formés en jeu</div></article>
+                  <article className="metric-card"><span className="metric-caption">ÉVÉNEMENTS</span><div className="metric-value">{String(simulation.events.length - 1).padStart(2, "0")}</div><div className="metric-foot">Événements après le prologue</div></article>
+                </div>
+
+                <div className="simulation-columns">
+                  <section className="panel-card simulation-survivors">
+                    <div className="section-heading"><div><span className="eyebrow">ENCORE EN JEU</span><h2>Les survivants</h2></div><span className="simulation-count">{livingTributes.length} vivant(s)</span></div>
+                    <div className="survivor-grid">
+                      {livingTributes.map((tribute) => {
+                        const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
+                        return <div className="survivor-item" key={tribute.id}>
+                          <div className="survivor-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
+                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span></div>
+                          <span className={status?.condition === "blesse" ? "survivor-condition injured" : "survivor-condition"}>{status?.condition === "blesse" ? "Blessé" : "Indemne"}</span>
+                        </div>;
+                      })}
+                    </div>
+                  </section>
+
+                  <section className="panel-card simulation-alliances">
+                    <div className="section-heading"><div><span className="eyebrow">LIENS FORMÉS EN ARÈNE</span><h2>Les alliances</h2></div></div>
+                    {simulation.alliances.length ? simulation.alliances.map((alliance, index) => {
+                      const first = game.tributes.find((tribute) => tribute.id === alliance.memberIds[0]);
+                      const second = game.tributes.find((tribute) => tribute.id === alliance.memberIds[1]);
+                      return <div className="alliance-row" key={alliance.memberIds.join("-") + index}><span>✦</span><strong>{first?.name ?? "Tribut"} + {second?.name ?? "Tribut"}</strong><small>Formée à l'événement {alliance.formedAtSequence}</small></div>;
+                    }) : <p className="empty-inline">Aucune alliance n'a encore été formée.</p>}
+                  </section>
+                </div>
+
+                <section className="panel-card simulation-timeline">
+                  <div className="section-heading"><div><span className="eyebrow">ARCHIVES DE L'ARÈNE</span><h2>Chronologie des événements</h2></div><span className="simulation-count">{simulation.events.length} entrée(s)</span></div>
+                  <div className="event-timeline">
+                    {[...simulation.events].reverse().map((entry) => {
+                      const names = entry.participantIds.map((id) => game.tributes.find((tribute) => tribute.id === id)?.name).filter(Boolean);
+                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : "ÉVÉNEMENT";
+                      return <article className={"event-entry event-" + entry.outcome} key={entry.id}>
+                        <div className="event-index">{String(entry.sequence).padStart(2, "0")}</div>
+                        <div className="event-entry-main"><div className="event-meta"><span>JOUR {entry.day} · {getPhaseLabel(entry.phase)}</span><b>{outcomeLabel}</b></div><h3>{entry.title}</h3><p>{entry.text}</p><small>{names.join(" · ")}</small></div>
+                      </article>;
+                    })}
+                  </div>
+                </section>
+              </>
+            )}
           </div>
         )}
 
@@ -677,7 +835,7 @@ export default function Home() {
               <div className="roadmap-mini">
                 <div className="roadmap-done"><span>01</span><div><strong>Fondation du site</strong><small>Interface, architecture et configuration</small></div><b>EN COURS</b></div>
                 <div><span>02</span><div><strong>Createur de personnages</strong><small>Fiches, portraits, statistiques et relations</small></div><b>EN COURS</b></div>
-                <div><span>03</span><div><strong>Moteur narratif</strong><small>Evenements preecrits et phases de jeu</small></div><b>A VENIR</b></div>
+                <div className="roadmap-done"><span>03</span><div><strong>Moteur narratif</strong><small>Evenements preecrits, probabilites et phases de jeu</small></div><b>EN COURS</b></div>
                 <div><span>04</span><div><strong>Generateur d'arenes</strong><small>Biomes, meteo, ressources et dangers</small></div><b>A VENIR</b></div>
                 <div><span>05</span><div><strong>Multijoueur</strong><small>Comptes, codes et synchronisation en direct</small></div><b>A VENIR</b></div>
                 <div><span>06</span><div><strong>Finalisation</strong><small>Sauvegardes, securite, tests et deploiement</small></div><b>A VENIR</b></div>
