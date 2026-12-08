@@ -21,7 +21,7 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 
 type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "settings";
 
-remove wallet keyconst RELATION_LABELS: Record<RelationType, string> = {
+const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
   amitie: "Amitie",
   rivalite: "Rivalite",
@@ -581,7 +581,7 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : "PARAMETRES}</div>
+          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : "PARAMETRES"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? "Sauvegarde active" : "Chargement..."}</span>
             <span className="avatar-organizer">O</span>
