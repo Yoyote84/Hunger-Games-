@@ -15,7 +15,7 @@ import {
   STORAGE_KEY
 } from "@/lib/model";
 
-type Tab = "dashboard" | "tributes" | "settings";
+type Tab = "dashboard" | "foundation" | "tributes" | "settings";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -260,7 +260,10 @@ export default function Home() {
         <div className="season-label">ESPACE DE SIMULATION</div>
         <nav className="main-nav" aria-label="Navigation principale">
           <button className={activeTab === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("dashboard")}>
-            <span className="nav-icon">⌂</span> Vue generale
+            <span className="nav-icon">⌂</span> Accueil
+          </button>
+          <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
+            <span className="nav-icon">▦</span> Fondation
           </button>
           <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("tributes")}>
             <span className="nav-icon">♙</span> Mes tributs
@@ -362,6 +365,104 @@ export default function Home() {
               <div className="strip-icon">✦</div>
               <div><strong>La preparation est en cours.</strong><p>Personnalise les tributs avant de passer au moteur de simulation.</p></div>
               <button className="button button-outline" onClick={() => setActiveTab("settings")}>Voir les regles</button>
+            </section>
+          </div>
+        )}
+
+        {activeTab === "foundation" && (
+          <div className="content foundation-content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">ETAPE 1 / 6 · FONDATION DU SITE</div>
+                <h1>Le centre de <em>controle.</em></h1>
+                <p>La base des Jeux reste accessible independamment du createur de personnages.</p>
+              </div>
+              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour a l'accueil</button>
+            </div>
+
+            <section className="foundation-banner">
+              <div className="foundation-banner-mark">H</div>
+              <div>
+                <span className="eyebrow">HUNGER GAMES MULTIPLAYER</span>
+                <h2>Une partie. Douze tributs. Une arene.</h2>
+                <p>Prepare, configure et organise une simulation commune. La fondation est separee des fiches de personnages.</p>
+              </div>
+            </section>
+
+            <div className="foundation-grid">
+              <article className="panel-card foundation-card">
+                <span className="foundation-symbol">⌂</span>
+                <span className="eyebrow">01 · ACCUEIL</span>
+                <h3>Tableau de bord</h3>
+                <p>Vue d'ensemble de la preparation, des participants, de l'arene et de l'etat de la partie.</p>
+                <button className="text-button" onClick={() => setActiveTab("dashboard")}>Ouvrir le tableau de bord →</button>
+              </article>
+              <article className="panel-card foundation-card">
+                <span className="foundation-symbol">♙</span>
+                <span className="eyebrow">02 · PERSONNAGES</span>
+                <h3>Gestion des tributs</h3>
+                <p>Les fiches, portraits, statistiques, traits et relations sont geres dans une section dediee.</p>
+                <button className="text-button" onClick={() => setActiveTab("tributes")}>Ouvrir les tributs →</button>
+              </article>
+              <article className="panel-card foundation-card">
+                <span className="foundation-symbol">⚙</span>
+                <span className="eyebrow">03 · REGLES</span>
+                <h3>Configuration des Jeux</h3>
+                <p>Les reglages de depart sont fixes et consultables sans entrer dans le createur.</p>
+                <button className="text-button" onClick={() => setActiveTab("settings")}>Voir la configuration →</button>
+              </article>
+            </div>
+
+            <section className="panel-card foundation-settings">
+              <div className="section-heading">
+                <div><span className="eyebrow">PARAMETRES INITIAUX VALIDES</span><h2>Regles de la simulation</h2></div>
+                <span className="foundation-state">BASE DU PROJET</span>
+              </div>
+              <div className="foundation-rules">
+                <div><span>Nombre de tributs</span><strong>12</strong><small>12 emplacements au depart</small></div>
+                <div><span>Type d'arene</span><strong>Aleatoire</strong><small>Nouvelle arene par partie</small></div>
+                <div><span>Mortalite</span><strong>Normale</strong><small>Reglage standard</small></div>
+                <div><span>Deroulement</span><strong>Organisateur</strong><small>Progression controlee manuellement</small></div>
+                <div><span>Meteo</span><strong>{game.settings.weather ? "Activee" : "Desactivee"}</strong><small>Influence prevue sur les evenements</small></div>
+                <div><span>Sauvegarde</span><strong>{game.settings.autoSave ? "Locale active" : "Desactivee"}</strong><small>Sur cet appareil uniquement</small></div>
+              </div>
+            </section>
+
+            <div className="foundation-lower">
+              <section className="panel-card foundation-lower-card">
+                <span className="eyebrow">ARCHITECTURE TECHNIQUE</span>
+                <h2>Une base evolutive</h2>
+                <div className="architecture-list">
+                  <div><b>01</b><span><strong>Next.js</strong><small>Interface et rendu du site</small></span><i>En place</i></div>
+                  <div><b>02</b><span><strong>TypeScript</strong><small>Modeles et logique applicative</small></span><i>En place</i></div>
+                  <div><b>03</b><span><strong>Supabase / PostgreSQL</strong><small>Comptes et sauvegardes partagees</small></span><i>A connecter</i></div>
+                  <div><b>04</b><span><strong>Supabase Realtime</strong><small>Synchronisation de la partie</small></span><i>A l'etape 5</i></div>
+                </div>
+              </section>
+              <section className="panel-card foundation-lower-card">
+                <span className="eyebrow">REGLES DE CONCEPTION</span>
+                <h2>Ce qui ne changera pas</h2>
+                <ul className="foundation-principles">
+                  <li><b>✓</b> Interface integralement en francais</li>
+                  <li><b>✓</b> Aucune intelligence artificielle narrative</li>
+                  <li><b>✓</b> Evenements rediges a l'avance</li>
+                  <li><b>✓</b> Moteur base sur des regles et le hasard</li>
+                  <li><b>✓</b> Multijoueur avec un etat commun</li>
+                  <li><b>✓</b> Conserver les fonctions validees</li>
+                </ul>
+              </section>
+            </div>
+
+            <section className="foundation-roadmap">
+              <div><span className="eyebrow">FEUILLE DE ROUTE</span><h2>Les six etapes de construction</h2></div>
+              <div className="foundation-steps">
+                <div className="foundation-step current"><b>01</b><strong>Fondation</strong><small>Interface et architecture</small><span>En validation</span></div>
+                <div className="foundation-step current"><b>02</b><strong>Personnages</strong><small>Fiches et relations</small><span>En validation</span></div>
+                <div className="foundation-step"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>A venir</span></div>
+                <div className="foundation-step"><b>04</b><strong>Arenes</strong><small>Biomes et meteo</small><span>A venir</span></div>
+                <div className="foundation-step"><b>05</b><strong>Multijoueur</strong><small>Realtime et inscriptions</small><span>A venir</span></div>
+                <div className="foundation-step"><b>06</b><strong>Finalisation</strong><small>Tests et deploiement</small><span>A venir</span></div>
+              </div>
             </section>
           </div>
         )}
