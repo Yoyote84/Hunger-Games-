@@ -1,5 +1,5 @@
 import { createId } from "./model.ts";
-import type { SimulationEventLog, SimulationState, StatKey, Tribute } from "./model.ts";
+import type { SimulationEventLog, SimulationState, SponsorDistrictFund, StatKey, Tribute } from "./model.ts";
 
 export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme";
 export type SponsorGiftEffect = "eau" | "vivres" | "soin" | "protection" | "outil" | "arme";
@@ -62,62 +62,156 @@ export function getSponsorGiftPrice(giftId: string, day: number): number {
 
 export const INITIAL_SPONSOR_CREDITS = 2_000;
 
-export function createSponsorshipState(): SimulationState["sponsorship"] {
+function createDistrictFund(balance = INITIAL_SPONSOR_CREDITS, day = 1): SponsorDistrictFund {
+  return { balance, totalReceived: balance, totalSpent: 0, transferredIn: 0, transferredOut: 0, lastFundingDay: day };
+}
+
+export function createSponsorshipState(tributes: readonly Tribute[] = []): SimulationState["sponsorship"] {
+  const districts = [...new Set(tributes.map((tribute) => tribute.district))];
+  const fundsByDistrict: Record<string, SponsorDistrictFund> = {};
+  for (const district of districts) fundsByDistrict[String(district)] = createDistrictFund();
+  return { fundsByDistrict, legacyReserve: null, deliveries: [], transfers: [] };
+}
+
+export function getSponsorDistrictFund(current: SimulationState, district: number): SponsorDistrictFund | undefined {
+  return current.sponsorship.fundsByDistrict[String(district)];
+}
+
+/** Attribue l'ancien portefeuille à la réserve du district choisi sur une sauvegarde 0.6.2. */
+export function claimLegacySponsorReserve(current: SimulationState, district: number): SimulationState {
+  const legacy = current.sponsorship.legacyReserve;
+  const existing = getSponsorDistrictFund(current, district);
+  if (!legacy || !existing) return current;
   return {
-    balance: INITIAL_SPONSOR_CREDITS,
-    totalReceived: INITIAL_SPONSOR_CREDITS,
-    totalSpent: 0,
-    lastFundingDay: 1,
-    deliveries: []
+    ...current,
+    sponsorship: {
+      ...current.sponsorship,
+      legacyReserve: null,
+      fundsByDistrict: { ...current.sponsorship.fundsByDistrict, [String(district)]: legacy }
+    }
   };
 }
 
-/** Soutien quotidien calculé automatiquement : charisme et résultats attirent les sponsors. */
-export function getDailySponsorFunding(current: SimulationState, tributes: readonly Tribute[]): number {
-  if (current.status !== "running") return 0;
-  const living = current.roster.filter((entry) => entry.alive);
-  if (living.length === 0) return 0;
+export function getMentorDistrictLivingCount(current: SimulationState, tributes: readonly Tribute[], district: number): number {
+  const ids = new Set(tributes.filter((tribute) => tribute.district === district).map((tribute) => tribute.id));
+  return current.roster.filter((entry) => ids.has(entry.tributeId) && entry.alive).length;
+}
 
+export function isMentorDistrictEliminated(current: SimulationState, tributes: readonly Tribute[], district: number): boolean {
+  const ids = new Set(tributes.filter((tribute) => tribute.district === district).map((tribute) => tribute.id));
+  const members = current.roster.filter((entry) => ids.has(entry.tributeId));
+  return members.length > 0 && members.every((entry) => !entry.alive);
+}
+
+/** Tant qu'un tribut du district du mentor vit, les colis sont réservés à ce district. */
+export function getEligibleSponsorTributes(current: SimulationState, tributes: readonly Tribute[], mentorDistrict: number): Tribute[] {
+  const outsideDistrictUnlocked = isMentorDistrictEliminated(current, tributes, mentorDistrict);
+  const livingIds = new Set(current.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId));
+  return tributes.filter((tribute) =>
+    livingIds.has(tribute.id) &&
+    (outsideDistrictUnlocked ? tribute.district !== mentorDistrict : tribute.district === mentorDistrict)
+  );
+}
+
+export function getTransferRecipientDistricts(current: SimulationState, tributes: readonly Tribute[], mentorDistrict: number): number[] {
+  if (!isMentorDistrictEliminated(current, tributes, mentorDistrict)) return [];
+  return [...new Set(tributes
+    .filter((tribute) => tribute.district !== mentorDistrict && getMentorDistrictLivingCount(current, tributes, tribute.district) > 0)
+    .map((tribute) => tribute.district)
+    .filter((district) => Boolean(getSponsorDistrictFund(current, district))))]
+    .sort((a, b) => a - b);
+}
+
+/** Soutien quotidien calculé séparément pour chaque district encore représenté dans l'arène. */
+export function getDailySponsorFunding(current: SimulationState, tributes: readonly Tribute[], district: number): number {
+  if (current.status !== "running") return 0;
+  const living = current.roster.filter((entry) =>
+    entry.alive && tributes.find((tribute) => tribute.id === entry.tributeId)?.district === district
+  );
+  if (living.length === 0) return 0;
   const averageCharisma = living.reduce((total, entry) => {
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     return total + (tribute?.stats.charisme ?? 5);
   }, 0) / living.length;
-  const totalKills = current.roster.reduce((total, entry) => total + entry.kills, 0);
-  return 250 + Math.round(averageCharisma * 25) + Math.min(3, totalKills) * 80;
+  const districtKills = current.roster
+    .filter((entry) => tributes.find((tribute) => tribute.id === entry.tributeId)?.district === district)
+    .reduce((total, entry) => total + entry.kills, 0);
+  return 100 + Math.round(averageCharisma * 15) + Math.min(3, districtKills) * 35;
 }
 
-/** Verse une seule fois le nouveau soutien à l'ouverture d'une journée. */
+/** Verse une fois par jour un soutien indépendant à chaque district qui conserve des tributs vivants. */
 export function applyDailySponsorFunding(
   current: SimulationState,
   tributes: readonly Tribute[],
   newDay: number
 ): SimulationState {
-  if (current.status !== "running" || newDay <= current.sponsorship.lastFundingDay) return current;
-  const amount = getDailySponsorFunding(current, tributes);
+  if (current.status !== "running") return current;
+  let changed = false;
+  const fundsByDistrict = { ...current.sponsorship.fundsByDistrict };
+  for (const [districtKey, fund] of Object.entries(fundsByDistrict)) {
+    const district = Number(districtKey);
+    if (newDay <= fund.lastFundingDay || getMentorDistrictLivingCount(current, tributes, district) === 0) continue;
+    const amount = getDailySponsorFunding(current, tributes, district);
+    fundsByDistrict[districtKey] = {
+      ...fund,
+      balance: fund.balance + amount,
+      totalReceived: fund.totalReceived + amount,
+      lastFundingDay: newDay
+    };
+    changed = true;
+  }
+  return changed ? { ...current, sponsorship: { ...current.sponsorship, fundsByDistrict } } : current;
+}
+
+export function getAvailableSponsorGifts(current: SimulationState, mentorDistrict: number): SponsorGiftDefinition[] {
+  const balance = getSponsorDistrictFund(current, mentorDistrict)?.balance ?? 0;
+  return SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, current.day) <= balance);
+}
+
+/** Le mentor éliminé peut transférer ses crédits vers le fonds d'un autre district vivant. */
+export function transferSponsorCredits(
+  current: SimulationState,
+  tributes: readonly Tribute[],
+  fromDistrict: number,
+  toDistrict: number,
+  amount: number,
+  now = new Date()
+): SimulationState {
+  if (current.status !== "running") throw new Error("Les crédits ne peuvent être transférés qu'avant la fin des Jeux.");
+  if (!isMentorDistrictEliminated(current, tributes, fromDistrict)) {
+    throw new Error("Le dernier tribut de ton district est encore vivant : les crédits restent réservés à ton district.");
+  }
+  if (fromDistrict === toDistrict || getMentorDistrictLivingCount(current, tributes, toDistrict) === 0) {
+    throw new Error("Choisis un autre district qui possède encore au moins un tribut vivant.");
+  }
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Indique un montant de crédits valide.");
+  const source = getSponsorDistrictFund(current, fromDistrict);
+  const destination = getSponsorDistrictFund(current, toDistrict);
+  if (!source || !destination) throw new Error("Le fonds du mentor choisi n'existe pas.");
+  if (amount > source.balance) throw new Error("Le transfert dépasse les crédits disponibles du District " + fromDistrict + ".");
+  const timestamp = now.toISOString();
+  const transfer = { id: createId(), fromDistrict, toDistrict, amount, day: current.day, createdAt: timestamp };
   return {
     ...current,
+    updatedAt: timestamp,
     sponsorship: {
       ...current.sponsorship,
-      balance: current.sponsorship.balance + amount,
-      totalReceived: current.sponsorship.totalReceived + amount,
-      lastFundingDay: newDay
+      fundsByDistrict: {
+        ...current.sponsorship.fundsByDistrict,
+        [String(fromDistrict)]: { ...source, balance: source.balance - amount, transferredOut: source.transferredOut + amount },
+        [String(toDistrict)]: { ...destination, balance: destination.balance + amount, transferredIn: destination.transferredIn + amount }
+      },
+      transfers: [...current.sponsorship.transfers, transfer]
     }
   };
 }
-
-/** Seuls les colis intégralement finançables apparaissent dans le sélecteur. */
-export function getAvailableSponsorGifts(current: SimulationState): SponsorGiftDefinition[] {
-  return SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, current.day) <= current.sponsorship.balance);
-}
-
-const MENTOR_BY_DISTRICT: Record<number, string> = {
-  12: "Haymitch Abernathy"
-};
 
 export function sendSponsorGift(
   current: SimulationState,
   tribute: Tribute,
   giftId: string,
+  mentorDistrict: number,
+  allTributes: readonly Tribute[],
   now = new Date()
 ): SimulationState {
   if (current.status !== "running" || current.phase === "terminee") {
@@ -127,23 +221,34 @@ export function sendSponsorGift(
   if (!simulated || !simulated.alive) {
     throw new Error("Ce tribut n'est plus vivant dans l'arène.");
   }
+  if (!allTributes.some((entry) => entry.id === tribute.id)) {
+    throw new Error("Le tribut sélectionné n'appartient pas à cette simulation.");
+  }
+  const allowedTargets = getEligibleSponsorTributes(current, allTributes, mentorDistrict);
+  if (!allowedTargets.some((entry) => entry.id === tribute.id)) {
+    throw new Error(isMentorDistrictEliminated(current, allTributes, mentorDistrict)
+      ? "Ce tribut ne peut pas recevoir de cadeau de ce fonds."
+      : "Tant qu'un tribut de ton district est vivant, tu peux uniquement aider ton propre district.");
+  }
   const gift = getSponsorGift(giftId);
   if (!gift) throw new Error("Choisis un cadeau du catalogue.");
   const cost = getSponsorGiftPrice(giftId, current.day);
-  if (cost > current.sponsorship.balance) {
+  const mentorFund = getSponsorDistrictFund(current, mentorDistrict);
+  if (!mentorFund) throw new Error("Le fonds du district choisi n'existe pas.");
+  if (cost > mentorFund.balance) {
     throw new Error(
-      "Fonds sponsors insuffisants : il reste " +
-      current.sponsorship.balance.toLocaleString("fr-FR") + " crédits, alors que ce colis coûte " +
+      "Fonds du District " + mentorDistrict + " insuffisants : il reste " +
+      mentorFund.balance.toLocaleString("fr-FR") + " crédits, alors que ce colis coûte " +
       cost.toLocaleString("fr-FR") + " crédits."
     );
   }
-  const mentorName = "Le joueur mentor";
+  const mentorName = "Mentor du District " + mentorDistrict;
   const timestamp = now.toISOString();
   const event: SimulationEventLog = {
     id: createId(),
     definitionId: "sponsor_delivery_" + gift.id,
     title: "Un parachute argenté descend dans l'arène",
-    text: "Tu décides, en tant que mentor, de faire parvenir « " + gift.name + " » à " + tribute.name + ". Les sponsors financent le colis et, sous ton ordre, un parachute argenté descend du ciel pour le déposer tout près du tribut. Valeur du parrainage au jour " + current.day + " : " + cost.toLocaleString("fr-FR") + " crédits.",
+    text: "Tu décides, en tant que mentor du District " + mentorDistrict + ", de faire parvenir « " + gift.name + " » à " + tribute.name + ". Les sponsors financent le colis et, sous ton ordre, un parachute argenté descend du ciel pour le déposer tout près du tribut. Valeur du parrainage au jour " + current.day + " : " + cost.toLocaleString("fr-FR") + " crédits.",
     day: current.day,
     phase: current.phase as SimulationEventLog["phase"],
     sequence: current.sequence + 1,
@@ -169,8 +274,14 @@ export function sendSponsorGift(
     }),
     sponsorship: {
       ...current.sponsorship,
-      balance: current.sponsorship.balance - cost,
-      totalSpent: current.sponsorship.totalSpent + cost,
+      fundsByDistrict: {
+        ...current.sponsorship.fundsByDistrict,
+        [String(mentorDistrict)]: {
+          ...mentorFund,
+          balance: mentorFund.balance - cost,
+          totalSpent: mentorFund.totalSpent + cost
+        }
+      },
       deliveries
     },
     events: [...current.events, event]

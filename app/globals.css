@@ -1002,6 +1002,11 @@ body {
 /* Commande directe de colis sponsors depuis la carte de l'arène */
 .sponsor-drop-panel { margin: 14px 0; padding: 20px; overflow: hidden; }
 .sponsor-drop-instructions { margin: -5px 0 15px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.sponsor-district-choice, .sponsor-mentor-lock { display: grid; gap: 7px; margin: 0 0 14px; padding: 13px; border: 1px solid rgba(215,180,107,.35); border-radius: 9px; background: rgba(15,21,17,.62); }
+.sponsor-district-choice label, .sponsor-mentor-lock span { color: var(--gold); font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+.sponsor-district-choice select, .sponsor-transfer-controls select, .sponsor-transfer-controls input { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid rgba(202,189,145,.35); border-radius: 7px; outline: none; background: #192119; color: var(--text); font: inherit; font-size: 11px; }
+.sponsor-district-choice small, .sponsor-mentor-lock small { color: var(--muted); font-size: 9px; }
+.sponsor-mentor-lock strong { color: var(--gold-bright); font-family: Georgia,serif; font-size: 20px; font-weight: 500; }
 .sponsor-budget-summary { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin: 0 0 16px; }
 .sponsor-budget-cell { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 11px 12px; border: 1px solid rgba(202,189,145,.2); border-radius: 9px; background: rgba(15,21,17,.62); }
 .sponsor-budget-cell span { color: var(--dim); font-size: 7px; font-weight: 850; letter-spacing: .12em; }
@@ -1013,6 +1018,14 @@ body {
 .sponsor-gift-shelf-heading strong { color: #eee9dc; font-family: Georgia,serif; font-size: 14px; font-weight: 500; }
 .sponsor-gift-shelf-heading span { color: var(--gold); font-size: 8px; white-space: nowrap; }
 .sponsor-gift-unavailable { padding: 16px; border: 1px dashed rgba(215,180,107,.35); border-radius: 9px; background: rgba(15,21,17,.55); color: var(--muted); font-size: 10px; line-height: 1.6; }
+.sponsor-transfer-panel { display: grid; gap: 10px; margin: 12px 0; padding: 13px; border: 1px solid rgba(215,180,107,.3); border-radius: 9px; background: rgba(15,21,17,.6); }
+.sponsor-transfer-panel > div:first-child { display: grid; gap: 4px; }
+.sponsor-transfer-panel strong { color: var(--gold-bright); font-family: Georgia,serif; font-size: 14px; font-weight: 500; }
+.sponsor-transfer-panel small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.sponsor-transfer-controls { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(80px,.7fr) auto; gap: 7px; }
+.sponsor-transfer-controls button { border: 1px solid var(--gold); border-radius: 7px; padding: 8px 12px; background: rgba(215,180,107,.14); color: var(--gold-bright); font: inherit; font-size: 10px; font-weight: 800; }
+.sponsor-transfer-controls button:disabled { opacity: .4; cursor: not-allowed; }
+.sponsor-transfer-history { margin-top: 5px; color: var(--muted); font-size: 8px; }
 .sponsor-gift-shelf { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; max-height: 236px; overflow-y: auto; padding: 2px 3px 9px 0; }
 .sponsor-gift-pick { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 9px 10px; border: 1px solid #3b4435; border-radius: 8px; background: #1d241c; color: var(--text); text-align: left; }
 .sponsor-gift-pick:hover { border-color: rgba(215,180,107,.55); background: #252d22; }
@@ -1048,6 +1061,8 @@ body {
 @media (max-width: 560px) {
   .sponsor-drop-panel { padding: 14px; }
   .sponsor-budget-summary { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sponsor-transfer-controls { grid-template-columns: 1fr 1fr; }
+  .sponsor-transfer-controls select { grid-column: 1/-1; }
   .sponsor-budget-cell { padding: 9px; }
   .sponsor-budget-cell strong { font-size: 14px; }
   .sponsor-gift-shelf { grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 260px; }

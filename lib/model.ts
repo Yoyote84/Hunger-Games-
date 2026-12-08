@@ -110,12 +110,29 @@ export interface SponsorDeliveryRecord {
   createdAt: string;
 }
 
-export interface SponsorCampaignState {
+export interface SponsorDistrictFund {
   balance: number;
   totalReceived: number;
   totalSpent: number;
+  transferredIn: number;
+  transferredOut: number;
   lastFundingDay: number;
+}
+
+export interface SponsorCreditTransfer {
+  id: string;
+  fromDistrict: number;
+  toDistrict: number;
+  amount: number;
+  day: number;
+  createdAt: string;
+}
+
+export interface SponsorCampaignState {
+  fundsByDistrict: Record<string, SponsorDistrictFund>;
+  legacyReserve: SponsorDistrictFund | null;
   deliveries: SponsorDeliveryRecord[];
+  transfers: SponsorCreditTransfer[];
 }
 
 export interface SimulationAlliance {
@@ -421,22 +438,53 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
 
   const winnerTributeId = typeof raw.winnerTributeId === "string" && knownIds.has(raw.winnerTributeId) ? raw.winnerTributeId : null;
   const rawSponsorship = raw.sponsorship && typeof raw.sponsorship === "object"
-    ? raw.sponsorship as Partial<SponsorCampaignState> & { deliveries?: unknown[]; contributions?: unknown[]; fundsByTribute?: unknown; mentors?: unknown }
+    ? raw.sponsorship as Partial<SponsorCampaignState> & {
+        deliveries?: unknown[];
+        transfers?: unknown[];
+        contributions?: unknown[];
+        fundsByTribute?: unknown;
+        mentors?: unknown;
+        balance?: unknown;
+        totalReceived?: unknown;
+        totalSpent?: unknown;
+        lastFundingDay?: unknown;
+      }
     : {};
-  // Les anciennes cagnottes personnelles sont ignorées ; la nouvelle réserve mentor reçoit son capital initial.
   const simulationDay = Number.isFinite(raw.day) ? Math.max(1, Math.floor(Number(raw.day))) : 1;
-  const balance = Number.isFinite(rawSponsorship.balance)
-    ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(rawSponsorship.balance))))
-    : 2_000;
-  const totalReceived = Number.isFinite(rawSponsorship.totalReceived)
-    ? Math.min(1_000_000_000, Math.max(balance, Math.floor(Number(rawSponsorship.totalReceived))))
-    : balance;
-  const totalSpent = Number.isFinite(rawSponsorship.totalSpent)
-    ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(rawSponsorship.totalSpent))))
-    : 0;
-  const lastFundingDay = Number.isFinite(rawSponsorship.lastFundingDay)
-    ? Math.min(simulationDay, Math.max(1, Math.floor(Number(rawSponsorship.lastFundingDay))))
-    : simulationDay;
+  const representedDistricts = [...new Set(roster
+    .map((entry) => tributes.find((tribute) => tribute.id === entry.tributeId)?.district)
+    .filter((district): district is number => typeof district === "number" && Number.isInteger(district) && district >= 1 && district <= 12))];
+  const rawFundsByDistrict = rawSponsorship.fundsByDistrict && typeof rawSponsorship.fundsByDistrict === "object"
+    ? rawSponsorship.fundsByDistrict as Record<string, unknown>
+    : null;
+  const parseFund = (value: unknown, fallbackDay: number): SponsorDistrictFund => {
+    const entry = value && typeof value === "object" ? value as Partial<SponsorDistrictFund> : {};
+    const balance = Number.isFinite(entry.balance) ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(entry.balance)))) : 0;
+    return {
+      balance,
+      totalReceived: Number.isFinite(entry.totalReceived) ? Math.min(1_000_000_000, Math.max(balance, Math.floor(Number(entry.totalReceived)))) : balance,
+      totalSpent: Number.isFinite(entry.totalSpent) ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(entry.totalSpent)))) : 0,
+      transferredIn: Number.isFinite(entry.transferredIn) ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(entry.transferredIn)))) : 0,
+      transferredOut: Number.isFinite(entry.transferredOut) ? Math.min(1_000_000_000, Math.max(0, Math.floor(Number(entry.transferredOut)))) : 0,
+      lastFundingDay: Number.isFinite(entry.lastFundingDay) ? Math.min(simulationDay, Math.max(1, Math.floor(Number(entry.lastFundingDay)))) : fallbackDay
+    };
+  };
+  const fundsByDistrict: Record<string, SponsorDistrictFund> = {};
+  for (const district of representedDistricts) {
+    const key = String(district);
+    fundsByDistrict[key] = rawFundsByDistrict && key in rawFundsByDistrict
+      ? parseFund(rawFundsByDistrict[key], simulationDay)
+      : { balance: 2_000, totalReceived: 2_000, totalSpent: 0, transferredIn: 0, transferredOut: 0, lastFundingDay: simulationDay };
+  }
+  // Les sauvegardes 0.6.2 avaient une réserve unique : elle sera affectée au district choisi par le mentor.
+  const legacyReserve = !rawFundsByDistrict && Number.isFinite(rawSponsorship.balance)
+    ? parseFund({
+        balance: rawSponsorship.balance,
+        totalReceived: rawSponsorship.totalReceived,
+        totalSpent: rawSponsorship.totalSpent,
+        lastFundingDay: rawSponsorship.lastFundingDay
+      }, simulationDay)
+    : null;
   const deliveries = Array.isArray(rawSponsorship.deliveries)
     ? rawSponsorship.deliveries.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.giftId === "string" && typeof entry.giftName === "string" && Number.isFinite(entry.cost) && entry.cost >= 0)
       .map((entry) => ({
@@ -450,7 +498,21 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
         createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
       }))
     : [];
-  const sponsorship: SponsorCampaignState = { balance, totalReceived, totalSpent, lastFundingDay, deliveries };
+  const transfers = Array.isArray(rawSponsorship.transfers)
+    ? rawSponsorship.transfers.filter((entry) =>
+        entry && Number.isInteger(entry.fromDistrict) && entry.fromDistrict >= 1 && entry.fromDistrict <= 12 &&
+        Number.isInteger(entry.toDistrict) && entry.toDistrict >= 1 && entry.toDistrict <= 12 &&
+        entry.fromDistrict !== entry.toDistrict && Number.isFinite(entry.amount) && entry.amount > 0
+      ).map((entry) => ({
+        id: typeof entry.id === "string" ? entry.id : createId(),
+        fromDistrict: entry.fromDistrict,
+        toDistrict: entry.toDistrict,
+        amount: Math.min(1_000_000_000, Math.floor(Number(entry.amount))),
+        day: Number.isFinite(entry.day) ? Math.max(1, Math.floor(Number(entry.day))) : 1,
+        createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
+      }))
+    : [];
+  const sponsorship: SponsorCampaignState = { fundsByDistrict, legacyReserve, deliveries, transfers };
   return {
     id: typeof raw.id === "string" ? raw.id : createId(),
     status: raw.status,
