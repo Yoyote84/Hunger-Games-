@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Hunger Games Multiplayer",
-  description: "Cree tes tributs, compose ton arene et partage une simulation des Jeux.",
+  description: "Panem vous invite. Cree tes tributs et partage une simulation des Jeux.",
   applicationName: "Hunger Games Multiplayer",
   appleWebApp: { capable: true, title: "Hunger Games", statusBarStyle: "black-translucent" }
 };
