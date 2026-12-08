@@ -2,13 +2,13 @@
 
 Derniere mise a jour : 9 decembre 2026
 
-Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, inscriptions de tributs, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le schéma SQL a été installé et vérifié dans le projet Supabase Hunger games (jdmfsognudrxdfwekfbr). Les réglages Auth anonymes et les variables Vercel restent à confirmer ; les tests réels à deux appareils restent à effectuer.
+Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, inscriptions de tributs, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le schéma SQL a été installé et vérifié dans le projet Supabase Hunger games (jdmfsognudrxdfwekfbr). Anonymous Sign-Ins confirmé activé par l'utilisateur. Les deux variables publiques Supabase ont été ajoutées à Vercel pour Production, Preview et Development ; redéploiement et tests réels à deux appareils restent à effectuer.
 
 ## 1. Etape actuelle
 
-**Étape actuelle : 5/6 — Multijoueur.** L'étape 4 reste intégrée mais non validée en navigateur. L'étape 5 dispose de son socle applicatif et SQL ; elle ne sera pas déclarée terminée avant configuration d'un projet Supabase et vérification sur au moins deux appareils.
+**Étape actuelle : 5/6 — Multijoueur.** L'étape 4 reste intégrée mais non validée en navigateur. L'étape 5 dispose de son socle applicatif et SQL ; elle ne sera pas déclarée terminée avant un test réel sur au moins deux appareils.
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit de code multijoueur vérifié : b6742225f78614d147cb62b1ac399c5382742aa5. GitHub Actions #79 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi. Vercel : success sur ce commit. Les identifiants Supabase ne sont pas encore configurés et les tests réels à deux appareils restent à effectuer.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit de code multijoueur vérifié : b6742225f78614d147cb62b1ac399c5382742aa5. GitHub Actions #79 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi. Vercel : success sur ce commit. Le projet Supabase et les variables Vercel sont configurés ; les tests réels à deux appareils restent à effectuer.
 
 ## 2. Étapes validées
 
@@ -71,8 +71,8 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] Migration `hunger_games_multiplayer` appliquée ; trois tables créées avec RLS activée.
 - [x] Trois tables ajoutées à la publication `supabase_realtime`.
 - [x] Huit fonctions RPC installées avec droits `authenticated` uniquement ; helper RLS déplacé dans le schéma privé.
-- [ ] Confirmer l'activation des connexions anonymes Supabase Auth.
-- [ ] Ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` dans Vercel Production/Preview/Development ; l'accès Vercel par API a répondu 403 lors de cette session.
+- [x] Anonymous Sign-Ins confirmé activé par l'utilisateur.
+- [x] `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` ajoutées et relues dans Vercel Production/Preview/Development.
 - [ ] Vérifier une création de salon, deux connexions, l'inscription d'un tribut, la progression partagée et un parachutage réel sur deux appareils.
 - [ ] Afficher aux mentors le statut final de leur demande sponsor et renforcer les contrôles serveur à l'étape 6.
 - [ ] Tester les cas de déconnexion/reconnexion, départ d'un joueur et fermeture de l'organisateur.
@@ -90,13 +90,13 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - Vercel : success sur le commit b6742225f78614d147cb62b1ac399c5382742aa5.
 - Le code ajoute @supabase/supabase-js, le client navigateur, le panneau multijoueur, les statuts des demandes sponsors et la migration supabase/migrations/20261208000000_multiplayer.sql.
 - 9 décembre 2026 : projet Supabase `jdmfsognudrxdfwekfbr` ACTIVE_HEALTHY ; migration `hunger_games_multiplayer` appliquée et vérifiée ; 3 tables RLS actives, 3 tables dans Realtime, 8 RPC avec ACL authentifié, helper privé.
-- Les paramètres Auth anonymes n'ont pas pu être lus/confirmés par l'intégration disponible.
-- Vercel Environment Variables : lecture refusée (403) ; aucune variable n'a été créée ou modifiée.
+- Anonymous Sign-Ins : activé, confirmé par l'utilisateur le 9 décembre 2026.
+- Vercel : les deux variables publiques ont été créées puis relues dans les trois environnements ; aucune clé service_role utilisée.
 - Aucun test multi-appareils n'est revendiqué.
 
 ## 5. Prochaine action concrète
 
-Activer Anonymous Sign-Ins dans Supabase Auth, ajouter les deux variables publiques dans Vercel, puis effectuer le test de salon sur deux appareils. La migration SQL est déjà appliquée.
+Redéployer le commit courant avec les variables Supabase, puis tester la création et la jonction d'un salon sur deux appareils.
 
 ## Principes non negociables
 

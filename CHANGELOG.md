@@ -230,3 +230,12 @@
 - Huit fonctions RPC contrôlées : EXECUTE accordé au rôle authenticated, retiré de PUBLIC et anon ; helper RLS déplacé dans private.
 - Validation renforcée du nom, de l'âge et du district des tributs ainsi que de la taille des états de partie.
 - Réglage Auth anonyme non vérifié ; variables d'environnement Vercel non accessibles (API 403) ; essai à deux appareils non effectué. L'étape 5 reste ouverte.
+
+
+## 2026-12-09 — Auth anonyme et variables Vercel configurées
+
+- L'utilisateur a confirmé que Anonymous Sign-Ins est activé dans le projet Supabase Hunger games.
+- Création de NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY dans le projet Vercel hunger-games-multiplayer.
+- Les deux variables sont ciblées sur Production, Preview et Development ; présence relue et confirmée via Vercel.
+- Seule la clé publique Supabase publishable est utilisée ; aucune clé service_role n'est exposée.
+- Le redéploiement et le test réel à deux appareils restent à faire.
