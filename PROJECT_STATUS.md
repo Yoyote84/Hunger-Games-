@@ -1,0 +1,68 @@
+# Etat du projet — Hunger Games Multiplayer
+
+Derniere mise a jour : 8 decembre 2026
+
+## 1. Etape actuelle
+
+**Etapes 1/6 et 2/6 : en cours de construction et de validation.**
+
+Le depot etait vide au debut de cette session. Une base Next.js et une premiere interface francaise ont ete ajoutees directement sur la branche main.
+
+## 2. Etapes terminees
+
+Aucune etape n'est officiellement declaree terminee.
+
+## 3. Travail restant
+
+### Etape 1 — Fondation du site
+- [x] Structure Next.js App Router et TypeScript
+- [x] Interface francaise responsive
+- [x] Navigation entre tableau de bord, tributs et configuration
+- [x] Configuration initiale : 12 tributs, arene aleatoire, mortalite normale, controle organisateur, meteo activee
+- [ ] Executer une installation propre des dependances
+- [ ] Reussir le build de production Next.js
+- [ ] Verifier le site sur mobile et ordinateur
+- [ ] Relier le projet Vercel au depot GitHub et verifier un deploiement
+
+### Etape 2 — Createur de personnages
+- [x] 12 emplacements initiaux de tributs
+- [x] Creation, modification, suppression et duplication de fiches
+- [x] Portraits avec redimensionnement et compression dans le navigateur
+- [x] Age, district, pronoms et description
+- [x] Six statistiques de 0 a 10
+- [x] Trois traits de caractere maximum
+- [x] Relations : alliance, amitie, rivalite et famille
+- [x] Recherche et filtre par district
+- [x] Import et export JSON avec verification de la structure
+- [x] Sauvegarde locale dans le navigateur
+- [ ] Verifier le fonctionnement complet dans un vrai navigateur
+- [ ] Ajouter des tests automatises pour les regles et les imports
+- [ ] Preparer le stockage distant Supabase (sans activer le multijoueur avant l'etape 5)
+
+### Etapes 3 a 6
+- [ ] Etape 3 : moteur narratif aleatoire avec textes exclusivement preecrits
+- [ ] Etape 4 : generation des arenes, biomes, meteo, ressources et dangers
+- [ ] Etape 5 : comptes ou invites, codes de partie, organisateur, spectateurs et Supabase Realtime
+- [ ] Etape 6 : sauvegardes serveur, historique, statistiques, securite, tests et deploiement final
+
+## 4. Derniere verification effectuee
+
+- GitHub : depot Yoyote84/Hunger-Games- verifie vide avant initialisation.
+- GitHub : la premiere base de fichiers est maintenant presente sur main.
+- Tests TypeScript, installation npm, build Next.js et test navigateur : **pas encore executes**.
+- Vercel : connexion et premier deploiement non verifies.
+- Supabase : non configure.
+
+## 5. Prochaine action concrete
+
+Installer les dependances, corriger toute erreur TypeScript/build, puis connecter le depot GitHub au projet Vercel existant et verifier le deploiement.
+
+## Principes non negociables
+
+- Aucune IA dans le moteur narratif.
+- Aucune API d'IA.
+- Evenements narratifs ecrits a l'avance.
+- Tirages aleatoires et regles explicites.
+- Interface entierement en francais.
+- Ne pas supprimer une fonctionnalite validee.
+- Ne pas declarer une etape terminee sans verification reelle.
