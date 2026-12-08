@@ -1,0 +1,29 @@
+name: Verification du projet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Installation, types et build Next.js
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer les dependances
+        run: npm install
+      - name: Verifier TypeScript
+        run: npm run typecheck
+      - name: Construire le site
+        run: npm run build
