@@ -55,6 +55,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Chaque joueur crée son propre tribut depuis le créateur complet déjà utilisé par l'organisateur : portrait, âge, district, pronoms, description, six statistiques, traits et relations.
 - Chaque joueur ne peut modifier que sa propre fiche ; elle est enregistrée par RPC dans le membre du salon et importée dans le roster de l'organisateur.
 - Les modifications remplacent la fiche existante du joueur et ne créent pas de doublon.
+- Les places vides du roster initial sont remplies automatiquement ; si elles sont toutes occupées, la taille du roster augmente jusqu'à 48 pour accueillir le nouvel inscrit.
 - Le créateur du salon est l'organisateur ; lui seul lance, fait avancer, met en pause et publie l'état de la simulation.
 - Les autres appareils reçoivent la même simulation par Supabase Realtime.
 - Le choix du district mentor est sauvegardé sur le serveur et verrouillé par membre.
@@ -62,7 +63,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Le fonds de district, les prix, les règles d'éligibilité et les transferts continuent d'être contrôlés par lib/sponsorship.ts.
 - Schéma SQL, RLS, fonctions RPC et instructions de configuration dans supabase/.
 
-**Statut : schéma installé et vérifié sur Supabase ; Anonymous Sign-Ins et variables Vercel configurés. Créateur complet joueur déployé ; TypeScript, tests et build réussis (GitHub Actions #83) ; déploiement Vercel READY. L'essai réel à deux appareils reste obligatoire : étape 5 non validée.
+**Statut : schéma installé et vérifié sur Supabase ; Anonymous Sign-Ins et variables Vercel configurés. Créateur complet joueur et inscription automatique dans le roster déployés ; TypeScript, 36 tests et build réussis (GitHub Actions #85) ; déploiement Vercel READY. L'essai réel à deux appareils reste obligatoire : étape 5 non validée.
 
 ## Etape 6/6 — Finalisation
 - Sauvegardes serveur et reprise de partie

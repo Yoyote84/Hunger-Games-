@@ -252,3 +252,14 @@
 - GitHub Actions #83 : TypeScript réussi, 32/32 tests existants réussis et build Next.js réussi.
 - Vercel : déploiement Production READY sur le commit `e143c6745e5caa39a94562d42320f3217adc38eb`.
 - Test réel à deux appareils non encore effectué ; l'étape 5 reste ouverte.
+
+
+## 2026-12-09 — Inscription automatique des personnages dans le roster
+
+- Les tributs créés par les joueurs remplacent en priorité les emplacements vides des 12 places initiales.
+- Si tous les emplacements sont occupés, le roster et sa limite de participants augmentent automatiquement, jusqu'à 48.
+- La fiche d'un joueur déjà inscrit est actualisée sur son identifiant ; aucun doublon n'est créé.
+- Trois tests ciblent le remplissage des 12 places, l'ajout du 13e personnage et la mise à jour sans doublon.
+- GitHub Actions #85 : TypeScript réussi, 36/36 tests narratifs réussis, build Next.js réussi.
+- Vercel : déploiement Production READY sur le commit `3e539f6c6e8b5cbcf401455a9a182bde0e46c122`.
+- Test réel à deux appareils restant à faire ; l'étape 5 reste ouverte.

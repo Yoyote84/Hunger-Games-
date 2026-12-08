@@ -2,13 +2,13 @@
 
 Derniere mise a jour : 9 decembre 2026
 
-Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, création du personnage complet par chaque joueur (portrait, statistiques, traits et relations), synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le schéma SQL a été installé et vérifié dans le projet Supabase Hunger games (jdmfsognudrxdfwekfbr). Anonymous Sign-Ins confirmé activé par l'utilisateur. Les variables publiques Supabase sont configurées dans les trois environnements Vercel. Le correctif du créateur joueur est déployé ; le test réel à deux appareils reste à effectuer.
+Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, création du personnage complet par chaque joueur (portrait, statistiques, traits et relations), inscription automatique dans les emplacements vides du roster, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le schéma SQL a été installé et vérifié dans le projet Supabase Hunger games (jdmfsognudrxdfwekfbr). Anonymous Sign-Ins confirmé activé par l'utilisateur. Les variables publiques Supabase sont configurées dans les trois environnements Vercel. Le correctif est déployé ; le test réel à deux appareils reste à effectuer.
 
 ## 1. Etape actuelle
 
 **Étape actuelle : 5/6 — Multijoueur.** L'étape 4 reste intégrée mais non validée en navigateur. L'étape 5 dispose de son socle applicatif et SQL ; elle ne sera pas déclarée terminée avant un test réel sur au moins deux appareils.
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit applicatif vérifié : e143c6745e5caa39a94562d42320f3217adc38eb. GitHub Actions #83 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi. Vercel : déploiement Production READY pour ce commit. Le test visuel et fonctionnel avec deux appareils reste à effectuer.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit applicatif vérifié : 3e539f6c6e8b5cbcf401455a9a182bde0e46c122. GitHub Actions #85 : TypeScript réussi, 36/36 tests réussis, build Next.js réussi. Vercel : déploiement Production READY pour ce commit. Le test visuel et fonctionnel avec deux appareils reste à effectuer.
 
 ## 2. Étapes validées
 
@@ -64,6 +64,8 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] Chaque joueur ouvre le créateur de personnages complet : nom, âge, district, pronoms, portrait, description, six statistiques, traits et relations.
 - [x] Le joueur ne peut modifier que sa propre fiche ; son inscription complète est envoyée au serveur avant le lancement.
 - [x] L'organisateur reçoit la fiche dans le roster commun ; les modifications d'un même joueur remplacent la fiche existante sans doublon.
+- [x] Les premiers personnages remplissent automatiquement les emplacements vides des 12 tributs par défaut.
+- [x] Lorsque le roster est plein, un nouveau personnage joueur augmente automatiquement la limite de participants jusqu'à 48 au lieu d'être caché en réserve.
 - [x] Publication de l'état complet par l'organisateur et réception en direct via Supabase Realtime.
 - [x] Contrôle de la progression réservé à l'organisateur ; joueurs et spectateurs consultent la même simulation.
 - [x] Choix de district mentor enregistré sur le serveur et verrouillé pour le membre dans la partie.
@@ -88,10 +90,12 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 ## 4. Dernière vérification effectuée
 
 - Dépôt examiné avant modification ; branche main, puis mise à jour du créateur de personnage multijoueur.
-- Commit e143c6745e5caa39a94562d42320f3217adc38eb : GitHub Actions #83 avec TypeScript, 32/32 tests narratifs et build Next.js réussis.
-- Vercel : déploiement Production READY sur ce même commit.
-- Le joueur accède maintenant au créateur complet et enregistre son tribut via submit_hg_tribute ; le panneau multijoueur remonte sa fiche au propriétaire du salon.
+- Commit e143c6745e5caa39a94562d42320f3217adc38eb : GitHub Actions #83 avec TypeScript, 32/32 tests narratifs et build Next.js réussis ; Vercel READY.
+- Commit 9b9f91ad2057dec9d15381938ba26fe79356aa4b : ajout du test de conservation des données du personnage ; GitHub Actions #84 réussie.
+- Commit 3e539f6c6e8b5cbcf401455a9a182bde0e46c122 : GitHub Actions #85 avec TypeScript, 36/36 tests narratifs et build Next.js réussis ; Vercel READY.
+- Le joueur accède au créateur complet et enregistre son tribut via submit_hg_tribute ; le panneau multijoueur remonte sa fiche au propriétaire du salon.
 - L'organisateur synchronise les mises à jour du même tribut par identifiant, sans ajout en double.
+- Les emplacements vides des 12 tributs initiaux sont remplacés automatiquement ; en l'absence de place vide, la limite monte jusqu'à 48 pour inclure le nouvel inscrit.
 - L'extraction automatisée de la page publique a renvoyé login_required ; aucun test navigateur à deux appareils n'est revendiqué.
 - 9 décembre 2026 : projet Supabase `jdmfsognudrxdfwekfbr` ACTIVE_HEALTHY ; migration `hunger_games_multiplayer` appliquée et vérifiée ; 3 tables RLS actives, 3 tables dans Realtime, 8 RPC avec ACL authentifié, helper privé.
 - Anonymous Sign-Ins : activé, confirmé par l'utilisateur le 9 décembre 2026.
