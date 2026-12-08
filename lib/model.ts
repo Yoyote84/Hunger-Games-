@@ -99,15 +99,6 @@ export interface SimulatedTribute {
   sponsorItems: string[];
 }
 
-export interface SponsorContribution {
-  id: string;
-  sponsorName: string;
-  tributeId: string;
-  amount: number;
-  day: number;
-  createdAt: string;
-}
-
 export interface SponsorDeliveryRecord {
   id: string;
   tributeId: string;
@@ -120,9 +111,6 @@ export interface SponsorDeliveryRecord {
 }
 
 export interface SponsorCampaignState {
-  fundsByTribute: Record<string, number>;
-  mentors: Record<string, string>;
-  contributions: SponsorContribution[];
   deliveries: SponsorDeliveryRecord[];
 }
 
@@ -429,36 +417,9 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
 
   const winnerTributeId = typeof raw.winnerTributeId === "string" && knownIds.has(raw.winnerTributeId) ? raw.winnerTributeId : null;
   const rawSponsorship = raw.sponsorship && typeof raw.sponsorship === "object"
-    ? raw.sponsorship as Partial<SponsorCampaignState>
+    ? raw.sponsorship as Partial<SponsorCampaignState> & { deliveries?: unknown[]; contributions?: unknown[]; fundsByTribute?: unknown; mentors?: unknown }
     : {};
-  const rawFunds = rawSponsorship.fundsByTribute && typeof rawSponsorship.fundsByTribute === "object"
-    ? rawSponsorship.fundsByTribute as Record<string, unknown>
-    : {};
-  const fundsByTribute: Record<string, number> = Object.fromEntries(roster.map((entry) => {
-    const value = Number(rawFunds[entry.tributeId]);
-    return [entry.tributeId, Number.isFinite(value) ? Math.min(1_000_000_000, Math.max(0, Math.floor(value))) : 0];
-  }));
-  const rawMentors = rawSponsorship.mentors && typeof rawSponsorship.mentors === "object"
-    ? rawSponsorship.mentors as Record<string, unknown>
-    : {};
-  const mentors: Record<string, string> = {};
-  for (let district = 1; district <= DISTRICT_COUNT; district += 1) {
-    const name = rawMentors[String(district)];
-    mentors[String(district)] = typeof name === "string" && name.trim()
-      ? name.trim().slice(0, 48)
-      : district === 12 ? "Haymitch Abernathy" : "Mentor du District " + district;
-  }
-  const contributions = Array.isArray(rawSponsorship.contributions)
-    ? rawSponsorship.contributions.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.sponsorName === "string" && Number.isFinite(entry.amount) && entry.amount > 0)
-      .map((entry) => ({
-        id: typeof entry.id === "string" ? entry.id : createId(),
-        sponsorName: entry.sponsorName.slice(0, 48),
-        tributeId: entry.tributeId,
-        amount: Math.min(1_000_000_000, Math.floor(Number(entry.amount))),
-        day: Number.isFinite(entry.day) ? Math.max(1, Math.floor(Number(entry.day))) : 1,
-        createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
-      }))
-    : [];
+  // Les anciennes cagnottes et contributions sont ignorées ; les livraisons restent conservées.
   const deliveries = Array.isArray(rawSponsorship.deliveries)
     ? rawSponsorship.deliveries.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.giftId === "string" && typeof entry.giftName === "string" && Number.isFinite(entry.cost) && entry.cost >= 0)
       .map((entry) => ({
@@ -466,13 +427,13 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
         tributeId: entry.tributeId,
         giftId: entry.giftId.slice(0, 80),
         giftName: entry.giftName.slice(0, 100),
-        mentorName: typeof entry.mentorName === "string" ? entry.mentorName.slice(0, 48) : "Mentor",
+        mentorName: typeof entry.mentorName === "string" ? entry.mentorName.slice(0, 48) : "Mentor du District " + (tributes.find((tribute) => tribute.id === entry.tributeId)?.district ?? ""),
         cost: Math.min(1_000_000_000, Math.floor(Number(entry.cost))),
         day: Number.isFinite(entry.day) ? Math.max(1, Math.floor(Number(entry.day))) : 1,
         createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
       }))
     : [];
-  const sponsorship: SponsorCampaignState = { fundsByTribute, mentors, contributions, deliveries };
+  const sponsorship: SponsorCampaignState = { deliveries };
   return {
     id: typeof raw.id === "string" ? raw.id : createId(),
     status: raw.status,

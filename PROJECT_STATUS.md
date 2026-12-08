@@ -223,3 +223,16 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [ ] Étape 5 : remplacer les portefeuilles locaux par des comptes sponsor individuels, synchroniser les dons et faire appliquer les rôles de mentor via Supabase Realtime.
 
 **Limite actuelle :** ce système fonctionne dans la sauvegarde locale de l'appareil. Il ne permet pas encore à plusieurs joueurs connectés depuis des appareils différents de partager leurs dons ou de piloter ensemble les mentors. Aucun paiement réel n'est effectué.
+
+
+## Correction du mécénat — envoi direct depuis la carte — 8 décembre 2026
+
+- [x] Suppression du portefeuille personnel, des crédits à verser et des dons à administrer.
+- [x] Suppression de la sélection manuelle d'un district, du mentor et d'une cagnotte.
+- [x] Retrait de l'onglet Sponsors séparé : les commandes sont intégrées à la simulation.
+- [x] Le joueur choisit un cadeau dans le catalogue puis touche directement le tribut vivant sur la carte interactive ; le parachute part immédiatement.
+- [x] Le prix augmente automatiquement de 28 % par jour et reste une valeur du système de parrainage, sans débit dans le portefeuille du joueur.
+- [x] Le mentor du district est attribué automatiquement dans la narration ; Haymitch Abernathy est associé au District 12.
+- [x] Les livraisons déjà réalisées sont conservées lors de la migration des anciennes sauvegardes ; les anciens fonds et dons ne sont plus utilisés.
+- [ ] Vérification visuelle et tactile dans le navigateur mobile et ordinateur.
+- [ ] Synchronisation des choix et livraisons entre joueurs via Supabase Realtime à l'étape 5.

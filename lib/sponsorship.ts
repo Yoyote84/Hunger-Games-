@@ -59,68 +59,38 @@ export function getSponsorGiftPrice(giftId: string, day: number): number {
   return Math.ceil(gift.basePrice * Math.pow(1.28, safeDay - 1));
 }
 
-export function createSponsorshipState(tributes: readonly Pick<Tribute, "id">[]): SimulationState["sponsorship"] {
-  const fundsByTribute = Object.fromEntries(tributes.map((tribute) => [tribute.id, 0]));
-  const mentors: Record<string, string> = {};
-  for (let district = 1; district <= 12; district += 1) {
-    mentors[String(district)] = district === 12 ? "Haymitch Abernathy" : "Mentor du District " + district;
-  }
-  return { fundsByTribute, mentors, contributions: [], deliveries: [] };
+
+export function createSponsorshipState(): SimulationState["sponsorship"] {
+  return { deliveries: [] };
 }
 
-export function contributeToTribute(
-  current: SimulationState,
-  tributeId: string,
-  sponsorName: string,
-  amount: number,
-  now = new Date()
-): SimulationState {
-  if (current.status !== "running" || current.phase === "terminee") throw new Error("Les sponsors ne peuvent soutenir un tribut qu'avant la fin des Jeux.");
-  const tribute = current.roster.find((entry) => entry.tributeId === tributeId);
-  if (!tribute || !tribute.alive) throw new Error("Ce tribut n'est pas vivant dans l'arène.");
-  const donor = sponsorName.trim().slice(0, 48);
-  const value = Math.floor(amount);
-  if (!donor) throw new Error("Indique un nom de sponsor.");
-  if (!Number.isFinite(value) || value < 100 || value > 1000000) throw new Error("Un don doit être compris entre 100 et 1 000 000 crédits.");
-  const funds = current.sponsorship.fundsByTribute[tributeId] ?? 0;
-  if (funds + value > 1_000_000_000) throw new Error("Le fonds de ce tribut a atteint sa limite.");
-  const contribution = {
-    id: createId(), sponsorName: donor, tributeId, amount: value,
-    day: current.day, createdAt: now.toISOString()
-  };
-  return {
-    ...current,
-    sponsorship: {
-      ...current.sponsorship,
-      fundsByTribute: { ...current.sponsorship.fundsByTribute, [tributeId]: funds + value },
-      contributions: [...current.sponsorship.contributions, contribution]
-    },
-    updatedAt: now.toISOString()
-  };
-}
+const MENTOR_BY_DISTRICT: Record<number, string> = {
+  12: "Haymitch Abernathy"
+};
 
 export function sendSponsorGift(
   current: SimulationState,
   tribute: Tribute,
   giftId: string,
-  mentorName: string,
   now = new Date()
 ): SimulationState {
-  if (current.status !== "running" || current.phase === "terminee") throw new Error("L'arène est fermée : aucun colis ne peut plus être envoyé.");
+  if (current.status !== "running" || current.phase === "terminee") {
+    throw new Error("Les Jeux sont terminés : aucun nouveau colis ne peut être envoyé.");
+  }
   const simulated = current.roster.find((entry) => entry.tributeId === tribute.id);
-  if (!simulated || !simulated.alive) throw new Error("Le tribut choisi n'est plus en vie.");
+  if (!simulated || !simulated.alive) {
+    throw new Error("Ce tribut n'est plus vivant dans l'arène.");
+  }
   const gift = getSponsorGift(giftId);
   if (!gift) throw new Error("Choisis un cadeau du catalogue.");
   const cost = getSponsorGiftPrice(giftId, current.day);
-  const available = current.sponsorship.fundsByTribute[tribute.id] ?? 0;
-  if (available < cost) throw new Error("Fonds insuffisants : le colis coûte " + cost.toLocaleString("fr-FR") + " crédits aujourd'hui.");
-  const safeMentor = mentorName.trim().slice(0, 48) || "Le mentor du District " + tribute.district;
+  const mentorName = MENTOR_BY_DISTRICT[tribute.district] ?? "Mentor du District " + tribute.district;
   const timestamp = now.toISOString();
   const event: SimulationEventLog = {
     id: createId(),
     definitionId: "sponsor_delivery_" + gift.id,
-    title: "Un parachute argenté apparaît",
-    text: safeMentor + " utilise le fonds des sponsors pour envoyer « " + gift.name + " » à " + tribute.name + ". Un parachute argenté descend du ciel et dépose le colis près du tribut.",
+    title: "Un parachute argenté descend dans l'arène",
+    text: "Un sponsor du Capitole choisit d'envoyer « " + gift.name + " » à " + tribute.name + ". " + mentorName + " organise la livraison : un parachute argenté descend du ciel et dépose le colis tout près du tribut. Valeur du parrainage au jour " + current.day + " : " + cost.toLocaleString("fr-FR") + " crédits.",
     day: current.day,
     phase: current.phase as SimulationEventLog["phase"],
     sequence: current.sequence + 1,
@@ -128,12 +98,12 @@ export function sendSponsorGift(
     outcome: "cadeau_sponsor",
     giftId: gift.id,
     giftCost: cost,
-    mentorName: safeMentor,
+    mentorName,
     createdAt: timestamp
   };
   const deliveries = [...current.sponsorship.deliveries, {
     id: event.id, tributeId: tribute.id, giftId: gift.id, giftName: gift.name,
-    mentorName: safeMentor, cost, day: current.day, createdAt: timestamp
+    mentorName, cost, day: current.day, createdAt: timestamp
   }];
   return {
     ...current,
@@ -144,11 +114,7 @@ export function sendSponsorGift(
       condition: gift.effect === "soin" ? "indemne" : entry.condition,
       sponsorItems: [...entry.sponsorItems, gift.id].slice(-100)
     }),
-    sponsorship: {
-      ...current.sponsorship,
-      fundsByTribute: { ...current.sponsorship.fundsByTribute, [tribute.id]: available - cost },
-      deliveries
-    },
+    sponsorship: { deliveries },
     events: [...current.events, event]
   };
 }

@@ -53,10 +53,11 @@ Architecture, interface, navigation, configuration et base technique.
 - Comptes ou acces invites
 - Codes de partie et inscriptions
 - Organisateur, joueurs et spectateurs
-- Comptes sponsors individuels et portefeuilles de crédits fictifs
-- Dons vers le fonds d’un tribut, favoris et historique par joueur
-- Rôles de mentor par district et autorisation des livraisons
-- Synchronisation de l’état, des contributions, des achats et des colis sur tous les appareils avec Supabase Realtime
+- Chaque joueur choisit directement un cadeau dans le catalogue et touche un tribut vivant sur la carte pour envoyer le parachute.
+- Aucun portefeuille individuel, aucune cagnotte à alimenter et aucun achat intermédiaire à gérer.
+- Prix sponsor calculé automatiquement par le jeu, avec hausse quotidienne ; les joueurs ne gèrent pas de monnaie.
+- Attribution automatique du mentor selon le district, sans écran ou choix supplémentaire.
+- Synchronisation des actions de sponsor et des parachutes sur tous les appareils avec Supabase Realtime
 - Meme evenement visible pour tous les participants
 
 **Statut : a venir.**
@@ -112,3 +113,8 @@ Le travail est passé à l'étape 4/6. Les étapes 1 à 3 restent intégrées ma
 - Livraison événementielle par parachute argenté, avec son dédié, ajout à l'inventaire et effet sur l'état ou les aptitudes du tribut.
 - **État : moteur et interface locale intégrés ; vérification navigateur encore requise.**
 - La synchronisation réelle des comptes, portefeuilles, dons, permissions de mentor et livraisons relève de l'étape 5 avec Supabase Realtime.
+
+
+## Correction du mécénat — envoi direct depuis la carte
+
+Le joueur ne gère plus de cagnotte et ne verse plus de crédits. Depuis la simulation, il choisit simplement un cadeau, puis touche le tribut sur la carte interactive pour déclencher immédiatement le parachute. La hausse de prix reste calculée par le moteur et inscrite dans l'historique ; elle n'est pas débitée à l'utilisateur. Le mentor est affecté automatiquement par district et intervient uniquement dans la narration. Les anciennes livraisons sont préservées.

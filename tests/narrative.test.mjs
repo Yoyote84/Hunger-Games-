@@ -4,7 +4,7 @@ import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrat
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, getSponsorGiftPrice, contributeToTribute, sendSponsorGift } from "../lib/sponsorship.ts";
+import { SPONSOR_GIFTS, getSponsorGiftPrice, sendSponsorGift } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -267,58 +267,60 @@ test("le prix d'un cadeau augmente à chaque journée", () => {
   assert.ok(getSponsorGiftPrice("water_bottle", 8) > getSponsorGiftPrice("water_bottle", 4));
 });
 
-test("les sponsors alimentent uniquement le fonds du tribut vivant qu'ils choisissent", () => {
+test("un joueur envoie directement un cadeau sur un tribut vivant, sans cagnotte ni mentor à sélectionner", () => {
   const tributes = makeTributes(4);
   const initial = startSimulation(tributes);
-  const funded = contributeToTribute(initial, tributes[1].id, "CapitolineFan", 2500);
-  assert.equal(funded.sponsorship.fundsByTribute[tributes[1].id], 2500);
-  assert.equal(funded.sponsorship.fundsByTribute[tributes[0].id], 0);
-  assert.equal(funded.sponsorship.contributions.length, 1);
-  assert.equal(funded.sponsorship.contributions[0].sponsorName, "CapitolineFan");
-  assert.equal(funded.sponsorship.mentors["12"], "Haymitch Abernathy");
-  assert.throws(() => contributeToTribute(funded, "unknown", "Sponsor", 500), /n'est pas vivant/);
-  assert.throws(() => contributeToTribute(funded, tributes[1].id, "Sponsor", 99), /entre 100/);
-});
-
-test("un mentor ne peut pas envoyer un cadeau sans fonds suffisants", () => {
-  const tributes = makeTributes(2);
-  const initial = startSimulation(tributes);
-  const funded = contributeToTribute(initial, tributes[0].id, "Sponsor", 200);
-  assert.throws(() => sendSponsorGift(funded, tributes[0], "burn_ointment", "Mentor"), /Fonds insuffisants/);
-  assert.equal(funded.sponsorship.fundsByTribute[tributes[0].id], 200);
-});
-
-test("le mentor envoie un cadeau par parachute, débite le fonds et l'ajoute à l'inventaire", () => {
-  const tributes = makeTributes(2);
-  const initial = startSimulation(tributes);
-  const funded = contributeToTribute(initial, tributes[0].id, "Sponsor", 5000);
-  const sent = sendSponsorGift(funded, tributes[0], "spile", "Mentor du District 1");
+  const sent = sendSponsorGift(initial, tributes[1], "spile", new Date("2026-12-08T12:05:00.000Z"));
   assert.equal(sent.sponsorship.deliveries.length, 1);
   assert.equal(sent.sponsorship.deliveries[0].giftName, "Robinet d'arbre (spile)");
-  assert.ok(sent.sponsorship.fundsByTribute[tributes[0].id] < 5000);
-  assert.deepEqual(sent.roster[0].sponsorItems, ["spile"]);
+  assert.deepEqual(sent.roster[1].sponsorItems, ["spile"]);
   assert.equal(sent.events.at(-1).outcome, "cadeau_sponsor");
   assert.match(sent.events.at(-1).text, /parachute argenté/);
+  assert.match(sent.events.at(-1).text, /mentor du District 2/);
   assert.equal(sent.sequence, 2);
+  assert.equal(sent.sponsorship.deliveries[0].cost, getSponsorGiftPrice("spile", 1));
+  assert.equal("fundsByTribute" in sent.sponsorship, false);
+  assert.equal("contributions" in sent.sponsorship, false);
+});
+
+test("l'envoi direct refuse un tribut éliminé ou une partie terminée", () => {
+  const tributes = makeTributes(2);
+  const initial = startSimulation(tributes);
+  const eliminated = { ...initial, roster: initial.roster.map((entry, index) => index === 0 ? { ...entry, alive: false } : entry) };
+  assert.throws(() => sendSponsorGift(eliminated, tributes[0], "water_bottle"), /n'est plus vivant/);
+  const finished = { ...initial, status: "finished", phase: "terminee" };
+  assert.throws(() => sendSponsorGift(finished, tributes[0], "water_bottle"), /Jeux sont terminés/);
 });
 
 test("les soins sponsorisés remettent un tribut blessé en état", () => {
   const tributes = makeTributes(2);
   const initial = startSimulation(tributes);
   const injured = { ...initial, roster: initial.roster.map((entry, index) => index === 0 ? { ...entry, condition: "blesse" } : entry) };
-  const funded = contributeToTribute(injured, tributes[0].id, "Sponsor", 3000);
-  const sent = sendSponsorGift(funded, tributes[0], "burn_ointment", "Mentor");
+  const sent = sendSponsorGift(injured, tributes[0], "burn_ointment");
   assert.equal(sent.roster[0].condition, "indemne");
 });
 
-test("les anciennes sauvegardes reçoivent un système de sponsors vide et des mentors", () => {
+test("les anciennes sauvegardes perdent les cagnottes mais gardent l'historique des parachutes", () => {
   const tributes = makeTributes(2);
   const simulation = startSimulation(tributes);
   const legacy = JSON.parse(JSON.stringify({ ...createInitialGame(), tributes, simulation }));
-  delete legacy.simulation.sponsorship;
+  legacy.simulation.sponsorship = {
+    fundsByTribute: { [tributes[0].id]: 12500 },
+    mentors: { "12": "Haymitch Abernathy" },
+    contributions: [{ id: "old-donation", sponsorName: "Sponsor", tributeId: tributes[0].id, amount: 400, day: 1, createdAt: new Date(0).toISOString() }],
+    deliveries: [{
+      id: "old-parachute", tributeId: tributes[0].id, giftId: "apple",
+      giftName: "Pomme fraîche", mentorName: "Haymitch Abernathy",
+      cost: 180, day: 1, createdAt: new Date(0).toISOString()
+    }]
+  };
   delete legacy.simulation.roster[0].sponsorItems;
   const parsed = parseGame(legacy);
-  assert.equal(parsed.simulation.sponsorship.fundsByTribute[tributes[0].id], 0);
+  assert.ok(parsed.simulation);
+  assert.equal(parsed.simulation.sponsorship.deliveries.length, 1);
+  assert.equal(parsed.simulation.sponsorship.deliveries[0].id, "old-parachute");
+  assert.equal("fundsByTribute" in parsed.simulation.sponsorship, false);
+  assert.equal("contributions" in parsed.simulation.sponsorship, false);
   assert.equal(parsed.simulation.roster[0].sponsorItems.length, 0);
-  assert.equal(parsed.simulation.sponsorship.mentors["12"], "Haymitch Abernathy");
+});
 });

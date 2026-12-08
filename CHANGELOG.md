@@ -162,3 +162,14 @@
 - Les médicaments soignent les blessures ; les cadeaux d'équipement et de ravitaillement apportent des bonus aux aptitudes pendant les tirages narratifs.
 - Ajout de tests sur le catalogue, les prix, les dons, les fonds insuffisants, les livraisons, les soins et la migration des anciennes sauvegardes.
 - Les portefeuilles et actions restent locaux en attendant la synchronisation multijoueur Supabase de l'étape 5 ; aucun paiement réel.
+
+
+## 2026-12-08 — Correction du mécénat : envoi direct sur la carte
+
+- Retrait de la cagnotte sponsor, des dons en crédits, du portefeuille local et des choix de mentor.
+- Retrait de l'onglet Sponsors autonome ; le panneau de largage est intégré à la page Simulation.
+- Parcours direct : le joueur choisit un cadeau, puis touche le tribut vivant sur la carte de l'arène ; le parachute argenté est déclenché immédiatement avec son dédié.
+- Les prix augmentent toujours de 28 % par jour, mais cette valeur est gérée et enregistrée par le moteur sans paiement ou débit demandé au joueur.
+- Le mentor est attribué automatiquement selon le district et intervient dans le texte préécrit de livraison ; le District 12 est associé à Haymitch Abernathy.
+- Migration compatible : les anciennes livraisons et leur chronologie sont conservées ; les vieilles cagnottes et contributions ne sont plus utilisées.
+- Ajout de tests pour l'envoi direct, le refus des tributs éliminés et la migration des anciennes sauvegardes.

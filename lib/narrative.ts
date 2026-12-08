@@ -300,7 +300,7 @@ export function startSimulation(tributes: readonly Tribute[], now = new Date(), 
 
   return {
     id: createId(), status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
-    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, arena, sponsorship: createSponsorshipState(namedTributes), alliances: initialAlliances, events: [prologue], winnerTributeId: null
+    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, arena, sponsorship: createSponsorshipState(), alliances: initialAlliances, events: [prologue], winnerTributeId: null
   };
 }
 
