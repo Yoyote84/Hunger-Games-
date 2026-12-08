@@ -136,7 +136,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     setSession(next);
     callbacks.current.onSessionChange(next);
     lastRemoteState.current = JSON.stringify(room.state);
-    onGameState(parseGame(room.state));
+    callbacks.current.onGameState(parseGame(room.state));
     callbacks.current.onMentorDistrict(mentorDistrict);
     window.localStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, code }));
     await refreshMembers(supabase, roomId, role === "organisateur");
