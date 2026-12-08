@@ -13,6 +13,47 @@ export const STAT_DEFINITIONS = [
 export type StatKey = (typeof STAT_DEFINITIONS)[number]["key"];
 export type RelationType = "alliance" | "amitie" | "rivalite" | "famille";
 
+export type ArenaBiomeId =
+  | "foret_boreale" | "desert_rouge" | "toundra" | "marais"
+  | "volcan" | "cite_ruinee" | "prairie_florale" | "haute_montagne"
+  | "jungle" | "littoral" | "canyon" | "plaine_salee";
+export type ArenaWeatherId = "clair" | "pluie" | "orage" | "brouillard" | "neige" | "canicule" | "vent" | "cendres" | "grele" | "gel";
+
+export interface ArenaWeatherState {
+  id: ArenaWeatherId;
+  label: string;
+  icon: string;
+  description: string;
+  temperatureC: number;
+  intensity: "faible" | "moderee" | "forte";
+}
+export interface ArenaWeatherHistoryEntry { day: number; weather: ArenaWeatherState; }
+export interface ArenaResource {
+  id: string;
+  label: string;
+  description: string;
+  abundance: "rare" | "moderee" | "abondante";
+}
+export interface ArenaHazard {
+  id: string;
+  label: string;
+  description: string;
+  severity: "moderee" | "elevee" | "extreme";
+}
+export interface ArenaState {
+  biomeId: ArenaBiomeId;
+  biomeName: string;
+  arenaName: string;
+  description: string;
+  climate: string;
+  weatherEnabled: boolean;
+  weather: ArenaWeatherState;
+  weatherHistory: ArenaWeatherHistoryEntry[];
+  generatedAt: string;
+  resources: ArenaResource[];
+  hazards: ArenaHazard[];
+}
+
 export interface Relationship {
   targetId: string;
   type: RelationType;
@@ -47,13 +88,14 @@ export interface GameSettings {
 export type SimulationPhase = "bain_de_sang" | "jour" | "nuit" | "ravitaillement" | "finale" | "terminee";
 export type PlayableSimulationPhase = Exclude<SimulationPhase, "terminee">;
 export type SimulationCondition = "indemne" | "blesse";
-export type SimulationOutcome = "neutre" | "elimination" | "alliance" | "blessure" | "soin";
+export type SimulationOutcome = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
 
 export interface SimulatedTribute {
   tributeId: string;
   alive: boolean;
   condition: SimulationCondition;
   kills: number;
+  resources: string[];
 }
 
 export interface SimulationAlliance {
@@ -72,6 +114,8 @@ export interface SimulationEventLog {
   participantIds: string[];
   outcome: SimulationOutcome;
   eliminatedTributeId?: string;
+  resourceId?: string;
+  hazardId?: string;
   createdAt: string;
 }
 
@@ -85,6 +129,7 @@ export interface SimulationState {
   startedAt: string;
   updatedAt: string;
   roster: SimulatedTribute[];
+  arena: ArenaState;
   alliances: SimulationAlliance[];
   events: SimulationEventLog[];
   winnerTributeId: string | null;
@@ -158,7 +203,8 @@ export function parseGame(value: unknown): GameState {
     arenaMode: "random",
     mortality: "normal",
     progression: "organisateur",
-    narrative: "prewritten"
+    narrative: "prewritten",
+    weather: typeof rawSettings.weather === "boolean" ? rawSettings.weather : true
   };
 
   let selectedCount = 0;
@@ -209,6 +255,90 @@ function isRelationType(value: unknown): value is RelationType {
   return value === "alliance" || value === "amitie" || value === "rivalite" || value === "famille";
 }
 
+const ARENA_BIOME_IDS: ArenaBiomeId[] = [
+  "foret_boreale", "desert_rouge", "toundra", "marais", "volcan", "cite_ruinee",
+  "prairie_florale", "haute_montagne", "jungle", "littoral", "canyon", "plaine_salee"
+];
+const ARENA_WEATHER_IDS: ArenaWeatherId[] = ["clair", "pluie", "orage", "brouillard", "neige", "canicule", "vent", "cendres", "grele", "gel"];
+
+export function createLegacyArena(): ArenaState {
+  const weather: ArenaWeatherState = {
+    id: "clair", label: "Ciel calme", icon: "☀",
+    description: "La météo dynamique n'était pas enregistrée dans cette ancienne sauvegarde.",
+    temperatureC: 18, intensity: "faible"
+  };
+  return {
+    biomeId: "foret_boreale", biomeName: "Forêt boréale",
+    arenaName: "Arène d'une partie existante",
+    description: "Cette partie a été créée avant le générateur d'arènes. Son historique est conservé ; cette arène de transition n'est pas un nouveau tirage.",
+    climate: "Tempéré", weatherEnabled: false, weather,
+    weatherHistory: [{ day: 1, weather }], generatedAt: new Date(0).toISOString(),
+    resources: [
+      { id: "forest_berries", label: "Baies sauvages", description: "Quelques fruits comestibles.", abundance: "moderee" },
+      { id: "forest_water", label: "Eau de source", description: "Une réserve d'eau potable.", abundance: "moderee" },
+      { id: "forest_herbs", label: "Plantes médicinales", description: "De quoi nettoyer une blessure.", abundance: "rare" }
+    ],
+    hazards: [
+      { id: "forest_roots", label: "Racines traîtresses", description: "Des racines cachées sous les feuilles.", severity: "moderee" },
+      { id: "forest_predators", label: "Prédateurs", description: "Des animaux rôdent à la lisière.", severity: "elevee" }
+    ]
+  };
+}
+
+function parseArenaWeather(value: unknown, fallback: ArenaWeatherState): ArenaWeatherState {
+  if (!value || typeof value !== "object") return fallback;
+  const raw = value as Partial<ArenaWeatherState>;
+  const validIntensity = raw.intensity === "faible" || raw.intensity === "moderee" || raw.intensity === "forte";
+  return {
+    id: ARENA_WEATHER_IDS.includes(raw.id as ArenaWeatherId) ? raw.id as ArenaWeatherId : fallback.id,
+    label: typeof raw.label === "string" ? raw.label.slice(0, 80) : fallback.label,
+    icon: typeof raw.icon === "string" ? raw.icon.slice(0, 8) : fallback.icon,
+    description: typeof raw.description === "string" ? raw.description.slice(0, 240) : fallback.description,
+    temperatureC: Number.isFinite(raw.temperatureC) ? Math.min(60, Math.max(-60, Math.round(Number(raw.temperatureC)))) : fallback.temperatureC,
+    intensity: validIntensity ? raw.intensity as ArenaWeatherState["intensity"] : fallback.intensity
+  };
+}
+
+function parseArena(value: unknown): ArenaState {
+  const fallback = createLegacyArena();
+  if (!value || typeof value !== "object") return fallback;
+  const raw = value as Partial<ArenaState>;
+  const weather = parseArenaWeather(raw.weather, fallback.weather);
+  const resources = Array.isArray(raw.resources)
+    ? raw.resources.filter((entry) => entry && typeof entry.id === "string" && typeof entry.label === "string")
+      .slice(0, 20).map((entry) => ({
+        id: entry.id.slice(0, 80), label: entry.label.slice(0, 80),
+        description: typeof entry.description === "string" ? entry.description.slice(0, 240) : "",
+        abundance: entry.abundance === "rare" || entry.abundance === "abondante" ? entry.abundance : "moderee"
+      }))
+    : fallback.resources;
+  const hazards = Array.isArray(raw.hazards)
+    ? raw.hazards.filter((entry) => entry && typeof entry.id === "string" && typeof entry.label === "string")
+      .slice(0, 20).map((entry) => ({
+        id: entry.id.slice(0, 80), label: entry.label.slice(0, 80),
+        description: typeof entry.description === "string" ? entry.description.slice(0, 240) : "",
+        severity: entry.severity === "elevee" || entry.severity === "extreme" ? entry.severity : "moderee"
+      }))
+    : fallback.hazards;
+  const weatherHistory = Array.isArray(raw.weatherHistory)
+    ? raw.weatherHistory.filter((entry) => entry && Number.isFinite(entry.day) && entry.day >= 1)
+      .slice(-30).map((entry) => ({ day: Math.floor(entry.day), weather: parseArenaWeather(entry.weather, weather) }))
+    : [{ day: 1, weather }];
+  return {
+    biomeId: ARENA_BIOME_IDS.includes(raw.biomeId as ArenaBiomeId) ? raw.biomeId as ArenaBiomeId : fallback.biomeId,
+    biomeName: typeof raw.biomeName === "string" ? raw.biomeName.slice(0, 80) : fallback.biomeName,
+    arenaName: typeof raw.arenaName === "string" ? raw.arenaName.slice(0, 100) : fallback.arenaName,
+    description: typeof raw.description === "string" ? raw.description.slice(0, 500) : fallback.description,
+    climate: typeof raw.climate === "string" ? raw.climate.slice(0, 80) : fallback.climate,
+    weatherEnabled: typeof raw.weatherEnabled === "boolean" ? raw.weatherEnabled : false,
+    weather,
+    weatherHistory: weatherHistory.length ? weatherHistory : [{ day: 1, weather }],
+    generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : fallback.generatedAt,
+    resources: resources.length ? resources : fallback.resources,
+    hazards: hazards.length ? hazards : fallback.hazards
+  };
+}
+
 
 function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState | null {
   if (!value || typeof value !== "object") return null;
@@ -224,7 +354,8 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     tributeId: entry.tributeId,
     alive: entry.alive,
     condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
-    kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0
+    kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
+    resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : []
   }));
   if (roster.length !== raw.roster.length || roster.length === 0) return null;
 
@@ -242,8 +373,10 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     phase: entry.phase,
     sequence: Number.isFinite(entry.sequence) ? Math.max(1, Math.floor(Number(entry.sequence))) : 1,
     participantIds: Array.isArray(entry.participantIds) ? entry.participantIds.filter((id): id is string => typeof id === "string" && knownIds.has(id)) : [],
-    outcome: (["neutre", "elimination", "alliance", "blessure", "soin"] as const).includes(entry.outcome) ? entry.outcome : "neutre",
+    outcome: (["neutre", "elimination", "alliance", "blessure", "soin", "ressource"] as const).includes(entry.outcome) ? entry.outcome : "neutre",
     ...(typeof entry.eliminatedTributeId === "string" && knownIds.has(entry.eliminatedTributeId) ? { eliminatedTributeId: entry.eliminatedTributeId } : {}),
+    ...(typeof entry.resourceId === "string" ? { resourceId: entry.resourceId.slice(0, 80) } : {}),
+    ...(typeof entry.hazardId === "string" ? { hazardId: entry.hazardId.slice(0, 80) } : {}),
     createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
   }));
 
@@ -267,6 +400,7 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     startedAt: typeof raw.startedAt === "string" ? raw.startedAt : new Date(0).toISOString(),
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date(0).toISOString(),
     roster,
+    arena: parseArena(raw.arena),
     alliances,
     events,
     winnerTributeId

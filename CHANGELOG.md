@@ -116,3 +116,22 @@
 - Création du dossier `public/audio/canon/` avec consignes pour y déposer `canon.mp3`.
 - Le fichier MP3 reste à fournir par l'utilisateur.
 - Ajout d'un test du tempo par défaut, des anciennes sauvegardes et du réglage à 45 secondes.
+
+
+## 2026-12-08 — Étape 4/6 : générateur d'arènes 0.5.0
+
+- Ajout de lib/arena.ts et de douze biomes jouables, chacun avec ses descriptions, noms d'arène, climat, ressources, dangers et probabilités météo.
+- Ajout de dix profils météo avec températures, descriptions et intensités ; la météo évolue au changement de jour et respecte le réglage marche/arrêt.
+- Lancement d'une partie : le biome, le nom de l'arène, les ressources, les dangers et le temps sont tirés au sort.
+- Ajout d'événements narratifs environnementaux préécrits : découvertes de ressources, dangers spécifiques aux biomes et conséquences de certains phénomènes météo.
+- Les ressources obtenues sont enregistrées dans le sac de chaque tribut et dans la chronologie.
+- Ajout de l'affichage de l'arène, de la météo, des ressources, des dangers, de l'historique météo et des inventaires dans la console.
+- Ajout de la migration des anciennes sauvegardes de simulation ne possédant pas encore d'arène.
+- Correction du chemin du son du canon pour employer le fichier déjà présent : public/audio/canon/The_Hunger_Games_Canon.mp3.
+- Version applicative portée à 0.5.0.
+- Tests ajoutés pour la génération des douze biomes, la météo, la désactivation météo, l'état d'arène, les événements environnementaux, les inventaires et la compatibilité des anciennes sauvegardes.
+
+### Vérifications
+- État initial inspecté : commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b.
+- Les tests CI, le build et le déploiement de cette version restent à confirmer.
+- Le test réel sur Android/ordinateur et l'équilibrage après plusieurs parties restent à effectuer.

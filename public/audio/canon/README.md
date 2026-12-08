@@ -1,11 +1,9 @@
 # Son du canon
 
-Dépose ici le fichier MP3 du canon et nomme-le exactement :
+Le fichier audio est déjà présent dans ce dossier :
 
-`canon.mp3`
+The_Hunger_Games_Canon.mp3
 
-Le chemin attendu par le site est :
+Le lecteur de la console Simulation utilise exactement ce nom et relance le son à chaque élimination après activation du bouton « Activer le son du canon ».
 
-`public/audio/canon/canon.mp3`
-
-Le site jouera ce fichier depuis le début à chaque élimination, à condition d'avoir activé le son dans la console **Simulation**. Le fichier audio n'est pas fourni ici : ajoute ton propre MP3.
+Pour remplacer ce son, conserve ce nom exact et ce dossier : public/audio/canon/The_Hunger_Games_Canon.mp3.

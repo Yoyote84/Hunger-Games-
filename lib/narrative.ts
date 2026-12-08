@@ -1,4 +1,6 @@
 import type {
+  ArenaBiomeId,
+  ArenaWeatherId,
   PlayableSimulationPhase,
   SimulationAlliance,
   SimulationEventLog,
@@ -9,8 +11,9 @@ import type {
   StatKey,
   Tribute
 } from "./model.ts";
+import { advanceArenaWeather, generateArena } from "./arena.ts";
 
-type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin";
+type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
 
 interface EventDefinition {
   id: string;
@@ -20,6 +23,9 @@ interface EventDefinition {
   effect: EventEffect;
   template: string;
   actorStat?: StatKey;
+  biomeIds?: readonly ArenaBiomeId[];
+  weatherIds?: readonly ArenaWeatherId[];
+  hazardId?: string;
 }
 
 export type RandomSource = () => number;
@@ -70,7 +76,25 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "supply_attack", title: "La lutte pour les vivres", phase: "ravitaillement", weight: 12, effect: "elimination", actorStat: "force", template: "{{actor}} et {{target}} se disputent un colis. {{actor}} l'emporte et {{target}} est éliminé." },
   { id: "supply_injury", title: "Un colis piégé", phase: "ravitaillement", weight: 14, effect: "blessure", actorStat: "intelligence", template: "{{target}} se blesse en tentant d'ouvrir un colis. {{actor}} observe la scène et poursuit sa route." },
   { id: "finale_duel", title: "Le dernier affrontement", phase: "finale", weight: 72, effect: "elimination", actorStat: "force", template: "{{actor}} affronte {{target}} dans un ultime combat. Après un échange décisif, {{target}} est éliminé." },
-  { id: "finale_chase", title: "La dernière course", phase: "finale", weight: 28, effect: "elimination", actorStat: "agilite", template: "{{actor}} rattrape {{target}} après une course éprouvante. {{target}} est éliminé : la victoire est à portée." }
+  { id: "finale_chase", title: "La dernière course", phase: "finale", weight: 28, effect: "elimination", actorStat: "agilite", template: "{{actor}} rattrape {{target}} après une course éprouvante. {{target}} est éliminé : la victoire est à portée." },
+  { id: "arena_resource_day", title: "Une ressource précieuse", phase: "jour", weight: 15, effect: "ressource", actorStat: "survie", template: "Dans la {{biome}}, {{actor}} découvre {{resource}}. Cette trouvaille pourrait faire la différence dans les prochaines heures." },
+  { id: "arena_resource_night", title: "Une découverte dans l'obscurité", phase: "nuit", weight: 8, effect: "ressource", actorStat: "discretion", template: "À l'abri des regards, {{actor}} met la main sur {{resource}} dans la {{biome}}." },
+  { id: "arena_forest_roots", title: "Le sol se dérobe", phase: "jour", weight: 5, effect: "blessure", actorStat: "survie", biomeIds: ["foret_boreale"], hazardId: "forest_roots", template: "Dans la {{biome}}, {{target}} trébuche sur des {{hazard}} dissimulées sous les feuilles. La chute le blesse." },
+  { id: "arena_desert_sand", title: "Le sable engloutissant", phase: "jour", weight: 5, effect: "blessure", actorStat: "survie", biomeIds: ["desert_rouge"], hazardId: "desert_sand", template: "Dans le désert, {{target}} s'enfonce dans les {{hazard}}. {{actor}} lui vient en aide trop tard pour éviter une blessure." },
+  { id: "arena_tundra_crevasse", title: "La glace se fissure", phase: "jour", weight: 5, effect: "blessure", actorStat: "agilite", biomeIds: ["toundra"], hazardId: "tundra_crevasse", template: "La neige masque une crevasse. {{target}} tombe près de {{actor}} et ressort blessé de cette zone de {{biome}}." },
+  { id: "arena_swamp_bog", title: "Un piège sous les roseaux", phase: "jour", weight: 5, effect: "blessure", actorStat: "intelligence", biomeIds: ["marais"], hazardId: "swamp_bog", template: "Dans le marais, {{target}} s'enfonce dans les {{hazard}}. {{actor}} parvient à rejoindre la terre ferme." },
+  { id: "arena_volcan_gas", title: "Les vapeurs du cratère", phase: "nuit", weight: 5, effect: "blessure", actorStat: "survie", biomeIds: ["volcan"], hazardId: "volcanic_gas", template: "Une poche de gaz s'échappe des {{hazard}}. {{target}} est atteint avant que {{actor}} ne puisse l'avertir." },
+  { id: "arena_city_collapse", title: "L'immeuble vacille", phase: "jour", weight: 5, effect: "blessure", actorStat: "agilite", biomeIds: ["cite_ruinee"], hazardId: "city_collapse", template: "Un plancher cède dans la cité. {{target}} est blessé par les débris des {{hazard}}." },
+  { id: "arena_meadow_thorns", title: "La haie d'épines", phase: "jour", weight: 5, effect: "blessure", actorStat: "discretion", biomeIds: ["prairie_florale"], hazardId: "meadow_thorns", template: "{{target}} traverse les {{hazard}} de la prairie. Des épines déchirent ses vêtements et sa peau." },
+  { id: "arena_mountain_rockfall", title: "La montagne gronde", phase: "jour", weight: 5, effect: "blessure", actorStat: "agilite", biomeIds: ["haute_montagne"], hazardId: "mountain_rockfall", template: "Des pierres se détachent des hauteurs. {{target}} est touché par les {{hazard}} dans la montagne." },
+  { id: "arena_jungle_venom", title: "La morsure invisible", phase: "nuit", weight: 5, effect: "blessure", actorStat: "survie", biomeIds: ["jungle"], hazardId: "jungle_venom", template: "Dans la jungle, {{target}} dérange des {{hazard}} cachés sous une feuille. La morsure le blesse." },
+  { id: "arena_coast_tide", title: "La marée piège les tributs", phase: "nuit", weight: 5, effect: "blessure", actorStat: "agilite", biomeIds: ["littoral"], hazardId: "coast_tide", template: "La mer remonte sans bruit. {{target}} est heurté par les vagues près des {{hazard}}." },
+  { id: "arena_canyon_fall", title: "La paroi s'effondre", phase: "jour", weight: 5, effect: "blessure", actorStat: "agilite", biomeIds: ["canyon"], hazardId: "canyon_fall", template: "Un grondement traverse le canyon. {{target}} est blessé par les {{hazard}} qui dévalent la paroi." },
+  { id: "arena_salt_dust", title: "Le voile blanc", phase: "nuit", weight: 5, effect: "blessure", actorStat: "survie", biomeIds: ["plaine_salee"], hazardId: "salt_dust", template: "Le vent soulève la {{hazard}}. {{target}} perd ses repères et se blesse dans la plaine salée." },
+  { id: "arena_weather_storm", title: "L'orage éclate", phase: "jour", weight: 4, effect: "blessure", actorStat: "survie", weatherIds: ["orage"], template: "Un éclair illumine la {{biome}}. {{target}} est projeté au sol par la violence de l'orage." },
+  { id: "arena_weather_heat", title: "La chaleur accablante", phase: "jour", weight: 4, effect: "blessure", actorStat: "survie", weatherIds: ["canicule"], template: "La canicule devient insupportable dans la {{biome}}. {{target}} s'effondre, épuisé par la chaleur." },
+  { id: "arena_weather_snow", title: "Le froid s'intensifie", phase: "nuit", weight: 4, effect: "blessure", actorStat: "survie", weatherIds: ["neige", "gel"], template: "Le froid mordant enveloppe la {{biome}}. {{target}} est blessé en cherchant un abri contre le gel." },
+  { id: "arena_weather_fog", title: "Des silhouettes dans le brouillard", phase: "nuit", weight: 7, effect: "neutre", actorStat: "discretion", weatherIds: ["brouillard"], template: "Le brouillard recouvre la {{biome}}. {{actor}} distingue des silhouettes, mais personne ne peut être certain de leur identité." }
 ] as const;
 
 function createId(): string {
@@ -120,10 +144,15 @@ function isEventAvailable(definition: EventDefinition, state: SimulationState, l
   if (definition.effect === "alliance" && !hasOpenAlliancePair(state, living)) return false;
   if (definition.effect === "blessure" && !living.some((entry) => entry.condition === "indemne")) return false;
   if (definition.effect === "soin" && !living.some((entry) => entry.condition === "blesse")) return false;
+  if (definition.biomeIds && !definition.biomeIds.includes(state.arena.biomeId)) return false;
+  if (definition.weatherIds && (!state.arena.weatherEnabled || !definition.weatherIds.includes(state.arena.weather.id))) return false;
+  if (definition.hazardId && !state.arena.hazards.some((hazard) => hazard.id === definition.hazardId)) return false;
+  if (definition.effect === "ressource" && !living.some((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)))) return false;
   return true;
 }
 
 function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[]): SimulatedTribute[] {
+  if (definition.effect === "ressource") return living.filter((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)));
   if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
   if (definition.effect === "alliance") {
     return living.filter((entry) =>
@@ -175,8 +204,21 @@ function chooseTarget(
   });
 }
 
-function interpolate(template: string, actor: string, target?: string): string {
-  return template.replaceAll("{{actor}}", actor).replaceAll("{{target}}", target ?? "son adversaire");
+function interpolate(
+  template: string,
+  actor: string,
+  target: string | undefined,
+  state: SimulationState,
+  resource?: { label: string },
+  hazard?: { label: string }
+): string {
+  return template
+    .replaceAll("{{actor}}", actor)
+    .replaceAll("{{target}}", target ?? "son adversaire")
+    .replaceAll("{{biome}}", state.arena.biomeName.toLocaleLowerCase("fr"))
+    .replaceAll("{{weather}}", state.arena.weather.label.toLocaleLowerCase("fr"))
+    .replaceAll("{{resource}}", resource?.label.toLocaleLowerCase("fr") ?? "des provisions")
+    .replaceAll("{{hazard}}", hazard?.label.toLocaleLowerCase("fr") ?? "un danger du terrain");
 }
 
 function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationState, "phase" | "day" | "phaseEventCount" | "status" | "winnerTributeId"> {
@@ -216,21 +258,22 @@ export function getPhaseLabel(phase: SimulationPhase): string {
   return SIMULATION_PHASE_LABELS[phase];
 }
 
-export function startSimulation(tributes: readonly Tribute[], now = new Date()): SimulationState {
+export function startSimulation(tributes: readonly Tribute[], now = new Date(), random: RandomSource = Math.random, weatherEnabled = true): SimulationState {
   const namedTributes = tributes.filter((tribute) => tribute.name.trim().length > 0);
   if (namedTributes.length !== tributes.length) throw new Error("Tous les tributs retenus doivent avoir un nom.");
   if (namedTributes.length < 2 || namedTributes.length > 48) throw new Error("Une partie doit compter entre 2 et 48 tributs.");
   if (new Set(namedTributes.map((tribute) => tribute.id)).size !== namedTributes.length) throw new Error("Chaque tribut doit posséder un identifiant unique.");
 
   const timestamp = now.toISOString();
+  const arena = generateArena(random, now, weatherEnabled);
   const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
-    tributeId: tribute.id, alive: true, condition: "indemne", kills: 0
+    tributeId: tribute.id, alive: true, condition: "indemne", kills: 0, resources: []
   }));
   const prologue: SimulationEventLog = {
     id: createId(),
     definitionId: "opening_signal",
     title: "Le signal du départ",
-    text: `Les ${namedTributes.length} tributs se tiennent sur leurs plaques. Le compte à rebours s'achève ; au signal, les Jeux commencent.`,
+    text: `Les ${namedTributes.length} tributs se tiennent sur leurs plaques. Le compte à rebours s'achève ; au signal, les Jeux commencent dans « ${arena.arenaName} », une arène de ${arena.biomeName.toLocaleLowerCase("fr")}.`,
     day: 1,
     phase: "bain_de_sang",
     sequence: 1,
@@ -253,7 +296,7 @@ export function startSimulation(tributes: readonly Tribute[], now = new Date()):
 
   return {
     id: createId(), status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
-    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, alliances: initialAlliances, events: [prologue], winnerTributeId: null
+    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, arena, alliances: initialAlliances, events: [prologue], winnerTributeId: null
   };
 }
 
@@ -281,13 +324,22 @@ export function advanceSimulation(
   const target = selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, random)
     : undefined;
+  const actorBefore = current.roster.find((entry) => entry.tributeId === actor.tributeId);
+  const availableResources = current.arena.resources.filter((resource) => !actorBefore?.resources.includes(resource.id));
+  const acquiredResource = selected.effect === "ressource" && availableResources.length
+    ? weightedPick(availableResources, random, (resource) => resource.abundance === "abondante" ? 3 : resource.abundance === "rare" ? 1 : 2)
+    : undefined;
+  const selectedHazard = selected.hazardId
+    ? current.arena.hazards.find((hazard) => hazard.id === selected.hazardId)
+    : undefined;
 
-  const roster = current.roster.map((entry) => ({ ...entry }));
+  const roster = current.roster.map((entry) => ({ ...entry, resources: [...entry.resources] }));
   const actorEntry = roster.find((entry) => entry.tributeId === actor.tributeId);
   const targetEntry = target ? roster.find((entry) => entry.tributeId === target.tributeId) : undefined;
   let outcome: SimulationOutcome = "neutre";
   let alliances = [...current.alliances];
   let eliminatedTributeId: string | undefined;
+  let resourceId: string | undefined;
 
   if (selected.effect === "elimination" && targetEntry) {
     targetEntry.alive = false;
@@ -304,6 +356,10 @@ export function advanceSimulation(
   } else if (selected.effect === "soin" && actorEntry) {
     actorEntry.condition = "indemne";
     outcome = "soin";
+  } else if (selected.effect === "ressource" && actorEntry && acquiredResource) {
+    actorEntry.resources = [...actorEntry.resources, acquiredResource.id];
+    resourceId = acquiredResource.id;
+    outcome = "ressource";
   }
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
@@ -312,13 +368,15 @@ export function advanceSimulation(
     id: createId(),
     definitionId: selected.id,
     title: selected.title,
-    text: interpolate(selected.template, actorName, targetName),
+    text: interpolate(selected.template, actorName, targetName, current, acquiredResource, selectedHazard),
     day: current.day,
     phase: current.phase as PlayableSimulationPhase,
     sequence: current.sequence + 1,
     participantIds: target ? [actor.tributeId, target.tributeId] : [actor.tributeId],
     outcome,
     ...(eliminatedTributeId ? { eliminatedTributeId } : {}),
+    ...(resourceId ? { resourceId } : {}),
+    ...(selectedHazard ? { hazardId: selectedHazard.id } : {}),
     createdAt: now.toISOString()
   };
 
@@ -331,5 +389,9 @@ export function advanceSimulation(
     alliances,
     events: [...current.events, event]
   };
-  return { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
+  const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
+  if (nextState.status === "running" && nextState.day > current.day) {
+    return { ...nextState, arena: advanceArenaWeather(nextState.arena, nextState.day, random) };
+  }
+  return nextState;
 }

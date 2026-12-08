@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
+import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, parseGame } from "../lib/model.ts";
 
 function makeTributes(count = 12) {
@@ -85,8 +86,8 @@ test("une simulation aléatoire complète se termine avec un seul vainqueur", ()
 test("la progression est reproductible avec la même suite de tirages", () => {
   const tributes = makeTributes();
   const play = () => {
-    let state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"));
     const random = seededRandom(42);
+    let state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"), random);
     for (let index = 0; index < 10 && state.status === "running"; index += 1) state = advanceSimulation(state, tributes, random, new Date("2026-12-08T12:00:00.000Z"));
     return state.events.map((event) => event.title + "|" + event.text);
   };
@@ -139,4 +140,99 @@ test("la narration laisse au moins huit secondes pour lire chaque événement", 
     settings: { ...legacyGame.settings, eventIntervalSeconds: 45 }
   });
   assert.equal(slowerGame.settings.eventIntervalSeconds, 45);
+});
+
+
+test("le générateur propose douze biomes avec ressources et dangers propres", () => {
+  assert.equal(BIOME_LIBRARY.length, 12);
+  const generated = new Set();
+  for (let index = 0; index < 12; index += 1) {
+    let firstDraw = true;
+    const random = () => {
+      if (firstDraw) { firstDraw = false; return index / 12; }
+      return 0.5;
+    };
+    const arena = generateArena(random, new Date("2026-12-08T12:00:00.000Z"));
+    generated.add(arena.biomeId);
+    assert.ok(arena.resources.length >= 3);
+    assert.ok(arena.hazards.length >= 2);
+    assert.ok(arena.weather.label.length > 0);
+    assert.equal(arena.weatherHistory[0].day, 1);
+  }
+  assert.equal(generated.size, 12);
+});
+
+test("la météo change au changement de jour sans répéter immédiatement le même temps", () => {
+  const random = seededRandom(100);
+  const arena = generateArena(random, new Date("2026-12-08T12:00:00.000Z"), true);
+  const updated = advanceArenaWeather(arena, 2, random);
+  assert.notEqual(updated.weather.id, arena.weather.id);
+  assert.equal(updated.weatherHistory.length, 2);
+  assert.equal(updated.weatherHistory[1].day, 2);
+  assert.equal(advanceArenaWeather(updated, 2, random), updated);
+});
+
+test("la météo reste stable lorsqu'elle est désactivée", () => {
+  const random = seededRandom(7);
+  const arena = generateArena(random, new Date("2026-12-08T12:00:00.000Z"), false);
+  assert.equal(arena.weatherEnabled, false);
+  assert.equal(advanceArenaWeather(arena, 2, random).weather.id, arena.weather.id);
+});
+
+test("une nouvelle partie sauvegarde son arène et initialise les inventaires", () => {
+  const tributes = makeTributes(4);
+  const state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"), seededRandom(2026));
+  assert.ok(BIOME_LIBRARY.some((biome) => biome.id === state.arena.biomeId));
+  assert.ok(state.arena.resources.length >= 3);
+  assert.ok(state.roster.every((entry) => Array.isArray(entry.resources) && entry.resources.length === 0));
+  assert.match(state.events[0].text, new RegExp(state.arena.biomeName));
+});
+
+test("les événements environnementaux sont préécrits et rattachés à des biomes", () => {
+  const environmentEvents = EVENT_LIBRARY.filter((entry) => entry.id.startsWith("arena_"));
+  assert.ok(environmentEvents.length >= 15);
+  assert.ok(environmentEvents.some((entry) => entry.effect === "ressource"));
+  assert.ok(environmentEvents.some((entry) => entry.hazardId));
+  for (const event of environmentEvents) assert.ok(event.template.length > 0);
+});
+
+test("les ressources découvertes rejoignent l'inventaire du tribut", () => {
+  const tributes = makeTributes(36);
+  let acquiredEvent;
+  for (let seed = 1; seed <= 24 && !acquiredEvent; seed += 1) {
+    const random = seededRandom(seed * 19);
+    let state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"), random);
+    for (let index = 0; index < 100 && state.status === "running"; index += 1) {
+      const previousLength = state.events.length;
+      state = advanceSimulation(state, tributes, random, new Date("2026-12-08T12:00:00.000Z"));
+      const latest = state.events.length > previousLength ? state.events[state.events.length - 1] : undefined;
+      if (latest?.outcome === "ressource") {
+        acquiredEvent = latest;
+        const holder = state.roster.find((entry) => entry.tributeId === latest.participantIds[0]);
+        assert.ok(latest.resourceId);
+        assert.ok(holder?.resources.includes(latest.resourceId));
+        assert.ok(latest.text.length > 0);
+        break;
+      }
+    }
+  }
+  assert.ok(acquiredEvent, "au moins une ressource devrait être découverte pendant les essais");
+});
+
+test("une ancienne sauvegarde de simulation sans arène est conservée et migrée", async () => {
+  const { createInitialGame, parseGame } = await import("../lib/model.ts");
+  const tributes = makeTributes(2);
+  const oldSimulation = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"));
+  const oldValue = JSON.parse(JSON.stringify({
+    ...createInitialGame(),
+    tributes,
+    simulation: oldSimulation
+  }));
+  delete oldValue.simulation.arena;
+  delete oldValue.simulation.roster[0].resources;
+  const migrated = parseGame(oldValue);
+  assert.ok(migrated.simulation);
+  assert.equal(migrated.simulation.roster.length, 2);
+  assert.equal(migrated.simulation.roster[0].resources.length, 0);
+  assert.equal(migrated.simulation.arena.arenaName, "Arène d'une partie existante");
 });

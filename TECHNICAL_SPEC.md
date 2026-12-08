@@ -19,7 +19,7 @@ Un site web multijoueur en francais pour creer des personnages et suivre ensembl
 - Mortalite normale.
 - Progression automatique des événements par défaut, avec pause, reprise et passage manuel.
 - Intervalle de lecture réglable de 8 à 60 secondes (15 secondes par défaut).
-- Son du canon facultatif : `public/audio/canon/canon.mp3`, joué à chaque élimination après activation explicite par l'utilisateur.
+- Son du canon facultatif : `public/audio/canon/The_Hunger_Games_Canon.mp3`, joué à chaque élimination après activation explicite par l'utilisateur.
 - Meteo activee.
 - Narration preecrite.
 - Sauvegarde des parties prevue.
@@ -91,7 +91,7 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 
 ### Limites connues
 - Le défilement automatique fonctionne dans le navigateur qui exécute la partie ; il ne synchronise pas encore les autres appareils.
-- Aucun biome, danger ou effet météorologique n'est encore fourni au moteur : cela relève de l'étape 4.
+- À la version 0.3.0, aucun biome ni effet météorologique n'était encore fourni ; le générateur correspondant est ajouté en version 0.5.0 (étape 4).
 - L'état n'est pas partagé entre navigateurs : Supabase et Realtime relèvent de l'étape 5.
 - L'équilibrage des probabilités doit être confirmé par des essais de jeu dans le navigateur.
 - Aucune génération de texte, aucun modèle de langage et aucune API d'IA ne sont utilisés.
@@ -121,4 +121,4 @@ L'interface propose trois ambiances predefinies (Capitole, District 12, Arene fl
 - L'interface charge le fichier `/audio/canon/canon.mp3`.
 - Un événement dont `outcome === "elimination"` et qui possède `eliminatedTributeId` déclenche le son une fois.
 - Le contrôle « Activer le son du canon » déverrouille d'abord la lecture audio depuis une action utilisateur, pour respecter les restrictions des navigateurs mobiles.
-- Le fichier audio doit être ajouté manuellement dans `public/audio/canon/canon.mp3` ; aucun son propriétaire ou protégé n'est inclus.
+- Le fichier audio doit être ajouté manuellement dans `public/audio/canon/The_Hunger_Games_Canon.mp3` ; aucun son propriétaire ou protégé n'est inclus.

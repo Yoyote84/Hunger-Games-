@@ -4,74 +4,80 @@ Derniere mise a jour : 8 decembre 2026
 
 ## 1. Etape actuelle
 
-**Etape actuelle : 3/6 — moteur narratif avec progression automatique et groupes configurables ; validation navigateur restante. Les étapes 1/6 et 2/6 restent en validation.**
+**Etape actuelle : 4/6 — générateur d'arènes intégré au moteur ; vérifications automatisées et validation navigateur encore à effectuer.**
 
-Le depot etait vide au debut de cette session. Une base Next.js et une premiere interface francaise ont ete ajoutees directement sur la branche main.
+La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Le dernier état examiné avant cette construction était le commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b. La version de travail est portée à 0.5.0.
 
-## 2. Etapes terminees
+## 2. Étapes validées
 
-Aucune etape n'est officiellement declaree terminee.
+**Aucune étape n'est officiellement déclarée terminée.** Les étapes 1 à 3 disposent de fonctionnalités intégrées, mais la validation complète dans un navigateur mobile et ordinateur n'est pas encore enregistrée. L'étape 4 reste en cours jusqu'à la réussite des tests et à une partie réelle de contrôle.
 
-## 3. Travail restant
+## 3. État fonctionnel et travail restant
 
-### Etape 1 — Fondation du site
+### Étape 1 — Fondation du site
 - [x] Structure Next.js App Router et TypeScript
-- [x] Interface francaise responsive
-- [x] Navigation separee entre accueil, fondation de l'etape 1, tributs et configuration
-- [x] Page Fondation autonome avec architecture technique, reglages initiaux, principes et feuille de route
+- [x] Interface française et navigation séparant accueil, fondation, tributs, simulation et configuration
+- [x] Page Fondation autonome, configuration initiale et feuille de route
 - [x] Configuration initiale : 12 tributs par défaut, arène aléatoire, mortalité normale et météo activée
 - [x] Taille de partie configurable de 2 à 48 tributs
-- [x] 12 districts fixes, sélectionnables individuellement sur chaque fiche de tribut
-- [x] Plusieurs tributs peuvent être affectés au même district
-- [x] Personnages non sélectionnés conservés en réserve, sans suppression
-- [x] Executer une installation propre des dependances (GitHub Actions)
-- [x] Reussir le build de production Next.js (GitHub Actions)
-- [ ] Verifier le site sur mobile et ordinateur apres deploiement
-- [x] Relier le projet Vercel au depot GitHub et verifier un deploiement
+- [x] 12 districts fixes ; chaque tribut choisit librement un district et plusieurs tributs peuvent partager un district
+- [x] Personnages non sélectionnés conservés en réserve
+- [x] CI avec vérification TypeScript et build de production
+- [x] Déploiement Vercel relié au dépôt
+- [ ] Validation du parcours réel sur mobile et ordinateur
 
-### Etape 2 — Createur de personnages
-- [x] 12 emplacements initiaux de tributs
-- [x] Creation, modification, suppression et duplication de fiches
-- [x] Portraits avec redimensionnement et compression dans le navigateur
-- [x] Age, district, pronoms et description
-- [x] Six statistiques de 0 a 10
-- [x] Trois traits de caractere maximum
-- [x] Relations : alliance, amitie, rivalite et famille
-- [x] Recherche et filtre par district
-- [x] Import et export JSON avec verification de la structure
-- [x] Sauvegarde locale dans le navigateur
-- [ ] Verifier le fonctionnement complet dans un vrai navigateur
-- [ ] Ajouter des tests automatises pour les regles et les imports
-- [ ] Preparer le stockage distant Supabase (sans activer le multijoueur avant l'etape 5)
+### Étape 2 — Créateur de personnages
+- [x] Création, modification, suppression et duplication de fiches
+- [x] Portraits compressés dans le navigateur, âge, district, pronoms et description
+- [x] Six statistiques, trois traits maximum et relations
+- [x] Recherche, filtre et import/export JSON
+- [x] Sauvegarde locale
+- [ ] Validation navigateur complète et tests dédiés des imports/règles
 
-### Etape 3 — Moteur narratif
-- [x] Bibliothèque de 25 événements rédigés à l'avance
-- [x] Tirage pondéré par phase et aptitudes des tributs
-- [x] Phases : bain de sang, journée, nuit, ravitaillement périodique et finale
-- [x] Effets de jeu : éliminations, blessures, soins et alliances
-- [x] Défilement automatique par défaut, 15 secondes par événement (réglable de 8 à 60 secondes)
-- [x] Pause, reprise et passage manuel immédiat d'un événement
-- [x] Historique, survivants, vainqueur et état de partie sauvegardés localement
-- [x] Sept tests automatisés du moteur
-- [ ] Tester le parcours complet dans un vrai navigateur, notamment sur Android
-- [ ] Ajuster l'équilibrage des probabilités après des parties de test
+### Étape 3 — Moteur narratif
+- [x] Bibliothèque d'événements et prologue préécrits, sélection pondérée
+- [x] Éliminations, blessures, soins, alliances et phases de jeu
+- [x] Progression automatique (15 secondes par défaut, réglable de 8 à 60), pause, reprise et avance manuelle
+- [x] Historique, survivants, vainqueur et état local sauvegardés
+- [x] Son du canon configuré avec le fichier présent dans le dépôt
+- [ ] Validation d'une partie complète dans un navigateur et équilibrage après essais
 
-### Etapes 4 a 6
-- [ ] Etape 4 : generation des arenes, biomes, meteo, ressources et dangers
-- [ ] Etape 5 : comptes ou invites, codes de partie, organisateur, spectateurs et Supabase Realtime
-- [ ] Etape 6 : sauvegardes serveur, historique, statistiques, securite, tests et deploiement final
+### Étape 4 — Générateur d'arènes (étape actuelle)
+- [x] Catalogue de 12 biomes avec noms d'arène, descriptions et climats distincts
+- [x] Tirage aléatoire pondéré du biome et de son nom à chaque nouvelle partie
+- [x] Ressources et dangers propres au biome, avec rareté/abondance et sévérité tirées au sort
+- [x] Météo initiale adaptée au biome, températures et évolution au changement de jour
+- [x] Événements environnementaux préécrits filtrés par biome, météo et dangers
+- [x] Découverte de ressources et inventaire individuel des tributs
+- [x] Présentation de l'arène, de la météo, des ressources, des dangers et des inventaires dans la console
+- [x] Migration des anciennes sauvegardes sans arène ni inventaire, sans supprimer leur historique
+- [ ] Vérifier CI : TypeScript, tests automatisés et build
+- [ ] Tester plusieurs parties réelles sur mobile et ordinateur, et équilibrer la fréquence des événements de biome/météo
 
-## 4. Derniere verification effectuee
+### Étape 5 — Multijoueur
+- [ ] Comptes ou accès invités
+- [ ] Codes de partie et inscriptions
+- [ ] Rôles organisateur, joueurs et spectateurs
+- [ ] Synchronisation du même état et de la timeline sur tous les appareils avec Supabase Realtime
 
-- GitHub : depot Yoyote84/Hunger-Games- verifie vide avant initialisation.
-- GitHub : la premiere base de fichiers est maintenant presente sur main.
-- Dernière CI (run #34, commit da7432b7a4a4f51036a512944dfce07e0d021e62) : installation, TypeScript, 7 tests narratifs sur 7 et build Next.js **réussis**.
-- Vercel : statut du déploiement du commit da7432b7a4a4f51036a512944dfce07e0d021e62 : **success**.
-- Supabase : non configure.
+### Étape 6 — Finalisation
+- [ ] Sauvegardes serveur et reprise de partie
+- [ ] Historique, statistiques et classements
+- [ ] Sécurité, permissions et validation des actions
+- [ ] Tests complets, documentation et déploiement final
 
-## 5. Prochaine action concrete
+## 4. Dernière vérification effectuée
 
-Ouvrir le site déployé sur Android, nommer les douze tributs, lancer une partie et vérifier le déroulement des phases, les éliminations et la chronologie.
+- État source examiné : commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b, branche main.
+- Déploiement Vercel du commit source : statut success.
+- Fichier audio présent : public/audio/canon/The_Hunger_Games_Canon.mp3 (74 395 octets). Le lecteur de la console est maintenant aligné sur ce nom.
+- Modifications de l'étape 4 préparées dans des blobs Git ; elles ne sont pas encore intégrées à main.
+- CI de l'étape 4, nouveau déploiement et test navigateur : en attente.
+- Supabase : non configuré ; aucune synchronisation multi-appareils n'est revendiquée.
+
+## 5. Prochaine action concrète
+
+Intégrer les modules et l'interface de l'étape 4, exécuter la CI complète et corriger toute régression avant de valider le déploiement.
 
 ## Principes non negociables
 

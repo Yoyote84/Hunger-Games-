@@ -398,7 +398,7 @@ export default function Home() {
       const participants = game.tributes.filter((tribute) => tribute.selectedForGame);
       if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
       if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
-      const nextSimulation = startSimulation(participants);
+      const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setAutoPaused(false);
       setActiveTab("simulation");
@@ -436,7 +436,7 @@ export default function Home() {
       audio.muted = false;
       audio.volume = 1;
       setCannonSoundEnabled(false);
-      setNotice("Impossible de charger le canon. Vérifie que le fichier public/audio/canon/canon.mp3 est bien présent.");
+      setNotice("Impossible de charger le canon. Vérifie que le fichier The_Hunger_Games_Canon.mp3 est bien présent dans public/audio/canon/.");
     }
   }
 
@@ -520,7 +520,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> Sauvegarde locale</div>
           <p>La synchronisation multijoueur sera activee a l'etape 5.</p>
-          <div className="version-label">VERSION 0.4.0 · NARRATION EN DIRECT</div>
+          <div className="version-label">VERSION 0.5.0 · GÉNÉRATEUR D’ARÈNES</div>
         </div>
       </aside>
 
@@ -594,12 +594,12 @@ export default function Home() {
               </section>
 
               <aside className="panel-card arena-card">
-                <div className="arena-art"><div className="arena-sun" /><div className="arena-tree tree-one" /><div className="arena-tree tree-two" /><div className="arena-tree tree-three" /><span>APERÇU ALEATOIRE</span></div>
+                <div className="arena-art"><div className="arena-sun" /><div className="arena-tree tree-one" /><div className="arena-tree tree-two" /><div className="arena-tree tree-three" /><span>{simulation ? "ARÈNE TIRÉE AU SORT" : "APERÇU ALÉATOIRE"}</span></div>
                 <div className="arena-info">
-                  <span className="eyebrow">PROCHAINE ARENE</span>
-                  <h2>Biome aleatoire</h2>
-                  <p>La carte, les ressources et les dangers seront generes au lancement de la partie.</p>
-                  <div className="arena-tags"><span>12 biomes prevus</span><span>Meteo activee</span></div>
+                  <span className="eyebrow">{simulation ? "ARÈNE ACTUELLE" : "PROCHAINE ARÈNE"}</span>
+                  <h2>{simulation ? simulation.arena.biomeName : "12 biomes possibles"}</h2>
+                  <p>{simulation ? simulation.arena.arenaName + " · " + simulation.arena.weather.label : "Chaque partie reçoit un biome, des ressources, des dangers et une météo propres au tirage."}</p>
+                  <div className="arena-tags"><span>12 biomes</span><span>{game.settings.weather ? "Météo dynamique" : "Météo désactivée"}</span></div>
                 </div>
               </aside>
             </div>
@@ -702,8 +702,8 @@ export default function Home() {
               <div className="foundation-steps">
                 <div className="foundation-step current"><b>01</b><strong>Fondation</strong><small>Interface et architecture</small><span>En validation</span></div>
                 <div className="foundation-step current"><b>02</b><strong>Personnages</strong><small>Fiches et relations</small><span>En validation</span></div>
-                <div className="foundation-step current"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>En construction</span></div>
-                <div className="foundation-step"><b>04</b><strong>Arenes</strong><small>Biomes et meteo</small><span>A venir</span></div>
+                <div className="foundation-step"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>En validation</span></div>
+                <div className="foundation-step current"><b>04</b><strong>Arenes</strong><small>12 biomes, météo et dangers</small><span>En construction</span></div>
                 <div className="foundation-step"><b>05</b><strong>Multijoueur</strong><small>Realtime et inscriptions</small><span>A venir</span></div>
                 <div className="foundation-step"><b>06</b><strong>Finalisation</strong><small>Tests et deploiement</small><span>A venir</span></div>
               </div>
@@ -763,9 +763,9 @@ export default function Home() {
           <div className="content simulation-content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">ETAPE 3 / 6 · MOTEUR NARRATIF</div>
+                <div className="eyebrow">ETAPE 4 / 6 · GÉNÉRATEUR D’ARÈNES</div>
                 <h1>Le cours des <em>Jeux.</em></h1>
-                <p>Chaque événement provient d'une bibliothèque écrite à l'avance et tirée au sort par des règles explicites.</p>
+                <p>Chaque partie reçoit une arène aléatoire : biome, météo, ressources et dangers influencent les événements préécrits.</p>
               </div>
               <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour à l'accueil</button>
             </div>
@@ -775,7 +775,7 @@ export default function Home() {
                 <section className="panel-card simulation-launch-card">
                   <span className="eyebrow">AVANT LE SIGNAL</span>
                   <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
-                  <p>Le moteur déroule le bain de sang, les journées, les nuits, les ravitaillements et la finale. La narration avance seule, comme une partie de jeu de rôle.</p>
+                  <p>Une arène parmi douze est tirée au sort à chaque lancement. Son climat, ses ressources et ses dangers orientent les événements. Le moteur déroule ensuite les phases des Jeux.</p>
                   <div className="simulation-readiness">
                     <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} participants nommés</span></div>
                     <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
@@ -791,7 +791,7 @@ export default function Home() {
                   <div className="phase-preview"><b>03</b><div><strong>Nuit</strong><small>Repos, alliances et dangers</small></div></div>
                   <div className="phase-preview"><b>04</b><div><strong>Ravitaillement</strong><small>Colis et affrontements périodiques</small></div></div>
                   <div className="phase-preview"><b>05</b><div><strong>Finale</strong><small>Déclenchée automatiquement à trois survivants</small></div></div>
-                  <div className="simulation-rule-note"><strong>Hasard encadré</strong><p>Les poids des événements et les aptitudes des tributs influencent les tirages. Les phrases ne sont jamais générées.</p></div>
+                  <div className="simulation-rule-note"><strong>Arène vivante</strong><p>Les ressources peuvent rejoindre le sac d’un tribut. Les dangers du biome et la météo du jour rendent certains événements plus probables. Tous les textes restent préécrits.</p></div>
                 </section>
               </div>
             ) : (
@@ -824,15 +824,52 @@ export default function Home() {
                   <article className="metric-card"><span className="metric-caption">ÉVÉNEMENTS</span><div className="metric-value">{String(simulation.events.length - 1).padStart(2, "0")}</div><div className="metric-foot">Événements après le prologue</div></article>
                 </div>
 
+                <section className="panel-card simulation-arena-card">
+                  <div className="section-heading">
+                    <div><span className="eyebrow">CARTE DE L’ARÈNE · JOUR {simulation.day}</span><h2>{simulation.arena.arenaName}</h2></div>
+                    <span className="simulation-count">{simulation.arena.biomeName}</span>
+                  </div>
+                  <div className="simulation-arena-layout">
+                    <div className="simulation-arena-overview">
+                      <span className="arena-biome-stamp">✦</span>
+                      <p>{simulation.arena.description}</p>
+                      <div className="arena-facts"><span>Climat : {simulation.arena.climate}</span><span>{simulation.arena.resources.length} ressources identifiées</span><span>{simulation.arena.hazards.length} dangers signalés</span></div>
+                    </div>
+                    <div className="simulation-weather-card">
+                      <div className="simulation-weather-heading"><span className="weather-icon">{simulation.arena.weather.icon}</span><div><strong>{simulation.arena.weather.label}</strong><small>{simulation.arena.weatherEnabled ? "Météo du jour" : "Météo désactivée"}</small></div><b>{simulation.arena.weather.temperatureC}°C</b></div>
+                      <p>{simulation.arena.weather.description}</p>
+                      {simulation.arena.weatherHistory.length > 1 && <small className="weather-history-note">Dernier changement : jour {simulation.arena.weatherHistory[simulation.arena.weatherHistory.length - 1].day}</small>}
+                    </div>
+                  </div>
+                  <div className="arena-assets-grid">
+                    <div className="arena-assets-block">
+                      <div className="arena-assets-title"><strong>Ressources de l’arène</strong><span>À découvrir</span></div>
+                      {simulation.arena.resources.map((resource) => {
+                        const abundance = resource.abundance === "abondante" ? "Abondante" : resource.abundance === "rare" ? "Rare" : "Modérée";
+                        return <div className="arena-asset-row" key={resource.id}><span className="arena-asset-icon">◇</span><div><strong>{resource.label}</strong><small>{resource.description}</small></div><b>{abundance}</b></div>;
+                      })}
+                    </div>
+                    <div className="arena-assets-block">
+                      <div className="arena-assets-title"><strong>Dangers recensés</strong><span>Risques du terrain</span></div>
+                      {simulation.arena.hazards.map((hazard) => {
+                        const severity = hazard.severity === "extreme" ? "Extrême" : hazard.severity === "elevee" ? "Élevé" : "Modéré";
+                        return <div className="arena-asset-row hazard-row" key={hazard.id}><span className="arena-asset-icon">⚠</span><div><strong>{hazard.label}</strong><small>{hazard.description}</small></div><b>{severity}</b></div>;
+                      })}
+                    </div>
+                  </div>
+                  {simulation.arena.weatherHistory.length > 1 && <div className="arena-weather-history"><strong>Historique météo</strong>{simulation.arena.weatherHistory.map((entry) => <span key={entry.day}>J{entry.day} · {entry.weather.icon} {entry.weather.label}</span>)}</div>}
+                </section>
+
                 <div className="simulation-columns">
                   <section className="panel-card simulation-survivors">
                     <div className="section-heading"><div><span className="eyebrow">ENCORE EN JEU</span><h2>Les survivants</h2></div><span className="simulation-count">{livingTributes.length} vivant(s)</span></div>
                     <div className="survivor-grid">
                       {livingTributes.map((tribute) => {
                         const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
+                        const inventory = (status?.resources ?? []).map((resourceId) => simulation.arena.resources.find((resource) => resource.id === resourceId)?.label).filter(Boolean);
                         return <div className="survivor-item" key={tribute.id}>
                           <div className="survivor-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
-                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span></div>
+                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span>{inventory.length > 0 && <small className="survivor-inventory">Sac : {inventory.join(" · ")}</small>}</div>
                           <span className={status?.condition === "blesse" ? "survivor-condition injured" : "survivor-condition"}>{status?.condition === "blesse" ? "Blessé" : "Indemne"}</span>
                         </div>;
                       })}
@@ -854,7 +891,7 @@ export default function Home() {
                   <div className="event-timeline">
                     {[...simulation.events].reverse().map((entry) => {
                       const names = entry.participantIds.map((id) => game.tributes.find((tribute) => tribute.id === id)?.name).filter(Boolean);
-                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : "ÉVÉNEMENT";
+                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : entry.outcome === "ressource" ? "RESSOURCE" : "ÉVÉNEMENT";
                       return <article className={"event-entry event-" + entry.outcome} key={entry.id}>
                         <div className="event-index">{String(entry.sequence).padStart(2, "0")}</div>
                         <div className="event-entry-main"><div className="event-meta"><span>JOUR {entry.day} · {getPhaseLabel(entry.phase)}</span><b>{outcomeLabel}</b></div><h3>{entry.title}</h3><p>{entry.text}</p><small>{names.join(" · ")}</small></div>
@@ -1058,7 +1095,7 @@ export default function Home() {
           </section>
         </div>
       )}
-      <audio ref={cannonAudio} src="/audio/canon/canon.mp3" preload="auto" />
+      <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
       {introEnabled && introVisible && (
         <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction des Jeux">
           <div className="intro-grain" aria-hidden="true" />

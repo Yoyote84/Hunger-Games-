@@ -38,12 +38,16 @@ Architecture, interface, navigation, configuration et base technique.
 
 **Statut : moteur intégré avec défilement automatique et groupes configurables ; tests CI et validation dans un navigateur réel à confirmer pour cette mise à jour. La synchronisation entre appareils reste à l'étape 5.**
 
-## Etape 4/6 — Generateur d'arenes
-- Tirage aleatoire d'un biome
-- Biomes et cartes propres a chaque partie
-- Meteo, ressources, dangers et evenements specifiques
+## Etape 4/6 — Générateur d'arènes
+- Catalogue de 12 biomes distincts : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée.
+- Tirage aléatoire du biome, du nom de l'arène, du climat, des ressources et des dangers à chaque lancement.
+- Météo de départ adaptée au biome, température et évolution à chaque nouveau jour (si activée).
+- Bibliothèque d'événements préécrits, filtrés par biome, danger et météo.
+- Ressources que les tributs peuvent découvrir et conserver dans leur inventaire.
+- Sauvegarde de l'arène et de l'historique météo dans l'état local de la simulation.
+- Migration des anciennes parties sans arène ni inventaire.
 
-**Statut : a venir.**
+**Statut : fonctionnalités intégrées dans le code préparé ; CI, build et tests navigateur restent à confirmer. L'étape n'est pas déclarée terminée.**
 
 ## Etape 5/6 — Multijoueur
 - Comptes ou acces invites
@@ -82,3 +86,8 @@ La direction retenue s'inspire de l'esthetique retrofuturiste des annees 1970, d
 - Les fiches qui ne participent pas restent en réserve et peuvent être réintégrées plus tard.
 - La narration avance seule, 15 secondes par événement par défaut (8 à 60 réglables) ; pause, reprise et passage manuel restent possibles.
 - Un MP3 de canon peut être ajouté dans `public/audio/canon/canon.mp3` et est joué à chaque élimination.
+
+
+## Mise à jour du suivi — 8 décembre 2026
+
+Le travail est passé à l'étape 4/6. Les étapes 1 à 3 restent intégrées mais en attente de validation complète en navigateur. L'étape 5 (multijoueur Supabase) et l'étape 6 (finalisation) n'ont pas commencé.
