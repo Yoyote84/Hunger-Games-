@@ -44,7 +44,7 @@ create policy hg_rooms_member_read on public.hg_rooms for select to authenticate
 using (exists(select 1 from public.hg_room_members m where m.room_id=id and m.user_id=auth.uid()));
 drop policy if exists hg_members_room_read on public.hg_room_members;
 create policy hg_members_room_read on public.hg_room_members for select to authenticated
-using (exists(select 1 from public.hg_room_members mine where mine.room_id=room_id and mine.user_id=auth.uid()));
+using (exists(select 1 from public.hg_room_members mine where mine.room_id=hg_room_members.room_id and mine.user_id=auth.uid()));
 drop policy if exists hg_sponsor_requests_member_read on public.hg_sponsor_requests;
 create policy hg_sponsor_requests_member_read on public.hg_sponsor_requests for select to authenticated
 using (exists(select 1 from public.hg_room_members m where m.room_id=hg_sponsor_requests.room_id and m.user_id=auth.uid()));
@@ -98,7 +98,7 @@ declare v_member public.hg_room_members%rowtype; v_state jsonb; v_found boolean;
 begin
   if p_district<1 or p_district>12 then raise exception 'District invalide.'; end if;
   select * into v_member from public.hg_room_members where room_id=p_room_id and user_id=auth.uid() for update;
-  if not found or v_member.role<>'joueur' then raise exception 'Seuls les joueurs peuvent devenir mentors.'; end if;
+  if not found or v_member.role not in ('joueur','organisateur') then raise exception 'Seuls les joueurs et l’organisateur peuvent devenir mentors.'; end if;
   if v_member.mentor_district is not null then
     if v_member.mentor_district=p_district then return p_district; end if;
     raise exception 'Ton district de mentor est déjà verrouillé pour cette partie.';
@@ -133,7 +133,7 @@ returns uuid language plpgsql security definer set search_path=public as $$
 declare v_member public.hg_room_members%rowtype; v_state jsonb; v_alive integer; v_target_district integer; v_id uuid;
 begin
   select * into v_member from public.hg_room_members where room_id=p_room_id and user_id=auth.uid();
-  if not found or v_member.role<>'joueur' or v_member.mentor_district is null then raise exception 'Choisis ton district de mentor avant cette action.'; end if;
+  if not found or v_member.role not in ('joueur','organisateur') or v_member.mentor_district is null then raise exception 'Choisis ton district de mentor avant cette action.'; end if;
   select state into v_state from public.hg_rooms where id=p_room_id;
   if v_state->'simulation'->>'status'<>'running' then raise exception 'Les sponsors sont fermés.'; end if;
   select count(*) into v_alive from jsonb_array_elements(v_state->'simulation'->'roster') r

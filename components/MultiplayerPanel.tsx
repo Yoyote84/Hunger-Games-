@@ -78,7 +78,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
       setSession(updated);
       onSessionChange(updated);
     }
-  }, [onMentorDistrict, onPlayerTribute, onSessionChange, session, userId]);
+  }, [onMentorDistrict, onPlayerTribute, onSessionChange, userId]);
 
   const restoreRoom = useCallback(async (supabase: SupabaseClient, uid: string) => {
     const saved = window.localStorage.getItem(SESSION_KEY);
@@ -232,7 +232,6 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
 
   async function leaveRoom() {
     if (!session) return;
-    await session.client.from("hg_room_members").delete().eq("room_id", session.roomId).eq("user_id", session.userId);
     window.localStorage.removeItem(SESSION_KEY);
     setSession(null); setMembers([]); onSessionChange(null); onMentorDistrict(null);
     setMessage("Tu as quitté cette session sur cet appareil.");
@@ -260,7 +259,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         <div className="multiplayer-room-meta"><span>{members.length} participant(s) connecté(s)</span><span>{session.role==="organisateur"?"Tu contrôles le déroulement des Jeux.":session.role==="joueur"?"Tu participes comme mentor.":"Tu observes la simulation."}</span></div>
         <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Organisateur":member.role==="joueur"?"Joueur / mentor":"Spectateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
         {session.role==="joueur" && !members.find(m=>m.user_id===session.userId)?.tribute && <form className="multiplayer-tribute-form" onSubmit={submitTribute}><h3>Inscrire ton tribut</h3><div className="multiplayer-form-grid"><label className="multiplayer-field">Nom du tribut<input value={tributeName} onChange={e=>setTributeName(e.target.value)} maxLength={48} required/></label><label className="multiplayer-field">Âge<input type="number" min="10" max="99" value={tributeAge} onChange={e=>setTributeAge(e.target.value)}/></label><label className="multiplayer-field">District<select value={tributeDistrict} onChange={e=>setTributeDistrict(e.target.value)}>{Array.from({length:12},(_,i)=><option key={i+1} value={i+1}>District {i+1}</option>)}</select></label></div><button className="button button-primary">Envoyer mon tribut à l'organisateur</button></form>}
-        {session.role==="joueur" && game.simulation && !session.mentorDistrict && <form className="multiplayer-mentor-form" onSubmit={chooseMentorDistrict}><h3>Choisir ton district de mentor</h3><p>Ce choix sera enregistré sur le serveur et verrouillé pour toute la partie.</p><select value={districtChoice} onChange={e=>setDistrictChoice(e.target.value)} required><option value="">Choisir un district représenté…</option>{[...new Set(game.simulation.roster.map(r=>game.tributes.find(t=>t.id===r.tributeId)?.district).filter((n):n is number=>typeof n==="number"))].sort((a,b)=>a-b).map(n=><option key={n} value={n}>District {n}</option>)}</select><button className="button button-primary">Devenir mentor</button></form>}
+        {session.role!=="spectateur" && game.simulation && !session.mentorDistrict && <form className="multiplayer-mentor-form" onSubmit={chooseMentorDistrict}><h3>Choisir ton district de mentor</h3><p>Ce choix sera enregistré sur le serveur et verrouillé pour toute la partie.</p><select value={districtChoice} onChange={e=>setDistrictChoice(e.target.value)} required><option value="">Choisir un district représenté…</option>{[...new Set(game.simulation.roster.map(r=>game.tributes.find(t=>t.id===r.tributeId)?.district).filter((n):n is number=>typeof n==="number"))].sort((a,b)=>a-b).map(n=><option key={n} value={n}>District {n}</option>)}</select><button className="button button-primary">Devenir mentor</button></form>}
         <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>
       </section>
     </>}
