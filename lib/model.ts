@@ -88,7 +88,7 @@ export interface GameSettings {
 export type SimulationPhase = "bain_de_sang" | "jour" | "nuit" | "ravitaillement" | "finale" | "terminee";
 export type PlayableSimulationPhase = Exclude<SimulationPhase, "terminee">;
 export type SimulationCondition = "indemne" | "blesse";
-export type SimulationOutcome = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
+export type SimulationOutcome = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau_sponsor";
 
 export interface SimulatedTribute {
   tributeId: string;
@@ -96,6 +96,34 @@ export interface SimulatedTribute {
   condition: SimulationCondition;
   kills: number;
   resources: string[];
+  sponsorItems: string[];
+}
+
+export interface SponsorContribution {
+  id: string;
+  sponsorName: string;
+  tributeId: string;
+  amount: number;
+  day: number;
+  createdAt: string;
+}
+
+export interface SponsorDeliveryRecord {
+  id: string;
+  tributeId: string;
+  giftId: string;
+  giftName: string;
+  mentorName: string;
+  cost: number;
+  day: number;
+  createdAt: string;
+}
+
+export interface SponsorCampaignState {
+  fundsByTribute: Record<string, number>;
+  mentors: Record<string, string>;
+  contributions: SponsorContribution[];
+  deliveries: SponsorDeliveryRecord[];
 }
 
 export interface SimulationAlliance {
@@ -116,6 +144,10 @@ export interface SimulationEventLog {
   eliminatedTributeId?: string;
   resourceId?: string;
   hazardId?: string;
+  giftId?: string;
+  giftCost?: number;
+  mentorName?: string;
+  sponsorName?: string;
   createdAt: string;
 }
 
@@ -130,6 +162,7 @@ export interface SimulationState {
   updatedAt: string;
   roster: SimulatedTribute[];
   arena: ArenaState;
+  sponsorship: SponsorCampaignState;
   alliances: SimulationAlliance[];
   events: SimulationEventLog[];
   winnerTributeId: string | null;
@@ -355,7 +388,8 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     alive: entry.alive,
     condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
     kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
-    resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : []
+    resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : [],
+    sponsorItems: Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string").slice(0, 100) : []
   }));
   if (roster.length !== raw.roster.length || roster.length === 0) return null;
 
@@ -373,10 +407,14 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     phase: entry.phase,
     sequence: Number.isFinite(entry.sequence) ? Math.max(1, Math.floor(Number(entry.sequence))) : 1,
     participantIds: Array.isArray(entry.participantIds) ? entry.participantIds.filter((id): id is string => typeof id === "string" && knownIds.has(id)) : [],
-    outcome: (["neutre", "elimination", "alliance", "blessure", "soin", "ressource"] as const).includes(entry.outcome) ? entry.outcome : "neutre",
+    outcome: (["neutre", "elimination", "alliance", "blessure", "soin", "ressource", "cadeau_sponsor"] as const).includes(entry.outcome) ? entry.outcome : "neutre",
     ...(typeof entry.eliminatedTributeId === "string" && knownIds.has(entry.eliminatedTributeId) ? { eliminatedTributeId: entry.eliminatedTributeId } : {}),
     ...(typeof entry.resourceId === "string" ? { resourceId: entry.resourceId.slice(0, 80) } : {}),
     ...(typeof entry.hazardId === "string" ? { hazardId: entry.hazardId.slice(0, 80) } : {}),
+    ...(typeof entry.giftId === "string" ? { giftId: entry.giftId.slice(0, 80) } : {}),
+    ...(Number.isFinite(entry.giftCost) && Number(entry.giftCost) >= 0 ? { giftCost: Math.floor(Number(entry.giftCost)) } : {}),
+    ...(typeof entry.mentorName === "string" ? { mentorName: entry.mentorName.slice(0, 48) } : {}),
+    ...(typeof entry.sponsorName === "string" ? { sponsorName: entry.sponsorName.slice(0, 48) } : {}),
     createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
   }));
 
@@ -390,6 +428,51 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
   }));
 
   const winnerTributeId = typeof raw.winnerTributeId === "string" && knownIds.has(raw.winnerTributeId) ? raw.winnerTributeId : null;
+  const rawSponsorship = raw.sponsorship && typeof raw.sponsorship === "object"
+    ? raw.sponsorship as Partial<SponsorCampaignState>
+    : {};
+  const rawFunds = rawSponsorship.fundsByTribute && typeof rawSponsorship.fundsByTribute === "object"
+    ? rawSponsorship.fundsByTribute as Record<string, unknown>
+    : {};
+  const fundsByTribute: Record<string, number> = Object.fromEntries(roster.map((entry) => {
+    const value = Number(rawFunds[entry.tributeId]);
+    return [entry.tributeId, Number.isFinite(value) ? Math.min(1_000_000_000, Math.max(0, Math.floor(value))) : 0];
+  }));
+  const rawMentors = rawSponsorship.mentors && typeof rawSponsorship.mentors === "object"
+    ? rawSponsorship.mentors as Record<string, unknown>
+    : {};
+  const mentors: Record<string, string> = {};
+  for (let district = 1; district <= DISTRICT_COUNT; district += 1) {
+    const name = rawMentors[String(district)];
+    mentors[String(district)] = typeof name === "string" && name.trim()
+      ? name.trim().slice(0, 48)
+      : district === 12 ? "Haymitch Abernathy" : "Mentor du District " + district;
+  }
+  const contributions = Array.isArray(rawSponsorship.contributions)
+    ? rawSponsorship.contributions.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.sponsorName === "string" && Number.isFinite(entry.amount) && entry.amount > 0)
+      .map((entry) => ({
+        id: typeof entry.id === "string" ? entry.id : createId(),
+        sponsorName: entry.sponsorName.slice(0, 48),
+        tributeId: entry.tributeId,
+        amount: Math.min(1_000_000_000, Math.floor(Number(entry.amount))),
+        day: Number.isFinite(entry.day) ? Math.max(1, Math.floor(Number(entry.day))) : 1,
+        createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
+      }))
+    : [];
+  const deliveries = Array.isArray(rawSponsorship.deliveries)
+    ? rawSponsorship.deliveries.filter((entry) => entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.giftId === "string" && typeof entry.giftName === "string" && Number.isFinite(entry.cost) && entry.cost >= 0)
+      .map((entry) => ({
+        id: typeof entry.id === "string" ? entry.id : createId(),
+        tributeId: entry.tributeId,
+        giftId: entry.giftId.slice(0, 80),
+        giftName: entry.giftName.slice(0, 100),
+        mentorName: typeof entry.mentorName === "string" ? entry.mentorName.slice(0, 48) : "Mentor",
+        cost: Math.min(1_000_000_000, Math.floor(Number(entry.cost))),
+        day: Number.isFinite(entry.day) ? Math.max(1, Math.floor(Number(entry.day))) : 1,
+        createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
+      }))
+    : [];
+  const sponsorship: SponsorCampaignState = { fundsByTribute, mentors, contributions, deliveries };
   return {
     id: typeof raw.id === "string" ? raw.id : createId(),
     status: raw.status,
@@ -401,6 +484,7 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date(0).toISOString(),
     roster,
     arena: parseArena(raw.arena),
+    sponsorship,
     alliances,
     events,
     winnerTributeId

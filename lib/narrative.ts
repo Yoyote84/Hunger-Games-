@@ -12,6 +12,7 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
+import { createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
 
@@ -181,14 +182,17 @@ function chooseTarget(
   if (definition.effect === "alliance") {
     return weightedPick(candidates, random, (entry) => {
       const tribute = tributes.find((item) => item.id === entry.tributeId);
-      return (tribute?.stats.charisme ?? 5) + 1;
+      return Math.min(10, (tribute?.stats.charisme ?? 5) + getSponsorStatBonus(entry.sponsorItems, "charisme")) + 1;
     });
   }
 
   return weightedPick(candidates, random, (entry) => {
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     if (!tribute) return 1;
-    const defence = tribute.stats.agilite + tribute.stats.survie + tribute.stats.discretion;
+    const defender = state.roster.find((item) => item.tributeId === entry.tributeId);
+    const defence = Math.min(10, tribute.stats.agilite + getSponsorStatBonus(defender?.sponsorItems ?? [], "agilite"))
+      + Math.min(10, tribute.stats.survie + getSponsorStatBonus(defender?.sponsorItems ?? [], "survie"))
+      + Math.min(10, tribute.stats.discretion + getSponsorStatBonus(defender?.sponsorItems ?? [], "discretion"));
     const baseWeight = Math.max(1, 31 - defence + (entry.condition === "blesse" ? 4 : 0));
     const actorTribute = tributes.find((item) => item.id === actor.tributeId);
     const relationTypes = [
@@ -267,7 +271,7 @@ export function startSimulation(tributes: readonly Tribute[], now = new Date(), 
   const timestamp = now.toISOString();
   const arena = generateArena(random, now, weatherEnabled);
   const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
-    tributeId: tribute.id, alive: true, condition: "indemne", kills: 0, resources: []
+    tributeId: tribute.id, alive: true, condition: "indemne", kills: 0, resources: [], sponsorItems: []
   }));
   const prologue: SimulationEventLog = {
     id: createId(),
@@ -296,7 +300,7 @@ export function startSimulation(tributes: readonly Tribute[], now = new Date(), 
 
   return {
     id: createId(), status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
-    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, arena, alliances: initialAlliances, events: [prologue], winnerTributeId: null
+    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, arena, sponsorship: createSponsorshipState(namedTributes), alliances: initialAlliances, events: [prologue], winnerTributeId: null
   };
 }
 
@@ -319,7 +323,7 @@ export function advanceSimulation(
   const actor = weightedPick(actors, random, (entry) => {
     if (!selected.actorStat) return 1;
     const tribute = tributes.find((item) => item.id === entry.tributeId);
-    return (tribute?.stats[selected.actorStat] ?? 5) + 1;
+    return Math.min(10, (tribute?.stats[selected.actorStat] ?? 5) + getSponsorStatBonus(entry.sponsorItems, selected.actorStat)) + 1;
   });
   const target = selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, random)
