@@ -1,5 +1,29 @@
 # Hunger Games Multiplayer
 
-Site multijoueur francophone inspire des simulateurs de Hunger Games. Le moteur narratif sera exclusivement base sur des evenements preecrits et des tirages aleatoires : aucune IA narrative et aucun appel a une API d IA.
+Site web francophone de simulation multijoueur inspire des mecanismes generiques des simulateurs de Hunger Games.
 
-Le code de la premiere base applicative est en cours d integration. Consultez PROJECT_STATUS.md avant de considerer une etape comme terminee.
+## Principes du projet
+- 12 tributs au depart.
+- Personnages personnalisables.
+- Arenes aleatoires et meteo activee.
+- Mortalite normale et progression controlee par l'organisateur.
+- Narration entierement preecrite.
+- Aucune IA narrative et aucun appel a une API d'IA.
+- Synchronisation multijoueur reelle prevue avec Supabase Realtime.
+
+## Lancer le projet en local
+Prerequis : Node.js 20.9 ou superieur.
+
+1. Installer les dependances : npm install
+2. Lancer le serveur : npm run dev
+3. Ouvrir http://localhost:3000
+4. Verifier les types : npm run typecheck
+5. Construire la version de production : npm run build
+
+## Deploiement Vercel
+Importer le depot GitHub Yoyote84/Hunger-Games- dans Vercel. Framework preset : Next.js. Le repertoire racine est /. La branche de production est main.
+
+Une fois le depot connecte, chaque push sur main declenche un nouveau deploiement Vercel.
+
+## Etat reel
+Consulter PROJECT_STATUS.md, ROADMAP.md et CHANGELOG.md. La version actuelle est une base applicative de travail : le build, le test navigateur, Supabase et le multijoueur doivent encore etre valides ou construits.
