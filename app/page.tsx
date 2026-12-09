@@ -1337,173 +1337,113 @@ export default function Home() {
         )}
 
         {activeTab === "foundation" && (
-          <div className="content foundation-content">
-            <div className="page-heading">
-              <div>
-                <div className="eyebrow">ARCHIVES OFFICIELLES · 50e ÉDITION</div>
-                <h1>Registre de la <em>cinquantième.</em></h1>
-                <p>Les informations officielles de la cinquantième édition sont conservées dans les archives nationales de Panem.</p>
+          <div className="content archive-station">
+            <header className="archive-station-masthead">
+              <div><span className="eyebrow">CAPITOL TV · SERVICE DES ARCHIVES</span><h1>Les mémoires <em>de Panem.</em></h1><p>Registre officiel de la cinquantième Expiation.</p></div>
+              <div className="archive-station-seal"><span>50</span><small>ÉDITION<br />NATIONALE</small></div>
+            </header>
+            <section className="archive-film-reel" aria-label="Film d'archives du Capitole">
+              <video className="archive-film-video" src="/media/panem/district-12-ruins.mp4" autoPlay loop muted playsInline preload="metadata" />
+              <div className="archive-film-shade" />
+              <div className="archive-film-copy">
+                <span>FILM D’ARCHIVES · PANEM · 50e ÉDITION</span>
+                <h2>Un pays.<br /><em>Douze districts.</em></h2>
+                <p>Les images officielles, les dossiers des participants et les précédentes transmissions de la cérémonie sont conservés dans le registre national.</p>
+                <button className="archive-film-action" type="button" onClick={() => setActiveTab("districts")}>Consulter les secteurs <b>→</b></button>
               </div>
-              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour au canal national</button>
-            </div>
-
-            <section className="foundation-banner">
-              <div className="foundation-banner-mark">50</div>
-              <div>
-                <span className="eyebrow">CAPITOL TV · CANAL NATIONAL</span>
-                <h2>Une édition. Douze districts. Un seul vainqueur.</h2>
-                <p>Choisis le nombre de participants et de districts sans supprimer les personnages conservés en réserve.</p>
+              <div className="archive-film-counter"><b>50</b><span>ANNÉES DE JEUX<br />ENREGISTRÉES</span></div>
+              <div className="archive-film-caption"><span>ARCHIVE PANEM · BANDE 050-A</span><span>LECTURE ANALOGIQUE · IMAGE D’ORIGINE</span></div>
+            </section>
+            <section className="archive-edition-ledger" aria-label="État des registres">
+              <div className="archive-ledger-heading"><span>ÉTAT DES REGISTRES</span><span>CANAL 01 · PANEM</span></div>
+              <div className="archive-ledger-numbers">
+                <div><strong>{String(namedCount).padStart(2, "0")}<small> / {String(game.settings.tributeLimit).padStart(2, "0")}</small></strong><span>TRIBUTS IDENTIFIÉS</span></div>
+                <div><strong>{String(selectedCount).padStart(2, "0")}</strong><span>PARTICIPANTS RETENUS</span></div>
+                <div><strong>{String(reserveCount).padStart(2, "0")}</strong><span>FICHES EN RÉSERVE</span></div>
+                <div><strong>{simulation ? String(simulation.events.length - 1).padStart(2, "0") : "—"}</strong><span>ÉVÉNEMENTS ARCHIVÉS</span></div>
+              </div>
+              <div className="archive-ledger-rule">
+                <span>PROGRESSION DE LA MOISSON</span>
+                <div><i style={{ width: Math.min(100, namedCount / Math.max(1, game.settings.tributeLimit) * 100) + "%" }} /></div>
+                <b>{Math.round(namedCount / Math.max(1, game.settings.tributeLimit) * 100)}%</b>
               </div>
             </section>
-
-            <div className="foundation-grid">
-              <article className="panel-card foundation-card">
-                <span className="foundation-symbol">⌂</span>
-                <span className="eyebrow">01 · CANAL NATIONAL</span>
-                <h3>La diffusion nationale</h3>
-                <p>Les communiqués du Capitole, les annonces officielles et l’accès aux différentes étapes des Jeux.</p>
-                <button className="text-button" onClick={() => setActiveTab("dashboard")}>Revenir au canal national →</button>
-              </article>
-              <article className="panel-card foundation-card">
-                <span className="foundation-symbol">♙</span>
-                <span className="eyebrow">02 · REGISTRE DES TRIBUTS</span>
-                <h3>Dossiers des tributs</h3>
-                <p>Chaque dossier rassemble le portrait, les aptitudes, les liens et le district d’origine de son tribut.</p>
-                <button className="text-button" onClick={() => setActiveTab("tributes")}>Consulter les dossiers →</button>
-              </article>
-              <article className="panel-card foundation-card">
-                <span className="foundation-symbol">⚙</span>
-                <span className="eyebrow">03 · RÉGIE</span>
-                <h3>Protocole de l’édition</h3>
-                <p>La régie fixe le nombre de tributs, le rythme du direct, la météo et les conditions de l’arène.</p>
-                <button className="text-button" onClick={() => setActiveTab("settings")}>Ouvrir la régie →</button>
-              </article>
-            </div>
-
-            <section className="panel-card foundation-settings">
-              <div className="section-heading">
-                <div><span className="eyebrow">PARAMETRES INITIAUX VALIDES</span><h2>Regles de la simulation</h2></div>
-                <span className="foundation-state">BASE DU PROJET</span>
-              </div>
-              <div className="foundation-rules">
-                <div><span>Nombre de tributs</span><strong>{game.settings.tributeLimit}</strong><small>De 2 à 48 participants</small></div>
-                <div><span>Type d'arene</span><strong>Aleatoire</strong><small>Nouvelle arene par partie</small></div>
-                <div><span>Mortalite</span><strong>Normale</strong><small>Reglage standard</small></div>
-                <div><span>Deroulement</span><strong>Automatique</strong><small>Pause et passage manuel disponibles</small></div>
-                <div><span>Districts</span><strong>{DISTRICT_COUNT}</strong><small>Les 12 districts fixes de Panem</small></div>
-                <div><span>Meteo</span><strong>{game.settings.weather ? "Activee" : "Desactivee"}</strong><small>Influence prévue sur les événements</small></div>
-                <div><span>Sauvegarde</span><strong>{game.settings.autoSave ? "Locale active" : "Desactivee"}</strong><small>Sur cet appareil uniquement</small></div>
-              </div>
+            <section className="archive-channel-guide">
+              <div className="archive-guide-heading"><span className="eyebrow">PROGRAMMES CONSERVÉS</span><h2>Choisir une transmission</h2><p>Chaque canal ouvre un poste différent du dispositif des Jeux.</p></div>
+              <button className="archive-program archive-program-reaping" type="button" onClick={() => setActiveTab("tributes")}><span className="archive-program-image" /><span className="archive-program-index">CANAL 03 · LA MOISSON</span><strong>Les tributs</strong><small>Portraits, inscriptions et dossiers individuels.</small><b>OUVRIR LE REGISTRE →</b></button>
+              <button className="archive-program archive-program-districts" type="button" onClick={() => setActiveTab("districts")}><span className="archive-program-image" /><span className="archive-program-index">CANAL 02 · PANEM</span><strong>Les districts</strong><small>Territoires, industries et transmissions locales.</small><b>RÉGLER LE CANAL →</b></button>
+              <button className="archive-program archive-program-arena" type="button" onClick={() => setActiveTab("simulation")}><span className="archive-program-image" /><span className="archive-program-index">CANAL 04 · LE DIRECT</span><strong>L’arène</strong><small>La retransmission des Jeux et la chronologie.</small><b>ACCÉDER AU DIRECT →</b></button>
+              <button className="archive-program archive-program-regie" type="button" onClick={() => setActiveTab("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><small>Règlement, rythme et conditions de l’édition.</small><b>OUVRIR LA RÉGIE →</b></button>
             </section>
-
-            <div className="foundation-lower">
-              <section className="panel-card foundation-lower-card">
-                <span className="eyebrow">INFRASTRUCTURE DE PANEM</span>
-                <h2>Le réseau national</h2>
-                <div className="architecture-list">
-                  <div><b>01</b><span><strong>Canal Capitol TV</strong><small>Diffusion des communiqués officiels</small></span><i>En place</i></div>
-                  <div><b>02</b><span><strong>Registre des tributs</strong><small>Dossiers, aptitudes et liens entre personnages</small></span><i>En place</i></div>
-                  <div><b>03</b><span><strong>Liaisons interdistricts</strong><small>Inscriptions et archives des éditions partagées</small></span><i>A connecter</i></div>
-                  <div><b>04</b><span><strong>Régie en direct</strong><small>Transmission commune des événements de l’arène</small></span><i>A l'etape 5</i></div>
-                </div>
-              </section>
-              <section className="panel-card foundation-lower-card">
-                <span className="eyebrow">DIRECTIVES DU CAPITOLE</span>
-                <h2>Le protocole de diffusion</h2>
-                <ul className="foundation-principles">
-                  <li><b>✓</b> Interface integralement en francais</li>
-                  <li><b>✓</b> Récits préparés avant la diffusion</li>
-                  <li><b>✓</b> Evenements rediges a l'avance</li>
-                  <li><b>✓</b> Résultats déterminés par les règles et le hasard</li>
-                  <li><b>✓</b> Multijoueur avec un etat commun</li>
-                  <li><b>✓</b> Conserver les fonctions validees</li>
-                </ul>
-              </section>
-            </div>
-
-            <section className="foundation-roadmap">
-              <div><span className="eyebrow">FEUILLE DE ROUTE</span><h2>Les six etapes de construction</h2></div>
-              <div className="foundation-steps">
-                <div className="foundation-step current"><b>01</b><strong>Fondation</strong><small>Interface et architecture</small><span>En validation</span></div>
-                <div className="foundation-step current"><b>02</b><strong>Personnages</strong><small>Fiches et relations</small><span>En validation</span></div>
-                <div className="foundation-step"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>En validation</span></div>
-                <div className="foundation-step current"><b>04</b><strong>Arenes</strong><small>12 biomes, météo et dangers</small><span>En construction</span></div>
-                <div className="foundation-step"><b>05</b><strong>Multijoueur</strong><small>Mentors et inscriptions à la diffusion</small><span>A venir</span></div>
-                <div className="foundation-step"><b>06</b><strong>Finalisation</strong><small>Tests et deploiement</small><span>A venir</span></div>
-              </div>
-            </section>
+            <footer className="archive-station-footer"><span>CAPITOL TV · ARCHIVES NATIONALES</span><span>ORDRE · PROSPÉRITÉ · UNITÉ</span></footer>
           </div>
         )}
 
-        {activeTab === "districts" && (
-          <div className="content district-broadcast-page" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
-            <div className="page-heading district-page-heading">
-              <div>
-                <div className="eyebrow">CANAL 02 · ARCHIVES OFFICIELLES DE PANEM</div>
-                <h1>L’univers des <em>districts.</em></h1>
-                <p>Douze secteurs, douze signatures chromatiques. Chaque écran ouvre les dossiers des tributs associés à son district.</p>
-              </div>
-              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour au Capitole</button>
-            </div>
 
-            <section className="district-atlas-frame">
-              <div className="district-atlas-heading">
-                <div><span className="eyebrow">RÉSEAU TÉLÉVISÉ DE PANEM</span><h2>Choisir un secteur</h2></div>
-                <span className="district-atlas-signal"><i /> 12 SIGNAUX DISPONIBLES</span>
-              </div>
-              <div className="district-atlas-grid">
+        {activeTab === "districts" && (
+          <div className="content district-broadcast-station" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+            <header className="district-station-masthead">
+              <div><span className="eyebrow">CAPITOL TV · CANAL 02 · RÉSEAU DES DISTRICTS</span><h1>Les douze <em>secteurs.</em></h1><p>Sélectionne une fréquence pour recevoir la transmission officielle de son territoire.</p></div>
+              <div className="district-tuner-status"><i /> RÉCEPTION ACTIVE <b>02 / 12</b></div>
+            </header>
+            <section className="district-tuning-console" aria-label="Sélecteur des chaînes des districts">
+              <div className="district-frequency-bank">
+                <div className="district-frequency-heading"><span>PRÉSÉLECTIONS</span><strong>12 CANAUX</strong></div>
                 {DISTRICT_PROFILES.map((profile) => {
                   const residents = game.tributes.filter((tribute) => tribute.district === profile.district);
                   const occupied = residents.filter((tribute) => tribute.name.trim()).length;
                   return (
-                    <button className={selectedDistrict === profile.district ? "district-screen selected" : "district-screen"} key={profile.district} type="button" data-district={profile.district}
+                    <button className={selectedDistrict === profile.district ? "district-frequency selected" : "district-frequency"} key={profile.district} type="button" data-district={profile.district}
                       style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
                       onClick={() => setSelectedDistrict(profile.district)} aria-pressed={selectedDistrict === profile.district}>
-                      <span className="district-screen-noise" aria-hidden="true" />
-                      <span className="district-screen-top"><b>SECTEUR {String(profile.district).padStart(2, "0")}</b><i>{profile.symbol}</i></span>
-                      <strong>{profile.industry}</strong>
-                      <small>{profile.landscape}</small>
-                      <span className="district-screen-foot">{String(occupied).padStart(2, "0")} DOSSIER(S) · {profile.signal}</span>
+                      <b>{String(profile.district).padStart(2, "0")}</b>
+                      <span><strong>{profile.industry}</strong><small>{profile.signal}</small></span>
+                      <i>{String(occupied).padStart(2, "0")}</i>
                     </button>
                   );
                 })}
               </div>
-            </section>
-
-            <section className="district-detail-frame" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
-              <div className="district-landscape-art" data-district={selectedDistrict} aria-hidden="true">
-                <span className="district-landscape-sun" />
-                <span className="district-landscape-ridge district-ridge-back" />
-                <span className="district-landscape-ridge district-ridge-front" />
-                <span className="district-landscape-gridline" />
-                <span className="district-landscape-label">PANEM · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span>
-              </div>
-              <div className="district-detail-copy">
-                <div className="district-detail-kicker"><span>FICHE SECTORIELLE</span><b>TRANSMISSION {String(selectedDistrict).padStart(2, "0")}</b></div>
-                <div className="district-detail-title"><span className="district-detail-symbol">{selectedDistrictProfile.symbol}</span><div><span className="eyebrow">DISTRICT {String(selectedDistrict).padStart(2, "0")}</span><h2>{selectedDistrictProfile.industry}</h2><small>{selectedDistrictProfile.landscape}</small></div></div>
-                <p>{selectedDistrictProfile.description}</p>
-                <div className="district-detail-metrics">
-                  <div><strong>{String(selectedDistrictTributes.length).padStart(2, "0")}</strong><span>FICHES</span></div>
-                  <div><strong>{String(selectedDistrictParticipants.length).padStart(2, "0")}</strong><span>TRIBUT(S) INSCRIT(S)</span></div>
-                  <div><strong>{String(selectedDistrictReserves.length).padStart(2, "0")}</strong><span>EN RÉSERVE</span></div>
+              <div className="district-receiver">
+                <div className="district-receiver-top"><span>CANAL LOCAL · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span><span><i /> À L’ANTENNE</span></div>
+                <div className="district-receiver-screen">
+                  {selectedDistrict === 12 ? (
+                    <video src="/media/panem/district-12-ruins.mp4" autoPlay loop muted playsInline preload="metadata" />
+                  ) : (
+                    <img src={"/media/panem/district-" + String(selectedDistrict).padStart(2, "0") + ".webp"} alt={selectedDistrictProfile.landscape} />
+                  )}
+                  <div className="district-receiver-image-shade" />
+                  <div className="district-receiver-image-title"><small>TRANSMISSION TERRITORIALE · PANEM</small><strong>DISTRICT {String(selectedDistrict).padStart(2, "0")}</strong><span>{selectedDistrictProfile.industry}</span></div>
+                  <span className="district-receiver-timecode">REC · 00:50:{String(selectedDistrict).padStart(2, "0")}</span>
                 </div>
-                <div className="district-detail-actions">
-                  <button className="button button-primary" type="button" onClick={() => { setDistrictFilter(String(selectedDistrict)); setSearch(""); setActiveTab("tributes"); }}>Ouvrir les dossiers du district <span>→</span></button>
-                  <button className="button button-outline" type="button" onClick={() => { setDistrictFilter("all"); setSearch(""); setActiveTab("tributes"); }}>Tous les dossiers</button>
+                <div className="district-receiver-information">
+                  <div className="district-receiver-heading">
+                    <span className="district-receiver-symbol">{selectedDistrictProfile.symbol}</span>
+                    <div><span className="eyebrow">DOSSIER TERRITORIAL · {selectedDistrictProfile.signal}</span><h2>{selectedDistrictProfile.landscape}</h2><p>{selectedDistrictProfile.description}</p></div>
+                  </div>
+                  <div className="district-receiver-metrics">
+                    <div><strong>{String(selectedDistrictTributes.length).padStart(2, "0")}</strong><span>FICHES</span></div>
+                    <div><strong>{String(selectedDistrictParticipants.length).padStart(2, "0")}</strong><span>TRIBUTS INSCRITS</span></div>
+                    <div><strong>{String(selectedDistrictReserves.length).padStart(2, "0")}</strong><span>EN RÉSERVE</span></div>
+                  </div>
+                  <div className="district-receiver-actions">
+                    <button className="district-receiver-primary" type="button" onClick={() => { setDistrictFilter(String(selectedDistrict)); setSearch(""); setActiveTab("tributes"); }}>Voir les tributs du secteur <b>→</b></button>
+                    <button className="district-receiver-secondary" type="button" onClick={() => { setDistrictFilter("all"); setSearch(""); setActiveTab("tributes"); }}>Registre complet</button>
+                  </div>
                 </div>
+                <div className="district-receiver-bottom"><span>CAPITOL TV · RÉSEAU NATIONAL</span><span>FRÉQUENCE {String(selectedDistrict).padStart(2, "0")} · SIGNAL STABLE</span></div>
               </div>
             </section>
-            <p className="district-canon-note">Les activités industrielles s’inspirent de l’univers des livres. Les couleurs, les écrans et les paysages sont des créations visuelles propres à L’Expiation ; ils ne prétendent pas reproduire une charte officielle des districts.</p>
           </div>
         )}
 
+
         {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content tribute-archive-page">
+          <div className="content reaping-broadcast-studio">
             <section className="reaping-poster" aria-label="Présentation officielle des tributs">
               <div className="reaping-poster-copy">
-                <span className="reaping-poster-kicker">CAPITOL TV · CÉRÉMONIE DE LA MOISSON</span>
+                <span className="reaping-poster-kicker">CAPITOL TV · CÉRÉMONIE DE LA MOISSON · CANAL 03</span>
                 <h2>Les visages de <em>la cinquantième.</em></h2>
-                <p>Les dossiers des participants sélectionnés pour la prochaine édition des Jeux.</p>
+                <p>Chaque nom, chaque visage, chaque district : les candidats sont présentés au public de Panem.</p>
                 <div className="reaping-poster-stats">
                   <span><b>{namedCount.toString().padStart(2, "0")}</b> IDENTIFIÉS</span>
                   <span><b>{selectedCount.toString().padStart(2, "0")}</b> RETENUS</span>
@@ -1520,61 +1460,53 @@ export default function Home() {
               )}
               <span className="reaping-poster-stamp">ÉDITION<br />50</span>
             </section>
-            <div className="page-heading">
-              <div>
-                <div className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "CANAL 03 · DOSSIERS DES TRIBUTS"}</div>
-                <h1>{isPlayer ? <>Mon <em>personnage.</em></> : <>Les <em>tributs.</em></>}</h1>
-                <p>{isPlayer ? "Crée ton propre tribut avec son portrait, ses statistiques, ses traits et ses relations. Il sera ajouté à la liste commune de la partie." : "Chaque personnage possede son identite, ses aptitudes et ses relations."}</p>
-              </div>
-              <button className="button button-primary" onClick={addTribute} disabled={isPlayer ? Boolean(game.simulation) : game.tributes.length >= 48}>{isPlayer ? (playerTribute ? "✎ Modifier mon personnage" : "＋ Créer mon personnage") : "＋ Ajouter un personnage"}</button>
-            </div>
-
-            <div className="toolbar">
-              <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un personnage..." /></label>
+            <header className="reaping-casting-heading">
+              <div><span className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "REGISTRE OFFICIEL · DISTRIBUTION DES TRIBUTS"}</span><h1>{isPlayer ? <>Mon <em>personnage.</em></> : <>La sélection <em>officielle.</em></>}</h1><p>{isPlayer ? "Prépare ton portrait et ton dossier pour la cinquantième édition." : "Les portraits retenus par le Capitole et les fiches conservées en réserve."}</p></div>
+              <button className="button button-primary" onClick={addTribute} disabled={isPlayer ? Boolean(game.simulation) : game.tributes.length >= 48}>{isPlayer ? (playerTribute ? "✎ Modifier mon personnage" : "＋ Créer mon personnage") : "＋ Ajouter un tribut"}</button>
+            </header>
+            <div className="reaping-broadcast-tools">
+              <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un nom dans les dossiers…" /></label>
               <select className="filter-select" value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)} aria-label="Filtrer par district">
                 <option value="all">Tous les districts</option>
                 {Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
               </select>
               <div className="toolbar-spacer" />
               {!isPlayer && <>
-                <button className="button button-soft" onClick={exportTributes}>↓ Exporter</button>
+                <button className="button button-soft" onClick={exportTributes}>↓ Exporter les dossiers</button>
                 <button className="button button-soft" onClick={() => importInput.current?.click()}>↑ Importer</button>
                 <input ref={importInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={importTributes} />
               </>}
             </div>
-
-            <div className="roster-summary"><span><strong>{isPlayer ? (playerTribute?.name ? 1 : 0) : namedCount}</strong> / {isPlayer ? 1 : game.settings.tributeLimit} personnage(s) renseigné(s)</span><span>{isPlayer ? (playerTribute ? "Ton inscription est enregistrée" : "Aucun personnage inscrit") : `${selectedCount} retenu(s) · ${reserveCount} en réserve · ${visibleTributes.length} fiche(s) affichée(s)`}</span></div>
-            <div className="tribute-grid">
+            <div className="reaping-roster-line"><span><strong>{isPlayer ? (playerTribute?.name ? 1 : 0) : namedCount}</strong> / {isPlayer ? 1 : game.settings.tributeLimit} IDENTIFIÉS</span><span>{isPlayer ? (playerTribute ? "INSCRIPTION REÇUE" : "EN ATTENTE") : selectedCount + " RETENUS · " + reserveCount + " EN RÉSERVE · " + visibleTributes.length + " À L’ÉCRAN"}</span></div>
+            <div className="reaping-contact-sheet" aria-label="Portraits des tributs enregistrés">
               {visibleTributes.map((tribute, index) => {
-                const districtProfile = getDistrictProfile(tribute.district);
+                const profile = getDistrictProfile(tribute.district);
                 return (
-                <button className="tribute-card dossier-card" key={tribute.id} data-district={tribute.district}
-                  style={{ "--district-accent": districtProfile.accent, "--district-deep": districtProfile.deep } as CSSProperties}
-                  onClick={() => openEditor(tribute)}>
-                  <div className="tribute-card-top">
-                    <span className="district-pill">DISTRICT {String(tribute.district).padStart(2, "0")}</span>
-                    <span className={tribute.selectedForGame ? (tribute.name ? "card-status complete" : "card-status") : "card-status reserve"}>{tribute.selectedForGame ? (tribute.name ? "PARTICIPANT" : "A COMPLETER") : "EN RESERVE"}</span>
-                  </div>
-                  <div className="tribute-identity">
-                    <div className="tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : districtProfile.symbol}</div>
-                    <div><strong>{tribute.name || "Emplacement libre"}</strong><span>{tribute.age} ans · {tribute.pronouns}</span></div>
-                  </div>
-                  <div className="dossier-sector-line"><span>{districtProfile.symbol}</span><strong>{districtProfile.industry}</strong><small>{districtProfile.landscape}</small></div>
-                  <div className="stat-preview">
-                    {STAT_DEFINITIONS.map((stat) => <div key={stat.key} title={stat.label}><span>{stat.label.slice(0, 3).toUpperCase()}</span><strong>{tribute.stats[stat.key]}</strong></div>)}
-                  </div>
-                  <div className="trait-preview">{tribute.traits.length ? tribute.traits.map((trait) => <span key={trait}>{trait}</span>) : <span className="muted-trait">Aucun trait defini</span>}</div>
-                  <div className="card-footer"><span>{tribute.relations.length} relation(s)</span><span>Ouvrir le dossier →</span></div>
-                </button>
-              ); })}
+                  <button className="reaping-contact-frame" key={tribute.id} data-district={tribute.district}
+                    style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
+                    onClick={() => openEditor(tribute)}>
+                    <span className="reaping-frame-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="reaping-frame-status">{tribute.selectedForGame ? (tribute.name ? "RETENU" : "À IDENTIFIER") : "RÉSERVE"}</span>
+                    <span className="reaping-frame-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <i>{profile.symbol}</i>}</span>
+                    <span className="reaping-frame-lower">
+                      <span className="reaping-frame-district">DISTRICT {String(tribute.district).padStart(2, "0")} · {profile.signal}</span>
+                      <strong>{tribute.name || "Emplacement libre"}</strong>
+                      <small>{tribute.age} ans · {tribute.pronouns}</small>
+                      <span className="reaping-frame-aptitudes">{STAT_DEFINITIONS.slice(0, 4).map((stat) => <i key={stat.key} title={stat.label} style={{ "--aptitude-value": (tribute.stats[stat.key] * 10) + "%" } as CSSProperties}><b>{stat.key.slice(0, 1).toUpperCase()}</b></i>)}</span>
+                      <span className="reaping-frame-open">OUVRIR LE DOSSIER <b>→</b></span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            {visibleTributes.length === 0 && <div className="empty-state">{isPlayer ? "Tu n'as pas encore créé ton personnage. Appuie sur « Créer mon personnage » pour commencer ton inscription." : "Aucun tribut ne correspond a cette recherche."}</div>}
+            {visibleTributes.length === 0 && <div className="reaping-empty-signal"><strong>ABSENCE DE SIGNAL</strong><span>{isPlayer ? "Aucune inscription détectée. Crée ton dossier pour apparaître sur le canal de la Moisson." : "Aucun dossier ne correspond à la recherche."}</span></div>}
           </div>
         )}
 
 
+
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content simulation-content">
+          <div className="content arena-live-studio">
             <section className="arena-broadcast-opening" data-biome={simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
                 <video
@@ -1847,7 +1779,7 @@ export default function Home() {
 
 
         {activeTab === "settings" && (
-          <div className="content settings-content">
+          <div className="content capitol-regie-studio">
             <div className="page-heading">
               <div>
                 <div className="eyebrow">RÉGIE DU CAPITOLE · PARAMÈTRES DE L’ÉDITION</div>
@@ -1866,7 +1798,7 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="panel-card settings-panel">
+            <section className="regie-control-board">
               <div className="settings-row">
                 <div><strong>Nombre de tributs</strong><p>Choisis un groupe de 2 à 48 personnages. Les autres fiches restent dans la réserve.</p></div>
                 <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value))}>
@@ -1906,7 +1838,7 @@ export default function Home() {
               <div className="settings-note"><strong>Textes de la diffusion</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
             </section>
 
-            <section className="panel-card appearance-panel">
+            <section className="regie-picture-board">
               <div className="section-heading">
                 <div><span className="eyebrow">IDENTITÉ DE LA TRANSMISSION</span><h2>L’habillage de Panem</h2></div>
                 <button className="text-button" type="button" onClick={resetAppearance}>Restaurer les valeurs initiales</button>
@@ -1953,18 +1885,6 @@ export default function Home() {
               <p className="appearance-local-note">Ces preferences sont actuellement sauvegardees sur cet appareil et dans ce navigateur. Elles ne changent pas encore l'apparence des autres visiteurs. Le reglage commun a tous sera ajoute avec les comptes et les sauvegardes partagees.</p>
             </section>
 
-            <section className="panel-card roadmap-card">
-              <span className="eyebrow">PROCHAINES CONSTRUCTIONS</span>
-              <h2>Les séquences d’une édition</h2>
-              <div className="roadmap-mini">
-                <div className="roadmap-done"><span>01</span><div><strong>Fondation du site</strong><small>Interface, architecture et configuration</small></div><b>EN COURS</b></div>
-                <div><span>02</span><div><strong>Createur de personnages</strong><small>Fiches, portraits, statistiques et relations</small></div><b>EN COURS</b></div>
-                <div className="roadmap-done"><span>03</span><div><strong>Moteur narratif</strong><small>Evenements preecrits, probabilites et phases de jeu</small></div><b>EN COURS</b></div>
-                <div><span>04</span><div><strong>Generateur d'arenes</strong><small>Biomes, meteo, ressources et dangers</small></div><b>A VENIR</b></div>
-                <div><span>05</span><div><strong>Multijoueur</strong><small>Comptes, codes et synchronisation en direct</small></div><b>A VENIR</b></div>
-                <div><span>06</span><div><strong>Finalisation</strong><small>Sauvegardes, securite, tests et deploiement</small></div><b>A VENIR</b></div>
-              </div>
-            </section>
           </div>
         )}
 
