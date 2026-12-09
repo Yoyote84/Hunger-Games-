@@ -1,4 +1,4 @@
-# L’Expiation — Hunger Games Multiplayer
+# L’Expiation
 
 Site web francophone de simulation multijoueur : **L’Expiation**, une édition de Panem où les joueurs créent leurs propres tributs.
 
