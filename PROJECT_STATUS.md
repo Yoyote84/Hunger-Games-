@@ -309,3 +309,12 @@ Le défaut venait de la création de salon : l'application transmettait à Supab
 Deux tests ont été ajoutés : isolation d'une sauvegarde locale de 13 personnages, puis lancement d'une simulation à exactement deux tributs en ligne. L'exécution CI et le déploiement restent à confirmer.
 
 **Attention aux salons déjà créés :** leur état enregistré n'est pas modifié automatiquement, afin de ne pas effacer une partie ou son historique. Pour bénéficier de cette correction, il faudra créer une nouvelle salle après le déploiement.
+
+
+### Vérification du correctif — 9 décembre 2026
+
+- Commit applicatif : 4efb27bce3f26ff478e5b316d501d2003fbad105.
+- GitHub Actions #88 : TypeScript réussi, 38 tests réussis, build Next.js réussi.
+- Vercel : déploiement Production READY sur ce même commit ; alias de production conservé.
+- Test réel à deux appareils : non encore effectué.
+- Pour cette correction, créer un nouveau salon. Les salons antérieurs conservent leur état stocké afin de préserver les parties et leur historique.

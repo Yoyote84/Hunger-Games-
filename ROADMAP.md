@@ -142,3 +142,8 @@ Après élimination complète de son district, un mentor peut transférer des cr
 - Sauvegarde hors ligne séparée de la sauvegarde propre à chaque salle.
 - Le salon différencie les personnes connectées des tributs présents dans l'arène.
 - Tests ajoutés ; validation CI, déploiement et test réel à deux appareils encore requis.
+
+
+### Vérification du correctif roster — 9 décembre 2026
+
+Le commit 4efb27bce3f26ff478e5b316d501d2003fbad105 est vérifié : GitHub Actions #88 réussie (TypeScript, 38 tests, build Next.js) et déploiement Vercel Production READY. Le test réel à deux appareils reste à effectuer ; un nouveau salon est requis pour profiter du roster vierge.

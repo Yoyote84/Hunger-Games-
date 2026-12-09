@@ -7,6 +7,7 @@
 - Les sauvegardes hors ligne et les états des salles sont stockés séparément sur l'appareil.
 - Le salon distingue désormais le nombre de personnes connectées du nombre de tributs réellement inscrits.
 - Ajout de tests couvrant une ancienne sauvegarde locale de 13 personnages et une nouvelle partie avec exactement deux tributs.
+- Vérification GitHub Actions #88 : TypeScript, 38 tests et build Next.js réussis ; déploiement Vercel Production READY.
 
 
 ## 2026-12-08 — Initialisation du depot et base applicative 0.2.1
