@@ -480,3 +480,12 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Nouvelle version d'interface : 0.7.1.
 - Vérification en attente au moment de ce commit : TypeScript, tests, build et affichage réel Android/Chromebook.
 - Prochaine action : contrôler les résultats CI puis vérifier visuellement l'introduction sur un téléphone Android et un Chromebook.
+
+
+### Vérifications après publication — 9 décembre 2026
+
+- GitHub Actions #124 sur le commit `2169da42f6f610ed037f798d459fcb8ca3d938ad` : réussite de TypeScript, des 40 tests narratifs, des 5 tests de finalisation, du build Next.js et du contrôle des assets Cloudflare.
+- Cloudflare Pages : déploiement de production réussi, identifiant `1f0ac4d4-4751-49af-b940-be132f8d609f`, sur le même commit.
+- Vérification du site public : le titre navigateur et le texte de l'introduction affichent bien **L’Expiation**.
+- Reste à vérifier physiquement : cadrage sur le Samsung Galaxy Z Flip6, rendu sur le Chromebook, proportions du téléviseur et lecture réelle des vidéos.
+- Prochaine action : effectuer le contrôle visuel sur Android et Chromebook, puis terminer les essais multijoueurs à deux appareils.

@@ -397,3 +397,11 @@
 - Aucun changement du moteur narratif, des probabilités, des règles de jeu, de Supabase ou des fonctionnalités multijoueur.
 - Version applicative portée à 0.7.1.
 - Vérifications techniques et tests d'affichage à consigner après la CI.
+
+
+### Vérifications — L’Expiation 0.7.1
+
+- GitHub Actions #124 : TypeScript réussi, 40 tests narratifs et 5 tests de finalisation réussis, build Next.js et vérification des assets Cloudflare réussis.
+- Déploiement Cloudflare Pages Production réussi sur le commit `2169da42f6f610ed037f798d459fcb8ca3d938ad` (déploiement `1f0ac4d4-4751-49af-b940-be132f8d609f`).
+- Le site public a été relu : titre navigateur et textes d'introduction de L’Expiation présents.
+- L'affichage réel sur le Z Flip6 et le Chromebook, ainsi que la lecture effective des vidéos, restent à valider.
