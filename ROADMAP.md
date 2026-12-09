@@ -203,3 +203,11 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Correction du conflit de spécificité : les règles d'arrière-plan des trois thèmes ne doivent plus masquer l'image personnelle.
 - L'image `public/media/Images fond.jpg` est maintenant définie dans chaque thème, avec un filtre adapté.
 - Validation navigateur et déploiement toujours requis avant de déclarer ce correctif terminé.
+
+
+## 2026-12-09 — Alternative Cloudflare Pages
+
+- Préparation d'une cible d'hébergement supplémentaire Cloudflare Pages avec Next.js en export statique.
+- Documentation des paramètres de build, variables Supabase, limites gratuites et critères de bascule dans `DEPLOY_CLOUDFLARE.md`.
+- Le code reste sur une branche dédiée ; le site Vercel existant n'est pas supprimé et reste le point de production tant que Cloudflare n'est pas validé.
+- Vérification requise : build statique complet puis tests mobiles et multijoueur à deux appareils.
