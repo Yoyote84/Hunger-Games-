@@ -1148,81 +1148,164 @@ export default function Home() {
               </button>
             </header>
 
-            <div className="capitol-lobby-main">
-              <section className="capitol-hero">
-                <div className="capitol-eyebrow"><span /> PROGRAMME OFFICIEL · ÉDITION DE L’EXPIATION</div>
-                <h1>QUE LES JEUX<br /><em>COMMENCENT.</em></h1>
-                <p className="capitol-hero-copy">
-                  Panem vous regarde. Prépare les tributs, rassemble les districts et prends le contrôle d’une édition où chaque décision peut changer le récit.
-                </p>
-                <div className="capitol-hero-actions">
-                  <button
-                    className="capitol-primary-action"
-                    type="button"
-                    onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}
-                    disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
-                  >
-                    <span>{simulation ? (simulation.status === "finished" ? "Consulter les Jeux" : "Reprendre les Jeux") : "Préparer la Moisson"}</span>
-                    <b aria-hidden="true">↗</b>
-                  </button>
-                  <button className="capitol-secondary-action" type="button" onClick={() => switchGameMode("multijoueur")}>
-                    <span className="capitol-secondary-mark" aria-hidden="true">◎</span>
-                    Rejoindre une édition en direct
-                  </button>
+            <div className="capitol-lobby-main capitol-menu-grid">
+              <section
+                className="capitol-signal-screen"
+                aria-label="Écran principal de diffusion du Capitole"
+                style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}
+              >
+                <div className="capitol-screen-topline">
+                  <span><i /> CAPITOL BROADCAST NETWORK</span>
+                  <span>CANAL 01 <b>·</b> 50e ÉDITION</span>
                 </div>
 
-                <div className="capitol-roster-readout">
-                  <div className="capitol-readout-heading">
-                    <span>TRIBUTS IDENTIFIÉS</span>
-                    <strong>{String(namedCount).padStart(2, "0")} <small>/ {game.settings.tributeLimit}</small></strong>
+                <div className="capitol-screen-hero">
+                  <div className="capitol-screen-copy">
+                    <div className="capitol-eyebrow"><span /> TRANSMISSION OFFICIELLE · PANEM</div>
+                    <div className="capitol-screen-kicker">L’EXPIATION · LA GRANDE ÉDITION</div>
+                    <h1>QUE LES JEUX<br /><em>COMMENCENT.</em></h1>
+                    <p>
+                      Panem vous regarde. Prépare les tributs, découvre les secteurs et prends le contrôle de l’arène.
+                      Chaque décision entre désormais dans les archives du Capitole.
+                    </p>
+                    <div className="capitol-screen-actions">
+                      <button
+                        className="capitol-primary-action"
+                        type="button"
+                        onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}
+                        disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
+                      >
+                        <span>{simulation ? (simulation.status === "finished" ? "Consulter les Jeux" : "Reprendre les Jeux") : "Ouvrir la Moisson"}</span>
+                        <b aria-hidden="true">↗</b>
+                      </button>
+                      <button className="capitol-secondary-action" type="button" onClick={() => setActiveTab("districts")}>
+                        <span className="capitol-secondary-mark" aria-hidden="true">◈</span>
+                        Explorer les districts
+                      </button>
+                    </div>
                   </div>
-                  <div
-                    className="capitol-progress-track"
-                    role="progressbar"
-                    aria-label="Tributs identifiés pour la prochaine édition"
-                    aria-valuemin={0}
-                    aria-valuemax={game.settings.tributeLimit}
-                    aria-valuenow={namedCount}
-                  >
-                    <span style={{ width: Math.min(100, Math.round((namedCount / Math.max(1, game.settings.tributeLimit)) * 100)) + "%" }} />
+
+                  <div className="capitol-broadcast-visual" aria-hidden="true">
+                    <div className="capitol-broadcast-orbit capitol-broadcast-orbit-outer" />
+                    <div className="capitol-broadcast-orbit capitol-broadcast-orbit-inner" />
+                    <div className="capitol-broadcast-seal">
+                      <span className="capitol-broadcast-seal-top">PANEM</span>
+                      <strong>50</strong>
+                      <span className="capitol-broadcast-seal-bottom">L’EXPIATION</span>
+                    </div>
+                    <span className="capitol-broadcast-coordinate">38° · CAPITOL</span>
+                    <span className="capitol-broadcast-frequency">FREQ. 050.00</span>
                   </div>
-                  <div className="capitol-readout-foot">
-                    <span>{slotsToFill === 0 ? "LES INSCRIPTIONS SONT COMPLÈTES" : slotsToFill + " DOSSIER(S) EN ATTENTE"}</span>
-                    <span>{game.settings.tributeLimit} PLACES OFFICIELLES</span>
+                </div>
+
+                <div className="capitol-district-console">
+                  <div className="capitol-district-console-heading">
+                    <div>
+                      <span>RÉSEAU DES SECTEURS</span>
+                      <strong>Douze identités chromatiques</strong>
+                    </div>
+                    <span className="capitol-district-console-live"><i /> 12 SIGNAUX ACTIFS</span>
                   </div>
+
+                  <div className="capitol-district-console-body">
+                    <div className="capitol-district-strip" aria-label="Sélection rapide d’un district">
+                      {DISTRICT_PROFILES.map((profile) => (
+                        <button
+                          className={selectedDistrict === profile.district ? "capitol-district-channel active" : "capitol-district-channel"}
+                          key={profile.district}
+                          type="button"
+                          style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
+                          onClick={() => setSelectedDistrict(profile.district)}
+                          aria-label={"Sélectionner le district " + profile.district + " : " + profile.industry}
+                          aria-pressed={selectedDistrict === profile.district}
+                          title={"District " + profile.district + " · " + profile.industry}
+                        >
+                          <span>{profile.symbol}</span>
+                          <b>{String(profile.district).padStart(2, "0")}</b>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="capitol-district-selected" style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+                      <span className="capitol-district-selected-symbol">{selectedDistrictProfile.symbol}</span>
+                      <div>
+                        <span>DISTRICT {String(selectedDistrict).padStart(2, "0")} · {selectedDistrictProfile.signal}</span>
+                        <strong>{selectedDistrictProfile.industry}</strong>
+                        <small>{selectedDistrictProfile.landscape}</small>
+                      </div>
+                      <button type="button" onClick={() => setActiveTab("districts")} aria-label={"Ouvrir les archives du district " + selectedDistrict}>↗</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="capitol-screen-bottomline">
+                  <span>ÉCRAN DE CONTRÔLE · IMAGE REÇUE</span>
+                  <span>ORDRE <b>·</b> PROSPÉRITÉ <b>·</b> UNITÉ</span>
                 </div>
               </section>
 
-              <aside className="capitol-command">
-                <div className="capitol-command-header">
-                  <div><span>CONSOLE DE DIRECTION</span><strong>Accès aux secteurs</strong></div>
-                  <span className="capitol-command-count">04 <small>CANAUX</small></span>
+              <aside className="capitol-control-room">
+                <div className="capitol-control-room-heading">
+                  <div>
+                    <span>POSTE DE COMMANDEMENT</span>
+                    <strong>Console du Capitole</strong>
+                  </div>
+                  <span className="capitol-control-room-indicator"><i /> EN LIGNE</span>
                 </div>
-                <div className="capitol-station-list">
-                  <button className="capitol-station" type="button" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
-                    <span className="capitol-station-index">01</span>
-                    <span className="capitol-station-copy"><strong>LA MOISSON</strong><small>Dossiers des tributs · {namedCount}/{game.settings.tributeLimit} identifiés</small></span>
-                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+
+                <div className="capitol-control-readouts">
+                  <div>
+                    <span>TRIBUTS IDENTIFIÉS</span>
+                    <strong>{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></strong>
+                    <div className="capitol-control-meter"><i style={{ width: Math.min(100, Math.round((namedCount / Math.max(1, game.settings.tributeLimit)) * 100)) + "%" }} /></div>
+                  </div>
+                  <div>
+                    <span>ÉTAT DE L’ARÈNE</span>
+                    <strong className="capitol-control-state">{!simulation ? "PRÊTE" : simulation.status === "finished" ? "ARCHIVÉE" : "EN DIRECT"}</strong>
+                    <small>{simulation ? (simulation.status === "finished" ? "Récit clôturé" : "Jour " + simulation.day + " · " + livingTributes.length + " survivant(s)") : "En attente du lancement"}</small>
+                  </div>
+                </div>
+
+                <div className="capitol-control-grid" aria-label="Menu principal du Capitole">
+                  <button
+                    className="capitol-control-card"
+                    type="button"
+                    onClick={() => setActiveTab("tributes")}
+                    disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
+                  >
+                    <span className="capitol-control-card-top"><b>01 / ARCHIVES</b><i>♙</i></span>
+                    <strong>LA MOISSON</strong>
+                    <small>Dossiers, portraits et sélection des tributs</small>
+                    <span className="capitol-control-card-arrow">OUVRIR ↗</span>
                   </button>
-                  <button className="capitol-station" type="button" onClick={() => setActiveTab("districts")}>
-                    <span className="capitol-station-index">02</span>
-                    <span className="capitol-station-copy"><strong>LES DISTRICTS</strong><small>12 identités chromatiques · décors et archives</small></span>
-                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  <button className="capitol-control-card" type="button" onClick={() => setActiveTab("districts")}>
+                    <span className="capitol-control-card-top"><b>02 / SECTEURS</b><i>◈</i></span>
+                    <strong>LES DISTRICTS</strong>
+                    <small>Atlas chromatique et paysages de Panem</small>
+                    <span className="capitol-control-card-arrow">EXPLORER ↗</span>
                   </button>
-                  <button className="capitol-station" type="button" onClick={() => setActiveTab("simulation")}>
-                    <span className="capitol-station-index">03</span>
-                    <span className="capitol-station-copy"><strong>L’ARÈNE</strong><small>{simulation ? (simulation.status === "finished" ? "Édition terminée · consulter le récit" : "Jour " + simulation.day + " · " + livingTributes.length + " survivant(s)") : "Biomes, dangers et préparation des Jeux"}</small></span>
-                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  <button className="capitol-control-card" type="button" onClick={() => setActiveTab("simulation")}>
+                    <span className="capitol-control-card-top"><b>03 / SURVEILLANCE</b><i>◎</i></span>
+                    <strong>L’ARÈNE</strong>
+                    <small>Biomes, simulation et interventions des sponsors</small>
+                    <span className="capitol-control-card-arrow">ACCÉDER ↗</span>
                   </button>
-                  <button className="capitol-station" type="button" onClick={() => setActiveTab("settings")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
-                    <span className="capitol-station-index">04</span>
-                    <span className="capitol-station-copy"><strong>LA RÉGIE</strong><small>Règles, rythme et contrôle de l’édition</small></span>
-                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  <button
+                    className="capitol-control-card"
+                    type="button"
+                    onClick={() => setActiveTab("settings")}
+                    disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
+                  >
+                    <span className="capitol-control-card-top"><b>04 / RÉGIE</b><i>⚙</i></span>
+                    <strong>CONTRÔLE CENTRAL</strong>
+                    <small>Paramètres, rythme et règles de l’édition</small>
+                    <span className="capitol-control-card-arrow">RÉGLER ↗</span>
                   </button>
                 </div>
-                <div className="capitol-command-readout">
-                  <div><span>ÉTAT DE L’ÉDITION</span><strong>{!simulation ? "EN PRÉPARATION" : simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JEUX EN COURS"}</strong></div>
-                  <div className="capitol-command-signal"><i /> {ready ? "DONNÉES LOCALES DISPONIBLES" : "INITIALISATION DU SYSTÈME"}</div>
+
+                <div className="capitol-control-room-footer">
+                  <span><i /> {ready ? "DONNÉES LOCALES DISPONIBLES" : "INITIALISATION DU SYSTÈME"}</span>
+                  <button type="button" onClick={() => switchGameMode("multijoueur")}>REJOINDRE UNE ÉDITION MULTIJOUEUR ↗</button>
                 </div>
               </aside>
             </div>
