@@ -1739,10 +1739,10 @@ export default function Home() {
                   <button
                     className="crt-entry-image-button"
                     type="button"
-                    onPointerDown={(event) => {
-                      if (event.pointerType === "touch") event.currentTarget.blur();
+                    onClick={(event) => {
+                      event.currentTarget.blur();
+                      closeIntro();
                     }}
-                    onClick={closeIntro}
                     aria-label="Entrer dans L’Expiation"
                     title="Entrer dans L’Expiation"
                   >

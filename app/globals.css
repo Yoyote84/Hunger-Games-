@@ -3007,3 +3007,15 @@ video {
     filter: drop-shadow(0 0 9px rgba(255, 215, 151, .16));
   }
 }
+
+
+/* Surlignage natif du toucher Android désactivé sur le bouton d'entrée. */
+.crt-entry-image-button,
+.crt-entry-image-button img {
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+}
+.crt-entry-image-button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
