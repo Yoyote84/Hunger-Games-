@@ -1729,15 +1729,37 @@ export default function Home() {
                   aria-hidden="true"
                 />
                 <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-content">
-                  <p className="crt-title-overline">PANEM · TRANSMISSION OFFICIELLE</p>
-                  <h1>{brandTitle}</h1>
-                  <p className="crt-title-subtitle">{brandSubtitle}</p>
-                  <button className="crt-enter-button" type="button" onClick={closeIntro}>
-                    Entrer dans L’Expiation <span aria-hidden="true">→</span>
+                <div className="crt-title-layout">
+                  <div className="crt-title-identity">
+                    <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
+                    <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
+                    <h1>{brandTitle}</h1>
+                  </div>
+
+                  <button
+                    className="crt-access-seal"
+                    type="button"
+                    onClick={closeIntro}
+                    aria-label="Entrer dans L’Expiation"
+                    title="Entrer dans L’Expiation"
+                  >
+                    <span className="crt-access-seal-rays" aria-hidden="true" />
+                    <svg className="crt-access-seal-icon" viewBox="0 0 100 100" aria-hidden="true">
+                      <circle cx="50" cy="50" r="31" />
+                      <circle cx="50" cy="50" r="21" />
+                      <path d="M50 7V22 M50 78V93 M7 50H22 M78 50H93 M19.6 19.6L30.2 30.2 M69.8 69.8L80.4 80.4 M80.4 19.6L69.8 30.2 M30.2 69.8L19.6 80.4" />
+                      <path d="M50 33L55.8 44.2L68 46L59.2 54.6L61.3 66.8L50 61L38.7 66.8L40.8 54.6L32 46L44.2 44.2Z" />
+                    </svg>
+                    <span className="crt-access-seal-label">ACCÈS AU CAPITOLE</span>
+                    <strong>ENTRER DANS<br />L’EXPIATION</strong>
+                    <span className="crt-access-seal-arrow" aria-hidden="true">✦</span>
                   </button>
                 </div>
-                <span className="crt-channel-label">CH 02 · PANEM</span>
+
+                <div className="crt-title-footer">
+                  <span>PANEM · TRANSMISSION OFFICIELLE</span>
+                  <span className="crt-channel-label">CH 02 · PANEM</span>
+                </div>
               </div>
             )}
           </div>
