@@ -407,30 +407,9 @@
 - L'affichage réel sur le Z Flip6 et le Chromebook, ainsi que la lecture effective des vidéos, restent à valider.
 
 
-## 2026-12-09 — Refonte immersive de L’Expiation 0.7.2
+## 2026-12-09 — Correction ciblée de l'introduction
 
-- Remplacement de l'écran d'accueil en deux colonnes par une salle de contrôle du Capitole.
-- Ajout de 24 mini-moniteurs de surveillance en deux banques de 12, autour d'un grand écran cathodique central.
-- Remplacement de la petite coque de téléviseur isolée par un moniteur monumental encastré dans un ensemble de contrôle.
-- Ajout d'une console de commandes intégrée : grille de haut-parleur, cadrans analogiques, témoins et commande audio.
-- Déplacement du titre, du slogan et du bouton d'entrée vers un pupitre inférieur ; suppression de l'aspect carte de présentation.
-- Adaptation mobile : moniteur principal conservé, décor secondaire masqué, commandes reflowées et fond sans déformation.
-- Vidéos aléatoires, son, bouton d'ignorance, solution de secours et préférences visuelles conservés.
-- Aucune modification du moteur de jeu ou du multijoueur.
-- Version applicative portée à 0.7.2.
-- Référence documentée : dossier de la Guilde des directeurs artistiques sur le décor Control Room de *The Ballad of Songbirds & Snakes* ; inspiration visuelle complémentaire des décors années 1970 de *Sunrise on the Reaping*.
-- Vérification technique et déploiement à effectuer.
-
-
-### Correctif de structure JSX — 9 décembre 2026
-
-- Correction de la fermeture du bloc React de la salle de contrôle avant la validation CI.
-- Aucun changement visuel ou fonctionnel supplémentaire.
-
-
-### Vérifications — refonte de la salle de contrôle 0.7.2
-
-- GitHub Actions #128 : TypeScript, 40 tests narratifs, 5 tests de finalisation, build Next.js et contrôle des assets réussis.
-- Cloudflare Pages Production : publication réussie (déploiement `2ad18f84-9524-4a88-baa1-f22b47af4098`) depuis le commit `ccfb0630906eaf28d70840b0bdb1ee5c7305fb34`.
-- Inspection visuelle automatisée sur grand écran : moniteur principal, banques latérales, console intégrée et dock de jeu visibles sans débordement ni coupure.
-- Le test physique mobile/Chromebook et le contrôle vidéo sur ces appareils restent à effectuer.
+- Annulation de la composition de salle de contrôle ajoutée par erreur (mur de 24 mini-écrans, console et pupitre).
+- Retour à la mise en page de l'introduction antérieure, en gardant uniquement le téléviseur cathodique autour du lecteur vidéo.
+- Conservation du nom **L’Expiation**, de l'image de fond, des vidéos, du tirage aléatoire, des commandes sonores et des autres fonctionnalités.
+- Aucun changement au jeu, à ses menus, à ses règles ou au multijoueur.
