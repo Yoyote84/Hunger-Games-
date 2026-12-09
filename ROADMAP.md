@@ -295,3 +295,12 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - La télévision conserve son emplacement général et sa légère remontée ; sa commande sonore, la vidéo et la sélection de transmission restent inchangées.
 - Aucun changement au portrait, aux textes d'accueil, aux autres pages ni au moteur du jeu.
 - CI, publication et contrôle visuel après déploiement à vérifier.
+
+
+## Renforcement visuel de la profondeur de niche — 9 décembre 2026
+
+- Le premier rendu encastré était trop discret en affichage réel : les retours de mur n'étaient pas suffisamment perceptibles.
+- Géométrie corrigée : le téléviseur est maintenant contenu dans une ouverture plus large, avec quatre plans d'intrados clairement visibles et un rebord qui chevauche visuellement la façade.
+- Ajustement proportionnel sur mobile ; position générale et remontée verticale conservées.
+- Les éléments du jeu et les médias restent inchangés.
+- CI, publication et nouveau contrôle visuel à vérifier.
