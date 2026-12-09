@@ -1,0 +1,154 @@
+/* CANAL 01 — archives : page éditoriale, papier, registre et bande film. */
+.scene-interface--foundation > .main-panel {
+  color: #30291f;
+  background: #e8e4d8;
+}
+.scene-interface--foundation > .main-panel > .capitol-lobby-header {
+  color: #2c281f;
+  background: #f1eee5;
+  border-bottom: 1px solid #b9ad96;
+}
+.scene-interface--foundation .capitol-identity strong,
+.scene-interface--foundation .capitol-identity small,
+.scene-interface--foundation .capitol-broadcast-status { color: #322c23; }
+.scene-interface--foundation .capitol-signal-light { background: #8d4636; box-shadow: none; }
+.scene-interface--foundation .archive-station {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(270px, .75fr);
+  grid-template-areas:
+    "masthead masthead"
+    "film film"
+    "ledger guide"
+    "footer footer";
+  align-items: start;
+  gap: 20px 28px;
+  max-width: 1440px;
+  padding-top: 7px;
+  color: #30291f;
+  background: transparent;
+}
+.scene-interface--foundation .archive-station-masthead { grid-area: masthead; padding: 4px 0 18px; border-bottom: 3px double #a99a7c; }
+.scene-interface--foundation .archive-station-masthead h1 {
+  margin: 8px 0 7px;
+  color: #29241d;
+  font: 500 clamp(36px, 5vw, 68px)/.94 Georgia, "Times New Roman", serif;
+  letter-spacing: -.045em;
+}
+.scene-interface--foundation .archive-station-masthead h1 em { color: #887047; font-weight: 400; }
+.scene-interface--foundation .archive-station-masthead p { color: #716752; font: italic 13px/1.5 Georgia, serif; }
+.scene-interface--foundation .archive-station-seal {
+  border: 1px solid #a48a61;
+  border-radius: 50%;
+  background: transparent;
+  color: #7d613d;
+  box-shadow: none;
+}
+.scene-interface--foundation .archive-film-reel {
+  grid-area: film;
+  min-height: clamp(320px, 39vw, 520px);
+  margin: 0;
+  border: 8px solid #27231d;
+  outline: 1px solid #ab946e;
+  border-radius: 0;
+  background: #171510;
+  box-shadow: 0 8px 20px rgba(34, 27, 16, .18);
+}
+.scene-interface--foundation .archive-film-video { filter: saturate(.72) contrast(1.08); }
+.scene-interface--foundation .archive-film-copy h2 { font: 500 clamp(42px, 5.7vw, 78px)/.92 Georgia, serif; }
+.scene-interface--foundation .archive-edition-ledger {
+  grid-area: ledger;
+  align-self: stretch;
+  margin: 0;
+  padding: 17px 0;
+  border-top: 3px double #aa9b7e;
+  border-bottom: 1px solid #c1b69f;
+  border-radius: 0;
+  background: transparent;
+  color: #332c22;
+  box-shadow: none;
+}
+.scene-interface--foundation .archive-ledger-heading { color: #7d633d; }
+.scene-interface--foundation .archive-ledger-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.scene-interface--foundation .archive-ledger-numbers > div {
+  padding: 11px 14px;
+  border-right: 1px solid #c9bea8;
+  border-bottom: 1px solid #c9bea8;
+}
+.scene-interface--foundation .archive-ledger-numbers > div:first-child { padding-left: 14px; }
+.scene-interface--foundation .archive-ledger-numbers strong { color: #332c22; font: 500 34px/.95 Georgia, serif; }
+.scene-interface--foundation .archive-ledger-numbers span { color: #716753; }
+.scene-interface--foundation .archive-ledger-rule { color: #6f624d; }
+.scene-interface--foundation .archive-ledger-rule > div { background: #d0c7b5; }
+.scene-interface--foundation .archive-ledger-rule i { background: #8f4938; }
+.scene-interface--foundation .archive-channel-guide {
+  grid-area: guide;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 15px 0 0;
+  border-top: 3px double #aa9b7e;
+  background: transparent;
+}
+.scene-interface--foundation .archive-guide-heading { margin: 0 0 12px; }
+.scene-interface--foundation .archive-guide-heading h2 { margin: 6px 0; color: #30291f; font: 500 25px/1.05 Georgia, serif; }
+.scene-interface--foundation .archive-guide-heading p { color: #786e5b; font: 11px/1.55 Arial, sans-serif; }
+.scene-interface--foundation .archive-program {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 72px;
+  margin: 0;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid #c7bca5;
+  border-radius: 0;
+  background: transparent;
+  color: #30291f;
+  text-align: left;
+  box-shadow: none;
+}
+.scene-interface--foundation .archive-program-image {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  width: 58px;
+  height: 52px;
+  border: 1px solid #b7a98f;
+  background-size: cover;
+  background-position: center;
+}
+.scene-interface--foundation .archive-program-index { color: #8b6842; font: 800 7px Arial, sans-serif; letter-spacing: .12em; }
+.scene-interface--foundation .archive-program strong { color: #30291f; font: 500 18px Georgia, serif; }
+.scene-interface--foundation .archive-program small { color: #786e5b; font: 10px/1.4 Arial, sans-serif; }
+.scene-interface--foundation .archive-program b { display: none; }
+.scene-interface--foundation .archive-station-footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0 0;
+  border-top: 1px solid #bdb29b;
+  color: #82765f;
+  font: 800 7px Arial, sans-serif;
+  letter-spacing: .14em;
+}
+@media (max-width: 900px) {
+  .scene-interface--foundation .archive-station {
+    grid-template-columns: 1fr;
+    grid-template-areas: "masthead" "film" "ledger" "guide" "footer";
+  }
+}
+@media (max-width: 760px) {
+  .scene-interface--foundation > .main-panel { background: #e8e4d8; }
+  .scene-interface--foundation .archive-station-masthead h1 { font-size: clamp(32px, 9vw, 46px); }
+  .scene-interface--foundation .archive-station-seal { width: 64px; height: 64px; flex-basis: 64px; }
+  .scene-interface--foundation .archive-film-reel { min-height: 330px; border-width: 5px; }
+  .scene-interface--foundation .archive-film-copy { padding: 22px 18px 42px; }
+  .scene-interface--foundation .archive-film-copy h2 { font-size: 42px; }
+  .scene-interface--foundation .archive-film-counter { top: 10px; right: 10px; }
+  .scene-interface--foundation .archive-film-caption { font-size: 5px; }
+  .scene-interface--foundation .archive-ledger-numbers > div { padding: 10px; }
+  .scene-interface--foundation .archive-channel-guide { display: block; }
+}

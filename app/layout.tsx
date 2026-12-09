@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./interfaces/shared.css";
+import "./interfaces/archives.css";
+import "./interfaces/districts.css";
+import "./interfaces/tributes.css";
+import "./interfaces/arena.css";
+import "./interfaces/network.css";
+import "./interfaces/settings.css";
 
 export const metadata: Metadata = {
   title: "L’Expiation — Hunger Games Multiplayer",
@@ -8,7 +15,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "192x192" }],
-    apple: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "192x192" }]
+    apple: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "180x180" }]
   },
   appleWebApp: { capable: true, title: "L’Expiation", statusBarStyle: "black-translucent" }
 };

@@ -1,0 +1,206 @@
+/* Coquille commune de Capitol TV : identité et navigation uniquement. */
+.app-shell.scene-interface {
+  display: block;
+  min-height: 100svh;
+  overflow-x: clip;
+  overflow-y: auto;
+  isolation: isolate;
+  color: var(--text);
+}
+.scene-interface > .sidebar { display: none !important; }
+.scene-interface > .main-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100svh;
+  margin: 0;
+  padding: 88px clamp(18px, 4.5vw, 72px) 86px;
+  overflow: visible;
+}
+.scene-interface > .main-panel > .topbar { display: none !important; }
+.scene-interface > .main-panel > .panem-crt-static { display: none !important; }
+.scene-interface > .main-panel > .capitol-lobby-header {
+  position: absolute;
+  z-index: 20;
+  inset: 0 0 auto;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px clamp(18px, 4.5vw, 72px);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.scene-interface > .main-panel > .world-dock {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  right: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  max-width: calc(100vw - 30px);
+  min-height: 48px;
+  padding: 5px 8px;
+  overflow-x: auto;
+  border: 1px solid #8e744b;
+  border-radius: 0;
+  background: rgba(18, 17, 14, .97);
+  box-shadow: none;
+  scrollbar-width: thin;
+}
+.scene-interface > .main-panel > .world-dock .world-dock-link {
+  min-width: 76px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #c9c0ad;
+  box-shadow: none;
+}
+.scene-interface > .main-panel > .world-dock .world-dock-link b {
+  color: #c5a36d;
+  font: 600 10px/1 Georgia, "Times New Roman", serif;
+}
+.scene-interface > .main-panel > .world-dock .world-dock-link small {
+  color: #d7d0c0;
+  font: 700 7px/1.2 Arial, Helvetica, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.scene-interface > .main-panel > .world-dock .world-dock-link.active {
+  border-bottom-color: var(--gold-bright);
+  background: rgba(203, 164, 105, .11);
+}
+.scene-interface > .main-panel > .world-dock .world-dock-link.active small { color: #f0dfc0; }
+.scene-interface > .main-panel > .world-dock .world-dock-seal {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid #8c744d;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+.scene-interface > .main-panel > .world-dock .world-dock-caption,
+.scene-interface > .main-panel > .world-dock .world-dock-signal { display: none; }
+.scene-interface > .main-panel > .content,
+.scene-interface > .main-panel > .multiplayer-content {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 0 58px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.scene-interface .eyebrow {
+  font: 800 8px/1.4 Arial, Helvetica, sans-serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.scene-interface h1,
+.scene-interface h2,
+.scene-interface h3,
+.scene-interface h4 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.scene-interface button,
+.scene-interface input,
+.scene-interface select,
+.scene-interface textarea {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.scene-interface button:focus-visible,
+.scene-interface a:focus-visible,
+.scene-interface input:focus-visible,
+.scene-interface select:focus-visible,
+.scene-interface textarea:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .app-shell.scene-interface {
+    display: block;
+    min-height: 100svh;
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+  .scene-interface > .main-panel {
+    display: block;
+    width: 100%;
+    min-height: 100svh;
+    padding: 72px 12px 88px;
+    overflow: visible;
+  }
+  .scene-interface > .main-panel > .capitol-lobby-header {
+    position: absolute;
+    inset: 0 0 auto;
+    min-height: 59px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 7px 12px;
+  }
+  .scene-interface > .main-panel > .capitol-lobby-header .capitol-identity-seal {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .scene-interface > .main-panel > .capitol-lobby-header .capitol-broadcast-status {
+    order: 3;
+    width: 100%;
+    padding-top: 5px;
+    border-top: 1px solid var(--line);
+    font-size: 6px;
+  }
+  .scene-interface > .main-panel > .capitol-lobby-header .capitol-audio-toggle,
+  .scene-interface > .main-panel > .capitol-lobby-header .capitol-replay-button {
+    min-height: 28px;
+    padding: 0 7px;
+    font-size: 6px;
+  }
+  .scene-interface > .main-panel > .world-dock {
+    left: 8px;
+    right: 8px;
+    bottom: max(7px, env(safe-area-inset-bottom));
+    transform: none;
+    width: auto;
+    max-width: none;
+    min-height: 45px;
+    justify-content: flex-start;
+    gap: 1px;
+    padding: 4px 5px;
+  }
+  .scene-interface > .main-panel > .world-dock .world-dock-link {
+    flex: 0 0 auto;
+    min-width: 58px;
+    min-height: 35px;
+    padding: 3px 6px;
+  }
+  .scene-interface > .main-panel > .world-dock .world-dock-seal { display: none; }
+  .scene-interface > .main-panel > .content,
+  .scene-interface > .main-panel > .multiplayer-content {
+    width: 100%;
+    min-height: calc(100svh - 160px);
+    margin: 0;
+    padding: 12px 0 30px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+  .scene-interface > .main-panel { padding-top: 64px; padding-bottom: 65px; }
+  .scene-interface > .main-panel > .capitol-lobby-header { min-height: 50px; }
+  .scene-interface > .main-panel > .world-dock { min-height: 39px; }
+}

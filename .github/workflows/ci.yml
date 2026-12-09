@@ -24,6 +24,8 @@ jobs:
         run: npm install
       - name: Verifier TypeScript
         run: npm run typecheck
+      - name: Vérifier l’indépendance des interfaces Capitol TV
+        run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
         run: npm run test:narrative
       - name: Tester les identités des douze districts
