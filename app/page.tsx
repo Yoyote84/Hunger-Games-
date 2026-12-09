@@ -165,23 +165,27 @@ export default function Home() {
 
   function switchGameMode(nextMode: GameMode) {
     if (nextMode === "solo") {
-      try {
-        const savedSoloGame = window.localStorage.getItem(STORAGE_KEY);
-        const soloGame = savedSoloGame ? parseGame(JSON.parse(savedSoloGame)) : createInitialGame();
-        gameRef.current = soloGame;
-        setGame(soloGame);
-      } catch {
-        const freshSoloGame = createInitialGame();
-        gameRef.current = freshSoloGame;
-        setGame(freshSoloGame);
-        setNotice("La sauvegarde solo n'a pas pu être lue. Une nouvelle partie solo est prête.");
+      const mustRestoreSolo = gameMode !== "solo" || Boolean(multiplayerSession);
+      if (mustRestoreSolo) {
+        try {
+          const savedSoloGame = window.localStorage.getItem(STORAGE_KEY);
+          const soloGame = savedSoloGame ? parseGame(JSON.parse(savedSoloGame)) : createInitialGame();
+          gameRef.current = soloGame;
+          setGame(soloGame);
+        } catch {
+          const freshSoloGame = createInitialGame();
+          gameRef.current = freshSoloGame;
+          setGame(freshSoloGame);
+          setNotice("La sauvegarde solo n'a pas pu être lue. Une nouvelle partie solo est prête.");
+        }
+        setDraft(null);
+        setPlayerTribute(null);
+        setMentorDistrict(null);
+        if (multiplayerSession) setNotice("Mode solo activé. La partie multijoueur reste conservée séparément.");
       }
-      setDraft(null);
-      setPlayerTribute(null);
-      setMentorDistrict(null);
+      // En restant déjà en solo, on garde aussi les changements non sauvegardés si l'auto-save est désactivée.
       setGameMode("solo");
       setActiveTab("dashboard");
-      if (multiplayerSession) setNotice("Mode solo activé. La partie multijoueur reste conservée séparément.");
       return;
     }
 
