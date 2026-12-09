@@ -77,16 +77,6 @@
       <circle cx="2" cy="2" r="1.35" fill="#171513"/>
       <circle cx="6" cy="6" r="1" fill="#b69365" opacity=".42"/>
     </pattern>
-    <filter id="wallCast" x="-25%" y="-30%" width="150%" height="170%">
-      <feGaussianBlur stdDeviation="13"/>
-    </filter>
-    <filter id="caseShadow" x="-20%" y="-25%" width="145%" height="160%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
-      <feOffset in="blur" dx="3" dy="11" result="offset"/>
-      <feColorMatrix in="offset" type="matrix"
-        values="0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0 0.04 0 0 0 .76 0" result="shadow"/>
-      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
     <filter id="innerBevel" x="-10%" y="-10%" width="120%" height="120%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
       <feOffset dx="0" dy="2" result="offset"/>
@@ -98,19 +88,19 @@
       <feGaussianBlur stdDeviation=".55"/>
     </filter>
     <filter id="paintEdge" x="-8%" y="-24%" width="116%" height="150%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".025 .11" numOctaves="3" seed="37" result="edgeNoise"/>
-      <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".58 .82" numOctaves="2" seed="11" result="grain"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".065 .18" numOctaves="3" seed="23" result="edgeNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="7.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".72 1.05" numOctaves="2" seed="41" result="grain"/>
       <feColorMatrix in="grain" type="matrix"
         values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 0 0 0 0" result="grainMask"/>
       <feComponentTransfer in="grainMask" result="paintMask">
-        <feFuncA type="table" tableValues=".38 .98"/>
+        <feFuncA type="table" tableValues=".12 .82"/>
       </feComponentTransfer>
       <feComposite in="rough" in2="paintMask" operator="in" result="painted"/>
-      <feGaussianBlur in="painted" stdDeviation=".18"/>
+      <feGaussianBlur in="painted" stdDeviation=".38"/>
     </filter>
     <filter id="softPaintBloom" x="-15%" y="-25%" width="130%" height="150%">
-      <feGaussianBlur stdDeviation="1.4"/>
+      <feGaussianBlur stdDeviation=".9"/>
     </filter>
     <clipPath id="screenClip">
       <path d="M1013 164 Q1013 151 1028 150 Q1185 137 1360 151 Q1376 152 1377 168 L1377 379 Q1376 394 1360 396 Q1185 409 1028 396 Q1013 395 1013 379Z"/>
@@ -124,16 +114,22 @@
   <image x="0" y="0" width="1600" height="1067"
          xlink:href="/media/Images%20fond.jpg" preserveAspectRatio="none"/>
 
-  <!-- Ombre diffuse sur l'enduit : l'appareil affleure le mur au lieu de flotter devant lui. -->
-  <path d="M947 92 Q1220 60 1558 91 L1562 449 Q1280 473 946 448Z"
-        fill="#211f18" opacity=".52" filter="url(#wallCast)"/>
+  <!-- Le téléviseur affleure directement l'enduit : aucun volume projeté, aucune ombre portée. -->
+  <path d="M960 116 Q960 100 980 96 L1518 96 Q1544 98 1547 121
+           L1548 408 Q1547 431 1520 439 Q1254 453 985 439
+           Q960 437 958 411Z"
+        fill="none" stroke="#b7ad83" stroke-opacity=".34" stroke-width="3.2"/>
+  <path d="M963 120 Q962 106 980 103 L1515 103"
+        fill="none" stroke="#e1d6ae" stroke-opacity=".19" stroke-width="1.4"/>
+  <path d="M962 412 Q962 430 987 432 Q1252 446 1517 432"
+        fill="none" stroke="#5e6048" stroke-opacity=".28" stroke-width="1.8"/>
 
-  <!-- Téléviseur cathodique couleur, silhouette asymétrique et matériaux usés. -->
-  <g filter="url(#caseShadow)">
+  <!-- Téléviseur cathodique couleur intégré au nu du mur, façade et commandes sur le même plan. -->
+  <g>
     <path d="M967 117 Q966 101 987 100 L1517 100 Q1540 101 1540 122
              L1541 405 Q1541 429 1519 435 Q1254 450 987 434
              Q966 433 966 411Z"
-          fill="url(#caseMain)" stroke="#35271f" stroke-width="7"/>
+          fill="url(#caseMain)" stroke="#35271f" stroke-width="3.2"/>
     <path d="M976 111 Q1237 92 1524 112" fill="none" stroke="#e4bd83" stroke-opacity=".42" stroke-width="5"/>
     <path d="M976 117 Q974 110 987 109 L1517 109 Q1530 110 1531 125
              L1531 401 Q1530 419 1514 422 Q1255 437 991 423
@@ -279,48 +275,58 @@
     </g>
   </g>
 
-  <!-- Enduit cassé en quelques fragments sur les bordures : l'appareil est serti dans la maçonnerie. -->
-  <g opacity=".5">
-    <path d="M953 111 l18 -8 12 6 -4 9 -20 3z M1538 125 l15 8 -4 17 -13 -3z
-             M959 408 l13 -4 8 13 -15 12z M1526 433 l18 -8 8 10 -15 13z"
-          fill="#b5ac89"/>
-    <path d="M969 95 l12 -4 7 8 -8 8z M1542 185 l10 1 3 12 -11 2z
-             M950 348 l12 -5 5 10 -12 7z" fill="#5b5945" opacity=".65"/>
+  <!-- Fines ruptures d'enduit autour de la jonction : le bois disparaît dans la maçonnerie. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M961 111 l-5 -7 -11 -3 M971 98 l7 -7 13 -2
+             M1530 99 l8 -5 10 2 M1548 137 l7 5 1 13
+             M955 391 l-7 8 1 12 M969 431 l-5 8 -11 3
+             M1528 438 l8 5 11 -2"
+          stroke="#c2b995" stroke-width="2.6" stroke-opacity=".45"/>
+    <path d="M963 161 l-3 18 M963 267 l-2 12
+             M1545 222 l3 17 M1545 326 l-1 14
+             M1100 99 l16 -2 M1351 99 l12 1"
+          stroke="#777557" stroke-width="1.5" stroke-opacity=".32"/>
+    <path d="M969 120 q-5 7 -2 17 M1538 417 q-5 9 -14 11"
+          stroke="#dfd5ad" stroke-width="2.2" stroke-opacity=".24"/>
   </g>
 
   <!-- Peinture murale : lettrage au pinceau, texturé et irrégulier comme le portrait. -->
   <g>
     <!-- Traces de pinceau sous-jacentes, presque absorbées par le mur. -->
-    <path d="M963 505 Q1031 496 1093 505 T1222 504 T1360 502 T1518 507"
-          fill="none" stroke="#f1e9d8" stroke-width="8" stroke-linecap="round"
-          opacity=".11" filter="url(#softPaintBloom)"/>
-    <path d="M967 504 Q1045 500 1105 507 T1250 504 T1400 506 T1523 504"
-          fill="none" stroke="#f5eee0" stroke-width="2.4" stroke-linecap="round"
-          opacity=".27"/>
+    <path d="M965 510 Q1032 501 1096 509 T1225 506 T1365 509 T1520 511"
+          fill="none" stroke="#e8e0cb" stroke-width="5.5" stroke-linecap="round"
+          opacity=".055" filter="url(#softPaintBloom)"/>
+    <path d="M970 511 Q1045 506 1107 511 T1252 509 T1400 512 T1520 510"
+          fill="none" stroke="#eee6d4" stroke-width="1.4" stroke-linecap="round"
+          opacity=".12"/>
 
     <!-- Première phrase, blanc cassé, même matière poudreuse et bords usés que la fresque. -->
     <text x="968" y="566" textLength="570" lengthAdjust="spacingAndGlyphs"
           font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="45"
           font-weight="900" letter-spacing="1.2"
-          fill="#eee9dc" stroke="#e8e0d1" stroke-width="1.4"
-          stroke-linejoin="round" paint-order="stroke fill"
-          opacity=".96" filter="url(#paintEdge)">LE SOLEIL SE LÈVE.</text>
+          fill="#eee9dc" stroke="#e8e0d1" stroke-width=".65"
+          stroke-opacity=".34" stroke-linejoin="round" paint-order="stroke fill"
+          opacity=".88" filter="url(#paintEdge)"
+          transform="rotate(-.42 1250 548)">LE SOLEIL SE LÈVE.</text>
     <text x="968" y="566" textLength="570" lengthAdjust="spacingAndGlyphs"
           font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="45"
           font-weight="900" letter-spacing="1.2"
-          fill="#fffdf3" opacity=".18" filter="url(#softPaintBloom)">LE SOLEIL SE LÈVE.</text>
+          fill="#fffdf3" opacity=".11" filter="url(#softPaintBloom)"
+          transform="rotate(-.42 1250 548)">LE SOLEIL SE LÈVE.</text>
 
     <!-- Deuxième phrase, pigment jaune ancien qui se fond en violet/lilas comme les accents du portrait. -->
     <text x="960" y="640" textLength="585" lengthAdjust="spacingAndGlyphs"
           font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="41"
           font-weight="900" letter-spacing=".6"
-          fill="url(#paintBlend)" stroke="#c3a56a" stroke-opacity=".34" stroke-width="1.2"
+          fill="url(#paintBlend)" stroke="#c3a56a" stroke-opacity=".18" stroke-width=".6"
           stroke-linejoin="round" paint-order="stroke fill"
-          opacity=".97" filter="url(#paintEdge)">LA MOISSON COMMENCE.</text>
+          opacity=".89" filter="url(#paintEdge)"
+          transform="rotate(.38 1250 630)">LA MOISSON COMMENCE.</text>
     <text x="960" y="640" textLength="585" lengthAdjust="spacingAndGlyphs"
           font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="41"
           font-weight="900" letter-spacing=".6"
-          fill="url(#paintBlend)" opacity=".17" filter="url(#softPaintBloom)">LA MOISSON COMMENCE.</text>
+          fill="url(#paintBlend)" opacity=".1" filter="url(#softPaintBloom)"
+          transform="rotate(.38 1250 630)">LA MOISSON COMMENCE.</text>
 
     <!-- Petits coups de brosse secs et coulures pigmentaires irrégulières. -->
     <g fill="none" stroke-linecap="round" opacity=".38">
