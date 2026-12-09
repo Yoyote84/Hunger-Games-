@@ -756,17 +756,20 @@ body {
 .app-shell[data-theme="capitole"] .intro-screen {
   background:
     radial-gradient(ellipse at 75% 16%, rgba(201,119,76,.23), transparent 37%),
-    linear-gradient(116deg, #281713 0%, #1b1110 58%, #351b17 100%);
+    linear-gradient(90deg, rgba(17,12,10,.88) 0%, rgba(17,12,10,.68) 43%, rgba(17,12,10,.34) 100%),
+    url("/media/Images%20fond.jpg") center center / cover no-repeat;
 }
 .app-shell[data-theme="district"] .intro-screen {
   background:
     radial-gradient(ellipse at 75% 16%, rgba(130,152,104,.2), transparent 37%),
-    linear-gradient(116deg, #1a241b 0%, #131914 58%, #263024 100%);
+    linear-gradient(90deg, rgba(12,18,14,.88) 0%, rgba(12,18,14,.68) 43%, rgba(12,18,14,.34) 100%),
+    url("/media/Images%20fond.jpg") center center / cover no-repeat;
 }
 .app-shell[data-theme="arena"] .intro-screen {
   background:
     radial-gradient(ellipse at 75% 16%, rgba(183,139,168,.21), transparent 37%),
-    linear-gradient(116deg, #271d27 0%, #171219 58%, #332532 100%);
+    linear-gradient(90deg, rgba(20,14,20,.88) 0%, rgba(20,14,20,.68) 43%, rgba(20,14,20,.34) 100%),
+    url("/media/Images%20fond.jpg") center center / cover no-repeat;
 }
 .app-shell[data-theme="capitole"] .intro-copy h1 em { color: #a9bfd5; }
 .app-shell[data-theme="district"] .intro-copy h1 em { color: #b5c29b; }
