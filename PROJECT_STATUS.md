@@ -507,3 +507,12 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 
 - Relecture du bloc JSX de l'introduction et correction de sa fermeture avant validation CI.
 - Aucun changement des fonctionnalités ou du design de la salle de contrôle.
+
+
+### Vérifications après refonte — L’Expiation 0.7.2 (9 décembre 2026)
+
+- GitHub Actions #128 sur le commit `ccfb0630906eaf28d70840b0bdb1ee5c7305fb34` : TypeScript réussi, 40 tests narratifs réussis, 5 tests de finalisation réussis, build Next.js réussi et contrôle des assets réussi.
+- Cloudflare Pages : publication Production réussie, identifiant `2ad18f84-9524-4a88-baa1-f22b47af4098`, sur le même commit.
+- Inspection visuelle automatisée du site public sur grand écran : salle de contrôle visible au premier chargement, moniteur CRT central, deux banques de petits écrans, console physique et pupitre L’Expiation ; aucun débordement ou élément coupé détecté.
+- Non vérifié : affichage physique sur Android et Chromebook ; comportement du lecteur vidéo sur ces appareils ; essais multijoueurs réels à deux appareils.
+- Prochaine action : vérifier le rendu sur le Z Flip6 et le Chromebook, puis reprendre les essais de finalisation multijoueur.

@@ -426,3 +426,11 @@
 
 - Correction de la fermeture du bloc React de la salle de contrôle avant la validation CI.
 - Aucun changement visuel ou fonctionnel supplémentaire.
+
+
+### Vérifications — refonte de la salle de contrôle 0.7.2
+
+- GitHub Actions #128 : TypeScript, 40 tests narratifs, 5 tests de finalisation, build Next.js et contrôle des assets réussis.
+- Cloudflare Pages Production : publication réussie (déploiement `2ad18f84-9524-4a88-baa1-f22b47af4098`) depuis le commit `ccfb0630906eaf28d70840b0bdb1ee5c7305fb34`.
+- Inspection visuelle automatisée sur grand écran : moniteur principal, banques latérales, console intégrée et dock de jeu visibles sans débordement ni coupure.
+- Le test physique mobile/Chromebook et le contrôle vidéo sur ces appareils restent à effectuer.
