@@ -34,6 +34,7 @@ interface ArchivedSimulation {
   id: string;
   simulation_id: string;
   room_name: string;
+  winner_tribute_id: string | null;
   winner_name: string | null;
   day_count: number;
   event_count: number;
@@ -85,7 +86,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
 
   const refreshHistory = useCallback(async (supabase: SupabaseClient, roomId: string) => {
     const { data, error } = await supabase.from("hg_room_history")
-      .select("id,simulation_id,room_name,winner_name,day_count,event_count,tribute_count,completed_at")
+      .select("id,simulation_id,room_name,winner_tribute_id,winner_name,day_count,event_count,tribute_count,completed_at")
       .eq("room_id", roomId)
       .order("completed_at", { ascending: false })
       .limit(30);
@@ -320,6 +321,25 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   }
 
   const ownMember = session ? members.find((member) => member.user_id === session.userId) : undefined;
+  const archiveStats = roomHistory.reduce((totals, record) => ({
+    tributeCount: totals.tributeCount + record.tribute_count,
+    eventCount: totals.eventCount + record.event_count,
+    dayCount: totals.dayCount + record.day_count
+  }), { tributeCount: 0, eventCount: 0, dayCount: 0 });
+  const winnerTotals = new Map<string, { id: string; name: string; wins: number }>();
+  roomHistory.forEach((record) => {
+    if (!record.winner_tribute_id || !record.winner_name) return;
+    const existing = winnerTotals.get(record.winner_tribute_id);
+    if (existing) existing.wins += 1;
+    else winnerTotals.set(record.winner_tribute_id, {
+      id: record.winner_tribute_id,
+      name: record.winner_name,
+      wins: 1
+    });
+  });
+  const winnerRanking = Array.from(winnerTotals.values())
+    .sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name, "fr"))
+    .slice(0, 5);
 
   if (!isSupabaseConfigured()) return <section className="panel-card multiplayer-card" hidden={!active}>
     <span className="eyebrow">ÉTAPE 5 · CONNEXION MULTIJOUEUR</span><h2>Le Capitole attend sa liaison.</h2>
@@ -351,7 +371,29 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
           {roomHistory.length === 0 ? (
             <p className="multiplayer-history-empty">Aucune édition terminée pour le moment. Chaque simulation sera archivée automatiquement à la fin des Jeux.</p>
           ) : (
-            <ol className="multiplayer-history-list">
+            <>
+              <div className="multiplayer-history-stats">
+                <div><strong>{roomHistory.length}</strong><small>Éditions archivées</small></div>
+                <div><strong>{archiveStats.tributeCount}</strong><small>Inscriptions cumulées</small></div>
+                <div><strong>{archiveStats.eventCount}</strong><small>Événements cumulés</small></div>
+              </div>
+              <section className="multiplayer-winner-ranking" aria-labelledby="multiplayer-winner-ranking-title">
+                <h4 id="multiplayer-winner-ranking-title">Palmarès · 30 dernières éditions</h4>
+                {winnerRanking.length === 0 ? (
+                  <p className="multiplayer-history-empty">Les vainqueurs apparaîtront ici après la première édition archivée.</p>
+                ) : (
+                  <ol>
+                    {winnerRanking.map((winner, index) => (
+                      <li key={winner.id}>
+                        <span className="multiplayer-ranking-position">{index + 1}</span>
+                        <strong>{winner.name}</strong>
+                        <small>{winner.wins} victoire(s)</small>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
+              <ol className="multiplayer-history-list">
               {roomHistory.map((record) => (
                 <li key={record.id}>
                   <article className="multiplayer-history-item">
@@ -364,7 +406,8 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
                   </article>
                 </li>
               ))}
-            </ol>
+              </ol>
+            </>
           )}
         </section>
         {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p>{game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé. Tu pourras créer un personnage dans une nouvelle partie.</p> : <button className="button button-primary" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer mon personnage"}</button>}</div>}

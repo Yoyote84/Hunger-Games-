@@ -1134,3 +1134,16 @@ body {
 @media (max-width: 560px) {
   .multiplayer-history-item-top { align-items:flex-start; flex-direction:column; gap:4px; }
 }
+
+
+.multiplayer-history-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.multiplayer-history-stats > div { display:grid; gap:4px; padding:10px; border:1px solid var(--line); border-radius:7px; background:var(--panel-2); }
+.multiplayer-history-stats strong { color:var(--gold); font:500 19px Georgia,serif; }
+.multiplayer-history-stats small { color:var(--muted); font-size:9px; line-height:1.4; }
+.multiplayer-winner-ranking { display:grid; gap:8px; }
+.multiplayer-winner-ranking h4 { margin:0; color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+.multiplayer-winner-ranking ol { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.multiplayer-winner-ranking li { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:var(--panel-2); }
+.multiplayer-ranking-position { display:grid; place-items:center; width:21px; height:21px; border-radius:50%; background:var(--panel); color:var(--gold); font-size:10px; }
+.multiplayer-winner-ranking li strong { overflow:hidden; font-size:11px; text-overflow:ellipsis; }
+.multiplayer-winner-ranking li small { color:var(--muted); font-size:9px; white-space:nowrap; }
