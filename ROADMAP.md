@@ -221,3 +221,12 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - CI à valider après ajout du contrôle `wrangler deploy --dry-run` et des limites d'assets.
 - Reste obligatoire : première publication, test du site et de tous les médias, test multijoueur réel à deux appareils, reconnexion et archive de fin.
 - Ne pas déclarer l'étape 6/6 achevée avant ces tests.
+
+
+## 2026-12-09 — Publication Cloudflare Pages en cours
+
+- Le projet Pages `hunger-games-multiplayer` est créé, connecté au dépôt et configuré pour l'export Next.js statique.
+- La branche `hosting/cloudflare-pages-static-export` est la branche de production temporaire. Pas de déploiements de prévisualisation.
+- Le Worker créé lors du mauvais parcours Workers est conservé en secours et ne surveille plus la branche de test.
+- CI : vérification TypeScript, tests narratifs/finalisation, build, médias et limites Pages (20 000 fichiers, 25 MiB par fichier).
+- À terminer : déclencher le premier build Pages, vérifier la publication, tester les médias, Supabase Realtime, organisateur, sponsors et reconnexion sur deux appareils.
