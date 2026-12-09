@@ -903,7 +903,7 @@ export default function Home() {
 
             <header className="capitol-lobby-header">
               <div className="capitol-identity">
-                <span className="capitol-identity-seal">E</span>
+                <span className="capitol-identity-seal"><img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="Emblème de Panem" /></span>
                 <span><strong>L’EXPIATION</strong><small>OFFICE DES JEUX · PANEM</small></span>
               </div>
               <div className="capitol-broadcast-status">
