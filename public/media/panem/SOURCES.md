@@ -36,6 +36,12 @@ Les douze sceaux sont les visuels de district associés aux supports promotionne
 - District 11 : https://www.symbols.com/symbol/district-11
 - District 12 : https://www.symbols.com/symbol/district-12
 
+## Affiches des sceaux de district
+
+Les douze affiches sont les visuels promotionnels des sceaux de district du premier film, repris depuis la galerie Fandango « The Hunger Games District Seals ». Cette galerie identifie les douze activités et présente les sceaux : https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361. Une publication d'octobre 2011 attribue la série des affiches de district à la campagne Facebook des districts de The Hunger Games : https://www.dreadcentral.com/news/27669/the-hunger-games-image-gallery-of-all-the-district-seals/.
+
+Les deux images Capitol TV 2026 sont téléchargées depuis le site d'univers de campagne : https://capitol.tv/. Les images et marques restent la propriété de leurs ayants droit. Ces références documentent la provenance ; elles ne constituent pas une licence commerciale.
+
 ## Séquences vidéo
 
 - CRT : Engin Akyurt, « Static Picture on an Old Television Screen » : https://www.pexels.com/video/static-picture-on-an-old-television-screen-3290180/
