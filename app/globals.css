@@ -25,7 +25,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .app-shell { min-height: 100vh; display: flex; background: radial-gradient(ellipse at 83% 0%, rgba(203,143,78,.15), transparent 33%), radial-gradient(ellipse at 4% 88%, rgba(134,67,72,.12), transparent 35%), var(--bg); }
 .sidebar { width: 246px; flex: 0 0 246px; min-height: 100vh; display: flex; flex-direction: column; padding: 28px 18px 22px; background: linear-gradient(180deg, #211612, #18120f 62%); border-right: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 9px 37px; }
-.brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid rgba(215,180,107,.56); color: var(--gold-bright); font-family: Georgia, serif; font-size: 24px; border-radius: 12px 12px 12px 4px; background: linear-gradient(145deg, rgba(215,180,107,.14), rgba(215,180,107,.02)); }
+.brand-mark { width: 39px; height: 39px; display: grid; place-items: center; overflow: hidden; padding: 3px; border: 1px solid rgba(215,180,107,.56); color: var(--gold-bright); border-radius: 50%; background: linear-gradient(145deg, rgba(215,180,107,.14), rgba(215,180,107,.02)); }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
 .brand strong { display: block; font-size: 11px; letter-spacing: .14em; }
 .brand span { display: block; margin-top: 4px; color: var(--gold); font-size: 9px; letter-spacing: .24em; }
 .season-label, .eyebrow, .metric-caption, .breadcrumb, .version-label { color: var(--dim); font-size: 9px; font-weight: 750; letter-spacing: .18em; }
@@ -950,7 +951,7 @@ body {
   color: #f0cf8b;
 }
 .app-shell[data-theme="district"] .brand-mark {
-  border-radius: 4px;
+  border-radius: 50%;
   color: #d3bf8e;
   background: rgba(117,139,103,.13);
 }
@@ -959,7 +960,7 @@ body {
   border-color: rgba(159,176,139,.25);
 }
 .app-shell[data-theme="arena"] .brand-mark {
-  border-radius: 50% 50% 4px 50%;
+  border-radius: 50%;
   color: #d8b7cc;
   background: rgba(169,126,153,.14);
 }
