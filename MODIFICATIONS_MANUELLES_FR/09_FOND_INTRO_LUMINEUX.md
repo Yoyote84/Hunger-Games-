@@ -1,24 +1,23 @@
-# 09 — Fond d'introduction lumineux
+# 09 — Fond d'introduction de L'Expiation
 
-Le fond actif est le fichier `public/media/fond-intro-lumineux.svg`.
+Le fond actif de l'introduction est désormais **`public/media/fond-intro-expiation.webp`**.
 
-## Ce qui est prévu dans cette version
+## Direction visuelle
 
-- Une jeune fille aux yeux fermés, installée sur la partie gauche.
-- Des cheveux bruns, une robe claire et un bouquet de fleurs blanches.
-- Un fond sauge et ivoire lumineux, avec de l'espace libre à droite.
-- Un rendu illustré original, créé spécialement pour le dépôt, sans reprendre la photographie précédente.
+- Illustration fournie pour L'Expiation : jeune femme et bouquet floral sur la partie gauche.
+- Espace plus dégagé à droite, conservé pour la télévision et les éléments de l'introduction.
+- Image optimisée en WebP à **768 × 576** (environ 33 Ko) pour préserver le rendu artistique tout en limitant le poids téléchargé sur mobile.
+- Le visuel est utilisé sur ordinateur et mobile ; les filtres des thèmes Capitole, District et Arène restent légers afin de préserver la luminosité de l'œuvre.
 
-## Modifier l'image plus tard
+## Remplacer le fond ultérieurement
 
-1. Ouvre le fichier `public/media/fond-intro-lumineux.svg`.
-2. Pour remplacer totalement le visuel, dépose une nouvelle image dans `public/media/`.
-3. Ouvre `app/globals.css`.
-4. Dans la section « Fond d'introduction lumineux », remplace uniquement le chemin `/media/fond-intro-lumineux.svg` par le nouveau chemin.
-5. Conserve les règles de luminosité et les couleurs de texte tant que le nouveau fond reste clair.
+1. Dépose la nouvelle image dans `public/media/`.
+2. Mets à jour le chemin `/media/fond-intro-expiation.webp` dans les règles `.intro-screen` de `app/globals.css`, y compris les variantes de thème et mobile.
+3. Vérifie le cadrage sur ordinateur et téléphone.
 
-## Ce qui ne doit pas être modifié ici
+## Éléments à préserver
 
-- Ne touche pas à `lib/intro.ts` : il conserve le tirage aléatoire des vidéos pour chaque visiteur.
-- Ne modifie pas les fonctions de simulation, les tributs, les sponsors ou le multijoueur.
-- Le fichier précédent `Images fond.jpg` est conservé comme archive, mais n'est plus chargé pour l'introduction.
+- Ne modifie pas `lib/intro.ts` : les vidéos restent sélectionnées aléatoirement pour chaque joueur/visiteur.
+- Les commandes de la télévision et le contrôle du son restent inchangés.
+- Ne modifie pas les règles du jeu, la simulation, les sponsors ni le multijoueur.
+- Les anciens fonds `Images fond.jpg` et `fond-intro-lumineux.svg` restent dans le dépôt comme archives, mais ne sont plus utilisés par l'introduction.
