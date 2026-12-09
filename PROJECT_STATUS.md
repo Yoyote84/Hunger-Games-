@@ -408,3 +408,13 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - L'image source reste `public/media/Images fond.jpg` ; aucun déplacement ni renommage du fichier.
 - Le code HTML/React de la vidéo et des commandes d'introduction n'est pas modifié.
 - Test visuel navigateur et publication Vercel restent à confirmer.
+
+
+## Alternative d'hébergement — 9 décembre 2026
+
+- Vercel reste relié à GitHub, mais le quota de déploiements Hobby a bloqué la publication du correctif CSS.
+- Préparation d'une alternative sur Cloudflare Pages en export statique Next.js dans la branche `hosting/cloudflare-pages-static-export`.
+- Le projet utilise une page client et Supabase directement depuis le navigateur ; aucun dossier `app/api` ni route API Next.js n'a été trouvé lors de l'inspection.
+- Configuration `output: export` ajoutée sur la branche de test ; aucune modification du moteur, des données ou des migrations Supabase.
+- Le forfait Cloudflare Pages Free annonce des requêtes et une bande passante statiques gratuites et illimitées, mais limite les builds à 500/mois (un simultané), 20 000 fichiers/site et 25 MiB par fichier.
+- Le site Vercel demeure en place. Aucune bascule de production n'est effectuée avant la réussite du build statique et d'un test réel multijoueur à deux appareils.
