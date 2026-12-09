@@ -30,10 +30,9 @@ jobs:
         run: npm run test:finalization
       - name: Construire le site
         run: npm run build
-      - name: Verifier les assets Cloudflare Workers
+      - name: Verifier les assets Cloudflare Pages
         shell: bash
         run: |
-          test -f wrangler.jsonc
           test -f out/index.html
           test -f "out/media/Images fond.jpg"
           test -f out/media/Intro_HungerGames.mp4
@@ -45,5 +44,3 @@ jobs:
             echo "Asset supérieur à 25 MiB : $oversized_asset"
             exit 1
           fi
-      - name: Valider la configuration Wrangler sans déployer
-        run: npx --yes wrangler@4.68.0 deploy --dry-run
