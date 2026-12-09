@@ -430,3 +430,15 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Variables publiques Supabase retrouvées via le projet existant ; elles doivent être injectées uniquement au moment du build Cloudflare. Aucune clé `service_role` ne doit être publiée.
 - Limites gratuites vérifiées : assets statiques Cloudflare gratuits/illimités en requêtes et bande passante ; Workers Builds 3 000 minutes/mois ; Supabase Free reste limité (notamment 200 connexions Realtime simultanées et 2 millions de messages/mois).
 - État : pas encore de déploiement validé ni de test navigateur à deux appareils. L'étape 6/6 reste ouverte.
+
+
+## 2026-12-09 — Cible de publication confirmée : Cloudflare Pages
+
+- Le projet Cloudflare Pages `hunger-games-multiplayer` a été créé via l'API Cloudflare et relié au dépôt GitHub `Yoyote84/Hunger-Games-`.
+- Branche de production provisoire : `hosting/cloudflare-pages-static-export`; build `npm run build`; sortie `out`; dossier racine `/`.
+- Variables publiques Supabase de production configurées dans les variables du projet Pages. Aucune clé `service_role` n'a été fournie.
+- Les previews Pages sont désactivées pour ne pas consommer les 500 builds mensuels avec des branches de test.
+- Le Worker `hunger-games` initial est préservé mais écarté du déploiement du site ; sa branche de build est remise sur `main`, previews désactivées. Son ancien jeton Workers Builds est périmé et n'est pas utilisé par Pages.
+- CI ajustée pour vérifier l'export, le nombre de fichiers et la taille des assets sans Wrangler.
+- Prochaine action : pousser une mise à jour de la branche afin de déclencher le premier build Pages, puis vérifier l'adresse publique et les fonctions multijoueurs sur deux appareils.
+- L'étape 6/6 reste ouverte jusqu'aux tests réels.
