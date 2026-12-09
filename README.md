@@ -67,3 +67,8 @@ Des événements préécrits tiennent compte du biome, de la météo et des dang
 L'état de la simulation du salon est publié par l'organisateur dans Supabase et rechargé lorsqu'un membre rejoint à nouveau le salon avec le même accès invité. À la fin des Jeux, une archive complète est créée côté serveur, une seule fois par identifiant de simulation. Les membres du salon peuvent consulter les 30 dernières éditions depuis le panneau Multijoueur.
 
 Cette archive de partie ne constitue pas une sauvegarde de secours de toute la base Supabase. L'export régulier hors site de la base complète doit être configuré séparément.
+
+
+## Hébergement alternatif — Cloudflare Pages
+
+Une configuration de test pour héberger la version statique du site sur Cloudflare Pages est préparée dans la branche `hosting/cloudflare-pages-static-export`. Voir `DEPLOY_CLOUDFLARE.md` pour les réglages, variables Supabase et essais obligatoires. Vercel reste l'hébergement actuel tant que Cloudflare n'a pas été créé et validé sur deux appareils.
