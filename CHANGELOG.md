@@ -372,3 +372,9 @@
 - Déploiements de prévisualisation désactivés et aucun dossier Pages Functions : les visites ne consomment pas le quota de requêtes Workers.
 - Les fonctionnalités du jeu, le moteur narratif, les règles de district/sponsors, les migrations SQL et les données Supabase n'ont pas été modifiés.
 - La phase finale reste ouverte jusqu'aux tests réels multijoueurs sur deux appareils.
+
+
+## 2026-12-09 — Correction du texte d'accueil
+
+- Affichage dynamique du nombre de tributs dans la phrase de préparation ; correction d'une variable qui apparaissait littéralement dans le texte.
+- Aucun changement de fonctionnalité ou de données.

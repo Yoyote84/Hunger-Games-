@@ -454,3 +454,9 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Le Worker `hunger-games` initial est conservé en secours et n'est pas utilisé pour héberger le site.
 - Supabase reste actif sur le forfait Free. Les quatre tables multijoueurs publiques ont RLS activé ; les politiques de lecture des salons appliquent `private.is_hg_room_member`. L'audit indique des avertissements de configuration Auth liés aux utilisateurs invités, sans politique de lecture ouverte à tous.
 - La validation réelle sur deux appareils (inscription, synchronisation Realtime, contrôles organisateur, sponsors, reconnexion, archive) reste obligatoire. L'étape 6/6 n'est pas déclarée terminée.
+
+
+## 2026-12-09 — Ajustement du texte d'accueil
+
+- Correction de l'interpolation du nombre de tributs dans la phrase de préparation affichée sur l'accueil. Le nombre configuré est maintenant affiché au lieu du texte de variable littéral.
+- Aucun changement au moteur de simulation, aux règles ou aux données multijoueurs.
