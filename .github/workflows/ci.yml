@@ -30,3 +30,8 @@ jobs:
         run: npm run test:finalization
       - name: Construire le site
         run: npm run build
+      - name: Verifier l'export Cloudflare Pages
+        run: |
+          test -f out/index.html
+          test -f "out/media/Images fond.jpg"
+          test -f out/media/Intro_HungerGames.mp4
