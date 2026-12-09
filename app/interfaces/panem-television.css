@@ -1,4 +1,4 @@
-/* Salle de contrôle analogique de Panem — structure vectorielle React/SVG et écrans CRT. */
+/* Styles des scènes internes et du terminal informatique cathodique de Panem. */
 .panem-capitol-station {
   --panem-ink:#101820; --panem-ink-2:#17252e; --panem-glass:#0b141a;
   --panem-brass:#c4a471; --panem-brass-dim:#786344; --panem-ivory:#e5d7bd;
@@ -500,3 +500,472 @@
   .panem-program-content .content,.panem-program-content .multiplayer-content { padding:8px 10px; }
 }
 @media (prefers-reduced-motion:reduce) { .panem-channel-monitor { transition:none; } }
+
+
+/* Poste informatique central de Panem — boîtier, moniteur CRT et clavier intégré. */
+.panem-capitol-station.panem-computer-station {
+  --pc-shell:#aaa38f;
+  --pc-shell-light:#d2cbb7;
+  --pc-shell-dark:#686556;
+  --pc-ink:#20241f;
+  --pc-screen:#0a1713;
+  --pc-phosphor:#c5d5ad;
+  --pc-phosphor-dim:#849a70;
+  --pc-brass:#a88b58;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:clamp(176px,18vw,236px) minmax(0,1fr);
+  grid-template-rows:72px minmax(0,1fr) 160px;
+  grid-template-areas:"header header" "rail display" "keyboard keyboard";
+  gap:0;
+  width:100%;
+  height:100svh;
+  min-height:620px;
+  overflow:hidden;
+  padding:clamp(10px,1.3vw,20px) clamp(10px,1.8vw,28px) 0;
+  color:#e4ddc9;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(226,215,184,.16),transparent 56%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 5px),
+    linear-gradient(135deg,#3b3d34 0%,#242922 45%,#171d19 100%);
+}
+.panem-computer-header {
+  grid-area:header;
+  position:relative;
+  z-index:3;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:clamp(8px,1.6vw,24px);
+  min-width:0;
+  padding:8px clamp(12px,1.7vw,24px);
+  border:1px solid #5b584a;
+  border-bottom-color:#b4a98e;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.2),transparent 35%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 1px,transparent 1px 4px),
+    linear-gradient(110deg,#c7c0ad,#918d7b 48%,#bdb6a1);
+  color:#292a23;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 12px rgba(0,0,0,.28);
+}
+.panem-computer-brand { display:flex; align-items:center; gap:11px; min-width:0; }
+.panem-computer-seal {
+  display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px;
+  border:1px solid #79725e; background:linear-gradient(145deg,#dfd8c4,#918b79);
+  box-shadow:inset 0 1px 2px #f7f0db,0 1px 2px rgba(0,0,0,.3);
+}
+.panem-computer-seal img { width:32px; height:32px; object-fit:contain; filter:sepia(.4) saturate(.62) contrast(1.12); }
+.panem-computer-brand-copy { display:grid; gap:4px; min-width:0; }
+.panem-computer-brand-copy strong {
+  overflow:hidden; color:#272820; font:700 12px/1 Georgia,serif;
+  letter-spacing:.16em; white-space:nowrap; text-overflow:ellipsis;
+}
+.panem-computer-brand-copy small { color:#454438; font:800 7px/1.3 Arial,sans-serif; letter-spacing:.12em; }
+.panem-computer-model { display:grid; justify-items:center; gap:4px; text-align:center; }
+.panem-computer-model strong { color:#39382e; font:800 10px Arial,sans-serif; letter-spacing:.19em; }
+.panem-computer-model span { color:#5f5a49; font:700 7px Arial,sans-serif; letter-spacing:.15em; }
+.panem-computer-system { display:grid; justify-items:end; gap:4px; color:#3e3d32; font:800 7px Arial,sans-serif; letter-spacing:.12em; }
+.panem-computer-system-line { display:flex; align-items:center; gap:7px; }
+.panem-computer-system-line i,.panem-computer-led {
+  width:6px; height:6px; border-radius:50%; background:#78966b;
+  box-shadow:0 0 5px rgba(120,150,107,.6);
+}
+.panem-computer-system strong { color:#31352a; }
+.panem-computer-system small { color:#655f4c; font-size:6px; }
+
+.panem-computer-sidebar {
+  grid-area:rail;
+  position:relative;
+  z-index:2;
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:14px;
+  padding:20px 13px 12px;
+  border:1px solid #625e4f;
+  border-top:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(34,34,27,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(115deg,#b8b19e,#8c8877 65%,#aaa38f);
+  color:#292a23;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.25),inset -4px 0 8px rgba(0,0,0,.12);
+}
+.panem-computer-sidebar-heading { display:grid; gap:5px; padding:0 4px 10px; border-bottom:1px solid rgba(54,51,41,.35); }
+.panem-computer-sidebar-heading span { color:#5c5849; font:800 7px Arial,sans-serif; letter-spacing:.18em; }
+.panem-computer-sidebar-heading strong { color:#282a23; font:700 14px Georgia,serif; letter-spacing:.08em; }
+.panem-computer-program-list { display:grid; gap:7px; }
+.panem-computer-program {
+  width:100%; min-width:0; display:grid; grid-template-columns:26px 12px minmax(0,1fr);
+  align-items:center; gap:6px; padding:10px 7px;
+  border:1px solid #6f6a58; background:linear-gradient(180deg,#c9c2ad,#a49d89);
+  color:#292b24; text-align:left; cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 2px 3px rgba(0,0,0,.14);
+}
+.panem-computer-program:hover { filter:brightness(1.06); }
+.panem-computer-program.is-active {
+  border-color:#4c493b; background:linear-gradient(180deg,#4b5143,#2d342d);
+  color:#e7dfc9; box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 0 0 1px rgba(26,31,24,.25);
+}
+.panem-computer-program-number { color:#71694f; font:800 8px "Courier New",monospace; }
+.panem-computer-program.is-active .panem-computer-program-number { color:#cbb587; }
+.panem-computer-program-mark { color:#8d3c31; font:bold 13px Arial,sans-serif; }
+.panem-computer-program.is-active .panem-computer-program-mark { color:#d5b77a; }
+.panem-computer-program-copy { display:grid; gap:4px; min-width:0; }
+.panem-computer-program-copy strong { overflow:hidden; font:800 8px Arial,sans-serif; letter-spacing:.12em; text-overflow:ellipsis; }
+.panem-computer-program-copy small { color:#68614f; font:700 6px Arial,sans-serif; letter-spacing:.1em; }
+.panem-computer-program.is-active .panem-computer-program-copy small { color:#c3b898; }
+.panem-computer-sidebar-register {
+  display:grid; gap:5px; margin-top:auto; padding:11px 9px;
+  border:1px solid rgba(65,62,49,.35); background:rgba(42,44,35,.1);
+}
+.panem-computer-sidebar-register span,.panem-computer-sidebar-register small {
+  color:#5a5748; font:800 6px Arial,sans-serif; letter-spacing:.12em;
+}
+.panem-computer-sidebar-register strong { color:#2f3229; font:700 16px Georgia,serif; letter-spacing:.1em; }
+.panem-computer-sidebar-foot {
+  display:flex; align-items:center; gap:7px; padding:8px 3px 0;
+  border-top:1px solid rgba(54,51,41,.35); color:#514d40;
+  font:800 6px Arial,sans-serif; letter-spacing:.13em;
+}
+.panem-computer-sidebar-foot b { margin-left:auto; color:#37372e; font:700 9px "Courier New",monospace; }
+
+.panem-computer-display {
+  grid-area:display;
+  position:relative;
+  z-index:1;
+  display:flex;
+  min-width:0;
+  min-height:0;
+  flex-direction:column;
+  gap:7px;
+  padding:12px 14px 8px;
+  border:1px solid #645f50;
+  border-top:0;
+  background:linear-gradient(145deg,#9b9583,#6f6c5e 45%,#8d8775);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24);
+}
+.panem-computer-display-top,.panem-computer-display-brand {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  min-height:15px; color:#34372c; font:800 6px Arial,sans-serif; letter-spacing:.16em;
+}
+.panem-computer-display-top strong { color:#272a23; font-size:7px; }
+.panem-computer-bezel {
+  position:relative;
+  flex:1;
+  min-height:0;
+  padding:clamp(8px,1.2vw,16px);
+  border:1px solid #383b32;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.18),transparent 18%),
+    linear-gradient(135deg,#777362,#34372f 18%,#252a24 82%,#7d7765);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.25),inset 0 -5px 12px rgba(0,0,0,.56),0 4px 12px rgba(0,0,0,.32);
+}
+.panem-computer-bezel::before {
+  content:""; position:absolute; inset:4px; border:1px solid rgba(211,194,151,.24); pointer-events:none;
+}
+.panem-computer-glass {
+  position:relative;
+  display:flex;
+  width:100%;
+  height:100%;
+  min-height:0;
+  flex-direction:column;
+  overflow:hidden;
+  border:5px solid #111710;
+  border-radius:5px;
+  background:var(--pc-screen);
+  box-shadow:inset 0 0 0 1px rgba(185,202,157,.2),inset 0 0 32px rgba(0,0,0,.7),0 0 0 1px #0e120d;
+}
+.panem-computer-screenbar {
+  position:relative; z-index:2; flex:0 0 24px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 12px;
+  border-bottom:1px solid rgba(173,190,137,.38);
+  background:linear-gradient(90deg,#28362a,#3a4936 50%,#263429);
+  color:#b9c9a0; font:800 7px Arial,sans-serif; letter-spacing:.16em;
+}
+.panem-computer-screenbar span:first-child { display:flex; align-items:center; gap:7px; }
+.panem-computer-screenbar i { width:5px; height:5px; border-radius:50%; background:#91a975; box-shadow:0 0 6px rgba(145,169,117,.65); }
+.panem-computer-screenbar strong { color:#e1e4c9; }
+.panem-computer-viewport {
+  position:relative; flex:1; min-height:0; overflow:auto; overscroll-behavior:contain;
+  scrollbar-color:#8d9a73 #17231a; scrollbar-width:thin;
+  background:
+    linear-gradient(rgba(177,199,147,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(177,199,147,.025) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 0%,rgba(131,158,105,.09),transparent 60%),
+    #111b15;
+  background-size:24px 24px,24px 24px,auto,auto;
+}
+.panem-computer-viewport::after {
+  content:""; position:sticky; z-index:4; left:0; right:0; bottom:0; display:block; height:3px;
+  background:linear-gradient(90deg,transparent,rgba(184,206,151,.12),transparent); pointer-events:none;
+}
+.panem-program-content { position:relative; z-index:1; min-height:100%; width:100%; }
+.panem-computer-screen-foot {
+  flex:0 0 19px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:0 9px; border-top:1px solid rgba(177,194,145,.27);
+  background:#1a271c; color:#8fa27b; font:800 6px Arial,sans-serif; letter-spacing:.12em;
+}
+.panem-computer-display-brand { min-height:14px; padding:0 5px; color:#494638; }
+.panem-computer-display-brand strong { color:#34362c; font:700 9px Georgia,serif; letter-spacing:.24em; }
+
+.panem-computer-base {
+  grid-area:keyboard;
+  position:relative;
+  z-index:3;
+  display:grid;
+  grid-template-columns:minmax(145px,.8fr) minmax(240px,1.45fr) minmax(150px,.8fr);
+  align-items:center;
+  gap:clamp(10px,1.8vw,26px);
+  min-width:0;
+  padding:12px clamp(12px,2vw,28px) 14px;
+  border:1px solid #4f4d42;
+  border-top:2px solid #c0b79e;
+  background:
+    repeating-linear-gradient(0deg,rgba(45,43,35,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,#c0b9a5,#97917f 60%,#797565);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -7px 12px rgba(0,0,0,.19),0 -5px 18px rgba(0,0,0,.18);
+}
+.panem-computer-base-status { display:grid; gap:8px; min-width:0; }
+.panem-computer-drive { display:grid; gap:3px; padding-left:9px; border-left:3px solid #655e4c; }
+.panem-computer-drive span,.panem-computer-drive small { color:#565344; font:800 6px Arial,sans-serif; letter-spacing:.13em; }
+.panem-computer-drive strong { color:#292c25; font:700 13px Georgia,serif; letter-spacing:.08em; }
+.panem-computer-drive-slot { width:min(100%,160px); height:8px; padding:2px; border:1px solid #5a584c; background:#282c25; box-shadow:inset 0 1px 2px #111; }
+.panem-computer-drive-slot i { display:block; width:19%; height:100%; background:#9e3f33; }
+.panem-computer-indicators { display:grid; gap:4px; color:#4d4b3e; font:800 6px Arial,sans-serif; letter-spacing:.1em; }
+.panem-computer-indicators span { display:flex; align-items:center; gap:6px; }
+.panem-computer-indicators i { width:5px; height:5px; border-radius:50%; background:#7c7562; }
+.panem-computer-indicators i.is-on { background:#7d9a66; box-shadow:0 0 4px rgba(125,154,102,.6); }
+.panem-computer-indicators i.is-red { background:#a64b3c; }
+.panem-computer-keyboard { display:grid; gap:4px; min-width:0; padding:8px 9px; border:1px solid #77705e; background:linear-gradient(180deg,#85806e,#6e6a5a); box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 4px rgba(0,0,0,.22); }
+.panem-computer-key-row { display:grid; grid-template-columns:repeat(13,minmax(0,1fr)); gap:3px; }
+.panem-computer-key-row--last { grid-template-columns:1fr .8fr 3.8fr .8fr 1fr; }
+.panem-computer-key {
+  display:grid; place-items:center; min-width:0; min-height:17px; padding:2px 1px;
+  border:1px solid #7e7969; border-bottom:2px solid #565447;
+  background:linear-gradient(180deg,#e1dac6,#bab29e);
+  color:#403e33; font:800 6px Arial,sans-serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 1px rgba(0,0,0,.16);
+}
+.panem-computer-key--enter { background:linear-gradient(180deg,#b85d4d,#87382e); color:#f4e5cf; }
+.panem-computer-key--wide { background:linear-gradient(180deg,#c8c0ab,#9d9682); }
+.panem-computer-key--space { color:#726b58; }
+.panem-computer-controls { display:flex; align-items:center; justify-content:flex-end; gap:7px; min-width:0; }
+.panem-computer-control {
+  min-width:62px; min-height:55px; display:grid; align-content:center; justify-items:center; gap:4px;
+  padding:5px; border:1px solid #686352; background:linear-gradient(145deg,#d0c8b3,#8f8976);
+  color:#34352c; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.2);
+}
+.panem-computer-control:hover { filter:brightness(1.07); }
+.panem-computer-control[aria-pressed="true"] .panem-computer-control-lamp { background:#819d6c; box-shadow:0 0 7px rgba(129,157,108,.7); }
+.panem-computer-control-lamp { width:6px; height:6px; border-radius:50%; background:#a44c3d; box-shadow:0 0 5px rgba(164,76,61,.38); }
+.panem-computer-control strong { font:800 7px Arial,sans-serif; letter-spacing:.1em; }
+.panem-computer-control small { color:#5c5748; font:800 6px Arial,sans-serif; letter-spacing:.1em; }
+.panem-computer-maker { display:grid; gap:5px; margin-left:3px; text-align:right; }
+.panem-computer-maker strong { color:#39382d; font:700 13px Georgia,serif; letter-spacing:.2em; }
+.panem-computer-maker small { color:#575343; font:800 5px Arial,sans-serif; letter-spacing:.1em; }
+
+/* L’écran d’ouverture devient le démarrage du terminal, pas une télévision. */
+.intro-screen.crt-intro {
+  position:fixed; z-index:10000; inset:0; display:grid; place-items:center;
+  padding:clamp(8px,2.4vw,30px);
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(172,163,137,.18),transparent 57%),
+    linear-gradient(140deg,#414237,#242a22 54%,#151b16);
+}
+.crt-intro .crt-tube {
+  position:relative; display:grid; grid-template-rows:minmax(0,1fr) 42px;
+  width:min(1200px,96vw); height:min(86svh,850px); min-height:330px;
+  padding:clamp(9px,1.4vw,18px);
+  border:clamp(9px,1.5vw,18px) solid #a49d89; border-radius:17px;
+  background:linear-gradient(145deg,#e0d9c6,#918c7b 45%,#b4ad99);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -7px 12px rgba(0,0,0,.24),0 28px 70px rgba(0,0,0,.58);
+}
+.crt-intro .crt-tube::before {
+  content:""; position:absolute; inset:5px; border:1px solid rgba(55,53,43,.38); pointer-events:none;
+}
+.crt-intro .crt-tube::after {
+  content:"PANEM  ·  HG-01  ·  CAPITOL COMPUTING DIVISION";
+  display:flex; align-items:center; justify-content:center;
+  grid-row:2; min-width:0; margin-top:5px;
+  border-top:1px solid rgba(55,53,43,.38);
+  color:#454336; font:800 7px Arial,sans-serif; letter-spacing:.22em;
+}
+.crt-intro .crt-broadcast,.crt-intro .crt-tuning,.crt-intro .crt-title-screen {
+  position:relative; grid-row:1; width:100%; height:100%; min-height:0;
+  overflow:hidden; border:5px solid #151a13; border-radius:4px;
+  background:#09130e; box-shadow:inset 0 0 35px rgba(0,0,0,.72),0 0 0 1px rgba(220,207,172,.35);
+}
+.crt-intro .crt-broadcast-video,.crt-intro .crt-title-video { filter:saturate(.72) contrast(1.08); }
+.crt-intro .crt-broadcast-header {
+  top:12px; left:14px; right:14px; color:#d2d8be;
+  font:800 8px Arial,sans-serif; letter-spacing:.17em;
+}
+.crt-intro .crt-play-button,.crt-intro .crt-sound-button,.crt-intro .crt-skip-button {
+  border:1px solid #9a916d; border-radius:0; background:#202a20; color:#dce1c8;
+  font:800 8px Arial,sans-serif; letter-spacing:.13em;
+}
+.crt-intro .crt-play-button { min-height:42px; padding:0 17px; }
+.crt-intro .crt-broadcast-controls { bottom:14px; left:14px; right:14px; }
+.crt-intro .crt-title-screen { display:flex; flex-direction:column; }
+.crt-intro .crt-title-shade { background:linear-gradient(90deg,rgba(5,13,9,.86),rgba(5,13,9,.34) 57%,rgba(5,13,9,.08)); }
+.crt-intro .crt-title-slogan { color:#d5dfbf; font:800 8px Arial,sans-serif; letter-spacing:.2em; }
+.crt-intro .crt-title-ornament { color:#b8c49c; }
+.crt-intro .crt-title-identity h1 { color:#f0e9d3; text-shadow:0 3px 14px rgba(0,0,0,.6); }
+.crt-intro .crt-title-footer { color:#d4d9c3; font:800 7px Arial,sans-serif; letter-spacing:.17em; }
+.crt-intro .crt-title-footer .crt-channel-label { color:#d8c18d; }
+.crt-intro .crt-tuning { display:grid; place-items:center; }
+.crt-intro .crt-tuning-noise { opacity:.15; }
+.crt-intro .crt-tuning-beam { background:linear-gradient(180deg,transparent,rgba(176,204,147,.65),transparent); }
+.crt-intro .crt-tuning-label { color:#cdd9b9; }
+.crt-intro .crt-tuning-label span,.crt-intro .crt-tuning-label small { color:#98aa81; font:800 8px Arial,sans-serif; letter-spacing:.19em; }
+.crt-intro .crt-tuning-label strong { color:#e7e5ce; font:700 36px "Courier New",monospace; letter-spacing:.1em; }
+.crt-intro .crt-glass-reflection { opacity:.1; }
+.crt-intro .crt-scanlines { opacity:.08; }
+.crt-intro .crt-rgb-fringe { opacity:.035; }
+.crt-intro .crt-vignette { opacity:.16; }
+
+@media (min-width:1500px) {
+  .panem-capitol-station.panem-computer-station { grid-template-columns:230px minmax(0,1fr); }
+}
+@media (max-width:1050px) {
+  .panem-capitol-station.panem-computer-station {
+    grid-template-columns:158px minmax(0,1fr);
+    grid-template-rows:64px minmax(0,1fr) 142px;
+  }
+  .panem-computer-sidebar { padding:14px 8px 9px; }
+  .panem-computer-display { padding:8px 9px 6px; }
+  .panem-computer-base { grid-template-columns:minmax(120px,.72fr) minmax(200px,1.5fr) minmax(128px,.72fr); gap:8px; }
+  .panem-computer-key { min-height:14px; font-size:5px; }
+  .panem-computer-control { min-width:52px; min-height:48px; }
+  .panem-program-content .reaping-contact-sheet { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  .panem-capitol-station.panem-computer-station {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:58px auto minmax(0,1fr) auto;
+    grid-template-areas:"header" "rail" "display" "keyboard";
+    width:100%; height:auto; min-height:100svh; overflow:visible;
+    padding:7px 7px max(7px,env(safe-area-inset-bottom));
+  }
+  .panem-computer-header {
+    grid-template-columns:minmax(0,1fr) auto; gap:5px;
+    min-height:58px; padding:5px 8px;
+  }
+  .panem-computer-seal { width:32px; height:32px; flex-basis:32px; }
+  .panem-computer-seal img { width:25px; height:25px; }
+  .panem-computer-brand-copy strong { font-size:9px; letter-spacing:.1em; }
+  .panem-computer-brand-copy small { font-size:5px; letter-spacing:.06em; }
+  .panem-computer-model { display:none; }
+  .panem-computer-system { font-size:5px; letter-spacing:.05em; }
+  .panem-computer-system small { font-size:5px; }
+  .panem-computer-sidebar {
+    flex-direction:row; align-items:center; gap:7px;
+    min-height:56px; padding:6px 8px; border-top:0; overflow:hidden;
+  }
+  .panem-computer-sidebar-heading { gap:2px; padding:0 8px 0 0; border:0; border-right:1px solid rgba(54,51,41,.35); }
+  .panem-computer-sidebar-heading span { font-size:5px; }
+  .panem-computer-sidebar-heading strong { font-size:9px; }
+  .panem-computer-program-list { display:flex; flex:1; min-width:0; }
+  .panem-computer-program { grid-template-columns:20px 9px minmax(0,1fr); gap:4px; padding:8px 7px; }
+  .panem-computer-program-number { font-size:7px; }
+  .panem-computer-program-copy strong { font-size:7px; }
+  .panem-computer-program-copy small { font-size:5px; }
+  .panem-computer-sidebar-register { display:none; }
+  .panem-computer-sidebar-foot { padding:5px 0 5px 6px; border:0; white-space:nowrap; font-size:5px; }
+  .panem-computer-display { min-height:0; padding:7px 5px 5px; }
+  .panem-computer-display-top { min-height:12px; font-size:5px; letter-spacing:.06em; }
+  .panem-computer-display-top strong { font-size:6px; }
+  .panem-computer-bezel { min-height:0; padding:5px; }
+  .panem-computer-glass { min-height:clamp(420px,calc(100svh - 260px),900px); border-width:4px; }
+  .panem-computer-screenbar { flex-basis:20px; gap:4px; padding:0 6px; font-size:5px; letter-spacing:.06em; }
+  .panem-computer-screenbar strong { font-size:5px; }
+  .panem-computer-screen-foot { flex-basis:16px; font-size:5px; letter-spacing:.05em; }
+  .panem-computer-display-brand { font-size:5px; letter-spacing:.05em; }
+  .panem-computer-display-brand strong { font-size:7px; }
+  .panem-computer-base {
+    grid-template-columns:minmax(0,1fr) auto; gap:6px; padding:7px 8px;
+    border-top-width:2px;
+  }
+  .panem-computer-base-status { display:flex; align-items:center; gap:8px; }
+  .panem-computer-drive { gap:2px; padding-left:5px; }
+  .panem-computer-drive span,.panem-computer-drive small { font-size:5px; }
+  .panem-computer-drive strong { font-size:9px; }
+  .panem-computer-drive-slot,.panem-computer-indicators { display:none; }
+  .panem-computer-keyboard { display:none; }
+  .panem-computer-controls { gap:4px; }
+  .panem-computer-control { min-width:56px; min-height:46px; gap:3px; }
+  .panem-computer-control strong { font-size:6px; }
+  .panem-computer-control small { font-size:5px; }
+  .panem-computer-maker { display:none; }
+  .panem-program-content .content,.panem-program-content .multiplayer-content { padding:13px 10px; }
+  .panem-program-content .capitol-tv-lead-layout { grid-template-columns:1fr; }
+  .panem-program-content .capitol-tv-lead-screen { min-height:300px; border-right:1px solid #7d6747; }
+  .panem-program-content .capitol-tv-editorial-rail { border-left:1px solid #6e5c40; }
+  .panem-program-content .capitol-tv-programmes-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-program-content .capitol-tv-program { min-height:116px; border-bottom:1px solid rgba(183,153,103,.3); }
+  .panem-program-content .capitol-tv-district-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .panem-program-content .district-tuning-console { grid-template-columns:1fr; }
+  .panem-program-content .district-frequency-bank { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .panem-program-content .reaping-poster { grid-template-columns:1fr; }
+  .panem-program-content .reaping-contact-sheet { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .panem-program-content .sponsor-drop-map { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-program-content .simulation-metrics { grid-template-columns:repeat(2,1fr); }
+}
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
+  .panem-capitol-station.panem-computer-station {
+    grid-template-columns:124px minmax(0,1fr);
+    grid-template-rows:48px minmax(0,1fr) 86px;
+    grid-template-areas:"header header" "rail display" "keyboard keyboard";
+    height:100svh; min-height:0; overflow:hidden;
+    padding:4px 6px 0;
+  }
+  .panem-computer-header { min-height:48px; padding:3px 8px; }
+  .panem-computer-seal { width:27px; height:27px; flex-basis:27px; }
+  .panem-computer-seal img { width:21px; height:21px; }
+  .panem-computer-brand-copy strong { font-size:8px; }
+  .panem-computer-brand-copy small { font-size:5px; }
+  .panem-computer-sidebar { flex-direction:column; align-items:stretch; padding:8px 5px; gap:8px; }
+  .panem-computer-sidebar-heading strong { font-size:9px; }
+  .panem-computer-program { padding:6px 4px; }
+  .panem-computer-program-copy strong { font-size:6px; }
+  .panem-computer-program-copy small { display:none; }
+  .panem-computer-sidebar-foot { display:none; }
+  .panem-computer-display { padding:4px; }
+  .panem-computer-bezel { padding:4px; }
+  .panem-computer-glass { min-height:0; }
+  .panem-computer-screenbar { flex-basis:17px; }
+  .panem-computer-screen-foot { flex-basis:13px; }
+  .panem-computer-base { grid-template-columns:118px minmax(0,1fr) 110px; gap:7px; padding:5px 8px; }
+  .panem-computer-base-status { gap:4px; }
+  .panem-computer-drive span,.panem-computer-drive small { font-size:4px; }
+  .panem-computer-drive strong { font-size:8px; }
+  .panem-computer-drive-slot { height:6px; }
+  .panem-computer-indicators { display:none; }
+  .panem-computer-keyboard { padding:4px 6px; gap:2px; }
+  .panem-computer-key-row { gap:2px; }
+  .panem-computer-key { min-height:10px; font-size:4px; padding:0; }
+  .panem-computer-control { min-width:43px; min-height:38px; padding:2px; }
+  .panem-computer-control strong { font-size:5px; }
+  .panem-computer-control small { font-size:4px; }
+  .panem-computer-maker { display:none; }
+  .panem-program-content .content,.panem-program-content .multiplayer-content { padding:7px 9px; }
+}
+@media (max-width:760px) {
+  .crt-intro .crt-tube { width:96vw; height:91svh; min-height:0; grid-template-rows:minmax(0,1fr) 34px; padding:6px; border-width:9px; border-radius:12px; }
+  .crt-intro .crt-tube::after { font-size:5px; letter-spacing:.12em; }
+  .crt-intro .crt-broadcast,.crt-intro .crt-tuning,.crt-intro .crt-title-screen { border-width:3px; }
+  .crt-intro .crt-broadcast-header { top:7px; left:7px; right:7px; font-size:6px; }
+  .crt-intro .crt-broadcast-controls { bottom:7px; left:7px; right:7px; }
+  .crt-intro .crt-play-button { min-height:34px; }
+  .crt-intro .crt-title-identity h1 { font-size:clamp(30px,8vw,64px); }
+  .crt-intro .crt-title-slogan,.crt-intro .crt-title-footer { font-size:6px; }
+}
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
+  .crt-intro .crt-tube { width:95vw; height:94svh; min-height:0; grid-template-rows:minmax(0,1fr) 24px; padding:5px; border-width:7px; }
+  .crt-intro .crt-tube::after { font-size:4px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .panem-computer-program { transition:none; }
+}
