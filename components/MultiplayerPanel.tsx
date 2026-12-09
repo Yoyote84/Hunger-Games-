@@ -344,7 +344,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   if (!isSupabaseConfigured()) return <section className="panel-card multiplayer-card" hidden={!active}>
     <span className="eyebrow">ÉTAPE 5 · CONNEXION MULTIJOUEUR</span><h2>Le Capitole attend sa liaison.</h2>
     <p>Le code multijoueur est intégré, mais Supabase n'est pas encore configuré sur l'hébergement.</p>
-    <p>Ajoute <code>NEXT_PUBLIC_SUPABASE_URL</code> et <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> dans les variables d'environnement de Vercel, puis exécute la migration SQL fournie dans <code>supabase/migrations</code>.</p>
+    <p>Ajoute <code>NEXT_PUBLIC_SUPABASE_URL</code> et <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> dans les variables de build de Cloudflare Pages, puis exécute la migration SQL fournie dans <code>supabase/migrations</code>.</p>
   </section>;
 
   return <section className="content multiplayer-content" hidden={!active}>

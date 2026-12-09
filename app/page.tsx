@@ -2,7 +2,7 @@
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
-import { chooseIntroVideo } from "@/lib/intro";
+import { chooseIntroVideo, INTRO_VIDEO_PATHS } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
 import {
   createId,
@@ -53,6 +53,7 @@ export default function Home() {
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
+  const [introLeaving, setIntroLeaving] = useState(false);
   const [introMuted, setIntroMuted] = useState(true);
   const [autoPaused, setAutoPaused] = useState(false);
   const [cannonSoundEnabled, setCannonSoundEnabled] = useState(false);
@@ -242,6 +243,7 @@ export default function Home() {
   const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, game.tributes, mentorDistrict) : 0;
   const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, game.tributes, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
+  const introChannelIndex = Math.max(0, INTRO_VIDEO_PATHS.findIndex((path) => path === introVideoSrc));
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -497,8 +499,22 @@ export default function Home() {
   }
 
   function closeIntro() {
+    if (introLeaving) return;
     if (introVideo.current) introVideo.current.pause();
-    setIntroVisible(false);
+    setIntroLeaving(true);
+    window.setTimeout(() => {
+      setIntroVisible(false);
+      setIntroLeaving(false);
+    }, 480);
+  }
+
+  function tuneIntroChannel() {
+    const currentIndex = INTRO_VIDEO_PATHS.indexOf(introVideoSrc as (typeof INTRO_VIDEO_PATHS)[number]);
+    const nextIndex = (currentIndex + 1 + INTRO_VIDEO_PATHS.length) % INTRO_VIDEO_PATHS.length;
+    if (introVideo.current) introVideo.current.pause();
+    setIntroMuted(true);
+    setIntroVideoUnavailable(false);
+    setIntroVideoSrc(INTRO_VIDEO_PATHS[nextIndex]);
   }
 
   function toggleIntroSound() {
@@ -811,7 +827,7 @@ export default function Home() {
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
 
   return (
-    <main className="app-shell" data-theme={siteTheme} style={appearanceStyle}>
+    <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : "app-shell"} data-theme={siteTheme} style={appearanceStyle}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">E</div>
@@ -884,94 +900,118 @@ export default function Home() {
         )}
 
         {activeTab === "dashboard" && gameMode === "solo" && (
-          <div className="content">
-            <div className="page-heading">
-              <div>
-                <div className="eyebrow">BIENVENUE DANS L'ARENE</div>
-                <h1>Prepare tes <em>Jeux.</em></h1>
-                <p>Compose les tributs et configure la prochaine simulation.</p>
+          <div className="capitol-lobby">
+            <div className="capitol-lobby-backdrop" aria-hidden="true">
+              <video autoPlay muted loop playsInline preload="metadata" poster="/media/Images%20fond.jpg">
+                <source src="/media/Panem.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div className="capitol-lobby-grain" aria-hidden="true" />
+
+            <header className="capitol-lobby-header">
+              <div className="capitol-identity">
+                <span className="capitol-identity-seal">E</span>
+                <span><strong>L’EXPIATION</strong><small>OFFICE DES JEUX · PANEM</small></span>
               </div>
-              <button className="button button-primary" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>Composer les tributs <span>→</span></button>
-            </div>
+              <div className="capitol-broadcast-status">
+                <i className="capitol-signal-light" />
+                <span>TRANSMISSION STABLE</span>
+                <b>·</b>
+                <span>50e ÉDITION</span>
+              </div>
+              <button
+                className="capitol-replay-button"
+                type="button"
+                onClick={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}
+              >
+                <span aria-hidden="true">◉</span> REVOIR LA TRANSMISSION
+              </button>
+            </header>
 
-            <section className="game-mode-picker" aria-label="Choisir le mode de jeu">
-              <article className="game-mode-card panel-card game-mode-card-active">
-                <div>
-                  <span className="eyebrow">MODE INDIVIDUEL</span>
-                  <h2>Partie solo</h2>
-                  <p>Joue à ton rythme, compose ton propre groupe de tributs et conserve tes personnages dans une sauvegarde personnelle sur cet appareil.</p>
-                  <span className="game-mode-detail">{game.tributes.filter((tribute) => tribute.name.trim()).length} personnage(s) dans ta collection solo</span>
+            <div className="capitol-lobby-main">
+              <section className="capitol-hero">
+                <div className="capitol-eyebrow"><span /> PROGRAMME OFFICIEL · ÉDITION DE L’EXPIATION</div>
+                <h1>QUE LES JEUX<br /><em>COMMENCENT.</em></h1>
+                <p className="capitol-hero-copy">
+                  Panem vous regarde. Prépare les tributs, rassemble les districts et prends le contrôle d’une édition où chaque décision peut changer le récit.
+                </p>
+                <div className="capitol-hero-actions">
+                  <button
+                    className="capitol-primary-action"
+                    type="button"
+                    onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}
+                    disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
+                  >
+                    <span>{simulation ? (simulation.status === "finished" ? "Consulter les Jeux" : "Reprendre les Jeux") : "Préparer la Moisson"}</span>
+                    <b aria-hidden="true">↗</b>
+                  </button>
+                  <button className="capitol-secondary-action" type="button" onClick={() => switchGameMode("multijoueur")}>
+                    <span className="capitol-secondary-mark" aria-hidden="true">◎</span>
+                    Rejoindre une édition en direct
+                  </button>
                 </div>
-                <button className="button button-primary" onClick={() => switchGameMode("solo")}>Continuer en solo</button>
-              </article>
-              <article className="game-mode-card panel-card">
-                <div>
-                  <span className="eyebrow">PARTIE PARTAGÉE</span>
-                  <h2>Multijoueur</h2>
-                  <p>Crée un salon ou rejoins celui d'un ami avec un code. Chaque tribut appartient à cette partie et la simulation est synchronisée entre les appareils.</p>
-                  <span className="game-mode-detail">Aucun personnage de ta sauvegarde solo n'est importé.</span>
-                </div>
-                <button className="button button-outline" onClick={() => switchGameMode("multijoueur")}>Créer ou rejoindre un salon</button>
-              </article>
-            </section>
 
-            <div className="stats-grid">
-              <article className="metric-card">
-                <span className="metric-caption">TRIBUTS NOMMES</span>
-                <div className="metric-value">{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></div>
-                <div className="metric-foot">{slotsToFill === 0 && selectedCount === game.settings.tributeLimit ? "Tous les participants sont prêts" : slotsToFill + " fiche(s) à personnaliser"}</div>
-              </article>
-              <article className="metric-card">
-                <span className="metric-caption">DISTRICTS</span>
-                <div className="metric-value">{DISTRICT_COUNT}</div>
-                <div className="metric-foot">Les 12 districts de Panem sont disponibles</div>
-              </article>
-              <article className="metric-card">
-                <span className="metric-caption">MORTALITE</span>
-                <div className="metric-value metric-word">Normale</div>
-                <div className="metric-foot">Parametre initial de la simulation</div>
-              </article>
-              <article className="metric-card">
-                <span className="metric-caption">ETAT DE LA PARTIE</span>
-                <div className="metric-value metric-word">{!simulation ? "Preparation" : simulation.status === "finished" ? "Terminee" : "En cours"}</div>
-                <div className="metric-foot"><span className="mini-dot" /> {!simulation ? "Partie non demarree" : "Jour " + simulation.day + " · " + livingTributes.length + " survivant(s)"}</div>
-              </article>
-            </div>
-
-            <div className="dashboard-columns">
-              <section className="panel-card roster-panel">
-                <div className="section-heading">
-                  <div><span className="eyebrow">PARTICIPANTS</span><h2>{game.settings.tributeLimit} emplacements retenus</h2></div>
-                  <button className="text-button" onClick={() => setActiveTab("tributes")}>Tout afficher →</button>
-                </div>
-                <div className="roster-grid">
-                  {game.tributes.filter((tribute) => tribute.selectedForGame).slice(0, 12).map((tribute, index) => (
-                    <button className="roster-slot" key={tribute.id} onClick={() => openEditor(tribute)}>
-                      <span className="slot-number">{String(index + 1).padStart(2, "0")}</span>
-                      <span className="slot-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
-                      <span className="slot-copy"><strong>{tribute.name || "Emplacement libre"}</strong><small>District {tribute.district}</small></span>
-                      <span className={tribute.name ? "slot-state filled" : "slot-state"}>{tribute.name ? "PRET" : "A CREER"}</span>
-                    </button>
-                  ))}
+                <div className="capitol-roster-readout">
+                  <div className="capitol-readout-heading">
+                    <span>TRIBUTS IDENTIFIÉS</span>
+                    <strong>{String(namedCount).padStart(2, "0")} <small>/ {game.settings.tributeLimit}</small></strong>
+                  </div>
+                  <div
+                    className="capitol-progress-track"
+                    role="progressbar"
+                    aria-label="Tributs identifiés pour la prochaine édition"
+                    aria-valuemin={0}
+                    aria-valuemax={game.settings.tributeLimit}
+                    aria-valuenow={namedCount}
+                  >
+                    <span style={{ width: Math.min(100, Math.round((namedCount / Math.max(1, game.settings.tributeLimit)) * 100)) + "%" }} />
+                  </div>
+                  <div className="capitol-readout-foot">
+                    <span>{slotsToFill === 0 ? "LES INSCRIPTIONS SONT COMPLÈTES" : slotsToFill + " DOSSIER(S) EN ATTENTE"}</span>
+                    <span>{game.settings.tributeLimit} PLACES OFFICIELLES</span>
+                  </div>
                 </div>
               </section>
 
-              <aside className="panel-card arena-card">
-                <div className="arena-art"><div className="arena-sun" /><div className="arena-tree tree-one" /><div className="arena-tree tree-two" /><div className="arena-tree tree-three" /><span>{simulation ? "ARÈNE TIRÉE AU SORT" : "APERÇU ALÉATOIRE"}</span></div>
-                <div className="arena-info">
-                  <span className="eyebrow">{simulation ? "ARÈNE ACTUELLE" : "PROCHAINE ARÈNE"}</span>
-                  <h2>{simulation ? simulation.arena.biomeName : "12 biomes possibles"}</h2>
-                  <p>{simulation ? simulation.arena.arenaName + " · " + simulation.arena.weather.label : "Chaque partie reçoit un biome, des ressources, des dangers et une météo propres au tirage."}</p>
-                  <div className="arena-tags"><span>12 biomes</span><span>{game.settings.weather ? "Météo dynamique" : "Météo désactivée"}</span></div>
+              <aside className="capitol-command">
+                <div className="capitol-command-header">
+                  <div><span>CONSOLE DE DIRECTION</span><strong>Accès aux secteurs</strong></div>
+                  <span className="capitol-command-count">04 <small>CANAUX</small></span>
+                </div>
+                <div className="capitol-station-list">
+                  <button className="capitol-station" type="button" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
+                    <span className="capitol-station-index">01</span>
+                    <span className="capitol-station-copy"><strong>LA MOISSON</strong><small>Dossiers des tributs · {namedCount}/{game.settings.tributeLimit} identifiés</small></span>
+                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  </button>
+                  <button className="capitol-station" type="button" onClick={() => setActiveTab("foundation")}>
+                    <span className="capitol-station-index">02</span>
+                    <span className="capitol-station-copy"><strong>LES DISTRICTS</strong><small>Cartographie et fondation de Panem</small></span>
+                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  </button>
+                  <button className="capitol-station" type="button" onClick={() => setActiveTab("simulation")}>
+                    <span className="capitol-station-index">03</span>
+                    <span className="capitol-station-copy"><strong>L’ARÈNE</strong><small>{simulation ? (simulation.status === "finished" ? "Édition terminée · consulter le récit" : "Jour " + simulation.day + " · " + livingTributes.length + " survivant(s)") : "Biomes, dangers et préparation des Jeux"}</small></span>
+                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  </button>
+                  <button className="capitol-station" type="button" onClick={() => setActiveTab("settings")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
+                    <span className="capitol-station-index">04</span>
+                    <span className="capitol-station-copy"><strong>LA RÉGIE</strong><small>Règles, rythme et contrôle de l’édition</small></span>
+                    <span className="capitol-station-arrow" aria-hidden="true">↗</span>
+                  </button>
+                </div>
+                <div className="capitol-command-readout">
+                  <div><span>ÉTAT DE L’ÉDITION</span><strong>{!simulation ? "EN PRÉPARATION" : simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JEUX EN COURS"}</strong></div>
+                  <div className="capitol-command-signal"><i /> {ready ? "DONNÉES LOCALES DISPONIBLES" : "INITIALISATION DU SYSTÈME"}</div>
                 </div>
               </aside>
             </div>
 
-            <section className="preparation-strip">
-              <div className="strip-icon">✦</div>
-              <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "Personnalise les " + game.settings.tributeLimit + " participants avant de lancer les Jeux."}</p></div>
-              <button className="button button-outline" onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}>{simulation ? "Voir la simulation" : "Préparer les tributs"}</button>
-            </section>
+            <footer className="capitol-lobby-footer">
+              <span>CAPITOL BROADCAST NETWORK <b>·</b> 001</span>
+              <span><i /> {simulation ? (simulation.status === "finished" ? "ARCHIVES DE L’ÉDITION PRÊTES" : "SURVEILLANCE DE L’ARÈNE ACTIVE") : "EN ATTENTE DU SIGNAL DE DÉPART"}</span>
+              <span>ORDRE · PROSPÉRITÉ · UNITÉ</span>
+            </footer>
           </div>
         )}
 
@@ -1574,7 +1614,7 @@ export default function Home() {
       )}
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
       {introEnabled && introVisible && (
-        <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction de L’Expiation">
+        <section className={introLeaving ? "intro-screen is-leaving" : "intro-screen"} data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction de L’Expiation">
           <div className="intro-grain" aria-hidden="true" />
           <div className="intro-topline">
             <span>L’EXPIATION <b>·</b> PANEM</span>
@@ -1584,6 +1624,7 @@ export default function Home() {
           <div className="intro-layout">
             <div className="intro-copy">
               <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>E</b></div>
+              <div className="intro-transmission-line"><i /> <span>TRANSMISSION EN DIRECT</span><b>50e ÉDITION</b></div>
               <p className="intro-kicker">TRANSMISSION OFFICIELLE DE L’EXPIATION</p>
               <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
               <p className="intro-description">Bienvenue dans L’Expiation. Crée tes tributs, réunis tes districts et assiste à une édition des Jeux dont le récit est entièrement imprévisible.</p>
@@ -1631,9 +1672,16 @@ export default function Home() {
                 </div>
                 <div className="intro-tv-control-panel">
                   <div className="intro-tv-speaker" aria-hidden="true" />
-                  <span className="intro-tv-channel" aria-hidden="true">01 · PANEM</span>
+                  <span className="intro-tv-channel" aria-hidden="true">{String(introChannelIndex + 1).padStart(2, "0")} · PANEM</span>
                   <div className="intro-tv-knobs">
-                    <span className="intro-tv-knob" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="intro-tv-knob intro-tv-tune-button"
+                      onClick={tuneIntroChannel}
+                      disabled={!introVideoSrc}
+                      aria-label="Changer de canal télévisé"
+                      title="Changer de canal"
+                    ><span aria-hidden="true">↻</span></button>
                     <button
                       type="button"
                       className="intro-tv-knob intro-tv-sound-button"
