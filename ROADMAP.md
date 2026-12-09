@@ -147,3 +147,8 @@ Après élimination complète de son district, un mentor peut transférer des cr
 ### Vérification du correctif roster — 9 décembre 2026
 
 Le commit 4efb27bce3f26ff478e5b316d501d2003fbad105 est vérifié : GitHub Actions #88 réussie (TypeScript, 38 tests, build Next.js) et déploiement Vercel Production READY. Le test réel à deux appareils reste à effectuer ; un nouveau salon est requis pour profiter du roster vierge.
+
+
+### Reprise et remplacement de salon
+
+L'organisateur peut détacher sa session locale tout en conservant la salle distante et son historique. Il peut ainsi créer une nouvelle salle propre sans supprimer l'ancienne. Le retour dans l'ancienne salle avec son code doit restaurer son rôle d'organisateur. Vérification CI et essai réel à deux appareils en attente.

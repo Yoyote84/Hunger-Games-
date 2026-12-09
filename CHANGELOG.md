@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 2026-12-09 — Sortie locale de l'organisateur
+
+- L'organisateur peut mettre un salon de côté sur son appareil sans supprimer les données distantes ni l'historique.
+- Il peut ensuite créer un nouveau salon ; revenir avec l'ancien code conserve son rôle d'organisateur.
+
+
 ## 2026-12-09 — Isolation du roster des parties multijoueurs
 
 - Une nouvelle salle ne reprend plus les personnages de la sauvegarde locale de l'organisateur.

@@ -318,3 +318,8 @@ Deux tests ont été ajoutés : isolation d'une sauvegarde locale de 13 personna
 - Vercel : déploiement Production READY sur ce même commit ; alias de production conservé.
 - Test réel à deux appareils : non encore effectué.
 - Pour cette correction, créer un nouveau salon. Les salons antérieurs conservent leur état stocké afin de préserver les parties et leur historique.
+
+
+### Sortie de salon de l'organisateur — 9 décembre 2026
+
+Un organisateur peut maintenant mettre le salon de côté sur son appareil sans supprimer la salle, son code, les membres enregistrés ni son historique. Son adhésion serveur est conservée afin qu'il puisse revenir avec le même code et retrouver son rôle d'organisateur. Après cette action, le formulaire de création d'une nouvelle salle est accessible. Cette sortie locale et la création d'un nouveau salon doivent encore passer les vérifications CI et un test réel.
