@@ -3019,3 +3019,27 @@ video {
   outline: none;
   box-shadow: none;
 }
+
+/* Le bouton d'entrée est ancré exactement sous le premier I du titre. */
+.crt-title-identity {
+  overflow: visible;
+}
+.crt-title-entry-anchor {
+  display: inline-block;
+}
+.crt-entry-image-button {
+  top: var(--crt-entry-anchor-top, 100%);
+  left: var(--crt-entry-anchor-left, 50%);
+  transform: translate(-50%, 0);
+}
+.crt-entry-image-button:hover {
+  transform: translate(-50%, -4px) scale(1.06);
+}
+.crt-entry-image-button:active {
+  transform: translate(-50%, 0) scale(.97);
+}
+@media (hover: none) and (pointer: coarse) {
+  .crt-entry-image-button:hover:not(:active) {
+    transform: translate(-50%, 0);
+  }
+}
