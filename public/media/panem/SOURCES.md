@@ -19,28 +19,13 @@ Licence : https://www.pexels.com/license/ — usage gratuit autorisé dans les s
 - District 11 — Damir K, « Tractor Harvesting in a Golden Wheat Field » : https://www.pexels.com/photo/tractor-harvesting-in-a-golden-wheat-field-33447908/
 - District 12 — Nici Gottstein, « Coal Mining and Processing Plant » : https://www.pexels.com/photo/coal-mining-and-processing-plant-10313427/
 
-## Emblèmes des districts
-
-Les douze sceaux sont les visuels de district associés aux supports promotionnels officiels du premier film. Les fichiers sont téléchargés sans redessin ni recréation depuis l'archive Symbols.com (fiche de symbole et attribution à Jesse Brauner). Chaque sceau possède sa page individuelle sur Symbols.com. Les visuels restent des créations protégées par leurs ayants droit ; cette mention documente la provenance et ne constitue pas une licence commerciale.
-
-- District 01 : https://www.symbols.com/symbol/district-1
-- District 02 : https://www.symbols.com/symbol/district-2
-- District 03 : https://www.symbols.com/symbol/district-3
-- District 04 : https://www.symbols.com/symbol/district-4
-- District 05 : https://www.symbols.com/symbol/district-5
-- District 06 : https://www.symbols.com/symbol/district-6
-- District 07 : https://www.symbols.com/symbol/district-7
-- District 08 : https://www.symbols.com/symbol/district-8
-- District 09 : https://www.symbols.com/symbol/district-9
-- District 10 : https://www.symbols.com/symbol/district-10
-- District 11 : https://www.symbols.com/symbol/district-11
-- District 12 : https://www.symbols.com/symbol/district-12
-
 ## Affiches des sceaux de district
 
-Les douze affiches sont les visuels promotionnels des sceaux de district du premier film, repris depuis la galerie Fandango « The Hunger Games District Seals ». Cette galerie identifie les douze activités et présente les sceaux : https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361. Une publication d'octobre 2011 attribue la série des affiches de district à la campagne Facebook des districts de The Hunger Games : https://www.dreadcentral.com/news/27669/the-hunger-games-image-gallery-of-all-the-district-seals/.
+Les fichiers district-01-poster.jpg à district-12-poster.jpg sont les affiches promotionnelles complètes des sceaux des districts du premier film. Ils proviennent de la galerie Fandango « The Hunger Games District Seals » : https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361. La publication d'époque qui documente la série attribue les douze sceaux aux supports des districts de The Hunger Games : https://www.dreadcentral.com/news/27669/the-hunger-games-image-gallery-of-all-the-district-seals/.
 
-Les deux images Capitol TV 2026 sont téléchargées depuis le site d'univers de campagne : https://capitol.tv/. Les images et marques restent la propriété de leurs ayants droit. Ces références documentent la provenance ; elles ne constituent pas une licence commerciale.
+Les sceaux sont affichés tels que publiés dans cette galerie : aucun pictogramme n'est redessiné ou généré. Les affiches, logos et marques restent la propriété de leurs ayants droit ; la provenance n'accorde pas de licence de réutilisation commerciale.
+
+Les deux images Capitol TV 2026 sont téléchargées depuis le site d'univers de campagne : https://capitol.tv/. Elles restent soumises aux droits de leurs ayants droit.
 
 ## Séquences vidéo
 
