@@ -146,8 +146,8 @@ export default function Home() {
         const identityRect = identity.getBoundingClientRect();
         const letterRect = letter.getBoundingClientRect();
         setCrtEntryAnchor({
-          left: letterRect.left + letterRect.width / 2 - identityRect.left,
-          top: letterRect.bottom - identityRect.top + Math.max(10, letterRect.height * 0.35)
+          left: letterRect.left - identityRect.left,
+          top: letterRect.top + letterRect.height / 2 - identityRect.top
         });
       });
     };

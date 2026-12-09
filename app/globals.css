@@ -3030,16 +3030,16 @@ video {
 .crt-entry-image-button {
   top: var(--crt-entry-anchor-top, 100%);
   left: var(--crt-entry-anchor-left, 50%);
-  transform: translate(-50%, 0);
+  transform: translate(-100%, -50%);
 }
 .crt-entry-image-button:hover {
-  transform: translate(-50%, -4px) scale(1.06);
+  transform: translate(-100%, calc(-50% - 4px)) scale(1.06);
 }
 .crt-entry-image-button:active {
-  transform: translate(-50%, 0) scale(.97);
+  transform: translate(-100%, -50%) scale(.97);
 }
 @media (hover: none) and (pointer: coarse) {
   .crt-entry-image-button:hover:not(:active) {
-    transform: translate(-50%, 0);
+    transform: translate(-100%, -50%);
   }
 }
