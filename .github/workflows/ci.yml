@@ -24,7 +24,7 @@ jobs:
         run: npm install
       - name: Verifier TypeScript
         run: npm run typecheck
-      - name: Vérifier l’indépendance des interfaces Capitol TV
+      - name: Vérifier les interfaces de l’ordinateur Panem
         run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
         run: npm run test:narrative
