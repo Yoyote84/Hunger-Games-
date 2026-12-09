@@ -1036,7 +1036,7 @@ export default function Home() {
         gameMode={gameMode}
         brandTitle={brandTitle || "L'EXPIATION"}
         brandSubtitle={brandSubtitle || "MULTIJOUEUR"}
-        saveText={!ready ? "INITIALISATION DU RÉCEPTEUR" : gameMode === "solo" ? "SAUVEGARDE LOCALE" : multiplayerSession ? "SESSION SYNCHRONISÉE" : "RÉSEAU EN ATTENTE"}
+        saveText={!ready ? "INITIALISATION DU TERMINAL" : gameMode === "solo" ? "SAUVEGARDE LOCALE" : multiplayerSession ? "SESSION SYNCHRONISÉE" : "RÉSEAU EN ATTENTE"}
         roleText={multiplayerSession?.role === "joueur" ? "MENTOR" : multiplayerSession?.role === "spectateur" ? "OBSERVATEUR" : "MAÎTRE DE L’ÉDITION"}
         gamepadConnected={gamepadConnected}
         soundEnabled={interfaceSoundEnabled}
@@ -1086,7 +1086,7 @@ export default function Home() {
         {activeTab === "dashboard" && (
           <div className="hunger-games-mode-screen">
             <header className="hunger-games-mode-heading">
-              <span className="eyebrow">CAPITOL TV · PANEM · 50e ÉDITION</span>
+              <span className="eyebrow">TERMINAL CENTRAL · PANEM · 50e ÉDITION</span>
               <h1>HUNGER <em>GAMES</em></h1>
               <p>Choisis ton mode de jeu. Tu pourras ensuite créer tes tributs, préparer ton édition et lancer les Jeux.</p>
             </header>
@@ -1110,7 +1110,7 @@ export default function Home() {
         {activeTab === "foundation" && (
           <div className="content archive-station">
             <header className="archive-station-masthead">
-              <div><span className="eyebrow">CAPITOL TV · SERVICE DES ARCHIVES</span><h1>Les mémoires <em>de Panem.</em></h1><p>Registre officiel de la cinquantième Expiation.</p></div>
+              <div><span className="eyebrow">BASE DE DONNÉES · ARCHIVES DU CAPITOLE</span><h1>Les mémoires <em>de Panem.</em></h1><p>Registre officiel de la cinquantième Expiation.</p></div>
               <div className="archive-station-seal"><span>50</span><small>ÉDITION<br />NATIONALE</small></div>
             </header>
             <section className="archive-film-reel" aria-label="Film d'archives du Capitole">
@@ -1119,14 +1119,14 @@ export default function Home() {
               <div className="archive-film-copy">
                 <span>FILM D’ARCHIVES · PANEM · 50e ÉDITION</span>
                 <h2>Un pays.<br /><em>Douze districts.</em></h2>
-                <p>Les images officielles, les dossiers des participants et les précédentes transmissions de la cérémonie sont conservés dans le registre national.</p>
+                <p>Les images officielles, les dossiers des participants et les précédentes éditions de la cérémonie sont conservés dans le registre national.</p>
                 <button className="archive-film-action" type="button" onClick={() => setActiveTab("districts")}>Consulter les secteurs <b>→</b></button>
               </div>
               <div className="archive-film-counter"><b>50</b><span>ANNÉES DE JEUX<br />ENREGISTRÉES</span></div>
               <div className="archive-film-caption"><span>ARCHIVE PANEM · BANDE 050-A</span><span>LECTURE ANALOGIQUE · IMAGE D’ORIGINE</span></div>
             </section>
             <section className="archive-edition-ledger" aria-label="État des registres">
-              <div className="archive-ledger-heading"><span>ÉTAT DES REGISTRES</span><span>CANAL 01 · PANEM</span></div>
+              <div className="archive-ledger-heading"><span>ÉTAT DES REGISTRES</span><span>INDEX 01 · PANEM</span></div>
               <div className="archive-ledger-numbers">
                 <div><strong>{String(namedCount).padStart(2, "0")}<small> / {String(game.settings.tributeLimit).padStart(2, "0")}</small></strong><span>TRIBUTS IDENTIFIÉS</span></div>
                 <div><strong>{String(selectedCount).padStart(2, "0")}</strong><span>PARTICIPANTS RETENUS</span></div>
@@ -1140,13 +1140,13 @@ export default function Home() {
               </div>
             </section>
             <section className="archive-channel-guide">
-              <div className="archive-guide-heading"><span className="eyebrow">PROGRAMMES CONSERVÉS</span><h2>Choisir une transmission</h2><p>Chaque canal ouvre un poste différent du dispositif des Jeux.</p></div>
-              <button className="archive-program archive-program-reaping" type="button" onClick={() => setActiveTab("tributes")}><span className="archive-program-image" /><span className="archive-program-index">CANAL 03 · LA MOISSON</span><strong>Les tributs</strong><small>Portraits, inscriptions et dossiers individuels.</small><b>OUVRIR LE REGISTRE →</b></button>
-              <button className="archive-program archive-program-districts" type="button" onClick={() => setActiveTab("districts")}><span className="archive-program-image" /><span className="archive-program-index">CANAL 02 · PANEM</span><strong>Les districts</strong><small>Territoires, industries et transmissions locales.</small><b>RÉGLER LE CANAL →</b></button>
-              <button className="archive-program archive-program-arena" type="button" onClick={() => setActiveTab("simulation")}><span className="archive-program-image" /><span className="archive-program-index">CANAL 04 · LE DIRECT</span><strong>L’arène</strong><small>La retransmission des Jeux et la chronologie.</small><b>ACCÉDER AU DIRECT →</b></button>
+              <div className="archive-guide-heading"><span className="eyebrow">DOSSIERS CONSERVÉS</span><h2>Ouvrir un dossier</h2><p>Chaque module ouvre une section du système de gestion des Jeux.</p></div>
+              <button className="archive-program archive-program-reaping" type="button" onClick={() => setActiveTab("tributes")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 03 · LA MOISSON</span><strong>Les tributs</strong><small>Portraits, inscriptions et dossiers individuels.</small><b>OUVRIR LE REGISTRE →</b></button>
+              <button className="archive-program archive-program-districts" type="button" onClick={() => setActiveTab("districts")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 02 · PANEM</span><strong>Les districts</strong><small>Territoires, industries et données locales.</small><b>OUVRIR LE MODULE →</b></button>
+              <button className="archive-program archive-program-arena" type="button" onClick={() => setActiveTab("simulation")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><small>Suivi de l’arène et chronologie des événements.</small><b>OUVRIR L’ARÈNE →</b></button>
               <button className="archive-program archive-program-regie" type="button" onClick={() => setActiveTab("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><small>Règlement, rythme et conditions de l’édition.</small><b>OUVRIR LA RÉGIE →</b></button>
             </section>
-            <footer className="archive-station-footer"><span>CAPITOL TV · ARCHIVES NATIONALES</span><span>ORDRE · PROSPÉRITÉ · UNITÉ</span></footer>
+            <footer className="archive-station-footer"><span>PANEM · ARCHIVES NATIONALES</span><span>ORDRE · PROSPÉRITÉ · UNITÉ</span></footer>
           </div>
         )}
 
@@ -1154,7 +1154,7 @@ export default function Home() {
         {activeTab === "districts" && (
           <div className="content district-broadcast-station" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
             <header className="district-station-masthead">
-              <div><span className="eyebrow">CAPITOL TV · CANAL 02 · RÉSEAU DES DISTRICTS</span><h1>Les douze <em>secteurs.</em></h1><p>Sélectionne une fréquence pour recevoir la transmission officielle de son territoire.</p></div>
+              <div><span className="eyebrow">BASE DE DONNÉES · INDEX DES DISTRICTS</span><h1>Les douze <em>secteurs.</em></h1><p>Sélectionne un district pour consulter sa fiche et ses données officielles.</p></div>
               <div className="district-tuner-status"><i /> RÉCEPTION ACTIVE <b>02 / 12</b></div>
             </header>
             <section className="district-tuning-console" aria-label="Sélecteur des chaînes des districts">
@@ -1176,7 +1176,7 @@ export default function Home() {
                 })}
               </div>
               <div className="district-receiver">
-                <div className="district-receiver-top"><span>CANAL LOCAL · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span><span><i /> À L’ANTENNE</span></div>
+                <div className="district-receiver-top"><span>DOSSIER LOCAL · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span><span><i /> DONNÉES LOCALES</span></div>
                 <div className="district-receiver-screen">
                   {selectedDistrict === 12 ? (
                     <video src="/media/panem/district-12-ruins.mp4" autoPlay loop muted playsInline preload="metadata" />
@@ -1202,7 +1202,7 @@ export default function Home() {
                     <button className="district-receiver-secondary" type="button" onClick={() => { setDistrictFilter("all"); setSearch(""); setActiveTab("tributes"); }}>Registre complet</button>
                   </div>
                 </div>
-                <div className="district-receiver-bottom"><span>CAPITOL TV · RÉSEAU NATIONAL</span><span>FRÉQUENCE {String(selectedDistrict).padStart(2, "0")} · SIGNAL STABLE</span></div>
+                <div className="district-receiver-bottom"><span>BASE TERRITORIALE · PANEM</span><span>SECTEUR {String(selectedDistrict).padStart(2, "0")} · DONNÉES DISPONIBLES</span></div>
               </div>
             </section>
           </div>
@@ -1213,7 +1213,7 @@ export default function Home() {
           <div className="content reaping-broadcast-studio">
             <section className="reaping-poster" aria-label="Présentation officielle des tributs">
               <div className="reaping-poster-copy">
-                <span className="reaping-poster-kicker">CAPITOL TV · CÉRÉMONIE DE LA MOISSON · CANAL 03</span>
+                <span className="reaping-poster-kicker">DOSSIER 03 · CÉRÉMONIE DE LA MOISSON</span>
                 <h2>Les visages de <em>la cinquantième.</em></h2>
                 <p>Chaque nom, chaque visage, chaque district : les candidats sont présentés au public de Panem.</p>
                 <div className="reaping-poster-stats">
@@ -1271,7 +1271,7 @@ export default function Home() {
                 );
               })}
             </div>
-            {visibleTributes.length === 0 && <div className="reaping-empty-signal"><strong>ABSENCE DE SIGNAL</strong><span>{isPlayer ? "Aucune inscription détectée. Crée ton dossier pour apparaître sur le canal de la Moisson." : "Aucun dossier ne correspond à la recherche."}</span></div>}
+            {visibleTributes.length === 0 && <div className="reaping-empty-signal"><strong>AUCUN DOSSIER</strong><span>{isPlayer ? "Aucune inscription détectée. Crée ton dossier pour apparaître dans le registre de la Moisson." : "Aucun dossier ne correspond à la recherche."}</span></div>}
           </div>
         )}
 
@@ -1289,7 +1289,7 @@ export default function Home() {
                 <span className="arena-opening-grid" />
               </div>
               <div className="arena-opening-copy">
-                <span className="arena-opening-kicker">CAPITOL TV · DIFFUSION DES JEUX</span>
+                <span className="arena-opening-kicker">TERMINAL D’ARÈNE · SUIVI DES JEUX</span>
                 <h2>{simulation ? simulation.arena.arenaName : "L’arène attend son premier signal."}</h2>
                 <p>{simulation ? simulation.arena.description : "Douze environnements possibles. Un seul terrain sera révélé au lancement de l’édition."}</p>
               </div>
@@ -1297,7 +1297,7 @@ export default function Home() {
             </section>
             <div className="page-heading">
               <div>
-                <div className="eyebrow">CANAL 04 · TRANSMISSION DE L’ARÈNE</div>
+                <div className="eyebrow">MODULE 04 · DONNÉES DE L’ARÈNE</div>
                 <h1>Le direct des <em>Jeux.</em></h1>
                 <p>Chaque partie reçoit une arène aléatoire : biome, météo, ressources et dangers influencent les événements préécrits.</p>
               </div>
@@ -1307,7 +1307,7 @@ export default function Home() {
             {!simulation ? (
               <div className="simulation-preflight">
                 <section className="panel-card simulation-launch-card">
-                  <span className="eyebrow">AVANT LE SIGNAL</span>
+                  <span className="eyebrow">AVANT LE LANCEMENT</span>
                   <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
                   <p>Une arène parmi douze est tirée au sort à chaque lancement. Son climat, ses ressources et ses dangers orientent les événements. Le moteur déroule ensuite les phases des Jeux.</p>
                   <div className="simulation-readiness">
@@ -1555,18 +1555,18 @@ export default function Home() {
             <div className="page-heading">
               <div>
                 <div className="eyebrow">RÉGIE DU CAPITOLE · PARAMÈTRES DE L’ÉDITION</div>
-                <h1>Paramètres de la <em>diffusion.</em></h1>
+                <h1>Paramètres du <em>terminal.</em></h1>
                 <p>Les valeurs initiales du projet sont conservees ici.</p>
               </div>
             </div>
 
             <section className="regie-console-hero" aria-label="État de la régie">
-              <div className="regie-console-title"><span>CAPITOL TV · SALLE DES MAÎTRES DU JEU</span><strong>CONSOLE DE DIFFUSION</strong><small>ÉDITION 50 · PANEM</small></div>
+              <div className="regie-console-title"><span>CENTRE DE CONTRÔLE · CAPITOLE</span><strong>CONSOLE DE GESTION</strong><small>ÉDITION 50 · PANEM</small></div>
               <div className="regie-instruments">
                 <div className="regie-instrument"><span>TRIBUTS PRÉVUS</span><strong>{String(game.settings.tributeLimit).padStart(2, "0")}</strong><i style={{ "--meter-value": Math.min(100, game.settings.tributeLimit / 48 * 100) + "%" } as CSSProperties} /></div>
                 <div className="regie-instrument"><span>SECTEURS</span><strong>12</strong><i style={{ "--meter-value": "100%" } as CSSProperties} /></div>
                 <div className="regie-instrument"><span>INTERVALLE</span><strong>{game.settings.eventIntervalSeconds}<small>SEC</small></strong><i style={{ "--meter-value": Math.max(8, Math.min(60, game.settings.eventIntervalSeconds)) / 60 * 100 + "%" } as CSSProperties} /></div>
-                <div className="regie-instrument regie-instrument-status"><span>TRANSMISSION</span><strong><i /> PRÊTE</strong><small>CANAL NATIONAL 01</small></div>
+                <div className="regie-instrument regie-instrument-status"><span>ÉTAT DU SYSTÈME</span><strong><i /> PRÊTE</strong><small>MODULE PRINCIPAL 01</small></div>
               </div>
             </section>
 
@@ -1607,7 +1607,7 @@ export default function Home() {
                 <div><strong>Sauvegarde sur cet appareil</strong><p>Conserve les fiches dans le navigateur actuel. Ce n'est pas encore une sauvegarde en ligne.</p></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.autoSave} onChange={(event) => updateSetting("autoSave", event.target.checked)} /><span /></label>
               </div>
-              <div className="settings-note"><strong>Textes de la diffusion</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
+              <div className="settings-note"><strong>Textes des événements</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
             </section>
 
             <section className="regie-picture-board">
@@ -1660,7 +1660,7 @@ export default function Home() {
           </div>
         )}
 
-        <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>CAPITOL TV · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
+        <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>SYSTÈME PANEM · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
       </PanemComputerShell>
 
       {draft && (
