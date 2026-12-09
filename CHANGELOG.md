@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-09 — Séparation des modes solo et multijoueur
+
+- Ajout de deux parcours distincts accessibles depuis la navigation : Partie solo et Multijoueur.
+- La partie solo conserve ses personnages et sa sauvegarde locale ; chaque salon multijoueur possède son propre état partagé.
+- La création d'un salon repart des réglages par défaut avec deux places et aucun tribut précréé.
+- Le passage au mode solo restaure la sauvegarde locale et détache l'appareil sans supprimer la salle ni son historique.
+- Les écrans tributs, simulation et configuration ne sont plus accessibles depuis le parcours multijoueur tant qu'aucun salon n'est rejoint.
+
+
 ## 2026-12-09 — Sortie locale de l'organisateur
 
 - L'organisateur peut mettre un salon de côté sur son appareil sans supprimer les données distantes ni l'historique.

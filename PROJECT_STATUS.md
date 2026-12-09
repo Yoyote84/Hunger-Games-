@@ -323,3 +323,12 @@ Deux tests ont été ajoutés : isolation d'une sauvegarde locale de 13 personna
 ### Sortie de salon de l'organisateur — 9 décembre 2026
 
 Un organisateur peut maintenant mettre le salon de côté sur son appareil sans supprimer la salle, son code, les membres enregistrés ni son historique. Son adhésion serveur est conservée afin qu'il puisse revenir avec le même code et retrouver son rôle d'organisateur. Après cette action, le formulaire de création d'une nouvelle salle est accessible. Cette sortie locale et la création d'un nouveau salon doivent encore passer les vérifications CI et un test réel.
+
+
+## Séparation des modes solo et multijoueur — 9 décembre 2026
+
+Deux parcours explicites sont ajoutés : **Partie solo** et **Multijoueur**. Le mode solo conserve ses fiches et sa sauvegarde locale sous la clé historique. Le mode multijoueur n'écrit plus dans cette sauvegarde ; il utilise une clé distincte par salon et ne permet pas de consulter les personnages solo lorsqu'aucun salon n'est rejoint. Un nouveau salon part des réglages par défaut, de deux places minimum et d'un roster vide.
+
+Le passage du multijoueur au solo restaure immédiatement la sauvegarde solo et détache cet appareil du salon sans supprimer le membre, le code, la salle ou son historique. Le joueur pourra revenir dans le salon en entrant de nouveau son code. Les parcours existants de création, inscription et simulation sont conservés.
+
+Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage des personnages/réglages. TypeScript, tests, build Vercel et essai réel multi-appareils à vérifier.

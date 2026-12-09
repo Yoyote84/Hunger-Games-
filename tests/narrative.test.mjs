@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
-import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, parseGame, registerPlayerTribute } from "../lib/model.ts";
+import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
@@ -454,6 +454,22 @@ test("une fiche joueur complète conserve portrait, statistiques, traits et rela
 
 
 
+
+test("les modes solo et multijoueur ont des sauvegardes distinctes", () => {
+  assert.equal(getGameStorageKey("solo"), STORAGE_KEY);
+  assert.equal(getGameStorageKey("multijoueur", "room-abc"), STORAGE_KEY + ":room:room-abc");
+  assert.equal(getGameStorageKey("multijoueur"), null);
+  assert.notEqual(getGameStorageKey("solo"), getGameStorageKey("multijoueur", "room-abc"));
+});
+
+test("une nouvelle partie multijoueur repart des réglages par défaut sans hériter du solo", () => {
+  const multiplayerGame = createMultiplayerRoomGame();
+  assert.equal(multiplayerGame.tributes.length, 0);
+  assert.equal(multiplayerGame.settings.tributeLimit, 2);
+  assert.equal(multiplayerGame.simulation, null);
+  assert.equal(multiplayerGame.settings.weather, true);
+});
+
 test("une nouvelle salle multijoueur n'importe aucun personnage de la sauvegarde locale", () => {
   const offlineGame = {
     ...createInitialGame(),
@@ -461,14 +477,14 @@ test("une nouvelle salle multijoueur n'importe aucun personnage de la sauvegarde
     tributes: makeTributes(13),
     simulation: null
   };
-  const roomGame = createMultiplayerRoomGame(offlineGame);
+  const roomGame = createMultiplayerRoomGame();
   assert.deepEqual(roomGame.tributes, []);
   assert.equal(roomGame.settings.tributeLimit, 2);
   assert.equal(roomGame.simulation, null);
 });
 
 test("une salle en ligne avec deux personnages créés lance exactement deux tributs", () => {
-  let roomGame = createMultiplayerRoomGame(createInitialGame());
+  let roomGame = createMultiplayerRoomGame();
   for (let index = 0; index < 2; index += 1) {
     roomGame = registerPlayerTribute(roomGame, {
       ...emptyTribute(index + 1),

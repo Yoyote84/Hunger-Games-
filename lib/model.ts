@@ -1,6 +1,14 @@
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
 
+export type GameMode = "solo" | "multijoueur";
+
+/** Retourne une clé de sauvegarde propre au mode et, en ligne, au salon. */
+export function getGameStorageKey(mode: GameMode, roomId?: string | null): string | null {
+  if (mode === "solo") return STORAGE_KEY;
+  return roomId ? STORAGE_KEY + ":room:" + roomId : null;
+}
+
 export const STAT_DEFINITIONS = [
   { key: "force", label: "Force", icon: "✦" },
   { key: "agilite", label: "Agilite", icon: "➶" },
@@ -232,9 +240,9 @@ export function createInitialGame(): GameState {
  * Elle démarre à deux participants minimum ; les fiches créées dans cette salle
  * remplissent ensuite la liste et font augmenter la limite automatiquement.
  */
-export function createMultiplayerRoomGame(source: GameState): GameState {
+export function createMultiplayerRoomGame(): GameState {
   return {
-    settings: { ...source.settings, tributeLimit: 2 },
+    settings: { ...DEFAULT_SETTINGS, tributeLimit: 2 },
     tributes: [],
     simulation: null
   };

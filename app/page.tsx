@@ -16,7 +16,9 @@ import {
   STAT_DEFINITIONS,
   StatKey,
   Tribute,
-  STORAGE_KEY
+  STORAGE_KEY,
+  GameMode,
+  getGameStorageKey
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
@@ -35,6 +37,7 @@ export default function Home() {
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
   const [traitInput, setTraitInput] = useState("");
   const [relationshipTarget, setRelationshipTarget] = useState("");
@@ -133,14 +136,15 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     try {
-      // Une partie en ligne a sa propre clé locale ; la sauvegarde hors ligne reste intacte.
-      const storageKey = multiplayerSession ? STORAGE_KEY + ":room:" + multiplayerSession.roomId : STORAGE_KEY;
+      // En multijoueur, aucune sauvegarde n'est écrite tant qu'aucun salon n'est rejoint.
+      const storageKey = getGameStorageKey(gameMode, multiplayerSession?.roomId);
+      if (!storageKey) return;
       if (game.settings.autoSave) window.localStorage.setItem(storageKey, JSON.stringify(game));
       else window.localStorage.removeItem(storageKey);
     } catch {
       setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
     }
-  }, [game, ready, multiplayerSession?.roomId]);
+  }, [game, ready, gameMode, multiplayerSession?.roomId]);
 
   useEffect(() => {
     if (!appearanceReady) return;
@@ -158,6 +162,41 @@ export default function Home() {
   }, [appearanceReady, siteTheme, accentColor, brandTitle, brandSubtitle, introEnabled]);
 
   const appearanceStyle = { "--user-accent": accentColor } as CSSProperties;
+
+  function switchGameMode(nextMode: GameMode) {
+    if (nextMode === "solo") {
+      try {
+        const savedSoloGame = window.localStorage.getItem(STORAGE_KEY);
+        const soloGame = savedSoloGame ? parseGame(JSON.parse(savedSoloGame)) : createInitialGame();
+        gameRef.current = soloGame;
+        setGame(soloGame);
+      } catch {
+        const freshSoloGame = createInitialGame();
+        gameRef.current = freshSoloGame;
+        setGame(freshSoloGame);
+        setNotice("La sauvegarde solo n'a pas pu être lue. Une nouvelle partie solo est prête.");
+      }
+      setDraft(null);
+      setPlayerTribute(null);
+      setMentorDistrict(null);
+      setGameMode("solo");
+      setActiveTab("dashboard");
+      if (multiplayerSession) setNotice("Mode solo activé. La partie multijoueur reste conservée séparément.");
+      return;
+    }
+
+    setDraft(null);
+    setGameMode("multijoueur");
+    setActiveTab("multiplayer");
+  }
+
+  function handleMultiplayerSessionChange(nextSession: MultiplayerSession | null) {
+    setMultiplayerSession(nextSession);
+    if (nextSession) {
+      setGameMode("multijoueur");
+      setActiveTab("multiplayer");
+    }
+  }
 
   function resetAppearance() {
     setSiteTheme("capitole");
@@ -196,13 +235,15 @@ export default function Home() {
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
-    const source = multiplayerSession?.role === "joueur" ? (playerTribute ? [playerTribute] : []) : game.tributes;
+    const source = gameMode === "multijoueur"
+      ? multiplayerSession?.role === "joueur" ? (playerTribute ? [playerTribute] : []) : multiplayerSession ? game.tributes : []
+      : game.tributes;
     return source.filter((tribute) => {
       const matchesName = !query || tribute.name.toLocaleLowerCase("fr").includes(query);
       const matchesDistrict = districtFilter === "all" || String(tribute.district) === districtFilter;
       return matchesName && matchesDistrict;
     });
-  }, [game.tributes, multiplayerSession?.role, playerTribute, search, districtFilter]);
+  }, [game.tributes, gameMode, multiplayerSession, playerTribute, search, districtFilter]);
 
   function openEditor(tribute: Tribute) {
     if (multiplayerSession?.role === "joueur" && playerTribute?.id !== tribute.id) {
@@ -772,41 +813,41 @@ export default function Home() {
 
         <div className="season-label">ESPACE DE SIMULATION</div>
         <nav className="main-nav" aria-label="Navigation principale">
-          <button className={activeTab === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("dashboard")}>
-            <span className="nav-icon">⌂</span> Accueil
+          <button className={gameMode === "solo" && activeTab === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("solo")}>
+            <span className="nav-icon">♙</span> Partie solo
           </button>
           <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
             <span className="nav-icon">▦</span> Fondation
           </button>
-          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={!!multiplayerSession && multiplayerSession.role === "spectateur"} onClick={() => setActiveTab("tributes")}>
+          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur")} onClick={() => setActiveTab("tributes")}>
             <span className="nav-icon">♙</span> {multiplayerSession?.role === "joueur" ? "Mon personnage" : "Mes tributs"}
-            <span className="nav-count">{multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}</span>
+            <span className="nav-count">{gameMode === "multijoueur" && !multiplayerSession ? 0 : multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}</span>
           </button>
-          <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("simulation")}>
+          <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} disabled={gameMode === "multijoueur" && !multiplayerSession} onClick={() => setActiveTab("simulation")}>
             <span className="nav-icon">✦</span> Simulation
             {simulation && <span className="nav-count">{livingTributes.length}</span>}
           </button>
-          <button className={activeTab === "multiplayer" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("multiplayer")}>
+          <button className={gameMode === "multijoueur" && activeTab === "multiplayer" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("multijoueur")}>
             <span className="nav-icon">◎</span> Multijoueur
             {multiplayerSession && <span className="nav-count">{multiplayerSession.code}</span>}
           </button>
-          <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"} onClick={() => setActiveTab("settings")}>
+          <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur")} onClick={() => setActiveTab("settings")}>
             <span className="nav-icon">⚙</span> Configuration
           </button>
         </nav>
 
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> {multiplayerSession ? "Partie synchronisée" : "Sauvegarde locale"}</div>
-          <p>{multiplayerSession ? "Code " + multiplayerSession.code + " · " + multiplayerSession.role : "Crée ou rejoins une partie pour jouer ensemble."}</p>
+          <p>{gameMode === "solo" ? "Personnages et sauvegarde réservés à ta partie solo." : multiplayerSession ? "Code " + multiplayerSession.code + " · " + multiplayerSession.role : "Crée ou rejoins un salon. Les données solo restent séparées."}</p>
           <div className="version-label">VERSION 0.7.0 · MULTIJOUEUR</div>
         </div>
       </aside>
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">LES JEUX <span>/</span> {activeTab === "dashboard" ? "TABLEAU DE BORD" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : activeTab === "multiplayer" ? "MULTIJOUEUR" : "PARAMETRES"}</div>
+          <div className="breadcrumb">{gameMode === "solo" ? "PARTIE SOLO" : "PARTIE MULTIJOUEUR"} <span>/</span> {activeTab === "dashboard" ? "ACCUEIL" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : activeTab === "multiplayer" ? "SALON" : "PARAMETRES"}</div>
           <div className="topbar-right">
-            <span className="save-label"><span className="status-dot" /> {ready ? "Sauvegarde active" : "Chargement..."}</span>
+            <span className="save-label"><span className="status-dot" /> {ready ? gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur" : "Chargement..."}</span>
             <span className="avatar-organizer">{multiplayerSession?.role === "joueur" ? "M" : multiplayerSession?.role === "spectateur" ? "S" : "O"}</span>
             <span className="organizer-name">{multiplayerSession?.role === "joueur" ? "Mentor" : multiplayerSession?.role === "spectateur" ? "Spectateur" : "Organisateur"}</span>
           </div>
@@ -814,9 +855,10 @@ export default function Home() {
 
         <MultiplayerPanel
           active={activeTab === "multiplayer"}
+          mode={gameMode}
           game={game}
           onGameState={(next) => { gameRef.current = next; setGame(next); }}
-          onSessionChange={setMultiplayerSession}
+          onSessionChange={handleMultiplayerSessionChange}
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
           onPlayerTribute={importPlayerTribute}
@@ -831,7 +873,7 @@ export default function Home() {
           </div>
         )}
 
-        {activeTab === "dashboard" && (
+        {activeTab === "dashboard" && gameMode === "solo" && (
           <div className="content">
             <div className="page-heading">
               <div>
@@ -841,6 +883,27 @@ export default function Home() {
               </div>
               <button className="button button-primary" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>Composer les tributs <span>→</span></button>
             </div>
+
+            <section className="game-mode-picker" aria-label="Choisir le mode de jeu">
+              <article className="game-mode-card panel-card game-mode-card-active">
+                <div>
+                  <span className="eyebrow">MODE INDIVIDUEL</span>
+                  <h2>Partie solo</h2>
+                  <p>Joue à ton rythme, compose ton propre groupe de tributs et conserve tes personnages dans une sauvegarde personnelle sur cet appareil.</p>
+                  <span className="game-mode-detail">{game.tributes.filter((tribute) => tribute.name.trim()).length} personnage(s) dans ta collection solo</span>
+                </div>
+                <button className="button button-primary" onClick={() => switchGameMode("solo")}>Continuer en solo</button>
+              </article>
+              <article className="game-mode-card panel-card">
+                <div>
+                  <span className="eyebrow">PARTIE PARTAGÉE</span>
+                  <h2>Multijoueur</h2>
+                  <p>Crée un salon ou rejoins celui d'un ami avec un code. Chaque tribut appartient à cette partie et la simulation est synchronisée entre les appareils.</p>
+                  <span className="game-mode-detail">Aucun personnage de ta sauvegarde solo n'est importé.</span>
+                </div>
+                <button className="button button-outline" onClick={() => switchGameMode("multijoueur")}>Créer ou rejoindre un salon</button>
+              </article>
+            </section>
 
             <div className="stats-grid">
               <article className="metric-card">
@@ -898,6 +961,25 @@ export default function Home() {
               <div className="strip-icon">✦</div>
               <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "Personnalise les {game.settings.tributeLimit} participants avant de lancer les Jeux."}</p></div>
               <button className="button button-outline" onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}>{simulation ? "Voir la simulation" : "Préparer les tributs"}</button>
+            </section>
+          </div>
+        )}
+
+        {activeTab === "dashboard" && gameMode === "multijoueur" && (
+          <div className="content">
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">MODE MULTIJOUEUR</div>
+                <h1>Une arène <em>partagée.</em></h1>
+                <p>Cette partie utilise ses propres tributs et sa propre sauvegarde. Tes personnages solo ne sont ni visibles ni importés ici.</p>
+              </div>
+              <button className="button button-outline" onClick={() => setActiveTab("multiplayer")}>Ouvrir le salon <span>→</span></button>
+            </div>
+            <section className="panel-card mode-separation-note">
+              <span className="eyebrow">DONNÉES SÉPARÉES</span>
+              <h2>Solo et multijoueur ne partagent pas leurs personnages.</h2>
+              <p>En solo, les fiches restent sur cet appareil. En multijoueur, les tributs sont enregistrés dans le salon Supabase et visibles par les membres autorisés. Passer d'un mode à l'autre ne supprime pas l'autre partie.</p>
+              <button className="button button-primary" onClick={() => switchGameMode("solo")}>Revenir à ma partie solo</button>
             </section>
           </div>
         )}
@@ -1001,7 +1083,7 @@ export default function Home() {
           </div>
         )}
 
-        {activeTab === "tributes" && (
+        {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content">
             <div className="page-heading">
               <div>
@@ -1051,7 +1133,7 @@ export default function Home() {
         )}
 
 
-        {activeTab === "simulation" && (
+        {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content simulation-content">
             <div className="page-heading">
               <div>

@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createInitialGame, createMultiplayerRoomGame, GameState, STORAGE_KEY, Tribute, parseGame } from "@/lib/model";
+import { createInitialGame, createMultiplayerRoomGame, GameMode, GameState, getGameStorageKey, STORAGE_KEY, Tribute, parseGame } from "@/lib/model";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export interface MultiplayerSession {
@@ -32,6 +32,7 @@ interface RoomMember {
 }
 interface Props {
   active: boolean;
+  mode: GameMode;
   game: GameState;
   onGameState: (game: GameState) => void;
   onSessionChange: (session: MultiplayerSession | null) => void;
@@ -44,7 +45,7 @@ interface Props {
 
 const SESSION_KEY = "hunger-games-multiplayer:room:v1";
 
-export default function MultiplayerPanel({ active, game, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onCreateTribute }: Props) {
+export default function MultiplayerPanel({ active, mode, game, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onCreateTribute }: Props) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -117,6 +118,28 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
   }, [refreshMembers]);
 
   useEffect(() => {
+    if (mode !== "solo" || !session) return;
+
+    // Le changement de mode détache cet appareil, sans supprimer le membre ni la salle distante.
+    try {
+      const soloGame = window.localStorage.getItem(STORAGE_KEY);
+      callbacks.current.onGameState(soloGame ? parseGame(JSON.parse(soloGame)) : createInitialGame());
+    } catch {
+      callbacks.current.onGameState(createInitialGame());
+    }
+    window.localStorage.removeItem(SESSION_KEY);
+    const roomStorageKey = getGameStorageKey("multijoueur", session.roomId);
+    if (roomStorageKey) window.localStorage.removeItem(roomStorageKey);
+    setSession(null);
+    setMembers([]);
+    setSponsorRequests([]);
+    onSessionChange(null);
+    onMentorDistrict(null);
+    onOwnTribute(null);
+    setMessage("Mode solo activé. La salle " + session.code + " et son historique sont conservés ; rejoins-la à nouveau avec son code.");
+  }, [mode, session]);
+
+  useEffect(() => {
     if (!isSupabaseConfigured()) return;
     let cancelled = false;
     const initialize = async () => {
@@ -166,7 +189,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     if (!client || busy) return;
     setBusy(true);
     try {
-      const initialRoomState = createMultiplayerRoomGame(game);
+      const initialRoomState = createMultiplayerRoomGame();
       const { data, error } = await client.rpc("create_hg_room", { p_name: roomName, p_state: initialRoomState, p_display_name: displayName || "Organisateur" });
       if (error) throw error;
       await activateRoom(client, data as Record<string, unknown>);
@@ -248,7 +271,8 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
       callbacks.current.onGameState(createInitialGame());
     }
     window.localStorage.removeItem(SESSION_KEY);
-    window.localStorage.removeItem(STORAGE_KEY + ":room:" + session.roomId);
+    const roomStorageKey = getGameStorageKey("multijoueur", session.roomId);
+    if (roomStorageKey) window.localStorage.removeItem(roomStorageKey);
     setSession(null); setMembers([]); onSessionChange(null); onMentorDistrict(null); onOwnTribute(null);
     setMessage(wasOrganizer
       ? "Cette salle et son historique sont conservés sous le code " + session.code + ". Tu peux créer une nouvelle partie ou rejoindre à nouveau cet ancien salon avec ce code."

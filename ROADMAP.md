@@ -152,3 +152,13 @@ Le commit 4efb27bce3f26ff478e5b316d501d2003fbad105 est vérifié : GitHub Action
 ### Reprise et remplacement de salon
 
 L'organisateur peut détacher sa session locale tout en conservant la salle distante et son historique. Il peut ainsi créer une nouvelle salle propre sans supprimer l'ancienne. Le retour dans l'ancienne salle avec son code doit restaurer son rôle d'organisateur. Vérification CI et essai réel à deux appareils en attente.
+
+
+## Organisation des modes de partie — 9 décembre 2026
+
+- [x] Parcours Partie solo accessible séparément.
+- [x] Parcours Multijoueur accessible séparément.
+- [x] Sauvegardes séparées : solo sur l'appareil, multijoueur par identifiant de salon.
+- [x] Le nouveau salon ne reprend ni tributs ni réglages spécifiques du solo.
+- [x] Passage au solo sans supprimer la salle ou l'historique en ligne.
+- [ ] Vérifier les parcours sur navigateur mobile et avec deux appareils.

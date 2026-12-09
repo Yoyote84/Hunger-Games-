@@ -73,6 +73,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .metric-foot .mini-dot { width: 6px; height: 6px; margin-right: 5px; }
 .dashboard-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .9fr); gap: 14px; }
 .panel-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.game-mode-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 0 18px; }
+.game-mode-card { min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 21px; background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 72%), var(--panel); }
+.game-mode-card-active { border-color: rgba(215,180,107,.55); box-shadow: inset 0 0 0 1px rgba(215,180,107,.08); }
+.game-mode-card h2, .mode-separation-note h2 { margin: 8px 0; color: var(--text); font: 500 25px Georgia,serif; }
+.game-mode-card p, .mode-separation-note p { max-width: 470px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.game-mode-detail { display: block; margin-top: 15px; color: var(--dim); font-size: 9px; }
+.game-mode-card .button { align-self: flex-start; }
+.mode-separation-note { display: grid; gap: 12px; max-width: 760px; padding: 22px; }
+.mode-separation-note .button { justify-self: start; margin-top: 5px; }
 .roster-panel { padding: 20px; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
 .section-heading h2, .arena-info h2, .roadmap-card h2 { margin: 7px 0 0; font-family: Georgia, serif; font-size: 22px; font-weight: 500; }
@@ -247,6 +256,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .metric-word { font-size: 20px; }
   .metric-foot { font-size: 8px; line-height: 1.4; }
   .dashboard-columns { grid-template-columns: 1fr; }
+  .game-mode-picker { grid-template-columns: 1fr; }
+  .game-mode-card { min-height: 0; padding: 17px; }
+  .mode-separation-note { padding: 17px; }
   .roster-panel { padding: 14px; }
   .roster-grid { gap: 6px; }
   .roster-slot { min-height: 53px; }
