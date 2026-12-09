@@ -226,7 +226,18 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 ## 2026-12-09 — Publication Cloudflare Pages en cours
 
 - Le projet Pages `hunger-games-multiplayer` est créé, connecté au dépôt et configuré pour l'export Next.js statique.
-- La branche `hosting/cloudflare-pages-static-export` est la branche de production temporaire. Pas de déploiements de prévisualisation.
+- Le PR de déploiement a été fusionné dans `main` ; `main` est maintenant la branche de production Pages. Les déploiements de prévisualisation restent désactivés.
 - Le Worker créé lors du mauvais parcours Workers est conservé en secours et ne surveille plus la branche de test.
 - CI : vérification TypeScript, tests narratifs/finalisation, build, médias et limites Pages (20 000 fichiers, 25 MiB par fichier).
-- À terminer : déclencher le premier build Pages, vérifier la publication, tester les médias, Supabase Realtime, organisateur, sponsors et reconnexion sur deux appareils.
+- Publication statique réussie et page publique vérifiée ; médias principaux présents. Restent les tests multijoueurs réels à deux appareils : Realtime, organisateur, sponsors, reconnexion et archive de fin.
+
+
+## 2026-12-09 — Site public Cloudflare Pages
+
+- Déploiement statique confirmé sur `https://hunger-games-multiplayer.pages.dev`.
+- Configuration de production alignée sur la branche `main`, fusion du correctif Cloudflare dans le dépôt principal.
+- Aucune Pages Function ; les interactions multijoueurs continuent à passer directement par Supabase depuis le navigateur.
+- Vérification GitHub réussie : TypeScript, 40 tests narratifs, 5 tests de finalisation et export HTML/media.
+- La gratuité illimitée concerne les requêtes et la bande passante des fichiers statiques ; les builds Cloudflare et le backend Supabase ont leurs quotas propres.
+- Restent à réaliser sur appareils réels : deux joueurs distincts, synchronisation en direct, progression de l'organisateur, sponsors, reconnexion et archives.
+- Ne pas déclarer l'étape 6/6 achevée avant ces tests.

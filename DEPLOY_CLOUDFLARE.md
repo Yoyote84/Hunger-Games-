@@ -1,8 +1,8 @@
 # Déploiement gratuit — Cloudflare Pages (site statique)
 
-Le projet Cloudflare Pages `hunger-games-multiplayer` est créé dans le compte Cloudflare et relié au dépôt GitHub. La cible de production provisoire est la branche `hosting/cloudflare-pages-static-export`. Le site est exporté par Next.js et servi comme fichiers statiques ; aucune Cloudflare Function n'est utilisée.
+Le projet Cloudflare Pages `hunger-games-multiplayer` est créé dans le compte Cloudflare et relié au dépôt GitHub. Le PR de mise en place a été fusionné dans `main`. La branche de production est `main`. Le site est exporté par Next.js et servi comme fichiers statiques ; aucune Cloudflare Function n'est utilisée.
 
-Adresse de production prévue : https://hunger-games-multiplayer.pages.dev
+Adresse publique : https://hunger-games-multiplayer.pages.dev
 
 ## Paramètres actuellement configurés dans Cloudflare
 
@@ -11,7 +11,7 @@ Adresse de production prévue : https://hunger-games-multiplayer.pages.dev
 | Produit | Cloudflare Pages |
 | Projet | `hunger-games-multiplayer` |
 | Dépôt | `Yoyote84/Hunger-Games-` |
-| Branche de production provisoire | `hosting/cloudflare-pages-static-export` |
+| Branche de production | `main` |
 | Répertoire racine | `/` |
 | Commande de build | `npm run build` |
 | Répertoire de sortie | `out` |
@@ -28,7 +28,7 @@ Les variables de build de production `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_
 - Le dépôt ne contient pas de route API Next.js, de Server Action ni de dossier `functions/` nécessaire au rendu du jeu.
 - Ne pas utiliser OpenNext, `npx wrangler deploy` ou un preset Next.js SSR pour ce projet statique.
 
-Le Worker `hunger-games` créé lors du premier essai est conservé intact comme ressource de secours. Son ancien jeton Workers Builds est périmé ; il n'est pas utilisé par le projet Pages. Son branchement de build a été remis sur `main` et ses previews désactivées afin que les commits de la branche Pages ne lancent pas ce build secondaire.
+Le Worker `hunger-games` créé lors du premier essai est conservé comme ressource de secours. Son ancien jeton Workers Builds est périmé ; il n'est pas utilisé par le projet Pages. Son branchement de build a été remis sur `main` et ses previews désactivées afin que les commits de la branche Pages ne lancent pas ce build secondaire.
 
 ## Gratuité et limites vérifiées
 
@@ -77,3 +77,10 @@ La CI vérifie TypeScript, les tests narratifs, les tests de finalisation et le 
 - [ ] Le lien distribué aux joueurs n'est remplacé qu'après ces tests.
 
 Ne pas supprimer Vercel ni le Worker `hunger-games` avant la validation complète. L'étape 6/6 reste ouverte jusque-là.
+
+
+## État de publication au 9 décembre 2026
+
+Le site est publiquement accessible à `https://hunger-games-multiplayer.pages.dev`. Un déploiement Cloudflare Pages a compilé et publié avec succès le site statique et les 31 fichiers de la version initiale, dont les vidéos, l'image de fond et le MP3 du canon. La branche de production Pages est maintenant `main`. Les déploiements de prévisualisation restent désactivés.
+
+La page d'accueil a été ouverte depuis une connexion publique. Le test complet des actions multijoueurs avec deux appareils physiques reste nécessaire avant de déclarer la finalisation achevée.

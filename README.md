@@ -65,4 +65,4 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 
 ## Hébergement Cloudflare Pages
 
-Le projet Cloudflare Pages `hunger-games-multiplayer` est créé et relié à GitHub. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
+Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.

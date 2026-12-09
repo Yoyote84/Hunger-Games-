@@ -361,3 +361,14 @@
 - Builds de prévisualisation désactivés pour économiser le quota mensuel.
 - Worker `hunger-games` conservé, déconnecté de la branche de test ; aucun changement de gameplay ou de base de données.
 - Première publication et validation navigateur/multijoueur à faire.
+
+
+## 2026-12-09 — Première publication publique Cloudflare Pages
+
+- PR #3 fusionné dans `main` pour activer l'export statique Next.js et préserver l'ensemble du jeu.
+- Projet Cloudflare Pages `hunger-games-multiplayer` relié au dépôt et configuré pour suivre `main`.
+- Première publication réussie : 31 assets statiques, dont HTML, image de fond, vidéos et MP3 du canon.
+- Page publique vérifiée sur `https://hunger-games-multiplayer.pages.dev`.
+- Déploiements de prévisualisation désactivés et aucun dossier Pages Functions : les visites ne consomment pas le quota de requêtes Workers.
+- Les fonctionnalités du jeu, le moteur narratif, les règles de district/sponsors, les migrations SQL et les données Supabase n'ont pas été modifiés.
+- La phase finale reste ouverte jusqu'aux tests réels multijoueurs sur deux appareils.

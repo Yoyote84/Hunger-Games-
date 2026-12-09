@@ -429,7 +429,7 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - La CI vérifie désormais la présence des médias, le plafond de 20 000 fichiers, la taille maximale de 25 MiB par asset et la configuration Wrangler en dry-run.
 - Variables publiques Supabase retrouvées via le projet existant ; elles doivent être injectées uniquement au moment du build Cloudflare. Aucune clé `service_role` ne doit être publiée.
 - Limites gratuites vérifiées : assets statiques Cloudflare gratuits/illimités en requêtes et bande passante ; Workers Builds 3 000 minutes/mois ; Supabase Free reste limité (notamment 200 connexions Realtime simultanées et 2 millions de messages/mois).
-- État : pas encore de déploiement validé ni de test navigateur à deux appareils. L'étape 6/6 reste ouverte.
+- État : la publication statique est validée ; le test réel à deux appareils, la reconnexion, les sponsors et l'archive de fin de partie restent à vérifier. L'étape 6/6 reste ouverte.
 
 
 ## 2026-12-09 — Cible de publication confirmée : Cloudflare Pages
@@ -440,5 +440,17 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Les previews Pages sont désactivées pour ne pas consommer les 500 builds mensuels avec des branches de test.
 - Le Worker `hunger-games` initial est préservé mais écarté du déploiement du site ; sa branche de build est remise sur `main`, previews désactivées. Son ancien jeton Workers Builds est périmé et n'est pas utilisé par Pages.
 - CI ajustée pour vérifier l'export, le nombre de fichiers et la taille des assets sans Wrangler.
-- Prochaine action : pousser une mise à jour de la branche afin de déclencher le premier build Pages, puis vérifier l'adresse publique et les fonctions multijoueurs sur deux appareils.
+- Publication Pages réussie sur le sous-domaine public ; la branche `main` est maintenant la branche de production. Les essais multijoueurs sur deux appareils restent à effectuer.
 - L'étape 6/6 reste ouverte jusqu'aux tests réels.
+
+
+## 2026-12-09 — Publication Cloudflare Pages validée
+
+- Le PR #3 a été fusionné dans `main` (commit `246f9738f2e1e5f0ff1db14f8b3c5d33a2551eef`).
+- Cloudflare Pages `hunger-games-multiplayer` est configuré sur la branche de production `main`, avec `npm run build` et le dossier de sortie `out`.
+- Le sous-domaine public `https://hunger-games-multiplayer.pages.dev` répond et affiche l'interface française ; le déploiement de la branche de correction a réussi.
+- Cloudflare confirme `uses_functions: false` : aucun code Pages Functions n'est exécuté pour les visites ordinaires.
+- GitHub Actions : vérification TypeScript, 40 tests narratifs, 5 tests de finalisation et build statique réussis sur la branche de correction.
+- Le Worker `hunger-games` initial est conservé en secours et n'est pas utilisé pour héberger le site.
+- Supabase reste actif sur le forfait Free. Les quatre tables multijoueurs publiques ont RLS activé ; les politiques de lecture des salons appliquent `private.is_hg_room_member`. L'audit indique des avertissements de configuration Auth liés aux utilisateurs invités, sans politique de lecture ouverte à tous.
+- La validation réelle sur deux appareils (inscription, synchronisation Realtime, contrôles organisateur, sponsors, reconnexion, archive) reste obligatoire. L'étape 6/6 n'est pas déclarée terminée.
