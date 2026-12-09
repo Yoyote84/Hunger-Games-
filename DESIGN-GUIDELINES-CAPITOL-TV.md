@@ -1,27 +1,28 @@
-# Direction artistique — L’Expiation
+# Direction artistique — L’Expiation / Terminal informatique de Panem
 
-Charte permanente de toute modification de l'interface.
+Cette charte remplace l’ancienne direction « télévision cathodique ».
 
 ## Identité
-Univers Hunger Games / Capitole / Capitol TV : télévision institutionnelle, éditoriale, cérémonielle et cinématographique. Palette ivoire/papier patiné, encre charbon, bronze/or vieilli, accents rouge sombre ponctuels. Titres sérif expressifs, métadonnées monospace discrètes, texte courant sobre. Matières imprimées, filets fins, légendes, photographies et films du dépôt.
+L’interface est un ordinateur de bureau cathodique fictif conçu par le Capitole : un terminal administratif et de surveillance des Jeux, inspiré du futur rétro des années 1940 à 1980. Boîtier beige-gris patiné, écran CRT rectangulaire, clavier intégré, fentes de lecteur, voyants et commandes physiques simulées. L’écran utilise un phosphore vert doux sur fond sombre, avec des repères techniques sobres. Le tout doit évoquer une machine réelle, lourde et ancienne, jamais un PC gamer moderne.
 
-## Une rubrique = une scénographie autonome
-La cohérence vient de la direction artistique commune, jamais de la répétition du même modèle de page.
-- Archives : une éditoriale, bande-film et registre.
-- Districts : atlas, sélecteur de fréquences et fenêtre territoriale.
-- Tributs : affiche de cérémonie et galerie de portraits.
-- Arène : retransmission panoramique et journal de direct.
-- Réseau multijoueur : bulletin de liaison nationale.
-- Régie : plan de travail et instruments de contrôle.
-Toute nouvelle rubrique doit recevoir sa classe de scène, sa composition et ses adaptations desktop, portrait et paysage.
+## Références de conception
+- Technologies rudimentaires et esthétique rétro-futuriste du Capitole décrites par Francis Lawrence : influences des années 1940 et 1950.
+- Consoles et interfaces des salles de contrôle des Hunger Games : panneaux de surveillance, écrans d’arène, repères techniques.
+- Terminaux informatiques historiques comme le DEC VT100 (1978) : écran CRT profond, commandes simples, clavier sobre.
+- Palette de boîtier ivoire/gris chaud, charbon, vert phosphore discret, bronze usé et rouge sombre réservé aux voyants.
 
-## Interdictions
-- Aucun gabarit unique pour toutes les rubriques.
-- Pas de cartes identiques, grilles de tuiles SaaS, tableaux de bord standardisés, glassmorphism, glow, néons, HUD ou cockpit générique.
-- Pas d'ajout de fonction, contenu, badge, compteur ou animation sans demande.
-- Une refonte visuelle ne change jamais règles, données, routes, états, handlers, validations ou interactions.
-- Ne pas remplacer les médias du dépôt par des images artificielles ou génériques.
-- Le responsive portrait et paysage est obligatoire.
+## Structure
+- Barre supérieure : identité et état du terminal.
+- Colonne latérale : un seul programme principal, « HUNGER GAMES ».
+- Écran central : contenu du jeu, qui conserve sa navigation Solo/Multi et ses rubriques.
+- Base inférieure : clavier rétro décoratif et commandes déjà existantes.
+- Introduction : séquence de démarrage du terminal, pas une émission ni un changement de chaîne.
+
+## Préservation fonctionnelle
+Une refonte visuelle ne change jamais les règles, données, routes, états, handlers, validations, sauvegardes, moteur narratif ou comportement multijoueur.
+Ne pas ajouter de programme, fonction, compteur, badge ou animation sans demande.
+Ne pas remplacer les médias du dépôt par des images artificielles ou génériques.
+Les adaptations portrait et paysage sont obligatoires, notamment sur Android.
 
 ## Contrôle
-Modifier la scène concernée uniquement, préserver toute la logique, lancer le build et vérifier les orientations mobiles. Ne pas annoncer une validation visuelle sans l'avoir réellement faite. Toute régression vers un gabarit générique doit être corrigée.
+Lancer le contrôle d’interface, le typage, les tests du moteur, du multijoueur et le build. Ne pas annoncer une validation visuelle mobile sans l’avoir réellement effectuée.
