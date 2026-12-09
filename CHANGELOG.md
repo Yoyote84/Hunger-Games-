@@ -441,3 +441,13 @@
 - Téléviseur légèrement remonté sans changer sa colonne ni déplacer les textes de l'introduction ; ajustement mobile proportionnel.
 - Vidéo, sélection aléatoire, commande sonore, portrait et parcours d'entrée inchangés.
 - CI, publication et contrôle visuel après déploiement à vérifier.
+
+
+## Encastrement réel dans une niche murale — 9 décembre 2026
+
+- Distinction appliquée entre un appareil en saillie et un appareil encastré : la télévision n'est plus simplement posée devant le fond.
+- Création d'une ouverture en retrait autour du poste, avec quatre retours de mur visibles (dessus, dessous et côtés), une cavité sombre et un léger rebord de mur qui passe devant la façade.
+- Les plans de la niche reprennent les tons de la peinture vert olive patinée de la photo d'arrière-plan.
+- La télévision conserve son emplacement général et sa légère remontée ; sa commande sonore, la vidéo et la sélection de transmission restent inchangées.
+- Aucun changement au portrait, aux textes d'accueil, aux autres pages ni au moteur du jeu.
+- CI, publication et contrôle visuel après déploiement à vérifier.
