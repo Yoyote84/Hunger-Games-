@@ -821,7 +821,9 @@ export default function Home() {
     <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : "app-shell"} data-theme={siteTheme} style={appearanceStyle}>
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">E</div>
+          <div className="brand-mark">
+            <img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="Emblème de Panema" />
+          </div>
           <div>
             <strong>{brandTitle || "L'EXPIATION"}</strong>
             <span>{brandSubtitle || "MULTIJOUEUR"}</span>
