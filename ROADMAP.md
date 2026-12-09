@@ -196,3 +196,10 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - L'écran d'introduction utilise désormais l'image `public/media/Images fond.jpg` comme décor plein écran, avec un voile de contraste.
 - Le chantier est limité à la présentation : il ne remplace aucune fonctionnalité du jeu.
 - À valider après intégration : CI, affichage responsive sur téléphone/ordinateur, contraste sur l'image réelle et lecture de la vidéo.
+
+
+## 2026-12-09 — Correction CSS de l'introduction
+
+- Correction du conflit de spécificité : les règles d'arrière-plan des trois thèmes ne doivent plus masquer l'image personnelle.
+- L'image `public/media/Images fond.jpg` est maintenant définie dans chaque thème, avec un filtre adapté.
+- Validation navigateur et déploiement toujours requis avant de déclarer ce correctif terminé.
