@@ -46,8 +46,10 @@ jobs:
             test -s "out/media/panem/district-${district}.webp"
           done
           for district in $(seq -w 1 12); do
-            test -s "out/media/panem/emblems/district-${district}.png"
+            test -s "out/media/panem/emblems/district-${district}-poster.jpg"
           done
+          test -s out/media/panem/capitol-tv/intro-screen.jpg
+          test -s out/media/panem/capitol-tv/peace-is-preserved-desktop.jpg
           test -s out/media/panem/crt-static.mp4
           test -s out/media/panem/arena-forest.mp4
           test -s out/media/panem/district-12-ruins.mp4

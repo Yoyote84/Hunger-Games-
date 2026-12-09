@@ -1,7 +1,7 @@
 {
   "source": "Pexels",
   "importedBy": "GitHub Actions — import-panem-media",
-  "revision": 3,
+  "revision": 4,
   "license": "https://www.pexels.com/license/",
   "assets": {
     "photos": [
@@ -128,87 +128,101 @@
     "emblems": [
       {
         "district": 1,
-        "file": "district-01.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-1",
-        "url": "https://static.stands4.com/images/symbol/1/3829_district-1.png"
+        "file": "district-01-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgluxury1.jpg"
       },
       {
         "district": 2,
-        "file": "district-02.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-2",
-        "url": "https://static.stands4.com/images/symbol/1/3830_district-2.png"
+        "file": "district-02-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgmasonry2.jpg"
       },
       {
         "district": 3,
-        "file": "district-03.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-3",
-        "url": "https://static.stands4.com/images/symbol/1/3831_district-3.png"
+        "file": "district-03-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgtechnology3.jpg"
       },
       {
         "district": 4,
-        "file": "district-04.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-4",
-        "url": "https://static.stands4.com/images/symbol/1/3832_district-4.png"
+        "file": "district-04-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgfishing4.jpg"
       },
       {
         "district": 5,
-        "file": "district-05.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-5",
-        "url": "https://static.stands4.com/images/symbol/1/4773_district-5.png"
+        "file": "district-05-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgpower5.jpg"
       },
       {
         "district": 6,
-        "file": "district-06.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-6",
-        "url": "https://static.stands4.com/images/symbol/1/4774_district-6.png"
+        "file": "district-06-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgtransportation6.jpg"
       },
       {
         "district": 7,
-        "file": "district-07.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-7",
-        "url": "https://static.stands4.com/images/symbol/1/4775_district-7.png"
+        "file": "district-07-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hglumber7.jpg"
       },
       {
         "district": 8,
-        "file": "district-08.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-8",
-        "url": "https://static.stands4.com/images/symbol/1/4776_district-8.png"
+        "file": "district-08-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgtextiles8.jpg"
       },
       {
         "district": 9,
-        "file": "district-09.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-9",
-        "url": "https://static.stands4.com/images/symbol/1/4778_district-9.png"
+        "file": "district-09-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hggrain9.jpg"
       },
       {
         "district": 10,
-        "file": "district-10.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-10",
-        "url": "https://static.stands4.com/images/symbol/1/4779_district-10.png"
+        "file": "district-10-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hglivestock10.jpg"
       },
       {
         "district": 11,
-        "file": "district-11.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-11",
-        "url": "https://static.stands4.com/images/symbol/1/4780_district-11.png"
+        "file": "district-11-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgagriculture11.jpg"
       },
       {
         "district": 12,
-        "file": "district-12.png",
-        "creator": "Jesse Brauner (archive Symbols.com)",
-        "archivePage": "https://www.symbols.com/symbol/district-12",
-        "url": "https://static.stands4.com/images/symbol/1/4782_district-12.png"
+        "file": "district-12-poster.jpg",
+        "creator": "Lionsgate district-seal promotional artwork, archived by Fandango",
+        "gallery": "https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361",
+        "url": "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgmining12.jpg"
+      }
+    ],
+    "capitolTv": [
+      {
+        "file": "intro-screen.jpg",
+        "creator": "Capitol.tv — in-universe campaign website",
+        "page": "https://capitol.tv/",
+        "url": "https://capitol.tv/assets/img/intro-screen.jpg"
+      },
+      {
+        "file": "peace-is-preserved-desktop.jpg",
+        "creator": "Capitol.tv — in-universe campaign website",
+        "page": "https://capitol.tv/",
+        "url": "https://capitol.tv/assets/img/Peace-Is-Preserved-Not-Promised-Desktop.jpg"
       }
     ]
   }

@@ -54,32 +54,36 @@ jobs:
           download_photo district-11 "https://images.pexels.com/photos/33447908/pexels-photo-33447908/free-photo-of-tractor-harvesting-in-a-golden-wheat-field.jpeg?auto=compress&w=1260&h=750&dpr=1"
           download_photo district-12 "https://images.pexels.com/photos/10313427/pexels-photo-10313427.jpeg?auto=compress&w=1260&h=750&dpr=1"
 
-      - name: Télécharger les douze sceaux des districts issus des visuels promotionnels du film
+      - name: Télécharger les affiches originales des districts et les visuels Capitol TV
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public/media/panem/emblems
-          download_emblem() {
-            local district="$1"
+          mkdir -p public/media/panem/emblems public/media/panem/capitol-tv
+          download_original() {
+            local label="$1"
             local source="$2"
-            local target="public/media/panem/emblems/district-$district.png"
-            echo "Téléchargement du sceau du district $district"
+            local target="$3"
+            echo "Téléchargement de $label"
             curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 "$source" -o "$target"
-            test "$(stat -c%s "$target")" -gt 1000
-            file --mime-type "$target" | grep -q 'image/png'
+            test "$(stat -c%s "$target")" -gt 10000
           }
-          download_emblem "01" "https://static.stands4.com/images/symbol/1/3829_district-1.png"
-          download_emblem "02" "https://static.stands4.com/images/symbol/1/3830_district-2.png"
-          download_emblem "03" "https://static.stands4.com/images/symbol/1/3831_district-3.png"
-          download_emblem "04" "https://static.stands4.com/images/symbol/1/3832_district-4.png"
-          download_emblem "05" "https://static.stands4.com/images/symbol/1/4773_district-5.png"
-          download_emblem "06" "https://static.stands4.com/images/symbol/1/4774_district-6.png"
-          download_emblem "07" "https://static.stands4.com/images/symbol/1/4775_district-7.png"
-          download_emblem "08" "https://static.stands4.com/images/symbol/1/4776_district-8.png"
-          download_emblem "09" "https://static.stands4.com/images/symbol/1/4778_district-9.png"
-          download_emblem "10" "https://static.stands4.com/images/symbol/1/4779_district-10.png"
-          download_emblem "11" "https://static.stands4.com/images/symbol/1/4780_district-11.png"
-          download_emblem "12" "https://static.stands4.com/images/symbol/1/4782_district-12.png"
+          download_original "District 01" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgluxury1.jpg" "public/media/panem/emblems/district-01-poster.jpg"
+          download_original "District 02" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgmasonry2.jpg" "public/media/panem/emblems/district-02-poster.jpg"
+          download_original "District 03" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgtechnology3.jpg" "public/media/panem/emblems/district-03-poster.jpg"
+          download_original "District 04" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgfishing4.jpg" "public/media/panem/emblems/district-04-poster.jpg"
+          download_original "District 05" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgpower5.jpg" "public/media/panem/emblems/district-05-poster.jpg"
+          download_original "District 06" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgtransportation6.jpg" "public/media/panem/emblems/district-06-poster.jpg"
+          download_original "District 07" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hglumber7.jpg" "public/media/panem/emblems/district-07-poster.jpg"
+          download_original "District 08" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgtextiles8.jpg" "public/media/panem/emblems/district-08-poster.jpg"
+          download_original "District 09" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hggrain9.jpg" "public/media/panem/emblems/district-09-poster.jpg"
+          download_original "District 10" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hglivestock10.jpg" "public/media/panem/emblems/district-10-poster.jpg"
+          download_original "District 11" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgagriculture11.jpg" "public/media/panem/emblems/district-11-poster.jpg"
+          download_original "District 12" "https://images.fandango.com/ImageRenderer/820/0/redesign/static/img/default_poster.png/0/images/masterrepository/other/hgmining12.jpg" "public/media/panem/emblems/district-12-poster.jpg"
+          download_original "Capitol TV — écran de diffusion" "https://capitol.tv/assets/img/intro-screen.jpg" "public/media/panem/capitol-tv/intro-screen.jpg"
+          download_original "Capitol TV — affiche de propagande" "https://capitol.tv/assets/img/Peace-Is-Preserved-Not-Promised-Desktop.jpg" "public/media/panem/capitol-tv/peace-is-preserved-desktop.jpg"
+          for file in public/media/panem/emblems/district-*-poster.jpg public/media/panem/capitol-tv/*.jpg; do
+            file --mime-type "$file" | grep -q 'image/jpeg'
+          done
 
       - name: Préparer les séquences vidéo cathodiques et Panem
         shell: bash
@@ -149,6 +153,12 @@ jobs:
           - District 11 : https://www.symbols.com/symbol/district-11
           - District 12 : https://www.symbols.com/symbol/district-12
 
+          ## Affiches des sceaux de district
+
+          Les douze affiches sont les visuels promotionnels des sceaux de district du premier film, repris depuis la galerie Fandango « The Hunger Games District Seals ». Cette galerie identifie les douze activités et présente les sceaux : https://www.fandango.com/movie-photos/the-hunger-games-district-seals-361. Une publication d'octobre 2011 attribue la série des affiches de district à la campagne Facebook des districts de The Hunger Games : https://www.dreadcentral.com/news/27669/the-hunger-games-image-gallery-of-all-the-district-seals/.
+
+          Les deux images Capitol TV 2026 sont téléchargées depuis le site d'univers de campagne : https://capitol.tv/. Les images et marques restent la propriété de leurs ayants droit. Ces références documentent la provenance ; elles ne constituent pas une licence commerciale.
+
           ## Séquences vidéo
 
           - CRT : Engin Akyurt, « Static Picture on an Old Television Screen » : https://www.pexels.com/video/static-picture-on-an-old-television-screen-3290180/
@@ -157,7 +167,21 @@ jobs:
           EOF
           find public/media/panem -type f -maxdepth 1 -printf '%f %s octets\\n' | sort
           test "$(find public/media/panem -maxdepth 1 -name 'district-*.webp' | wc -l)" -eq 12
-          test "$(find public/media/panem/emblems -maxdepth 1 -name 'district-*.png' | wc -l)" -eq 12
+          test "$(find public/media/panem/emblems -maxdepth 1 -name 'district-*-poster.jpg' | wc -l)" -eq 12
+          test -s "public/media/panem/emblems/district-01-poster.jpg"
+          test -s "public/media/panem/emblems/district-02-poster.jpg"
+          test -s "public/media/panem/emblems/district-03-poster.jpg"
+          test -s "public/media/panem/emblems/district-04-poster.jpg"
+          test -s "public/media/panem/emblems/district-05-poster.jpg"
+          test -s "public/media/panem/emblems/district-06-poster.jpg"
+          test -s "public/media/panem/emblems/district-07-poster.jpg"
+          test -s "public/media/panem/emblems/district-08-poster.jpg"
+          test -s "public/media/panem/emblems/district-09-poster.jpg"
+          test -s "public/media/panem/emblems/district-10-poster.jpg"
+          test -s "public/media/panem/emblems/district-11-poster.jpg"
+          test -s "public/media/panem/emblems/district-12-poster.jpg"
+          test -s "public/media/panem/capitol-tv/intro-screen.jpg"
+          test -s "public/media/panem/capitol-tv/peace-is-preserved-desktop.jpg"
           test -s "public/media/panem/emblems/district-01.png"
           test -s "public/media/panem/emblems/district-02.png"
           test -s "public/media/panem/emblems/district-03.png"

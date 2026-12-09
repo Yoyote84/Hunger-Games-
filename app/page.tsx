@@ -1241,7 +1241,7 @@ export default function Home() {
                   <div>
                     <span>DISTRICT {String(selectedDistrict).padStart(2, "0")} <i>·</i> {selectedDistrictProfile.signal}</span>
                     <strong>{selectedDistrictProfile.industry}</strong>
-                    <small>{selectedDistrictProfile.landscape}</small>
+                    <small>{selectedDistrictProfile.landscape}</small><small className="district-pantone-label">PANTONE {selectedDistrictProfile.pantoneCode} · {selectedDistrictProfile.pantoneName}</small>
                   </div>
                   <button type="button" onClick={() => setActiveTab("districts")}>OUVRIR LES ARCHIVES <span aria-hidden="true">→</span></button>
                 </div>
@@ -1364,7 +1364,7 @@ export default function Home() {
                 <div className="district-receiver-information">
                   <div className="district-receiver-heading">
                     <span className="district-receiver-symbol"><img src={selectedDistrictProfile.emblem} alt={"Emblème du district " + selectedDistrict} /></span>
-                    <div><span className="eyebrow">DOSSIER TERRITORIAL · {selectedDistrictProfile.signal}</span><h2>{selectedDistrictProfile.landscape}</h2><p>{selectedDistrictProfile.description}</p></div>
+                    <div><span className="eyebrow">DOSSIER TERRITORIAL · {selectedDistrictProfile.signal}</span><h2>{selectedDistrictProfile.landscape}</h2><p>{selectedDistrictProfile.description}</p><small className="district-pantone-label">IDENTITÉ CHROMATIQUE OFFICIELLE · PANTONE {selectedDistrictProfile.pantoneCode} · {selectedDistrictProfile.pantoneName}</small></div>
                   </div>
                   <div className="district-receiver-metrics">
                     <div><strong>{String(selectedDistrictTributes.length).padStart(2, "0")}</strong><span>FICHES</span></div>
@@ -1398,7 +1398,7 @@ export default function Home() {
               </div>
               {visibleTributes[0] ? (
                 <div className="reaping-feature" data-district={visibleTributes[0].district} style={{ "--district-accent": getDistrictProfile(visibleTributes[0].district).accent, "--district-deep": getDistrictProfile(visibleTributes[0].district).deep } as CSSProperties}>
-                  <div className="reaping-feature-portrait">{visibleTributes[0].portrait ? <img src={visibleTributes[0].portrait} alt="" /> : <span>{getDistrictProfile(visibleTributes[0].district).symbol}</span>}</div>
+                  <div className="reaping-feature-portrait">{visibleTributes[0].portrait ? <img src={visibleTributes[0].portrait} alt="" /> : <img className="reaping-district-seal" src={getDistrictProfile(visibleTributes[0].district).emblem} alt={"Emblème du district " + visibleTributes[0].district} />}</div>
                   <div className="reaping-feature-caption"><small>PREMIER DOSSIER À L’AFFICHE</small><strong>{visibleTributes[0].name || "Identité en attente"}</strong><span>DISTRICT {String(visibleTributes[0].district).padStart(2, "0")}</span></div>
                 </div>
               ) : (
@@ -1654,7 +1654,7 @@ export default function Home() {
                       const inventoryCount = status?.sponsorItems.length ?? 0;
                       return (
                         <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
-                          <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
+                          <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <img className="sponsor-district-seal" src={getDistrictProfile(tribute.district).emblem} alt="" />}</span>
                           <strong>{tribute.name}</strong>
                           <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>
                           <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift ? "Toucher pour envoyer" : "Aucun cadeau abordable"}</em>
