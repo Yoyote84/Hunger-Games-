@@ -969,3 +969,254 @@
 @media (prefers-reduced-motion:reduce) {
   .panem-computer-program { transition:none; }
 }
+
+
+/* Langage d’écran du terminal : typographie système, phosphore doux et commandes rectangulaires. */
+.panem-computer-station .panem-program-content {
+  color:#d5dfc2;
+  font-family:Arial,sans-serif;
+}
+.panem-computer-station .panem-program-content .eyebrow {
+  color:#9fb18a;
+  font:800 7px/1.5 "Courier New",monospace;
+  letter-spacing:.16em;
+}
+.panem-computer-station .panem-program-content h1,
+.panem-computer-station .panem-program-content h2,
+.panem-computer-station .panem-program-content h3,
+.panem-computer-station .panem-program-content h4 {
+  color:#e0e6cf;
+  font-family:"Courier New",monospace;
+  font-weight:700;
+}
+.panem-computer-station .panem-program-content p,
+.panem-computer-station .panem-program-content small {
+  color:#b6c1a6;
+}
+.panem-computer-station .panem-program-content .content,
+.panem-computer-station .panem-program-content .multiplayer-content {
+  color:#d5dfc2;
+}
+.panem-computer-station .panem-program-content button,
+.panem-computer-station .panem-program-content input,
+.panem-computer-station .panem-program-content select,
+.panem-computer-station .panem-program-content textarea {
+  border-radius:2px;
+  font-family:Arial,sans-serif;
+}
+.panem-computer-station .panem-program-content input,
+.panem-computer-station .panem-program-content select,
+.panem-computer-station .panem-program-content textarea {
+  border:1px solid #627052;
+  background:#101a13;
+  color:#dce5ca;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5);
+}
+.panem-computer-station .panem-program-content button:focus-visible,
+.panem-computer-station .panem-program-content a:focus-visible,
+.panem-computer-station .panem-program-content input:focus-visible,
+.panem-computer-station .panem-program-content select:focus-visible,
+.panem-computer-station .panem-program-content textarea:focus-visible {
+  outline:2px solid #c1cc9f;
+  outline-offset:2px;
+}
+.panem-computer-station .panem-program-content .button-primary,
+.panem-computer-station .panem-program-content .capitol-tv-primary {
+  border:1px solid #aeb98a;
+  background:linear-gradient(180deg,#526344,#344331);
+  color:#edf1d9;
+}
+.panem-computer-station .panem-program-content .button-outline,
+.panem-computer-station .panem-program-content .button-soft {
+  border:1px solid #667456;
+  background:linear-gradient(180deg,#273428,#19251c);
+  color:#d5dfc2;
+}
+
+/* Premier écran : Solo et Multi deviennent les deux programmes exécutables du terminal. */
+.panem-computer-station .hunger-games-mode-screen {
+  display:flex;
+  min-height:100%;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(16px,3vh,28px);
+  padding:clamp(16px,3vw,42px);
+  background:
+    linear-gradient(rgba(177,199,147,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(177,199,147,.02) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+.panem-computer-station .hunger-games-mode-heading {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0 0 18px;
+  border-bottom:1px solid rgba(164,184,130,.4);
+  text-align:left;
+}
+.panem-computer-station .hunger-games-mode-heading>.eyebrow {
+  color:#aab98e;
+  font:800 8px "Courier New",monospace;
+  letter-spacing:.18em;
+}
+.panem-computer-station .hunger-games-mode-heading h1 {
+  margin:10px 0;
+  color:#e4e9d4;
+  font:700 clamp(25px,4.2vw,52px)/1 "Courier New",monospace;
+  letter-spacing:.08em;
+}
+.panem-computer-station .hunger-games-mode-heading h1 em { color:#b8c68f; font-style:normal; }
+.panem-computer-station .hunger-games-mode-heading p {
+  max-width:42rem; margin:0; color:#b5c1a5; font:12px/1.55 Arial,sans-serif;
+}
+.panem-computer-station .hunger-games-mode-choices {
+  width:100%; max-width:none; margin:0;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+}
+.panem-computer-station .hunger-games-mode-choice {
+  position:relative; min-height:clamp(150px,28vh,245px);
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between;
+  gap:12px; padding:clamp(14px,2vw,24px);
+  border:1px solid #59694e; border-radius:2px;
+  background:
+    linear-gradient(135deg,rgba(162,186,128,.08),transparent 52%),
+    linear-gradient(180deg,#1d2b20,#111b15);
+  color:#e1e8d0;
+  text-align:left;
+  box-shadow:inset 0 1px 0 rgba(220,232,193,.08),inset 0 0 22px rgba(0,0,0,.28);
+}
+.panem-computer-station .hunger-games-mode-choice:hover,
+.panem-computer-station .hunger-games-mode-choice:focus-visible {
+  border-color:#c3d09e;
+  background:linear-gradient(135deg,rgba(173,197,135,.16),transparent 58%),#1c2a1e;
+  transform:translateY(-1px);
+}
+.panem-computer-station .hunger-games-mode-choice--multi {
+  border-color:#796d50;
+  background:linear-gradient(135deg,rgba(192,163,107,.1),transparent 58%),linear-gradient(180deg,#302d20,#1a2118);
+}
+.panem-computer-station .hunger-games-mode-number {
+  color:#b8c990; font:800 8px "Courier New",monospace; letter-spacing:.18em;
+}
+.panem-computer-station .hunger-games-mode-choice--multi .hunger-games-mode-number { color:#d0b77f; }
+.panem-computer-station .hunger-games-mode-choice>strong {
+  color:#edf0dc; font:700 clamp(24px,3vw,36px) "Courier New",monospace; letter-spacing:.1em;
+}
+.panem-computer-station .hunger-games-mode-description { color:#b8c5a6; font:12px/1.5 Arial,sans-serif; }
+.panem-computer-station .hunger-games-mode-choice>b {
+  padding-top:10px; border-top:1px solid rgba(169,190,135,.32);
+  color:#c6d5a5; font:800 7px "Courier New",monospace; letter-spacing:.13em;
+}
+.panem-computer-station .hunger-games-mode-choice--multi>b {
+  color:#d2be8c; border-color:rgba(195,168,115,.32);
+}
+
+/* Barre de navigation interne : onglets de commande du programme Hunger Games. */
+.panem-computer-station .hunger-games-workspace-nav {
+  position:relative; z-index:5;
+  display:flex; flex-wrap:wrap; gap:5px;
+  margin:0; padding:9px 12px;
+  border-bottom:1px solid rgba(166,187,133,.34);
+  background:linear-gradient(180deg,#243126,#19241b);
+}
+.panem-computer-station .hunger-games-workspace-nav button {
+  min-height:30px; padding:6px 12px;
+  border:1px solid #627154; border-radius:2px;
+  background:linear-gradient(180deg,#344333,#202c22);
+  color:#cbd8b4; font:800 7px "Courier New",monospace; letter-spacing:.12em;
+}
+.panem-computer-station .hunger-games-workspace-nav button.is-active {
+  border-color:#c1ce9b; background:linear-gradient(180deg,#62744f,#3e5038); color:#f1f3df;
+}
+.panem-computer-station .hunger-games-workspace-nav button:disabled { opacity:.38; }
+
+/* Les sous-écrans gardent leurs compositions, mais adoptent le même matériel de terminal. */
+.panem-computer-station .panem-program-content .archive-station,
+.panem-computer-station .panem-program-content .district-broadcast-station,
+.panem-computer-station .panem-program-content .reaping-broadcast-studio,
+.panem-computer-station .panem-program-content .arena-live-studio,
+.panem-computer-station .panem-program-content .capitol-regie-studio {
+  color:#d5dfc2;
+}
+.panem-computer-station .panem-program-content .archive-station-masthead h1,
+.panem-computer-station .panem-program-content .district-broadcast-station h1,
+.panem-computer-station .panem-program-content .reaping-broadcast-studio h1,
+.panem-computer-station .panem-program-content .arena-live-studio h1,
+.panem-computer-station .panem-program-content .capitol-regie-studio h1 {
+  color:#e2e8d0; font-family:"Courier New",monospace; letter-spacing:.02em;
+}
+.panem-computer-station .panem-program-content .archive-station-masthead h1 em,
+.panem-computer-station .panem-program-content .district-broadcast-station h1 em,
+.panem-computer-station .panem-program-content .arena-live-studio h1 em,
+.panem-computer-station .panem-program-content .capitol-regie-studio h1 em {
+  color:#c2d19d;
+}
+.panem-computer-station .panem-program-content .archive-ledger,
+.panem-computer-station .panem-program-content .archive-film-reel,
+.panem-computer-station .panem-program-content .district-frequency-bank,
+.panem-computer-station .panem-program-content .district-receiver,
+.panem-computer-station .panem-program-content .reaping-contact-sheet,
+.panem-computer-station .panem-program-content .regie-control-board,
+.panem-computer-station .panem-program-content .regie-picture-board,
+.panem-computer-station .panem-program-content .national-switchboard,
+.panem-computer-station .panem-program-content .simulation-command-panel,
+.panem-computer-station .panem-program-content .simulation-timeline {
+  border-color:#53644c;
+  background:linear-gradient(145deg,#1b2a1f,#111b15);
+  box-shadow:inset 0 1px 0 rgba(202,219,168,.06);
+}
+.panem-computer-station .panem-program-content .archive-station-footer,
+.panem-computer-station .panem-program-content .district-receiver-bottom,
+.panem-computer-station .panem-program-content .reaping-roster-line,
+.panem-computer-station .panem-program-content .regie-console-title {
+  color:#aab991; border-color:rgba(165,188,128,.36);
+}
+.panem-computer-station .panem-program-content .archive-program,
+.panem-computer-station .panem-program-content .district-frequency,
+.panem-computer-station .panem-program-content .reaping-contact-frame,
+.panem-computer-station .panem-program-content .regie-instrument,
+.panem-computer-station .panem-program-content .network-access-board,
+.panem-computer-station .panem-program-content .network-session-board,
+.panem-computer-station .panem-program-content .network-control-module {
+  border-color:rgba(157,181,125,.36);
+  background:linear-gradient(180deg,rgba(46,62,43,.75),rgba(22,34,25,.92));
+  color:#d5dfc2;
+}
+.panem-computer-station .panem-program-content .archive-program strong,
+.panem-computer-station .panem-program-content .district-frequency strong,
+.panem-computer-station .panem-program-content .reaping-frame-lower>strong,
+.panem-computer-station .panem-program-content .network-station-heading h1 {
+  color:#e1e8d0;
+}
+.panem-computer-station .panem-program-content .archive-program small,
+.panem-computer-station .panem-program-content .district-frequency small,
+.panem-computer-station .panem-program-content .reaping-frame-lower>small {
+  color:#b1bea0;
+}
+.panem-computer-station .panem-program-content .national-switchboard-brand h2,
+.panem-computer-station .panem-program-content .national-switchboard-core strong,
+.panem-computer-station .panem-program-content .regie-instrument>strong,
+.panem-computer-station .panem-program-content .simulation-metrics strong {
+  color:#e6ecd5;
+}
+.panem-computer-station .panem-program-content .multiplayer-content .national-switchboard {
+  border-color:#637355;
+  background:linear-gradient(145deg,#293b2b,#111b15);
+}
+.panem-computer-station .panem-program-content .settings-row {
+  border-color:rgba(158,183,126,.23);
+}
+.panem-computer-station .panem-program-content .settings-row>div>strong {
+  color:#e0e8ce; font-family:"Courier New",monospace;
+}
+.panem-computer-station .panem-program-content .settings-row p {
+  color:#b5c1a5;
+}
+
+@media (max-width:700px) {
+  .panem-computer-station .hunger-games-mode-screen { justify-content:flex-start; padding:14px 10px; }
+  .panem-computer-station .hunger-games-mode-choices { grid-template-columns:1fr; }
+  .panem-computer-station .hunger-games-mode-choice { min-height:140px; }
+  .panem-computer-station .hunger-games-workspace-nav { padding:7px; }
+  .panem-computer-station .hunger-games-workspace-nav button { flex:1 1 auto; }
+}
