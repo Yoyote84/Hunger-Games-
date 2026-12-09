@@ -339,3 +339,14 @@
 - Ajout de `DEPLOY_CLOUDFLARE.md` avec les étapes de connexion GitHub, les variables Supabase, les quotas et les essais de validation.
 - Préparation isolée dans `hosting/cloudflare-pages-static-export` ; le déploiement Vercel et ses fonctionnalités sont préservés.
 - Pas de bascule déclarée : le build statique et le test réel à deux appareils restent à réussir.
+
+
+## 2026-12-09 — Correction du déploiement Cloudflare Workers
+
+- Analyse du compte réel : Worker existant nommé `hunger-games`, relié au dépôt ; aucune ressource Pages.
+- Diagnostic confirmé : le processus OpenNext généré automatiquement attendait un Worker `hunger-games-multiplayer`, d'où l'erreur 10143.
+- Ajout de `wrangler.jsonc` avec le nom exact du Worker existant et le dossier statique Next.js `out/`, en mode SPA, sans code Worker serveur.
+- Remplacement de la documentation Pages par le guide Workers Static Assets et ses quotas vérifiés.
+- Ajout de contrôles CI pour la taille et le nombre d'assets, et validation Wrangler en dry-run.
+- Aucun changement des règles du jeu, du moteur narratif, des tables, des migrations ou de la logique Supabase.
+- Déploiement et tests de bout en bout restent à effectuer avant bascule publique.
