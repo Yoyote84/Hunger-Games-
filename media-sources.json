@@ -1,0 +1,127 @@
+{
+  "source": "Pexels",
+  "license": "https://www.pexels.com/license/",
+  "assets": {
+    "photos": [
+      {
+        "file": "district-01.jpg",
+        "district": 1,
+        "creator": "Ron Lach",
+        "page": "https://www.pexels.com/photo/fashion-designer-sewing-in-atelier-9850072/",
+        "url": "https://images.pexels.com/photos/9850072/pexels-photo-9850072.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-02.jpg",
+        "district": 2,
+        "creator": "Jesús Turpo",
+        "page": "https://www.pexels.com/photo/person-in-stone-quarry-19572819/",
+        "url": "https://images.pexels.com/photos/19572819/pexels-photo-19572819/free-photo-of-person-in-stone-quarry.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-03.jpg",
+        "district": 3,
+        "creator": "Tanha Tamanna Syed",
+        "page": "https://www.pexels.com/photo/close-up-of-circuit-board-with-tools-35652379/",
+        "url": "https://images.pexels.com/photos/35652379/pexels-photo-35652379/free-photo-of-close-up-of-circuit-board-with-tools.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-04.jpg",
+        "district": 4,
+        "creator": "Atilla Kurt",
+        "page": "https://www.pexels.com/photo/fishermen-preparing-nets-in-beykoz-harbor-39205612/",
+        "url": "https://images.pexels.com/photos/39205612/pexels-photo-39205612/free-photo-of-fishermen-preparing-nets-in-beykoz-harbor.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-05.jpg",
+        "district": 5,
+        "creator": "Mr Dr3igeteilt",
+        "page": "https://www.pexels.com/photo/high-voltage-electrical-substation-equipment-36137497/",
+        "url": "https://images.pexels.com/photos/36137497/pexels-photo-36137497/free-photo-of-high-voltage-electrical-substation-equipment.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-06.jpg",
+        "district": 6,
+        "creator": "Primitive Spaces",
+        "page": "https://www.pexels.com/photo/railway-freight-yard-under-dramatic-clouds-40190584/",
+        "url": "https://images.pexels.com/photos/40190584/pexels-photo-40190584/free-photo-of-railway-freight-yard-under-dramatic-clouds.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-07.jpg",
+        "district": 7,
+        "creator": "Matvey Jenssen",
+        "page": "https://www.pexels.com/photo/pine-forest-covered-by-mist-16965518/",
+        "url": "https://images.pexels.com/photos/16965518/pexels-photo-16965518/free-photo-of-pine-forest-covered-by-mist.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-08.jpg",
+        "district": 8,
+        "creator": "EqualStock IN",
+        "page": "https://www.pexels.com/photo/textile-factory-worker-operating-sewing-machine-31047167/",
+        "url": "https://images.pexels.com/photos/31047167/pexels-photo-31047167/free-photo-of-textile-factory-worker-operating-sewing-machine.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-09.jpg",
+        "district": 9,
+        "creator": "Mark Stebnicki",
+        "page": "https://www.pexels.com/photo/grain-bins-and-a-field-of-wheat-2714630/",
+        "url": "https://images.pexels.com/photos/2714630/pexels-photo-2714630.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-10.jpg",
+        "district": 10,
+        "creator": "Wijs (Wise)",
+        "page": "https://www.pexels.com/photo/cows-grazing-on-a-pasture-28280571/",
+        "url": "https://images.pexels.com/photos/28280571/pexels-photo-28280571/free-photo-of-two-cows-grazing-on-a-green-field.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-11.jpg",
+        "district": 11,
+        "creator": "Damir K",
+        "page": "https://www.pexels.com/photo/tractor-harvesting-in-a-golden-wheat-field-33447908/",
+        "url": "https://images.pexels.com/photos/33447908/pexels-photo-33447908/free-photo-of-tractor-harvesting-in-a-golden-wheat-field.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      },
+      {
+        "file": "district-12.jpg",
+        "district": 12,
+        "creator": "Nici Gottstein",
+        "page": "https://www.pexels.com/photo/coal-mining-and-processing-plant-10313427/",
+        "url": "https://images.pexels.com/photos/10313427/pexels-photo-10313427.jpeg?auto=compress&w=1260&h=750&dpr=1"
+      }
+    ],
+    "videos": [
+      {
+        "file": "crt-static.mp4",
+        "creator": "Engin Akyurt",
+        "page": "https://www.pexels.com/video/static-picture-on-an-old-television-screen-3290180/",
+        "url": "https://videos.pexels.com/video-files/3290180/3290180-uhd_2560_1440_25fps.mp4",
+        "duration": 5,
+        "width": 854,
+        "height": 480,
+        "fps": 24,
+        "crf": 30
+      },
+      {
+        "file": "arena-forest.mp4",
+        "creator": "Florian Delée",
+        "page": "https://www.pexels.com/video/drone-footage-of-misty-forest-trail-in-france-35608291/",
+        "url": "https://videos.pexels.com/video-files/35608291/15090201_2560_1440_60fps.mp4",
+        "duration": 11,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "crf": 27
+      },
+      {
+        "file": "district-12-ruins.mp4",
+        "creator": "Joerg Schlagheck",
+        "page": "https://www.pexels.com/video/aerial-drone-footage-of-industrial-factory-ruins-35122617/",
+        "url": "https://videos.pexels.com/video-files/35122617/14879167_2560_1440_30fps.mp4",
+        "duration": 10,
+        "width": 1280,
+        "height": 720,
+        "fps": 24,
+        "crf": 27
+      }
+    ]
+  }
+}
