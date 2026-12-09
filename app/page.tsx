@@ -1595,12 +1595,6 @@ export default function Home() {
             </div>
 
             <div className="intro-media-card">
-              <div className="intro-tv-niche" aria-hidden="true">
-                <span className="intro-tv-niche-top" />
-                <span className="intro-tv-niche-bottom" />
-                <span className="intro-tv-niche-left" />
-                <span className="intro-tv-niche-right" />
-              </div>
               <div className="intro-tv">
                 <div className="intro-tv-screen-bezel">
               <div className="intro-video-frame">
@@ -1655,12 +1649,6 @@ export default function Home() {
                   <span className="intro-tv-power" aria-hidden="true"><i /> SOUS TENSION</span>
                   <span className="intro-tv-model" aria-hidden="true">CAPITOL TV</span>
                 </div>
-              </div>
-              <div className="intro-tv-niche-lip" aria-hidden="true">
-                <span className="intro-tv-niche-lip-top" />
-                <span className="intro-tv-niche-lip-bottom" />
-                <span className="intro-tv-niche-lip-left" />
-                <span className="intro-tv-niche-lip-right" />
               </div>
             </div>
           </div>

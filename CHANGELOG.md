@@ -460,3 +460,14 @@
 - Ajustement proportionnel sur mobile ; position générale et remontée verticale conservées.
 - Les éléments du jeu et les médias restent inchangés.
 - CI, publication et nouveau contrôle visuel à vérifier.
+
+
+## Retour au fond original et télévision affleurante — 9 décembre 2026
+
+- Conservation du fichier source exact `public/media/Images fond.jpg` ; son blob Git reste inchangé.
+- Suppression des quatre parois, du trou et du rebord de niche ajoutés lors des versions précédentes.
+- Télévision redesignée comme un appareil affleurant à la surface du mur vert : boîtier olive patiné, bord fin, écran vidéo intégré, sans cavité ni projection visuelle.
+- La télévision garde la même zone à droite du portrait et remonte légèrement ; le haut du poste conserve une marge visuelle avec le bord supérieur de la scène.
+- Fond d'origine réaffiché avec un voile de contraste réduit afin de préserver ses couleurs et sa texture.
+- Texte, portrait, sélection des vidéos et commande sonore conservés.
+- CI, publication et contrôle visuel après déploiement à vérifier.
