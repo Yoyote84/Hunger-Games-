@@ -6520,3 +6520,21 @@ video {
   .app-shell:not(.is-capitol-lobby) .content,
   .app-shell:not(.is-capitol-lobby) .multiplayer-content { min-height:calc(100svh - 43px); padding-top:12px; }
 }
+
+
+/* Ajustements de finition du bandeau de chaînes. */
+.app-shell:not(.is-capitol-lobby) { color-scheme:light; }
+.app-shell:not(.is-capitol-lobby) .world-dock { border-radius:0; }
+.app-shell:not(.is-capitol-lobby) .world-dock-link { border-radius:0; }
+.app-shell:not(.is-capitol-lobby) .notice {
+  background:#f0eee6;
+  border:1px solid #b9ad8e;
+  border-radius:0;
+  color:#4e4938;
+  box-shadow:0 5px 15px rgba(0,0,0,.16);
+}
+.app-shell:not(.is-capitol-lobby) .notice button { color:#665b40; }
+@media (max-width:760px) {
+  .app-shell:not(.is-capitol-lobby) .world-dock,
+  .app-shell:not(.is-capitol-lobby) .world-dock-link { border-radius:0; }
+}
