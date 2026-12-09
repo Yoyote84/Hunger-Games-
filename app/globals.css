@@ -2144,11 +2144,11 @@ body {
 .crt-entry-image-button {
   position: absolute;
   z-index: 3;
-  top: 50%;
-  right: clamp(54px, 13%, 180px);
+  top: 61%;
+  left: clamp(34px, 8%, 112px);
   display: grid;
   place-items: center;
-  width: clamp(205px, 22vw, 278px);
+  width: clamp(132px, 13.5vw, 174px);
   aspect-ratio: 2500 / 2345;
   padding: 8px;
   border: 0;
@@ -2184,7 +2184,7 @@ body {
   transition: filter .32s ease, transform .32s ease;
 }
 .crt-entry-image-button:hover {
-  transform: translateY(calc(-50% - 5px)) scale(1.055);
+  transform: translateY(calc(-50% - 4px)) scale(1.06);
   filter:
     drop-shadow(0 16px 30px rgba(0, 0, 0, .78))
     drop-shadow(0 0 25px rgba(242, 198, 129, .46))
@@ -2200,7 +2200,7 @@ body {
   transform: scale(1.025);
   filter: drop-shadow(0 0 14px rgba(255, 220, 166, .42));
 }
-.crt-entry-image-button:active { transform: translateY(-50%) scale(.98); }
+.crt-entry-image-button:active { transform: translateY(-50%) scale(.97); }
 .crt-entry-image-button:focus-visible {
   outline: 2px solid #fff0c8;
   outline-offset: 9px;
@@ -2342,13 +2342,13 @@ body {
   .crt-title-ornament { width: 42%; margin: 8px 0 7px; }
   .crt-title-identity h1 { font-size: clamp(22px, 6.2vw, 34px); letter-spacing: .07em; padding-left: .07em; overflow-wrap: anywhere; }
   .crt-entry-image-button {
-    top: 59%;
-    right: 50%;
-    width: clamp(166px, 43vw, 220px);
-    transform: translate(50%, -50%);
+    top: 62%;
+    left: 7%;
+    width: clamp(116px, 31vw, 148px);
+    transform: translateY(-50%);
   }
-  .crt-entry-image-button:hover { transform: translate(50%, calc(-50% - 3px)) scale(1.035); }
-  .crt-entry-image-button:active { transform: translate(50%, -50%) scale(.98); }
+  .crt-entry-image-button:hover { transform: translateY(calc(-50% - 3px)) scale(1.04); }
+  .crt-entry-image-button:active { transform: translateY(-50%) scale(.97); }
   .crt-title-footer { right: 22px; bottom: 22px; left: 22px; gap: 10px; font-size: 7px; letter-spacing: .11em; }
 }
 @media (prefers-reduced-motion: reduce) {
