@@ -6822,35 +6822,89 @@ video {
   .app-shell:not(.is-capitol-lobby) .multiplayer-content { min-height:calc(100svh - 87px); }
 }
 
-/* Interfaces indépendantes de Panem : chaque rubrique devient une scène plein écran */
-@media (min-width:761px){
-.app-shell.scene-interface{display:block;min-height:100svh;padding:0;overflow:hidden;background:#171713}
+/* Direction artistique permanente — chaque rubrique possède sa propre scénographie Capitol TV.
+   Interdit : panneaux SaaS, cartes répétées, gradients HUD, cockpit générique et grille uniforme.
+   Les données et comportements restent dans page.tsx ; cette feuille ne change que leur présentation. */
+.app-shell.scene-interface{--paper:#e8e5da;--paper-light:#f2efe5;--ink:#28271f;--muted:#716d5d;--rule:#bdb6a2;--gold:#a88b53;display:block;min-height:100svh;padding:0;overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 .scene-interface>.sidebar{display:none!important}
-.scene-interface>.main-panel{position:relative;width:100%;min-height:100svh;margin:0;padding:104px clamp(24px,5vw,84px) 90px;overflow:hidden}
+.scene-interface>.main-panel{position:relative;width:100%;min-height:100svh;margin:0;padding:94px clamp(18px,4.8vw,76px) 100px;overflow:visible;background:var(--paper);color:var(--ink)}
 .scene-interface>.main-panel>.topbar{display:none!important}
-.scene-interface>.main-panel>.capitol-lobby-header{position:absolute;z-index:20;inset:0 0 auto;min-height:68px;padding:12px clamp(24px,5vw,84px);border-bottom:1px solid #806b48;background:#171713}
-.scene-interface>.main-panel>.world-dock{position:fixed;z-index:30;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px)}
-.scene-interface>.main-panel>.panem-crt-static{position:fixed;inset:0;pointer-events:none;opacity:.13}
+.scene-interface>.main-panel>.capitol-lobby-header{position:absolute;z-index:20;inset:0 0 auto;min-height:68px;padding:10px clamp(18px,4.8vw,76px);border-bottom:1px solid #554b37;background:#211e18;color:#eee6d4}
+.scene-interface>.main-panel>.world-dock{position:fixed;z-index:40;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);box-shadow:0 4px 16px #211e1833}
+.scene-interface>.main-panel>.panem-crt-static{position:fixed;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:multiply}
 .scene-interface>.main-panel>.panem-crt-static video{width:100%;height:100%;object-fit:cover}
-.scene-interface>.main-panel>.panem-crt-static span{position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,14,.9),rgba(17,17,14,.42),rgba(17,17,14,.88))}
-.scene-interface>.main-panel>:not(.panem-crt-static){position:relative;z-index:2}
-.scene-interface--foundation>.main-panel{background:radial-gradient(ellipse at 75% 15%,#49412d,transparent 44%),#191914}
-.scene-interface--districts>.main-panel{background:linear-gradient(115deg,#18251d,#28291f 55%,#171713)}
-.scene-interface--tributes>.main-panel{background:radial-gradient(ellipse at 50% 0%,#48352b,transparent 55%),#191613}
-.scene-interface--simulation>.main-panel{background:radial-gradient(ellipse at 65% 35%,#263d2b,transparent 50%),#111812}
-.scene-interface--multiplayer>.main-panel{background:linear-gradient(135deg,#29251e,#171713 55%,#39291e)}
-.scene-interface--settings>.main-panel{background:linear-gradient(90deg,#28241c 0 30%,#181814 30%)}
-.scene-interface--districts .district-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.scene-interface--tributes .tribute-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
-}
+.scene-interface>.main-panel>.panem-crt-static span{position:absolute;inset:0;background:#e8e5da}
+.scene-interface>.main-panel>:not(.panem-crt-static):not(.capitol-lobby-header):not(.world-dock){position:relative;z-index:2}
+.scene-interface .content,.scene-interface .multiplayer-content{width:min(1500px,100%);min-height:calc(100svh - 194px);margin:0 auto;padding:0 0 42px;border:0;border-radius:0;background:transparent;color:var(--ink);box-shadow:none}
+.scene-interface .eyebrow{color:#827047}
+.scene-interface h1,.scene-interface h2,.scene-interface h3{color:var(--ink)}
+.scene-interface .page-heading{border-bottom:1px solid var(--rule)}
+.scene-interface .panel-card,.scene-interface .metric-card{border:0;border-top:1px solid var(--rule);border-radius:0;background:var(--paper-light);box-shadow:none;color:var(--ink)}
+.scene-interface .button{border-radius:0;box-shadow:none}
+.scene-interface .button-primary{background:#b89a60;border-color:#a88b53;color:#211e18}
+.scene-interface .button-outline,.scene-interface .button-soft{background:transparent;border-color:#aaa18a;color:#514a39}
+.scene-interface input:not([type=checkbox]):not([type=range]):not([type=color]),.scene-interface select,.scene-interface textarea{border-radius:0;background:#f5f2e9;border-color:#bdb6a2;color:#29271f}
+/* Archives : une éditoriale, bande-film et registre. */
+.scene-interface--foundation .main-panel{background:#e8e5da}
+.scene-interface--foundation .archive-station-masthead{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:26px 0 18px;border-bottom:3px double #91866b}
+.scene-interface--foundation .archive-film-reel{min-height:clamp(340px,48vw,590px);margin:22px 0;background:#211e18}
+.scene-interface--foundation .archive-film-video{filter:saturate(.72) contrast(1.08)}
+.scene-interface--foundation .archive-edition-ledger{display:grid;grid-template-columns:1fr 2fr;gap:18px;margin:22px 0;padding:17px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.scene-interface--foundation .archive-channel-guide{display:grid;grid-template-columns:1.2fr repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.scene-interface--foundation .archive-program{border:0;border-top:2px solid #9c8b62;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;text-align:left}
+/* Districts : atlas, sélecteur de fréquences et fenêtre territoriale. */
+.scene-interface--districts .main-panel{background:#e5e2d5}
+.scene-interface--districts .district-station-masthead{padding:24px 0 16px;border-bottom:3px double #9b8e6e}
+.scene-interface--districts .district-tuning-console{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,2fr);gap:24px;margin-top:22px}
+.scene-interface--districts .district-frequency-bank{border-right:1px solid var(--rule);padding-right:18px}
+.scene-interface--districts .district-frequency{display:grid;grid-template-columns:34px 1fr auto;align-items:center;width:100%;min-height:56px;padding:8px 10px;border:0;border-bottom:1px solid #c9c2ae;border-radius:0;background:transparent;text-align:left}
+.scene-interface--districts .district-frequency.selected{background:#d7d1bd;border-left:4px solid #9b8351}
+.scene-interface--districts .district-receiver-screen{min-height:clamp(280px,40vw,520px)}
+/* Tributs : affiche de cérémonie et galerie de portraits. */
+.scene-interface--tributes .main-panel{background:#e9e3d8}
+.scene-interface--tributes .reaping-poster{display:grid;grid-template-columns:1.2fr .8fr;min-height:clamp(300px,38vw,470px);margin:20px 0 28px;background:#28231e;color:#eee5d4}
+.scene-interface--tributes .reaping-poster-copy{padding:clamp(20px,4vw,54px)}
+.scene-interface--tributes .reaping-feature{min-height:100%;border-left:1px solid #8e7958}
+.scene-interface--tributes .reaping-casting-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:16px 0;border-top:3px double #998b6b;border-bottom:1px solid var(--rule)}
+.scene-interface--tributes .tribute-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 18px}
+.scene-interface--tributes .tribute-card{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;box-shadow:none}
+/* Arène : image panoramique et journal de retransmission. */
+.scene-interface--simulation .main-panel{background:#e4e2d7}
+.scene-interface--simulation .arena-broadcast-opening{min-height:clamp(330px,43vw,540px);margin:18px 0 24px;background:#1e211a}
+.scene-interface--simulation .arena-opening-video{filter:saturate(.75) contrast(1.12)}
+.scene-interface--simulation .simulation-preflight{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:24px}
+.scene-interface--simulation .simulation-launch-card{padding:24px 0;border-top:3px double #998b6b}
+.scene-interface--simulation .simulation-command-panel{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.scene-interface--simulation .event-entry{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
+/* Multijoueur : bulletin de liaison nationale, composition propre. */
+.scene-interface--multiplayer .main-panel{background:#e7e3d7}
+.scene-interface--multiplayer .network-station-heading{padding:24px 0 18px;border-bottom:3px double #998b6b}
+.scene-interface--multiplayer .network-control-bank{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;margin-top:24px}
+.scene-interface--multiplayer .network-control-bank>*,.scene-interface--multiplayer .network-member-frequency-list>*{border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent;box-shadow:none}
+/* Régie : plan de travail et instruments de contrôle. */
+.scene-interface--settings .main-panel{background:#e5e2d7}
+.scene-interface--settings .regie-console-hero{margin:18px 0 26px;padding:22px 0;border-top:3px double #998b6b;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;box-shadow:none}
+.scene-interface--settings .regie-instruments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.scene-interface--settings .regie-instrument{padding:12px 18px;border:0;border-right:1px solid var(--rule);border-radius:0;background:transparent}
+.scene-interface--settings .regie-control-board,.scene-interface--settings .regie-picture-board{padding:20px 0;border:0;border-top:3px double #998b6b;border-radius:0;background:transparent;box-shadow:none}
+.scene-interface--settings .settings-row{display:grid;grid-template-columns:1fr minmax(150px,260px);align-items:center;gap:20px;padding:17px 0;border-bottom:1px solid var(--rule)}
+/* Responsive : les compositions restent propres en portrait et paysage. */
 @media(max-width:760px){
-.app-shell.scene-interface{display:block;min-height:100svh}
-.scene-interface>.sidebar{display:none!important}
-.scene-interface>.main-panel{width:100%;min-height:100svh;margin:0;padding:86px 16px 104px}
-.scene-interface>.main-panel>.topbar{display:none!important}
-.scene-interface>.main-panel>.capitol-lobby-header{position:absolute;z-index:20;inset:0 0 auto;min-height:58px;padding:8px 12px}
-.scene-interface>.main-panel>.world-dock{position:fixed;z-index:40;left:8px;right:8px;bottom:8px;width:auto;overflow-x:auto}
-.scene-interface--districts>.main-panel{background:linear-gradient(160deg,#1d2b22,#171713 65%)}
-.scene-interface--tributes>.main-panel{background:linear-gradient(160deg,#3b2b24,#171613 65%)}
-.scene-interface--simulation>.main-panel{background:linear-gradient(160deg,#263d2b,#111812 70%)}
+ .scene-interface>.main-panel{padding:78px 12px 92px}
+ .scene-interface>.main-panel>.capitol-lobby-header{min-height:58px;padding:7px 10px}
+ .scene-interface>.main-panel>.world-dock{left:7px;right:7px;bottom:7px;transform:none;width:auto;overflow-x:auto}
+ .scene-interface .content,.scene-interface .multiplayer-content{width:100%;min-height:calc(100svh - 160px);padding:0 0 24px}
+ .scene-interface--foundation .archive-edition-ledger,.scene-interface--foundation .archive-channel-guide{grid-template-columns:1fr}
+ .scene-interface--districts .district-tuning-console{grid-template-columns:1fr}
+ .scene-interface--districts .district-frequency-bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;border-right:0;padding-right:0}
+ .scene-interface--districts .district-frequency{min-width:0}
+ .scene-interface--tributes .reaping-poster{grid-template-columns:1fr}
+ .scene-interface--tributes .reaping-feature{min-height:240px;border-left:0;border-top:1px solid #8e7958}
+ .scene-interface--tributes .reaping-casting-heading{align-items:flex-start;flex-direction:column}
+ .scene-interface--tributes .tribute-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scene-interface--simulation .simulation-preflight,.scene-interface--simulation .simulation-command-panel{grid-template-columns:1fr}
+ .scene-interface--multiplayer .network-control-bank{grid-template-columns:1fr}
+ .scene-interface--settings .regie-instruments{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scene-interface--settings .settings-row{grid-template-columns:1fr}
 }
+@media(orientation:landscape) and (max-height:560px) and (pointer:coarse){.scene-interface>.main-panel{padding-top:72px;padding-bottom:78px}.scene-interface>.main-panel>.capitol-lobby-header{min-height:48px}.scene-interface>.main-panel>.world-dock{bottom:5px}}
