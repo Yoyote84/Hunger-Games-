@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:narrative": "node --experimental-strip-types --test tests/narrative.test.mjs"
+    "test:narrative": "node --experimental-strip-types --test tests/narrative.test.mjs",
+    "test:finalization": "node --test tests/finalization.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",

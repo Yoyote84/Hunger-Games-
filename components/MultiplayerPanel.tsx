@@ -30,6 +30,16 @@ interface RoomMember {
   mentor_district: number | null;
   tribute: Tribute | null;
 }
+interface ArchivedSimulation {
+  id: string;
+  simulation_id: string;
+  room_name: string;
+  winner_name: string | null;
+  day_count: number;
+  event_count: number;
+  tribute_count: number;
+  completed_at: string;
+}
 interface Props {
   active: boolean;
   mode: GameMode;
@@ -45,6 +55,13 @@ interface Props {
 
 const SESSION_KEY = "hunger-games-multiplayer:room:v1";
 
+function formatHistoryTimestamp(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date inconnue"
+    : new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 export default function MultiplayerPanel({ active, mode, game, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onCreateTribute }: Props) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState("");
@@ -55,6 +72,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   const [session, setSession] = useState<MultiplayerSession | null>(null);
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [sponsorRequests, setSponsorRequests] = useState<SponsorRequest[]>([]);
+  const [roomHistory, setRoomHistory] = useState<ArchivedSimulation[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const lastRemoteState = useRef("");
@@ -64,6 +82,19 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   const callbacks = useRef({ onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute });
   useEffect(() => { callbacks.current = { onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute }; }, [onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute]);
   useEffect(() => { importedTributes.current.clear(); processedRequests.current.clear(); }, [activeRoomId]);
+
+  const refreshHistory = useCallback(async (supabase: SupabaseClient, roomId: string) => {
+    const { data, error } = await supabase.from("hg_room_history")
+      .select("id,simulation_id,room_name,winner_name,day_count,event_count,tribute_count,completed_at")
+      .eq("room_id", roomId)
+      .order("completed_at", { ascending: false })
+      .limit(30);
+    if (error) {
+      setMessage("Impossible de charger l'historique du salon : " + error.message);
+      return;
+    }
+    setRoomHistory((data ?? []) as ArchivedSimulation[]);
+  }, []);
 
   const refreshMembers = useCallback(async (supabase: SupabaseClient, roomId: string, owner: boolean) => {
     const { data, error } = await supabase.from("hg_room_members")
@@ -95,7 +126,8 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
         callbacks.current.onSponsorRequest(request);
       }
     });
-  }, [userId]);
+    await refreshHistory(supabase, roomId);
+  }, [userId, refreshHistory]);
 
   const restoreRoom = useCallback(async (supabase: SupabaseClient, uid: string) => {
     const saved = window.localStorage.getItem(SESSION_KEY);
@@ -133,6 +165,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     setSession(null);
     setMembers([]);
     setSponsorRequests([]);
+    setRoomHistory([]);
     onSessionChange(null);
     onMentorDistrict(null);
     onOwnTribute(null);
@@ -234,6 +267,12 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
         const request = payload.new as SponsorRequest;
         setSponsorRequests((current) => [request, ...current.filter((entry) => entry.id !== request.id)].slice(0, 8));
       })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "hg_room_history", filter: "room_id=eq." + session.roomId }, (payload) => {
+        const archived = payload.new as ArchivedSimulation;
+        setRoomHistory((current) => [archived, ...current.filter((entry) => entry.id !== archived.id)]
+          .sort((a, b) => Date.parse(b.completed_at) - Date.parse(a.completed_at))
+          .slice(0, 30));
+      })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") setMessage("Connecté à la partie en direct.");
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setMessage("Connexion temps réel interrompue. Vérifie la configuration Realtime de Supabase.");
@@ -273,7 +312,8 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     window.localStorage.removeItem(SESSION_KEY);
     const roomStorageKey = getGameStorageKey("multijoueur", session.roomId);
     if (roomStorageKey) window.localStorage.removeItem(roomStorageKey);
-    setSession(null); setMembers([]); onSessionChange(null); onMentorDistrict(null); onOwnTribute(null);
+    setSession(null); setMembers([]); setSponsorRequests([]); setRoomHistory([]);
+    onSessionChange(null); onMentorDistrict(null); onOwnTribute(null);
     setMessage(wasOrganizer
       ? "Cette salle et son historique sont conservés sous le code " + session.code + ". Tu peux créer une nouvelle partie ou rejoindre à nouveau cet ancien salon avec ce code."
       : "Tu as quitté cette session sur cet appareil.");
@@ -303,6 +343,30 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
         <div className="multiplayer-room-meta"><span>{members.length} membre(s) inscrit(s) au salon</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) inscrit(s) dans l'arène</span><span>{session.role==="organisateur"?"Tu contrôles le déroulement des Jeux.":session.role==="joueur"?"Tu inscris ton propre tribut et participes comme mentor.":"Tu observes la simulation."}</span></div>
         <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Organisateur":member.role==="joueur"?"Joueur / mentor":"Spectateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de sponsors</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
+        <section className="multiplayer-history" aria-labelledby="multiplayer-history-title">
+          <div className="multiplayer-history-heading">
+            <div><span className="eyebrow">ARCHIVES DU SALON</span><h3 id="multiplayer-history-title">Historique des Jeux</h3></div>
+            <span className="multiplayer-history-count">{roomHistory.length} / 30</span>
+          </div>
+          {roomHistory.length === 0 ? (
+            <p className="multiplayer-history-empty">Aucune édition terminée pour le moment. Chaque simulation sera archivée automatiquement à la fin des Jeux.</p>
+          ) : (
+            <ol className="multiplayer-history-list">
+              {roomHistory.map((record) => (
+                <li key={record.id}>
+                  <article className="multiplayer-history-item">
+                    <div className="multiplayer-history-item-top">
+                      <strong>{record.room_name}</strong>
+                      <time dateTime={record.completed_at}>{formatHistoryTimestamp(record.completed_at)}</time>
+                    </div>
+                    <p>{record.winner_name ? "Vainqueur : " + record.winner_name : "Aucun vainqueur enregistré"}</p>
+                    <small>{record.tribute_count} tribut(s) · {record.day_count} jour(s) · {record.event_count} événement(s)</small>
+                  </article>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
         {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p>{game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé. Tu pourras créer un personnage dans une nouvelle partie.</p> : <button className="button button-primary" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer mon personnage"}</button>}</div>}
         {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
         {session.role === "organisateur" && <div className="multiplayer-tribute-form"><p className="multiplayer-message">Tu contrôles le déroulement des Jeux. Tu peux mettre cette session de côté sans supprimer la salle ni son historique.</p><button className="button button-outline" onClick={()=>void leaveRoom()}>Mettre ce salon de côté (conserver l'historique)</button></div>}
