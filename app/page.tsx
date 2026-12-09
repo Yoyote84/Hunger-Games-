@@ -1595,7 +1595,6 @@ export default function Home() {
             </div>
 
             <div className="intro-media-card">
-              <div className="intro-media-heading"><span>ARCHIVES DE L’EXPIATION</span><b>REC ●</b></div>
               <div className="intro-tv">
                 <div className="intro-tv-screen-bezel">
               <div className="intro-video-frame">
@@ -1630,22 +1629,27 @@ export default function Home() {
                 <div className="intro-video-vignette" aria-hidden="true" />
               </div>
                 </div>
-                <div className="intro-tv-control-panel" aria-hidden="true">
-                  <div className="intro-tv-speaker" />
-                  <span className="intro-tv-channel">01 · PANEM</span>
+                <div className="intro-tv-control-panel">
+                  <div className="intro-tv-speaker" aria-hidden="true" />
+                  <span className="intro-tv-channel" aria-hidden="true">01 · PANEM</span>
                   <div className="intro-tv-knobs">
-                    <span className="intro-tv-knob" />
-                    <span className="intro-tv-knob" />
+                    <span className="intro-tv-knob" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="intro-tv-knob intro-tv-sound-button"
+                      onClick={toggleIntroSound}
+                      disabled={!introVideoSrc || introVideoUnavailable}
+                      aria-label={introMuted ? "Activer le son" : "Couper le son"}
+                      aria-pressed={!introMuted}
+                      title={introMuted ? "Activer le son" : "Couper le son"}
+                    >
+                      <span aria-hidden="true">{introMuted ? "◖" : "◗"}</span>
+                    </button>
                   </div>
-                  <span className="intro-tv-power"><i /> SOUS TENSION</span>
-                  <span className="intro-tv-model">CAPITOL TV</span>
+                  <span className="intro-tv-power" aria-hidden="true"><i /> SOUS TENSION</span>
+                  <span className="intro-tv-model" aria-hidden="true">CAPITOL TV</span>
                 </div>
               </div>
-              <div className="intro-media-footer">
-                <span>ENREGISTREMENT OFFICIEL <b>·</b> 19 SEC.</span>
-                <button onClick={toggleIntroSound} disabled={!introVideoSrc || introVideoUnavailable}>{introMuted ? "Activer le son" : "Couper le son"} <span>{introMuted ? "◖" : "◗"}</span></button>
-              </div>
-              <div className="intro-film-line"><span /></div>
             </div>
           </div>
 

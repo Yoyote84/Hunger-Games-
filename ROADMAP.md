@@ -266,3 +266,12 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Composition de l'introduction, position du lecteur, textes, image de fond, vidéos, commandes, écrans du jeu et moteur multijoueur inchangés.
 - Adaptation mobile limitée aux proportions du boîtier et de ses commandes.
 - Tests CI et publication à vérifier après ce commit.
+
+
+## Télévision sans cadre de présentation — 9 décembre 2026
+
+- Suppression du panneau translucide qui entourait le téléviseur, ainsi que des mentions décoratives placées à l'extérieur de l'appareil.
+- Le téléviseur est désormais directement posé dans la scène d'introduction ; seule sa coque rétro forme un cadre autour de l'écran.
+- La commande du son est intégrée à une molette de la façade et reste accessible au clavier et aux lecteurs d'écran.
+- Les vidéos, leur sélection aléatoire, les commandes de lecture, le fond, le texte d'accueil et le jeu ne sont pas modifiés.
+- Vérification CI, publication et contrôle visuel mobile à effectuer sur ce commit.
