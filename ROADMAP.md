@@ -249,3 +249,13 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Le lecteur vidéo d'introduction conserve les mêmes sources, le tirage aléatoire, les commandes sonores et le secours ; seul son habillage devient un téléviseur CRT rétro.
 - Les écrans larges gardent l'arrière-plan en plein écran ; les écrans étroits utilisent un cadrage pleine largeur sans déformation ni coupe horizontale.
 - La validation visuelle sur appareils physiques reste nécessaire.
+
+
+## Refonte de l'écran d'accueil — L’Expiation (9 décembre 2026)
+
+- Remplacer la composition en deux colonnes et la carte vidéo par un environnement immersif de salle de contrôle.
+- Référence de décor : écran cathodique central monumental, mur métallique courbe, 24 petits moniteurs de surveillance et pupitre de commande.
+- Maintenir une vraie entrée dans le jeu, avec les commandes de démarrage et d'accès à la vidéo intégrées au décor.
+- Version mobile : conserver le grand écran et les commandes, réduire les éléments de décor secondaires.
+- Préserver toutes les fonctions existantes de l'introduction et du jeu.
+- Tests réels sur Android et Chromebook requis après publication.

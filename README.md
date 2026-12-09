@@ -75,3 +75,8 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 ## Hébergement Cloudflare Pages
 
 Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
+
+
+## Écran d'accueil — salle de contrôle
+
+L'introduction de **L’Expiation** utilise une salle de contrôle immersive inspirée des décors de diffusion du Capitole : moniteur cathodique central, banques de petits écrans, console de commande et présentation responsive pour ordinateur et téléphone. Les vidéos restent des archives locales du dépôt et sont sélectionnées aléatoirement.

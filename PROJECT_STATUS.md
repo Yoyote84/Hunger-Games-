@@ -489,3 +489,15 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Vérification du site public : le titre navigateur et le texte de l'introduction affichent bien **L’Expiation**.
 - Reste à vérifier physiquement : cadrage sur le Samsung Galaxy Z Flip6, rendu sur le Chromebook, proportions du téléviseur et lecture réelle des vidéos.
 - Prochaine action : effectuer le contrôle visuel sur Android et Chromebook, puis terminer les essais multijoueurs à deux appareils.
+
+
+## 2026-12-09 — Refonte de l'introduction : salle de contrôle du Capitole 0.7.2
+
+- Le premier rendu ressemblait à une présentation en deux colonnes : ce modèle est retiré.
+- Nouvelle composition immersive inspirée de la salle de contrôle de *La Ballade du serpent et de l'oiseau chanteur* : 24 petits écrans de surveillance répartis autour d'un moniteur central monumental.
+- Mur de moniteurs sombre et métallique, écrans turquoise, console centrale avec haut-parleur, cadrans, boutons et voyants.
+- La vidéo aléatoire reste sur le moniteur central ; le son, le mode muet initial, le bouton pour passer l'introduction et le secours vidéo restent fonctionnels.
+- Le titre L’Expiation et le démarrage du jeu sont placés sur un pupitre de commande intégré à la salle, plutôt que dans une carte de présentation.
+- Sur téléphone, les moniteurs latéraux sont masqués pour préserver l'écran central et la lisibilité ; les commandes restent accessibles.
+- Aucun changement au moteur narratif, aux tributs, aux règles, aux sponsors, aux salons Supabase ou à la synchronisation.
+- La validation CI, la publication et les tests physiques Android/Chromebook restent à effectuer.

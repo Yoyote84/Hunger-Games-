@@ -405,3 +405,18 @@
 - Déploiement Cloudflare Pages Production réussi sur le commit `2169da42f6f610ed037f798d459fcb8ca3d938ad` (déploiement `1f0ac4d4-4751-49af-b940-be132f8d609f`).
 - Le site public a été relu : titre navigateur et textes d'introduction de L’Expiation présents.
 - L'affichage réel sur le Z Flip6 et le Chromebook, ainsi que la lecture effective des vidéos, restent à valider.
+
+
+## 2026-12-09 — Refonte immersive de L’Expiation 0.7.2
+
+- Remplacement de l'écran d'accueil en deux colonnes par une salle de contrôle du Capitole.
+- Ajout de 24 mini-moniteurs de surveillance en deux banques de 12, autour d'un grand écran cathodique central.
+- Remplacement de la petite coque de téléviseur isolée par un moniteur monumental encastré dans un ensemble de contrôle.
+- Ajout d'une console de commandes intégrée : grille de haut-parleur, cadrans analogiques, témoins et commande audio.
+- Déplacement du titre, du slogan et du bouton d'entrée vers un pupitre inférieur ; suppression de l'aspect carte de présentation.
+- Adaptation mobile : moniteur principal conservé, décor secondaire masqué, commandes reflowées et fond sans déformation.
+- Vidéos aléatoires, son, bouton d'ignorance, solution de secours et préférences visuelles conservés.
+- Aucune modification du moteur de jeu ou du multijoueur.
+- Version applicative portée à 0.7.2.
+- Référence documentée : dossier de la Guilde des directeurs artistiques sur le décor Control Room de *The Ballad of Songbirds & Snakes* ; inspiration visuelle complémentaire des décors années 1970 de *Sunrise on the Reaping*.
+- Vérification technique et déploiement à effectuer.

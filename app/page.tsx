@@ -1574,88 +1574,146 @@ export default function Home() {
       )}
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
       {introEnabled && introVisible && (
-        <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction de L’Expiation">
+        <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Salle de contrôle de L’Expiation">
           <div className="intro-grain" aria-hidden="true" />
           <div className="intro-topline">
-            <span>L’EXPIATION <b>·</b> PANEM</span>
-            <span>ARCHIVES OFFICIELLES <b>·</b> 001</span>
+            <span><i className="intro-status-light" /> CAPITOL BROADCAST NETWORK <b>·</b> PANEM</span>
+            <span>ARCHIVES OFFICIELLES <b>·</b> 050 <i className="intro-status-light" /></span>
           </div>
 
-          <div className="intro-layout">
-            <div className="intro-copy">
-              <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>E</b></div>
-              <p className="intro-kicker">TRANSMISSION OFFICIELLE DE L’EXPIATION</p>
-              <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
-              <p className="intro-description">Bienvenue dans L’Expiation. Crée tes tributs, réunis tes districts et assiste à une édition des Jeux dont le récit est entièrement imprévisible.</p>
-              <div className="intro-actions">
-                <button className="intro-enter-button" onClick={closeIntro}>Entrer dans L’Expiation <span>→</span></button>
-                <button className="intro-skip-button" onClick={closeIntro}>Passer l'introduction</button>
-              </div>
-              <div className="intro-motto"><span>ORDRE</span><i>✦</i><span>PROSPERITE</span><i>✦</i><span>UNITE</span></div>
+          <main className="intro-control-room" aria-label="Mur de surveillance du Capitole">
+            <div className="intro-monitor-bank intro-monitor-bank-left" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, index) => {
+                const camera = index + 1;
+                return (
+                  <div className="intro-monitor" key={camera}>
+                    <div className="intro-monitor-screen">
+                      <span className="intro-monitor-corner">REC</span>
+                      <b className="intro-monitor-emblem">E</b>
+                      <span className="intro-monitor-number">{String(camera).padStart(2, "0")}</span>
+                    </div>
+                    <span className="intro-monitor-label">CAM {String(camera).padStart(2, "0")}</span>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="intro-media-card">
-              <div className="intro-media-heading"><span>ARCHIVES DE L’EXPIATION</span><b>REC ●</b></div>
+            <div className="intro-main-terminal">
+              <div className="intro-terminal-heading">
+                <span>TRANSMISSION CENTRALE <b>·</b> ARÈNE DE PANEM</span>
+                <span className="intro-terminal-live"><i /> SIGNAL ACTIF</span>
+              </div>
+
               <div className="intro-tv">
+                <div className="intro-tv-top-rail">
+                  <span>CAPITOL TELEVISION</span>
+                  <span>FREQUENCE 01.050</span>
+                  <span>● REC</span>
+                </div>
                 <div className="intro-tv-screen-bezel">
-              <div className="intro-video-frame">
-                {introVideoSrc && !introVideoUnavailable ? (
-                  <video
-                    key={introVideoSrc}
-                    ref={introVideo}
-                    className="intro-video"
-                    autoPlay
-                    muted={introMuted}
-                    loop
-                    playsInline
-                    preload="auto"
-                    onError={() => {
-                      if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
-                        setIntroVideoSrc("/media/Intro_HungerGames.mp4");
-                      } else {
-                        setIntroVideoUnavailable(true);
-                      }
-                    }}
-                  >
-                    <source src={introVideoSrc} type="video/mp4" />
-                  </video>
-                ) : (
-                  <div className="intro-video-fallback">
-                    <div className="fallback-sun" />
-                    <div className="fallback-spire" />
-                    <span>{introVideoSrc ? "TRANSMISSION EN ATTENTE" : "SELECTION DE LA TRANSMISSION"}</span>
-                    <small>{introVideoSrc ? "Cette archive ne peut pas etre lue. La video originale est utilisee en secours." : "Une archive de Panem est en cours de selection."}</small>
+                  <div className="intro-video-frame">
+                    {introVideoSrc && !introVideoUnavailable ? (
+                      <video
+                        key={introVideoSrc}
+                        ref={introVideo}
+                        className="intro-video"
+                        autoPlay
+                        muted={introMuted}
+                        loop
+                        playsInline
+                        preload="auto"
+                        onError={() => {
+                          if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
+                            setIntroVideoSrc("/media/Intro_HungerGames.mp4");
+                          } else {
+                            setIntroVideoUnavailable(true);
+                          }
+                        }}
+                      >
+                        <source src={introVideoSrc} type="video/mp4" />
+                      </video>
+                    ) : (
+                      <div className="intro-video-fallback">
+                        <div className="fallback-sun" />
+                        <div className="fallback-spire" />
+                        <span>{introVideoSrc ? "TRANSMISSION EN ATTENTE" : "RECHERCHE DU SIGNAL"}</span>
+                        <small>{introVideoSrc ? "Cette archive ne peut pas etre lue. La video originale est utilisee en secours." : "Connexion aux archives audiovisuelles de Panem."}</small>
+                      </div>
+                    )}
+                    <div className="intro-video-vignette" aria-hidden="true" />
+                    <div className="intro-video-osd" aria-hidden="true">
+                      <span>CH 01</span><span>50e ÉDITION</span><span>LIVE</span>
+                    </div>
                   </div>
-                )}
-                <div className="intro-video-vignette" aria-hidden="true" />
-              </div>
                 </div>
-                <div className="intro-tv-control-panel" aria-hidden="true">
-                  <div className="intro-tv-speaker" />
-                  <span className="intro-tv-channel">01 · PANEM</span>
-                  <div className="intro-tv-knobs">
+                <div className="intro-tv-control-panel">
+                  <div className="intro-console-speaker" aria-hidden="true" />
+                  <div className="intro-console-readout" aria-hidden="true">
+                    <span>CAPITOL CONTROL</span>
+                    <strong>TRANSMISSION <i>STABLE</i></strong>
+                    <small>50.000 MHZ <b>·</b> PANEM</small>
+                  </div>
+                  <div className="intro-tv-knobs" aria-hidden="true">
                     <span className="intro-tv-knob" />
                     <span className="intro-tv-knob" />
+                    <span className="intro-tv-knob-small" />
                   </div>
-                  <span className="intro-tv-power"><i /> SOUS TENSION</span>
-                  <span className="intro-tv-model">CAPITOL TV</span>
+                  <button className="intro-audio-toggle" onClick={toggleIntroSound} disabled={!introVideoSrc || introVideoUnavailable}>
+                    <i className={introMuted ? "" : "is-active"} />
+                    {introMuted ? "ACTIVER LE SON" : "COUPER LE SON"}
+                  </button>
                 </div>
               </div>
-              <div className="intro-media-footer">
-                <span>ENREGISTREMENT OFFICIEL <b>·</b> 19 SEC.</span>
-                <button onClick={toggleIntroSound} disabled={!introVideoSrc || introVideoUnavailable}>{introMuted ? "Activer le son" : "Couper le son"} <span>{introMuted ? "◖" : "◗"}</span></button>
+              <div className="intro-terminal-foot">
+                <span>MONITEUR PRINCIPAL <b>·</b> DIFFUSION PRIORITAIRE</span>
+                <span>ARCHIVE {introVideoUnavailable ? "INDISPONIBLE" : "N° 050-001"}</span>
               </div>
-              <div className="intro-film-line"><span /></div>
             </div>
-          </div>
+
+            <div className="intro-monitor-bank intro-monitor-bank-right" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, index) => {
+                const camera = index + 13;
+                return (
+                  <div className="intro-monitor" key={camera}>
+                    <div className="intro-monitor-screen">
+                      <span className="intro-monitor-corner">REC</span>
+                      <b className="intro-monitor-emblem">E</b>
+                      <span className="intro-monitor-number">{String(camera).padStart(2, "0")}</span>
+                    </div>
+                    <span className="intro-monitor-label">CAM {String(camera).padStart(2, "0")}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </main>
+
+          <section className="intro-game-dock" aria-label="Lancement du jeu">
+            <div className="intro-brand-lockup">
+              <div className="intro-brand-seal" aria-hidden="true"><span>✦</span><b>E</b></div>
+              <div className="intro-brand-wordmark">
+                <span>LES JEUX DU CAPITOLE</span>
+                <strong>{brandTitle || "L’EXPIATION"}</strong>
+                <small>50e ÉDITION <i>·</i> PANEM</small>
+              </div>
+            </div>
+            <div className="intro-game-copy">
+              <span className="intro-game-kicker">LA TRANSMISSION VA COMMENCER</span>
+              <h1>LA MOISSON <em>COMMENCE.</em></h1>
+              <p>Compose tes tributs. Choisis ton camp. Entre dans l’arène.</p>
+            </div>
+            <div className="intro-actions">
+              <button className="intro-enter-button" onClick={closeIntro}>ENTRER DANS LES JEUX <span>→</span></button>
+              <button className="intro-skip-button" onClick={closeIntro}>PASSER L’INTRODUCTION</button>
+            </div>
+          </section>
 
           <div className="intro-bottomline">
-            <span>L’EXPIATION · MULTIJOUEUR</span>
-            <span>LE SPECTACLE COMMENCE A L'AUBE</span>
-            <span>50<sup>e</sup> EDITION <b>·</b> PANEM</span>
+            <span>ÉMETTEUR <b>·</b> CAPITOLE CENTRAL</span>
+            <span><i className="intro-status-light" /> TOUS LES CANAUX SONT OPÉRATIONNELS</span>
+            <span>{brandSubtitle || "MULTIJOUEUR"} <b>·</b> L’EXPIATION</span>
           </div>
         </section>
-      )}
+      )}}
     </main>
   );
 }
