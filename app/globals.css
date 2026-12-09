@@ -6538,3 +6538,286 @@ video {
   .app-shell:not(.is-capitol-lobby) .world-dock,
   .app-shell:not(.is-capitol-lobby) .world-dock-link { border-radius:0; }
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   CAPITOL TV — cadre commun de toutes les pages intérieures.
+   Reprise du vrai masthead du menu, sans modifier les interactions.
+   ───────────────────────────────────────────────────────────── */
+.app-shell:not(.is-capitol-lobby) {
+  display:flex;
+  min-height:100svh;
+  padding:0;
+  background:#24231d;
+  color:#303027;
+}
+.app-shell:not(.is-capitol-lobby) > .sidebar { display:none !important; }
+.app-shell:not(.is-capitol-lobby) > .main-panel {
+  display:flex;
+  min-width:0;
+  min-height:100svh;
+  flex:1 1 auto;
+  flex-direction:column;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:#d5d0c1;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) > .main-panel > .topbar,
+.app-shell:not(.is-capitol-lobby) > .main-panel > .panem-crt-static { display:none !important; }
+
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header {
+  position:relative;
+  z-index:50;
+  width:100%;
+  min-height:68px;
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:8px clamp(12px,2vw,25px);
+  border-top:3px solid #b69c61;
+  border-bottom:1px solid #8a7950;
+  background:#39392e;
+  color:#f0ead9;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity { display:flex; align-items:center; gap:11px; }
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity-seal {
+  width:43px; height:43px; flex:0 0 43px; padding:0;
+  border:0; border-radius:0; background:transparent; box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity-seal img { width:100%; height:100%; object-fit:contain; }
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity strong {
+  display:block; color:#f4eddd; font:700 19px/1 Georgia,"Times New Roman",serif; letter-spacing:.12em;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity small {
+  display:block; margin-top:5px; color:#c9bd9d; font:700 7px/1.2 ui-monospace,monospace; letter-spacing:.15em;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-broadcast-status {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  color:#d7d0bc; font:700 7px ui-monospace,monospace; letter-spacing:.12em;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-broadcast-status b { color:#c9b17a; }
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-signal-light {
+  width:6px; height:6px; flex:0 0 6px; border-radius:50%;
+  background:#a7b27c; box-shadow:0 0 6px rgba(167,178,124,.55); animation:none;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-audio-toggle,
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-replay-button {
+  min-height:34px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:0 10px; border:1px solid rgba(218,204,165,.36); border-radius:0;
+  background:transparent; color:#e9e0ca;
+  font:700 7px ui-monospace,monospace; letter-spacing:.1em; white-space:nowrap;
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-audio-toggle:hover,
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-replay-button:hover {
+  border-color:#d2bd86; background:rgba(222,207,166,.09);
+}
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-audio-toggle span,
+.app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-replay-button span { color:#d6bd80; }
+
+/* Les canaux deviennent une vraie bande de programmation, au lieu de boutons de dashboard. */
+.app-shell:not(.is-capitol-lobby) .world-dock {
+  position:relative;
+  z-index:40;
+  top:auto; left:auto;
+  width:100%; min-height:49px; flex:0 0 auto;
+  display:flex; flex-direction:row; flex-wrap:nowrap; align-items:stretch;
+  justify-content:flex-start; gap:0;
+  margin:0; padding:0 clamp(8px,2vw,24px);
+  overflow-x:auto; scrollbar-width:none;
+  border:0; border-bottom:1px solid #b9b5a7; border-radius:0; outline:0;
+  background:#e5e3d9; box-shadow:none; transform:none; backdrop-filter:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock::-webkit-scrollbar { display:none; }
+.app-shell:not(.is-capitol-lobby) .world-dock-seal,
+.app-shell:not(.is-capitol-lobby) .world-dock-caption { display:none !important; }
+.app-shell:not(.is-capitol-lobby) .world-dock-link {
+  min-width:70px; width:auto; max-width:none; min-height:48px; flex:0 0 auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:5px 13px;
+  border:0; border-right:1px solid #d0cbbb; border-bottom:3px solid transparent;
+  border-radius:0; background:transparent; color:#5f5b4b; box-shadow:none; transform:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link b {
+  color:#77704e; font:500 15px/1 Georgia,serif;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link small {
+  color:#777363; font:800 6px/1 ui-monospace,monospace; letter-spacing:.1em;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link:hover:not(:disabled) {
+  border-bottom-color:#b09a65; background:#eeece3; transform:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link.active {
+  border:0; border-right:1px solid #c9c4b5; border-bottom:3px solid #a68e57;
+  background:#f0eee6; color:#333328; box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link.active b,
+.app-shell:not(.is-capitol-lobby) .world-dock-link.active small { color:#514b36; }
+.app-shell:not(.is-capitol-lobby) .world-dock-signal {
+  display:flex; flex:0 0 auto; align-items:center; gap:6px;
+  margin:0 0 0 auto; padding:0 8px 0 15px; border-left:1px solid #ccc6b5;
+  color:#77704f; font:800 6px ui-monospace,monospace; letter-spacing:.12em; white-space:nowrap;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-signal i {
+  width:6px; height:6px; border-radius:50%; background:#87916a; box-shadow:none;
+}
+
+/* La feuille éditoriale commune : même papier, grille et hiérarchie que le menu. */
+.app-shell:not(.is-capitol-lobby) .content,
+.app-shell:not(.is-capitol-lobby) .multiplayer-content {
+  position:relative; z-index:2; isolation:isolate;
+  width:min(1500px,calc(100% - 24px)); max-width:none;
+  min-height:calc(100svh - 117px);
+  margin:0 auto 12px; padding:0 clamp(13px,2.1vw,28px) 34px;
+  overflow:visible; border:1px solid #b9b5a7; border-top:0; border-radius:0; outline:0;
+  background:#e5e3d9; color:#292a23;
+  box-shadow:0 5px 22px rgba(0,0,0,.18);
+  font-family:Arial,Helvetica,sans-serif;
+}
+.app-shell:not(.is-capitol-lobby) .content::before,
+.app-shell:not(.is-capitol-lobby) .content::after,
+.app-shell:not(.is-capitol-lobby) .multiplayer-content::before,
+.app-shell:not(.is-capitol-lobby) .multiplayer-content::after { display:none !important; }
+.app-shell:not(.is-capitol-lobby) .page-heading {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:18px;
+  min-height:0; margin:0 0 20px; padding:20px 0 14px; border-bottom:1px solid #c5c0ae; box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .page-heading h1 {
+  margin:7px 0 6px; color:#333328;
+  font:500 clamp(31px,4.2vw,55px)/.98 Georgia,"Times New Roman",serif; letter-spacing:-.045em; text-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .page-heading h1 em { color:#77704d; font-weight:400; }
+.app-shell:not(.is-capitol-lobby) .page-heading p { max-width:720px; margin:0; color:#686756; font:400 11px/1.65 Arial,Helvetica,sans-serif; }
+.app-shell:not(.is-capitol-lobby) .eyebrow { color:#817650; text-shadow:none; font:800 7px ui-monospace,monospace; letter-spacing:.16em; }
+.app-shell:not(.is-capitol-lobby) .button {
+  min-height:39px; padding:0 13px; border:1px solid #c3b99e; border-radius:0; box-shadow:none;
+  font:800 7px ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase;
+}
+.app-shell:not(.is-capitol-lobby) .button-primary { border-color:#c6a66f; background:#c4a66a; color:#26241d; }
+.app-shell:not(.is-capitol-lobby) .button-primary:hover:not(:disabled) { background:#dfc995; transform:none; }
+.app-shell:not(.is-capitol-lobby) .button-outline { border-color:#a9a28e; background:transparent; color:#625a42; }
+.app-shell:not(.is-capitol-lobby) .button-soft { border-color:#c7c1af; background:#f0eee6; color:#625c49; }
+.app-shell:not(.is-capitol-lobby) .text-button { color:#766a46; }
+.app-shell:not(.is-capitol-lobby) .panel-card,
+.app-shell:not(.is-capitol-lobby) .metric-card {
+  border:0; border-top:1px solid #c4beac; border-radius:0;
+  background:#eeece3; color:#333328; box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .section-heading {
+  margin-bottom:13px; padding-bottom:10px; border-bottom:1px solid #c9c4b5;
+}
+.app-shell:not(.is-capitol-lobby) .section-heading h2 {
+  color:#35352a; font:500 22px Georgia,"Times New Roman",serif;
+}
+.app-shell:not(.is-capitol-lobby) input:not([type=checkbox]):not([type=range]):not([type=color]),
+.app-shell:not(.is-capitol-lobby) select,
+.app-shell:not(.is-capitol-lobby) textarea {
+  min-height:38px; border:1px solid #c3bba5; border-radius:0; background:#f6f4ec;
+  color:#343328; box-shadow:inset 0 1px 2px rgba(62,55,37,.06);
+  font:400 11px Arial,Helvetica,sans-serif;
+}
+.app-shell:not(.is-capitol-lobby) .site-footer { display:none; }
+
+/* Les contenus visuels occupent l'écran : les panneaux redeviennent des rubriques éditoriales. */
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .archive-station,
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .district-broadcast-station,
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .reaping-broadcast-studio,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .arena-live-studio,
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .capitol-regie-studio {
+  border:0; background:#e5e3d9; color:#303027;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .archive-station-masthead,
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .district-station-masthead,
+.app-shell:not(.is-capitol-lobby)[data-scene="multiplayer"] .network-station-heading {
+  padding:22px 0 15px; border-bottom:1px solid #c5c0ae;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .archive-station-masthead h1,
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .district-station-masthead h1,
+.app-shell:not(.is-capitol-lobby)[data-scene="multiplayer"] .network-station-heading h1 {
+  color:#333328; font:500 clamp(31px,4.2vw,55px)/.98 Georgia,"Times New Roman",serif;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .archive-station-masthead h1 em,
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .district-station-masthead h1 em,
+.app-shell:not(.is-capitol-lobby)[data-scene="multiplayer"] .network-station-heading h1 em { color:#77704d; }
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .archive-station-masthead p,
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .district-station-masthead p,
+.app-shell:not(.is-capitol-lobby)[data-scene="multiplayer"] .network-station-heading p { color:#686756; font:400 11px/1.65 Arial,Helvetica,sans-serif; }
+
+/* Aucune boîte flottante : commandes et compteurs prennent la forme de bandes télévisées. */
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-rules-card,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-panel,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-arena-card,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .sponsor-drop-panel,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-survivors,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-alliances,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-timeline {
+  border:0; border-top:1px solid #c5c0ae; border-radius:0;
+  background:#eeece3; color:#333328; box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-panel { display:grid; grid-template-columns:1.1fr .9fr; gap:20px; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card { min-height:320px; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card h2,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-copy h2 { color:#333328; font:500 clamp(26px,3vw,38px) Georgia,serif; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card>p,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-copy p { color:#686756; font:400 11px/1.7 Arial,Helvetica,sans-serif; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-readiness,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-weather-card { border:1px solid #c9c3b2; border-radius:0; background:#f6f4ec; color:#333328; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .metric-card { border:0; border-right:1px solid #c8c2b0; border-bottom:1px solid #c8c2b0; border-radius:0; background:#eeece3; box-shadow:none; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .metric-value { color:#38372c; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-timeline { border-left-color:#b6a77d; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-entry { border:0; border-bottom:1px solid #ccc5b3; border-radius:0; background:transparent; color:#38372c; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-entry h3 { color:#37362b; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-entry p { color:#656150; }
+
+/* L'espace de régie reste une console mais se lit comme une page éditoriale, pas une carte SaaS. */
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-control-board,
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-picture-board {
+  margin-top:18px; padding:18px 0; border:0; border-top:1px solid #c5c0ae;
+  border-radius:0; background:transparent; color:#333328; box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-control-board::before,
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-picture-board::before {
+  color:#817650; border-color:#c5c0ae;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row { border-bottom:1px solid #d0cbbb; }
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row strong { color:#353429; }
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row p { color:#74705e; }
+
+/* Responsive mobile : masthead, chaînes et feuille se suivent comme sur l'écran d'accueil. */
+@media (max-width:760px) {
+  .app-shell:not(.is-capitol-lobby) { display:block; min-height:100svh; padding:0; background:#d5d0c1; }
+  .app-shell:not(.is-capitol-lobby) > .main-panel { width:100%; min-height:100svh; }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header {
+    min-height:58px; flex-wrap:wrap; gap:7px 10px; justify-content:space-between; padding:7px 10px;
+  }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity-seal { width:34px; height:34px; flex-basis:34px; }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity strong { font-size:15px; }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-identity small { font-size:5px; }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-broadcast-status {
+    order:3; width:100%; padding-top:6px; border-top:1px solid rgba(218,204,165,.2); font-size:6px;
+  }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-audio-toggle,
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-replay-button { min-height:30px; padding:0 7px; font-size:6px; }
+  .app-shell:not(.is-capitol-lobby) .world-dock { min-height:43px; padding:0 5px; }
+  .app-shell:not(.is-capitol-lobby) .world-dock-link { min-width:57px; min-height:43px; padding:4px 8px; }
+  .app-shell:not(.is-capitol-lobby) .world-dock-signal { display:none; }
+  .app-shell:not(.is-capitol-lobby) .content,
+  .app-shell:not(.is-capitol-lobby) .multiplayer-content {
+    width:calc(100% - 10px); min-height:calc(100svh - 101px); margin:0 5px 9px;
+    padding:0 10px 24px; border:1px solid #aaa693; border-top:0; background:#e5e3d9;
+  }
+  .app-shell:not(.is-capitol-lobby) .page-heading { align-items:flex-start; flex-direction:column; gap:10px; margin-bottom:13px; padding-top:14px; }
+  .app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-panel { grid-template-columns:1fr; }
+  .network-control-bank,.network-member-frequency-list { grid-template-columns:1fr; }
+}
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header { min-height:49px; }
+  .app-shell:not(.is-capitol-lobby) .capitol-inner-header .capitol-broadcast-status { font-size:6px; }
+  .app-shell:not(.is-capitol-lobby) .world-dock { min-height:38px; }
+  .app-shell:not(.is-capitol-lobby) .content,
+  .app-shell:not(.is-capitol-lobby) .multiplayer-content { min-height:calc(100svh - 87px); }
+}

@@ -1080,6 +1080,26 @@ export default function Home() {
 
       <section className="main-panel">
         {!(activeTab === "dashboard" && gameMode === "solo") && (
+          <header className="capitol-lobby-header capitol-inner-header">
+            <div className="capitol-identity">
+              <span className="capitol-identity-seal"><img src="/icons/panem-192.png" alt="" /></span>
+              <span><strong>CAPITOL TV</strong><small>UNIR LES CITOYENS DE PANEM</small></span>
+            </div>
+            <div className="capitol-broadcast-status">
+              <i className="capitol-signal-light" />
+              <span>CANAL NATIONAL 01</span>
+              <b>·</b>
+              <span>{activeTab === "foundation" ? "ARCHIVES NATIONALES" : activeTab === "districts" ? "RÉSEAU DES DISTRICTS" : activeTab === "tributes" ? "PRÉSENTATION DES TRIBUTS" : activeTab === "simulation" ? "DIFFUSION DES JEUX" : activeTab === "multiplayer" ? "LIAISON NATIONALE" : activeTab === "settings" ? "RÉGIE DE L’ÉDITION" : "ÉDITION PARTAGÉE"}</span>
+            </div>
+            <button className="capitol-audio-toggle" type="button" onClick={() => setInterfaceSoundEnabled((enabled) => !enabled)} aria-pressed={interfaceSoundEnabled}>
+              <span aria-hidden="true">♫</span>{interfaceSoundEnabled ? "SON ACTIVÉ" : "SON COUPÉ"}
+            </button>
+            <button className="capitol-replay-button" type="button" onClick={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}>
+              <span aria-hidden="true">◉</span> REVOIR LA TRANSMISSION
+            </button>
+          </header>
+        )}
+        {!(activeTab === "dashboard" && gameMode === "solo") && (
           <nav className="world-dock" aria-label="Navigation dans Panem">
             <button className="world-dock-seal" type="button" onClick={() => setActiveTab("dashboard")} aria-label="Retour au canal national" title="Canal national">
               <img src="/icons/panem-192.png" alt="" />
