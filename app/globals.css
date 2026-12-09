@@ -5629,3 +5629,894 @@ video {
   .reaping-contact-frame { min-height:210px; }
   .district-receiver-image-title strong { font-size:34px; }
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   L'EXPIATION — interface intérieure alignée sur Capitol TV
+   Refonte visuelle uniquement : aucune règle du jeu ni action
+   n'est modifiée dans cette feuille.
+   ───────────────────────────────────────────────────────────── */
+
+.app-shell:not(.is-capitol-lobby) {
+  min-height:100svh;
+  background:#24231d;
+  color:#303027;
+}
+.app-shell:not(.is-capitol-lobby) .sidebar {
+  background:linear-gradient(180deg,#302b20,#211d16);
+  border-right:1px solid #82734f;
+  color:#eee7d8;
+}
+.app-shell:not(.is-capitol-lobby) .brand {
+  padding-bottom:26px;
+  border-bottom:1px solid rgba(220,198,154,.25);
+}
+.app-shell:not(.is-capitol-lobby) .brand-mark {
+  border-radius:50%;
+  border-color:#c5a36d;
+  background:radial-gradient(circle,#795a34,#281d13 72%);
+}
+.app-shell:not(.is-capitol-lobby) .brand strong {
+  color:#f0e5cf;
+  font:700 11px Georgia,serif;
+  letter-spacing:.19em;
+}
+.app-shell:not(.is-capitol-lobby) .brand span {
+  color:#c8b58c;
+  font:700 7px ui-monospace,monospace;
+  letter-spacing:.17em;
+}
+.app-shell:not(.is-capitol-lobby) .season-label {
+  margin-top:19px;
+  color:#c2aa7d;
+  font:800 7px ui-monospace,monospace;
+  letter-spacing:.16em;
+}
+.app-shell:not(.is-capitol-lobby) .main-nav { gap:2px; }
+.app-shell:not(.is-capitol-lobby) .nav-item {
+  min-height:42px;
+  border:0;
+  border-bottom:1px solid rgba(222,198,152,.12);
+  border-radius:0;
+  color:#d5cbb7;
+  font:700 10px Arial,Helvetica,sans-serif;
+}
+.app-shell:not(.is-capitol-lobby) .nav-item:hover {
+  background:rgba(222,198,152,.08);
+  color:#fff3dc;
+}
+.app-shell:not(.is-capitol-lobby) .nav-item.active {
+  border-left:3px solid #d0ad73;
+  background:linear-gradient(90deg,rgba(197,158,99,.2),transparent);
+  color:#f0d9ae;
+}
+.app-shell:not(.is-capitol-lobby) .nav-icon { color:#c9a66c; }
+.app-shell:not(.is-capitol-lobby) .nav-count {
+  border-radius:0;
+  background:rgba(226,205,166,.12);
+  color:#d9c8a7;
+}
+.app-shell:not(.is-capitol-lobby) .sidebar-bottom {
+  border-top:1px solid rgba(220,198,154,.25);
+  color:#d8cbb1;
+}
+.app-shell:not(.is-capitol-lobby) .sidebar-bottom p,
+.app-shell:not(.is-capitol-lobby) .version-label { color:#a99c83; }
+.app-shell:not(.is-capitol-lobby) .main-panel {
+  min-width:0;
+  min-height:100svh;
+  padding:0;
+  background:#d5d0c1;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .main-panel::before,
+.app-shell:not(.is-capitol-lobby) .main-panel::after { display:none; }
+
+/* La navigation des rubriques devient le bandeau de chaînes Capitol TV. */
+.app-shell:not(.is-capitol-lobby) .world-dock {
+  position:sticky;
+  z-index:40;
+  top:0;
+  left:auto;
+  width:100%;
+  min-height:61px;
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:5px;
+  margin:0;
+  padding:8px clamp(10px,2.2vw,28px);
+  transform:none;
+  overflow-x:auto;
+  scrollbar-width:none;
+  border:0;
+  border-bottom:3px solid #b49a65;
+  border-radius:0;
+  outline:none;
+  background:linear-gradient(180deg,#4d4534,#2c261c);
+  box-shadow:inset 0 1px rgba(255,239,210,.17),0 4px 12px rgba(0,0,0,.18);
+  backdrop-filter:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock::-webkit-scrollbar { display:none; }
+.app-shell:not(.is-capitol-lobby) .world-dock-seal {
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  margin-right:12px;
+  padding:5px;
+  border:1px solid #d1b27b;
+  border-radius:50%;
+  background:radial-gradient(circle,#88452f,#311b13 75%);
+  box-shadow:inset 0 0 0 2px rgba(233,202,144,.12);
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-caption { display:none; }
+.app-shell:not(.is-capitol-lobby) .world-dock-link {
+  width:auto;
+  min-width:68px;
+  max-width:none;
+  min-height:42px;
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  padding:4px 12px;
+  border:1px solid rgba(229,205,160,.17);
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:#e0d5c0;
+  transform:none;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link b {
+  color:#d5bd8d;
+  font:500 16px Georgia,serif;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link small {
+  color:#c4b79b;
+  font:700 6px ui-monospace,monospace;
+  letter-spacing:.11em;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link:hover {
+  border-color:rgba(237,213,173,.4);
+  border-bottom-color:#bca16b;
+  background:rgba(255,242,215,.07);
+  transform:none;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link.active {
+  border:1px solid #d8c08f;
+  border-bottom:2px solid #d2b579;
+  background:#e2dccb;
+  color:#332d20;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-link.active b,
+.app-shell:not(.is-capitol-lobby) .world-dock-link.active small { color:#51452f; }
+.app-shell:not(.is-capitol-lobby) .world-dock-link:disabled { opacity:.42; }
+.app-shell:not(.is-capitol-lobby) .world-dock-signal {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:6px;
+  margin-left:auto;
+  padding-left:13px;
+  border-left:1px solid rgba(229,205,160,.25);
+  color:#d1c09c;
+  font:800 6px ui-monospace,monospace;
+  letter-spacing:.12em;
+  white-space:nowrap;
+}
+.app-shell:not(.is-capitol-lobby) .world-dock-signal i {
+  width:6px;height:6px;flex:0 0 6px;
+  border-radius:50%;
+  background:#9eaa79;
+  box-shadow:0 0 7px rgba(158,170,121,.7);
+}
+
+/* Supprime le vieux faux tube global : le CRT reste dans les fenêtres vidéo,
+   pas sur toute la page ni au-dessus des commandes. */
+.app-shell:not(.is-capitol-lobby) .panem-crt-static,
+.app-shell:not(.is-capitol-lobby) .panem-crt-static video,
+.app-shell:not(.is-capitol-lobby) .panem-crt-static span { display:none !important; }
+.app-shell:not(.is-capitol-lobby) .topbar { display:none; }
+
+/* La page elle-même reprend la feuille ivoire du menu Capitol TV. */
+.app-shell:not(.is-capitol-lobby) .content,
+.app-shell:not(.is-capitol-lobby) .multiplayer-content {
+  position:relative;
+  z-index:2;
+  isolation:isolate;
+  width:min(1500px,calc(100% - 28px));
+  max-width:none;
+  min-height:calc(100svh - 61px);
+  margin:0 auto;
+  padding:clamp(18px,2.4vw,36px) clamp(14px,2.5vw,36px) 42px;
+  overflow:visible;
+  border:1px solid #aaa693;
+  border-top:0;
+  border-radius:0;
+  outline:0;
+  background:#e5e3d9;
+  color:#292a23;
+  box-shadow:0 5px 22px rgba(0,0,0,.18);
+}
+.app-shell:not(.is-capitol-lobby) .content::before,
+.app-shell:not(.is-capitol-lobby) .content::after,
+.app-shell:not(.is-capitol-lobby) .multiplayer-content::before,
+.app-shell:not(.is-capitol-lobby) .multiplayer-content::after { display:none !important; }
+.app-shell:not(.is-capitol-lobby) .eyebrow {
+  color:#817650;
+  font:800 7px ui-monospace,monospace;
+  letter-spacing:.16em;
+  text-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .page-heading {
+  min-height:0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  margin:0 0 20px;
+  padding:0 0 15px;
+  border-bottom:1px solid #c5c0ae;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .page-heading h1 {
+  margin:8px 0 7px;
+  color:#333328;
+  font:500 clamp(31px,4.2vw,55px)/.98 Georgia,"Times New Roman",serif;
+  letter-spacing:-.045em;
+  text-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .page-heading h1 em { color:#77704d; font-weight:400; }
+.app-shell:not(.is-capitol-lobby) .page-heading p {
+  max-width:720px;
+  color:#686756;
+  font:400 11px/1.65 Arial,Helvetica,sans-serif;
+}
+.app-shell:not(.is-capitol-lobby) .button {
+  min-height:39px;
+  padding:0 13px;
+  border:1px solid #c3b99e;
+  border-radius:0;
+  box-shadow:none;
+  font:800 7px ui-monospace,monospace;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.app-shell:not(.is-capitol-lobby) .button-primary {
+  border-color:#c6a66f;
+  background:#c4a66a;
+  color:#26241d;
+}
+.app-shell:not(.is-capitol-lobby) .button-primary:hover:not(:disabled) {
+  background:#dfc995;
+  transform:none;
+}
+.app-shell:not(.is-capitol-lobby) .button-outline {
+  border-color:#a9a28e;
+  background:transparent;
+  color:#625a42;
+}
+.app-shell:not(.is-capitol-lobby) .button-outline:hover:not(:disabled) {
+  border-color:#7f754e;
+  color:#36372b;
+  transform:none;
+}
+.app-shell:not(.is-capitol-lobby) .button-soft {
+  border-color:#c7c1af;
+  background:#f0eee6;
+  color:#625c49;
+}
+.app-shell:not(.is-capitol-lobby) .button-soft:hover:not(:disabled) {
+  border-color:#9b8b61;
+  color:#36372b;
+  transform:none;
+}
+.app-shell:not(.is-capitol-lobby) .text-button { color:#766a46; }
+.app-shell:not(.is-capitol-lobby) .panel-card,
+.app-shell:not(.is-capitol-lobby) .metric-card {
+  border:0;
+  border-top:1px solid #c4beac;
+  border-radius:0;
+  background:#eeece3;
+  color:#333328;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby) .metric-card {
+  min-height:94px;
+  padding:13px 15px;
+  border-right:1px solid #c4beac;
+  border-bottom:1px solid #c4beac;
+}
+.app-shell:not(.is-capitol-lobby) .metric-caption { color:#817650; }
+.app-shell:not(.is-capitol-lobby) .metric-value { color:#36372d; }
+.app-shell:not(.is-capitol-lobby) .metric-value small,
+.app-shell:not(.is-capitol-lobby) .metric-foot { color:#777363; }
+.app-shell:not(.is-capitol-lobby) .section-heading {
+  margin-bottom:13px;
+  padding-bottom:10px;
+  border-bottom:1px solid #c9c4b5;
+}
+.app-shell:not(.is-capitol-lobby) .section-heading h2 {
+  color:#35352a;
+  font:500 22px Georgia,"Times New Roman",serif;
+}
+.app-shell:not(.is-capitol-lobby) input:not([type=checkbox]):not([type=range]):not([type=color]),
+.app-shell:not(.is-capitol-lobby) select,
+.app-shell:not(.is-capitol-lobby) textarea {
+  min-height:38px;
+  border:1px solid #c3bba5;
+  border-radius:0;
+  background:#f6f4ec;
+  color:#343328;
+  box-shadow:inset 0 1px 2px rgba(62,55,37,.06);
+  font:400 11px Arial,Helvetica,sans-serif;
+}
+.app-shell:not(.is-capitol-lobby) input::placeholder,
+.app-shell:not(.is-capitol-lobby) textarea::placeholder { color:#918a75; }
+.app-shell:not(.is-capitol-lobby) .switch span {
+  border:1px solid #a99a72;
+  border-radius:0;
+  background:#d7d1c1;
+}
+.app-shell:not(.is-capitol-lobby) .switch span:before { border-radius:0; background:#89784f; }
+.app-shell:not(.is-capitol-lobby) .switch input:checked + span { background:#b8a16b; }
+
+/* ARCHIVES — la vidéo reste le seul grand panneau sombre, comme l'écran du menu. */
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .main-panel { background:#d5d0c1; }
+.app-shell:not(.is-capitol-lobby)[data-scene="foundation"] .archive-station {
+  background:#e5e3d9;
+  color:#292a23;
+  border-color:#aaa693;
+}
+.archive-station-masthead {
+  padding-bottom:16px;
+  border-bottom:1px solid #bdb8a8;
+}
+.archive-station-masthead h1 { color:#333328; }
+.archive-station-masthead h1 em { color:#77704d; }
+.archive-station-masthead p { color:#686756; }
+.archive-station-seal {
+  border:1px solid #9c8e68;
+  border-radius:50%;
+  color:#6f6548;
+  background:radial-gradient(circle,#f1eee4 0 52%,#d8d3c3 53%);
+  box-shadow:inset 0 0 0 4px rgba(154,137,94,.12);
+}
+.archive-film-reel {
+  border:5px solid #5b4b35;
+  outline:1px solid #b59c69;
+  border-radius:0;
+  box-shadow:0 5px 14px rgba(0,0,0,.2);
+}
+.archive-film-video { filter:saturate(.82) contrast(1.05); }
+.archive-film-shade {
+  background:linear-gradient(90deg,rgba(14,15,12,.84),rgba(14,15,12,.55) 48%,rgba(14,15,12,.12)),linear-gradient(0deg,rgba(0,0,0,.36),transparent 55%);
+}
+.archive-film-copy h2 { font-size:clamp(38px,5vw,66px); }
+.archive-film-action { border-radius:0; box-shadow:none; }
+.archive-film-counter { border-radius:0; }
+.archive-edition-ledger {
+  border-top:1px solid #b8b09a;
+  border-bottom:1px solid #b8b09a;
+  background:#eeece3;
+}
+.archive-ledger-heading { color:#807650; }
+.archive-ledger-numbers>div { border-color:#ccc6b5; }
+.archive-ledger-numbers strong { color:#37372c; }
+.archive-ledger-numbers strong small { color:#88816b; }
+.archive-ledger-numbers span { color:#7c7868; }
+.archive-ledger-rule { color:#746d51; }
+.archive-ledger-rule>div { background:#d4d0c1; box-shadow:none; }
+.archive-ledger-rule>div i { background:#8d835d; box-shadow:none; }
+.archive-ledger-rule>b { color:#5f6047; }
+.archive-channel-guide {
+  border-top:1px solid #bdb8a8;
+  border-bottom:1px solid #bdb8a8;
+}
+.archive-guide-heading h2 { color:#333328; }
+.archive-guide-heading p { color:#686756; }
+.archive-program {
+  min-height:174px;
+  border-right:1px solid #c9c3b1;
+  border-top:1px solid #c9c3b1;
+  background:#eeece3;
+  color:#333328;
+}
+.archive-program::after { background:linear-gradient(0deg,rgba(14,14,11,.78),rgba(14,14,11,.06) 80%); }
+.archive-program-index { color:#e5d3a5; }
+.archive-program strong { color:#fff7e8; }
+.archive-program small { color:#e0d6c1; }
+.archive-program>b { color:#ead3a1; }
+
+/* DISTRICTS — page claire, sélecteur typographique et image plein écran. */
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .main-panel { background:#d5d0c1; }
+.app-shell:not(.is-capitol-lobby)[data-scene="districts"] .district-broadcast-station {
+  border-color:#aaa693;
+  background:#e5e3d9;
+  color:#303027;
+}
+.district-station-masthead { border-color:#c5c0ae; }
+.district-station-masthead h1 { color:#333328; }
+.district-station-masthead h1 em { color:#77704d; }
+.district-station-masthead p { color:#686756; }
+.district-tuner-status { color:#756d4e; }
+.district-tuner-status b { border:1px solid #c4b894; color:#655a3d; }
+.district-frequency-bank {
+  padding:12px;
+  border:1px solid #bdb6a2;
+  border-radius:0;
+  background:#eeece3;
+  box-shadow:none;
+}
+.district-frequency-heading { border-color:#c9c3b2; color:#77704f; }
+.district-frequency {
+  min-height:43px;
+  margin:0;
+  border:0;
+  border-bottom:1px solid #d0cbbb;
+  border-left:3px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:#464334;
+}
+.district-frequency>b { color:#726747; }
+.district-frequency span strong { color:#333328; }
+.district-frequency span small { color:#827b65; }
+.district-frequency>i { color:#78715c; }
+.district-frequency.selected {
+  border-left-color:var(--district-accent);
+  border-color:transparent;
+  border-bottom-color:#c5beaa;
+  background:#f7f5ed;
+  box-shadow:none;
+}
+.district-frequency.selected>b,.district-frequency.selected span strong { color:#333328; }
+.district-receiver {
+  padding:9px;
+  border:3px solid #69573b;
+  border-radius:0;
+  background:#c4b99e;
+  box-shadow:inset 0 0 0 1px rgba(255,245,219,.3),0 4px 13px rgba(0,0,0,.16);
+}
+.district-receiver-top,.district-receiver-bottom {
+  color:#574b34;
+}
+.district-receiver-screen {
+  height:clamp(270px,34vw,440px);
+  border:4px solid #252018;
+  border-radius:0;
+  box-shadow:inset 0 0 0 1px rgba(244,228,190,.2);
+}
+.district-receiver-image-shade { background:linear-gradient(0deg,rgba(9,8,5,.72),transparent 62%); }
+.district-receiver-information { padding:18px 11px 9px; }
+.district-receiver-heading h2 { color:#343328; }
+.district-receiver-heading p { color:#686756; }
+.district-receiver-metrics { border-color:#c9c3b2; }
+.district-receiver-metrics>div { border-color:#c9c3b2; }
+.district-receiver-metrics strong { color:#46432f; }
+.district-receiver-metrics span { color:#7d765d; }
+.district-receiver-primary {
+  border-color:#aa945f;
+  border-radius:0;
+  background:#c4a66a;
+  color:#29271e;
+}
+.district-receiver-secondary {
+  border-color:#c2baa4;
+  border-radius:0;
+  background:#f2f0e8;
+  color:#6f674d;
+}
+.district-receiver-bottom { border-color:#c2b89e; }
+
+/* TRIBUTS — même feuille éditoriale, portraits photographiques en premier. */
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .main-panel { background:#d5d0c1; }
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .reaping-broadcast-studio {
+  border-color:#aaa693;
+  background:#e5e3d9;
+  color:#303027;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .reaping-poster {
+  border:5px solid #66543a;
+  border-left:6px solid #9a5142;
+  border-radius:0;
+  box-shadow:0 5px 14px rgba(0,0,0,.18);
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .reaping-feature {
+  border:1px solid rgba(239,223,191,.72);
+  border-radius:0;
+  background:rgba(16,14,10,.65);
+}
+.reaping-casting-heading { border-color:#c4beac; }
+.reaping-casting-heading h1 { color:#333328; }
+.reaping-casting-heading h1 em { color:#77704d; }
+.reaping-casting-heading p { color:#686756; }
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .reaping-broadcast-tools {
+  border-color:#c5c0ae;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .search-box,
+.app-shell:not(.is-capitol-lobby)[data-scene="tributes"] .filter-select {
+  border-color:#c3bba5;
+  border-radius:0;
+  background:#f6f4ec;
+  color:#343328;
+}
+.reaping-roster-line { color:#736c53; }
+.reaping-roster-line strong { color:#393a2d; }
+.reaping-contact-sheet {
+  gap:10px;
+  padding:10px;
+  border:1px solid #c2bba8;
+  background:#eeece3;
+  box-shadow:none;
+}
+.reaping-contact-frame {
+  min-height:278px;
+  border:1px solid #bcb39c;
+  border-radius:0;
+  background:#f5f2e8;
+  color:#333328;
+  box-shadow:none;
+}
+.reaping-frame-number { color:#f1e7cf; }
+.reaping-frame-status {
+  border:1px solid rgba(240,226,194,.65);
+  border-radius:0;
+  background:rgba(38,34,26,.76);
+  color:#f0e3c9;
+}
+.reaping-frame-portrait { inset:0 0 112px; }
+.reaping-frame-portrait img { filter:saturate(.82) contrast(1.02); }
+.reaping-frame-lower {
+  min-height:115px;
+  border-top:2px solid var(--district-accent);
+  background:#f1eee5;
+}
+.reaping-frame-district { color:#796f4f; }
+.reaping-frame-lower>strong { color:#333328; }
+.reaping-frame-lower>small { color:#77715f; }
+.reaping-frame-aptitudes i {
+  border-color:#c7c0ad;
+  background:linear-gradient(90deg,#9b8e63 var(--aptitude-value),#ded9ca var(--aptitude-value));
+  color:#353326;
+}
+.reaping-frame-open { border-color:#d0c8b6; color:#716846; }
+
+/* ARÈNE — conserver les images de l'arène, alléger tout le mobilier d'interface. */
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .main-panel { background:#d5d0c1; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .arena-live-studio {
+  border-color:#aaa693;
+  background:#e5e3d9;
+  color:#303027;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .arena-broadcast-opening {
+  border:5px solid #62543b;
+  border-radius:0;
+  outline:1px solid #b6a06d;
+  box-shadow:0 5px 15px rgba(0,0,0,.18);
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-rules-card,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-panel,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-arena-card,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .sponsor-drop-panel,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-survivors,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-alliances,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-timeline {
+  border:0;
+  border-top:1px solid #c5bfad;
+  border-radius:0;
+  background:#eeece3;
+  color:#333328;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card {
+  min-height:340px;
+  background:#eeece3;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card h2,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-copy h2 {
+  color:#333328;
+  font:500 clamp(26px,3vw,38px) Georgia,serif;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-launch-card>p,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-copy p {
+  color:#686756;
+  font:400 11px/1.7 Arial,Helvetica,sans-serif;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-readiness,
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-weather-card {
+  border:1px solid #c9c3b2;
+  border-radius:0;
+  background:#f6f4ec;
+  color:#333328;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .readiness-count strong { color:#4c4935; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .readiness-track { background:#d7d2c3; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .readiness-track span { background:#8c8059; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .phase-preview { border-color:#ccc5b3; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .phase-preview>b {
+  border:1px solid #c2b48e;
+  border-radius:0;
+  background:#e1ddcf;
+  color:#665b3c;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .metric-card {
+  border:0;
+  border-right:1px solid #c8c2b0;
+  border-bottom:1px solid #c8c2b0;
+  border-radius:0;
+  background:#eeece3;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .metric-value { color:#38372c; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-arena-card {
+  background:#eeece3;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .sponsor-drop-map {
+  border:1px solid #bfb79f;
+  border-radius:0;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-timeline { border-left-color:#b6a77d; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-entry { border-color:#ccc5b3; color:#38372c; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-entry h3 { color:#37362b; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-entry p { color:#656150; }
+.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .event-index {
+  border:1px solid #b9a879;
+  border-radius:0;
+  background:#e6e0ce;
+  color:#665b3c;
+}
+
+/* RÉSEAU — deux postes d'accès sur une page de programme claire. */
+.app-shell:not(.is-capitol-lobby)[data-scene="multiplayer"] .main-panel,
+.app-shell:not(.is-capitol-lobby)[data-scene="dashboard"][data-game-mode="multijoueur"] .main-panel { background:#d5d0c1; }
+.app-shell:not(.is-capitol-lobby)[data-scene="multiplayer"] .multiplayer-content,
+.app-shell:not(.is-capitol-lobby)[data-scene="dashboard"][data-game-mode="multijoueur"] .content {
+  border-color:#aaa693;
+  background:#e5e3d9;
+  color:#303027;
+}
+.app-shell:not(.is-capitol-lobby) .network-station-heading {
+  border-color:#c5c0ae;
+}
+.network-station-heading h1 { color:#333328; }
+.network-station-heading h1 em { color:#77704d; }
+.network-station-heading p { color:#686756; }
+.network-station-seal {
+  border:1px solid #a99a72;
+  border-radius:50%;
+  background:radial-gradient(circle,#f2efe4,#d8d2c0);
+  color:#6d6243;
+}
+.network-access-board,.network-session-board {
+  border:1px solid #bdb6a2;
+  border-radius:0;
+  background:#eeece3;
+  box-shadow:none;
+  color:#333328;
+}
+.network-control-module {
+  min-height:220px;
+  border:1px solid #c5beac;
+  border-top:3px solid #a98e5d;
+  border-radius:0;
+  background:#f4f1e8;
+  box-shadow:none;
+}
+.network-control-module h2 { color:#333328; }
+.network-control-module .multiplayer-field { color:#756d52; }
+.network-session-heading { border-color:#c8c2b1; }
+.network-session-heading h2 { color:#36352a; }
+.network-member-frequency-list .multiplayer-member {
+  border:0;
+  border-bottom:1px solid #d0cbbb;
+  border-left:3px solid #9f8c5a;
+  border-radius:0;
+  background:#f4f1e8;
+  color:#333328;
+}
+.network-session-board .multiplayer-history { border-color:#c8c2b1; }
+.app-shell:not(.is-capitol-lobby) .multiplayer-history-heading h3,
+.app-shell:not(.is-capitol-lobby) .multiplayer-history-item strong { color:#333328; }
+.app-shell:not(.is-capitol-lobby) .multiplayer-history-empty,
+.app-shell:not(.is-capitol-lobby) .multiplayer-history-item small { color:#6e6a58; }
+
+/* RÉGIE — une console analogique posée dans le décor, commandes sur papier. */
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .main-panel { background:#d5d0c1; }
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .capitol-regie-studio {
+  border-color:#aaa693;
+  background:#e5e3d9;
+  color:#303027;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-console-hero {
+  border:5px solid #66543a;
+  border-radius:0;
+  box-shadow:0 5px 14px rgba(0,0,0,.18);
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-control-board,
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-picture-board {
+  border:0;
+  border-top:1px solid #c3bdab;
+  border-radius:0;
+  background:#eeece3;
+  color:#333328;
+  box-shadow:none;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-control-board::before,
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .regie-picture-board::before {
+  color:#7b7355;
+  border-color:#c7c1b0;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row {
+  border-bottom:1px solid #d0cbbb;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row strong { color:#353429; }
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row p { color:#74705e; }
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .setting-value {
+  border:1px solid #c7bda4;
+  border-radius:0;
+  background:#f5f2e9;
+  color:#61573b;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .theme-choice {
+  border:1px solid #c8c1ad;
+  border-radius:0;
+  background:#f4f1e8;
+  color:#3e3a2c;
+}
+.app-shell:not(.is-capitol-lobby)[data-scene="settings"] .theme-choice.selected {
+  border-color:#95845c;
+  box-shadow:inset 0 -3px #a18d5c;
+}
+
+/* Formulaire de tribut : papier clair et lignes d'archives, sans carte flottante. */
+.app-shell:not(.is-capitol-lobby) .editor-modal {
+  border:4px solid #7b6543;
+  border-radius:0;
+  background:#e9e5d8;
+  color:#302d22;
+  box-shadow:0 16px 44px rgba(0,0,0,.36);
+}
+.app-shell:not(.is-capitol-lobby) .editor-modal .modal-header,
+.app-shell:not(.is-capitol-lobby) .editor-modal .modal-footer {
+  border-color:#c8c0aa;
+  background:#ded9ca;
+}
+.app-shell:not(.is-capitol-lobby) .editor-modal .editor-section { border-color:#cbc3af; }
+.app-shell:not(.is-capitol-lobby) .editor-modal .field { color:#48412d; }
+
+/* Mobile : feuille plein écran, navigation horizontale, pas de capsule ni faux cadre. */
+@media (max-width:760px) {
+  .app-shell:not(.is-capitol-lobby) {
+    display:block;
+    min-height:100svh;
+    padding:0;
+    background:#d5d0c1;
+  }
+  .app-shell:not(.is-capitol-lobby) .sidebar { display:none; }
+  .app-shell:not(.is-capitol-lobby) .main-panel {
+    display:flex;
+    width:100%;
+    min-height:100svh;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:#d5d0c1;
+  }
+  .app-shell:not(.is-capitol-lobby) .world-dock {
+    position:sticky;
+    top:0;
+    left:auto;
+    width:100%;
+    min-height:51px;
+    flex-wrap:nowrap;
+    gap:2px;
+    margin:0;
+    padding:5px 6px;
+    overflow-x:auto;
+    border-bottom-width:2px;
+    transform:none;
+  }
+  .app-shell:not(.is-capitol-lobby) .world-dock-seal {
+    width:29px;
+    height:29px;
+    flex-basis:29px;
+    margin-right:4px;
+    padding:4px;
+  }
+  .app-shell:not(.is-capitol-lobby) .world-dock-link {
+    width:49px;
+    min-width:49px;
+    min-height:38px;
+    flex:0 0 49px;
+    padding:3px 4px;
+  }
+  .app-shell:not(.is-capitol-lobby) .world-dock-link b { font-size:13px; }
+  .app-shell:not(.is-capitol-lobby) .world-dock-link small { font-size:5px; letter-spacing:0; }
+  .app-shell:not(.is-capitol-lobby) .world-dock-signal { display:none; }
+  .app-shell:not(.is-capitol-lobby) .content,
+  .app-shell:not(.is-capitol-lobby) .multiplayer-content {
+    width:calc(100% - 12px);
+    min-height:calc(100svh - 51px);
+    margin:0 6px;
+    padding:16px 11px 29px;
+    border:1px solid #aaa693;
+    border-top:0;
+    border-radius:0;
+    outline:none;
+    background:#e5e3d9;
+    box-shadow:0 3px 12px rgba(0,0,0,.14);
+  }
+  .app-shell:not(.is-capitol-lobby) .page-heading {
+    min-height:0;
+    align-items:flex-start;
+    flex-direction:column;
+    gap:11px;
+    margin-bottom:16px;
+    padding-bottom:13px;
+  }
+  .app-shell:not(.is-capitol-lobby) .page-heading h1 { font-size:clamp(29px,8vw,40px); }
+  .app-shell:not(.is-capitol-lobby) .page-heading p { font-size:10px; }
+  .archive-station-masthead { align-items:flex-start; }
+  .archive-station-seal { width:62px; height:62px; flex-basis:62px; }
+  .archive-station-seal span { font-size:28px; }
+  .archive-film-reel { min-height:285px; border-width:4px; }
+  .archive-film-copy { padding:18px 13px 44px; }
+  .archive-film-copy h2 { font-size:34px; }
+  .archive-film-copy p { max-width:90%; font-size:10px; }
+  .archive-film-counter { top:9px; right:9px; padding:7px 8px; }
+  .archive-film-counter b { font-size:27px; }
+  .archive-film-caption { font-size:5px; }
+  .archive-edition-ledger { padding:13px 10px; }
+  .archive-ledger-numbers { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:12px; }
+  .archive-ledger-numbers>div:nth-child(2) { border:0; }
+  .archive-ledger-numbers>div:nth-child(3) { padding-left:0; }
+  .archive-ledger-rule { grid-template-columns:1fr 32px; }
+  .archive-ledger-rule>span { grid-column:1/-1; }
+  .archive-channel-guide { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .archive-program { min-height:142px; padding:9px; }
+  .archive-program strong { font-size:18px; }
+  .district-station-masthead { align-items:flex-start; flex-direction:column; }
+  .district-tuning-console { grid-template-columns:1fr; }
+  .district-frequency-bank { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px; }
+  .district-frequency-heading { grid-column:1/-1; }
+  .district-frequency { min-height:39px; grid-template-columns:23px 1fr; gap:5px; padding:4px 3px; }
+  .district-frequency>i { display:none; }
+  .district-frequency span strong { font-size:9px; }
+  .district-receiver-screen { height:235px; }
+  .district-receiver-information { padding:14px 3px 6px; }
+  .district-receiver-metrics>div { min-width:0; flex:1; padding:0 8px; }
+  .district-receiver-metrics strong { font-size:21px; }
+  .district-receiver-metrics span { font-size:5px; }
+  .reaping-casting-heading { align-items:flex-start; flex-direction:column; }
+  .reaping-contact-sheet { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:7px; }
+  .reaping-contact-frame { min-height:224px; }
+  .reaping-frame-lower { min-height:110px; padding:8px; }
+  .reaping-frame-lower>strong { font-size:15px; }
+  .reaping-frame-portrait { bottom:110px; }
+  .app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-panel { grid-template-columns:1fr; }
+  .network-control-bank,.network-member-frequency-list { grid-template-columns:1fr; }
+  .network-station-heading { align-items:flex-start; }
+  .network-station-seal { width:57px; height:57px; flex-basis:57px; }
+  .network-session-heading { align-items:flex-start; flex-direction:column; }
+  .app-shell:not(.is-capitol-lobby)[data-scene="settings"] .settings-row { grid-template-columns:1fr; gap:7px; }
+}
+@media (max-width:390px) {
+  .app-shell:not(.is-capitol-lobby) .world-dock { gap:1px; padding:4px; }
+  .app-shell:not(.is-capitol-lobby) .world-dock-link { width:45px; min-width:45px; flex-basis:45px; }
+  .app-shell:not(.is-capitol-lobby) .content,
+  .app-shell:not(.is-capitol-lobby) .multiplayer-content { padding-right:8px; padding-left:8px; }
+}
+@media (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
+  .app-shell:not(.is-capitol-lobby) .world-dock { min-height:43px; padding-top:3px; padding-bottom:3px; }
+  .app-shell:not(.is-capitol-lobby) .content,
+  .app-shell:not(.is-capitol-lobby) .multiplayer-content { min-height:calc(100svh - 43px); padding-top:12px; }
+}
