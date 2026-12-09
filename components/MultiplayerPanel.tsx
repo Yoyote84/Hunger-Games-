@@ -232,8 +232,13 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
 
   async function leaveRoom() {
     if (!session) return;
-    const { error } = await session.client.rpc("leave_hg_room", { p_room_id: session.roomId });
-    if (error) { setMessage(error.message); return; }
+    const wasOrganizer = session.role === "organisateur";
+    // L'organisateur peut détacher cet appareil sans supprimer son adhésion ni l'historique :
+    // il pourra rejoindre le même code plus tard et retrouver son rôle.
+    if (!wasOrganizer) {
+      const { error } = await session.client.rpc("leave_hg_room", { p_room_id: session.roomId });
+      if (error) { setMessage(error.message); return; }
+    }
 
     // Le jeu hors ligne reste isolé de l'état partagé de cette salle.
     try {
@@ -245,7 +250,9 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     window.localStorage.removeItem(SESSION_KEY);
     window.localStorage.removeItem(STORAGE_KEY + ":room:" + session.roomId);
     setSession(null); setMembers([]); onSessionChange(null); onMentorDistrict(null); onOwnTribute(null);
-    setMessage("Tu as quitté cette session sur cet appareil.");
+    setMessage(wasOrganizer
+      ? "Cette salle et son historique sont conservés. Tu as simplement fermé la session sur cet appareil ; tu peux créer une nouvelle partie ou revenir avec son code."
+      : "Tu as quitté cette session sur cet appareil.");
   }
 
   const ownMember = session ? members.find((member) => member.user_id === session.userId) : undefined;
@@ -274,7 +281,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de sponsors</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
         {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p>{game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé. Tu pourras créer un personnage dans une nouvelle partie.</p> : <button className="button button-primary" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer mon personnage"}</button>}</div>}
         {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
-        {session.role === "organisateur" && <p className="multiplayer-message">En tant qu'organisateur, garde cet onglet ouvert pour contrôler la simulation et traiter les demandes de sponsors.</p>}
+        {session.role === "organisateur" && <div className="multiplayer-tribute-form"><p className="multiplayer-message">Tu contrôles le déroulement des Jeux. Tu peux mettre cette session de côté sans supprimer la salle ni son historique.</p><button className="button button-outline" onClick={()=>void leaveRoom()}>Fermer sur cet appareil et créer une nouvelle partie</button></div>}
       </section>
     </>}
     {message&&<p className="multiplayer-message" role="status">{message}</p>}
