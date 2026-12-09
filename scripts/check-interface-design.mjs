@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("app/page.tsx", "utf8");
+const televisionShell = readFileSync("components/panem/TelevisionShell.tsx", "utf8");
 const multiplayer = readFileSync("components/MultiplayerPanel.tsx", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
@@ -15,8 +16,8 @@ const screens = [
 ];
 
 const errors = [];
-if (!page.includes("data-interface={activeTab}") || !page.includes("scene-interface--${activeTab}")) {
-  errors.push("Le conteneur principal doit identifier la rubrique active.");
+if (!page.includes("<TelevisionShell") || !televisionShell.includes("data-interface={activeChannel}") || !televisionShell.includes("scene-interface--\"+activeChannel")) {
+  errors.push("Le téléviseur principal doit identifier la rubrique active.");
 }
 if (!layout.includes('./interfaces/shared.css')) {
   errors.push("La feuille de structure commune des interfaces n’est pas chargée.");
