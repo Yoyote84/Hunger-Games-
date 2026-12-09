@@ -1629,7 +1629,7 @@ export default function Home() {
                 </div>
                 <img
                   className="intro-tv-shell"
-                  src="https://www.vhv.rs/dpng/d/1-13269_old-tv-frame-png-transparent-png.png"
+                  src="https://image.pngaaa.com/555/462555-middle.png"
                   alt=""
                   aria-hidden="true"
                   draggable={false}

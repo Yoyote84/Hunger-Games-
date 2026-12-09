@@ -327,3 +327,13 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Le fichier original `public/media/Images fond.jpg` n'est pas modifié : portrait, mains, bouquet, couleurs et texture du décor sont conservés.
 - Aucun cadre de carte, texte ou décoration extérieure n'est ajouté autour de la télévision. La position reste dans la zone de droite, avec une légère remontée.
 - L'image reste hébergée par VHV ; le rendu dépend donc de la disponibilité de cette source externe.
+
+
+## Remplacement du cadre TV après contrôle visuel — 9 décembre 2026
+
+- Le premier PNG VHV était incorrect : le damier de prévisualisation apparaissait dans la page et la vidéo était masquée. Cette source est abandonnée.
+- Nouveau cadre PNG trouvé sur PNGAAA : https://www.pngaaa.com/detail/462555 ; image directe : https://image.pngaaa.com/555/462555-middle.png
+- La fiche PNGAAA annonce une image PNG 631 × 424 avec arrière-plan transparent et une licence « Non-commercial Use ».
+- Les proportions du cadre et la zone vidéo ont été ajustées à cette nouvelle source.
+- Le fond `public/media/Images fond.jpg` reste inchangé. Aucun pixel du portrait, des mains, du bouquet ou du mur n'est retouché.
+- Vérification visuelle de la transparence et de la vidéo nécessaire avant de déclarer ce rendu définitif.

@@ -581,7 +581,7 @@ body {
   isolation: isolate;
   width: 100%;
   max-width: 680px;
-  aspect-ratio: 1020 / 608;
+  aspect-ratio: 631 / 424;
   margin: 0 auto;
   filter: drop-shadow(0 14px 18px rgba(0,0,0,.34));
 }
@@ -602,9 +602,9 @@ body {
   position: absolute;
   z-index: 1;
   left: 2%;
-  top: 14%;
-  width: 64%;
-  height: 70%;
+  top: 15%;
+  width: 58%;
+  height: 67%;
   overflow: hidden;
   border: 0;
   border-radius: 8% / 10%;
