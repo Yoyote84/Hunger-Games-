@@ -275,3 +275,13 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - La commande du son est intégrée à une molette de la façade et reste accessible au clavier et aux lecteurs d'écran.
 - Les vidéos, leur sélection aléatoire, les commandes de lecture, le fond, le texte d'accueil et le jeu ne sont pas modifiés.
 - Vérification CI, publication et contrôle visuel mobile à effectuer sur ce commit.
+
+
+## Téléviseur encastré dans le décor — 9 décembre 2026
+
+- Intégration visuelle du téléviseur dans la partie murale vert patiné de la photo d'arrière-plan, à droite du portrait.
+- Réduction du voile sombre sur cette zone pour retrouver la texture du mur autour du poste.
+- Coque traitée comme un appareil ancien encastré : métal bronze/olive, rebords affinés, ombre de profondeur et suppression de l'effet de pied/support.
+- Téléviseur légèrement remonté sans changer sa colonne ni déplacer les textes de l'introduction ; ajustement mobile proportionnel.
+- Vidéo, sélection aléatoire, commande sonore, portrait et parcours d'entrée inchangés.
+- CI, publication et contrôle visuel après déploiement à vérifier.
