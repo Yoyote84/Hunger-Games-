@@ -2,6 +2,8 @@
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
+import { BIOME_LIBRARY } from "@/lib/arena";
+import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { chooseIntroVideo } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
 import {
@@ -24,7 +26,7 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 
-type Tab = "dashboard" | "foundation" | "tributes" | "simulation" | "multiplayer" | "settings";
+type Tab = "dashboard" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "settings";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -37,6 +39,10 @@ export default function Home() {
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  const [selectedDistrict, setSelectedDistrict] = useState(12);
+  const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
+  const [interfaceSoundEnabled, setInterfaceSoundEnabled] = useState(false);
+  const [gamepadConnected, setGamepadConnected] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
   const [traitInput, setTraitInput] = useState("");
@@ -66,6 +72,7 @@ export default function Home() {
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
   const gameRef = useRef(game);
+  const interfaceAudioContext = useRef<AudioContext | null>(null);
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
@@ -326,6 +333,10 @@ export default function Home() {
   const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, game.tributes, mentorDistrict) : 0;
   const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, game.tributes, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
+  const selectedDistrictProfile = getDistrictProfile(selectedDistrict);
+  const selectedDistrictTributes = game.tributes.filter((tribute) => tribute.district === selectedDistrict);
+  const selectedDistrictParticipants = selectedDistrictTributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
+  const selectedDistrictReserves = selectedDistrictTributes.filter((tribute) => !tribute.selectedForGame);
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -903,6 +914,102 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
+  useEffect(() => {
+    if (!interfaceSoundEnabled) return;
+    const playSignal = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const control = event.target.closest("button:not(:disabled), a[href], input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), select:not(:disabled)");
+      if (!control || typeof window.AudioContext === "undefined") return;
+      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
+      if (context.state === "suspended") void context.resume();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(720, context.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(510, context.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.0001, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.018, context.currentTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.065);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.07);
+    };
+    document.addEventListener("click", playSignal, true);
+    return () => document.removeEventListener("click", playSignal, true);
+  }, [interfaceSoundEnabled]);
+
+  useEffect(() => {
+    if (typeof navigator.getGamepads !== "function") return;
+    let animationFrame = 0;
+    let connected = false;
+    let previousDirection = "";
+    const previousButtons = new Map<number, boolean>();
+    const moveFocus = (direction: string) => {
+      const controls = Array.from(document.querySelectorAll<HTMLElement>(
+        ".main-panel button:not(:disabled), .main-panel a[href], .main-panel input:not(:disabled), .main-panel select:not(:disabled), .main-panel textarea:not(:disabled)"
+      )).filter((element) => element.getClientRects().length > 0 && !element.closest("[aria-hidden='true']"));
+      if (!controls.length) return;
+      const currentIndex = controls.indexOf(document.activeElement as HTMLElement);
+      const forward = direction === "right" || direction === "down";
+      const nextIndex = currentIndex < 0 ? 0 : (currentIndex + (forward ? 1 : -1) + controls.length) % controls.length;
+      controls[nextIndex]?.focus({ preventScroll: true });
+    };
+    const pollController = () => {
+      const pad = Array.from(navigator.getGamepads()).find((candidate): candidate is Gamepad => Boolean(candidate?.connected));
+      const hasPad = Boolean(pad);
+      if (hasPad !== connected) {
+        connected = hasPad;
+        setGamepadConnected(hasPad);
+      }
+      if (pad) {
+        const edge = (index: number) => {
+          const pressed = Boolean(pad.buttons[index]?.pressed);
+          const wasPressed = previousButtons.get(index) ?? false;
+          previousButtons.set(index, pressed);
+          return pressed && !wasPressed;
+        };
+        let dpadDirection = "";
+        if (edge(12)) dpadDirection = "up";
+        else if (edge(13)) dpadDirection = "down";
+        else if (edge(14)) dpadDirection = "left";
+        else if (edge(15)) dpadDirection = "right";
+        const axisX = pad.axes[0] ?? 0;
+        const axisY = pad.axes[1] ?? 0;
+        const direction = dpadDirection || (Math.abs(axisX) > 0.65 ? axisX > 0 ? "right" : "left" : Math.abs(axisY) > 0.65 ? axisY > 0 ? "down" : "up" : "");
+        if (direction && direction !== previousDirection) moveFocus(direction);
+        previousDirection = direction;
+        if (edge(0)) {
+          const active = document.activeElement;
+          if (active instanceof HTMLElement && active !== document.body) active.click();
+          else {
+            const first = document.querySelector<HTMLElement>(".main-panel button:not(:disabled), .main-panel a[href], .main-panel input:not(:disabled)");
+            first?.focus({ preventScroll: true });
+            first?.click();
+          }
+        }
+        if (edge(1)) {
+          if (draft) setDraft(null);
+          else if (activeTab !== "dashboard") setActiveTab("dashboard");
+        }
+      } else {
+        previousButtons.clear();
+        previousDirection = "";
+      }
+      animationFrame = window.requestAnimationFrame(pollController);
+    };
+    const onConnected = () => setGamepadConnected(true);
+    const onDisconnected = () => setGamepadConnected(Array.from(navigator.getGamepads()).some((candidate) => Boolean(candidate?.connected)));
+    window.addEventListener("gamepadconnected", onConnected);
+    window.addEventListener("gamepaddisconnected", onDisconnected);
+    animationFrame = window.requestAnimationFrame(pollController);
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("gamepadconnected", onConnected);
+      window.removeEventListener("gamepaddisconnected", onDisconnected);
+    };
+  }, [draft, activeTab]);
+
   const isPlayer = multiplayerSession?.role === "joueur";
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
 
@@ -926,6 +1033,10 @@ export default function Home() {
           </button>
           <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
             <span className="nav-icon">▦</span> Fondation
+          </button>
+          <button className={activeTab === "districts" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("districts")}>
+            <span className="nav-icon">◈</span> Les districts
+            <span className="nav-count">12</span>
           </button>
           <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur")} onClick={() => setActiveTab("tributes")}>
             <span className="nav-icon">♙</span> {multiplayerSession?.role === "joueur" ? "Mon personnage" : "Mes tributs"}
@@ -953,7 +1064,7 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">{gameMode === "solo" ? "PARTIE SOLO" : "PARTIE MULTIJOUEUR"} <span>/</span> {activeTab === "dashboard" ? "ACCUEIL" : activeTab === "foundation" ? "FONDATION" : activeTab === "tributes" ? "TRIBUTS" : activeTab === "simulation" ? "SIMULATION" : activeTab === "multiplayer" ? "SALON" : "PARAMETRES"}</div>
+          <div className="breadcrumb">{gameMode === "solo" ? "PARTIE SOLO" : "PARTIE MULTIJOUEUR"} <span>/</span> {activeTab === "dashboard" ? "ACCUEIL" : activeTab === "foundation" ? "FONDATION" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "SALON" : "PARAMETRES"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur" : "Chargement..."}</span>
             <span className="avatar-organizer">{multiplayerSession?.role === "joueur" ? "M" : multiplayerSession?.role === "spectateur" ? "S" : "O"}</span>
@@ -1000,7 +1111,17 @@ export default function Home() {
                 <span>TRANSMISSION STABLE</span>
                 <b>·</b>
                 <span>50e ÉDITION</span>
+                {gamepadConnected && <><b>·</b><span>MANETTE ACTIVE</span></>}
               </div>
+              <button
+                className="capitol-audio-toggle"
+                type="button"
+                onClick={() => setInterfaceSoundEnabled((enabled) => !enabled)}
+                aria-pressed={interfaceSoundEnabled}
+                aria-label={interfaceSoundEnabled ? "Couper les sons de l’interface" : "Activer les sons de l’interface"}
+              >
+                <span aria-hidden="true">♫</span>{interfaceSoundEnabled ? "SON ACTIVÉ" : "SON COUPÉ"}
+              </button>
               <button
                 className="capitol-replay-button"
                 type="button"
@@ -1066,9 +1187,9 @@ export default function Home() {
                     <span className="capitol-station-copy"><strong>LA MOISSON</strong><small>Dossiers des tributs · {namedCount}/{game.settings.tributeLimit} identifiés</small></span>
                     <span className="capitol-station-arrow" aria-hidden="true">↗</span>
                   </button>
-                  <button className="capitol-station" type="button" onClick={() => setActiveTab("foundation")}>
+                  <button className="capitol-station" type="button" onClick={() => setActiveTab("districts")}>
                     <span className="capitol-station-index">02</span>
-                    <span className="capitol-station-copy"><strong>LES DISTRICTS</strong><small>Cartographie et fondation de Panem</small></span>
+                    <span className="capitol-station-copy"><strong>LES DISTRICTS</strong><small>12 identités chromatiques · décors et archives</small></span>
                     <span className="capitol-station-arrow" aria-hidden="true">↗</span>
                   </button>
                   <button className="capitol-station" type="button" onClick={() => setActiveTab("simulation")}>
@@ -1215,11 +1336,73 @@ export default function Home() {
           </div>
         )}
 
+        {activeTab === "districts" && (
+          <div className="content district-broadcast-page" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+            <div className="page-heading district-page-heading">
+              <div>
+                <div className="eyebrow">CANAL 02 · ARCHIVES OFFICIELLES DE PANEM</div>
+                <h1>L’univers des <em>districts.</em></h1>
+                <p>Douze secteurs, douze signatures chromatiques. Chaque écran ouvre les dossiers des tributs associés à son district.</p>
+              </div>
+              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour au Capitole</button>
+            </div>
+
+            <section className="district-atlas-frame">
+              <div className="district-atlas-heading">
+                <div><span className="eyebrow">RÉSEAU TÉLÉVISÉ DE PANEM</span><h2>Choisir un secteur</h2></div>
+                <span className="district-atlas-signal"><i /> 12 SIGNAUX DISPONIBLES</span>
+              </div>
+              <div className="district-atlas-grid">
+                {DISTRICT_PROFILES.map((profile) => {
+                  const residents = game.tributes.filter((tribute) => tribute.district === profile.district);
+                  const occupied = residents.filter((tribute) => tribute.name.trim()).length;
+                  return (
+                    <button className={selectedDistrict === profile.district ? "district-screen selected" : "district-screen"} key={profile.district} type="button" data-district={profile.district}
+                      style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
+                      onClick={() => setSelectedDistrict(profile.district)} aria-pressed={selectedDistrict === profile.district}>
+                      <span className="district-screen-noise" aria-hidden="true" />
+                      <span className="district-screen-top"><b>SECTEUR {String(profile.district).padStart(2, "0")}</b><i>{profile.symbol}</i></span>
+                      <strong>{profile.industry}</strong>
+                      <small>{profile.landscape}</small>
+                      <span className="district-screen-foot">{String(occupied).padStart(2, "0")} DOSSIER(S) · {profile.signal}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="district-detail-frame" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+              <div className="district-landscape-art" aria-hidden="true">
+                <span className="district-landscape-sun" />
+                <span className="district-landscape-ridge district-ridge-back" />
+                <span className="district-landscape-ridge district-ridge-front" />
+                <span className="district-landscape-gridline" />
+                <span className="district-landscape-label">PANEM · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span>
+              </div>
+              <div className="district-detail-copy">
+                <div className="district-detail-kicker"><span>FICHE SECTORIELLE</span><b>TRANSMISSION {String(selectedDistrict).padStart(2, "0")}</b></div>
+                <div className="district-detail-title"><span className="district-detail-symbol">{selectedDistrictProfile.symbol}</span><div><span className="eyebrow">DISTRICT {String(selectedDistrict).padStart(2, "0")}</span><h2>{selectedDistrictProfile.industry}</h2><small>{selectedDistrictProfile.landscape}</small></div></div>
+                <p>{selectedDistrictProfile.description}</p>
+                <div className="district-detail-metrics">
+                  <div><strong>{String(selectedDistrictTributes.length).padStart(2, "0")}</strong><span>FICHES</span></div>
+                  <div><strong>{String(selectedDistrictParticipants.length).padStart(2, "0")}</strong><span>TRIBUT(S) INSCRIT(S)</span></div>
+                  <div><strong>{String(selectedDistrictReserves.length).padStart(2, "0")}</strong><span>EN RÉSERVE</span></div>
+                </div>
+                <div className="district-detail-actions">
+                  <button className="button button-primary" type="button" onClick={() => { setDistrictFilter(String(selectedDistrict)); setSearch(""); setActiveTab("tributes"); }}>Ouvrir les dossiers du district <span>→</span></button>
+                  <button className="button button-outline" type="button" onClick={() => { setDistrictFilter("all"); setSearch(""); setActiveTab("tributes"); }}>Tous les dossiers</button>
+                </div>
+              </div>
+            </section>
+            <p className="district-canon-note">Les activités industrielles s’inspirent de l’univers des livres. Les couleurs, les écrans et les paysages sont des créations visuelles propres à L’Expiation ; ils ne prétendent pas reproduire une charte officielle des districts.</p>
+          </div>
+        )}
+
         {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "ETAPE 2 · CREATION DES PERSONNAGES"}</div>
+                <div className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "CANAL 03 · DOSSIERS DES TRIBUTS"}</div>
                 <h1>{isPlayer ? <>Mon <em>personnage.</em></> : <>Les <em>tributs.</em></>}</h1>
                 <p>{isPlayer ? "Crée ton propre tribut avec son portrait, ses statistiques, ses traits et ses relations. Il sera ajouté à la liste commune de la partie." : "Chaque personnage possede son identite, ses aptitudes et ses relations."}</p>
               </div>
@@ -1242,23 +1425,28 @@ export default function Home() {
 
             <div className="roster-summary"><span><strong>{isPlayer ? (playerTribute?.name ? 1 : 0) : namedCount}</strong> / {isPlayer ? 1 : game.settings.tributeLimit} personnage(s) renseigné(s)</span><span>{isPlayer ? (playerTribute ? "Ton inscription est enregistrée" : "Aucun personnage inscrit") : `${selectedCount} retenu(s) · ${reserveCount} en réserve · ${visibleTributes.length} fiche(s) affichée(s)`}</span></div>
             <div className="tribute-grid">
-              {visibleTributes.map((tribute, index) => (
-                <button className="tribute-card" key={tribute.id} onClick={() => openEditor(tribute)}>
+              {visibleTributes.map((tribute, index) => {
+                const districtProfile = getDistrictProfile(tribute.district);
+                return (
+                <button className="tribute-card dossier-card" key={tribute.id} data-district={tribute.district}
+                  style={{ "--district-accent": districtProfile.accent, "--district-deep": districtProfile.deep } as CSSProperties}
+                  onClick={() => openEditor(tribute)}>
                   <div className="tribute-card-top">
                     <span className="district-pill">DISTRICT {String(tribute.district).padStart(2, "0")}</span>
                     <span className={tribute.selectedForGame ? (tribute.name ? "card-status complete" : "card-status") : "card-status reserve"}>{tribute.selectedForGame ? (tribute.name ? "PARTICIPANT" : "A COMPLETER") : "EN RESERVE"}</span>
                   </div>
                   <div className="tribute-identity">
-                    <div className="tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
+                    <div className="tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : districtProfile.symbol}</div>
                     <div><strong>{tribute.name || "Emplacement libre"}</strong><span>{tribute.age} ans · {tribute.pronouns}</span></div>
                   </div>
+                  <div className="dossier-sector-line"><span>{districtProfile.symbol}</span><strong>{districtProfile.industry}</strong><small>{districtProfile.landscape}</small></div>
                   <div className="stat-preview">
                     {STAT_DEFINITIONS.map((stat) => <div key={stat.key} title={stat.label}><span>{stat.label.slice(0, 3).toUpperCase()}</span><strong>{tribute.stats[stat.key]}</strong></div>)}
                   </div>
                   <div className="trait-preview">{tribute.traits.length ? tribute.traits.map((trait) => <span key={trait}>{trait}</span>) : <span className="muted-trait">Aucun trait defini</span>}</div>
-                  <div className="card-footer"><span>{tribute.relations.length} relation(s)</span><span>Modifier la fiche →</span></div>
+                  <div className="card-footer"><span>{tribute.relations.length} relation(s)</span><span>Ouvrir le dossier →</span></div>
                 </button>
-              ))}
+              ); })}
             </div>
             {visibleTributes.length === 0 && <div className="empty-state">{isPlayer ? "Tu n'as pas encore créé ton personnage. Appuie sur « Créer mon personnage » pour commencer ton inscription." : "Aucun tribut ne correspond a cette recherche."}</div>}
           </div>
@@ -1288,7 +1476,7 @@ export default function Home() {
                     <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
                   </div>
                   <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>
-                  <p className="simulation-local-note">Défilement automatique : un événement toutes les {game.settings.eventIntervalSeconds} secondes. La pause et le passage manuel restent disponibles. La synchronisation entre appareils arrivera à l'étape 5.</p>
+                  <p className="simulation-local-note">Défilement automatique : un événement toutes les {game.settings.eventIntervalSeconds} secondes. La pause et le passage manuel restent disponibles. En multijoueur, l’organisateur pilote le direct et les autres membres reçoivent le même état en temps réel.</p>
                 </section>
                 <section className="panel-card simulation-rules-card">
                   <span className="eyebrow">DÉROULEMENT PRÉVU</span>
@@ -1298,6 +1486,24 @@ export default function Home() {
                   <div className="phase-preview"><b>04</b><div><strong>Ravitaillement</strong><small>Colis et affrontements périodiques</small></div></div>
                   <div className="phase-preview"><b>05</b><div><strong>Finale</strong><small>Déclenchée automatiquement à trois survivants</small></div></div>
                   <div className="simulation-rule-note"><strong>Arène vivante</strong><p>Les ressources peuvent rejoindre le sac d’un tribut. Les dangers du biome et la météo du jour rendent certains événements plus probables. Tous les textes restent préécrits.</p></div>
+                  <button className="arena-atlas-toggle" type="button" onClick={() => setBiomeAtlasOpen((open) => !open)} aria-expanded={biomeAtlasOpen}>
+                    {biomeAtlasOpen ? "Refermer l’atlas des 12 arènes" : "Explorer les 12 décors de l’arène"} <span>{biomeAtlasOpen ? "−" : "+"}</span>
+                  </button>
+                  {biomeAtlasOpen && (
+                    <div className="arena-biome-atlas">
+                      <div className="arena-biome-atlas-heading"><span className="eyebrow">ARCHIVES DES ENVIRONNEMENTS</span><small>Le biome est tiré au sort au lancement des Jeux.</small></div>
+                      <div className="arena-biome-atlas-grid">
+                        {BIOME_LIBRARY.map((biome, index) => (
+                          <article className="arena-biome-screen" key={biome.id} data-biome={biome.id}>
+                            <span>{String(index + 1).padStart(2, "0")} / 12</span>
+                            <strong>{biome.name}</strong>
+                            <small>{biome.climate}</small>
+                            <p>{biome.description}</p>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </section>
               </div>
             ) : (
@@ -1330,7 +1536,7 @@ export default function Home() {
                   <article className="metric-card"><span className="metric-caption">ÉVÉNEMENTS</span><div className="metric-value">{String(simulation.events.length - 1).padStart(2, "0")}</div><div className="metric-foot">Événements après le prologue</div></article>
                 </div>
 
-                <section className="panel-card simulation-arena-card">
+                <section className="panel-card simulation-arena-card" data-biome={simulation.arena.biomeId}>
                   <div className="section-heading">
                     <div><span className="eyebrow">CARTE DE L’ARÈNE · JOUR {simulation.day}</span><h2>{simulation.arena.arenaName}</h2></div>
                     <span className="simulation-count">{simulation.arena.biomeName}</span>
@@ -1366,7 +1572,8 @@ export default function Home() {
                   {simulation.arena.weatherHistory.length > 1 && <div className="arena-weather-history"><strong>Historique météo</strong>{simulation.arena.weatherHistory.map((entry) => <span key={entry.day}>J{entry.day} · {entry.weather.icon} {entry.weather.label}</span>)}</div>}
                 </section>
 
-                <section className="panel-card sponsor-drop-panel" aria-label="Envoyer un cadeau sponsor">
+                <section className="panel-card sponsor-drop-panel" aria-label="Envoyer un cadeau sponsor" data-district={mentorDistrict ?? "capitole"}
+                  style={{ "--district-accent": getDistrictProfile(mentorDistrict ?? 1).accent, "--district-deep": getDistrictProfile(mentorDistrict ?? 1).deep } as CSSProperties}>
                   <div className="section-heading">
                     <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
                     <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
@@ -1620,9 +1827,9 @@ export default function Home() {
 
       {draft && (
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
-          <section className="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+          <section className="editor-modal" data-district={draft.district} style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties} role="dialog" aria-modal="true" aria-labelledby="editor-title">
             <div className="modal-header">
-              <div><span className="eyebrow">{isPlayer ? "TON PERSONNAGE · INSCRIPTION MULTIJOUEUR" : "DOSSIER PERSONNAGE"}</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
+              <div><span className="eyebrow">{isPlayer ? "TON PERSONNAGE · INSCRIPTION MULTIJOUEUR" : "ARCHIVE PANEM · DISTRICT " + String(draft.district).padStart(2, "0")}</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
               <button className="close-button" onClick={() => setDraft(null)} aria-label="Fermer">×</button>
             </div>
             <div className="editor-body">

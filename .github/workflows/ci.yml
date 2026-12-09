@@ -26,6 +26,8 @@ jobs:
         run: npm run typecheck
       - name: Tester le moteur narratif
         run: npm run test:narrative
+      - name: Tester les identités des douze districts
+        run: npm run test:districts
       - name: Tester les contrats de finalisation et SQL
         run: npm run test:finalization
       - name: Construire le site
