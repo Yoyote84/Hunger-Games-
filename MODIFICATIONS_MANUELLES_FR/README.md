@@ -21,6 +21,7 @@ Les exemples de code sont des modèles à copier. Les fichiers placés dans `EXE
 6. [06 — Les douze identités chromatiques](./06_PALETTE_DES_DISTRICTS.md)
 7. [07 — Vérifier et publier sur Cloudflare](./07_TESTER_ET_PUBLIER.md)
 8. [08 — Modèle pour demander un nouvel élément](./08_MODELE_DE_DEMANDE.md)
+9. [09 — Fond d'introduction lumineux](./09_FOND_INTRO_LUMINEUX.md)
 9. [Exemples de styles CSS](./EXEMPLES/ajouts-visuels.css)
 10. [Exemple de bloc à intégrer](./EXEMPLES/bloc-visuel.jsx.txt)
 

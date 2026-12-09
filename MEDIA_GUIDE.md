@@ -30,3 +30,12 @@ Le fichier existe dans GitHub sur la branche `main` (1 532 090 octets). Le code 
 - Aucun bandeau, cadre de carte, texte d'archive ou contrôle extérieur au téléviseur n'est ajouté.
 - Le fond `public/media/Images fond.jpg`, le portrait, les mains, le bouquet, les textes d'accueil et le moteur du jeu ne sont pas modifiés.
 - La source vidéo et le mécanisme de sélection restent ceux du projet.
+
+
+## Fond d'introduction lumineux — 9 décembre 2026
+
+Le nouveau fond actif se trouve dans `public/media/fond-intro-lumineux.svg`. C'est une illustration vectorielle originale réalisée pour le projet : jeune fille aux yeux fermés placée à gauche, robe claire, fleurs blanches et grand espace sauge/ivoire dégagé à droite.
+
+L'ancienne photographie `public/media/Images fond.jpg` est conservée dans le dépôt comme archive, mais elle n'est plus utilisée par l'écran d'introduction. Les filtres très sombres de l'introduction ont été remplacés par des voiles clairs et légers ; les textes ont été passés en tons bruns pour rester lisibles.
+
+La sélection des vidéos aléatoires dans `lib/intro.ts` n'a pas été modifiée. Les règles, les tributs, les simulations, les sponsors et le multijoueur ne sont pas concernés.

@@ -1785,3 +1785,72 @@ body {
   .capitol-lobby-backdrop video { display: none; }
   .capitol-station, .capitol-primary-action, .capitol-secondary-action { transition: none; }
 }
+
+
+/* Fond d'introduction lumineux — illustration originale L'Expiation */
+.intro-screen {
+  color: #342b20;
+  background-color: #b7bb91;
+  background-image:
+    linear-gradient(90deg, rgba(42, 37, 27, .20) 0%, rgba(42, 37, 27, .09) 44%, transparent 100%),
+    url("/media/fond-intro-lumineux.svg");
+  background-position: center center, center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.app-shell[data-theme="capitole"] .intro-screen {
+  background-color: #b7bb91;
+  background-image:
+    radial-gradient(ellipse at 75% 16%, rgba(201,119,76,.12), transparent 37%),
+    linear-gradient(90deg, rgba(42, 34, 24, .26) 0%, rgba(42, 34, 24, .11) 43%, rgba(42, 34, 24, .02) 100%),
+    url("/media/fond-intro-lumineux.svg");
+  background-position: center, center, center;
+  background-size: auto, auto, cover;
+  background-repeat: no-repeat;
+}
+.app-shell[data-theme="district"] .intro-screen {
+  background-color: #b7bb91;
+  background-image:
+    radial-gradient(ellipse at 75% 16%, rgba(130,152,104,.10), transparent 37%),
+    linear-gradient(90deg, rgba(31, 39, 27, .24) 0%, rgba(31, 39, 27, .10) 43%, rgba(31, 39, 27, .02) 100%),
+    url("/media/fond-intro-lumineux.svg");
+  background-position: center, center, center;
+  background-size: auto, auto, cover;
+  background-repeat: no-repeat;
+}
+.app-shell[data-theme="arena"] .intro-screen {
+  background-color: #b7bb91;
+  background-image:
+    radial-gradient(ellipse at 75% 16%, rgba(183,139,168,.10), transparent 37%),
+    linear-gradient(90deg, rgba(40, 30, 38, .24) 0%, rgba(40, 30, 38, .10) 43%, rgba(40, 30, 38, .02) 100%),
+    url("/media/fond-intro-lumineux.svg");
+  background-position: center, center, center;
+  background-size: auto, auto, cover;
+  background-repeat: no-repeat;
+}
+
+/* Texte foncé et légèrement ombré pour rester lisible sur une image claire. */
+.intro-topline, .intro-bottomline { color: #40372a; text-shadow: 0 1px 5px rgba(248, 242, 220, .46); }
+.intro-topline b, .intro-bottomline b { color: #89683e; }
+.intro-kicker { color: #705633; text-shadow: 0 1px 5px rgba(248, 242, 220, .5); }
+.intro-copy h1 { color: #30271f; text-shadow: 0 2px 12px rgba(248, 242, 220, .42); }
+.intro-copy h1 em { color: #765a35; }
+.intro-description { color: #504332; text-shadow: 0 1px 8px rgba(248, 242, 220, .52); }
+.intro-motto { color: #69583f; text-shadow: 0 1px 5px rgba(248, 242, 220, .46); }
+.intro-motto i { color: #94733e; }
+
+/* Sur mobile, une légère lumière ivoire remplace le grand voile sombre. */
+@media (max-width: 760px) {
+  .app-shell .intro-screen,
+  .app-shell[data-theme="capitole"] .intro-screen,
+  .app-shell[data-theme="district"] .intro-screen,
+  .app-shell[data-theme="arena"] .intro-screen {
+    background-color: #b7bb91;
+    background-image:
+      linear-gradient(180deg, rgba(244, 238, 216, .08) 0%, rgba(244, 238, 216, .18) 52%, rgba(244, 238, 216, .28) 100%),
+      url("/media/fond-intro-lumineux.svg");
+    background-position: center center, center center;
+    background-size: 100% 100%, cover;
+    background-repeat: no-repeat, no-repeat;
+  }
+}

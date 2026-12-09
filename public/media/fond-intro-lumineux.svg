@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1200" role="img" aria-labelledby="titre description">
+  <title id="titre">Lumi√®re de printemps ‚Äî illustration originale pour L‚ÄôExpiation</title>
+  <desc id="description">Une jeune fille aux cheveux bruns repose dans une lumi√®re douce, les yeux ferm√©s, pr√®s d‚Äôun petit bouquet de fleurs blanches. La partie droite reste d√©gag√©e dans des tons sauge et ivoire lumineux.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9bd91"/>
+      <stop offset=".48" stop-color="#d0cda7"/>
+      <stop offset="1" stop-color="#aeb58b"/>
+    </linearGradient>
+    <radialGradient id="lumiere" cx=".78" cy=".34" r=".78">
+      <stop offset="0" stop-color="#f5ebc9" stop-opacity=".88"/>
+      <stop offset=".42" stop-color="#e8e1bd" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#b7bb91" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="peau" x1=".2" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#e3ad82"/>
+      <stop offset=".48" stop-color="#c98763"/>
+      <stop offset="1" stop-color="#a9624a"/>
+    </linearGradient>
+    <linearGradient id="cheveux" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#30231f"/>
+      <stop offset=".45" stop-color="#47302a"/>
+      <stop offset="1" stop-color="#211b19"/>
+    </linearGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#fff8e9"/>
+      <stop offset=".45" stop-color="#e6dfc9"/>
+      <stop offset="1" stop-color="#c9c4a9"/>
+    </linearGradient>
+    <linearGradient id="manche" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#d2cbb2"/>
+    </linearGradient>
+    <filter id="flou" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="pinceau" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".018 .026" numOctaves="2" seed="12" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="ombre" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <pattern id="toile" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 13H52M0 39H52M13 0V52M39 0V52" stroke="#fff8e9" stroke-opacity=".07" stroke-width="1"/>
+      <circle cx="7" cy="8" r="1" fill="#6d754e" opacity=".1"/>
+      <circle cx="34" cy="28" r="1.2" fill="#fff" opacity=".12"/>
+    </pattern>
+    <g id="fleur">
+      <g fill="#fffdf2" stroke="#e9e1c8" stroke-width="2">
+        <ellipse rx="8" ry="19" cy="-13"/>
+        <ellipse rx="8" ry="19" cy="-13" transform="rotate(60)"/>
+        <ellipse rx="8" ry="19" cy="-13" transform="rotate(120)"/>
+        <ellipse rx="8" ry="19" cy="-13" transform="rotate(180)"/>
+        <ellipse rx="8" ry="19" cy="-13" transform="rotate(240)"/>
+        <ellipse rx="8" ry="19" cy="-13" transform="rotate(300)"/>
+      </g>
+      <circle r="7" fill="#c9a85d"/>
+      <circle r="3" fill="#f5df9e"/>
+    </g>
+    <g id="petite-fleur">
+      <g fill="#f9f5e6" stroke="#e2d9bf" stroke-width="1.2">
+        <ellipse rx="5" ry="12" cy="-8"/>
+        <ellipse rx="5" ry="12" cy="-8" transform="rotate(72)"/>
+        <ellipse rx="5" ry="12" cy="-8" transform="rotate(144)"/>
+        <ellipse rx="5" ry="12" cy="-8" transform="rotate(216)"/>
+        <ellipse rx="5" ry="12" cy="-8" transform="rotate(288)"/>
+      </g>
+      <circle r="4" fill="#d5b66e"/>
+    </g>
+  </defs>
+
+  <!-- Paysage clair et espace de respiration √† droite -->
+  <rect width="1600" height="1200" fill="url(#fond)"/>
+  <rect width="1600" height="1200" fill="url(#lumiere)"/>
+  <g opacity=".28" filter="url(#flou)">
+    <ellipse cx="1270" cy="170" rx="380" ry="210" fill="#fff4d5"/>
+    <ellipse cx="1050" cy="670" rx="470" ry="260" fill="#e6e2bb"/>
+    <ellipse cx="90" cy="1040" rx="320" ry="220" fill="#89986b"/>
+  </g>
+  <g fill="none" stroke-linecap="round" opacity=".19">
+    <path d="M810 90C1010 42 1225 73 1515 12" stroke="#f9f0d7" stroke-width="24"/>
+    <path d="M980 250C1120 190 1350 226 1580 165" stroke="#e8e7c7" stroke-width="18"/>
+    <path d="M810 950C1090 872 1325 920 1585 840" stroke="#8f9b72" stroke-width="20"/>
+    <path d="M970 1110C1170 1040 1380 1080 1600 1018" stroke="#f5edcf" stroke-width="16"/>
+  </g>
+  <g opacity=".25" fill="#73845e">
+    <path d="M1160 440c70-90 130-70 170-12-72 0-122 17-170 12Z"/>
+    <path d="M1350 560c80-100 145-75 180-15-75-3-125 24-180 15Z"/>
+    <path d="M1030 820c70-80 120-58 152-10-66-1-106 19-152 10Z"/>
+  </g>
+
+  <!-- Ombre douce sous la silhouette -->
+  <ellipse cx="470" cy="985" rx="390" ry="260" fill="#656d4c" opacity=".18" filter="url(#ombre)"/>
+
+  <!-- Chevelure √©tal√©e, cr√©√©e pour cette illustration -->
+  <g filter="url(#pinceau")>
+    <path d="M185 376C128 267 170 150 273 104c68-31 171-47 252-6 49 49 151 133 145 242-4 77-41 153-119 204-69 45-188 53-280 3-48-26-74-83-86-171Z" fill="url(#cheveux)"/>
+    <path d="M228 294C178 174 276 78 394 84c112 6 196 80 216 182-66-42-125-61-181-45-69 20-124 78-201 73Z" fill="#382721"/>
+    <path d="M206 339c-51-72-45-157 11-214-9 73 18 105 53 131-25 34-39 60-64 83Z" fill="#211b18"/>
+    <path d="M541 198c82 33 120 102 89 190-17 49-58 83-98 104 54-91 44-178 9-294Z" fill="#201917"/>
+    <path d="M191 397c-29 89 0 160 60 196-21-76-11-132 14-181Z" fill="#2a201c"/>
+    <path d="M278 135c55-43 133-55 203-24" fill="none" stroke="#80604a" stroke-width="12" opacity=".34" stroke-linecap="round"/>
+    <path d="M231 239c22-83 99-121 172-133M254 288c24-92 103-135 171-143M566 242c28 56 34 104 15 158" fill="none" stroke="#967052" stroke-width="5" opacity=".34" stroke-linecap="round"/>
+    <path d="M179 342c-20 62-4 112 32 150M583 363c-2 53-24 94-59 130" fill="none" stroke="#171513" stroke-width="13" opacity=".55" stroke-linecap="round"/>
+    <g fill="#33231e" opacity=".95">
+      <circle cx="215" cy="180" r="27"/><circle cx="250" cy="122" r="24"/><circle cx="316" cy="93" r="22"/>
+      <circle cx="471" cy="102" r="23"/><circle cx="550" cy="153" r="28"/><circle cx="610" cy="239" r="23"/>
+      <circle cx="167" cy="277" r="20"/><circle cx="190" cy="425" r="24"/><circle cx="575" cy="420" r="21"/>
+    </g>
+  </g>
+
+  <!-- Visage paisible, yeux ferm√©s -->
+  <path d="M304 184C345 137 425 129 480 166c44 30 55 95 39 160-14 59-57 114-116 118-63 4-116-48-130-111-13-61-7-111 31-149Z" fill="url(#peau)" stroke="#a96e53" stroke-opacity=".38" stroke-width="5"/>
+  <path d="M298 222c14-55 55-94 114-105-51 40-57 65-67 103-14 52-5 106 21 150-47-21-81-82-68-148Z" fill="#e9b38a" opacity=".37"/>
+  <path d="M352 271c19-15 39-16 57-5" fill="none" stroke="#603d32" stroke-width="7" stroke-linecap="round"/>
+  <path d="M354 282c15 12 32 13 48 2" fill="none" stroke="#51352e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M454 265c17-11 34-10 48 2" fill="none" stroke="#603d32" stroke-width="7" stroke-linecap="round"/>
+  <path d="M458 279c14 10 29 10 42 1" fill="none" stroke="#51352e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M423 294c-7 27-16 48-30 61 12 8 26 10 40 4" fill="none" stroke="#9b5b48" stroke-width="5" stroke-linecap="round" opacity=".76"/>
+  <path d="M382 377c20 13 43 14 65 1" fill="none" stroke="#8d4c43" stroke-width="7" stroke-linecap="round"/>
+  <path d="M386 382c17 23 43 24 61 2" fill="#b9675b" opacity=".64"/>
+  <path d="M315 324c11 38 29 62 56 82M491 322c-8 39-27 68-50 89" fill="none" stroke="#f2c39b" stroke-width="6" opacity=".36" stroke-linecap="round"/>
+  <path d="M302 183c28-42 70-68 123-72" fill="none" stroke="#251c18" stroke-width="22" stroke-linecap="round"/>
+  <path d="M485 165c22 16 35 43 39 75" fill="none" stroke="#2c201c" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Cou et robe claire -->
+  <path d="M380 412c10 44 2 76-29 105l-92 81c-21 45 14 148 80 204 79 72 201 73 294 4-63-47-92-124 69-183l-91-103c-37-35-49-69-44-111-49 32-119 39-187 3Z" fill="url(#robe)" stroke="#c9c0a5" stroke-width="7"/>
+  <path d="M350 489c54 41 143 53 214 4l51 85c-71 65-182 72-278 2Z" fill="#f7f0dc" opacity=".9"/>
+  <path d="M343 501c-72 5-147 61-184 145-29 66-6 169 59 219 41 32 102 24 149-22 39-38 49-90 30-137-27-67-64-127-54-205Z" fill="url(#manche")" stroke="#d5cdb5" stroke-width="7"/>
+  <path d="M582 492c72 14 147 84 168 166 16 65-12 157-72 195-44 27-96 7-124-41-29-49-22-99-4-149 30-57-46-107-24-171Z" fill="url(#manche)" stroke="#d2c9b0" stroke-width="7"/>
+  <path d="M313 552c-54 70-58 151-19 220M633 545c57 60 69 136 44 206" fill="none" stroke="#fffdf0" stroke-width="18" opacity=".58" stroke-linecap="round"/>
+  <path d="M384 470c42 30 102 40 159 12M400 492c42 22 83 27 128 8" fill="none" stroke="#b8ad91" stroke-width="5" opacity=".62" stroke-linecap="round"/>
+  <path d="M378 524c57 43 120 56 188 23" fill="none" stroke="#eee6d0" stroke-width="5" opacity=".9" stroke-linecap="round"/>
+  <g fill="none" stroke="#b8b094" stroke-width="2" opacity=".55">
+    <path d="M272 657c24 17 42 40 50 69M291 636c24 19 39 40 48 65M650 646c-23 27-35 52-39 78M669 670c-16 23-25 44-28 68"/>
+  </g>
+
+  <!-- Bras et mains d√©licatement rassembl√©s autour des fleurs -->
+  <path d="M285 736c42-36 81-39 122-14 38 22 73 53 111 59 43 7 70-11 105-34 25-16 49-17 62 1 11 15 2 34-17 48-45 33-95 62-157 63-67-1-119-43-168-63-31-13-58-20-77-60Z" fill="#d9a17c" stroke="#b8795b" stroke-width="5"/>
+  <path d="M462 777c38-33 79-47 116-38 38 9 59 36 83 55 20 17 45 20 70 15 24-5 47 7 45 25-2 17-29 28-56 26-40-3-65-17-94-35-42-26-78-30-115-9-19 11-43 3-49-11-5-12-1-21 0-28z" fill="#e2aa83" stroke="#b8795b" stroke-width="5"/>
+  <path d="M498 814c-32 19-68 18-99 1-22-12-43-29-67-25-16 3-24 18-15 31 17 25 62 49 106 49 34 0 65-13 91-31" fill="none" stroke="#ad7058" stroke-width="5" stroke-linecap="round" opacity=".74"/>
+  <path d="M576 780c18 22 40 37 63 44M600 766c18 23 37 38 59 46M647 783c20 8 36 10 53 7" fill="none" stroke.linecap="round" stroke="#f0c09a" stroke-width="6" stroke-linecap="round" opacity=".62"/>
+
+  <!-- Tiges, feuillage et bouquet blanc -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M685 796C558 696 501 610 468 529M596 796C600 690 572 604 544 536M618 800C641 694 641 613 621 544M575 794C533 731 489 687 443 650M622 795C666 731 684 660 686 598" stroke="#647d4e" stroke-width="7"/>
+    <path d="M552 720c-47-42-81-48-111-22 42-3 72 9 111 22ZM574 674c-42-48-80-57-110-38 39 7 71 20 110 38ZM633 700c42-41 83-44 112-20-42 2-75 10-112 20ZM644 657c38-50 76-60 108-39-38 8-73 21-108 39ZMLLåÕòÀLéLŒKMåKMLKNÀLÕ»Ã»NHå»»Õ÷ààö[HàŒNMMéà›õ⁄ŸOHàÕÃéÕMHà›õ⁄ŸK]⁄YHå»ãœÇà]HìMNàŒÿÀLÃLéKMåMKNLKMìMåŒLÃLMàÃNHåKLLHà›õ⁄ŸOHàŒNMçàà›õ⁄ŸK]⁄YHçãœÇàŸœÇàœÇà\ŸH[öŒöôYèHàŸõ]\ààò[úŸõ‹õOHùò[ú€]Jç»LçJHÿÿ[JKåJHãœÇà\ŸH[öŒöôYèHàŸõ]\ààò[úŸõ‹õOHùò[ú€]JMLÃäHÿÿ[Jé
+HãœÇà\ŸH[öŒöôYèHàŸõ]\ààò[úŸõ‹õOHùò[ú€]JååHLŒJHÿÿ[JéJHãœÇà\ŸH[öŒöôYèHàŸõ]\ààò[úŸõ‹õOHùò[ú€]JéàNN
+Hÿÿ[JçÃäHãœÇà\ŸH[[öŒöôYèHà‹]]KYõ]\ààò[úŸõ‹õOHùò[ú€]JŒçLäHÿÿ[JKåJHãœÇà\ŸH[[öŒöôYèHà‹]]KYõ]\ààò[úŸõ‹õOHùò[ú€]JÃLHçM Hÿÿ[JéJHãœÇà\ŸH[[öŒöôYèHà‹]]KYõ]\ààò[úŸõ‹õOHùò[ú€]JLåå Hÿÿ[Jé
+HãœÇà\ŸH[öŒöôYèHà‹]]KYõ]\ààò[úŸõ‹õOHùò[ú€]JçMåçJHÿÿ[JçŒ
+HãœÇà\ŸH[[öŒöôYèHà‹]]KYõ]\ààò[úŸõ‹õOHùò[ú€]JHÃ
+Hÿÿ[Jçé
+HãœÇàŸœÇà»ö[HàŒéMçHà‹X⁄]OHãéHèÇà]HìMÕHMçÿÀLNLåLÕKLåÀMLLLàåàHÕààLLñÉSSÇSÉ62”í”#B”3í”#Ç”Sb”r#"2CíSbu§”c#"SÉV3B”#R32”3BS"”#b”íÇ”3Rr”S"#e§”cÉc33Ç”#3Ç”#RSB”2”#”3rR”SB5¢"Û‡¢¬ˆs‡†¢¬““FWáGW&RFRVñÁGW&RÃ:ñ|:á&R¬6Á276ˆ÷'&ó"∆6<:ÜÊR“”‡¢«&V7BvñGFÉ“#c"ÜVñváC“##"fñ∆√“'W&¬Ç7Fˆñ∆Rí"˜6óGì“"„b"Û‡¢«&V7BvñGFÉ“#c"ÜVñváC“##"fñ∆√“"6ffcÜSÇ"˜6óGì“"„3R"Û‡¢∆rfñ∆√“&ÊˆÊR"7G&ˆ∂R÷∆ñÊV6“'&˜VÊB"˜6óGì“"„"#‡¢«FÇC“$”cì&3c”SR#Cb”C"3C””sC"33#”3B#3”3B33Ç”Ñ”ìCÉ3#”SR3SÇ”CRSc”Ç"7G&ˆ∂S“"6ffcvFR"7G&ˆ∂R◊vñGFÉ“#Ç"Û‡¢«FÇC“$”3RS3ìR”3bc”3b#3B”$”ÉìC3R”3r##B”3R3R”2"7G&ˆ∂S“"3v3Éìc"7G&ˆ∂R◊vñGFÉ“#r"Û‡¢¬ˆs‡£¬˜7fs
