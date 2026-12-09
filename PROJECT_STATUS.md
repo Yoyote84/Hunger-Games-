@@ -491,28 +491,9 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Prochaine action : effectuer le contrôle visuel sur Android et Chromebook, puis terminer les essais multijoueurs à deux appareils.
 
 
-## 2026-12-09 — Refonte de l'introduction : salle de contrôle du Capitole 0.7.2
+## Correction de périmètre — 9 décembre 2026
 
-- Le premier rendu ressemblait à une présentation en deux colonnes : ce modèle est retiré.
-- Nouvelle composition immersive inspirée de la salle de contrôle de *La Ballade du serpent et de l'oiseau chanteur* : 24 petits écrans de surveillance répartis autour d'un moniteur central monumental.
-- Mur de moniteurs sombre et métallique, écrans turquoise, console centrale avec haut-parleur, cadrans, boutons et voyants.
-- La vidéo aléatoire reste sur le moniteur central ; le son, le mode muet initial, le bouton pour passer l'introduction et le secours vidéo restent fonctionnels.
-- Le titre L’Expiation et le démarrage du jeu sont placés sur un pupitre de commande intégré à la salle, plutôt que dans une carte de présentation.
-- Sur téléphone, les moniteurs latéraux sont masqués pour préserver l'écran central et la lisibilité ; les commandes restent accessibles.
-- Aucun changement au moteur narratif, aux tributs, aux règles, aux sponsors, aux salons Supabase ou à la synchronisation.
-- La validation CI, la publication et les tests physiques Android/Chromebook restent à effectuer.
-
-
-### Correctif de structure — 9 décembre 2026
-
-- Relecture du bloc JSX de l'introduction et correction de sa fermeture avant validation CI.
-- Aucun changement des fonctionnalités ou du design de la salle de contrôle.
-
-
-### Vérifications après refonte — L’Expiation 0.7.2 (9 décembre 2026)
-
-- GitHub Actions #128 sur le commit `ccfb0630906eaf28d70840b0bdb1ee5c7305fb34` : TypeScript réussi, 40 tests narratifs réussis, 5 tests de finalisation réussis, build Next.js réussi et contrôle des assets réussi.
-- Cloudflare Pages : publication Production réussie, identifiant `2ad18f84-9524-4a88-baa1-f22b47af4098`, sur le même commit.
-- Inspection visuelle automatisée du site public sur grand écran : salle de contrôle visible au premier chargement, moniteur CRT central, deux banques de petits écrans, console physique et pupitre L’Expiation ; aucun débordement ou élément coupé détecté.
-- Non vérifié : affichage physique sur Android et Chromebook ; comportement du lecteur vidéo sur ces appareils ; essais multijoueurs réels à deux appareils.
-- Prochaine action : vérifier le rendu sur le Z Flip6 et le Chromebook, puis reprendre les essais de finalisation multijoueur.
+- Retrait de la refonte de l'introduction en salle de contrôle (24 écrans et grand pupitre), qui ne correspondait pas à la demande.
+- Restauration de la composition précédente de l'introduction, en conservant le titre **L’Expiation**, le fond, les vidéos, les commandes et le téléviseur cathodique autour du lecteur.
+- Cette correction est limitée à l'apparence de l'introduction ; aucun écran du jeu, menu, règle, système solo/multijoueur ou comportement n'est volontairement modifié.
+- Vérifications de compilation et tests à effectuer sur ce commit correctif ; affichage réel Android/Chromebook toujours à valider.
