@@ -2485,3 +2485,504 @@ body {
     letter-spacing: .08em;
   }
 }
+
+
+/* Adaptation des écrans Android : dimensions réelles, orientation et zones de sécurité */
+html,
+body {
+  width: 100%;
+  overflow-x: clip;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior-x: none;
+}
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+.main-panel,
+.content,
+.panel-card,
+.dashboard-columns,
+.capitol-lobby-main,
+.capitol-hero,
+.capitol-command {
+  min-width: 0;
+}
+img,
+video {
+  max-width: 100%;
+}
+
+/* Portrait : navigation utilisable au doigt et contenu qui peut défiler. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 900px) {
+  .app-shell:not(.is-capitol-lobby) {
+    display: block;
+  }
+  .app-shell:not(.is-capitol-lobby) .sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 12px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-shell:not(.is-capitol-lobby) .brand {
+    padding: 0 3px 12px;
+  }
+  .app-shell:not(.is-capitol-lobby) .season-label,
+  .app-shell:not(.is-capitol-lobby) .sidebar-bottom {
+    display: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .main-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .app-shell:not(.is-capitol-lobby) .main-panel,
+  .app-shell:not(.is-capitol-lobby) .content {
+    width: 100%;
+    min-width: 0;
+  }
+  .app-shell:not(.is-capitol-lobby) .topbar {
+    padding-right: max(15px, env(safe-area-inset-right));
+    padding-left: max(15px, env(safe-area-inset-left));
+  }
+  .app-shell:not(.is-capitol-lobby) .content {
+    padding-right: max(15px, env(safe-area-inset-right));
+    padding-left: max(15px, env(safe-area-inset-left));
+  }
+  .app-shell:not(.is-capitol-lobby) .site-footer {
+    flex-wrap: wrap;
+    padding-right: max(15px, env(safe-area-inset-right));
+    padding-left: max(15px, env(safe-area-inset-left));
+  }
+  .app-shell.is-capitol-lobby .main-panel,
+  .app-shell.is-capitol-lobby .content,
+  .app-shell.is-capitol-lobby .capitol-lobby {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .app-shell.is-capitol-lobby .capitol-lobby {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: max(13px, env(safe-area-inset-bottom));
+  }
+  .app-shell.is-capitol-lobby .capitol-lobby-header {
+    padding-top: env(safe-area-inset-top);
+  }
+  .modal-backdrop {
+    align-items: center;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+  .editor-modal {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  }
+  .editor-body {
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Paysage sur téléphone : barre de navigation compacte et surface de jeu élargie. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) and (max-width: 1200px) {
+  .app-shell:not(.is-capitol-lobby) {
+    display: block;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .app-shell:not(.is-capitol-lobby) .sidebar {
+    width: 100%;
+    min-height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding:
+      max(5px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      5px
+      max(10px, env(safe-area-inset-left));
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-shell:not(.is-capitol-lobby) .brand {
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 0;
+  }
+  .app-shell:not(.is-capitol-lobby) .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .app-shell:not(.is-capitol-lobby) .brand strong {
+    font-size: 8px;
+    letter-spacing: .1em;
+  }
+  .app-shell:not(.is-capitol-lobby) .brand span {
+    margin-top: 2px;
+    font-size: 6px;
+    letter-spacing: .1em;
+  }
+  .app-shell:not(.is-capitol-lobby) .season-label,
+  .app-shell:not(.is-capitol-lobby) .sidebar-bottom {
+    display: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .main-nav {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .nav-item {
+    min-width: 0;
+    min-height: 38px;
+    flex: 1 1 0;
+    gap: 4px;
+    padding: 0 4px;
+    font-size: clamp(7px, .85vw, 9px);
+    white-space: nowrap;
+  }
+  .app-shell:not(.is-capitol-lobby) .nav-icon {
+    width: auto;
+    font-size: 13px;
+  }
+  .app-shell:not(.is-capitol-lobby) .nav-count {
+    display: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .topbar {
+    min-height: 38px;
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+  }
+  .app-shell:not(.is-capitol-lobby) .content {
+    width: 100%;
+    padding: 13px max(17px, env(safe-area-inset-right)) 10px max(17px, env(safe-area-inset-left));
+  }
+  .app-shell:not(.is-capitol-lobby) .page-heading {
+    align-items: center;
+    flex-direction: row;
+    gap: 12px;
+    margin-bottom: 13px;
+  }
+  .app-shell:not(.is-capitol-lobby) .page-heading h1 {
+    font-size: clamp(25px, 4vw, 38px);
+  }
+  .app-shell:not(.is-capitol-lobby) .page-heading > .button {
+    width: auto;
+  }
+  .app-shell:not(.is-capitol-lobby) .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .app-shell:not(.is-capitol-lobby) .metric-card {
+    min-height: 82px;
+    padding: 10px;
+  }
+  .app-shell:not(.is-capitol-lobby) .metric-value {
+    margin-top: 8px;
+    font-size: clamp(22px, 3vw, 29px);
+  }
+  .app-shell:not(.is-capitol-lobby) .dashboard-columns {
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, .9fr);
+    gap: 10px;
+  }
+  .app-shell:not(.is-capitol-lobby) .game-mode-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .app-shell:not(.is-capitol-lobby) .game-mode-card {
+    min-height: 0;
+    gap: 10px;
+    padding: 12px;
+  }
+  .app-shell:not(.is-capitol-lobby) .site-footer {
+    padding: 8px max(17px, env(safe-area-inset-right)) 10px max(17px, env(safe-area-inset-left));
+  }
+  .app-shell:not(.is-capitol-lobby) .modal-backdrop {
+    align-items: center;
+    padding: 8px;
+  }
+  .app-shell:not(.is-capitol-lobby) .editor-modal {
+    width: min(760px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+
+  .app-shell.is-capitol-lobby .main-panel,
+  .app-shell.is-capitol-lobby .content,
+  .app-shell.is-capitol-lobby .capitol-lobby {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .app-shell.is-capitol-lobby .capitol-lobby {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(18px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+  }
+  .capitol-lobby-header {
+    min-height: 40px;
+    gap: 8px;
+  }
+  .capitol-identity {
+    gap: 7px;
+  }
+  .capitol-identity-seal {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+  }
+  .capitol-identity strong {
+    font-size: 8px;
+  }
+  .capitol-identity small {
+    margin-top: 2px;
+    font-size: 6px;
+  }
+  .capitol-broadcast-status {
+    gap: 5px;
+    font-size: 6px;
+  }
+  .capitol-replay-button {
+    min-height: 34px;
+    padding: 0 8px;
+  }
+  .capitol-lobby-main {
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+    align-items: center;
+    gap: clamp(14px, 3vw, 30px);
+    padding-top: clamp(12px, 3dvh, 24px);
+    padding-bottom: clamp(10px, 2.5dvh, 18px);
+  }
+  .capitol-hero h1 {
+    margin: 14px 0 10px;
+    font-size: clamp(38px, 6vw, 68px);
+  }
+  .capitol-hero-copy {
+    font-size: clamp(10px, 1.15vw, 12px);
+    line-height: 1.5;
+  }
+  .capitol-hero-actions {
+    gap: 7px;
+    margin-top: 15px;
+  }
+  .capitol-primary-action,
+  .capitol-secondary-action {
+    min-width: 0;
+    min-height: 44px;
+    gap: 10px;
+    padding: 0 10px;
+    font-size: 7px;
+  }
+  .capitol-roster-readout {
+    margin-top: 16px;
+    padding-top: 10px;
+  }
+  .capitol-command {
+    padding: 13px 14px 11px;
+  }
+  .capitol-command-header {
+    padding-bottom: 10px;
+  }
+  .capitol-command-header strong {
+    margin-top: 5px;
+    font-size: 20px;
+  }
+  .capitol-station {
+    min-height: 53px;
+    grid-template-columns: 27px minmax(0, 1fr) 18px;
+    gap: 8px;
+    padding: 7px 2px;
+  }
+  .capitol-station-copy small {
+    margin-top: 4px;
+    font-size: 8px;
+  }
+  .capitol-command-readout {
+    gap: 9px;
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+  .capitol-lobby-footer {
+    min-height: 29px;
+    padding-top: 8px;
+    font-size: 6px;
+    letter-spacing: .07em;
+  }
+  .capitol-lobby-footer span:last-child {
+    display: none;
+  }
+}
+
+/* Les effets de l'introduction occupent toute la zone visible, sans cadre 9:16/16:9 rigide. */
+@media (pointer: coarse) {
+  .intro-screen.crt-intro {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+  .intro-screen.crt-intro .crt-tube,
+  .intro-screen.crt-intro > .crt-glass-reflection,
+  .intro-screen.crt-intro > .crt-scanlines,
+  .intro-screen.crt-intro > .crt-rgb-fringe,
+  .intro-screen.crt-intro > .crt-vignette {
+    inset:
+      max(7px, env(safe-area-inset-top))
+      max(7px, env(safe-area-inset-right))
+      max(7px, env(safe-area-inset-bottom))
+      max(7px, env(safe-area-inset-left));
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    transform: none;
+  }
+  .crt-broadcast-video,
+  .crt-title-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Écrans portrait : titres, emblème et commandes gardent leurs proportions. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .crt-title-identity {
+    top: clamp(42px, 8dvh, 82px);
+    left: 10%;
+    width: 80%;
+    padding: clamp(11px, 2.2vh, 18px) clamp(12px, 3vw, 20px);
+  }
+  .crt-title-slogan {
+    font-size: clamp(9px, 2.4vw, 13px);
+    letter-spacing: .13em;
+  }
+  .crt-title-identity h1 {
+    font-size: clamp(20px, 6vw, 38px);
+    letter-spacing: .065em;
+    padding-left: .065em;
+  }
+  .crt-entry-image-button {
+    top: 62%;
+    left: 10%;
+    width: clamp(100px, 27vw, 152px);
+  }
+  .crt-title-footer {
+    right: 10%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 10%;
+    gap: 7px;
+    font-size: clamp(6px, 1.6vw, 8px);
+    letter-spacing: .08em;
+  }
+  .crt-broadcast-header {
+    top: max(18px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .crt-broadcast-controls {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .crt-sound-button,
+  .crt-skip-button {
+    min-height: 44px;
+  }
+}
+
+/* Écrans paysage courts : éviter que le logo et les textes se chevauchent. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  .crt-title-identity {
+    top: 7%;
+    left: 6%;
+    width: min(58%, 560px);
+    padding: 9px 13px;
+  }
+  .crt-title-slogan {
+    font-size: clamp(8px, 1.25vw, 12px);
+    letter-spacing: .13em;
+    line-height: 1.45;
+  }
+  .crt-title-ornament {
+    width: 38%;
+    margin: 6px 0;
+  }
+  .crt-title-identity h1 {
+    font-size: clamp(21px, 4vw, 37px);
+  }
+  .crt-entry-image-button {
+    top: 59%;
+    left: 6%;
+    width: clamp(86px, 15dvh, 126px);
+  }
+  .crt-title-footer {
+    right: max(17px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(17px, env(safe-area-inset-left));
+    gap: 8px;
+    font-size: clamp(6px, .85vw, 8px);
+    letter-spacing: .1em;
+  }
+  .crt-broadcast-header {
+    top: max(13px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    left: max(16px, env(safe-area-inset-left));
+    font-size: 7px;
+  }
+  .crt-broadcast-controls {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .crt-sound-button,
+  .crt-skip-button {
+    min-height: 42px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 760px) {
+  .app-shell:not(.is-capitol-lobby) .sidebar {
+    gap: 7px;
+    padding-right: max(7px, env(safe-area-inset-right));
+    padding-left: max(7px, env(safe-area-inset-left));
+  }
+  .app-shell:not(.is-capitol-lobby) .brand strong {
+    font-size: 7px;
+  }
+  .app-shell:not(.is-capitol-lobby) .brand span {
+    display: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .nav-item {
+    font-size: 7px;
+  }
+  .app-shell:not(.is-capitol-lobby) .nav-icon {
+    display: none;
+  }
+  .app-shell:not(.is-capitol-lobby) .content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+  .app-shell:not(.is-capitol-lobby) .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell.is-capitol-lobby .capitol-lobby-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
