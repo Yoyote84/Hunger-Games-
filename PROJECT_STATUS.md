@@ -468,3 +468,15 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Le README distingue explicitement le dépôt GitHub (source du code et des médias) de Cloudflare Pages (exécution du site publié depuis ce même dépôt).
 - Vérification GitHub : `public/media/Images fond.jpg` est bien versionné, taille 825 882 octets ; le README contient le lien d'image relatif attendu.
 - Le CSS utilise ce fichier pour l'écran d'introduction. Le tableau de bord principal conserve actuellement son fond CSS sombre ; GitHub ne rend pas les styles de l'application, il affiche seulement le README et les fichiers.
+
+
+## Dernière intervention — identité visuelle de L’Expiation (9 décembre 2026)
+
+- Étape actuelle : **6/6 — Finalisation**.
+- Étapes intégrées : fondation, créateur, moteur narratif préécrit, arènes aléatoires et socle multijoueur ; leur validation réelle reste soumise aux essais décrits ci-dessus.
+- Nom public du jeu : **L’Expiation** (titre, métadonnées navigateur et introduction).
+- Lecteur d'introduction conservé et intégré dans un boîtier de téléviseur cathodique stylisé ; lecture vidéo, tirage aléatoire, bouton de son et solution de secours conservés.
+- Image d'introduction : le Chromebook conserve le cadrage plein écran existant ; les écrans étroits affichent l'image à largeur complète, sans recadrage horizontal ni déformation, avec fondu vers un fond sombre.
+- Nouvelle version d'interface : 0.7.1.
+- Vérification en attente au moment de ce commit : TypeScript, tests, build et affichage réel Android/Chromebook.
+- Prochaine action : contrôler les résultats CI puis vérifier visuellement l'introduction sur un téléphone Android et un Chromebook.

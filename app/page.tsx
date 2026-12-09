@@ -48,8 +48,8 @@ export default function Home() {
   const [formError, setFormError] = useState("");
   const [siteTheme, setSiteTheme] = useState<"capitole" | "district" | "arena">("capitole");
   const [accentColor, setAccentColor] = useState("#d5a35e");
-  const [brandTitle, setBrandTitle] = useState("HUNGER GAMES");
-  const [brandSubtitle, setBrandSubtitle] = useState("MULTIPLAYER");
+  const [brandTitle, setBrandTitle] = useState("L'EXPIATION");
+  const [brandSubtitle, setBrandSubtitle] = useState("MULTIJOUEUR");
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
@@ -88,8 +88,14 @@ export default function Home() {
         };
         if (appearance.theme === "capitole" || appearance.theme === "district" || appearance.theme === "arena") setSiteTheme(appearance.theme);
         if (typeof appearance.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(appearance.accentColor)) setAccentColor(appearance.accentColor);
-        if (typeof appearance.brandTitle === "string") setBrandTitle(appearance.brandTitle.slice(0, 32));
-        if (typeof appearance.brandSubtitle === "string") setBrandSubtitle(appearance.brandSubtitle.slice(0, 32));
+        if (typeof appearance.brandTitle === "string") {
+          const savedTitle = appearance.brandTitle.slice(0, 32);
+          setBrandTitle(savedTitle === "HUNGER GAMES" ? "L'EXPIATION" : savedTitle);
+        }
+        if (typeof appearance.brandSubtitle === "string") {
+          const savedSubtitle = appearance.brandSubtitle.slice(0, 32);
+          setBrandSubtitle(savedSubtitle === "MULTIPLAYER" ? "MULTIJOUEUR" : savedSubtitle);
+        }
         if (typeof appearance.introEnabled === "boolean") {
           setIntroEnabled(appearance.introEnabled);
           setIntroVisible(appearance.introEnabled);
@@ -205,8 +211,8 @@ export default function Home() {
   function resetAppearance() {
     setSiteTheme("capitole");
     setAccentColor("#d5a35e");
-    setBrandTitle("HUNGER GAMES");
-    setBrandSubtitle("MULTIPLAYER");
+    setBrandTitle("L'EXPIATION");
+    setBrandSubtitle("MULTIJOUEUR");
     setIntroEnabled(true);
     setIntroVisible(true);
     setNotice("L'apparence du site a ete restauree.");
@@ -808,10 +814,10 @@ export default function Home() {
     <main className="app-shell" data-theme={siteTheme} style={appearanceStyle}>
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">H</div>
+          <div className="brand-mark">E</div>
           <div>
-            <strong>{brandTitle || "HUNGER GAMES"}</strong>
-            <span>{brandSubtitle || "MULTIPLAYER"}</span>
+            <strong>{brandTitle || "L'EXPIATION"}</strong>
+            <span>{brandSubtitle || "MULTIJOUEUR"}</span>
           </div>
         </div>
 
@@ -843,7 +849,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <div className="sync-indicator"><span className="status-dot" /> {gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur · prêt"}</div>
           <p>{gameMode === "solo" ? "Personnages et sauvegarde réservés à ta partie solo." : multiplayerSession ? "Code " + multiplayerSession.code + " · " + multiplayerSession.role : "Crée ou rejoins un salon. Les données solo restent séparées."}</p>
-          <div className="version-label">VERSION 0.7.0 · MULTIJOUEUR</div>
+          <div className="version-label">VERSION 0.7.1 · L'EXPIATION</div>
         </div>
       </aside>
 
@@ -1453,11 +1459,11 @@ export default function Home() {
               <div className="appearance-form">
                 <label className="appearance-field">
                   <span>Nom affiche dans l'en-tete</span>
-                  <input value={brandTitle} maxLength={32} onChange={(event) => setBrandTitle(event.target.value)} placeholder="HUNGER GAMES" />
+                  <input value={brandTitle} maxLength={32} onChange={(event) => setBrandTitle(event.target.value)} placeholder="L'EXPIATION" />
                 </label>
                 <label className="appearance-field">
                   <span>Sous-titre</span>
-                  <input value={brandSubtitle} maxLength={32} onChange={(event) => setBrandSubtitle(event.target.value)} placeholder="MULTIPLAYER" />
+                  <input value={brandSubtitle} maxLength={32} onChange={(event) => setBrandSubtitle(event.target.value)} placeholder="MULTIJOUEUR" />
                 </label>
                 <label className="appearance-field color-field">
                   <span>Couleur d'accent personnalisee</span>
@@ -1568,28 +1574,30 @@ export default function Home() {
       )}
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
       {introEnabled && introVisible && (
-        <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction des Jeux">
+        <section className="intro-screen" data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction de L’Expiation">
           <div className="intro-grain" aria-hidden="true" />
           <div className="intro-topline">
-            <span>CAPITOL BROADCAST <b>·</b> PANEM</span>
+            <span>L’EXPIATION <b>·</b> PANEM</span>
             <span>ARCHIVES OFFICIELLES <b>·</b> 001</span>
           </div>
 
           <div className="intro-layout">
             <div className="intro-copy">
-              <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>H</b></div>
-              <p className="intro-kicker">LE CAPITOLE VOUS SOUHAITE LA BIENVENUE</p>
+              <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>E</b></div>
+              <p className="intro-kicker">TRANSMISSION OFFICIELLE DE L’EXPIATION</p>
               <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
-              <p className="intro-description">Une nouvelle édition des Jeux s'ouvre. Choisis tes districts, réunis tes tributs et découvre une histoire qui n'appartient qu'à vous.</p>
+              <p className="intro-description">Bienvenue dans L’Expiation. Crée tes tributs, réunis tes districts et assiste à une édition des Jeux dont le récit est entièrement imprévisible.</p>
               <div className="intro-actions">
-                <button className="intro-enter-button" onClick={closeIntro}>Entrer dans Panem <span>→</span></button>
+                <button className="intro-enter-button" onClick={closeIntro}>Entrer dans L’Expiation <span>→</span></button>
                 <button className="intro-skip-button" onClick={closeIntro}>Passer l'introduction</button>
               </div>
               <div className="intro-motto"><span>ORDRE</span><i>✦</i><span>PROSPERITE</span><i>✦</i><span>UNITE</span></div>
             </div>
 
             <div className="intro-media-card">
-              <div className="intro-media-heading"><span>TRANSMISSION DU CAPITOLE</span><b>REC ●</b></div>
+              <div className="intro-media-heading"><span>ARCHIVES DE L’EXPIATION</span><b>REC ●</b></div>
+              <div className="intro-tv">
+                <div className="intro-tv-screen-bezel">
               <div className="intro-video-frame">
                 {introVideoSrc && !introVideoUnavailable ? (
                   <video
@@ -1621,6 +1629,18 @@ export default function Home() {
                 )}
                 <div className="intro-video-vignette" aria-hidden="true" />
               </div>
+                </div>
+                <div className="intro-tv-control-panel" aria-hidden="true">
+                  <div className="intro-tv-speaker" />
+                  <span className="intro-tv-channel">01 · PANEM</span>
+                  <div className="intro-tv-knobs">
+                    <span className="intro-tv-knob" />
+                    <span className="intro-tv-knob" />
+                  </div>
+                  <span className="intro-tv-power"><i /> SOUS TENSION</span>
+                  <span className="intro-tv-model">CAPITOL TV</span>
+                </div>
+              </div>
               <div className="intro-media-footer">
                 <span>ENREGISTREMENT OFFICIEL <b>·</b> 19 SEC.</span>
                 <button onClick={toggleIntroSound} disabled={!introVideoSrc || introVideoUnavailable}>{introMuted ? "Activer le son" : "Couper le son"} <span>{introMuted ? "◖" : "◗"}</span></button>
@@ -1630,7 +1650,7 @@ export default function Home() {
           </div>
 
           <div className="intro-bottomline">
-            <span>HUNGER GAMES MULTIPLAYER</span>
+            <span>L’EXPIATION · MULTIJOUEUR</span>
             <span>LE SPECTACLE COMMENCE A L'AUBE</span>
             <span>50<sup>e</sup> EDITION <b>·</b> PANEM</span>
           </div>

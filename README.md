@@ -1,6 +1,6 @@
-# Hunger Games Multiplayer
+# L’Expiation — Hunger Games Multiplayer
 
-Site web francophone de simulation multijoueur inspire des mecanismes generiques des simulateurs de Hunger Games.
+Site web francophone de simulation multijoueur : **L’Expiation**, une édition de Panem où les joueurs créent leurs propres tributs.
 
 ![Image de fond officielle de l'introduction](public/media/Images%20fond.jpg)
 
@@ -38,7 +38,7 @@ https://hunger-games-multiplayer.pages.dev
 Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
 ## État réel
-Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.0. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
+Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.1 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
 ## Personnaliser l'apparence
 

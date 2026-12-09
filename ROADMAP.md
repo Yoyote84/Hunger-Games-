@@ -241,3 +241,11 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - La gratuité illimitée concerne les requêtes et la bande passante des fichiers statiques ; les builds Cloudflare et le backend Supabase ont leurs quotas propres.
 - Restent à réaliser sur appareils réels : deux joueurs distincts, synchronisation en direct, progression de l'organisateur, sponsors, reconnexion et archives.
 - Ne pas déclarer l'étape 6/6 achevée avant ces tests.
+
+
+## Identité visuelle — L’Expiation (9 décembre 2026)
+
+- Le titre public du jeu est désormais **L’Expiation**.
+- Le lecteur vidéo d'introduction conserve les mêmes sources, le tirage aléatoire, les commandes sonores et le secours ; seul son habillage devient un téléviseur CRT rétro.
+- Les écrans larges gardent l'arrière-plan en plein écran ; les écrans étroits utilisent un cadrage pleine largeur sans déformation ni coupe horizontale.
+- La validation visuelle sur appareils physiques reste nécessaire.

@@ -385,3 +385,15 @@
 - Ajout de l'image de fond au début du README avec un chemin relatif `public/media/Images%20fond.jpg`, de façon à la voir directement sur la page principale du dépôt GitHub.
 - Clarification du rôle du dépôt GitHub comme source principale et du site Cloudflare comme version compilée/exécutable.
 - Aucun changement au moteur de jeu ou au rendu de l'application.
+
+
+## 2026-12-09 — L’Expiation : téléviseur cathodique et fond mobile 0.7.1
+
+- Changement du nom public de l'application en **L’Expiation** : introduction, en-tête, métadonnées et README.
+- Migration des anciennes préférences d'apparence qui contenaient encore le nom par défaut « HUNGER GAMES » ; les noms personnalisés sont conservés.
+- Habillage du lecteur vidéo dans un téléviseur cathodique rétro : écran bombé simulé, lignes de balayage, vignettage, haut-parleur, molettes et voyant.
+- Conservation de la vidéo sélectionnée au hasard, du mode muet initial, de la lecture intégrée, du bouton de son et de la vidéo de secours.
+- Adaptation mobile de l'image de fond : image affichée sur toute la largeur, sans zoom ni déformation, avec fondu sombre ; le cadrage des écrans larges est conservé.
+- Aucun changement du moteur narratif, des probabilités, des règles de jeu, de Supabase ou des fonctionnalités multijoueur.
+- Version applicative portée à 0.7.1.
+- Vérifications techniques et tests d'affichage à consigner après la CI.
