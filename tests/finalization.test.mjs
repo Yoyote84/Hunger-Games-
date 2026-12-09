@@ -34,3 +34,20 @@ test("les fonctions RPC gardent un search_path explicite et refusent anon", () =
   assert.match(sql, /revoke all on function public\.submit_hg_tribute\(uuid, jsonb\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.submit_hg_tribute\(uuid, jsonb\) to authenticated/i);
 });
+
+const rpcMigrationPath = new URL("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql", import.meta.url);
+const rpcSql = await readFile(rpcMigrationPath, "utf8");
+
+test("les fonctions privilégiées résident dans private et les RPC publics sont invoker", () => {
+  const functions = [
+    "create_hg_room", "join_hg_room", "update_hg_room_state", "set_hg_mentor_district",
+    "submit_hg_tribute", "request_hg_sponsor_action", "leave_hg_room", "resolve_hg_sponsor_request"
+  ];
+  for (const name of functions) {
+    assert.match(rpcSql, new RegExp("alter function public\\." + name + "\\([^;]+\\) set schema private", "i"));
+    assert.match(rpcSql, new RegExp("create or replace function public\\." + name, "i"));
+  }
+  assert.match(rpcSql, /security invoker/i);
+  assert.match(rpcSql, /grant execute on function private\.submit_hg_tribute\(uuid, jsonb\) to authenticated/i);
+  assert.match(rpcSql, /revoke all on function private\.submit_hg_tribute\(uuid, jsonb\) from public, anon, authenticated/i);
+});

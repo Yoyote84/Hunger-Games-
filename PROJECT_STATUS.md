@@ -358,3 +358,13 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - L'organisation Supabase reliée est sur l'offre Free ; aucune sauvegarde automatique quotidienne n'est revendiquée. Un export hors site reste à configurer.
 - GitHub Actions #98 est en cours pour le commit `4ed648a` ; TypeScript, tests narratifs, tests de contrats SQL et build de production attendent le résultat CI.
 - Aucun test multi-appareils ni test navigateur réel n'est revendiqué.
+
+
+## Renforcement complémentaire des RPC — 9 décembre 2026
+
+- Migration `20261209012307_move_privileged_hg_rpc_implementations_private` appliquée.
+- Les huit implémentations `SECURITY DEFINER` ont été déplacées dans le schéma non exposé `private`.
+- Les huit signatures publiques utilisées par le client sont désormais des relais `SECURITY INVOKER`, accessibles seulement au rôle `authenticated`.
+- Contrôle SQL : aucune des huit fonctions publiques n'est `SECURITY DEFINER` ; les fonctions internes restent en `private`, avec `search_path` fixé et exécution réservée à `authenticated`.
+- Test transactionnel du relais de création et d'inscription : portrait, pronoms, description, statistiques, traits et relations conservés ; la transaction a été annulée après vérification.
+- Le contrôle Supabase ne remonte plus d'avertissement de fonction `SECURITY DEFINER` exécutable dans `public`. Restent l'avertissement relatif aux sessions anonymes (choix du projet) et la protection des mots de passe compromis (non pertinente tant que seul l'accès invité anonyme est utilisé).

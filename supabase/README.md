@@ -45,3 +45,10 @@ La table `hg_room_history` contient une archive complète par simulation termin�
 L'archive de simulation n'est pas un export complet de la base. L'organisation Supabase reliée est actuellement sur l'offre Free : ne pas supposer que des sauvegardes quotidiennes automatiques sont disponibles. Prévoir un export logique régulier hors site et vérifier la possibilité réelle de restauration avant de considérer la stratégie de sauvegarde terminée.
 
 La fonction `submit_hg_tribute` conserve désormais tous les champs du créateur, après validation serveur : identifiant, nom, âge, district, pronoms, portrait, description, six statistiques, trois traits maximum et relations.
+
+
+## Sécurité des fonctions RPC
+
+Les signatures publiques `create_hg_room`, `join_hg_room`, `update_hg_room_state`, `set_hg_mentor_district`, `submit_hg_tribute`, `request_hg_sponsor_action`, `leave_hg_room` et `resolve_hg_sponsor_request` sont des relais `SECURITY INVOKER`. Les implémentations privilégiées correspondantes sont dans le schéma non exposé `private`, avec `search_path` fixé. Les fonctions internes sont exécutables par `authenticated` uniquement ; les signatures publiques le sont aussi par les membres authentifiés, mais pas par `anon` ni `PUBLIC`.
+
+Les connexions invitées Supabase portent le rôle Postgres `authenticated` et restent volontairement acceptées par les règles de membre RLS. L'avertissement Supabase « Anonymous Access Policies » signale cette capacité attendue ; il ne signifie pas que la clé API `anon` peut lire les tables. Le contrôle direct des ACL confirme `anon SELECT = false` sur les quatre tables multijoueurs.

@@ -1,3 +1,11 @@
+## 2026-12-09 — Renforcement de l'exposition des RPC
+
+- Déplacement des huit implémentations `SECURITY DEFINER` dans le schéma privé `private`.
+- Conservation des signatures RPC publiques comme relais `SECURITY INVOKER`, afin de ne pas modifier le client.
+- Exécution des implémentations privées accordée à `authenticated` uniquement ; accès refusé à `anon` et `PUBLIC`.
+- Test transactionnel de bout en bout de la création d'un salon et de l'enregistrement d'une fiche complète via le relais public, avec rollback.
+- L'audit Supabase ne remonte plus d'avertissement SECURITY DEFINER dans le schéma public.
+
 ## 2026-12-09 — Étape 6/6 : finalisation technique (première livraison)
 
 - Ajout d'une archive serveur immuable des simulations terminées, avec snapshot complet, vainqueur, statistiques de partie et date.

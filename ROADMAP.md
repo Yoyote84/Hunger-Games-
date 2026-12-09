@@ -177,3 +177,8 @@ Le commit a59c1af4be6e70c16d927c5c90fe143f7f28258c est déployé en Production. 
 - La fiche joueur complète est validée et enregistrée côté SQL ; l'ancienne fonction qui ne gardait que nom/âge/district est corrigée.
 - Les droits directs sur les tables ne permettent plus les écritures client ; les opérations passent par les RPC. Les fonctions RPC restent disponibles aux utilisateurs `authenticated` (y compris les connexions invitées) et doivent continuer à vérifier l'identité, le rôle et la propriété.
 - Reste à réaliser : contrôles réels multi-appareils, tests d'interface mobile/ordinateur, export périodique de la base complète et revue des avertissements d'audit Supabase.
+
+
+### Sécurité RPC — correction complémentaire
+
+Les huit fonctions privilégiées d'écriture ont été déplacées dans le schéma non exposé `private`. Les noms RPC publics gardent les mêmes paramètres et types de retour, mais sont maintenant des relais `SECURITY INVOKER`. Le moteur du site ne change pas d'API ; l'audit ne signale plus de fonction privilégiée exécutable dans `public`.
