@@ -24,7 +24,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
-import TelevisionShell from "@/components/panem/TelevisionShell";
+import PanemComputerShell from "@/components/panem/TelevisionShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 
 type Tab = "dashboard" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "settings";
@@ -1031,7 +1031,7 @@ export default function Home() {
 
   return (
     <>
-      <TelevisionShell
+      <PanemComputerShell
         activeChannel={activeTab}
         gameMode={gameMode}
         brandTitle={brandTitle || "L'EXPIATION"}
@@ -1661,7 +1661,7 @@ export default function Home() {
         )}
 
         <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>CAPITOL TV · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
-      </TelevisionShell>
+      </PanemComputerShell>
 
       {draft && (
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
@@ -1775,13 +1775,13 @@ export default function Home() {
                   </video>
                 ) : (
                   <div className="crt-broadcast-fallback" role="status">
-                    <span>TRANSMISSION INTERROMPUE</span>
-                    <small>L’archive ne peut pas être lue sur cet appareil.</small>
+                    <span>SÉQUENCE INTROUVABLE</span>
+                    <small>Les archives locales ne peuvent pas être lues sur cet appareil.</small>
                   </div>
                 )}
 
                 <div className="crt-broadcast-header" aria-hidden="true">
-                  <span>CAPITOL TELEVISION</span>
+                  <span>CENTRE INFORMATIQUE DU CAPITOLE</span>
                   <strong>50e ÉDITION</strong>
                 </div>
 
@@ -1794,7 +1794,7 @@ export default function Home() {
                       if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
                     }}
                   >
-                    Lancer la transmission
+                    Lancer la séquence
                   </button>
                 )}
 
@@ -1821,9 +1821,9 @@ export default function Home() {
                 <div className="crt-tuning-noise" aria-hidden="true" />
                 <div className="crt-tuning-beam" aria-hidden="true" />
                 <div className="crt-tuning-label">
-                  <span>CHANGEMENT DE CHAÎNE</span>
-                  <strong>02</strong>
-                  <small>RECHERCHE DU SIGNAL</small>
+                  <span>INITIALISATION DU TERMINAL</span>
+                  <strong>HG-01</strong>
+                  <small>CHARGEMENT DES MODULES PANEM</small>
                 </div>
               </div>
             )}
@@ -1878,7 +1878,7 @@ export default function Home() {
 
                 <div className="crt-title-footer" ref={crtTitleFooterRef}>
                   <span>PANEM · TRANSMISSION OFFICIELLE</span>
-                  <span className="crt-channel-label">CH 02 · PANEM</span>
+                  <span className="crt-channel-label">SESSION HG-01 · PANEM</span>
                 </div>
               </div>
             )}
