@@ -3766,3 +3766,103 @@ video {
   .capitol-tv-program,
   .capitol-tv-district { transition: none; }
 }
+
+/* L'EXPIATION — identité commune des transmissions de Panem */
+.app-shell:not(.is-capitol-lobby){--bg:#171512;--panel:#211d18;--panel-2:#2a241d;--line:#514638;--text:#eee5d5;--muted:#b7aa94;--dim:#8d806d;--gold:#b89a65;--gold-bright:#dfc58e;--red:#943d32;background:#171512}
+.app-shell:not(.is-capitol-lobby) .sidebar{background:linear-gradient(180deg,rgba(174,142,91,.08),transparent 24%),repeating-linear-gradient(0deg,transparent 0 39px,rgba(205,174,128,.025) 40px 41px),#211b16;border-right:1px solid #68553e}
+.app-shell:not(.is-capitol-lobby) .brand{padding-bottom:27px;border-bottom:1px solid rgba(192,163,112,.25)}
+.app-shell:not(.is-capitol-lobby) .brand-mark{border-radius:2px;border-color:rgba(192,163,112,.65);background:#2c241b}
+.app-shell:not(.is-capitol-lobby) .season-label{margin:20px 0 10px;padding:8px 9px;border-left:2px solid #9a493b;background:rgba(145,60,48,.09);color:#c3a77a;font:800 7px ui-monospace,monospace;letter-spacing:.13em}
+.app-shell:not(.is-capitol-lobby) .main-nav{gap:3px}
+.app-shell:not(.is-capitol-lobby) .nav-item{min-height:43px;border-radius:1px;border:1px solid transparent;border-left:2px solid transparent;color:#c2b9a8;font:650 10px/1.2 Inter,system-ui,sans-serif}
+.app-shell:not(.is-capitol-lobby) .nav-item.active{border-color:rgba(191,160,111,.24);border-left-color:#a64b3a;background:linear-gradient(90deg,rgba(153,63,48,.18),rgba(191,160,111,.035));color:#ead8b4}
+.app-shell:not(.is-capitol-lobby) .nav-icon{color:#c3a36b}
+.app-shell:not(.is-capitol-lobby) .nav-count{border-radius:1px;background:#393025;color:#d7c6a5;font:700 8px ui-monospace,monospace}
+.app-shell:not(.is-capitol-lobby) .topbar{position:relative;min-height:59px;border-bottom:1px solid #64513b;background:#211b16}
+.app-shell:not(.is-capitol-lobby) .topbar::after{content:"";position:absolute;right:0;bottom:-1px;left:0;height:2px;background:linear-gradient(90deg,#8e3e32 0 9%,#9a8053 9% 31%,transparent 31%);opacity:.65}
+.app-shell:not(.is-capitol-lobby) .breadcrumb{color:#b9a783;font:800 8px ui-monospace,monospace;letter-spacing:.14em}
+.app-shell:not(.is-capitol-lobby) .content{padding-top:clamp(24px,3.4vw,42px)}
+.app-shell:not(.is-capitol-lobby) .eyebrow{color:#b89a65;font:800 8px ui-monospace,monospace;letter-spacing:.16em}
+.app-shell:not(.is-capitol-lobby) .page-heading h1{color:#eee4d2;font-family:Georgia,serif;font-weight:500}
+.app-shell:not(.is-capitol-lobby) .page-heading h1 em{color:#d1b47e}
+.app-shell:not(.is-capitol-lobby) .page-heading p{color:#b2a58f;font:11px/1.75 Georgia,serif}
+.app-shell:not(.is-capitol-lobby) .panel-card,.app-shell:not(.is-capitol-lobby) .metric-card{border:1px solid #514638;border-radius:2px;background:#211d18;box-shadow:inset 0 1px rgba(255,255,255,.025),0 7px 18px rgba(0,0,0,.12)}
+.app-shell:not(.is-capitol-lobby) .metric-card{position:relative;background:linear-gradient(90deg,rgba(181,150,99,.08),transparent 34%),#211d18}
+.app-shell:not(.is-capitol-lobby) .metric-card::after{content:"";position:absolute;bottom:0;left:0;width:30%;height:2px;background:#8e4638}
+.app-shell:not(.is-capitol-lobby) .metric-caption{color:#a48b61;font:800 7px ui-monospace,monospace}
+.app-shell:not(.is-capitol-lobby) .button{border-radius:1px;font:800 8px ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+.app-shell:not(.is-capitol-lobby) .button-primary{border:1px solid #d0ad70;background:#b28c52;color:#211a12;box-shadow:inset 0 1px rgba(255,255,255,.2),0 2px 0 #59452e}
+.app-shell:not(.is-capitol-lobby) .button-primary:hover{background:#c4a16a;transform:none}
+.app-shell:not(.is-capitol-lobby) .button-outline{border-color:#786448;background:#201c17;color:#ddcfb4}
+.app-shell:not(.is-capitol-lobby) .button-soft{border-color:#554a38;background:#2b251e;color:#d5c7ac}
+.app-shell:not(.is-capitol-lobby) input:not([type=checkbox]):not([type=range]):not([type=color]),.app-shell:not(.is-capitol-lobby) select,.app-shell:not(.is-capitol-lobby) textarea{border-color:#62513c;border-radius:1px;background:#191713;color:#e9dfcd;box-shadow:inset 0 2px 5px rgba(0,0,0,.2)}
+.app-shell:not(.is-capitol-lobby) .site-footer{border-top:1px solid rgba(182,153,102,.22);color:#8e806b;font:7px ui-monospace,monospace;letter-spacing:.1em}
+
+/* Planches des douze districts : motifs topographiques et signaux propres à chaque secteur. */
+.app-shell:not(.is-capitol-lobby) .district-atlas-frame,.app-shell:not(.is-capitol-lobby) .district-detail-frame{border-radius:2px;border-color:color-mix(in srgb,var(--district-accent) 48%,#574a38);background:#1d1b16;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
+.app-shell:not(.is-capitol-lobby) .district-screen{min-height:128px;border-radius:1px;border-color:color-mix(in srgb,var(--district-accent) 46%,#554a37);background:linear-gradient(90deg,color-mix(in srgb,var(--district-deep) 44%,#211e18),#1b1a15 78%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.app-shell:not(.is-capitol-lobby) .district-screen::after{opacity:.12;background:repeating-linear-gradient(0deg,rgba(224,206,169,.14) 0 1px,transparent 1px 4px)}
+.app-shell:not(.is-capitol-lobby) .district-screen:hover,.app-shell:not(.is-capitol-lobby) .district-screen.selected{transform:none;border-color:var(--district-accent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--district-accent) 22%,transparent)}
+.app-shell:not(.is-capitol-lobby) .district-landscape-art{min-height:310px;background:repeating-radial-gradient(ellipse at 48% 54%,transparent 0 23px,color-mix(in srgb,var(--district-accent) 22%,transparent) 24px 25px,transparent 26px 49px),repeating-linear-gradient(0deg,transparent 0 24px,rgba(220,205,172,.055) 25px 26px),repeating-linear-gradient(90deg,transparent 0 24px,rgba(220,205,172,.055) 25px 26px),linear-gradient(145deg,color-mix(in srgb,var(--district-deep) 60%,#29251d),#151510 80%)}
+.app-shell:not(.is-capitol-lobby) .district-landscape-art::before{opacity:.27;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 22%,transparent 78%,rgba(0,0,0,.3)),repeating-linear-gradient(0deg,rgba(229,212,177,.12) 0 1px,transparent 1px 5px)}
+.app-shell:not(.is-capitol-lobby) .district-landscape-art::after{content:"SECTEUR " attr(data-district);position:absolute;top:50%;left:50%;color:color-mix(in srgb,var(--district-accent) 68%,#e6d9bd);font:500 clamp(38px,6vw,76px)/1 Georgia,serif;letter-spacing:.12em;white-space:nowrap;opacity:.62;transform:translate(-50%,-50%);text-shadow:0 3px 15px rgba(0,0,0,.55)}
+.app-shell:not(.is-capitol-lobby) .district-landscape-sun,.app-shell:not(.is-capitol-lobby) .district-landscape-ridge{display:none}
+.app-shell:not(.is-capitol-lobby) .district-landscape-gridline{opacity:.2;background:repeating-linear-gradient(0deg,transparent 0 22px,var(--district-accent) 23px 24px)}
+.app-shell:not(.is-capitol-lobby) .district-detail-copy{background:linear-gradient(90deg,rgba(191,160,112,.035),transparent 32%),#201d17}
+.app-shell:not(.is-capitol-lobby) .district-detail-copy>p{color:#bcb09a;font:11px/1.8 Georgia,serif}
+.app-shell:not(.is-capitol-lobby) .district-canon-note{color:#92846d}
+
+/* Dossiers de recrutement des tributs. */
+.app-shell:not(.is-capitol-lobby) .dossier-card{border-radius:1px;border:1px solid #534735;border-top:2px solid var(--district-accent);background:linear-gradient(90deg,color-mix(in srgb,var(--district-deep) 25%,#211d18),#211d18 48%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.app-shell:not(.is-capitol-lobby) .dossier-card:hover{transform:none;border-color:var(--district-accent)}
+.app-shell:not(.is-capitol-lobby) .dossier-card::after{width:24%;opacity:.09}
+.app-shell:not(.is-capitol-lobby) .tribute-portrait{border:1px solid color-mix(in srgb,var(--district-accent) 48%,#62533d);border-radius:1px;background:#181712}
+.app-shell:not(.is-capitol-lobby) .tribute-identity strong{color:#eee3d0;font:500 18px Georgia,serif}
+.app-shell:not(.is-capitol-lobby) .dossier-sector-line{border-radius:0;background:rgba(0,0,0,.15)}
+.app-shell:not(.is-capitol-lobby) .stat-preview{border-color:rgba(197,174,134,.22)}
+.app-shell:not(.is-capitol-lobby) .trait-preview span{border:1px solid rgba(181,156,111,.18);border-radius:1px;background:#2b261e;color:#cdbb98}
+
+/* Préparation, régie, sponsors et transmission de l'arène. */
+.app-shell:not(.is-capitol-lobby) .simulation-launch-card,.app-shell:not(.is-capitol-lobby) .simulation-rules-card,.app-shell:not(.is-capitol-lobby) .simulation-command-panel,.app-shell:not(.is-capitol-lobby) .simulation-winner,.app-shell:not(.is-capitol-lobby) .simulation-survivors,.app-shell:not(.is-capitol-lobby) .simulation-alliances,.app-shell:not(.is-capitol-lobby) .simulation-timeline{border-radius:2px;background:#211d18}
+.app-shell:not(.is-capitol-lobby) .simulation-launch-card{position:relative;overflow:hidden;border-top:3px solid #984338;background:linear-gradient(135deg,rgba(150,62,49,.12),transparent 42%),#211d18}
+.app-shell:not(.is-capitol-lobby) .simulation-launch-card::after{content:"CAPITOL TV  /  PRÊT À DIFFUSER";position:absolute;top:17px;right:19px;color:#aa8d60;font:800 7px ui-monospace,monospace;letter-spacing:.12em}
+.app-shell:not(.is-capitol-lobby) .simulation-launch-card h2,.app-shell:not(.is-capitol-lobby) .simulation-command-copy h2,.app-shell:not(.is-capitol-lobby) .simulation-winner h2{color:#eee1cb;font-family:Georgia,serif}
+.app-shell:not(.is-capitol-lobby) .simulation-readiness{border:1px solid #5b4b37;border-radius:1px;background:#191713}
+.app-shell:not(.is-capitol-lobby) .readiness-track{background:#393125}
+.app-shell:not(.is-capitol-lobby) .readiness-track span{background:#a54b3c}
+.app-shell:not(.is-capitol-lobby) .phase-preview{border-bottom-color:rgba(197,174,134,.2)}
+.app-shell:not(.is-capitol-lobby) .phase-preview>b{border:1px solid #64523b;border-radius:0;background:#2b241c;color:#d0b27a}
+.app-shell:not(.is-capitol-lobby) .simulation-command-panel{border:1px solid #5f4b39;border-top:3px solid #a34a3b}
+.app-shell:not(.is-capitol-lobby) .simulation-arena-card{border-radius:2px;border-color:#67553d;background:#171a15;box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.app-shell:not(.is-capitol-lobby) .arena-biome-screen{border-radius:1px;border-color:rgba(199,174,133,.32);background:#1d211a}
+.app-shell:not(.is-capitol-lobby) .arena-atlas-toggle{border-radius:1px;background:#29231c;color:#d8c090}
+.app-shell:not(.is-capitol-lobby) .sponsor-drop-panel{border-radius:2px;border-color:color-mix(in srgb,var(--district-accent,#b89a65) 44%,#584832);background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(204,179,137,.03) 32px 33px),#1d1b16}
+.app-shell:not(.is-capitol-lobby) .sponsor-district-choice,.app-shell:not(.is-capitol-lobby) .sponsor-mentor-lock,.app-shell:not(.is-capitol-lobby) .sponsor-budget-cell,.app-shell:not(.is-capitol-lobby) .sponsor-transfer-panel{border-radius:1px;border-color:rgba(190,164,119,.3);background:#242019}
+.app-shell:not(.is-capitol-lobby) .sponsor-gift-pick{border-radius:1px;border-color:#584a37;background:#262219}
+.app-shell:not(.is-capitol-lobby) .sponsor-drop-map{border-radius:1px;border-color:#63704b;background:repeating-linear-gradient(0deg,transparent 0 29px,rgba(201,211,167,.09) 30px 31px),repeating-linear-gradient(90deg,transparent 0 29px,rgba(201,211,167,.07) 30px 31px),radial-gradient(ellipse at 53% 55%,rgba(128,148,91,.17),transparent 55%),#20291f}
+.app-shell:not(.is-capitol-lobby) .sponsor-map-marker{border-radius:1px;background:rgba(22,28,21,.9);backdrop-filter:none}
+.app-shell:not(.is-capitol-lobby) .sponsor-map-pin{border-radius:1px;border-width:1px;box-shadow:none}
+
+/* Liaison officielle entre les districts. */
+.app-shell:not(.is-capitol-lobby) .multiplayer-card,.app-shell:not(.is-capitol-lobby) .multiplayer-room-card{border-radius:2px;border-color:#5e4d38;background:#211d18}
+.app-shell:not(.is-capitol-lobby) .multiplayer-actions form{border-radius:1px;border-color:rgba(192,163,112,.32);background:#29231c}
+.app-shell:not(.is-capitol-lobby) .multiplayer-actions h2,.app-shell:not(.is-capitol-lobby) .multiplayer-room-heading h2{color:#e0c58f;font-family:Georgia,serif}
+.app-shell:not(.is-capitol-lobby) .multiplayer-room-meta{border:1px solid rgba(192,163,112,.25);border-left:2px solid #984338;background:#29231c;color:#c2b49a}
+.app-shell:not(.is-capitol-lobby) .multiplayer-member,.app-shell:not(.is-capitol-lobby) .multiplayer-request,.app-shell:not(.is-capitol-lobby) .multiplayer-tribute-form,.app-shell:not(.is-capitol-lobby) .multiplayer-mentor-form{border-radius:1px;border-color:rgba(192,163,112,.25);background:#28231c}
+.app-shell:not(.is-capitol-lobby) .multiplayer-member-mark{border:1px solid #806944;border-radius:1px;background:#352a1e;color:#dfc58e}
+
+/* Archives et régie. */
+.app-shell:not(.is-capitol-lobby) .foundation-banner,.app-shell:not(.is-capitol-lobby) .foundation-card,.app-shell:not(.is-capitol-lobby) .foundation-settings,.app-shell:not(.is-capitol-lobby) .foundation-lower-card,.app-shell:not(.is-capitol-lobby) .foundation-roadmap,.app-shell:not(.is-capitol-lobby) .settings-panel,.app-shell:not(.is-capitol-lobby) .appearance-panel,.app-shell:not(.is-capitol-lobby) .roadmap-card{border-radius:2px;border-color:#564936;background:#211d18}
+.app-shell:not(.is-capitol-lobby) .foundation-banner{border-left:3px solid #974438;background:linear-gradient(100deg,rgba(151,68,56,.14),transparent 38%),#211d18}
+.app-shell:not(.is-capitol-lobby) .foundation-banner-mark{border-radius:1px;border-color:#9b8054;background:#30271d;color:#dec38a}
+.app-shell:not(.is-capitol-lobby) .foundation-card{border-top:2px solid #8d4738}
+.app-shell:not(.is-capitol-lobby) .foundation-step,.app-shell:not(.is-capitol-lobby) .roadmap-mini>div{border-radius:1px;border-color:rgba(192,163,112,.24);background:#28231c}
+.app-shell:not(.is-capitol-lobby) .settings-row{border-bottom-color:rgba(192,163,112,.22)}
+.app-shell:not(.is-capitol-lobby) .settings-row strong,.app-shell:not(.is-capitol-lobby) .settings-note strong,.app-shell:not(.is-capitol-lobby) .appearance-block>strong,.app-shell:not(.is-capitol-lobby) .appearance-row strong{color:#e6d9c1;font:500 14px Georgia,serif}
+.app-shell:not(.is-capitol-lobby) .setting-value{border-radius:1px;border-color:#68563d;background:#2a241c;color:#d4bb87}
+.app-shell:not(.is-capitol-lobby) .theme-choice{border-radius:1px;border-color:#574936;background:#28231c}
+.app-shell:not(.is-capitol-lobby) .theme-choice.selected{border-color:#b89a65;box-shadow:inset 0 0 0 1px rgba(184,154,101,.18)}
+.app-shell:not(.is-capitol-lobby) .modal-backdrop{background:rgba(7,6,5,.86);backdrop-filter:none}
+.app-shell:not(.is-capitol-lobby) .editor-modal{border-radius:2px;border-color:#766044;background:#211d18;box-shadow:0 22px 65px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.15)}
+.app-shell:not(.is-capitol-lobby) .modal-header,.app-shell:not(.is-capitol-lobby) .modal-footer{border-color:rgba(192,163,112,.24);background:#29231c}
+@media(max-width:760px){.app-shell:not(.is-capitol-lobby) .topbar{min-height:48px}.app-shell:not(.is-capitol-lobby) .district-landscape-art{min-height:185px}.app-shell:not(.is-capitol-lobby) .simulation-launch-card::after{display:none}.app-shell:not(.is-capitol-lobby) .site-footer{line-height:1.7}}

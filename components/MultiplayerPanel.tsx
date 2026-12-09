@@ -215,7 +215,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     callbacks.current.onMentorDistrict(mentorDistrict);
     window.localStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, code }));
     await refreshMembers(supabase, roomId, role === "organisateur");
-    setMessage(role === "organisateur" ? "Partie créée. Partage ce code aux autres joueurs." : "Tu as rejoint la partie.");
+    setMessage(role === "organisateur" ? "Édition ouverte. Le code est prêt à être transmis." : "Transmission établie. Tu es relié à cette édition.");
   }, [refreshMembers, userId]);
 
   async function createRoom(event: FormEvent) {
@@ -275,7 +275,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
           .slice(0, 30));
       })
       .subscribe((status) => {
-        if (status === "SUBSCRIBED") setMessage("Connecté à la partie en direct.");
+        if (status === "SUBSCRIBED") setMessage("Liaison Panem établie.");
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setMessage("Connexion temps réel interrompue. Vérifie la configuration Realtime de Supabase.");
       });
     return () => { void session.client.removeChannel(channel); };
@@ -342,34 +342,33 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     .slice(0, 5);
 
   if (!isSupabaseConfigured()) return <section className="panel-card multiplayer-card" hidden={!active}>
-    <span className="eyebrow">ÉTAPE 5 · CONNEXION MULTIJOUEUR</span><h2>Le Capitole attend sa liaison.</h2>
-    <p>Le code multijoueur est intégré, mais Supabase n'est pas encore configuré sur l'hébergement.</p>
-    <p>Ajoute <code>NEXT_PUBLIC_SUPABASE_URL</code> et <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> dans les variables de build de Cloudflare Pages, puis exécute la migration SQL fournie dans <code>supabase/migrations</code>.</p>
+    <span className="eyebrow">CANAL NATIONAL · LIAISON ENTRE DISTRICTS</span><h2>Le réseau de Panem attend sa liaison.</h2>
+    <p>La liaison réseau est indisponible sur cette installation. La création et la synchronisation des éditions partagées ne peuvent pas encore être ouvertes depuis ce canal.</p>
   </section>;
 
   return <section className="content multiplayer-content" hidden={!active}>
-    <div className="page-heading"><div><div className="eyebrow">ÉTAPE 5 / 6 · PARTIES PARTAGÉES</div><h1>Les Jeux <em>en direct.</em></h1><p>Crée une partie, partage son code et retrouve les autres participants sur la même simulation.</p></div></div>
+    <div className="page-heading"><div><div className="eyebrow">CANAL 05 · RÉSEAU NATIONAL DE PANEM</div><h1>Le réseau de <em>Panem.</em></h1><p>Ouvre une édition ou rejoins une transmission existante. Tributs, mentors et observateurs partagent la même arène.</p></div></div>
     {!session ? <>
       <section className="panel-card multiplayer-card">
-        <span className="eyebrow">IDENTITÉ DU JOUEUR</span><label className="multiplayer-field">Nom affiché<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
+        <span className="eyebrow">IDENTITÉ DU CITOYEN</span><label className="multiplayer-field">Nom de transmission<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
         <div className="multiplayer-actions">
-          <form onSubmit={createRoom}><h2>Créer une partie</h2><label className="multiplayer-field">Nom de la partie<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Créer et obtenir un code</button></form>
-          <form onSubmit={joinRoom}><h2>Rejoindre une partie</h2><label className="multiplayer-field">Code à 6 caractères<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><label className="multiplayer-field">Accès<select value={joinRole} onChange={(e)=>setJoinRole(e.target.value as "joueur"|"spectateur")}><option value="joueur">Joueur / mentor</option><option value="spectateur">Spectateur</option></select></label><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre</button></form>
+          <form onSubmit={createRoom}><h2>Ouvrir une édition</h2><label className="multiplayer-field">Nom de l’édition<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Émettre le code de transmission</button></form>
+          <form onSubmit={joinRoom}><h2>Rejoindre une édition</h2><label className="multiplayer-field">Code de transmission<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><label className="multiplayer-field">Statut dans l’édition<select value={joinRole} onChange={(e)=>setJoinRole(e.target.value as "joueur"|"spectateur")}><option value="joueur">Tribut / mentor</option><option value="spectateur">Observateur</option></select></label><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre</button></form>
         </div>
       </section>
     </> : <>
       <section className="panel-card multiplayer-room-card">
-        <div className="multiplayer-room-heading"><div><span className="eyebrow">CODE DE LA PARTIE · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Partage ce code pour réunir les participants dans la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le code</button></div>
-        <div className="multiplayer-room-meta"><span>{members.length} membre(s) inscrit(s) au salon</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) inscrit(s) dans l'arène</span><span>{session.role==="organisateur"?"Tu contrôles le déroulement des Jeux.":session.role==="joueur"?"Tu inscris ton propre tribut et participes comme mentor.":"Tu observes la simulation."}</span></div>
+        <div className="multiplayer-room-heading"><div><span className="eyebrow">CODE DE TRANSMISSION · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
+        <div className="multiplayer-room-meta"><span>{members.length} citoyen(s) relié(s) au réseau</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) enregistrés pour l’arène</span><span>{session.role==="organisateur"?"Tu assures la régie de cette édition.":session.role==="joueur"?"Tu présentes ton tribut et participes comme mentor.":"Tu observes la transmission."}</span></div>
         <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Organisateur":member.role==="joueur"?"Joueur / mentor":"Spectateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
-        {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de sponsors</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
+        {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de parachutage</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
         <section className="multiplayer-history" aria-labelledby="multiplayer-history-title">
           <div className="multiplayer-history-heading">
-            <div><span className="eyebrow">ARCHIVES DU SALON</span><h3 id="multiplayer-history-title">Historique des Jeux</h3></div>
+            <div><span className="eyebrow">ARCHIVES DES ÉDITIONS</span><h3 id="multiplayer-history-title">Historique des éditions</h3></div>
             <span className="multiplayer-history-count">{roomHistory.length} / 30</span>
           </div>
           {roomHistory.length === 0 ? (
-            <p className="multiplayer-history-empty">Aucune édition terminée pour le moment. Chaque simulation sera archivée automatiquement à la fin des Jeux.</p>
+            <p className="multiplayer-history-empty">Aucune édition terminée pour le moment. Les résultats seront conservés ici après la cérémonie de clôture.</p>
           ) : (
             <>
               <div className="multiplayer-history-stats">
@@ -412,7 +411,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
         </section>
         {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p>{game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé. Tu pourras créer un personnage dans une nouvelle partie.</p> : <button className="button button-primary" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer mon personnage"}</button>}</div>}
         {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
-        {session.role === "organisateur" && <div className="multiplayer-tribute-form"><p className="multiplayer-message">Tu contrôles le déroulement des Jeux. Tu peux mettre cette session de côté sans supprimer la salle ni son historique.</p><button className="button button-outline" onClick={()=>void leaveRoom()}>Mettre ce salon de côté (conserver l'historique)</button></div>}
+        {session.role === "organisateur" && <div className="multiplayer-tribute-form"><p className="multiplayer-message">Tu assures la régie de cette édition. Tu peux mettre cette session de côté sans supprimer la salle ni son historique.</p><button className="button button-outline" onClick={()=>void leaveRoom()}>Interrompre cette liaison (archives conservées)</button></div>}
       </section>
     </>}
     {message&&<p className="multiplayer-message" role="status">{message}</p>}

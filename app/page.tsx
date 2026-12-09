@@ -1030,7 +1030,7 @@ export default function Home() {
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
 
   return (
-    <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : "app-shell"} data-theme={siteTheme} style={appearanceStyle}>
+    <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : "app-shell"} data-theme={siteTheme} data-scene={activeTab} data-game-mode={gameMode} style={appearanceStyle}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">
@@ -1042,32 +1042,32 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="season-label">ESPACE DE SIMULATION</div>
+        <div className="season-label">RÉGIE NATIONALE · 50e ÉDITION</div>
         <nav className="main-nav" aria-label="Navigation principale">
           <button className={gameMode === "solo" && activeTab === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("solo")}>
-            <span className="nav-icon">♙</span> Partie solo
+            <span className="nav-icon">♙</span> Édition privée
           </button>
           <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
-            <span className="nav-icon">▦</span> Fondation
+            <span className="nav-icon">▦</span> Archives nationales
           </button>
           <button className={activeTab === "districts" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("districts")}>
-            <span className="nav-icon">◈</span> Les districts
+            <span className="nav-icon">◈</span> Districts de Panem
             <span className="nav-count">12</span>
           </button>
           <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur")} onClick={() => setActiveTab("tributes")}>
-            <span className="nav-icon">♙</span> {multiplayerSession?.role === "joueur" ? "Mon personnage" : "Mes tributs"}
+            <span className="nav-icon">♙</span> {multiplayerSession?.role === "joueur" ? "Mon personnage" : "Registre des tributs"}
             <span className="nav-count">{gameMode === "multijoueur" && !multiplayerSession ? 0 : multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}</span>
           </button>
           <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} disabled={gameMode === "multijoueur" && !multiplayerSession} onClick={() => setActiveTab("simulation")}>
-            <span className="nav-icon">✦</span> Simulation
+            <span className="nav-icon">✦</span> L’arène
             {(gameMode === "solo" || multiplayerSession) && simulation && <span className="nav-count">{livingTributes.length}</span>}
           </button>
           <button className={gameMode === "multijoueur" && activeTab === "multiplayer" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("multijoueur")}>
-            <span className="nav-icon">◎</span> Multijoueur
+            <span className="nav-icon">◎</span> Réseau national
             {multiplayerSession && <span className="nav-count">{multiplayerSession.code}</span>}
           </button>
           <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur")} onClick={() => setActiveTab("settings")}>
-            <span className="nav-icon">⚙</span> Configuration
+            <span className="nav-icon">⚙</span> Régie
           </button>
         </nav>
 
@@ -1080,7 +1080,7 @@ export default function Home() {
 
       <section className="main-panel">
         <header className="topbar">
-          <div className="breadcrumb">{gameMode === "solo" ? "PARTIE SOLO" : "PARTIE MULTIJOUEUR"} <span>/</span> {activeTab === "dashboard" ? "ACCUEIL" : activeTab === "foundation" ? "FONDATION" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "SALON" : "PARAMETRES"}</div>
+          <div className="breadcrumb">{gameMode === "solo" ? "ÉDITION INDIVIDUELLE" : "RÉSEAU NATIONAL"} <span>/</span> {activeTab === "dashboard" ? "CANAL NATIONAL" : activeTab === "foundation" ? "ARCHIVES" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "LIAISON PANEM" : "RÉGIE"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur" : "Chargement..."}</span>
             {gamepadConnected && <span className="gamepad-indicator">MANETTE ACTIVE</span>}
@@ -1318,18 +1318,18 @@ export default function Home() {
           <div className="content foundation-content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">ETAPE 1 / 6 · FONDATION DU SITE</div>
-                <h1>Le centre de <em>controle.</em></h1>
-                <p>La base des Jeux reste accessible independamment du createur de personnages.</p>
+                <div className="eyebrow">ARCHIVES OFFICIELLES · 50e ÉDITION</div>
+                <h1>Registre de la <em>cinquantième.</em></h1>
+                <p>Les informations officielles de la cinquantième édition sont conservées dans les archives nationales de Panem.</p>
               </div>
               <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour a l'accueil</button>
             </div>
 
             <section className="foundation-banner">
-              <div className="foundation-banner-mark">H</div>
+              <div className="foundation-banner-mark">50</div>
               <div>
-                <span className="eyebrow">HUNGER GAMES MULTIPLAYER</span>
-                <h2>Une partie. Un groupe choisi. Une arene.</h2>
+                <span className="eyebrow">CAPITOL TV · CANAL NATIONAL</span>
+                <h2>Une édition. Douze districts. Un seul vainqueur.</h2>
                 <p>Choisis le nombre de participants et de districts sans supprimer les personnages conservés en réserve.</p>
               </div>
             </section>
@@ -1376,23 +1376,23 @@ export default function Home() {
 
             <div className="foundation-lower">
               <section className="panel-card foundation-lower-card">
-                <span className="eyebrow">ARCHITECTURE TECHNIQUE</span>
-                <h2>Une base evolutive</h2>
+                <span className="eyebrow">INFRASTRUCTURE DE PANEM</span>
+                <h2>Le réseau national</h2>
                 <div className="architecture-list">
-                  <div><b>01</b><span><strong>Next.js</strong><small>Interface et rendu du site</small></span><i>En place</i></div>
-                  <div><b>02</b><span><strong>TypeScript</strong><small>Modeles et logique applicative</small></span><i>En place</i></div>
-                  <div><b>03</b><span><strong>Supabase / PostgreSQL</strong><small>Comptes et sauvegardes partagees</small></span><i>A connecter</i></div>
-                  <div><b>04</b><span><strong>Supabase Realtime</strong><small>Synchronisation de la partie</small></span><i>A l'etape 5</i></div>
+                  <div><b>01</b><span><strong>Canal Capitol TV</strong><small>Diffusion des communiqués officiels</small></span><i>En place</i></div>
+                  <div><b>02</b><span><strong>Registre des tributs</strong><small>Dossiers, aptitudes et liens entre personnages</small></span><i>En place</i></div>
+                  <div><b>03</b><span><strong>Liaisons interdistricts</strong><small>Inscriptions et archives des éditions partagées</small></span><i>A connecter</i></div>
+                  <div><b>04</b><span><strong>Régie en direct</strong><small>Transmission commune des événements de l’arène</small></span><i>A l'etape 5</i></div>
                 </div>
               </section>
               <section className="panel-card foundation-lower-card">
-                <span className="eyebrow">REGLES DE CONCEPTION</span>
-                <h2>Ce qui ne changera pas</h2>
+                <span className="eyebrow">DIRECTIVES DU CAPITOLE</span>
+                <h2>Le protocole de diffusion</h2>
                 <ul className="foundation-principles">
                   <li><b>✓</b> Interface integralement en francais</li>
-                  <li><b>✓</b> Aucune intelligence artificielle narrative</li>
+                  <li><b>✓</b> Récits préparés avant la diffusion</li>
                   <li><b>✓</b> Evenements rediges a l'avance</li>
-                  <li><b>✓</b> Moteur base sur des regles et le hasard</li>
+                  <li><b>✓</b> Résultats déterminés par les règles et le hasard</li>
                   <li><b>✓</b> Multijoueur avec un etat commun</li>
                   <li><b>✓</b> Conserver les fonctions validees</li>
                 </ul>
@@ -1449,7 +1449,7 @@ export default function Home() {
             </section>
 
             <section className="district-detail-frame" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
-              <div className="district-landscape-art" aria-hidden="true">
+              <div className="district-landscape-art" data-district={selectedDistrict} aria-hidden="true">
                 <span className="district-landscape-sun" />
                 <span className="district-landscape-ridge district-ridge-back" />
                 <span className="district-landscape-ridge district-ridge-front" />
@@ -1534,8 +1534,8 @@ export default function Home() {
           <div className="content simulation-content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">ETAPE 4 / 6 · GÉNÉRATEUR D’ARÈNES</div>
-                <h1>Le cours des <em>Jeux.</em></h1>
+                <div className="eyebrow">CANAL 04 · TRANSMISSION DE L’ARÈNE</div>
+                <h1>Le direct des <em>Jeux.</em></h1>
                 <p>Chaque partie reçoit une arène aléatoire : biome, météo, ressources et dangers influencent les événements préécrits.</p>
               </div>
               <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour à l'accueil</button>
@@ -1791,8 +1791,8 @@ export default function Home() {
           <div className="content settings-content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">ETAPE 1 · CONFIGURATION INITIALE</div>
-                <h1>Regles des <em>Jeux.</em></h1>
+                <div className="eyebrow">RÉGIE DU CAPITOLE · PARAMÈTRES DE L’ÉDITION</div>
+                <h1>Paramètres de la <em>diffusion.</em></h1>
                 <p>Les valeurs initiales du projet sont conservees ici.</p>
               </div>
             </div>
@@ -1834,22 +1834,22 @@ export default function Home() {
                 <div><strong>Sauvegarde sur cet appareil</strong><p>Conserve les fiches dans le navigateur actuel. Ce n'est pas encore une sauvegarde en ligne.</p></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.autoSave} onChange={(event) => updateSetting("autoSave", event.target.checked)} /><span /></label>
               </div>
-              <div className="settings-note"><strong>Narration sans intelligence artificielle</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
+              <div className="settings-note"><strong>Textes de la diffusion</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
             </section>
 
             <section className="panel-card appearance-panel">
               <div className="section-heading">
-                <div><span className="eyebrow">PERSONNALISATION DU SITE</span><h2>Ton identite visuelle</h2></div>
+                <div><span className="eyebrow">IDENTITÉ DE LA TRANSMISSION</span><h2>L’habillage de Panem</h2></div>
                 <button className="text-button" type="button" onClick={resetAppearance}>Restaurer les valeurs initiales</button>
               </div>
 
               <div className="appearance-block">
-                <strong>Choisir une ambiance</strong>
+                <strong>Choisir un canal visuel</strong>
                 <p>Les couleurs changent immediatement pour te permettre de comparer les styles.</p>
                 <div className="theme-choices">
                   <button type="button" className={siteTheme === "capitole" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("capitole")}>
                     <span className="theme-preview theme-preview-capitole"><i /><i /><i /></span>
-                    <b>Capitole</b><small>Rouge, bleu poudre et or</small>
+                    <b>Capitol TV</b><small>Propagande, ivoire et bronze</small>
                   </button>
                   <button type="button" className={siteTheme === "district" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("district")}>
                     <span className="theme-preview theme-preview-district"><i /><i /><i /></span>
@@ -1857,7 +1857,7 @@ export default function Home() {
                   </button>
                   <button type="button" className={siteTheme === "arena" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("arena")}>
                     <span className="theme-preview theme-preview-arena"><i /><i /><i /></span>
-                    <b>Arene florale</b><small>Sauge, rose et sable</small>
+                    <b>Arène botanique</b><small>Sauge, végétation et sable</small>
                   </button>
                 </div>
               </div>
@@ -1886,7 +1886,7 @@ export default function Home() {
 
             <section className="panel-card roadmap-card">
               <span className="eyebrow">PROCHAINES CONSTRUCTIONS</span>
-              <h2>Les six etapes du projet</h2>
+              <h2>Les séquences d’une édition</h2>
               <div className="roadmap-mini">
                 <div className="roadmap-done"><span>01</span><div><strong>Fondation du site</strong><small>Interface, architecture et configuration</small></div><b>EN COURS</b></div>
                 <div><span>02</span><div><strong>Createur de personnages</strong><small>Fiches, portraits, statistiques et relations</small></div><b>EN COURS</b></div>
@@ -1899,7 +1899,7 @@ export default function Home() {
           </div>
         )}
 
-        <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>Une simulation partagee, des histoires imprevisibles.</span></footer>
+        <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>CAPITOL TV · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
       </section>
 
       {draft && (
