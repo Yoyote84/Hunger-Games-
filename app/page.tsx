@@ -1095,6 +1095,12 @@ export default function Home() {
             <span className="world-dock-signal"><i /> TRANSMISSION ACTIVE</span>
           </nav>
         )}
+        {!(activeTab === "dashboard" && gameMode === "solo") && (
+          <div className="panem-crt-static" aria-hidden="true">
+            <video src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" />
+            <span />
+          </div>
+        )}
         <header className="topbar">
           <div className="breadcrumb">{gameMode === "solo" ? "ÉDITION INDIVIDUELLE" : "RÉSEAU NATIONAL"} <span>/</span> {activeTab === "dashboard" ? "CANAL NATIONAL" : activeTab === "foundation" ? "ARCHIVES" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "LIAISON PANEM" : "RÉGIE"}</div>
           <div className="topbar-right">
@@ -1571,10 +1577,11 @@ export default function Home() {
           <div className="content simulation-content">
             <section className="arena-broadcast-opening" data-biome={simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
-                <span className="arena-opening-sun" />
-                <span className="arena-opening-ridge ridge-back" />
-                <span className="arena-opening-ridge ridge-middle" />
-                <span className="arena-opening-ridge ridge-front" />
+                <video
+                  className="arena-opening-video"
+                  src={simulation?.arena.biomeId === "cite_ruinee" ? "/media/panem/district-12-ruins.mp4" : "/media/panem/arena-forest.mp4"}
+                  autoPlay loop muted playsInline preload="metadata"
+                />
                 <span className="arena-opening-grid" />
               </div>
               <div className="arena-opening-copy">
