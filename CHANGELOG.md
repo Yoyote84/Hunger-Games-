@@ -350,3 +350,14 @@
 - Ajout de contrôles CI pour la taille et le nombre d'assets, et validation Wrangler en dry-run.
 - Aucun changement des règles du jeu, du moteur narratif, des tables, des migrations ou de la logique Supabase.
 - Déploiement et tests de bout en bout restent à effectuer avant bascule publique.
+
+
+## 2026-12-09 — Création du projet Cloudflare Pages statique
+
+- Après le diagnostic du jeton Workers Builds périmé, le déploiement du site est basculé vers Cloudflare Pages Git, sans Pages Functions.
+- Création du projet `hunger-games-multiplayer` relié à `Yoyote84/Hunger-Games-`.
+- Build configuré : `npm run build`, sortie `out`, branche temporaire `hosting/cloudflare-pages-static-export`.
+- Variables publiques Supabase configurées dans Pages ; aucun secret privilégié n'est envoyé au navigateur.
+- Builds de prévisualisation désactivés pour économiser le quota mensuel.
+- Worker `hunger-games` conservé, déconnecté de la branche de test ; aucun changement de gameplay ou de base de données.
+- Première publication et validation navigateur/multijoueur à faire.
