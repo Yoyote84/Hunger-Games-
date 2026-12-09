@@ -2363,3 +2363,125 @@ body {
     animation: none !important;
   }
 }
+
+
+/* Cadrage Android — paysage 16:9 et portrait 9:16 */
+@media (pointer: coarse) and (orientation: landscape) {
+  .intro-screen.crt-intro .crt-tube,
+  .intro-screen.crt-intro > .crt-glass-reflection,
+  .intro-screen.crt-intro > .crt-scanlines,
+  .intro-screen.crt-intro > .crt-rgb-fringe,
+  .intro-screen.crt-intro > .crt-vignette {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: min(calc(100vw - 14px), calc((100dvh - 14px) * 1.7777778));
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+  }
+
+  .crt-title-video,
+  .crt-broadcast-video {
+    object-fit: cover;
+    object-position: center center;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  .intro-screen.crt-intro .crt-tube,
+  .intro-screen.crt-intro > .crt-glass-reflection,
+  .intro-screen.crt-intro > .crt-scanlines,
+  .intro-screen.crt-intro > .crt-rgb-fringe,
+  .intro-screen.crt-intro > .crt-vignette {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: calc(100dvh * .5625);
+    height: 100dvh;
+    aspect-ratio: 9 / 16;
+    transform: translate(-50%, -50%);
+  }
+
+  .crt-title-video,
+  .crt-broadcast-video {
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .crt-title-identity {
+    top: 8%;
+    left: 11%;
+    width: 78%;
+    padding: clamp(13px, 2.4vh, 22px) clamp(14px, 3vw, 24px);
+  }
+
+  .crt-title-slogan {
+    font-size: clamp(11px, 2.1vw, 16px);
+    letter-spacing: .14em;
+  }
+
+  .crt-title-identity h1 {
+    font-size: clamp(25px, 5.2vw, 42px);
+    letter-spacing: .075em;
+    padding-left: .075em;
+  }
+
+  .crt-entry-image-button {
+    top: 63%;
+    left: 11%;
+    width: clamp(116px, 26vw, 164px);
+  }
+
+  .crt-title-footer {
+    right: 14%;
+    bottom: 20px;
+    left: 14%;
+    gap: 8px;
+    font-size: clamp(6px, 1.15vw, 8px);
+    letter-spacing: .1em;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 700px) {
+  .crt-title-identity {
+    top: clamp(48px, 8%, 78px);
+    left: 11%;
+    width: 78%;
+    padding: 12px 14px;
+  }
+
+  .crt-title-slogan {
+    font-size: clamp(9px, 2.4vw, 11px);
+    letter-spacing: .13em;
+  }
+
+  .crt-title-ornament {
+    width: 42%;
+    margin: 8px 0 7px;
+  }
+
+  .crt-title-identity h1 {
+    font-size: clamp(22px, 6.2vw, 34px);
+    letter-spacing: .07em;
+    padding-left: .07em;
+  }
+
+  .crt-entry-image-button {
+    top: 63%;
+    left: 11%;
+    width: clamp(116px, 26vw, 148px);
+  }
+
+  .crt-title-footer {
+    right: 14%;
+    bottom: 18px;
+    left: 14%;
+    font-size: 6px;
+    letter-spacing: .08em;
+  }
+}
