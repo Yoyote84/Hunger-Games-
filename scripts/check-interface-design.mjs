@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("app/page.tsx", "utf8");
-const televisionShell = readFileSync("components/panem/TelevisionShell.tsx", "utf8");
+const computerShell = readFileSync("components/panem/TelevisionShell.tsx", "utf8");
 const multiplayer = readFileSync("components/MultiplayerPanel.tsx", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
@@ -16,14 +16,14 @@ const screens = [
 ];
 
 const errors = [];
-if (!televisionShell.includes("panem-room-vector") || !televisionShell.includes("panem-signal-engraving")) {
-  errors.push("La structure vectorielle SVG de la salle et des signaux est absente.");
+if (!computerShell.includes("panem-computer-sidebar") || !computerShell.includes("panem-computer-display")) {
+  errors.push("La structure du poste informatique Panem est absente.");
 }
-if (!televisionShell.includes("panem-channel-monitor") || !televisionShell.includes("panem-citizen-console")) {
-  errors.push("Les moniteurs de chaîne et la console physique du récepteur sont absents.");
+if (!computerShell.includes("panem-computer-keyboard") || !computerShell.includes("panem-computer-controls")) {
+  errors.push("Le clavier et les commandes du terminal sont absents.");
 }
-if (!page.includes("<TelevisionShell") || !televisionShell.includes("data-interface={activeChannel}") || !televisionShell.includes("scene-interface--")) {
-  errors.push("Le récepteur principal doit identifier la rubrique active.");
+if (!page.includes("<PanemComputerShell") || !computerShell.includes("data-interface={activeChannel}") || !computerShell.includes("scene-interface--")) {
+  errors.push("L’ordinateur central doit identifier la rubrique active.");
 }
 if (!layout.includes('./interfaces/shared.css')) {
   errors.push("La feuille de structure commune des interfaces n’est pas chargée.");
@@ -55,5 +55,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : 6 interfaces autonomes, 6 compositions dédiées et chargement vérifié.");
+  console.log("Contrôle réussi : terminal Panem, clavier, commandes et 6 interfaces autonomes vérifiés.");
 }
