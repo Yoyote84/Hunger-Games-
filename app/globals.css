@@ -2986,3 +2986,24 @@ video {
     gap: 12px;
   }
 }
+
+
+/* Le toucher ne doit pas laisser l'effet de survol ni le halo de focus sur l'emblème. */
+@media (hover: none) and (pointer: coarse) {
+  .crt-entry-image-button:hover:not(:active) {
+    transform: translateY(-50%);
+    filter:
+      drop-shadow(0 12px 22px rgba(0, 0, 0, .72))
+      drop-shadow(0 0 18px rgba(233, 190, 119, .28));
+  }
+  .crt-entry-image-button:hover:not(:active)::before {
+    inset: 3%;
+    border-color: rgba(242, 207, 151, .46);
+    box-shadow: 0 0 0 5px rgba(12, 9, 6, .28), 0 0 28px rgba(232, 183, 109, .18);
+    opacity: .7;
+  }
+  .crt-entry-image-button:hover:not(:active) .crt-entry-image {
+    transform: none;
+    filter: drop-shadow(0 0 9px rgba(255, 215, 151, .16));
+  }
+}
