@@ -963,7 +963,7 @@ export default function Home() {
 
             <section className="preparation-strip">
               <div className="strip-icon">✦</div>
-              <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "{"Personnalise les " + game.settings.tributeLimit + " participants avant de lancer les Jeux."}"}</p></div>
+              <div><strong>{simulation ? "La simulation est " + (simulation.status === "finished" ? "terminee." : "en cours.") : "La preparation est en cours."}</strong><p>{simulation ? "Les evenements restent sous le controle de l'organisateur." : "Personnalise les " + game.settings.tributeLimit + " participants avant de lancer les Jeux."}</p></div>
               <button className="button button-outline" onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}>{simulation ? "Voir la simulation" : "Préparer les tributs"}</button>
             </section>
           </div>
