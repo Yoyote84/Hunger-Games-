@@ -1596,55 +1596,59 @@ export default function Home() {
 
             <div className="intro-media-card">
               <div className="intro-tv">
-                <div className="intro-video-frame">
-                  {introVideoSrc && !introVideoUnavailable ? (
-                    <video
-                      key={introVideoSrc}
-                      ref={introVideo}
-                      className="intro-video"
-                      autoPlay
-                      muted={introMuted}
-                      loop
-                      playsInline
-                      preload="auto"
-                      onError={() => {
-                        if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
-                          setIntroVideoSrc("/media/Intro_HungerGames.mp4");
-                        } else {
-                          setIntroVideoUnavailable(true);
-                        }
-                      }}
-                    >
-                      <source src={introVideoSrc} type="video/mp4" />
-                    </video>
-                  ) : (
-                    <div className="intro-video-fallback">
-                      <div className="fallback-sun" />
-                      <div className="fallback-spire" />
-                      <span>{introVideoSrc ? "TRANSMISSION EN ATTENTE" : "SELECTION DE LA TRANSMISSION"}</span>
-                      <small>{introVideoSrc ? "Cette archive ne peut pas etre lue. La video originale est utilisee en secours." : "Une archive de Panem est en cours de selection."}</small>
-                    </div>
-                  )}
-                  <div className="intro-video-vignette" aria-hidden="true" />
+                <div className="intro-tv-screen-bezel">
+                  <div className="intro-video-frame">
+                    {introVideoSrc && !introVideoUnavailable ? (
+                      <video
+                        key={introVideoSrc}
+                        ref={introVideo}
+                        className="intro-video"
+                        autoPlay
+                        muted={introMuted}
+                        loop
+                        playsInline
+                        preload="auto"
+                        onError={() => {
+                          if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
+                            setIntroVideoSrc("/media/Intro_HungerGames.mp4");
+                          } else {
+                            setIntroVideoUnavailable(true);
+                          }
+                        }}
+                      >
+                        <source src={introVideoSrc} type="video/mp4" />
+                      </video>
+                    ) : (
+                      <div className="intro-video-fallback">
+                        <div className="fallback-sun" />
+                        <div className="fallback-spire" />
+                        <span>{introVideoSrc ? "TRANSMISSION EN ATTENTE" : "SELECTION DE LA TRANSMISSION"}</span>
+                        <small>{introVideoSrc ? "Cette archive ne peut pas etre lue. La video originale est utilisee en secours." : "Une archive de Panem est en cours de selection."}</small>
+                      </div>
+                    )}
+                    <div className="intro-video-vignette" aria-hidden="true" />
+                  </div>
                 </div>
-                <img
-                  className="intro-tv-shell"
-                  src="https://image.pngaaa.com/555/462555-middle.png"
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  loading="eager"
-                  decoding="async"
-                />
-                <button
-                  type="button"
-                  className="intro-tv-sound-button"
-                  onClick={toggleIntroSound}
-                  disabled={!introVideoSrc || introVideoUnavailable}
-                  aria-label={introMuted ? "Activer le son" : "Couper le son"}
-                  aria-pressed={!introMuted}
-                  title={introMuted ? "Activer le son" : "Couper le son"}
-                />
+                <div className="intro-tv-control-panel">
+                  <div className="intro-tv-speaker" aria-hidden="true" />
+                  <span className="intro-tv-channel" aria-hidden="true">01 · PANEM</span>
+                  <div className="intro-tv-knobs">
+                    <span className="intro-tv-knob" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="intro-tv-knob intro-tv-sound-button"
+                      onClick={toggleIntroSound}
+                      disabled={!introVideoSrc || introVideoUnavailable}
+                      aria-label={introMuted ? "Activer le son" : "Couper le son"}
+                      aria-pressed={!introMuted}
+                      title={introMuted ? "Activer le son" : "Couper le son"}
+                    >
+                      <span aria-hidden="true">{introMuted ? "◖" : "◗"}</span>
+                    </button>
+                  </div>
+                  <span className="intro-tv-power" aria-hidden="true"><i /> SOUS TENSION</span>
+                  <span className="intro-tv-model" aria-hidden="true">CAPITOL TV</span>
+                </div>
               </div>
             </div>
           </div>

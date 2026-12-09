@@ -557,33 +557,12 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - CI, publication et contrôle visuel après déploiement à vérifier.
 
 
-## Téléviseur de l'introduction — PNG détouré — 9 décembre 2026
 
-- Le téléviseur dessiné en CSS est remplacé par un cadre PNG transparent trouvé sur le Web : « Old Tv Frame Png, Transparent Png ».
-- Source de l'image : https://www.vhv.rs/viewpic/iiwiR_old-tv-frame-png-transparent-png/
-- Fichier utilisé : https://www.vhv.rs/dpng/d/1-13269_old-tv-frame-png-transparent-png.png
-- Métadonnées indiquées par la source : 1020 × 608 px, contributeur « St Augustine Record », licence « Personal Use Only ».
-- La vidéo est placée sous le PNG et apparaît à travers l'ouverture transparente de l'écran. La commande sonore reste cliquable sur le panneau de la télévision.
-- Le fichier original `public/media/Images fond.jpg` n'est pas modifié : portrait, mains, bouquet, couleurs et texture du décor sont conservés.
-- Aucun cadre de carte, texte ou décoration extérieure n'est ajouté autour de la télévision. La position reste dans la zone de droite, avec une légère remontée.
-- L'image reste hébergée par VHV ; le rendu dépend donc de la disponibilité de cette source externe.
+## Téléviseur cathodique orange — restauration — 9 décembre 2026
 
-
-## Remplacement du cadre TV après contrôle visuel — 9 décembre 2026
-
-- Le premier PNG VHV était incorrect : le damier de prévisualisation apparaissait dans la page et la vidéo était masquée. Cette source est abandonnée.
-- Nouveau cadre PNG trouvé sur PNGAAA : https://www.pngaaa.com/detail/462555 ; image directe : https://image.pngaaa.com/555/462555-middle.png
-- La fiche PNGAAA annonce une image PNG 631 × 424 avec arrière-plan transparent et une licence « Non-commercial Use ».
-- Les proportions du cadre et la zone vidéo ont été ajustées à cette nouvelle source.
-- Le fond `public/media/Images fond.jpg` reste inchangé. Aucun pixel du portrait, des mains, du bouquet ou du mur n'est retouché.
-- Vérification visuelle de la transparence et de la vidéo nécessaire avant de déclarer ce rendu définitif.
-
-
-## Calage de la vidéo sur le téléviseur PNG — 9 décembre 2026
-
-- Le PNG TV retenu a un fond transparent autour du boîtier, mais sa vitre contient un damier de remplacement opaque.
-- La vidéo est donc placée au-dessus de cette zone de vitre et sous la façade du téléviseur, pour masquer le damier sans recouvrir le cadre.
-- Le bouton de son reste au-dessus du poste et garde son comportement.
-- Ombre du téléviseur renforcée légèrement, sans carte ni encadrement rectangulaire autour de la composition.
-- Le fond original et tous les éléments du portrait restent inchangés.
-- Contrôle visuel après publication requis : vidéo dans la vitre, aucun damier apparent.
+- Le cadre PNG externe et ses superpositions sont abandonnés.
+- Retour au téléviseur cathodique rétro orange/bois, construit en CSS, avec façade arrondie, encadrement du tube 4:3, panneau latéral, haut-parleur, molettes et voyant.
+- La deuxième molette est un vrai bouton interactif : elle active/coupe le son de la vidéo et expose son état via `aria-pressed`.
+- Aucun bandeau, cadre de carte, texte d'archive ou contrôle extérieur au téléviseur n'est ajouté.
+- Le fond `public/media/Images fond.jpg`, le portrait, les mains, le bouquet, les textes d'accueil et le moteur du jeu ne sont pas modifiés.
+- La source vidéo et le mécanisme de sélection restent ceux du projet.
