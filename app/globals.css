@@ -3020,7 +3020,7 @@ video {
   box-shadow: none;
 }
 
-/* Le bouton d'entrée est ancré exactement sous le premier I du titre. */
+/* Emblème dans l'espace entre le titre et le bandeau Panem, sur l'axe du premier I. */
 .crt-title-identity {
   overflow: visible;
 }
@@ -3028,18 +3028,27 @@ video {
   display: inline-block;
 }
 .crt-entry-image-button {
-  top: var(--crt-entry-anchor-top, 100%);
-  left: var(--crt-entry-anchor-left, 50%);
-  transform: translate(-100%, -50%);
+  top: 61%;
+  left: var(--crt-entry-anchor-left, clamp(34px, 8%, 112px));
+  transform: translate(-50%, -50%);
 }
 .crt-entry-image-button:hover {
-  transform: translate(-100%, calc(-50% - 4px)) scale(1.06);
+  transform: translate(-50%, calc(-50% - 4px)) scale(1.06);
 }
 .crt-entry-image-button:active {
-  transform: translate(-100%, -50%) scale(.97);
+  transform: translate(-50%, -50%) scale(.97);
+}
+@media (max-width: 700px) {
+  .crt-entry-image-button { top: 62%; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .crt-entry-image-button { top: 63%; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  .crt-entry-image-button { top: 59%; }
 }
 @media (hover: none) and (pointer: coarse) {
   .crt-entry-image-button:hover:not(:active) {
-    transform: translate(-100%, -50%);
+    transform: translate(-50%, -50%);
   }
 }

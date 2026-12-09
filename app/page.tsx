@@ -73,17 +73,14 @@ export default function Home() {
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const crtTitleIdentityRef = useRef<HTMLDivElement | null>(null);
   const crtTitleFirstIRef = useRef<HTMLSpanElement | null>(null);
-  const [crtEntryAnchor, setCrtEntryAnchor] = useState<{ left: number; top: number } | null>(null);
+  const [crtEntryAnchorLeft, setCrtEntryAnchorLeft] = useState<number | null>(null);
   const introTitle = brandTitle || "L'EXPIATION";
   const firstITitleIndex = Math.max(0, (() => {
     const index = introTitle.toUpperCase().indexOf("I");
     return index >= 0 ? index : introTitle.length - 1;
   })());
-  const crtEntryButtonStyle = crtEntryAnchor
-    ? ({
-        "--crt-entry-anchor-left": `${crtEntryAnchor.left}px`,
-        "--crt-entry-anchor-top": `${crtEntryAnchor.top}px`
-      } as CSSProperties)
+  const crtEntryButtonStyle = crtEntryAnchorLeft !== null
+    ? ({ "--crt-entry-anchor-left": `${crtEntryAnchorLeft}px` } as CSSProperties)
     : undefined;
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
@@ -131,7 +128,7 @@ export default function Home() {
 
   useEffect(() => {
     if (introPhase !== "title") {
-      setCrtEntryAnchor(null);
+      setCrtEntryAnchorLeft(null);
       return;
     }
 
@@ -145,10 +142,8 @@ export default function Home() {
       animationFrame = window.requestAnimationFrame(() => {
         const identityRect = identity.getBoundingClientRect();
         const letterRect = letter.getBoundingClientRect();
-        setCrtEntryAnchor({
-          left: letterRect.left - identityRect.left,
-          top: letterRect.top + letterRect.height / 2 - identityRect.top
-        });
+        // L'axe vertical du logo passe par le centre du premier « I ».
+        setCrtEntryAnchorLeft(letterRect.left + letterRect.width / 2 - identityRect.left);
       });
     };
 
