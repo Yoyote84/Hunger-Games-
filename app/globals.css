@@ -1557,13 +1557,21 @@ body {
   display: grid;
   width: 39px;
   height: 39px;
+  flex: 0 0 39px;
   place-items: center;
+  overflow: hidden;
+  padding: 4px;
   border: 1px solid rgba(231,190,126,.64);
   border-radius: 50%;
-  color: #f3d9aa;
   background: radial-gradient(circle, rgba(235,194,128,.15), rgba(32,23,17,.4) 72%);
-  font: 24px Georgia, serif;
   box-shadow: 0 0 22px rgba(199,139,79,.14), inset 0 0 0 3px rgba(199,139,79,.08);
+}
+.capitol-identity-seal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
 }
 .capitol-identity strong, .capitol-identity small { display: block; }
 .capitol-identity strong { color: #f3e7d4; font: 700 11px ui-sans-serif,system-ui,sans-serif; letter-spacing: .2em; }
