@@ -456,7 +456,7 @@ body {
   color: #f6ead7;
   background:
     linear-gradient(90deg, rgba(17,12,10,.34) 0%, rgba(17,12,10,.12) 44%, transparent 100%),
-    url("/media/Images%20fond.jpg") center center / cover no-repeat;
+    url("/media/Images%20fond%20montage.svg") center center / cover no-repeat;
   background-color: #17110e;
 }
 .intro-grain {
@@ -971,19 +971,19 @@ body {
   background:
     radial-gradient(ellipse at 75% 16%, rgba(201,119,76,.23), transparent 37%),
     linear-gradient(90deg, rgba(17,12,10,.88) 0%, rgba(17,12,10,.68) 43%, rgba(17,12,10,.34) 100%),
-    url("/media/Images%20fond.jpg") center center / cover no-repeat;
+    url("/media/Images%20fond%20montage.svg") center center / cover no-repeat;
 }
 .app-shell[data-theme="district"] .intro-screen {
   background:
     radial-gradient(ellipse at 75% 16%, rgba(130,152,104,.2), transparent 37%),
     linear-gradient(90deg, rgba(12,18,14,.88) 0%, rgba(12,18,14,.68) 43%, rgba(12,18,14,.34) 100%),
-    url("/media/Images%20fond.jpg") center center / cover no-repeat;
+    url("/media/Images%20fond%20montage.svg") center center / cover no-repeat;
 }
 .app-shell[data-theme="arena"] .intro-screen {
   background:
     radial-gradient(ellipse at 75% 16%, rgba(183,139,168,.21), transparent 37%),
     linear-gradient(90deg, rgba(20,14,20,.88) 0%, rgba(20,14,20,.68) 43%, rgba(20,14,20,.34) 100%),
-    url("/media/Images%20fond.jpg") center center / cover no-repeat;
+    url("/media/Images%20fond%20montage.svg") center center / cover no-repeat;
 }
 
 @media (max-width: 760px) {
@@ -994,7 +994,7 @@ body {
     background-color: #17110e;
     background-image:
       linear-gradient(180deg, rgba(17,12,10,.28) 0%, rgba(17,12,10,.48) 24%, rgba(17,12,10,.88) 58%, #17110e 100%),
-      url("/media/Images%20fond.jpg");
+      url("/media/Images%20fond%20montage.svg");
     background-position: center center, center top;
     background-size: 100% 100%, 100% auto;
     background-repeat: no-repeat, no-repeat;
