@@ -45,3 +45,11 @@ Les fichiers suivants contrôlent le fonctionnement du jeu et non son apparence 
 - `supabase/migrations/`.
 
 Les détails sont expliqués dans [la liste des limites](./07_TESTER_ET_PUBLIER.md).
+
+## Logo de l'application
+
+Le logo situé dans le cercle de l'en-tête est affiché depuis cette image :
+
+`https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923`
+
+Pour le remplacer par une autre image, modifie le chemin de l'attribut `src` de la balise `img` dans `app/page.tsx`. Pour héberger ton image dans le dépôt, ajoute-la dans `public/media/` puis utilise un chemin tel que `/media/mon-logo.png`. Le style circulaire et le cadrage sont dans `app/globals.css`, dans les règles `.brand-mark` et `.brand-mark img`.
