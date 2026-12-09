@@ -132,4 +132,6 @@ jobs:
             exit 0
           fi
           git commit -m "Ajouter les photographies et vidéos authentiques de Panem"
+          git fetch origin main
+          git rebase origin/main
           git push https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git HEAD:main
