@@ -418,3 +418,15 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Configuration `output: export` ajoutée sur la branche de test ; aucune modification du moteur, des données ou des migrations Supabase.
 - Le forfait Cloudflare Pages Free annonce des requêtes et une bande passante statiques gratuites et illimitées, mais limite les builds à 500/mois (un simultané), 20 000 fichiers/site et 25 MiB par fichier.
 - Le site Vercel demeure en place. Aucune bascule de production n'est effectuée avant la réussite du build statique et d'un test réel multijoueur à deux appareils.
+
+
+## 2026-12-09 — Correction de l'hébergement Cloudflare (en cours)
+
+- Le compte Cloudflare contient le Worker `hunger-games` relié au dépôt GitHub ; aucun projet Pages n'était créé.
+- Cause de l'échec 10143 : l'autoconfiguration Next.js/OpenNext demandait le service `hunger-games-multiplayer`, absent du compte, alors que le Worker réel s'appelle `hunger-games`.
+- Correction préparée sur la branche dédiée : `wrangler.jsonc` déclare le Worker `hunger-games` et sert uniquement `./out` avec Workers Static Assets, sans script serveur ni binding autoréférent.
+- Le build statique Next.js `output: export` est conservé ; le multijoueur continue d'appeler Supabase côté navigateur.
+- La CI vérifie désormais la présence des médias, le plafond de 20 000 fichiers, la taille maximale de 25 MiB par asset et la configuration Wrangler en dry-run.
+- Variables publiques Supabase retrouvées via le projet existant ; elles doivent être injectées uniquement au moment du build Cloudflare. Aucune clé `service_role` ne doit être publiée.
+- Limites gratuites vérifiées : assets statiques Cloudflare gratuits/illimités en requêtes et bande passante ; Workers Builds 3 000 minutes/mois ; Supabase Free reste limité (notamment 200 connexions Realtime simultanées et 2 millions de messages/mois).
+- État : pas encore de déploiement validé ni de test navigateur à deux appareils. L'étape 6/6 reste ouverte.
