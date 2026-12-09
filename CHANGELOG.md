@@ -413,3 +413,12 @@
 - Retour à la mise en page de l'introduction antérieure, en gardant uniquement le téléviseur cathodique autour du lecteur vidéo.
 - Conservation du nom **L’Expiation**, de l'image de fond, des vidéos, du tirage aléatoire, des commandes sonores et des autres fonctionnalités.
 - Aucun changement au jeu, à ses menus, à ses règles ou au multijoueur.
+
+
+## Téléviseur de l'introduction — 9 décembre 2026
+
+- Retouche exclusivement CSS du boîtier de télévision dans l'introduction : coque bois ambré, face avant plus bombée, tube 4:3 aux angles courbes, reflets de verre, grille de haut-parleur et boutons analogiques.
+- Direction inspirée de l'esthétique télévisuelle des années 1970 de *Sunrise on the Reaping* et des téléviseurs rétro de *The Ballad of Songbirds and Snakes*.
+- Composition de l'introduction, position du lecteur, textes, image de fond, vidéos, commandes, écrans du jeu et moteur multijoueur inchangés.
+- Adaptation mobile limitée aux proportions du boîtier et de ses commandes.
+- Tests CI et publication à vérifier après ce commit.
