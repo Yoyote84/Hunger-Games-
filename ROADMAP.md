@@ -203,3 +203,30 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Correction du conflit de spécificité : les règles d'arrière-plan des trois thèmes ne doivent plus masquer l'image personnelle.
 - L'image `public/media/Images fond.jpg` est maintenant définie dans chaque thème, avec un filtre adapté.
 - Validation navigateur et déploiement toujours requis avant de déclarer ce correctif terminé.
+
+
+## 2026-12-09 — Alternative Cloudflare Pages
+
+- Préparation d'une cible d'hébergement supplémentaire Cloudflare Pages avec Next.js en export statique.
+- Documentation des paramètres de build, variables Supabase, limites gratuites et critères de bascule dans `DEPLOY_CLOUDFLARE.md`.
+- Le code reste sur une branche dédiée ; le site Vercel existant n'est pas supprimé et reste le point de production tant que Cloudflare n'est pas validé.
+- Vérification requise : build statique complet puis tests mobiles et multijoueur à deux appareils.
+
+
+## 2026-12-09 — Hébergement Cloudflare Workers Static Assets
+
+- La cible Pages envisagée initialement est remplacée par le Worker `hunger-games` déjà présent sur le compte.
+- Export Next.js statique vers `out/` et fichier `wrangler.jsonc` sans entrée Worker serveur ; le site doit être servi comme assets statiques, sans consommer le quota journalier des invocations Worker.
+- La branche `hosting/cloudflare-pages-static-export` est aussi configurée comme branche de production Cloudflare temporaire pour valider la publication sans modifier `main`.
+- CI à valider après ajout du contrôle `wrangler deploy --dry-run` et des limites d'assets.
+- Reste obligatoire : première publication, test du site et de tous les médias, test multijoueur réel à deux appareils, reconnexion et archive de fin.
+- Ne pas déclarer l'étape 6/6 achevée avant ces tests.
+
+
+## 2026-12-09 — Publication Cloudflare Pages en cours
+
+- Le projet Pages `hunger-games-multiplayer` est créé, connecté au dépôt et configuré pour l'export Next.js statique.
+- La branche `hosting/cloudflare-pages-static-export` est la branche de production temporaire. Pas de déploiements de prévisualisation.
+- Le Worker créé lors du mauvais parcours Workers est conservé en secours et ne surveille plus la branche de test.
+- CI : vérification TypeScript, tests narratifs/finalisation, build, médias et limites Pages (20 000 fichiers, 25 MiB par fichier).
+- À terminer : déclencher le premier build Pages, vérifier la publication, tester les médias, Supabase Realtime, organisateur, sponsors et reconnexion sur deux appareils.

@@ -30,3 +30,17 @@ jobs:
         run: npm run test:finalization
       - name: Construire le site
         run: npm run build
+      - name: Verifier les assets Cloudflare Pages
+        shell: bash
+        run: |
+          test -f out/index.html
+          test -f "out/media/Images fond.jpg"
+          test -f out/media/Intro_HungerGames.mp4
+          asset_count="$(find out -type f | wc -l)"
+          echo "Nombre de fichiers statiques : $asset_count"
+          test "$asset_count" -le 20000
+          oversized_asset="$(find out -type f -size +25M -print -quit)"
+          if [ -n "$oversized_asset" ]; then
+            echo "Asset supérieur à 25 MiB : $oversized_asset"
+            exit 1
+          fi

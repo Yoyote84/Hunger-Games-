@@ -408,3 +408,37 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - L'image source reste `public/media/Images fond.jpg` ; aucun déplacement ni renommage du fichier.
 - Le code HTML/React de la vidéo et des commandes d'introduction n'est pas modifié.
 - Test visuel navigateur et publication Vercel restent à confirmer.
+
+
+## Alternative d'hébergement — 9 décembre 2026
+
+- Vercel reste relié à GitHub, mais le quota de déploiements Hobby a bloqué la publication du correctif CSS.
+- Préparation d'une alternative sur Cloudflare Pages en export statique Next.js dans la branche `hosting/cloudflare-pages-static-export`.
+- Le projet utilise une page client et Supabase directement depuis le navigateur ; aucun dossier `app/api` ni route API Next.js n'a été trouvé lors de l'inspection.
+- Configuration `output: export` ajoutée sur la branche de test ; aucune modification du moteur, des données ou des migrations Supabase.
+- Le forfait Cloudflare Pages Free annonce des requêtes et une bande passante statiques gratuites et illimitées, mais limite les builds à 500/mois (un simultané), 20 000 fichiers/site et 25 MiB par fichier.
+- Le site Vercel demeure en place. Aucune bascule de production n'est effectuée avant la réussite du build statique et d'un test réel multijoueur à deux appareils.
+
+
+## 2026-12-09 — Correction de l'hébergement Cloudflare (en cours)
+
+- Le compte Cloudflare contient le Worker `hunger-games` relié au dépôt GitHub ; aucun projet Pages n'était créé.
+- Cause de l'échec 10143 : l'autoconfiguration Next.js/OpenNext demandait le service `hunger-games-multiplayer`, absent du compte, alors que le Worker réel s'appelle `hunger-games`.
+- Correction préparée sur la branche dédiée : `wrangler.jsonc` déclare le Worker `hunger-games` et sert uniquement `./out` avec Workers Static Assets, sans script serveur ni binding autoréférent.
+- Le build statique Next.js `output: export` est conservé ; le multijoueur continue d'appeler Supabase côté navigateur.
+- La CI vérifie désormais la présence des médias, le plafond de 20 000 fichiers, la taille maximale de 25 MiB par asset et la configuration Wrangler en dry-run.
+- Variables publiques Supabase retrouvées via le projet existant ; elles doivent être injectées uniquement au moment du build Cloudflare. Aucune clé `service_role` ne doit être publiée.
+- Limites gratuites vérifiées : assets statiques Cloudflare gratuits/illimités en requêtes et bande passante ; Workers Builds 3 000 minutes/mois ; Supabase Free reste limité (notamment 200 connexions Realtime simultanées et 2 millions de messages/mois).
+- État : pas encore de déploiement validé ni de test navigateur à deux appareils. L'étape 6/6 reste ouverte.
+
+
+## 2026-12-09 — Cible de publication confirmée : Cloudflare Pages
+
+- Le projet Cloudflare Pages `hunger-games-multiplayer` a été créé via l'API Cloudflare et relié au dépôt GitHub `Yoyote84/Hunger-Games-`.
+- Branche de production provisoire : `hosting/cloudflare-pages-static-export`; build `npm run build`; sortie `out`; dossier racine `/`.
+- Variables publiques Supabase de production configurées dans les variables du projet Pages. Aucune clé `service_role` n'a été fournie.
+- Les previews Pages sont désactivées pour ne pas consommer les 500 builds mensuels avec des branches de test.
+- Le Worker `hunger-games` initial est préservé mais écarté du déploiement du site ; sa branche de build est remise sur `main`, previews désactivées. Son ancien jeton Workers Builds est périmé et n'est pas utilisé par Pages.
+- CI ajustée pour vérifier l'export, le nombre de fichiers et la taille des assets sans Wrangler.
+- Prochaine action : pousser une mise à jour de la branche afin de déclencher le premier build Pages, puis vérifier l'adresse publique et les fonctions multijoueurs sur deux appareils.
+- L'étape 6/6 reste ouverte jusqu'aux tests réels.

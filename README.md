@@ -31,11 +31,9 @@ Une fois le depot connecte, chaque push sur main declenche un nouveau deploiemen
 ## État réel
 Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.0. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
-
 ## Personnaliser l'apparence
 
 Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance (Capitole, District 12 ou Arene florale), changer la couleur d'accent, le nom et le sous-titre, ou masquer la video d'ouverture. Pour le moment, ces preferences sont conservees uniquement dans le navigateur utilise. Une configuration centrale pour tous les visiteurs sera ajoutee avec le systeme de comptes et de droits organisateur.
-
 
 ## Étape 3 — Moteur narratif
 
@@ -49,11 +47,9 @@ Pour lancer une partie :
 
 La synchronisation entre plusieurs appareils n'est pas encore disponible ; elle sera construite à l'étape 5.
 
-
 ## Ajouter le son du canon
 
 Le fichier `The_Hunger_Games_Canon.mp3` est déjà présent dans `public/audio/canon/`. Pour le remplacer, conserve exactement ce nom de fichier. Dans la page **Simulation**, appuie sur **Activer le son du canon** une fois : le navigateur autorisera alors le son, qui sera joué à chaque élimination. Le fichier audio The_Hunger_Games_Canon.mp3 est déjà présent dans le dépôt ; tu peux le remplacer en conservant exactement ce nom.
-
 
 ## Étape 4 — Générateur d'arènes
 
@@ -61,9 +57,12 @@ Chaque nouvelle partie tire au sort un biome parmi douze : forêt boréale, dés
 
 Des événements préécrits tiennent compte du biome, de la météo et des dangers. Les tributs peuvent découvrir des ressources qui rejoignent leur inventaire, visible dans la console. L'arène et son historique sont enregistrés avec la simulation locale. Cette sauvegarde reste propre à l'appareil actuel jusqu'à l'implémentation du multijoueur à l'étape 5.
 
-
 ## Sauvegarde et historique multijoueur
 
 L'état de la simulation du salon est publié par l'organisateur dans Supabase et rechargé lorsqu'un membre rejoint à nouveau le salon avec le même accès invité. À la fin des Jeux, une archive complète est créée côté serveur, une seule fois par identifiant de simulation. Les membres du salon peuvent consulter les 30 dernières éditions depuis le panneau Multijoueur.
 
 Cette archive de partie ne constitue pas une sauvegarde de secours de toute la base Supabase. L'export régulier hors site de la base complète doit être configuré séparément.
+
+## Hébergement Cloudflare Pages
+
+Le projet Cloudflare Pages `hunger-games-multiplayer` est créé et relié à GitHub. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.

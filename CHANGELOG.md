@@ -331,3 +331,33 @@
 - Les styles Capitole, District 12 et Arène écrasaient chacun l'arrière-plan commun de l'introduction.
 - Chaque thème réutilise maintenant l'image `/media/Images%20fond.jpg` en conservant sa teinte et son voile de lisibilité.
 - La vidéo et les commandes de l'introduction restent intactes.
+
+
+## 2026-12-09 — Hébergement alternatif Cloudflare Pages
+
+- Ajout d'une configuration de test Next.js `output: export` pour générer le dossier `out/` et une version hébergeable en statique.
+- Ajout de `DEPLOY_CLOUDFLARE.md` avec les étapes de connexion GitHub, les variables Supabase, les quotas et les essais de validation.
+- Préparation isolée dans `hosting/cloudflare-pages-static-export` ; le déploiement Vercel et ses fonctionnalités sont préservés.
+- Pas de bascule déclarée : le build statique et le test réel à deux appareils restent à réussir.
+
+
+## 2026-12-09 — Correction du déploiement Cloudflare Workers
+
+- Analyse du compte réel : Worker existant nommé `hunger-games`, relié au dépôt ; aucune ressource Pages.
+- Diagnostic confirmé : le processus OpenNext généré automatiquement attendait un Worker `hunger-games-multiplayer`, d'où l'erreur 10143.
+- Ajout de `wrangler.jsonc` avec le nom exact du Worker existant et le dossier statique Next.js `out/`, en mode SPA, sans code Worker serveur.
+- Remplacement de la documentation Pages par le guide Workers Static Assets et ses quotas vérifiés.
+- Ajout de contrôles CI pour la taille et le nombre d'assets, et validation Wrangler en dry-run.
+- Aucun changement des règles du jeu, du moteur narratif, des tables, des migrations ou de la logique Supabase.
+- Déploiement et tests de bout en bout restent à effectuer avant bascule publique.
+
+
+## 2026-12-09 — Création du projet Cloudflare Pages statique
+
+- Après le diagnostic du jeton Workers Builds périmé, le déploiement du site est basculé vers Cloudflare Pages Git, sans Pages Functions.
+- Création du projet `hunger-games-multiplayer` relié à `Yoyote84/Hunger-Games-`.
+- Build configuré : `npm run build`, sortie `out`, branche temporaire `hosting/cloudflare-pages-static-export`.
+- Variables publiques Supabase configurées dans Pages ; aucun secret privilégié n'est envoyé au navigateur.
+- Builds de prévisualisation désactivés pour économiser le quota mensuel.
+- Worker `hunger-games` conservé, déconnecté de la branche de test ; aucun changement de gameplay ou de base de données.
+- Première publication et validation navigateur/multijoueur à faire.
