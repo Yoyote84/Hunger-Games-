@@ -456,7 +456,7 @@ body {
   color: #f6ead7;
   background:
     linear-gradient(90deg, rgba(17,12,10,.34) 0%, rgba(17,12,10,.12) 44%, transparent 100%),
-    url("/media/Images%20fond%20montage.svg") center center / cover no-repeat;
+    url("/media/Images%20fond.jpg") center center / cover no-repeat;
   background-color: #17110e;
 }
 .intro-grain {
