@@ -1,235 +1,338 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="1600" height="1067" viewBox="0 0 1600 1067" role="img"
-     aria-labelledby="title desc">
-  <title id="title">L’Expiation — Le soleil se lève, la moisson commence</title>
-  <desc id="desc">Le fond original du dépôt est conservé. Un téléviseur cathodique rétro encastré dans le mur et deux slogans peints sont ajoutés sur la partie droite.</desc>
+     width="1600" height="1067" viewBox="0 0 1600 1067"
+     role="img" aria-labelledby="title description">
+  <title id="title">L’Expiation — télévision cathodique et peinture murale</title>
+  <desc id="description">La photographie originale est préservée. Une télévision cathodique couleur de style rétro-futuriste années 1970 est intégrée au mur en haut à droite. Les slogans sont peints à la main avec une texture irrégulière assortie à la peinture murale d'origine.</desc>
   <defs>
-    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#b8753e"/>
-      <stop offset=".18" stop-color="#754329"/>
-      <stop offset=".42" stop-color="#a86636"/>
-      <stop offset=".72" stop-color="#593322"/>
-      <stop offset="1" stop-color="#281e19"/>
+    <linearGradient id="caseMain" x1="0" y1="0" x2="0.95" y2="1">
+      <stop offset="0" stop-color="#b88750"/>
+      <stop offset=".14" stop-color="#95653d"/>
+      <stop offset=".38" stop-color="#68442f"/>
+      <stop offset=".65" stop-color="#493127"/>
+      <stop offset=".9" stop-color="#77513a"/>
+      <stop offset="1" stop-color="#34251f"/>
     </linearGradient>
-    <linearGradient id="woodFace" x1="0" y1="0" x2=".95" y2="1">
-      <stop offset="0" stop-color="#d49a5d"/>
-      <stop offset=".2" stop-color="#a76638"/>
-      <stop offset=".54" stop-color="#71432c"/>
-      <stop offset="1" stop-color="#39271f"/>
+    <linearGradient id="caseTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d5aa72"/>
+      <stop offset=".18" stop-color="#9d7048"/>
+      <stop offset=".58" stop-color="#66452f"/>
+      <stop offset="1" stop-color="#34251e"/>
+    </linearGradient>
+    <linearGradient id="edgeMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4c28a"/>
+      <stop offset=".18" stop-color="#9d7951"/>
+      <stop offset=".45" stop-color="#514235"/>
+      <stop offset=".72" stop-color="#c59b63"/>
+      <stop offset="1" stop-color="#493526"/>
     </linearGradient>
     <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4a3329"/>
-      <stop offset=".45" stop-color="#201e1a"/>
-      <stop offset="1" stop-color="#100f0d"/>
+      <stop offset="0" stop-color="#1b1916"/>
+      <stop offset=".26" stop-color="#39332c"/>
+      <stop offset=".58" stop-color="#0e100f"/>
+      <stop offset="1" stop-color="#514333"/>
     </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8f8580"/>
-      <stop offset=".42" stop-color="#55524f"/>
-      <stop offset="1" stop-color="#292c29"/>
+    <linearGradient id="screenGlass" x1="0" y1="0" x2=".12" y2="1">
+      <stop offset="0" stop-color="#c0b59b"/>
+      <stop offset=".22" stop-color="#8f9284"/>
+      <stop offset=".56" stop-color="#515b55"/>
+      <stop offset="1" stop-color="#222c2b"/>
     </linearGradient>
-    <linearGradient id="broadcast" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#bcae93"/>
-      <stop offset=".45" stop-color="#777365"/>
-      <stop offset="1" stop-color="#292d2a"/>
-    </linearGradient>
-    <linearGradient id="paint" x1="0" y1="0" x2="1" y2=".2">
-      <stop offset="0" stop-color="#dfbc57"/>
-      <stop offset=".42" stop-color="#c5a04d"/>
-      <stop offset=".7" stop-color="#9872a0"/>
-      <stop offset="1" stop-color="#76508d"/>
-    </linearGradient>
-    <radialGradient id="dial" cx=".35" cy=".28" r=".8">
-      <stop offset="0" stop-color="#d9b37a"/>
-      <stop offset=".3" stop-color="#8a6546"/>
-      <stop offset=".72" stop-color="#35271f"/>
-      <stop offset="1" stop-color="#100f0d"/>
+    <radialGradient id="screenGlow" cx=".49" cy=".35" r=".76">
+      <stop offset="0" stop-color="#e6d6ad" stop-opacity=".8"/>
+      <stop offset=".26" stop-color="#c7c3a7" stop-opacity=".44"/>
+      <stop offset=".68" stop-color="#6e796f" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#101817" stop-opacity=".5"/>
     </radialGradient>
-    <filter id="wallShadow" x="-25%" y="-25%" width="150%" height="160%">
+    <linearGradient id="paintBlend" x1="0" y1="0" x2="1" y2=".12">
+      <stop offset="0" stop-color="#d7bb58"/>
+      <stop offset=".24" stop-color="#cbb052"/>
+      <stop offset=".5" stop-color="#b38a79"/>
+      <stop offset=".73" stop-color="#9872a0"/>
+      <stop offset="1" stop-color="#78508d"/>
+    </linearGradient>
+    <radialGradient id="knobMetal" cx=".29" cy=".22" r=".86">
+      <stop offset="0" stop-color="#f0d7a7"/>
+      <stop offset=".18" stop-color="#9a7a52"/>
+      <stop offset=".35" stop-color="#332c24"/>
+      <stop offset=".66" stop-color="#171714"/>
+      <stop offset=".82" stop-color="#8c704e"/>
+      <stop offset="1" stop-color="#201b16"/>
+    </radialGradient>
+    <radialGradient id="glassReflection" cx=".14" cy=".12" r=".95">
+      <stop offset="0" stop-color="#fff5dc" stop-opacity=".32"/>
+      <stop offset=".28" stop-color="#e7e1ca" stop-opacity=".11"/>
+      <stop offset=".7" stop-color="#f3e8cb" stop-opacity=".025"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="woodgrain" width="180" height="46" patternUnits="userSpaceOnUse">
+      <path d="M-20 8 C28 0 64 18 105 8 S165 2 202 11 M-20 19 C22 12 55 27 99 19 S161 12 202 21 M-10 34 C32 25 70 42 110 33 S168 28 199 36"
+            fill="none" stroke="#e2bb83" stroke-opacity=".15" stroke-width="1.2"/>
+      <path d="M-20 13 C26 8 68 23 106 14 S162 9 202 16 M-20 40 C26 33 60 47 108 40 S170 34 202 43"
+            fill="none" stroke="#2b1d16" stroke-opacity=".17" stroke-width="1.5"/>
+      <path d="M26 0 C19 13 40 22 28 46 M147 0 C137 14 158 30 146 46"
+            fill="none" stroke="#d4a36a" stroke-opacity=".1" stroke-width="1"/>
+    </pattern>
+    <pattern id="speakerMesh" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.35" fill="#171513"/>
+      <circle cx="6" cy="6" r="1" fill="#b69365" opacity=".42"/>
+    </pattern>
+    <filter id="wallCast" x="-25%" y="-30%" width="150%" height="170%">
       <feGaussianBlur stdDeviation="13"/>
     </filter>
-    <filter id="paintRough" x="-5%" y="-20%" width="110%" height="145%">
-      <feTurbulence type="fractalNoise" baseFrequency=".035 .11" numOctaves="2" seed="12" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.8" xChannelSelector="R" yChannelSelector="G"/>
+    <filter id="caseShadow" x="-20%" y="-25%" width="145%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+      <feOffset in="blur" dx="3" dy="11" result="offset"/>
+      <feColorMatrix in="offset" type="matrix"
+        values="0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0 0.04 0 0 0 .76 0" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="caseWear" x="-8%" y="-8%" width="116%" height="116%">
-      <feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="2" seed="8" result="grain"/>
-      <feColorMatrix in="grain" type="saturate" values="0" result="mono"/>
-      <feComponentTransfer in="mono" result="alphaGrain">
-        <feFuncA type="table" tableValues="0 .14"/>
+    <filter id="innerBevel" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+      <feOffset dx="0" dy="2" result="offset"/>
+      <feComposite in="SourceGraphic" in2="offset" operator="arithmetic" k2="1" k3="-1" result="inner"/>
+      <feColorMatrix in="inner" type="matrix"
+        values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .5 0"/>
+    </filter>
+    <filter id="glassSoft" x="-8%" y="-8%" width="116%" height="116%">
+      <feGaussianBlur stdDeviation=".55"/>
+    </filter>
+    <filter id="paintEdge" x="-8%" y="-24%" width="116%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".025 .11" numOctaves="3" seed="37" result="edgeNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".58 .82" numOctaves="2" seed="11" result="grain"/>
+      <feColorMatrix in="grain" type="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 0 0 0 0" result="grainMask"/>
+      <feComponentTransfer in="grainMask" result="paintMask">
+        <feFuncA type="table" tableValues=".38 .98"/>
       </feComponentTransfer>
-      <feBlend in="SourceGraphic" in2="alphaGrain" mode="soft-light"/>
+      <feComposite in="rough" in2="paintMask" operator="in" result="painted"/>
+      <feGaussianBlur in="painted" stdDeviation=".18"/>
     </filter>
-    <filter id="crtBlur" x="-5%" y="-5%" width="110%" height="110%">
-      <feGaussianBlur stdDeviation=".65"/>
+    <filter id="softPaintBloom" x="-15%" y="-25%" width="130%" height="150%">
+      <feGaussianBlur stdDeviation="1.4"/>
     </filter>
     <clipPath id="screenClip">
-      <path d="M1062 158 Q1055 158 1055 171 L1055 391 Q1055 405 1069 407 Q1237 418 1411 405 Q1424 404 1424 390 L1424 173 Q1424 158 1410 158 Q1235 146 1062 158Z"/>
+      <path d="M1013 164 Q1013 151 1028 150 Q1185 137 1360 151 Q1376 152 1377 168 L1377 379 Q1376 394 1360 396 Q1185 409 1028 396 Q1013 395 1013 379Z"/>
+    </clipPath>
+    <clipPath id="cabinetClip">
+      <path d="M967 118 Q966 102 986 101 L1518 100 Q1540 101 1540 122 L1541 405 Q1541 429 1519 435 Q1254 450 987 434 Q966 433 966 411Z"/>
     </clipPath>
   </defs>
 
+  <!-- La photographie originale reste la couche de fond, sans recadrage ni retouche. -->
   <image x="0" y="0" width="1600" height="1067"
          xlink:href="/media/Images%20fond.jpg" preserveAspectRatio="none"/>
 
-  <!-- Ombre du renfoncement et enduit écaillé : le poste semble pris dans le mur. -->
-  <path d="M1008 104 L1538 105 L1550 133 L1540 462 L1512 487 L1002 475
-           L981 449 L990 157 Z"
-        fill="#292a20" opacity=".58" filter="url(#wallShadow)"/>
-  <path d="M1003 105 L1030 91 L1091 101 L1123 93 L1190 105 L1254 96
-           L1311 105 L1380 91 L1451 103 L1515 94 L1547 119
-           L1538 162 L1548 203 L1536 250 L1547 302 L1537 352
-           L1548 410 L1532 465 L1495 482 L1448 470 L1390 483
-           L1324 474 L1265 485 L1207 474 L1146 486 L1082 474
-           L1024 484 L992 458 L1000 413 L987 370 L999 318
-           L988 268 L1000 218 L989 168 Z"
-        fill="#777456" opacity=".48"/>
-  <path d="M1010 116 L1036 103 L1092 111 L1128 103 L1191 115
-           L1252 105 L1312 115 L1378 103 L1450 114 L1514 106
-           L1533 127 L1525 164 L1536 205 L1524 250 L1534 301
-           L1524 355 L1535 408 L1521 453 L1494 467 L1448 456
-           L1390 469 L1324 460 L1265 472 L1207 460 L1146 473
-           L1082 460 L1029 470 L1007 450 L1014 411 L1001 370
-           L1013 318 L1002 269 L1014 218 L1003 168 Z"
-        fill="#b9b08a" opacity=".16"/>
+  <!-- Ombre diffuse sur l'enduit : l'appareil affleure le mur au lieu de flotter devant lui. -->
+  <path d="M947 92 Q1220 60 1558 91 L1562 449 Q1280 473 946 448Z"
+        fill="#211f18" opacity=".52" filter="url(#wallCast)"/>
 
-  <!-- Bords d'enduit cassés, irréguliers et patinés autour du téléviseur. -->
-  <g opacity=".72">
-    <path d="M1002 118 l20 -13 8 11 -9 14 -18 4z M1519 111 l17 9 -5 19 -15 -3z
-             M988 185 l15 -8 3 19 -12 8z M1540 245 l-14 8 7 19 12 -5z
-             M995 438 l16 -8 9 15 -13 14z M1504 468 l18 -12 11 13 -14 15z"
-          fill="#d0c29a"/>
-    <path d="M1016 99 l10 -5 9 8 -6 8z M1531 160 l10 2 4 14 -12 4z
-             M990 292 l12 -4 5 13 -13 7z M1534 385 l-13 -2 5 14 12 3z"
-          fill="#4a4937"/>
-  </g>
+  <!-- Téléviseur cathodique couleur, silhouette asymétrique et matériaux usés. -->
+  <g filter="url(#caseShadow)">
+    <path d="M967 117 Q966 101 987 100 L1517 100 Q1540 101 1540 122
+             L1541 405 Q1541 429 1519 435 Q1254 450 987 434
+             Q966 433 966 411Z"
+          fill="url(#caseMain)" stroke="#35271f" stroke-width="7"/>
+    <path d="M976 111 Q1237 92 1524 112" fill="none" stroke="#e4bd83" stroke-opacity=".42" stroke-width="5"/>
+    <path d="M976 117 Q974 110 987 109 L1517 109 Q1530 110 1531 125
+             L1531 401 Q1530 419 1514 422 Q1255 437 991 423
+             Q977 422 977 407Z"
+          fill="url(#woodgrain)" opacity=".8" clip-path="url(#cabinetClip)"/>
+    <path d="M977 117 Q1234 99 1526 118 L1527 144 Q1248 125 977 145Z"
+          fill="url(#caseTop)" opacity=".68"/>
+    <path d="M982 418 Q1255 434 1522 416" fill="none" stroke="#1b1511" stroke-opacity=".62" stroke-width="8"/>
+    <path d="M981 125 Q1237 106 1521 125" fill="none" stroke="#edc68d" stroke-opacity=".22" stroke-width="2"/>
 
-  <!-- Téléviseur cathodique 1970s, corps en bois brun-orangé. -->
-  <g filter="url(#caseWear)">
-    <path d="M1023 121 Q1018 121 1017 138 L1014 425 Q1014 446 1034 450
-             L1516 451 Q1532 449 1533 430 L1533 143 Q1532 122 1514 120
-             Q1269 105 1023 121Z"
-          fill="#241b17" opacity=".8" transform="translate(0 8)"/>
-    <path d="M1024 116 Q1017 116 1017 134 L1014 421 Q1014 442 1034 446
-             L1516 447 Q1532 445 1533 426 L1533 138 Q1532 117 1514 115
-             Q1269 101 1024 116Z"
-          fill="url(#wood)" stroke="#2c211b" stroke-width="9"/>
-    <path d="M1030 126 Q1026 127 1026 141 L1024 414 Q1024 431 1040 435
-             L1509 436 Q1521 434 1522 419 L1522 144 Q1522 128 1508 126
-             Q1269 113 1030 126Z"
-          fill="url(#woodFace)" stroke="#c28a51" stroke-opacity=".48" stroke-width="3"/>
-    <path d="M1035 132 Q1270 119 1512 133" fill="none" stroke="#f1c083" stroke-opacity=".28" stroke-width="5"/>
-    <path d="M1034 430 Q1268 442 1510 430" fill="none" stroke="#160f0c" stroke-opacity=".62" stroke-width="7"/>
-    <path d="M1040 140 Q1265 126 1507 139" fill="none" stroke="#e0b27a" stroke-opacity=".18" stroke-width="2"/>
+    <!-- Cadre métallique vieilli, profondément biseauté autour du verre bombé. -->
+    <path d="M995 139 Q994 127 1010 126 Q1194 114 1381 128
+             Q1395 129 1396 145 L1396 388 Q1396 405 1380 407
+             Q1192 421 1010 407 Q995 406 995 391Z"
+          fill="url(#edgeMetal)" stroke="#3b2b20" stroke-width="4"/>
+    <path d="M1004 145 Q1004 136 1017 135 Q1193 123 1376 137
+             Q1386 138 1386 150 L1386 383 Q1386 394 1374 395
+             Q1193 409 1017 395 Q1004 394 1004 382Z"
+          fill="url(#bezel)" stroke="#181714" stroke-width="4"/>
+    <path d="M1011 150 Q1192 137 1379 151" fill="none" stroke="#e6c58e" stroke-opacity=".34" stroke-width="2"/>
 
-    <!-- Cadre profond du tube. -->
-    <path d="M1043 143 Q1040 143 1040 157 L1040 398 Q1040 416 1058 419
-             Q1242 432 1431 417 Q1441 416 1441 401 L1441 158
-             Q1441 143 1426 141 Q1234 128 1043 143Z"
-          fill="url(#bezel)" stroke="#35271f" stroke-width="5"/>
-    <path d="M1050 149 Q1238 135 1430 150" fill="none" stroke="#9e8a70" stroke-opacity=".28" stroke-width="3"/>
-
-    <!-- Image diffusée sur le tube cathodique. -->
-    <g clip-path="url(#screenClip)" filter="url(#crtBlur)">
-      <rect x="1047" y="145" width="390" height="280" fill="url(#broadcast)"/>
-      <rect x="1047" y="145" width="390" height="280" fill="#6c6659" opacity=".18"/>
-      <circle cx="1240" cy="246" r="73" fill="#e1d2ae" opacity=".13"/>
-      <circle cx="1240" cy="246" r="54" fill="none" stroke="#e6d6ad" stroke-width="4" opacity=".8"/>
-      <circle cx="1240" cy="246" r="39" fill="none" stroke="#e6d6ad" stroke-width="2" opacity=".7"/>
-      <g stroke="#e4d4ad" stroke-width="3" opacity=".78">
-        <path d="M1240 172 V189 M1240 303 V320 M1166 246 H1183 M1297 246 H1314
-                 M1187 193 L1199 205 M1281 287 L1293 299 M1293 193 L1281 205 M1199 287 L1187 299"/>
+    <!-- Tube cathodique : émission phosphoreuse, image légèrement courbée et balayage analogique. -->
+    <g clip-path="url(#screenClip)" filter="url(#glassSoft)">
+      <rect x="1008" y="145" width="380" height="260" fill="url(#screenGlass)"/>
+      <rect x="1008" y="145" width="380" height="260" fill="url(#screenGlow)"/>
+      <rect x="1008" y="145" width="380" height="260" fill="#9d9b83" opacity=".12"/>
+      <ellipse cx="1195" cy="219" rx="148" ry="76" fill="#ece0bf" opacity=".09"/>
+      <g opacity=".8">
+        <circle cx="1194" cy="255" r="66" fill="none" stroke="#ddcda7" stroke-width="2.1" opacity=".72"/>
+        <circle cx="1194" cy="255" r="54" fill="none" stroke="#e4d6b6" stroke-width="1.2" opacity=".48"/>
+        <path d="M1194 181 L1210 230 L1260 255 L1210 280 L1194 329
+                 L1178 280 L1128 255 L1178 230Z"
+              fill="#d8c8a4" opacity=".3"/>
+        <path d="M1194 204 L1206 241 L1244 255 L1206 269 L1194 306
+                 L1182 269 L1144 255 L1182 241Z"
+              fill="none" stroke="#eee0bf" stroke-width="3" opacity=".72"/>
+        <path d="M1194 190 V218 M1194 292 V320 M1129 255 H1157 M1231 255 H1259
+                 M1148 209 L1167 228 M1221 282 L1240 301 M1240 209 L1221 228 M1167 282 L1148 301"
+              stroke="#e8d9b8" stroke-width="2.2" opacity=".66"/>
       </g>
-      <path d="M1240 209 L1250 232 L1275 235 L1257 252 L1262 276 L1240 264
-               L1218 276 L1223 252 L1205 235 L1230 232Z"
-            fill="#e6d7b3" opacity=".85"/>
-      <path d="M1047 340 Q1100 318 1147 333 Q1194 316 1240 334 Q1287 314 1334 334
-               Q1380 320 1440 340 L1440 427 L1047 427Z"
-            fill="#202522" opacity=".88"/>
-      <g fill="#282b27" opacity=".95">
-        <path d="M1070 357 l18 -22 18 22 v40 h-36z M1116 350 l21 -29 23 29 v50 h-44z
-                 M1170 357 l17 -23 18 23 v42 h-35z M1220 348 l21 -30 20 30 v53 h-41z
-                 M1272 355 l19 -26 20 26 v45 h-39z M1321 351 l20 -29 22 29 v49 h-42z
-                 M1371 360 l18 -24 19 24 v40 h-37z"/>
+      <!-- Silhouette de l'architecture du Capitole derrière le signal analogique. -->
+      <path d="M1008 338 L1050 326 L1082 333 L1111 309 L1142 327 L1170 311
+               L1202 329 L1234 303 L1265 326 L1297 313 L1325 330 L1350 320
+               L1388 341 L1388 413 L1008 413Z"
+            fill="#27302d" opacity=".83"/>
+      <path d="M1155 341 L1173 321 L1190 341 L1207 298 L1223 341
+               L1245 341 L1245 376 L1155 376Z" fill="#303835" opacity=".86"/>
+      <path d="M1008 353 Q1073 337 1137 354 T1260 351 T1388 352"
+            fill="none" stroke="#d7c8a5" stroke-width="2.2" opacity=".26"/>
+      <path d="M1008 368 Q1088 353 1160 370 T1300 366 T1388 368"
+            fill="none" stroke="#e8dec4" stroke-width="1.4" opacity=".18"/>
+      <!-- Balayage cathodique fin et bruit de réception. -->
+      <g stroke="#f2e7cb" stroke-width="1" opacity=".12">
+        <path d="M1006 158 H1388"/>
+        <path d="M1006 167 H1388"/>
+        <path d="M1006 176 H1388"/>
+        <path d="M1006 185 H1388"/>
+        <path d="M1006 194 H1388"/>
+        <path d="M1006 203 H1388"/>
+        <path d="M1006 212 H1388"/>
+        <path d="M1006 221 H1388"/>
+        <path d="M1006 230 H1388"/>
+        <path d="M1006 239 H1388"/>
+        <path d="M1006 248 H1388"/>
+        <path d="M1006 257 H1388"/>
+        <path d="M1006 266 H1388"/>
+        <path d="M1006 275 H1388"/>
+        <path d="M1006 284 H1388"/>
+        <path d="M1006 293 H1388"/>
+        <path d="M1006 302 H1388"/>
+        <path d="M1006 311 H1388"/>
+        <path d="M1006 320 H1388"/>
+        <path d="M1006 329 H1388"/>
+        <path d="M1006 338 H1388"/>
+        <path d="M1006 347 H1388"/>
+        <path d="M1006 356 H1388"/>
+        <path d="M1006 365 H1388"/>
+        <path d="M1006 374 H1388"/>
       </g>
-      <g fill="#d0c6a9" opacity=".65">
-        <circle cx="1095" cy="344" r="5"/><circle cx="1144" cy="333" r="5"/>
-        <circle cx="1188" cy="346" r="5"/><circle cx="1240" cy="322" r="5"/>
-        <circle cx="1290" cy="339" r="5"/><circle cx="1341" cy="331" r="5"/>
-        <circle cx="1390" cy="347" r="5"/>
+      <g fill="#f3e6c6" opacity=".16">
+        <circle cx="1038" cy="180" r="1.1"/><circle cx="1105" cy="192" r=".9"/>
+        <circle cx="1277" cy="183" r="1.2"/><circle cx="1344" cy="215" r=".9"/>
+        <circle cx="1081" cy="293" r="1.2"/><circle cx="1307" cy="276" r="1"/>
+        <circle cx="1173" cy="362" r=".9"/><circle cx="1361" cy="337" r="1.1"/>
       </g>
-      <path d="M1040 187 Q1229 155 1440 179" fill="none" stroke="#fff4d8" stroke-opacity=".17" stroke-width="18"/>
-      <path d="M1050 400 Q1240 410 1430 399" fill="none" stroke="#f1e7c9" stroke-opacity=".12" stroke-width="7"/>
-      <g stroke="#eee1c1" opacity=".11">
-        <path d="M1050 190 H1430 M1050 204 H1430 M1050 218 H1430 M1050 232 H1430
-                 M1050 246 H1430 M1050 260 H1430 M1050 274 H1430 M1050 288 H1430
-                 M1050 302 H1430 M1050 316 H1430 M1050 330 H1430 M1050 344 H1430
-                 M1050 358 H1430 M1050 372 H1430 M1050 386 H1430"/>
+      <path d="M1007 164 Q1090 136 1191 151 Q1307 137 1388 162
+               L1388 221 Q1290 194 1197 205 Q1092 190 1007 213Z"
+            fill="url(#glassReflection)"/>
+      <path d="M1023 158 Q1120 147 1202 154" stroke="#fff4dd" stroke-width="8"
+            stroke-linecap="round" opacity=".11" fill="none"/>
+      <rect x="1008" y="145" width="380" height="260" fill="none" stroke="#0a1110" stroke-width="3" opacity=".55"/>
+    </g>
+    <!-- Bombé du verre et reflets du tube. -->
+    <path d="M1013 164 Q1013 151 1028 150 Q1185 137 1360 151
+             Q1376 152 1377 168 L1377 379 Q1376 394 1360 396
+             Q1185 409 1028 396 Q1013 395 1013 379Z"
+          fill="none" stroke="#080d0c" stroke-width="5"/>
+    <path d="M1024 160 Q1186 144 1357 160" fill="none" stroke="#f1e4c6" stroke-opacity=".31" stroke-width="2.4"/>
+
+    <!-- Bandeau de commandes latéral, métal champagne et bakélite. -->
+    <path d="M1411 132 Q1465 126 1518 139 L1519 404 Q1466 417 1411 404Z"
+          fill="url(#caseTop)" stroke="#33251c" stroke-width="3"/>
+    <path d="M1420 144 Q1465 139 1508 150 L1508 258 Q1465 266 1420 257Z"
+          fill="#29251f" stroke="#d2a873" stroke-opacity=".42" stroke-width="2"/>
+    <rect x="1426" y="150" width="76" height="102" fill="url(#speakerMesh)" opacity=".92"/>
+    <path d="M1424 265 Q1466 260 1506 267 L1506 392 Q1465 401 1424 391Z"
+          fill="#60452f" stroke="#2b2018" stroke-width="2"/>
+    <g>
+      <circle cx="1465" cy="296" r="25" fill="#211d18" stroke="#d7b783" stroke-width="3"/>
+      <circle cx="1465" cy="296" r="19" fill="url(#knobMetal)" stroke="#161411" stroke-width="2"/>
+      <circle cx="1465" cy="296" r="5" fill="#2c251d" stroke="#d8bb8d" stroke-width="1"/>
+      <path d="M1465 278 V289" stroke="#f4d8a6" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="1465" cy="356" r="22" fill="#211d18" stroke="#cda875" stroke-width="3"/>
+      <circle cx="1465" cy="356" r="16" fill="url(#knobMetal)" stroke="#171411" stroke-width="2"/>
+      <circle cx="1465" cy="356" r="4" fill="#2c251d" stroke="#d8bb8d" stroke-width="1"/>
+      <path d="M1465 341 V351" stroke="#f4d8a6" stroke-width="2.5" stroke-linecap="round"/>
+      <g stroke="#dfbd87" stroke-width="1" opacity=".66">
+        <path d="M1434 296 h5 M1491 296 h5 M1465 270 v5 M1465 317 v5"/>
+        <path d="M1438 356 h4 M1488 356 h4"/>
       </g>
     </g>
-    <path d="M1062 158 Q1055 158 1055 171 L1055 391 Q1055 405 1069 407
-             Q1237 418 1411 405 Q1424 404 1424 390 L1424 173
-             Q1424 158 1410 158 Q1235 146 1062 158Z"
-          fill="none" stroke="#090b09" stroke-opacity=".8" stroke-width="7"/>
-    <path d="M1073 165 Q1240 153 1406 165" fill="none" stroke="#f6e8c7" stroke-opacity=".19" stroke-width="3"/>
+    <path d="M1430 375 H1501" stroke="#281e17" stroke-width="2" opacity=".7"/>
+    <text x="1465" y="386" text-anchor="middle" fill="#e0c397" font-size="7.5"
+          font-family="Georgia,serif" letter-spacing="1.5">PANEM • COLOR</text>
+    <circle cx="1496" cy="410" r="4.3" fill="#e8bb64" stroke="#5d4029" stroke-width="1.4"/>
+    <circle cx="1496" cy="410" r="1.8" fill="#fff0bd"/>
 
-    <!-- Panneau de commandes latéral, haut-parleur et molettes. -->
-    <path d="M1454 139 Q1486 137 1508 145 L1508 420 Q1482 428 1454 417Z"
-          fill="#503525" stroke="#2b211b" stroke-width="4"/>
-    <path d="M1461 151 Q1482 147 1500 154 L1500 275 Q1482 280 1461 273Z"
-          fill="#30231d" stroke="#b17b49" stroke-opacity=".5" stroke-width="2"/>
-    <g fill="#a98660" opacity=".62">
-      <path d="M1467 160 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 173 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 186 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 199 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 212 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 225 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 238 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
-      <path d="M1467 251 h27" stroke="#bd9b72" stroke-width="2" opacity=".65"/>
+    <!-- Patine photographique, poussière, rayures et usure du meuble. -->
+    <g opacity=".5" fill="none" stroke-linecap="round">
+      <path d="M989 121 l26 -2 M1026 117 l11 -1 M1397 118 l21 1 M1498 124 l18 2"
+            stroke="#f0c994" stroke-width="1.5"/>
+      <path d="M985 426 l26 2 M1062 431 l16 1 M1339 431 l24 -2 M1502 426 l16 -3"
+            stroke="#1b130f" stroke-width="2"/>
+      <path d="M1001 111 l8 3 M1040 108 l3 5 M1383 112 l8 3 M1523 144 l-2 14
+               M1524 385 l-3 12 M1000 391 l3 15"
+            stroke="#f4d3a0" stroke-opacity=".6" stroke-width="1"/>
     </g>
-    <circle cx="1481" cy="315" r="24" fill="url(#dial)" stroke="#d1a26d" stroke-width="3"/>
-    <circle cx="1481" cy="315" r="15" fill="none" stroke="#201811" stroke-width="2"/>
-    <path d="M1481 299 v11" stroke="#ead1a8" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="1481" cy="377" r="20" fill="url(#dial)" stroke="#c28e5a" stroke-width="3"/>
-    <circle cx="1481" cy="377" r="11" fill="none" stroke="#241a14" stroke-width="2"/>
-    <path d="M1481 364 v9" stroke="#e8c99a" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="1466" cy="411" r="4" fill="#dfb56d"/>
-    <text x="1481" y="435" font-family="Georgia,serif" font-size="8" letter-spacing="1.3"
-          fill="#d8b27f" text-anchor="middle">PANEM</text>
-    <path d="M1035 438 Q1268 450 1510 438" fill="none" stroke="#e7b77a" stroke-opacity=".22" stroke-width="2"/>
+    <g fill="#17130f" opacity=".46">
+      <circle cx="1003" cy="126" r="1.4"/><circle cx="1067" cy="116" r=".9"/>
+      <circle cx="1359" cy="119" r="1.1"/><circle cx="1509" cy="137" r="1.5"/>
+      <circle cx="1020" cy="423" r="1.2"/><circle cx="1452" cy="423" r="1"/>
+      <circle cx="1519" cy="393" r=".9"/>
+    </g>
   </g>
 
-  <!-- Légères marques de poussière et de plâtre au pied du poste. -->
-  <g opacity=".28" fill="#d1c49d">
-    <path d="M1008 465 l21 -8 8 7 -14 9z M1070 458 l13 -4 12 8 -17 4z
-             M1433 459 l18 -6 9 10 -21 3z M1513 450 l14 -7 8 9 -13 9z"/>
+  <!-- Enduit cassé en quelques fragments sur les bordures : l'appareil est serti dans la maçonnerie. -->
+  <g opacity=".5">
+    <path d="M953 111 l18 -8 12 6 -4 9 -20 3z M1538 125 l15 8 -4 17 -13 -3z
+             M959 408 l13 -4 8 13 -15 12z M1526 433 l18 -8 8 10 -15 13z"
+          fill="#b5ac89"/>
+    <path d="M969 95 l12 -4 7 8 -8 8z M1542 185 l10 1 3 12 -11 2z
+             M950 348 l12 -5 5 10 -12 7z" fill="#5b5945" opacity=".65"/>
   </g>
 
-  <!-- Slogans au pinceau, appliqués directement sur le mur. -->
-  <g filter="url(#paintRough)">
-    <path d="M1004 535 Q1134 528 1260 538 T1518 532" fill="none"
-          stroke="#f1ead6" stroke-opacity=".18" stroke-width="7" stroke-linecap="round"/>
-    <text x="1015" y="588" transform="rotate(-1.3 1260 588)"
-          font-family="Impact, 'Arial Narrow', sans-serif" font-size="48"
-          font-weight="800" letter-spacing="1.8" fill="#eee9d9"
-          stroke="#e5deca" stroke-width=".8" paint-order="stroke"
-          opacity=".93">LE SOLEIL SE LÈVE.</text>
+  <!-- Peinture murale : lettrage au pinceau, texturé et irrégulier comme le portrait. -->
+  <g>
+    <!-- Traces de pinceau sous-jacentes, presque absorbées par le mur. -->
+    <path d="M963 505 Q1031 496 1093 505 T1222 504 T1360 502 T1518 507"
+          fill="none" stroke="#f1e9d8" stroke-width="8" stroke-linecap="round"
+          opacity=".11" filter="url(#softPaintBloom)"/>
+    <path d="M967 504 Q1045 500 1105 507 T1250 504 T1400 506 T1523 504"
+          fill="none" stroke="#f5eee0" stroke-width="2.4" stroke-linecap="round"
+          opacity=".27"/>
 
-    <path d="M1008 631 Q1145 640 1280 630 T1522 635" fill="none"
-          stroke="#bfa05a" stroke-opacity=".25" stroke-width="9" stroke-linecap="round"/>
-    <text x="1008" y="690" transform="rotate(.7 1260 690)"
-          font-family="Impact, 'Arial Narrow', sans-serif" font-size="43"
-          font-weight="800" letter-spacing="1.2" fill="url(#paint)"
-          stroke="#a88a60" stroke-opacity=".45" stroke-width="1.1"
-          paint-order="stroke" opacity=".96">LA MOISSON COMMENCE.</text>
-  </g>
-  <!-- Petites coulures et traces de pinceau visibles dans l'enduit. -->
-  <g opacity=".55" fill="#e6ddc7">
-    <path d="M1025 594 l4 17 -2 8 -4 -3z M1090 590 l3 11 -2 5 -3 -2z
-             M1328 589 l3 12 -2 5 -3 -4z"/>
-  </g>
-  <g opacity=".52" fill="#9b75a1">
-    <path d="M1092 696 l3 16 -2 7 -4 -4z M1180 693 l2 9 -2 5 -3 -2z
-             M1451 692 l4 15 -3 8 -3 -4z"/>
+    <!-- Première phrase, blanc cassé, même matière poudreuse et bords usés que la fresque. -->
+    <text x="968" y="566" textLength="570" lengthAdjust="spacingAndGlyphs"
+          font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="45"
+          font-weight="900" letter-spacing="1.2"
+          fill="#eee9dc" stroke="#e8e0d1" stroke-width="1.4"
+          stroke-linejoin="round" paint-order="stroke fill"
+          opacity=".96" filter="url(#paintEdge)">LE SOLEIL SE LÈVE.</text>
+    <text x="968" y="566" textLength="570" lengthAdjust="spacingAndGlyphs"
+          font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="45"
+          font-weight="900" letter-spacing="1.2"
+          fill="#fffdf3" opacity=".18" filter="url(#softPaintBloom)">LE SOLEIL SE LÈVE.</text>
+
+    <!-- Deuxième phrase, pigment jaune ancien qui se fond en violet/lilas comme les accents du portrait. -->
+    <text x="960" y="640" textLength="585" lengthAdjust="spacingAndGlyphs"
+          font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="41"
+          font-weight="900" letter-spacing=".6"
+          fill="url(#paintBlend)" stroke="#c3a56a" stroke-opacity=".34" stroke-width="1.2"
+          stroke-linejoin="round" paint-order="stroke fill"
+          opacity=".97" filter="url(#paintEdge)">LA MOISSON COMMENCE.</text>
+    <text x="960" y="640" textLength="585" lengthAdjust="spacingAndGlyphs"
+          font-family="'Arial Black','DejaVu Sans',sans-serif" font-size="41"
+          font-weight="900" letter-spacing=".6"
+          fill="url(#paintBlend)" opacity=".17" filter="url(#softPaintBloom)">LA MOISSON COMMENCE.</text>
+
+    <!-- Petits coups de brosse secs et coulures pigmentaires irrégulières. -->
+    <g fill="none" stroke-linecap="round" opacity=".38">
+      <path d="M974 576 l28 -2 M1114 572 l13 1 M1335 573 l22 -2 M1490 573 l18 2"
+            stroke="#f3ecdd" stroke-width="2.1"/>
+      <path d="M973 651 l17 1 M1058 647 l21 -1 M1213 649 l15 2 M1390 648 l28 -2 M1514 645 l12 1"
+            stroke="#a27ba0" stroke-width="2.5"/>
+    </g>
+    <g opacity=".35">
+      <path d="M1036 574 q-2 12 1 18 q3 -4 2 -12" fill="#eee8d8"/>
+      <path d="M1216 645 q-3 9 1 15 q3 -4 2 -10" fill="#b18c89"/>
+      <path d="M1462 645 q-2 8 1 13 q3 -3 2 -9" fill="#835b94"/>
+    </g>
   </g>
 </svg>
