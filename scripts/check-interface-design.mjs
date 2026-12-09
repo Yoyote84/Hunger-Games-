@@ -22,8 +22,8 @@ if (!televisionShell.includes("<svg className=\"panem-room-vector\"") || !televi
 if (!televisionShell.includes("panem-channel-monitor") || !televisionShell.includes("panem-citizen-console")) {
   errors.push("Les moniteurs de chaîne et la console physique du récepteur sont absents.");
 }
-if (!page.includes("<TelevisionShell") || !televisionShell.includes("data-interface={activeChannel}") || !televisionShell.includes("scene-interface--\"+activeChannel")) {
-  errors.push("Le téléviseur principal doit identifier la rubrique active.");
+if (!page.includes("<TelevisionShell") || !televisionShell.includes("data-interface={activeChannel}") || !televisionShell.includes('scene-interface--" + activeChannel')) {
+  errors.push("Le récepteur principal doit identifier la rubrique active.");
 }
 if (!layout.includes('./interfaces/shared.css')) {
   errors.push("La feuille de structure commune des interfaces n’est pas chargée.");
