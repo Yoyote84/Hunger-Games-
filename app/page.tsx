@@ -1299,16 +1299,16 @@ export default function Home() {
           <div className="content">
             <div className="page-heading">
               <div>
-                <div className="eyebrow">MODE MULTIJOUEUR</div>
-                <h1>Une arène <em>partagée.</em></h1>
+                <div className="eyebrow">LIAISON ENTRE DISTRICTS</div>
+                <h1>Une édition <em>partagée.</em></h1>
                 <p>Cette partie utilise ses propres tributs et sa propre sauvegarde. Tes personnages solo ne sont ni visibles ni importés ici.</p>
               </div>
-              <button className="button button-outline" onClick={() => setActiveTab("multiplayer")}>Ouvrir le salon <span>→</span></button>
+              <button className="button button-outline" onClick={() => setActiveTab("multiplayer")}>Accéder au réseau national <span>→</span></button>
             </div>
             <section className="panel-card mode-separation-note">
-              <span className="eyebrow">DONNÉES SÉPARÉES</span>
-              <h2>Solo et multijoueur ne partagent pas leurs personnages.</h2>
-              <p>En solo, les fiches restent sur cet appareil. En multijoueur, les tributs sont enregistrés dans le salon Supabase et visibles par les membres autorisés. Passer d'un mode à l'autre ne supprime pas l'autre partie.</p>
+              <span className="eyebrow">REGISTRES DISTINCTS</span>
+              <h2>Chaque édition conserve son propre registre.</h2>
+              <p>En solo, les fiches restent sur cet appareil. En multijoueur, les tributs sont enregistrés dans le réseau national et visibles par les membres autorisés. Passer d'un mode à l'autre ne supprime pas l'autre partie.</p>
               <button className="button button-primary" onClick={() => switchGameMode("solo")}>Revenir à ma partie solo</button>
             </section>
           </div>
@@ -1322,7 +1322,7 @@ export default function Home() {
                 <h1>Registre de la <em>cinquantième.</em></h1>
                 <p>Les informations officielles de la cinquantième édition sont conservées dans les archives nationales de Panem.</p>
               </div>
-              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour a l'accueil</button>
+              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour au canal national</button>
             </div>
 
             <section className="foundation-banner">
@@ -1337,24 +1337,24 @@ export default function Home() {
             <div className="foundation-grid">
               <article className="panel-card foundation-card">
                 <span className="foundation-symbol">⌂</span>
-                <span className="eyebrow">01 · ACCUEIL</span>
-                <h3>Tableau de bord</h3>
-                <p>Vue d'ensemble de la preparation, des participants, de l'arene et de l'etat de la partie.</p>
-                <button className="text-button" onClick={() => setActiveTab("dashboard")}>Ouvrir le tableau de bord →</button>
+                <span className="eyebrow">01 · CANAL NATIONAL</span>
+                <h3>La diffusion nationale</h3>
+                <p>Les communiqués du Capitole, les annonces officielles et l’accès aux différentes étapes des Jeux.</p>
+                <button className="text-button" onClick={() => setActiveTab("dashboard")}>Revenir au canal national →</button>
               </article>
               <article className="panel-card foundation-card">
                 <span className="foundation-symbol">♙</span>
-                <span className="eyebrow">02 · PERSONNAGES</span>
-                <h3>Gestion des tributs</h3>
-                <p>Les fiches, portraits, statistiques, traits et relations sont geres dans une section dediee.</p>
-                <button className="text-button" onClick={() => setActiveTab("tributes")}>Ouvrir les tributs →</button>
+                <span className="eyebrow">02 · REGISTRE DES TRIBUTS</span>
+                <h3>Dossiers des tributs</h3>
+                <p>Chaque dossier rassemble le portrait, les aptitudes, les liens et le district d’origine de son tribut.</p>
+                <button className="text-button" onClick={() => setActiveTab("tributes")}>Consulter les dossiers →</button>
               </article>
               <article className="panel-card foundation-card">
                 <span className="foundation-symbol">⚙</span>
-                <span className="eyebrow">03 · REGLES</span>
-                <h3>Configuration des Jeux</h3>
-                <p>Les reglages de depart sont fixes et consultables sans entrer dans le createur.</p>
-                <button className="text-button" onClick={() => setActiveTab("settings")}>Voir la configuration →</button>
+                <span className="eyebrow">03 · RÉGIE</span>
+                <h3>Protocole de l’édition</h3>
+                <p>La régie fixe le nombre de tributs, le rythme du direct, la météo et les conditions de l’arène.</p>
+                <button className="text-button" onClick={() => setActiveTab("settings")}>Ouvrir la régie →</button>
               </article>
             </div>
 
@@ -1406,7 +1406,7 @@ export default function Home() {
                 <div className="foundation-step current"><b>02</b><strong>Personnages</strong><small>Fiches et relations</small><span>En validation</span></div>
                 <div className="foundation-step"><b>03</b><strong>Moteur narratif</strong><small>Evenements preecrits</small><span>En validation</span></div>
                 <div className="foundation-step current"><b>04</b><strong>Arenes</strong><small>12 biomes, météo et dangers</small><span>En construction</span></div>
-                <div className="foundation-step"><b>05</b><strong>Multijoueur</strong><small>Realtime et inscriptions</small><span>A venir</span></div>
+                <div className="foundation-step"><b>05</b><strong>Multijoueur</strong><small>Mentors et inscriptions à la diffusion</small><span>A venir</span></div>
                 <div className="foundation-step"><b>06</b><strong>Finalisation</strong><small>Tests et deploiement</small><span>A venir</span></div>
               </div>
             </section>

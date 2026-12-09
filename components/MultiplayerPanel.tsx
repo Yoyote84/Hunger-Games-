@@ -91,7 +91,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
       .order("completed_at", { ascending: false })
       .limit(30);
     if (error) {
-      setMessage("Impossible de charger l'historique du salon : " + error.message);
+      setMessage("Les archives de cette édition ne sont pas accessibles pour le moment.");
       return;
     }
     setRoomHistory((data ?? []) as ArchivedSimulation[]);
@@ -101,7 +101,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     const { data, error } = await supabase.from("hg_room_members")
       .select("user_id,display_name,role,mentor_district,tribute,joined_at")
       .eq("room_id", roomId).order("joined_at", { ascending: true });
-    if (error) { setMessage("Impossible de charger les participants : " + error.message); return; }
+    if (error) { setMessage("Le registre des citoyens reliés à cette édition est indisponible."); return; }
     const rows = (data ?? []) as RoomMember[];
     setMembers(rows);
     if (owner) rows.forEach((member) => {
@@ -191,7 +191,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
         setUserId(authSession.user.id);
         await restoreRoom(supabase, authSession.user.id);
       } catch (error) {
-        if (!cancelled) setMessage(error instanceof Error ? error.message : "Connexion au service multijoueur impossible.");
+        if (!cancelled) setMessage("Le canal national n'est pas accessible pour le moment.");
       }
     };
     void initialize();
@@ -227,7 +227,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
       const { data, error } = await client.rpc("create_hg_room", { p_name: roomName, p_state: initialRoomState, p_display_name: displayName || "Organisateur" });
       if (error) throw error;
       await activateRoom(client, data as Record<string, unknown>);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Création de la partie impossible."); }
+    } catch { setMessage("L'ouverture de cette édition a échoué. Vérifie les informations saisies et réessaie."); }
     finally { setBusy(false); }
   }
 
@@ -239,7 +239,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
       const { data, error } = await client.rpc("join_hg_room", { p_code: roomCodeInput.trim().toUpperCase(), p_display_name: displayName || "Invité", p_role: joinRole });
       if (error) throw error;
       await activateRoom(client, data as Record<string, unknown>);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Impossible de rejoindre cette partie."); }
+    } catch { setMessage("Impossible de rejoindre cette édition. Vérifie le code de transmission."); }
     finally { setBusy(false); }
   }
 
@@ -276,7 +276,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
       })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") setMessage("Liaison Panem établie.");
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setMessage("Connexion temps réel interrompue. Vérifie la configuration Realtime de Supabase.");
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setMessage("Le signal de la transmission est interrompu. La régie tente de rétablir la liaison.");
       });
     return () => { void session.client.removeChannel(channel); };
   }, [session, refreshMembers]);
@@ -287,7 +287,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     if (!serialized || serialized === lastRemoteState.current) return;
     const timer = window.setTimeout(async () => {
       const { error } = await session.client.rpc("update_hg_room_state", { p_room_id: session.roomId, p_state: game });
-      if (error) setMessage("Synchronisation impossible : " + error.message);
+      if (error) setMessage("La mise à jour du direct a échoué. Réessaie dans un instant.");
       else lastRemoteState.current = serialized;
     }, 500);
     return () => window.clearTimeout(timer);
@@ -300,7 +300,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     // il pourra rejoindre le même code plus tard et retrouver son rôle.
     if (!wasOrganizer) {
       const { error } = await session.client.rpc("leave_hg_room", { p_room_id: session.roomId });
-      if (error) { setMessage(error.message); return; }
+      if (error) { setMessage("Impossible de quitter cette édition pour le moment."); return; }
     }
 
     // Le jeu hors ligne reste isolé de l'état partagé de cette salle.
@@ -316,7 +316,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     setSession(null); setMembers([]); setSponsorRequests([]); setRoomHistory([]);
     onSessionChange(null); onMentorDistrict(null); onOwnTribute(null);
     setMessage(wasOrganizer
-      ? "Cette salle et son historique sont conservés sous le code " + session.code + ". Tu peux créer une nouvelle partie ou rejoindre à nouveau cet ancien salon avec ce code."
+      ? "Cette édition et ses archives sont conservées sous le code " + session.code + ". Tu peux ouvrir une autre édition ou retrouver cette transmission avec ce code."
       : "Tu as quitté cette session sur cet appareil.");
   }
 
@@ -360,7 +360,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
       <section className="panel-card multiplayer-room-card">
         <div className="multiplayer-room-heading"><div><span className="eyebrow">CODE DE TRANSMISSION · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
         <div className="multiplayer-room-meta"><span>{members.length} citoyen(s) relié(s) au réseau</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) enregistrés pour l’arène</span><span>{session.role==="organisateur"?"Tu assures la régie de cette édition.":session.role==="joueur"?"Tu présentes ton tribut et participes comme mentor.":"Tu observes la transmission."}</span></div>
-        <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Organisateur":member.role==="joueur"?"Joueur / mentor":"Spectateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
+        <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Régie du Capitole":member.role==="joueur"?"Tribut / mentor":"Observateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de parachutage</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
         <section className="multiplayer-history" aria-labelledby="multiplayer-history-title">
           <div className="multiplayer-history-heading">
