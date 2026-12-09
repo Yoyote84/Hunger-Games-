@@ -440,7 +440,7 @@
 - Coque traitée comme un appareil ancien encastré : métal bronze/olive, rebords affinés, ombre de profondeur et suppression de l'effet de pied/support.
 - Téléviseur légèrement remonté sans changer sa colonne ni déplacer les textes de l'introduction ; ajustement mobile proportionnel.
 - Vidéo, sélection aléatoire, commande sonore, portrait et parcours d'entrée inchangés.
-- CI, publication et contrôle visuel après déploiement à vérifier.
+- CI GitHub : succès (workflow run #140). Déploiement Cloudflare Pages : succès (commit cb10584). Contrôle du domaine public : HTML/CSS confirmés et observation visuelle réussie — télé affleurante, sans trou ni boîtier saillant, marge supérieure visible.
 
 
 ## Encastrement réel dans une niche murale — 9 décembre 2026
