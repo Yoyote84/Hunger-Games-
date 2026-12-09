@@ -1034,7 +1034,7 @@ export default function Home() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">
-            <img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="Emblème de Panema" />
+            <img src="/icons/panem-192.png" alt="Emblème de Panem" />
           </div>
           <div>
             <strong>{brandTitle || "L'EXPIATION"}</strong>
@@ -1111,21 +1111,16 @@ export default function Home() {
 
         {activeTab === "dashboard" && gameMode === "solo" && (
           <div className="capitol-lobby">
-            <div className="capitol-lobby-backdrop" aria-hidden="true">
-              <video autoPlay muted loop playsInline preload="metadata" poster="/media/Images%20fond.jpg">
-                <source src="/media/Panem.mp4" type="video/mp4" />
-              </video>
-            </div>
             <div className="capitol-lobby-grain" aria-hidden="true" />
 
             <header className="capitol-lobby-header">
               <div className="capitol-identity">
                 <span className="capitol-identity-seal"><img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="Emblème de Panem" /></span>
-                <span><strong>L’EXPIATION</strong><small>OFFICE DES JEUX · PANEM</small></span>
+                <span><strong>CAPITOL TV</strong><small>UNIR LES CITOYENS DE PANEM</small></span>
               </div>
               <div className="capitol-broadcast-status">
                 <i className="capitol-signal-light" />
-                <span>TRANSMISSION STABLE</span>
+                <span>CANAL NATIONAL 01</span>
                 <b>·</b>
                 <span>50e ÉDITION</span>
                 {gamepadConnected && <><b>·</b><span>MANETTE ACTIVE</span></>}
@@ -1148,166 +1143,148 @@ export default function Home() {
               </button>
             </header>
 
-            <div className="capitol-lobby-main capitol-menu-grid">
-              <section
-                className="capitol-signal-screen"
-                aria-label="Écran principal de diffusion du Capitole"
-                style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}
-              >
-                <div className="capitol-screen-topline">
-                  <span><i /> CAPITOL BROADCAST NETWORK</span>
-                  <span>CANAL 01 <b>·</b> 50e ÉDITION</span>
-                </div>
+            <div className="capitol-lobby-main capitol-tv-menu">
+              <div className="capitol-tv-edition-bar">
+                <span><b>CAPITOL TV</b> <i>·</i> CANAL NATIONAL</span>
+                <span>50e ÉDITION DES JEUX</span>
+                <span className="capitol-tv-edition-live"><i /> À L’ANTENNE</span>
+              </div>
 
-                <div className="capitol-screen-hero">
-                  <div className="capitol-screen-copy">
-                    <div className="capitol-eyebrow"><span /> TRANSMISSION OFFICIELLE · PANEM</div>
-                    <div className="capitol-screen-kicker">L’EXPIATION · LA GRANDE ÉDITION</div>
-                    <h1>QUE LES JEUX<br /><em>COMMENCENT.</em></h1>
-                    <p>
-                      Panem vous regarde. Prépare les tributs, découvre les secteurs et prends le contrôle de l’arène.
-                      Chaque décision entre désormais dans les archives du Capitole.
-                    </p>
-                    <div className="capitol-screen-actions">
+              <div className="capitol-tv-lead-layout">
+                <article className="capitol-tv-lead">
+                  <div className="capitol-tv-lead-screen">
+                    <video autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+                      <source src="/media/Panem.mp4" type="video/mp4" />
+                    </video>
+                    <div className="capitol-tv-lead-shade" />
+                    <div className="capitol-tv-lead-copy">
+                      <span className="capitol-tv-section-label">VISIONNAGE OBLIGATOIRE <i>·</i> 50e ÉDITION</span>
+                      <h1>LA MOISSON<br /><em>APPROCHE.</em></h1>
+                      <p>Citoyens de Panem, suivez les préparatifs de la grande Expiation et découvrez les visages qui représenteront les douze districts.</p>
                       <button
-                        className="capitol-primary-action"
+                        className="capitol-tv-primary"
                         type="button"
                         onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}
                         disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
                       >
-                        <span>{simulation ? (simulation.status === "finished" ? "Consulter les Jeux" : "Reprendre les Jeux") : "Ouvrir la Moisson"}</span>
-                        <b aria-hidden="true">↗</b>
-                      </button>
-                      <button className="capitol-secondary-action" type="button" onClick={() => setActiveTab("districts")}>
-                        <span className="capitol-secondary-mark" aria-hidden="true">◈</span>
-                        Explorer les districts
+                        {simulation ? (simulation.status === "finished" ? "REVOIR LES JEUX" : "SUIVRE LES JEUX") : "PRÉPARER LA MOISSON"}
+                        <span aria-hidden="true">→</span>
                       </button>
                     </div>
+                    <span className="capitol-tv-screen-corner">CAPITOL TV <b>·</b> DIRECT</span>
                   </div>
+                  <div className="capitol-tv-lead-caption">
+                    <span>PROGRAMME OFFICIEL DU CAPITOLE</span>
+                    <span>TRANSMISSION 01 <b>·</b> PANEM</span>
+                  </div>
+                </article>
 
-                  <div className="capitol-broadcast-visual" aria-hidden="true">
-                    <div className="capitol-broadcast-orbit capitol-broadcast-orbit-outer" />
-                    <div className="capitol-broadcast-orbit capitol-broadcast-orbit-inner" />
-                    <div className="capitol-broadcast-seal">
-                      <span className="capitol-broadcast-seal-top">PANEM</span>
-                      <strong>50</strong>
-                      <span className="capitol-broadcast-seal-bottom">L’EXPIATION</span>
+                <aside className="capitol-tv-editorial-rail">
+                  <section className="capitol-tv-headline">
+                    <span className="capitol-tv-section-label">À LA UNE <i>·</i> ACTUALITÉS DE PANEM</span>
+                    <h2>Unis dans la paix.<br /><em>Unis dans les Jeux.</em></h2>
+                    <p>Les douze districts se préparent à la cérémonie. Consultez les informations officielles et les dossiers transmis au Capitole.</p>
+                    <button type="button" onClick={() => setActiveTab("districts")}>CONSULTER LES DISTRICTS <span aria-hidden="true">→</span></button>
+                  </section>
+
+                  <section className="capitol-tv-edition-record">
+                    <div className="capitol-tv-record-heading">
+                      <span>ÉTAT DE L’ÉDITION</span>
+                      <b>{!simulation ? "PRÉPARATION" : simulation.status === "finished" ? "ARCHIVES" : "EN DIRECT"}</b>
                     </div>
-                    <span className="capitol-broadcast-coordinate">38° · CAPITOL</span>
-                    <span className="capitol-broadcast-frequency">FREQ. 050.00</span>
+                    <div className="capitol-tv-record-stat">
+                      <strong>{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></strong>
+                      <span>TRIBUTS IDENTIFIÉS</span>
+                    </div>
+                    <div className="capitol-tv-record-track" role="progressbar" aria-label="Tributs identifiés" aria-valuemin={0} aria-valuemax={game.settings.tributeLimit} aria-valuenow={namedCount}>
+                      <i style={{ width: Math.min(100, Math.round((namedCount / Math.max(1, game.settings.tributeLimit)) * 100)) + "%" }} />
+                    </div>
+                    <small>{slotsToFill === 0 ? "LES DOSSIERS SONT COMPLETS" : slotsToFill + " DOSSIER(S) EN ATTENTE"}</small>
+                  </section>
+
+                  <button className="capitol-tv-multiplayer-link" type="button" onClick={() => switchGameMode("multijoueur")}>
+                    <span><b>ÉDITION PARTAGÉE</b><small>Rejoindre une transmission multijoueur</small></span>
+                    <strong aria-hidden="true">→</strong>
+                  </button>
+                </aside>
+              </div>
+
+              <section className="capitol-tv-programmes">
+                <div className="capitol-tv-section-heading">
+                  <div>
+                    <span>GUIDE DES PROGRAMMES</span>
+                    <strong>Les services officiels</strong>
                   </div>
+                  <small>CHOISISSEZ VOTRE CANAL</small>
                 </div>
-
-                <div className="capitol-district-console">
-                  <div className="capitol-district-console-heading">
-                    <div>
-                      <span>RÉSEAU DES SECTEURS</span>
-                      <strong>Douze identités chromatiques</strong>
-                    </div>
-                    <span className="capitol-district-console-live"><i /> 12 SIGNAUX ACTIFS</span>
-                  </div>
-
-                  <div className="capitol-district-console-body">
-                    <div className="capitol-district-strip" aria-label="Sélection rapide d’un district">
-                      {DISTRICT_PROFILES.map((profile) => (
-                        <button
-                          className={selectedDistrict === profile.district ? "capitol-district-channel active" : "capitol-district-channel"}
-                          key={profile.district}
-                          type="button"
-                          style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
-                          onClick={() => setSelectedDistrict(profile.district)}
-                          aria-label={"Sélectionner le district " + profile.district + " : " + profile.industry}
-                          aria-pressed={selectedDistrict === profile.district}
-                          title={"District " + profile.district + " · " + profile.industry}
-                        >
-                          <span>{profile.symbol}</span>
-                          <b>{String(profile.district).padStart(2, "0")}</b>
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="capitol-district-selected" style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
-                      <span className="capitol-district-selected-symbol">{selectedDistrictProfile.symbol}</span>
-                      <div>
-                        <span>DISTRICT {String(selectedDistrict).padStart(2, "0")} · {selectedDistrictProfile.signal}</span>
-                        <strong>{selectedDistrictProfile.industry}</strong>
-                        <small>{selectedDistrictProfile.landscape}</small>
-                      </div>
-                      <button type="button" onClick={() => setActiveTab("districts")} aria-label={"Ouvrir les archives du district " + selectedDistrict}>↗</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="capitol-screen-bottomline">
-                  <span>ÉCRAN DE CONTRÔLE · IMAGE REÇUE</span>
-                  <span>ORDRE <b>·</b> PROSPÉRITÉ <b>·</b> UNITÉ</span>
+                <div className="capitol-tv-programmes-grid">
+                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
+                    <span className="capitol-tv-program-number">01 <i>·</i> DOSSIERS</span>
+                    <strong>LA MOISSON</strong>
+                    <small>Portraits, inscriptions et sélection des tributs.</small>
+                    <b>OUVRIR LE DOSSIER <i>→</i></b>
+                  </button>
+                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("districts")}>
+                    <span className="capitol-tv-program-number">02 <i>·</i> PANEM NEWS</span>
+                    <strong>LES DISTRICTS</strong>
+                    <small>Les douze secteurs et leurs identités.</small>
+                    <b>VOIR LES SECTEURS <i>→</i></b>
+                  </button>
+                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("simulation")}>
+                    <span className="capitol-tv-program-number">03 <i>·</i> SURVEILLANCE</span>
+                    <strong>L’ARÈNE</strong>
+                    <small>Simulation, biomes et interventions des sponsors.</small>
+                    <b>ACCÉDER À L’ARÈNE <i>→</i></b>
+                  </button>
+                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("settings")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
+                    <span className="capitol-tv-program-number">04 <i>·</i> RÉGIE</span>
+                    <strong>LA RÉGIE</strong>
+                    <small>Règlement, organisation et contrôle de l’édition.</small>
+                    <b>OUVRIR LA RÉGIE <i>→</i></b>
+                  </button>
                 </div>
               </section>
 
-              <aside className="capitol-control-room">
-                <div className="capitol-control-room-heading">
+              <section className="capitol-tv-district-network">
+                <div className="capitol-tv-section-heading">
                   <div>
-                    <span>POSTE DE COMMANDEMENT</span>
-                    <strong>Console du Capitole</strong>
+                    <span>RÉSEAU NATIONAL</span>
+                    <strong>Les douze districts de Panem</strong>
                   </div>
-                  <span className="capitol-control-room-indicator"><i /> EN LIGNE</span>
+                  <small>SÉLECTIONNER UN SECTEUR</small>
                 </div>
-
-                <div className="capitol-control-readouts">
+                <div className="capitol-tv-district-list">
+                  {DISTRICT_PROFILES.map((profile) => (
+                    <button
+                      className={selectedDistrict === profile.district ? "capitol-tv-district active" : "capitol-tv-district"}
+                      key={profile.district}
+                      type="button"
+                      style={{ "--district-accent": profile.accent } as CSSProperties}
+                      onClick={() => setSelectedDistrict(profile.district)}
+                      aria-label={"District " + profile.district + " : " + profile.industry}
+                      aria-pressed={selectedDistrict === profile.district}
+                    >
+                      <span>{String(profile.district).padStart(2, "0")}</span>
+                      <small>{profile.signal}</small>
+                    </button>
+                  ))}
+                </div>
+                <div className="capitol-tv-selected-district">
+                  <div className="capitol-tv-selected-mark" style={{ "--district-accent": selectedDistrictProfile.accent } as CSSProperties}>{selectedDistrictProfile.symbol}</div>
                   <div>
-                    <span>TRIBUTS IDENTIFIÉS</span>
-                    <strong>{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></strong>
-                    <div className="capitol-control-meter"><i style={{ width: Math.min(100, Math.round((namedCount / Math.max(1, game.settings.tributeLimit)) * 100)) + "%" }} /></div>
+                    <span>DISTRICT {String(selectedDistrict).padStart(2, "0")} <i>·</i> {selectedDistrictProfile.signal}</span>
+                    <strong>{selectedDistrictProfile.industry}</strong>
+                    <small>{selectedDistrictProfile.landscape}</small>
                   </div>
-                  <div>
-                    <span>ÉTAT DE L’ARÈNE</span>
-                    <strong className="capitol-control-state">{!simulation ? "PRÊTE" : simulation.status === "finished" ? "ARCHIVÉE" : "EN DIRECT"}</strong>
-                    <small>{simulation ? (simulation.status === "finished" ? "Récit clôturé" : "Jour " + simulation.day + " · " + livingTributes.length + " survivant(s)") : "En attente du lancement"}</small>
-                  </div>
+                  <button type="button" onClick={() => setActiveTab("districts")}>OUVRIR LES ARCHIVES <span aria-hidden="true">→</span></button>
                 </div>
+              </section>
 
-                <div className="capitol-control-grid" aria-label="Menu principal du Capitole">
-                  <button
-                    className="capitol-control-card"
-                    type="button"
-                    onClick={() => setActiveTab("tributes")}
-                    disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
-                  >
-                    <span className="capitol-control-card-top"><b>01 / ARCHIVES</b><i>♙</i></span>
-                    <strong>LA MOISSON</strong>
-                    <small>Dossiers, portraits et sélection des tributs</small>
-                    <span className="capitol-control-card-arrow">OUVRIR ↗</span>
-                  </button>
-                  <button className="capitol-control-card" type="button" onClick={() => setActiveTab("districts")}>
-                    <span className="capitol-control-card-top"><b>02 / SECTEURS</b><i>◈</i></span>
-                    <strong>LES DISTRICTS</strong>
-                    <small>Atlas chromatique et paysages de Panem</small>
-                    <span className="capitol-control-card-arrow">EXPLORER ↗</span>
-                  </button>
-                  <button className="capitol-control-card" type="button" onClick={() => setActiveTab("simulation")}>
-                    <span className="capitol-control-card-top"><b>03 / SURVEILLANCE</b><i>◎</i></span>
-                    <strong>L’ARÈNE</strong>
-                    <small>Biomes, simulation et interventions des sponsors</small>
-                    <span className="capitol-control-card-arrow">ACCÉDER ↗</span>
-                  </button>
-                  <button
-                    className="capitol-control-card"
-                    type="button"
-                    onClick={() => setActiveTab("settings")}
-                    disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
-                  >
-                    <span className="capitol-control-card-top"><b>04 / RÉGIE</b><i>⚙</i></span>
-                    <strong>CONTRÔLE CENTRAL</strong>
-                    <small>Paramètres, rythme et règles de l’édition</small>
-                    <span className="capitol-control-card-arrow">RÉGLER ↗</span>
-                  </button>
-                </div>
-
-                <div className="capitol-control-room-footer">
-                  <span><i /> {ready ? "DONNÉES LOCALES DISPONIBLES" : "INITIALISATION DU SYSTÈME"}</span>
-                  <button type="button" onClick={() => switchGameMode("multijoueur")}>REJOINDRE UNE ÉDITION MULTIJOUEUR ↗</button>
-                </div>
-              </aside>
+              <div className="capitol-tv-public-notice">
+                <span>COMMUNIQUÉ DU CAPITOLE</span>
+                <strong>ORDRE <i>·</i> PROSPÉRITÉ <i>·</i> UNITÉ</strong>
+                <small>LA SOURCE OFFICIELLE DE PANEM</small>
+              </div>
             </div>
 
             <footer className="capitol-lobby-footer">
