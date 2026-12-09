@@ -71,16 +71,16 @@ export default function Home() {
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
   const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
-  const crtTitleIdentityRef = useRef<HTMLDivElement | null>(null);
+  const crtTitleLayoutRef = useRef<HTMLDivElement | null>(null);
   const crtTitleFirstIRef = useRef<HTMLSpanElement | null>(null);
-  const [crtEntryAnchorLeft, setCrtEntryAnchorLeft] = useState<number | null>(null);
+  const [crtEntryAnchorTop, setCrtEntryAnchorTop] = useState<number | null>(null);
   const introTitle = brandTitle || "L'EXPIATION";
   const firstITitleIndex = Math.max(0, (() => {
     const index = introTitle.toUpperCase().indexOf("I");
     return index >= 0 ? index : introTitle.length - 1;
   })());
-  const crtEntryButtonStyle = crtEntryAnchorLeft !== null
-    ? ({ "--crt-entry-anchor-left": `${crtEntryAnchorLeft}px` } as CSSProperties)
+  const crtEntryButtonStyle = crtEntryAnchorTop !== null
+    ? ({ "--crt-entry-anchor-top": `${crtEntryAnchorTop}px` } as CSSProperties)
     : undefined;
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
@@ -128,22 +128,22 @@ export default function Home() {
 
   useEffect(() => {
     if (introPhase !== "title") {
-      setCrtEntryAnchorLeft(null);
+      setCrtEntryAnchorTop(null);
       return;
     }
 
-    const identity = crtTitleIdentityRef.current;
+    const layout = crtTitleLayoutRef.current;
     const letter = crtTitleFirstIRef.current;
-    if (!identity || !letter) return;
+    if (!layout || !letter) return;
 
     let animationFrame = 0;
     const measureAnchor = () => {
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
       animationFrame = window.requestAnimationFrame(() => {
-        const identityRect = identity.getBoundingClientRect();
+        const layoutRect = layout.getBoundingClientRect();
         const letterRect = letter.getBoundingClientRect();
-        // L'axe vertical du logo passe par le centre du premier « I ».
-        setCrtEntryAnchorLeft(letterRect.left + letterRect.width / 2 - identityRect.left);
+        // La position horizontale reste celle d'origine ; seule la hauteur s'aligne sur le premier « I ».
+        setCrtEntryAnchorTop(letterRect.top + letterRect.height / 2 - layoutRect.top);
       });
     };
 
@@ -151,7 +151,7 @@ export default function Home() {
     const observer = typeof ResizeObserver !== "undefined"
       ? new ResizeObserver(measureAnchor)
       : null;
-    observer?.observe(identity);
+    observer?.observe(layout);
     observer?.observe(letter);
     window.addEventListener("resize", measureAnchor, { passive: true });
     window.visualViewport?.addEventListener("resize", measureAnchor);
@@ -1778,8 +1778,8 @@ export default function Home() {
                   aria-hidden="true"
                 />
                 <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-layout">
-                  <div className="crt-title-identity" ref={crtTitleIdentityRef}>
+                <div className="crt-title-layout" ref={crtTitleLayoutRef}>
+                  <div className="crt-title-identity">
                     <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
                     <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
                     <h1>
@@ -1788,28 +1788,29 @@ export default function Home() {
                       {introTitle.slice(firstITitleIndex + 1)}
                     </h1>
 
-                    <button
-                      className="crt-entry-image-button"
-                      type="button"
-                      style={crtEntryButtonStyle}
-                      onClick={(event) => {
-                        event.currentTarget.blur();
-                        closeIntro();
-                      }}
-                      aria-label="Entrer dans L’Expiation"
-                      title="Entrer dans L’Expiation"
-                    >
-                      <img
-                        className="crt-entry-image"
-                        src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
-                        alt=""
-                        width="2500"
-                        height="2345"
-                        draggable={false}
-                        fetchPriority="high"
-                      />
-                    </button>
+
                   </div>
+                  <button
+                    className="crt-entry-image-button"
+                    type="button"
+                    style={crtEntryButtonStyle}
+                    onClick={(event) => {
+                      event.currentTarget.blur();
+                      closeIntro();
+                    }}
+                    aria-label="Entrer dans L’Expiation"
+                    title="Entrer dans L’Expiation"
+                  >
+                    <img
+                      className="crt-entry-image"
+                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
+                      alt=""
+                      width="2500"
+                      height="2345"
+                      draggable={false}
+                      fetchPriority="high"
+                    />
+                  </button>
                 </div>
 
                 <div className="crt-title-footer">

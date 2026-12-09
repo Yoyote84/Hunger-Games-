@@ -3020,35 +3020,22 @@ video {
   box-shadow: none;
 }
 
-/* Emblème dans l'espace entre le titre et le bandeau Panem, sur l'axe du premier I. */
-.crt-title-identity {
-  overflow: visible;
-}
+/* Le logo reprend sa position d'origine à gauche ; seule sa hauteur suit le premier I. */
 .crt-title-entry-anchor {
   display: inline-block;
 }
 .crt-entry-image-button {
-  top: 61%;
-  left: var(--crt-entry-anchor-left, clamp(34px, 8%, 112px));
-  transform: translate(-50%, -50%);
+  top: var(--crt-entry-anchor-top, 61%);
+  transform: translateY(-50%);
 }
 .crt-entry-image-button:hover {
-  transform: translate(-50%, calc(-50% - 4px)) scale(1.06);
+  transform: translateY(calc(-50% - 4px)) scale(1.06);
 }
 .crt-entry-image-button:active {
-  transform: translate(-50%, -50%) scale(.97);
-}
-@media (max-width: 700px) {
-  .crt-entry-image-button { top: 62%; }
-}
-@media (pointer: coarse) and (orientation: portrait) {
-  .crt-entry-image-button { top: 63%; }
-}
-@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
-  .crt-entry-image-button { top: 59%; }
+  transform: translateY(-50%) scale(.97);
 }
 @media (hover: none) and (pointer: coarse) {
   .crt-entry-image-button:hover:not(:active) {
-    transform: translate(-50%, -50%);
+    transform: translateY(-50%);
   }
 }
