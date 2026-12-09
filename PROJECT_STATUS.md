@@ -1,12 +1,12 @@
 # Etat du projet — Hunger Games Multiplayer
 
-Derniere mise a jour : 9 decembre 2026
+Dernière mise à jour : 9 décembre 2026
 
-Version applicative actuelle : 0.7.0. La base multijoueur Supabase est intégrée au dépôt : salons par code, accès invités, rôles, création du personnage complet par chaque joueur (portrait, statistiques, traits et relations), inscription automatique dans les emplacements vides du roster, synchronisation Realtime, districts mentors verrouillés et file de demandes sponsors. Le schéma SQL a été installé et vérifié dans le projet Supabase Hunger games (jdmfsognudrxdfwekfbr). Anonymous Sign-Ins confirmé activé par l'utilisateur. Les variables publiques Supabase sont configurées dans les trois environnements Vercel. Le correctif est déployé ; le test réel à deux appareils reste à effectuer.
+Version applicative actuelle : 0.7.0. Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
 
 ## 1. Etape actuelle
 
-**Étape actuelle : 5/6 — Multijoueur.** L'étape 4 reste intégrée mais non validée en navigateur. L'étape 5 dispose de son socle applicatif et SQL ; elle ne sera pas déclarée terminée avant un test réel sur au moins deux appareils.
+**Étape actuelle : 6/6 — Finalisation.** Les étapes 1 à 5 sont implémentées à différents degrés, mais les validations réelles sur navigateur et à deux appareils restent à effectuer. L'étape 5 ne sera pas déclarée terminée avant ce test.
 
 La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit applicatif vérifié : 3e539f6c6e8b5cbcf401455a9a182bde0e46c122. GitHub Actions #85 : TypeScript réussi, 36/36 tests réussis, build Next.js réussi. Vercel : déploiement Production READY pour ce commit. Le test visuel et fonctionnel avec deux appareils reste à effectuer.
 
@@ -81,11 +81,17 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [ ] Afficher aux mentors le statut final de leur demande sponsor et renforcer les contrôles serveur à l'étape 6.
 - [ ] Tester les cas de déconnexion/reconnexion, départ d'un joueur et fermeture de l'organisateur.
 
-### Étape 6 — Finalisation
-- [ ] Sauvegardes serveur et reprise de partie
-- [ ] Historique, statistiques et classements
-- [ ] Sécurité, permissions et validation des actions
-- [ ] Tests complets, documentation et déploiement final
+### Étape 6 — Finalisation (en cours)
+- [x] Sauvegarde de l'état courant du salon dans `hg_rooms.state` ; restauration de la salle et de la simulation au retour de l'organisateur avec le même accès invité.
+- [x] Archive serveur à la première transition d'une simulation vers `finished` ; snapshot complet, vainqueur, jour, événements, nombre de tributs et date.
+- [x] Historique réservé aux membres du salon, filtré par RLS et publié dans Supabase Realtime.
+- [x] Enregistrement serveur complet des fiches joueurs : portrait, pronoms, description, six statistiques, traits et relations, avec limites vérifiées.
+- [x] Droits SQL : lecture directe limitée aux membres authentifiés via RLS ; aucune écriture directe sur les tables applicatives ; fonctions RPC refusées à `anon` et chemin SQL explicitement fixé.
+- [x] Index ajoutés pour les clés étrangères signalées par l'audit.
+- [ ] Éliminer ou documenter les avertissements Supabase restants : les accès invités sont intentionnels ; la protection des mots de passe compromis est sans effet tant que l'authentification reste anonyme ; les RPC `SECURITY DEFINER` sont nécessaires au modèle d'écriture mais restent à réauditer.
+- [ ] Export/sauvegarde externe périodique de la base complète ; la table d'historique ne remplace pas une sauvegarde de la base Supabase.
+- [ ] Tests navigateur complets sur Android/ordinateur et essai réel à deux appareils.
+- [ ] Validation finale de l'historique, du rétablissement après déconnexion, du son du canon et des vidéos d'introduction.
 
 ## 4. Dernière vérification effectuée
 
@@ -104,7 +110,7 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 
 ## 5. Prochaine action concrète
 
-Tester sur deux appareils : rejoindre le même salon, créer un personnage complet sur l'appareil joueur, vérifier son apparition dans le roster de l'organisateur, puis lancer les Jeux et contrôler la synchronisation.
+Terminer la CI et le déploiement de l'historique, puis tester le salon sur deux appareils : création d'une fiche complète, synchronisation, fin d'une simulation, apparition de l'archive et restauration après reconnexion.
 
 ## Principes non negociables
 
@@ -340,3 +346,15 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - GitHub Actions #95 : TypeScript réussi, **40/40 tests réussis**, build Next.js réussi.
 - Vercel : déploiement Production READY pour ce commit ; alias de production conservé.
 - Vérification navigateur Android et parcours réel à deux appareils : à effectuer ; aucune validation physique n'est revendiquée.
+
+
+## Étape 6/6 — première livraison technique — 9 décembre 2026
+
+- Migration Supabase `20261209010838_step6_finalization_full_tribute_history_security` appliquée et visible dans l'historique des migrations.
+- Test transactionnel de l'archive : passage de test à terminé, calcul du vainqueur et des compteurs, puis absence de doublon après mise à jour supplémentaire. Les données de test ont été annulées dans la même transaction.
+- Vérification SQL : les quatre tables `hg_rooms`, `hg_room_members`, `hg_sponsor_requests` et `hg_room_history` ont RLS activée ; le rôle `anon` ne peut pas lire ces tables ; le rôle `authenticated` conserve uniquement la lecture directe.
+- Les huit fonctions RPC conservent leur exécution pour `authenticated`, refusent `anon` et fixent explicitement leur `search_path`. Elles restent des fonctions privilégiées et leurs contrôles internes doivent être maintenus.
+- Le test d'archive n'a pas créé de fausse partie persistante. L'état existant des salons et des membres a été conservé.
+- L'organisation Supabase reliée est sur l'offre Free ; aucune sauvegarde automatique quotidienne n'est revendiquée. Un export hors site reste à configurer.
+- GitHub Actions #98 est en cours pour le commit `4ed648a` ; TypeScript, tests narratifs, tests de contrats SQL et build de production attendent le résultat CI.
+- Aucun test multi-appareils ni test navigateur réel n'est revendiqué.

@@ -28,8 +28,8 @@ Importer le depot GitHub Yoyote84/Hunger-Games- dans Vercel. Framework preset : 
 
 Une fois le depot connecte, chaque push sur main declenche un nouveau deploiement Vercel.
 
-## Etat reel
-Consulter PROJECT_STATUS.md, ROADMAP.md et CHANGELOG.md. La version de travail est 0.5.0 : les étapes 1 à 4 sont implémentées à différents degrés, mais aucune étape n’est officiellement validée tant que les tests navigateur requis ne sont pas réalisés. Supabase et le multijoueur réel restent à construire à l’étape 5.
+## État réel
+Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.0. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
 
 ## Personnaliser l'apparence
@@ -60,3 +60,10 @@ Le fichier `The_Hunger_Games_Canon.mp3` est déjà présent dans `public/audio/c
 Chaque nouvelle partie tire au sort un biome parmi douze : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée. Chaque biome définit un climat, un nom d'arène, des ressources, des dangers et une météo possible. La météo peut changer au fil des jours si elle est activée dans Configuration.
 
 Des événements préécrits tiennent compte du biome, de la météo et des dangers. Les tributs peuvent découvrir des ressources qui rejoignent leur inventaire, visible dans la console. L'arène et son historique sont enregistrés avec la simulation locale. Cette sauvegarde reste propre à l'appareil actuel jusqu'à l'implémentation du multijoueur à l'étape 5.
+
+
+## Sauvegarde et historique multijoueur
+
+L'état de la simulation du salon est publié par l'organisateur dans Supabase et rechargé lorsqu'un membre rejoint à nouveau le salon avec le même accès invité. À la fin des Jeux, une archive complète est créée côté serveur, une seule fois par identifiant de simulation. Les membres du salon peuvent consulter les 30 dernières éditions depuis le panneau Multijoueur.
+
+Cette archive de partie ne constitue pas une sauvegarde de secours de toute la base Supabase. L'export régulier hors site de la base complète doit être configuré séparément.

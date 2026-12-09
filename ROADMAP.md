@@ -71,7 +71,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Securite, controle d'acces et validation des actions
 - Tests complets, deploiement et documentation
 
-**Statut : a venir.**
+**Statut : en cours — sauvegarde serveur de la partie active, archive automatique des simulations terminées, historique du salon, validation complète des fiches joueurs et resserrement des droits SQL intégrés. Les tests de navigateur, multi-appareils et l'export hors site restent à effectuer.**
 
 
 ## Direction artistique — interface globale
@@ -167,3 +167,13 @@ L'organisateur peut détacher sa session locale tout en conservant la salle dist
 ### Vérification de la séparation des modes
 
 Le commit a59c1af4be6e70c16d927c5c90fe143f7f28258c est déployé en Production. GitHub Actions #95 : TypeScript, 40 tests et build Next.js réussis. Il reste à effectuer l'essai visuel sur Android et le parcours multijoueur à deux appareils.
+
+
+## Avancement de l'étape 6/6 — 9 décembre 2026
+
+- La partie active est persistée dans `hg_rooms.state` et rechargée à la reconnexion du membre qui possède encore le même accès invité.
+- Une simulation terminée déclenche une archive serveur unique par identifiant de simulation ; les archives sont lisibles seulement par les membres de la salle.
+- Le salon affiche l'historique des 30 dernières éditions, avec vainqueur, date, jours, événements et tributs.
+- La fiche joueur complète est validée et enregistrée côté SQL ; l'ancienne fonction qui ne gardait que nom/âge/district est corrigée.
+- Les droits directs sur les tables ne permettent plus les écritures client ; les opérations passent par les RPC. Les fonctions RPC restent disponibles aux utilisateurs `authenticated` (y compris les connexions invitées) et doivent continuer à vérifier l'identité, le rôle et la propriété.
+- Reste à réaliser : contrôles réels multi-appareils, tests d'interface mobile/ordinateur, export périodique de la base complète et revue des avertissements d'audit Supabase.

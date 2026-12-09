@@ -1,3 +1,15 @@
+## 2026-12-09 — Étape 6/6 : finalisation technique (première livraison)
+
+- Ajout d'une archive serveur immuable des simulations terminées, avec snapshot complet, vainqueur, statistiques de partie et date.
+- L'archive est créée une seule fois par simulation et disponible uniquement pour les membres du salon via RLS.
+- Ajout de l'affichage de l'historique des Jeux dans le salon, avec mise à jour en temps réel.
+- Correction de la fonction d'inscription : les fiches joueurs conservent le portrait, les pronoms, la description, les six statistiques, les traits et les relations.
+- Validation serveur des tailles de fiches, âges, districts, statistiques, traits et relations.
+- Resserrement des privilèges SQL et ajout d'index de clés étrangères.
+- Ajout de tests de contrat sur la migration et l'archive SQL.
+- La CI vérifie désormais également les contrats de finalisation.
+- Les sauvegardes complètes hors site et les essais navigateur / deux appareils restent à effectuer.
+
 # Journal des modifications
 
 ## 2026-12-09 — Séparation des modes solo et multijoueur
