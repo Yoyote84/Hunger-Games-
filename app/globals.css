@@ -583,7 +583,7 @@ body {
   max-width: 680px;
   aspect-ratio: 631 / 424;
   margin: 0 auto;
-  filter: drop-shadow(0 14px 18px rgba(0,0,0,.34));
+  filter: drop-shadow(0 4px 5px rgba(0,0,0,.42)) drop-shadow(0 12px 18px rgba(0,0,0,.48));
 }
 
 .intro-tv-shell {
@@ -600,7 +600,7 @@ body {
 
 .intro-video-frame {
   position: absolute;
-  z-index: 1;
+  z-index: 5;
   left: 2%;
   top: 15%;
   width: 58%;
@@ -662,7 +662,7 @@ body {
 
 .intro-tv-sound-button {
   position: absolute;
-  z-index: 5;
+  z-index: 6;
   top: 13%;
   right: 2%;
   width: 31%;

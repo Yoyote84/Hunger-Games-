@@ -337,3 +337,13 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Les proportions du cadre et la zone vidéo ont été ajustées à cette nouvelle source.
 - Le fond `public/media/Images fond.jpg` reste inchangé. Aucun pixel du portrait, des mains, du bouquet ou du mur n'est retouché.
 - Vérification visuelle de la transparence et de la vidéo nécessaire avant de déclarer ce rendu définitif.
+
+
+## Calage de la vidéo sur le téléviseur PNG — 9 décembre 2026
+
+- Le PNG TV retenu a un fond transparent autour du boîtier, mais sa vitre contient un damier de remplacement opaque.
+- La vidéo est donc placée au-dessus de cette zone de vitre et sous la façade du téléviseur, pour masquer le damier sans recouvrir le cadre.
+- Le bouton de son reste au-dessus du poste et garde son comportement.
+- Ombre du téléviseur renforcée légèrement, sans carte ni encadrement rectangulaire autour de la composition.
+- Le fond original et tous les éléments du portrait restent inchangés.
+- Contrôle visuel après publication requis : vidéo dans la vitre, aucun damier apparent.
