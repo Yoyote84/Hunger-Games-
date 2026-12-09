@@ -1616,7 +1616,7 @@ export default function Home() {
 
           <div className="intro-layout">
             <div className="intro-copy">
-              <div className="intro-sun-seal" aria-hidden="true"><span>✦</span><b>E</b></div>
+              <div className="intro-sun-seal" aria-hidden="true"><img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="" /><span>✦</span></div>
               <div className="intro-transmission-line"><i /> <span>TRANSMISSION EN DIRECT</span><b>50e ÉDITION</b></div>
               <p className="intro-kicker">TRANSMISSION OFFICIELLE DE L’EXPIATION</p>
               <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
