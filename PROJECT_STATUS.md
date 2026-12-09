@@ -332,3 +332,11 @@ Deux parcours explicites sont ajoutés : **Partie solo** et **Multijoueur**. Le 
 Le passage du multijoueur au solo restaure immédiatement la sauvegarde solo et détache cet appareil du salon sans supprimer le membre, le code, la salle ou son historique. Le joueur pourra revenir dans le salon en entrant de nouveau son code. Les parcours existants de création, inscription et simulation sont conservés.
 
 Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage des personnages/réglages. TypeScript, tests, build Vercel et essai réel multi-appareils à vérifier.
+
+
+### Vérification des modes solo / multijoueur — 9 décembre 2026
+
+- Commit applicatif : a59c1af4be6e70c16d927c5c90fe143f7f28258c.
+- GitHub Actions #95 : TypeScript réussi, **40/40 tests réussis**, build Next.js réussi.
+- Vercel : déploiement Production READY pour ce commit ; alias de production conservé.
+- Vérification navigateur Android et parcours réel à deux appareils : à effectuer ; aucune validation physique n'est revendiquée.

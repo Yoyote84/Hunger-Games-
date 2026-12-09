@@ -7,6 +7,7 @@
 - La création d'un salon repart des réglages par défaut avec deux places et aucun tribut précréé.
 - Le passage au mode solo restaure la sauvegarde locale et détache l'appareil sans supprimer la salle ni son historique.
 - Les écrans tributs, simulation et configuration ne sont plus accessibles depuis le parcours multijoueur tant qu'aucun salon n'est rejoint.
+- GitHub Actions #95 : TypeScript, 40/40 tests et build Next.js réussis ; déploiement Vercel Production READY.
 
 
 ## 2026-12-09 — Sortie locale de l'organisateur

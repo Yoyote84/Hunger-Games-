@@ -162,3 +162,8 @@ L'organisateur peut détacher sa session locale tout en conservant la salle dist
 - [x] Le nouveau salon ne reprend ni tributs ni réglages spécifiques du solo.
 - [x] Passage au solo sans supprimer la salle ou l'historique en ligne.
 - [ ] Vérifier les parcours sur navigateur mobile et avec deux appareils.
+
+
+### Vérification de la séparation des modes
+
+Le commit a59c1af4be6e70c16d927c5c90fe143f7f28258c est déployé en Production. GitHub Actions #95 : TypeScript, 40 tests et build Next.js réussis. Il reste à effectuer l'essai visuel sur Android et le parcours multijoueur à deux appareils.

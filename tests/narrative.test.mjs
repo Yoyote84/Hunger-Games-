@@ -478,6 +478,8 @@ test("une nouvelle salle multijoueur n'importe aucun personnage de la sauvegarde
     simulation: null
   };
   const roomGame = createMultiplayerRoomGame();
+  assert.equal(offlineGame.tributes.length, 13);
+  assert.equal(offlineGame.settings.tributeLimit, 13);
   assert.deepEqual(roomGame.tributes, []);
   assert.equal(roomGame.settings.tributeLimit, 2);
   assert.equal(roomGame.simulation, null);

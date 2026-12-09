@@ -825,7 +825,7 @@ export default function Home() {
           </button>
           <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} disabled={gameMode === "multijoueur" && !multiplayerSession} onClick={() => setActiveTab("simulation")}>
             <span className="nav-icon">✦</span> Simulation
-            {simulation && <span className="nav-count">{livingTributes.length}</span>}
+            {(gameMode === "solo" || multiplayerSession) && simulation && <span className="nav-count">{livingTributes.length}</span>}
           </button>
           <button className={gameMode === "multijoueur" && activeTab === "multiplayer" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("multijoueur")}>
             <span className="nav-icon">◎</span> Multijoueur
@@ -837,7 +837,7 @@ export default function Home() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="sync-indicator"><span className="status-dot" /> {multiplayerSession ? "Partie synchronisée" : "Sauvegarde locale"}</div>
+          <div className="sync-indicator"><span className="status-dot" /> {gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur · prêt"}</div>
           <p>{gameMode === "solo" ? "Personnages et sauvegarde réservés à ta partie solo." : multiplayerSession ? "Code " + multiplayerSession.code + " · " + multiplayerSession.role : "Crée ou rejoins un salon. Les données solo restent séparées."}</p>
           <div className="version-label">VERSION 0.7.0 · MULTIJOUEUR</div>
         </div>
