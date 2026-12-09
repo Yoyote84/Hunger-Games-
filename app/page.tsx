@@ -1030,7 +1030,7 @@ export default function Home() {
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
 
   return (
-    <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : "app-shell"} data-theme={siteTheme} data-scene={activeTab} data-game-mode={gameMode} style={appearanceStyle}>
+    <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : `app-shell scene-interface scene-interface--${activeTab}`} data-interface={activeTab} data-theme={siteTheme} data-scene={activeTab} data-game-mode={gameMode} style={appearanceStyle}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">

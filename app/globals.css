@@ -6821,3 +6821,36 @@ video {
   .app-shell:not(.is-capitol-lobby) .content,
   .app-shell:not(.is-capitol-lobby) .multiplayer-content { min-height:calc(100svh - 87px); }
 }
+
+/* Interfaces indépendantes de Panem : chaque rubrique devient une scène plein écran */
+@media (min-width:761px){
+.app-shell.scene-interface{display:block;min-height:100svh;padding:0;overflow:hidden;background:#171713}
+.scene-interface>.sidebar{display:none!important}
+.scene-interface>.main-panel{position:relative;width:100%;min-height:100svh;margin:0;padding:104px clamp(24px,5vw,84px) 90px;overflow:hidden}
+.scene-interface>.main-panel>.topbar{display:none!important}
+.scene-interface>.main-panel>.capitol-lobby-header{position:absolute;z-index:20;inset:0 0 auto;min-height:68px;padding:12px clamp(24px,5vw,84px);border-bottom:1px solid #806b48;background:#171713}
+.scene-interface>.main-panel>.world-dock{position:fixed;z-index:30;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px)}
+.scene-interface>.main-panel>.panem-crt-static{position:fixed;inset:0;pointer-events:none;opacity:.13}
+.scene-interface>.main-panel>.panem-crt-static video{width:100%;height:100%;object-fit:cover}
+.scene-interface>.main-panel>.panem-crt-static span{position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,14,.9),rgba(17,17,14,.42),rgba(17,17,14,.88))}
+.scene-interface>.main-panel>:not(.panem-crt-static){position:relative;z-index:2}
+.scene-interface--foundation>.main-panel{background:radial-gradient(ellipse at 75% 15%,#49412d,transparent 44%),#191914}
+.scene-interface--districts>.main-panel{background:linear-gradient(115deg,#18251d,#28291f 55%,#171713)}
+.scene-interface--tributes>.main-panel{background:radial-gradient(ellipse at 50% 0%,#48352b,transparent 55%),#191613}
+.scene-interface--simulation>.main-panel{background:radial-gradient(ellipse at 65% 35%,#263d2b,transparent 50%),#111812}
+.scene-interface--multiplayer>.main-panel{background:linear-gradient(135deg,#29251e,#171713 55%,#39291e)}
+.scene-interface--settings>.main-panel{background:linear-gradient(90deg,#28241c 0 30%,#181814 30%)}
+.scene-interface--districts .district-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.scene-interface--tributes .tribute-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+}
+@media(max-width:760px){
+.app-shell.scene-interface{display:block;min-height:100svh}
+.scene-interface>.sidebar{display:none!important}
+.scene-interface>.main-panel{width:100%;min-height:100svh;margin:0;padding:86px 16px 104px}
+.scene-interface>.main-panel>.topbar{display:none!important}
+.scene-interface>.main-panel>.capitol-lobby-header{position:absolute;z-index:20;inset:0 0 auto;min-height:58px;padding:8px 12px}
+.scene-interface>.main-panel>.world-dock{position:fixed;z-index:40;left:8px;right:8px;bottom:8px;width:auto;overflow-x:auto}
+.scene-interface--districts>.main-panel{background:linear-gradient(160deg,#1d2b22,#171713 65%)}
+.scene-interface--tributes>.main-panel{background:linear-gradient(160deg,#3b2b24,#171613 65%)}
+.scene-interface--simulation>.main-panel{background:linear-gradient(160deg,#263d2b,#111812 70%)}
+}
