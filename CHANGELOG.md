@@ -1,3 +1,10 @@
+## 2026-12-09 — Palmarès et vérifications finales de l'étape 6
+
+- Ajout des statistiques cumulées et du classement des vainqueurs sur les 30 dernières éditions du salon.
+- GitHub Actions #101 et #102 réussies : TypeScript, tests narratifs, contrats SQL et build Next.js.
+- Les deux migrations de finalisation sont versionnées dans le dépôt et appliquées dans Supabase.
+- La version de production précédente reste disponible ; le commit avec palmarès attend un nouveau créneau de déploiement Vercel.
+
 ## 2026-12-09 — Renforcement de l'exposition des RPC
 
 - Déplacement des huit implémentations `SECURITY DEFINER` dans le schéma privé `private`.

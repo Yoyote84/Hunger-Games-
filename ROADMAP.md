@@ -182,3 +182,10 @@ Le commit a59c1af4be6e70c16d927c5c90fe143f7f28258c est déployé en Production. 
 ### Sécurité RPC — correction complémentaire
 
 Les huit fonctions privilégiées d'écriture ont été déplacées dans le schéma non exposé `private`. Les noms RPC publics gardent les mêmes paramètres et types de retour, mais sont maintenant des relais `SECURITY INVOKER`. Le moteur du site ne change pas d'API ; l'audit ne signale plus de fonction privilégiée exécutable dans `public`.
+
+
+## Dernière vérification — 9 décembre 2026
+
+L'étape 6 dispose désormais de l'archive serveur, de l'historique en direct, de statistiques cumulées et d'un palmarès des vainqueurs sur les 30 dernières éditions. Les huit fonctions privilégiées sont privées ; le client conserve les RPC publiques sous forme de relais invoker. CI #101 et #102 sont réussies.
+
+La publication du dernier palmarès sur Vercel est en attente d'une limite temporaire de déploiement (plus de 100 tentatives en 24 h). Le déploiement READY actuellement connu contient déjà l'écran d'historique mais pas le palmarès. La finalisation reste ouverte jusqu'au déploiement et aux essais réels. L'export complet hors site de la base Supabase reste également à configurer.

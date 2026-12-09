@@ -368,3 +368,24 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Contrôle SQL : aucune des huit fonctions publiques n'est `SECURITY DEFINER` ; les fonctions internes restent en `private`, avec `search_path` fixé et exécution réservée à `authenticated`.
 - Test transactionnel du relais de création et d'inscription : portrait, pronoms, description, statistiques, traits et relations conservés ; la transaction a été annulée après vérification.
 - Le contrôle Supabase ne remonte plus d'avertissement de fonction `SECURITY DEFINER` exécutable dans `public`. Restent l'avertissement relatif aux sessions anonymes (choix du projet) et la protection des mots de passe compromis (non pertinente tant que seul l'accès invité anonyme est utilisé).
+
+
+## Bilan de vérification le plus récent — 9 décembre 2026
+
+- Branche `main` : commit `d3e6277` ; dernier commit applicatif avec statistiques et palmarès : `51df6e6`.
+- GitHub Actions #101 : succès — TypeScript, tests narratifs, tests de contrats SQL et build Next.js.
+- GitHub Actions #102 : succès — mêmes contrôles sur le commit qui versionne les deux migrations de l'étape 6.
+- Supabase : migrations `hunger_games_multiplayer`, `step6_finalization_full_tribute_history_security` et `move_privileged_hg_rpc_implementations_private` présentes.
+- Audit Supabase : aucune fonction `SECURITY DEFINER` exécutable dans `public`. Restent deux avertissements : politiques adaptées aux sessions anonymes activées volontairement, et protection des mots de passe compromis désactivée tant que le projet ne propose pas de connexion par mot de passe.
+- Vérification ACL : RLS activée sur les quatre tables multijoueurs ; `anon SELECT = false` ; seules les lectures des membres authentifiés sont autorisées directement.
+- Vérification transactionnelle : archive de simulation unique testée, statistiques et vainqueur calculés ; création du salon et enregistrement des champs du personnage testés via les RPC relais ; les deux transactions ont été annulées après contrôle.
+- Vercel : dernier déploiement Production READY connu, commit `4ed648a`. La version de production contient l'archive et la liste d'historique ; le palmarès ajouté dans `51df6e6` attend encore sa publication.
+- Le déploiement manuel du commit `51df6e6` a été refusé par la limite Vercel de plus de 100 déploiements en 24 h. Le code est dans GitHub et la CI est verte, mais il n'est pas revendiqué comme publié.
+- La page de production a répondu HTTP 200 et affiche les choix Partie solo / Multijoueur. La création effective d'un salon, l'archive d'une vraie partie et le parcours à deux appareils restent à tester.
+
+### Travail restant pour clore l'étape 6
+
+1. Déployer la version avec palmarès dès que Vercel accepte une nouvelle publication.
+2. Configurer un export complet régulier hors site ; l'archive des simulations ne remplace pas le backup de la base.
+3. Effectuer un parcours réel mobile/ordinateur et deux appareils, puis vérifier une vraie partie terminée et son archive.
+4. Valider le rétablissement après déconnexion, les sponsors, le canon et les vidéos d'introduction.
