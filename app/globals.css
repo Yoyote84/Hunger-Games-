@@ -2076,19 +2076,18 @@ body {
 .crt-title-layout {
   position: absolute;
   z-index: 3;
-  top: clamp(42px, 8vh, 94px);
-  right: clamp(32px, 7vw, 112px);
-  display: flex;
-  width: min(620px, 62%);
-  flex-direction: column;
-  align-items: flex-end;
-  gap: clamp(25px, 3.6vw, 44px);
+  inset: 0;
   color: #fff0d4;
-  text-align: right;
   text-shadow: 0 2px 18px rgba(0, 0, 0, .76), 0 0 48px rgba(0, 0, 0, .4);
-  animation: crt-title-copy-in 1.15s cubic-bezier(.18,.75,.22,1) both;
+  animation: crt-title-layout-in 1.15s cubic-bezier(.18,.75,.22,1) both;
 }
-.crt-title-identity { width: 100%; }
+.crt-title-identity {
+  position: absolute;
+  top: clamp(48px, 16%, 140px);
+  left: clamp(34px, 8%, 112px);
+  width: min(56%, 720px);
+  text-align: left;
+}
 .crt-title-slogan {
   margin: 0;
   color: rgba(255, 237, 207, .94);
@@ -2101,9 +2100,9 @@ body {
   display: flex;
   width: min(210px, 48%);
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 10px;
-  margin: 12px 0 10px auto;
+  margin: 12px 0 10px 0;
   color: #e6bd77;
   text-shadow: 0 0 12px rgba(229, 174, 98, .5);
 }
@@ -2129,8 +2128,10 @@ body {
     0 0 70px rgba(0, 0, 0, .58);
 }
 .crt-access-seal {
-  position: relative;
-  z-index: 0;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: clamp(48px, 13%, 180px);
   display: flex;
   width: clamp(154px, 15vw, 194px);
   aspect-ratio: 1;
@@ -2149,6 +2150,7 @@ body {
   cursor: pointer;
   isolation: isolate;
   filter: drop-shadow(0 8px 22px rgba(0, 0, 0, .42));
+  transform: translateY(-50%);
   transition: transform .28s ease, filter .28s ease, color .28s ease;
 }
 .crt-access-seal::before {
@@ -2221,7 +2223,7 @@ body {
   line-height: 1;
 }
 .crt-access-seal:hover {
-  transform: translateY(-4px) scale(1.025);
+  transform: translateY(calc(-50% - 4px)) scale(1.025);
   color: #fff0d2;
   filter: drop-shadow(0 11px 28px rgba(0, 0, 0, .48)) brightness(1.16);
 }
@@ -2237,7 +2239,7 @@ body {
 }
 .crt-access-seal:hover::after { transform: rotate(22deg); border-color: rgba(255, 231, 189, .9); }
 .crt-access-seal:hover .crt-access-seal-icon { transform: rotate(18deg) scale(1.06); filter: drop-shadow(0 0 12px rgba(255, 214, 150, .72)); }
-.crt-access-seal:active { transform: translateY(0) scale(.98); }
+.crt-access-seal:active { transform: translateY(-50%) scale(.98); }
 .crt-access-seal:focus-visible { outline: 2px solid #fff0c8; outline-offset: 7px; }
 .crt-title-footer {
   position: absolute;
@@ -2319,6 +2321,10 @@ body {
   from { opacity: 0; filter: brightness(2.1) saturate(.35); }
   to { opacity: 1; filter: none; }
 }
+@keyframes crt-title-layout-in {
+  from { opacity: 0; filter: blur(7px); }
+  to { opacity: 1; filter: blur(0); }
+}
 @keyframes crt-title-copy-in {
   from { opacity: 0; filter: blur(7px); transform: translate(-50%, -47%) scale(1.025); }
   to { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
@@ -2361,16 +2367,24 @@ body {
   .crt-broadcast-controls { right: 22px; bottom: 23px; left: 22px; }
   .crt-sound-button, .crt-skip-button { min-height: 40px; padding: 0 11px; font-size: 8px; }
   .crt-play-button { min-height: 44px; width: max-content; max-width: 86%; padding: 0 14px; font-size: 8px; }
-  .crt-title-layout {
-    top: clamp(42px, 8vh, 70px);
-    right: 24px;
-    width: min(82%, 430px);
-    gap: clamp(14px, 3vh, 23px);
+  .crt-title-identity {
+    top: clamp(40px, 11%, 72px);
+    left: 7%;
+    width: 86%;
   }
   .crt-title-slogan { font-size: clamp(8px, 2.2vw, 10px); letter-spacing: .13em; }
-  .crt-title-ornament { width: 42%; margin-top: 8px; margin-bottom: 7px; }
+  .crt-title-ornament { width: 42%; margin: 8px 0 7px; }
   .crt-title-identity h1 { font-size: clamp(22px, 6.2vw, 34px); letter-spacing: .07em; padding-left: .07em; overflow-wrap: anywhere; }
-  .crt-access-seal { width: clamp(126px, 34vw, 150px); padding: 13px; gap: 4px; }
+  .crt-access-seal {
+    top: 57%;
+    right: 50%;
+    width: clamp(126px, 34vw, 150px);
+    padding: 13px;
+    gap: 4px;
+    transform: translate(50%, -50%);
+  }
+  .crt-access-seal:hover { transform: translate(50%, calc(-50% - 3px)) scale(1.02); }
+  .crt-access-seal:active { transform: translate(50%, -50%) scale(.98); }
   .crt-access-seal::before { inset: 4px; }
   .crt-access-seal-rays { inset: 15px; }
   .crt-access-seal-label { font-size: 6px; letter-spacing: .11em; }
