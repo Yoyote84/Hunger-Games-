@@ -460,3 +460,11 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 
 - Correction de l'interpolation du nombre de tributs dans la phrase de préparation affichée sur l'accueil. Le nombre configuré est maintenant affiché au lieu du texte de variable littéral.
 - Aucun changement au moteur de simulation, aux règles ou aux données multijoueurs.
+
+
+## 2026-12-09 — Aperçu de l'image dans la page GitHub
+
+- Le README de la branche `main` affiche désormais directement l'image `public/media/Images fond.jpg` avec un chemin Markdown relatif au dépôt.
+- Le README distingue explicitement le dépôt GitHub (source du code et des médias) de Cloudflare Pages (exécution du site publié depuis ce même dépôt).
+- Vérification GitHub : `public/media/Images fond.jpg` est bien versionné, taille 825 882 octets ; le README contient le lien d'image relatif attendu.
+- Le CSS utilise ce fichier pour l'écran d'introduction. Le tableau de bord principal conserve actuellement son fond CSS sombre ; GitHub ne rend pas les styles de l'application, il affiche seulement le README et les fichiers.

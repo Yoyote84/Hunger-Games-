@@ -378,3 +378,10 @@
 
 - Affichage dynamique du nombre de tributs dans la phrase de préparation ; correction d'une variable qui apparaissait littéralement dans le texte.
 - Aucun changement de fonctionnalité ou de données.
+
+
+## 2026-12-09 — Aperçu de l'image de fond dans GitHub
+
+- Ajout de l'image de fond au début du README avec un chemin relatif `public/media/Images%20fond.jpg`, de façon à la voir directement sur la page principale du dépôt GitHub.
+- Clarification du rôle du dépôt GitHub comme source principale et du site Cloudflare comme version compilée/exécutable.
+- Aucun changement au moteur de jeu ou au rendu de l'application.
