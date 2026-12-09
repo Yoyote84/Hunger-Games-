@@ -41,13 +41,7 @@ type Props = {
 };
 
 const CHANNELS: ChannelDefinition[] = [
-  { id: "dashboard", number: "01", label: "ÉMISSION NATIONALE", short: "ANTENNE", image: "/media/panem/capitol-tv/intro-screen.jpg", description: "Le programme du Capitole" },
-  { id: "foundation", number: "02", label: "ARCHIVES", short: "MÉMOIRE", image: "/media/panem/district-12.webp", description: "Les archives nationales" },
-  { id: "districts", number: "03", label: "RÉSEAU DES DISTRICTS", short: "PANEM", image: "/media/panem/emblems/district-01-poster.jpg", description: "Les douze territoires" },
-  { id: "tributes", number: "04", label: "LA MOISSON", short: "DOSSIERS", image: "/media/panem/emblems/district-12-poster.jpg", description: "Le registre des tributs" },
-  { id: "simulation", number: "05", label: "L’ARÈNE", short: "DIRECT", image: "/media/panem/district-07.webp", description: "La retransmission des Jeux" },
-  { id: "multiplayer", number: "06", label: "LIAISON NATIONALE", short: "RÉSEAU", image: "/media/panem/emblems/district-03-poster.jpg", description: "Les transmissions partagées" },
-  { id: "settings", number: "07", label: "POSTE DE RÉGIE", short: "RÉGLAGES", image: "/media/panem/emblems/district-05-poster.jpg", description: "Les commandes de l’édition" }
+  { id: "dashboard", number: "01", label: "MENU PRINCIPAL", short: "HUNGER GAMES", image: "/media/panem/capitol-tv/intro-screen.jpg", description: "Choisir le mode Solo ou Multi" }
 ];
 
 function SignalArtwork({ scene }: { scene: TelevisionChannel }) {
@@ -295,8 +289,8 @@ export default function TelevisionShell(props: Props) {
         </div>
       </header>
 
-      <nav className="panem-channel-bank panem-channel-bank--left" aria-label="Préréglages du récepteur">
-        {drawChannels(CHANNELS.slice(0, 3))}
+      <nav className="panem-channel-bank panem-channel-bank--left" aria-label="Menu Hunger Games">
+        {drawChannels(CHANNELS)}
       </nav>
 
       <section className="panem-main-monitor" aria-label="Écran principal Capitol Television">
@@ -325,9 +319,7 @@ export default function TelevisionShell(props: Props) {
         </div>
       </section>
 
-      <nav className="panem-channel-bank panem-channel-bank--right" aria-label="Services nationaux">
-        {drawChannels(CHANNELS.slice(3))}
-      </nav>
+
 
       <footer className="panem-citizen-console">
         <div className="panem-console-register">
@@ -336,11 +328,8 @@ export default function TelevisionShell(props: Props) {
           <small>{roleText} · {saveText}</small>
         </div>
         <div className="panem-console-tuning">
-          <span className="panem-console-tick" /><span className="panem-console-tick" />
-          <span className="panem-console-tick" /><span className="panem-console-tick" />
-          <span className="panem-console-tick" /><span className="panem-console-tick" />
           <span className="panem-console-tick" />
-          <span className="panem-console-scale">00 · 01 · 02 · 03 · 04 · 05 · 06</span>
+          <span className="panem-console-scale">01 · HUNGER GAMES</span>
         </div>
         <div className="panem-console-actions">
           <button type="button" className="panem-console-control" onClick={onToggleSound} aria-pressed={soundEnabled}>
