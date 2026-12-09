@@ -341,9 +341,16 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     .sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name, "fr"))
     .slice(0, 5);
 
-  if (!isSupabaseConfigured()) return <section className="panel-card multiplayer-card" hidden={!active}>
-    <span className="eyebrow">CANAL NATIONAL · LIAISON ENTRE DISTRICTS</span><h2>Le réseau de Panem attend sa liaison.</h2>
-    <p>La liaison réseau est indisponible sur cette installation. La création et la synchronisation des éditions partagées ne peuvent pas encore être ouvertes depuis ce canal.</p>
+  if (!isSupabaseConfigured()) return <section className="content multiplayer-content" hidden={!active}>
+    <div className="national-switchboard" aria-label="Réseau national de Panem">
+      <div className="national-switchboard-brand"><span>CAPITOL TV</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
+      <div className="national-switchboard-core"><span>SIGNAL EN ATTENTE</span><strong>PANEM</strong><small>CANAL DE TRANSMISSION INDISPONIBLE</small></div>
+      <div className="national-switchboard-lights"><i /><i /><i /><span>CANAL 05</span><b>HORS LIGNE</b></div>
+    </div>
+    <section className="panel-card multiplayer-card">
+      <span className="eyebrow">LIAISON ENTRE DISTRICTS</span><h2>Le réseau de Panem attend sa liaison.</h2>
+      <p>La liaison réseau est indisponible sur cette installation. La création et la synchronisation des éditions partagées ne peuvent pas encore être ouvertes depuis ce canal.</p>
+    </section>
   </section>;
 
   return <section className="content multiplayer-content" hidden={!active}>
