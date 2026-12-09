@@ -1,0 +1,118 @@
+/* Architecture physique du téléviseur Capitol TV : châssis, commande et écran cathodique. */
+.panem-tv-application{--tv-paper:#eee1c8;min-height:100vh;display:grid;grid-template-columns:286px minmax(0,1fr);grid-template-rows:76px minmax(0,1fr) 34px;color:var(--tv-paper);background:radial-gradient(ellipse at 74% 14%,rgba(166,119,62,.13),transparent 38%),radial-gradient(ellipse at 4% 90%,rgba(74,47,33,.35),transparent 42%),#11100e}
+.panem-tv-broadcast-header{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:minmax(230px,1fr) auto minmax(230px,1fr);align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid rgba(188,156,100,.26);background:linear-gradient(90deg,#191512,#252019 50%,#171310);box-shadow:0 5px 25px rgba(0,0,0,.2)}
+.panem-tv-station-identity,.panem-tv-control-brand,.panem-tv-control-footer{display:flex;align-items:center;gap:12px;min-width:0}
+.panem-tv-national-seal{width:43px;height:43px;display:grid;place-items:center;padding:5px;border:1px solid rgba(192,164,112,.56);border-radius:50%;background:radial-gradient(circle,rgba(197,171,122,.16),transparent 72%)}
+.panem-tv-national-seal img,.panem-tv-control-brand img{width:100%;height:100%;object-fit:contain}
+.panem-tv-station-copy{min-width:0;display:grid;gap:4px}
+.panem-tv-station-copy strong{overflow:hidden;color:#f0dfc0;font:600 12px/1.1 Georgia,serif;letter-spacing:.15em;text-overflow:ellipsis;white-space:nowrap}
+.panem-tv-station-copy small{color:#aa987b;font:8px/1.2 Arial,sans-serif;letter-spacing:.17em}
+.panem-tv-on-air{display:flex;align-items:center;gap:10px;color:#d7c8aa;font:800 9px Arial,sans-serif;letter-spacing:.19em;white-space:nowrap}
+.panem-tv-on-air i,.panem-tv-picture-status i,.panem-tv-tuner-signal i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#c54b39;box-shadow:0 0 10px rgba(197,75,57,.7)}
+.panem-tv-on-air strong{color:#d8b77c}
+.panem-tv-broadcast-meta{display:flex;justify-content:flex-end;gap:18px;color:#8d7e69;font:750 8px Arial,sans-serif;letter-spacing:.14em}
+.panem-tv-control-panel{min-width:0;display:flex;flex-direction:column;gap:18px;padding:24px 17px 18px;border-right:1px solid rgba(185,153,99,.24);background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 45%),linear-gradient(180deg,#211b16,#171310 72%,#100e0c)}
+.panem-tv-control-heading,.panem-tv-channel-label{display:flex;justify-content:space-between;align-items:center;gap:7px;color:#9e8a68;font:800 8px Arial,sans-serif;letter-spacing:.14em}
+.panem-tv-control-heading strong{color:#d1b987;font-size:8px}
+.panem-tv-control-brand{padding:13px 10px;border-top:1px solid rgba(193,163,111,.24);border-bottom:1px solid rgba(193,163,111,.24);background:rgba(0,0,0,.12)}
+.panem-tv-control-brand img{width:40px;height:40px;opacity:.9}
+.panem-tv-control-brand div{display:grid;gap:4px}
+.panem-tv-control-brand strong{color:#e6d3ad;font:600 17px Georgia,serif;letter-spacing:.2em}
+.panem-tv-control-brand small{color:#82735d;font:7px Arial,sans-serif;letter-spacing:.14em}
+.panem-tv-tuner-display{padding:14px 13px 12px;border:1px solid #57452f;background:linear-gradient(155deg,#29251c,#191712);box-shadow:inset 0 0 16px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.24)}
+.panem-tv-tuner-display>small{color:#8f7e61;font:800 7px Arial,sans-serif;letter-spacing:.15em}
+.panem-tv-tuner-display>div{display:flex;align-items:center;gap:11px;margin-top:9px}
+.panem-tv-tuner-display>div strong{color:#ddc18d;font:400 42px/.9 Georgia,serif;text-shadow:0 0 12px rgba(206,171,111,.18)}
+.panem-tv-tuner-display>div span{color:#d5c8ae;font:800 8px/1.4 Arial,sans-serif;letter-spacing:.12em}
+.panem-tv-tuner-display p{margin:8px 0 11px;color:#8d7b60;font:italic 11px Georgia,serif}
+.panem-tv-tuner-signal{display:flex;align-items:center;gap:7px;color:#9f9978;font:800 7px Arial,sans-serif;letter-spacing:.13em}
+.panem-tv-tuner-signal i{width:5px;height:5px;flex-basis:5px;background:#9aa16d;box-shadow:0 0 7px rgba(154,161,109,.5)}
+.panem-tv-channel-label{padding:0 2px}.panem-tv-channel-label b{color:#6f624f;font-size:7px}
+.panem-tv-channel-dial{display:grid;gap:5px}
+.panem-tv-channel{min-width:0;min-height:49px;display:grid;grid-template-columns:34px minmax(0,1fr) 7px;align-items:center;gap:9px;padding:6px 9px;border:1px solid transparent;border-left:2px solid #574833;border-radius:2px;background:linear-gradient(90deg,rgba(196,166,112,.055),transparent);color:#c6b89d;text-align:left;cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.panem-tv-channel:hover:not(:disabled){border-color:rgba(189,156,101,.35);background:rgba(207,174,113,.12)}
+.panem-tv-channel.active{border-color:rgba(198,166,110,.48);border-left-color:#d2b37d;background:linear-gradient(90deg,rgba(211,178,120,.2),rgba(211,178,120,.04));color:#f1dfbd}
+.panem-tv-channel:disabled{opacity:.35;cursor:not-allowed}
+.panem-tv-channel-number{color:#a68c5e;font:400 20px/1 Georgia,serif;text-align:center}
+.panem-tv-channel-copy{min-width:0;display:grid;gap:4px}
+.panem-tv-channel-copy strong{overflow:hidden;color:inherit;font:800 8px Arial,sans-serif;letter-spacing:.1em;text-overflow:ellipsis;white-space:nowrap}
+.panem-tv-channel-copy small{overflow:hidden;color:#887a65;font:9px Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.panem-tv-channel-count{color:#cdb27d;font:800 8px Arial,sans-serif}
+.panem-tv-channel-light{width:5px;height:5px;border-radius:50%;background:#554f40}
+.panem-tv-channel.active .panem-tv-channel-light{background:#d1b174;box-shadow:0 0 8px rgba(209,177,116,.65)}
+.panem-tv-control-buttons{display:grid;gap:7px;margin-top:2px}
+.panem-tv-control-buttons button{min-height:46px;display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid #40382b;border-radius:3px;background:linear-gradient(180deg,#2c261d,#1c1813);color:#cabd9f;text-align:left;cursor:pointer}
+.panem-tv-control-buttons button>span:nth-child(2){flex:1;display:grid;gap:4px}
+.panem-tv-control-buttons strong{font:800 7px Arial,sans-serif;letter-spacing:.12em}
+.panem-tv-control-buttons small{color:#82745e;font:7px Arial,sans-serif;letter-spacing:.08em}
+.panem-tv-control-buttons button>b{color:#d3b77f;font:16px Georgia,serif}
+.panem-tv-control-led{width:6px;height:6px;border-radius:50%;background:#87714b;box-shadow:0 0 5px rgba(135,113,75,.4)}
+.panem-tv-control-buttons button[aria-pressed="true"] .panem-tv-control-led{background:#9daa72;box-shadow:0 0 8px rgba(157,170,114,.6)}
+.panem-tv-control-footer{margin-top:auto;padding:12px 8px 0;border-top:1px solid rgba(191,157,101,.2)}
+.panem-tv-power-led{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#9aa66d;box-shadow:0 0 9px rgba(154,166,109,.55)}
+.panem-tv-control-footer span:last-child{min-width:0;display:grid;gap:4px}
+.panem-tv-control-footer strong{overflow:hidden;color:#c5b794;font:800 7px Arial,sans-serif;letter-spacing:.1em;text-overflow:ellipsis;white-space:nowrap}
+.panem-tv-control-footer small{color:#726650;font:7px Arial,sans-serif;letter-spacing:.11em}
+.panem-tv-receiver{min-width:0;display:flex;flex-direction:column;gap:9px;padding:20px clamp(15px,2.4vw,34px) 15px;background:radial-gradient(ellipse at 50% 30%,rgba(153,116,69,.09),transparent 55%)}
+.panem-tv-receiver-topline,.panem-tv-receiver-footline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#80715c;font:800 7px Arial,sans-serif;letter-spacing:.17em}
+.panem-tv-receiver-topline strong{color:#bea579;text-align:center}.panem-tv-receiver-topline i{color:#765a36;font-style:normal}
+.panem-tv-housing{min-width:0;min-height:calc(100vh - 150px);flex:1;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #66523a;border-radius:23px;background:linear-gradient(155deg,rgba(255,255,255,.07),transparent 25%),linear-gradient(135deg,#514130,#2f261e 24%,#201a14 70%,#493827);box-shadow:inset 0 1px 0 rgba(255,235,195,.18),inset 0 -7px 18px rgba(0,0,0,.4),0 20px 55px rgba(0,0,0,.4)}
+.panem-tv-housing-ridge{display:flex;align-items:center;gap:12px;padding:0 12px;color:#b69b6b;font:800 7px Arial,sans-serif;letter-spacing:.22em}
+.panem-tv-housing-ridge span{height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(188,156,101,.45),transparent)}
+.panem-tv-glass-frame{min-height:0;flex:1;padding:9px;border:1px solid #0a0908;border-radius:28px;background:linear-gradient(145deg,#0b0a09,#272018 52%,#090807);box-shadow:inset 0 0 0 2px #514431,inset 0 0 0 4px #0e0c0a,0 6px 16px rgba(0,0,0,.4)}
+.panem-tv-glass{position:relative;min-height:70vh;height:100%;overflow:hidden;border:1px solid rgba(213,199,164,.12);border-radius:18px/14px;background:#11100d;box-shadow:inset 0 0 55px rgba(0,0,0,.65),0 0 24px rgba(0,0,0,.65)}
+.panem-tv-screen-content{position:relative;z-index:1;height:100%;min-height:70vh;overflow:auto;overscroll-behavior:contain;scrollbar-color:#746044 #1a1712;scrollbar-width:thin}
+.panem-tv-screen-content>.site-footer{padding-left:30px;padding-right:30px}
+.panem-tv-picture-status{min-height:25px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px;border-bottom:1px solid rgba(194,167,119,.14);background:rgba(10,9,7,.7);color:#a9997c;font:800 7px Arial,sans-serif;letter-spacing:.16em}
+.panem-tv-picture-status span:first-child{display:flex;align-items:center;gap:7px}
+.panem-tv-picture-status i{width:5px;height:5px;flex-basis:5px;background:#a2a66f;box-shadow:0 0 6px rgba(162,166,111,.5)}
+.panem-tv-glass-reflection{position:absolute;z-index:8;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.055),transparent 18% 72%,rgba(255,255,255,.025))}
+.panem-tv-glass-scanlines{position:absolute;z-index:9;inset:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(0deg,rgba(0,0,0,.44) 0 1px,transparent 1px 4px)}
+.panem-tv-housing-controls{min-height:47px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:2px 14px}
+.panem-tv-speaker-grille{display:flex;gap:5px;align-items:center}
+.panem-tv-speaker-grille i{width:4px;height:19px;border-radius:3px;background:linear-gradient(90deg,#18130f,#796043,#1d1712);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.panem-tv-housing-brand{display:grid;gap:3px;text-align:center}
+.panem-tv-housing-brand strong{color:#c0a477;font:600 12px Georgia,serif;letter-spacing:.32em}
+.panem-tv-housing-brand small{color:#816d50;font:6px Arial,sans-serif;letter-spacing:.12em}
+.panem-tv-knobs{display:flex;justify-content:flex-end;align-items:center;gap:9px}
+.panem-tv-knobs i{width:19px;height:19px;border:3px solid #6f5739;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ac9162,#34291d 68%);box-shadow:0 2px 3px #100d0a}
+.panem-tv-knobs span{color:#817057;font:6px Arial,sans-serif;letter-spacing:.1em}
+.panem-tv-system-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-top:1px solid rgba(185,153,99,.17);color:#746750;font:800 7px Arial,sans-serif;letter-spacing:.12em}
+.panem-tv-system-footer b{color:#a58a5c}
+.panem-tv-application .content{width:100%;max-width:1450px;padding:25px clamp(16px,2.7vw,36px) 20px}
+.panem-tv-application .page-heading h1{font-size:clamp(29px,3.2vw,45px)}
+.panem-tv-application .panel-card,.panem-tv-application .metric-card,.panem-tv-application .tribute-card{border-radius:3px;box-shadow:0 7px 22px rgba(0,0,0,.13)}
+.panem-tv-application .button,.panem-tv-application .filter-select,.panem-tv-application .field input,.panem-tv-application .field select,.panem-tv-application .field textarea{border-radius:2px}
+.panem-tv-application .site-footer{margin-top:10px;border-top:1px solid rgba(193,163,111,.15)}
+.panem-tv-application .capitol-tv-district{display:grid;grid-template-rows:19px 36px auto;justify-items:center;gap:3px}
+.capitol-tv-district-seal{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.panem-tv-application .capitol-tv-selected-mark{display:grid;place-items:center;padding:9px}
+.capitol-tv-selected-mark img{width:100%;height:100%;object-fit:contain}
+.district-frequency{grid-template-columns:24px 38px minmax(0,1fr) 24px!important}
+.district-frequency-seal{width:34px;height:34px;object-fit:contain}
+.district-receiver-symbol{display:grid;place-items:center;padding:5px}
+.district-receiver-symbol img{width:100%;height:100%;object-fit:contain}
+.reaping-frame-portrait img.reaping-district-seal{object-fit:contain;padding:5px;background:rgba(20,18,14,.9)}
+.panem-tv-application .district-frequency.selected{box-shadow:inset 3px 0 var(--district-accent)}
+@media(min-width:1500px){.panem-tv-application{grid-template-columns:305px minmax(0,1fr)}.panem-tv-housing{padding:18px}.panem-tv-glass-frame{padding:12px}}
+@media(max-width:1050px){.panem-tv-application{grid-template-columns:245px minmax(0,1fr)}.panem-tv-broadcast-header{padding:0 17px;grid-template-columns:minmax(170px,1fr) auto}.panem-tv-broadcast-meta{display:none}.panem-tv-control-panel{padding:19px 12px;gap:13px}.panem-tv-channel{min-height:44px}.panem-tv-receiver{padding:14px 13px}}
+@media(max-width:760px){
+.panem-tv-application{grid-template-columns:1fr;grid-template-rows:66px auto minmax(65vh,1fr) 30px}
+.panem-tv-broadcast-header{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 10px}
+.panem-tv-national-seal{width:37px;height:37px}.panem-tv-station-copy strong{font-size:10px}.panem-tv-station-copy small{font-size:6px;letter-spacing:.1em}
+.panem-tv-on-air{gap:5px;font-size:7px;letter-spacing:.08em}.panem-tv-control-panel{display:grid;grid-template-columns:1fr;gap:8px;padding:10px;border-right:0;border-bottom:1px solid rgba(185,153,99,.24)}
+.panem-tv-control-heading,.panem-tv-control-brand,.panem-tv-tuner-display,.panem-tv-control-buttons,.panem-tv-control-footer{display:none}
+.panem-tv-channel-label{padding:0 3px}.panem-tv-channel-dial{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}
+.panem-tv-channel{min-width:120px;min-height:45px;grid-template-columns:25px minmax(0,1fr) 5px;padding:5px;gap:6px}
+.panem-tv-channel-number{font-size:17px}.panem-tv-channel-copy strong{font-size:7px}.panem-tv-channel-copy small{font-size:8px}
+.panem-tv-receiver{padding:10px 7px 12px;min-height:65vh}.panem-tv-receiver-topline,.panem-tv-receiver-footline{font-size:6px;letter-spacing:.07em}
+.panem-tv-housing{min-height:65vh;padding:6px;border-radius:13px;gap:5px}.panem-tv-housing-ridge{font-size:6px}
+.panem-tv-glass-frame{padding:4px;border-radius:14px}.panem-tv-glass{min-height:60vh;border-radius:10px/8px}.panem-tv-screen-content{min-height:60vh}
+.panem-tv-picture-status{min-height:20px;padding:0 7px;font-size:6px;letter-spacing:.08em}
+.panem-tv-housing-controls{min-height:33px;grid-template-columns:1fr auto 1fr;padding:0 5px}.panem-tv-speaker-grille{gap:3px}
+.panem-tv-speaker-grille i{height:13px;width:3px}.panem-tv-housing-brand strong{font-size:9px}.panem-tv-housing-brand small{font-size:5px}
+.panem-tv-knobs i{width:14px;height:14px}.panem-tv-knobs span{display:none}
+.panem-tv-system-footer{padding:0 7px;font-size:5px;letter-spacing:.05em}.panem-tv-application .content{padding:18px 12px 14px}
+.panem-tv-application .site-footer{padding:12px 12px;font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){.panem-tv-channel{transition:none}}

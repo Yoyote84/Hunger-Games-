@@ -7,6 +7,7 @@ import "./interfaces/tributes.css";
 import "./interfaces/arena.css";
 import "./interfaces/network.css";
 import "./interfaces/settings.css";
+import "./interfaces/panem-television.css";
 
 export const metadata: Metadata = {
   title: "L’Expiation — Hunger Games Multiplayer",

@@ -54,6 +54,33 @@ jobs:
           download_photo district-11 "https://images.pexels.com/photos/33447908/pexels-photo-33447908/free-photo-of-tractor-harvesting-in-a-golden-wheat-field.jpeg?auto=compress&w=1260&h=750&dpr=1"
           download_photo district-12 "https://images.pexels.com/photos/10313427/pexels-photo-10313427.jpeg?auto=compress&w=1260&h=750&dpr=1"
 
+      - name: Télécharger les douze sceaux des districts issus des visuels promotionnels du film
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/media/panem/emblems
+          download_emblem() {
+            local district="$1"
+            local source="$2"
+            local target="public/media/panem/emblems/district-$district.png"
+            echo "Téléchargement du sceau du district $district"
+            curl --fail --location --retry 4 --retry-all-errors --connect-timeout 30 "$source" -o "$target"
+            test "$(stat -c%s "$target")" -gt 1000
+            file --mime-type "$target" | grep -q 'image/png'
+          }
+          download_emblem "01" "https://static.stands4.com/images/symbol/1/3829_district-1.png"
+          download_emblem "02" "https://static.stands4.com/images/symbol/1/3830_district-2.png"
+          download_emblem "03" "https://static.stands4.com/images/symbol/1/3831_district-3.png"
+          download_emblem "04" "https://static.stands4.com/images/symbol/1/3832_district-4.png"
+          download_emblem "05" "https://static.stands4.com/images/symbol/1/4773_district-5.png"
+          download_emblem "06" "https://static.stands4.com/images/symbol/1/4774_district-6.png"
+          download_emblem "07" "https://static.stands4.com/images/symbol/1/4775_district-7.png"
+          download_emblem "08" "https://static.stands4.com/images/symbol/1/4776_district-8.png"
+          download_emblem "09" "https://static.stands4.com/images/symbol/1/4778_district-9.png"
+          download_emblem "10" "https://static.stands4.com/images/symbol/1/4779_district-10.png"
+          download_emblem "11" "https://static.stands4.com/images/symbol/1/4780_district-11.png"
+          download_emblem "12" "https://static.stands4.com/images/symbol/1/4782_district-12.png"
+
       - name: Préparer les séquences vidéo cathodiques et Panem
         shell: bash
         run: |
@@ -105,6 +132,23 @@ jobs:
           - District 11 — Damir K, « Tractor Harvesting in a Golden Wheat Field » : https://www.pexels.com/photo/tractor-harvesting-in-a-golden-wheat-field-33447908/
           - District 12 — Nici Gottstein, « Coal Mining and Processing Plant » : https://www.pexels.com/photo/coal-mining-and-processing-plant-10313427/
 
+          ## Emblèmes des districts
+
+          Les douze sceaux sont les visuels de district associés aux supports promotionnels officiels du premier film. Les fichiers sont téléchargés sans redessin ni recréation depuis l'archive Symbols.com (fiche de symbole et attribution à Jesse Brauner). Chaque sceau possède sa page individuelle sur Symbols.com. Les visuels restent des créations protégées par leurs ayants droit ; cette mention documente la provenance et ne constitue pas une licence commerciale.
+
+          - District 01 : https://www.symbols.com/symbol/district-1
+          - District 02 : https://www.symbols.com/symbol/district-2
+          - District 03 : https://www.symbols.com/symbol/district-3
+          - District 04 : https://www.symbols.com/symbol/district-4
+          - District 05 : https://www.symbols.com/symbol/district-5
+          - District 06 : https://www.symbols.com/symbol/district-6
+          - District 07 : https://www.symbols.com/symbol/district-7
+          - District 08 : https://www.symbols.com/symbol/district-8
+          - District 09 : https://www.symbols.com/symbol/district-9
+          - District 10 : https://www.symbols.com/symbol/district-10
+          - District 11 : https://www.symbols.com/symbol/district-11
+          - District 12 : https://www.symbols.com/symbol/district-12
+
           ## Séquences vidéo
 
           - CRT : Engin Akyurt, « Static Picture on an Old Television Screen » : https://www.pexels.com/video/static-picture-on-an-old-television-screen-3290180/
@@ -113,6 +157,19 @@ jobs:
           EOF
           find public/media/panem -type f -maxdepth 1 -printf '%f %s octets\\n' | sort
           test "$(find public/media/panem -maxdepth 1 -name 'district-*.webp' | wc -l)" -eq 12
+          test "$(find public/media/panem/emblems -maxdepth 1 -name 'district-*.png' | wc -l)" -eq 12
+          test -s "public/media/panem/emblems/district-01.png"
+          test -s "public/media/panem/emblems/district-02.png"
+          test -s "public/media/panem/emblems/district-03.png"
+          test -s "public/media/panem/emblems/district-04.png"
+          test -s "public/media/panem/emblems/district-05.png"
+          test -s "public/media/panem/emblems/district-06.png"
+          test -s "public/media/panem/emblems/district-07.png"
+          test -s "public/media/panem/emblems/district-08.png"
+          test -s "public/media/panem/emblems/district-09.png"
+          test -s "public/media/panem/emblems/district-10.png"
+          test -s "public/media/panem/emblems/district-11.png"
+          test -s "public/media/panem/emblems/district-12.png"
           test -s public/media/panem/crt-static.mp4
           test -s public/media/panem/arena-forest.mp4
           test -s public/media/panem/district-12-ruins.mp4

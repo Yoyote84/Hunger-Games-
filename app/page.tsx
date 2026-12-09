@@ -24,6 +24,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
+import TelevisionShell from "@/components/panem/TelevisionShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 
 type Tab = "dashboard" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "settings";
@@ -1030,107 +1031,30 @@ export default function Home() {
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
 
   return (
-    <main className={activeTab === "dashboard" && gameMode === "solo" ? "app-shell is-capitol-lobby" : `app-shell scene-interface scene-interface--${activeTab}`} data-interface={activeTab} data-theme={siteTheme} data-scene={activeTab} data-game-mode={gameMode} style={appearanceStyle}>
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <img src="/icons/panem-192.png" alt="Emblème de Panem" />
-          </div>
-          <div>
-            <strong>{brandTitle || "L'EXPIATION"}</strong>
-            <span>{brandSubtitle || "MULTIJOUEUR"}</span>
-          </div>
-        </div>
-
-        <div className="season-label">RÉGIE NATIONALE · 50e ÉDITION</div>
-        <nav className="main-nav" aria-label="Navigation principale">
-          <button className={gameMode === "solo" && activeTab === "dashboard" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("solo")}>
-            <span className="nav-icon">♙</span> Édition privée
-          </button>
-          <button className={activeTab === "foundation" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("foundation")}>
-            <span className="nav-icon">▦</span> Archives nationales
-          </button>
-          <button className={activeTab === "districts" ? "nav-item active" : "nav-item"} onClick={() => setActiveTab("districts")}>
-            <span className="nav-icon">◈</span> Districts de Panem
-            <span className="nav-count">12</span>
-          </button>
-          <button className={activeTab === "tributes" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur")} onClick={() => setActiveTab("tributes")}>
-            <span className="nav-icon">♙</span> {multiplayerSession?.role === "joueur" ? "Mon personnage" : "Registre des tributs"}
-            <span className="nav-count">{gameMode === "multijoueur" && !multiplayerSession ? 0 : multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}</span>
-          </button>
-          <button className={activeTab === "simulation" ? "nav-item active" : "nav-item"} disabled={gameMode === "multijoueur" && !multiplayerSession} onClick={() => setActiveTab("simulation")}>
-            <span className="nav-icon">✦</span> L’arène
-            {(gameMode === "solo" || multiplayerSession) && simulation && <span className="nav-count">{livingTributes.length}</span>}
-          </button>
-          <button className={gameMode === "multijoueur" && activeTab === "multiplayer" ? "nav-item active" : "nav-item"} onClick={() => switchGameMode("multijoueur")}>
-            <span className="nav-icon">◎</span> Réseau national
-            {multiplayerSession && <span className="nav-count">{multiplayerSession.code}</span>}
-          </button>
-          <button className={activeTab === "settings" ? "nav-item active" : "nav-item"} disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur")} onClick={() => setActiveTab("settings")}>
-            <span className="nav-icon">⚙</span> Régie
-          </button>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sync-indicator"><span className="status-dot" /> {gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur · prêt"}</div>
-          <p>{gameMode === "solo" ? "Personnages et sauvegarde réservés à ta partie solo." : multiplayerSession ? "Code " + multiplayerSession.code + " · " + multiplayerSession.role : "Crée ou rejoins un salon. Les données solo restent séparées."}</p>
-          <div className="version-label">VERSION 0.7.1 · L'EXPIATION</div>
-        </div>
-      </aside>
-
-      <section className="main-panel">
-        {!(activeTab === "dashboard" && gameMode === "solo") && (
-          <header className="capitol-lobby-header capitol-inner-header">
-            <div className="capitol-identity">
-              <span className="capitol-identity-seal"><img src="/icons/panem-192.png" alt="" /></span>
-              <span><strong>CAPITOL TV</strong><small>UNIR LES CITOYENS DE PANEM</small></span>
-            </div>
-            <div className="capitol-broadcast-status">
-              <i className="capitol-signal-light" />
-              <span>CANAL NATIONAL 01</span>
-              <b>·</b>
-              <span>{activeTab === "foundation" ? "ARCHIVES NATIONALES" : activeTab === "districts" ? "RÉSEAU DES DISTRICTS" : activeTab === "tributes" ? "PRÉSENTATION DES TRIBUTS" : activeTab === "simulation" ? "DIFFUSION DES JEUX" : activeTab === "multiplayer" ? "LIAISON NATIONALE" : activeTab === "settings" ? "RÉGIE DE L’ÉDITION" : "ÉDITION PARTAGÉE"}</span>
-            </div>
-            <button className="capitol-audio-toggle" type="button" onClick={() => setInterfaceSoundEnabled((enabled) => !enabled)} aria-pressed={interfaceSoundEnabled}>
-              <span aria-hidden="true">♫</span>{interfaceSoundEnabled ? "SON ACTIVÉ" : "SON COUPÉ"}
-            </button>
-            <button className="capitol-replay-button" type="button" onClick={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}>
-              <span aria-hidden="true">◉</span> REVOIR LA TRANSMISSION
-            </button>
-          </header>
-        )}
-        {!(activeTab === "dashboard" && gameMode === "solo") && (
-          <nav className="world-dock" aria-label="Navigation dans Panem">
-            <button className="world-dock-seal" type="button" onClick={() => setActiveTab("dashboard")} aria-label="Retour au canal national" title="Canal national">
-              <img src="/icons/panem-192.png" alt="" />
-            </button>
-            <span className="world-dock-caption">PANEM</span>
-            <button className={activeTab === "dashboard" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => setActiveTab("dashboard")} title="Canal national"><b>00</b><small>Capitole</small></button>
-            <button className={activeTab === "foundation" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => setActiveTab("foundation")} title="Archives nationales"><b>01</b><small>Archives</small></button>
-            <button className={activeTab === "districts" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => setActiveTab("districts")} title="Districts de Panem"><b>02</b><small>Districts</small></button>
-            <button className={activeTab === "tributes" ? "world-dock-link active" : "world-dock-link"} type="button" disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur")} onClick={() => setActiveTab("tributes")} title="Registre des tributs"><b>03</b><small>Tributs</small></button>
-            <button className={activeTab === "simulation" ? "world-dock-link active" : "world-dock-link"} type="button" disabled={gameMode === "multijoueur" && !multiplayerSession} onClick={() => setActiveTab("simulation")} title="L'arène"><b>04</b><small>Arène</small></button>
-            <button className={activeTab === "multiplayer" || gameMode === "multijoueur" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => switchGameMode("multijoueur")} title="Réseau national"><b>05</b><small>Réseau</small></button>
-            <button className={activeTab === "settings" ? "world-dock-link active" : "world-dock-link"} type="button" disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur")} onClick={() => setActiveTab("settings")} title="Régie"><b>06</b><small>Régie</small></button>
-            <span className="world-dock-signal"><i /> TRANSMISSION ACTIVE</span>
-          </nav>
-        )}
-        {!(activeTab === "dashboard" && gameMode === "solo") && (
-          <div className="panem-crt-static" aria-hidden="true">
-            <video src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" />
-            <span />
-          </div>
-        )}
-        <header className="topbar">
-          <div className="breadcrumb">{gameMode === "solo" ? "ÉDITION INDIVIDUELLE" : "RÉSEAU NATIONAL"} <span>/</span> {activeTab === "dashboard" ? "CANAL NATIONAL" : activeTab === "foundation" ? "ARCHIVES" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "LIAISON PANEM" : "RÉGIE"}</div>
-          <div className="topbar-right">
-            <span className="save-label"><span className="status-dot" /> {ready ? gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur" : "Chargement..."}</span>
-            {gamepadConnected && <span className="gamepad-indicator">MANETTE ACTIVE</span>}
-            <span className="avatar-organizer">{multiplayerSession?.role === "joueur" ? "M" : multiplayerSession?.role === "spectateur" ? "S" : "O"}</span>
-            <span className="organizer-name">{multiplayerSession?.role === "joueur" ? "Mentor" : multiplayerSession?.role === "spectateur" ? "Spectateur" : "Organisateur"}</span>
-          </div>
-        </header>
-
+    <>
+      <TelevisionShell
+        activeChannel={activeTab}
+        gameMode={gameMode}
+        brandTitle={brandTitle || "L'EXPIATION"}
+        brandSubtitle={brandSubtitle || "MULTIJOUEUR"}
+        saveText={!ready ? "INITIALISATION DU RÉCEPTEUR" : gameMode === "solo" ? "SAUVEGARDE LOCALE" : multiplayerSession ? "SESSION SYNCHRONISÉE" : "RÉSEAU EN ATTENTE"}
+        roleText={multiplayerSession?.role === "joueur" ? "MENTOR" : multiplayerSession?.role === "spectateur" ? "OBSERVATEUR" : "MAÎTRE DE L’ÉDITION"}
+        gamepadConnected={gamepadConnected}
+        soundEnabled={interfaceSoundEnabled}
+        onToggleSound={() => setInterfaceSoundEnabled((enabled) => !enabled)}
+        onReplayIntro={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}
+        onSoloHome={() => switchGameMode("solo")}
+        onMultiplayer={() => switchGameMode("multijoueur")}
+        onNavigate={(channel) => setActiveTab(channel)}
+        tributeCount={gameMode === "multijoueur" && !multiplayerSession ? 0 : multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}
+        livingCount={livingTributes.length}
+        districtCount={DISTRICT_COUNT}
+        canAccessTributes={!((gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur"))}
+        canAccessSimulation={!(gameMode === "multijoueur" && !multiplayerSession)}
+        canAccessSettings={!((gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur"))}
+        appearanceStyle={appearanceStyle}
+        siteTheme={siteTheme}
+      >
         <MultiplayerPanel
           active={activeTab === "multiplayer"}
           mode={gameMode}
@@ -1307,12 +1231,13 @@ export default function Home() {
                       aria-pressed={selectedDistrict === profile.district}
                     >
                       <span>{String(profile.district).padStart(2, "0")}</span>
+                      <img className="capitol-tv-district-seal" src={profile.emblem} alt="" />
                       <small>{profile.signal}</small>
                     </button>
                   ))}
                 </div>
                 <div className="capitol-tv-selected-district">
-                  <div className="capitol-tv-selected-mark" style={{ "--district-accent": selectedDistrictProfile.accent } as CSSProperties}>{selectedDistrictProfile.symbol}</div>
+                  <div className="capitol-tv-selected-mark" style={{ "--district-accent": selectedDistrictProfile.accent } as CSSProperties}><img src={selectedDistrictProfile.emblem} alt={"Emblème officiel du district " + selectedDistrict} /></div>
                   <div>
                     <span>DISTRICT {String(selectedDistrict).padStart(2, "0")} <i>·</i> {selectedDistrictProfile.signal}</span>
                     <strong>{selectedDistrictProfile.industry}</strong>
@@ -1417,6 +1342,7 @@ export default function Home() {
                       style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
                       onClick={() => setSelectedDistrict(profile.district)} aria-pressed={selectedDistrict === profile.district}>
                       <b>{String(profile.district).padStart(2, "0")}</b>
+                      <img className="district-frequency-seal" src={profile.emblem} alt="" />
                       <span><strong>{profile.industry}</strong><small>{profile.signal}</small></span>
                       <i>{String(occupied).padStart(2, "0")}</i>
                     </button>
@@ -1437,7 +1363,7 @@ export default function Home() {
                 </div>
                 <div className="district-receiver-information">
                   <div className="district-receiver-heading">
-                    <span className="district-receiver-symbol">{selectedDistrictProfile.symbol}</span>
+                    <span className="district-receiver-symbol"><img src={selectedDistrictProfile.emblem} alt={"Emblème du district " + selectedDistrict} /></span>
                     <div><span className="eyebrow">DOSSIER TERRITORIAL · {selectedDistrictProfile.signal}</span><h2>{selectedDistrictProfile.landscape}</h2><p>{selectedDistrictProfile.description}</p></div>
                   </div>
                   <div className="district-receiver-metrics">
@@ -1507,7 +1433,7 @@ export default function Home() {
                     onClick={() => openEditor(tribute)}>
                     <span className="reaping-frame-number">{String(index + 1).padStart(2, "0")}</span>
                     <span className="reaping-frame-status">{tribute.selectedForGame ? (tribute.name ? "RETENU" : "À IDENTIFIER") : "RÉSERVE"}</span>
-                    <span className="reaping-frame-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <i>{profile.symbol}</i>}</span>
+                    <span className="reaping-frame-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <img className="reaping-district-seal" src={profile.emblem} alt={"Emblème du district " + tribute.district} />}</span>
                     <span className="reaping-frame-lower">
                       <span className="reaping-frame-district">DISTRICT {String(tribute.district).padStart(2, "0")} · {profile.signal}</span>
                       <strong>{tribute.name || "Emplacement libre"}</strong>
@@ -1909,7 +1835,7 @@ export default function Home() {
         )}
 
         <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>CAPITOL TV · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
-      </section>
+      </TelevisionShell>
 
       {draft && (
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
@@ -2138,6 +2064,6 @@ export default function Home() {
           <div className="crt-vignette" aria-hidden="true" />
         </section>
       )}
-    </main>
+    </>
   );
 }

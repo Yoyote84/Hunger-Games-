@@ -1,7 +1,7 @@
 {
   "source": "Pexels",
   "importedBy": "GitHub Actions — import-panem-media",
-  "revision": 2,
+  "revision": 3,
   "license": "https://www.pexels.com/license/",
   "assets": {
     "photos": [
@@ -123,6 +123,92 @@
         "height": 720,
         "fps": 24,
         "crf": 27
+      }
+    ],
+    "emblems": [
+      {
+        "district": 1,
+        "file": "district-01.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-1",
+        "url": "https://static.stands4.com/images/symbol/1/3829_district-1.png"
+      },
+      {
+        "district": 2,
+        "file": "district-02.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-2",
+        "url": "https://static.stands4.com/images/symbol/1/3830_district-2.png"
+      },
+      {
+        "district": 3,
+        "file": "district-03.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-3",
+        "url": "https://static.stands4.com/images/symbol/1/3831_district-3.png"
+      },
+      {
+        "district": 4,
+        "file": "district-04.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-4",
+        "url": "https://static.stands4.com/images/symbol/1/3832_district-4.png"
+      },
+      {
+        "district": 5,
+        "file": "district-05.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-5",
+        "url": "https://static.stands4.com/images/symbol/1/4773_district-5.png"
+      },
+      {
+        "district": 6,
+        "file": "district-06.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-6",
+        "url": "https://static.stands4.com/images/symbol/1/4774_district-6.png"
+      },
+      {
+        "district": 7,
+        "file": "district-07.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-7",
+        "url": "https://static.stands4.com/images/symbol/1/4775_district-7.png"
+      },
+      {
+        "district": 8,
+        "file": "district-08.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-8",
+        "url": "https://static.stands4.com/images/symbol/1/4776_district-8.png"
+      },
+      {
+        "district": 9,
+        "file": "district-09.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-9",
+        "url": "https://static.stands4.com/images/symbol/1/4778_district-9.png"
+      },
+      {
+        "district": 10,
+        "file": "district-10.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-10",
+        "url": "https://static.stands4.com/images/symbol/1/4779_district-10.png"
+      },
+      {
+        "district": 11,
+        "file": "district-11.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-11",
+        "url": "https://static.stands4.com/images/symbol/1/4780_district-11.png"
+      },
+      {
+        "district": 12,
+        "file": "district-12.png",
+        "creator": "Jesse Brauner (archive Symbols.com)",
+        "archivePage": "https://www.symbols.com/symbol/district-12",
+        "url": "https://static.stands4.com/images/symbol/1/4782_district-12.png"
       }
     ]
   }
