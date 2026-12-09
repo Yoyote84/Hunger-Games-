@@ -347,6 +347,11 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   </section>;
 
   return <section className="content multiplayer-content" hidden={!active}>
+    <div className="national-switchboard" aria-label="Réseau national de Panem">
+      <div className="national-switchboard-brand"><span>CAPITOL TV</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
+      <div className="national-switchboard-core"><span>{session ? "CODE DE TRANSMISSION" : "SIGNAL EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>
+      <div className="national-switchboard-lights"><i /><i /><i /><span>CANAL 05</span><b>EN LIGNE</b></div>
+    </div>
     <div className="page-heading"><div><div className="eyebrow">CANAL 05 · RÉSEAU NATIONAL DE PANEM</div><h1>Le réseau de <em>Panem.</em></h1><p>Ouvre une édition ou rejoins une transmission existante. Tributs, mentors et observateurs partagent la même arène.</p></div></div>
     {!session ? <>
       <section className="panel-card multiplayer-card">
