@@ -5,6 +5,11 @@ export const metadata: Metadata = {
   title: "L’Expiation — Hunger Games Multiplayer",
   description: "L’Expiation : crée tes tributs et partage une simulation multijoueur des Jeux de Panem.",
   applicationName: "L’Expiation",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "192x192" }],
+    apple: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "192x192" }]
+  },
   appleWebApp: { capable: true, title: "L’Expiation", statusBarStyle: "black-translucent" }
 };
 
