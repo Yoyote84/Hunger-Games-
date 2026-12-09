@@ -408,8 +408,8 @@
 }
 @media (max-width:760px) {
   .panem-capitol-station {
-    grid-template-columns:minmax(0,1fr); grid-template-rows:60px auto minmax(0,1fr) 82px;
-    grid-template-areas:"header" "left" "screen" "console"; min-height:100svh; overflow:visible;
+    grid-template-columns:minmax(0,1fr); grid-template-rows:60px auto auto minmax(0,1fr) 82px;
+    grid-template-areas:"header" "left" "right" "screen" "console"; min-height:100svh; overflow:visible;
   }
   .panem-room-vector { position:absolute; height:100%; min-height:100%; }
   .panem-broadcast-header { grid-template-columns:minmax(0,1fr) auto; gap:6px; min-height:60px; padding:0 10px; }
@@ -422,7 +422,7 @@
   .panem-broadcast-status { font-size:5px; letter-spacing:.06em; }
   .panem-channel-bank { flex-direction:row; justify-content:flex-start; gap:6px; padding:7px 8px; overflow-x:auto; scrollbar-width:thin; border-bottom:1px solid rgba(196,164,111,.3); background:rgba(11,19,24,.92); }
   .panem-channel-bank--left { grid-area:left; }
-  .panem-channel-bank--right { grid-area:left; }
+  .panem-channel-bank--right { grid-area:right; }
   .panem-channel-monitor { width:82px; flex:0 0 82px; padding:3px; gap:3px; }
   .panem-channel-monitor-glass { aspect-ratio:1.7; border-width:3px; border-radius:4px; }
   .panem-channel-monitor-copy { padding:0 2px; }
@@ -477,7 +477,11 @@
   .panem-program-content .settings-row p { font-size:9px; }
 }
 @media (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
-  .panem-capitol-station { grid-template-columns:100px minmax(0,1fr) 100px; grid-template-rows:44px minmax(0,1fr) 64px; }
+  .panem-capitol-station { grid-template-columns:100px minmax(0,1fr) 100px; grid-template-rows:44px minmax(0,1fr) 64px; grid-template-areas:"header header header" "left screen right" "console console console"; }
+  .panem-channel-bank { flex-direction:column; gap:6px; padding:4px; overflow-x:hidden; overflow-y:auto; }
+  .panem-channel-bank--left { grid-area:left; }
+  .panem-channel-bank--right { grid-area:right; }
+  .panem-channel-monitor { width:100%; flex:0 0 auto; }
   .panem-broadcast-header { min-height:44px; }
   .panem-broadcast-identity img { width:27px; height:27px; flex-basis:27px; }
   .panem-broadcast-station strong { font-size:8px; }
