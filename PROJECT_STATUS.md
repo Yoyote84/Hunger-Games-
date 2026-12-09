@@ -389,3 +389,13 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 2. Configurer un export complet régulier hors site ; l'archive des simulations ne remplace pas le backup de la base.
 3. Effectuer un parcours réel mobile/ordinateur et deux appareils, puis vérifier une vraie partie terminée et son archive.
 4. Valider le rétablissement après déconnexion, les sponsors, le canon et les vidéos d'introduction.
+
+
+## Identité visuelle — arrière-plan de l'introduction — 9 décembre 2026
+
+- L'image personnelle `public/media/Images fond.jpg` est conservée à son emplacement et utilisée comme arrière-plan plein écran de l'écran d'introduction.
+- Un voile sombre en dégradé est superposé pour préserver la lisibilité du titre, des commandes et des informations sur la vidéo.
+- La vidéo d'introduction, les commandes d'entrée/passage, le son et les choix d'ambiance restent inchangés.
+- Modification CSS isolée dans `app/globals.css` ; aucun changement du moteur narratif, des personnages, des sauvegardes ou du multijoueur.
+- Travail réalisé sur `design/intro-background-jpg` à partir de la branche `main` au commit `cc0d1e790cc10855509b39c5a8ef06b26ea10925`.
+- Vérifications de compilation et tests de CI à effectuer avant intégration ; l'affichage réel sur Android reste à contrôler après publication.

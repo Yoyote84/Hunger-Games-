@@ -316,3 +316,11 @@
 - GitHub Actions #85 : TypeScript réussi, 36/36 tests narratifs réussis, build Next.js réussi.
 - Vercel : déploiement Production READY sur le commit `3e539f6c6e8b5cbcf401455a9a182bde0e46c122`.
 - Test réel à deux appareils restant à faire ; l'étape 5 reste ouverte.
+
+
+## 2026-12-09 — Image de fond personnalisée pour l'introduction
+
+- Utilisation de `public/media/Images fond.jpg` comme image d'arrière-plan plein écran de l'intro.
+- Ajout d'un voile en dégradé pour garder le texte et les commandes lisibles sur l'image.
+- La vidéo d'introduction et ses commandes ne sont pas modifiées.
+- Aucun code du moteur de jeu ou du multijoueur n'a été changé.

@@ -189,3 +189,10 @@ Les huit fonctions privilégiées d'écriture ont été déplacées dans le sch�
 L'étape 6 dispose désormais de l'archive serveur, de l'historique en direct, de statistiques cumulées et d'un palmarès des vainqueurs sur les 30 dernières éditions. Les huit fonctions privilégiées sont privées ; le client conserve les RPC publiques sous forme de relais invoker. CI #101 et #102 sont réussies.
 
 La publication du dernier palmarès sur Vercel est en attente d'une limite temporaire de déploiement (plus de 100 tentatives en 24 h). Le déploiement READY actuellement connu contient déjà l'écran d'historique mais pas le palmarès. La finalisation reste ouverte jusqu'au déploiement et aux essais réels. L'export complet hors site de la base Supabase reste également à configurer.
+
+
+## 2026-12-09 — Chantier d'identité visuelle
+
+- L'écran d'introduction utilise désormais l'image `public/media/Images fond.jpg` comme décor plein écran, avec un voile de contraste.
+- Le chantier est limité à la présentation : il ne remplace aucune fonctionnalité du jeu.
+- À valider après intégration : CI, affichage responsive sur téléphone/ordinateur, contraste sur l'image réelle et lecture de la vidéo.
