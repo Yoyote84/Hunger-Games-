@@ -300,3 +300,12 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [x] GitHub Actions #65 sur le commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi.
 - [x] Vercel : statut success sur ce même commit.
 - [ ] Essai tactile réel sur Android et ordinateur ; le statut des tests navigateur reste en attente.
+
+
+## Correction du roster en ligne — 9 décembre 2026
+
+Le défaut venait de la création de salon : l'application transmettait à Supabase tout le jeu local de l'organisateur, y compris d'anciens personnages. Une nouvelle salle démarre maintenant avec une liste vide, deux tributs minimum, puis uniquement les fiches explicitement créées pour cette partie. Le nombre d'emplacements augmente avec les inscriptions. La sauvegarde hors ligne reste dans sa propre clé locale ; l'état de chaque salle utilise une clé distincte. Le salon affiche séparément les personnes connectées et les tributs inscrits.
+
+Deux tests ont été ajoutés : isolation d'une sauvegarde locale de 13 personnages, puis lancement d'une simulation à exactement deux tributs en ligne. L'exécution CI et le déploiement restent à confirmer.
+
+**Attention aux salons déjà créés :** leur état enregistré n'est pas modifié automatiquement, afin de ne pas effacer une partie ou son historique. Pour bénéficier de cette correction, il faudra créer une nouvelle salle après le déploiement.

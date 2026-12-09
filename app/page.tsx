@@ -133,12 +133,14 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     try {
-      if (game.settings.autoSave) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
-      else window.localStorage.removeItem(STORAGE_KEY);
+      // Une partie en ligne a sa propre clé locale ; la sauvegarde hors ligne reste intacte.
+      const storageKey = multiplayerSession ? STORAGE_KEY + ":room:" + multiplayerSession.roomId : STORAGE_KEY;
+      if (game.settings.autoSave) window.localStorage.setItem(storageKey, JSON.stringify(game));
+      else window.localStorage.removeItem(storageKey);
     } catch {
       setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
     }
-  }, [game, ready]);
+  }, [game, ready, multiplayerSession?.roomId]);
 
   useEffect(() => {
     if (!appearanceReady) return;

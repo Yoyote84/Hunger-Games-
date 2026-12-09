@@ -228,6 +228,19 @@ export function createInitialGame(): GameState {
 }
 
 /**
+ * Une nouvelle salle en ligne ne récupère jamais le roster local de l'organisateur.
+ * Elle démarre à deux participants minimum ; les fiches créées dans cette salle
+ * remplissent ensuite la liste et font augmenter la limite automatiquement.
+ */
+export function createMultiplayerRoomGame(source: GameState): GameState {
+  return {
+    settings: { ...source.settings, tributeLimit: 2 },
+    tributes: [],
+    simulation: null
+  };
+}
+
+/**
  * Inscrit un tribut venant d'un compte joueur dans le roster commun.
  * Les emplacements vides du roster sont remplis en priorité. Si tous les
  * emplacements sont occupés, le nombre de participants augmente jusqu'à 48.

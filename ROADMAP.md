@@ -133,3 +133,12 @@ La version locale implémente déjà le choix unique d'un district par navigateu
 ## Précision sur les transferts de crédits — 0.6.3
 
 Après élimination complète de son district, un mentor peut transférer des crédits à n'importe quel autre mentor représenté dans la partie, même si le district du destinataire est déjà éliminé. Le destinataire conserve ce fonds et peut l'utiliser pour soutenir des tributs encore vivants d'autres districts. Cette règle est couverte par un test dédié.
+
+
+## Correctif multijoueur — 9 décembre 2026
+
+- Une nouvelle salle commence avec un roster vide ; les anciennes fiches locales ne sont plus importées dans la partie.
+- Deux tributs minimum ; le nombre s'ajuste lorsque les personnages de cette salle sont inscrits.
+- Sauvegarde hors ligne séparée de la sauvegarde propre à chaque salle.
+- Le salon différencie les personnes connectées des tributs présents dans l'arène.
+- Tests ajoutés ; validation CI, déploiement et test réel à deux appareils encore requis.

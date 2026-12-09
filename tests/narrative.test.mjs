@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
-import { createInitialGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, parseGame, registerPlayerTribute } from "../lib/model.ts";
+import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, parseGame, registerPlayerTribute } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
@@ -452,6 +452,36 @@ test("une fiche joueur complète conserve portrait, statistiques, traits et rela
   assert.deepEqual(restored.tributes[0], tribute);
 });
 
+
+
+test("une nouvelle salle multijoueur n'importe aucun personnage de la sauvegarde locale", () => {
+  const offlineGame = {
+    ...createInitialGame(),
+    settings: { ...DEFAULT_SETTINGS, tributeLimit: 13 },
+    tributes: makeTributes(13),
+    simulation: null
+  };
+  const roomGame = createMultiplayerRoomGame(offlineGame);
+  assert.deepEqual(roomGame.tributes, []);
+  assert.equal(roomGame.settings.tributeLimit, 2);
+  assert.equal(roomGame.simulation, null);
+});
+
+test("une salle en ligne avec deux personnages créés lance exactement deux tributs", () => {
+  let roomGame = createMultiplayerRoomGame(createInitialGame());
+  for (let index = 0; index < 2; index += 1) {
+    roomGame = registerPlayerTribute(roomGame, {
+      ...emptyTribute(index + 1),
+      id: "online-player-" + (index + 1),
+      name: "Joueur en ligne " + (index + 1)
+    });
+  }
+  assert.equal(roomGame.settings.tributeLimit, 2);
+  assert.equal(roomGame.tributes.length, 2);
+  const simulation = startSimulation(roomGame.tributes.filter((tribute) => tribute.selectedForGame));
+  assert.equal(simulation.roster.length, 2);
+  assert.deepEqual(simulation.roster.map((entry) => entry.tributeId), ["online-player-1", "online-player-2"]);
+});
 
 test("les joueurs remplacent automatiquement les emplacements vides des 12 tributs", () => {
   let game = createInitialGame();

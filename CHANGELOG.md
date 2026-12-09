@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 2026-12-09 — Isolation du roster des parties multijoueurs
+
+- Une nouvelle salle ne reprend plus les personnages de la sauvegarde locale de l'organisateur.
+- Le roster en ligne démarre vide avec deux participants minimum ; les inscriptions réelles déterminent ensuite le nombre de tributs.
+- Les sauvegardes hors ligne et les états des salles sont stockés séparément sur l'appareil.
+- Le salon distingue désormais le nombre de personnes connectées du nombre de tributs réellement inscrits.
+- Ajout de tests couvrant une ancienne sauvegarde locale de 13 personnages et une nouvelle partie avec exactement deux tributs.
+
+
 ## 2026-12-08 — Initialisation du depot et base applicative 0.2.1
 
 - Initialisation du depot GitHub Hunger-Games-.
