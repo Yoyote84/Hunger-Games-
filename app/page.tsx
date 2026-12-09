@@ -54,6 +54,8 @@ export default function Home() {
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
   const [introLeaving, setIntroLeaving] = useState(false);
+  const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "tuning" | "title">("blackout");
+  const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [introMuted, setIntroMuted] = useState(true);
   const [autoPaused, setAutoPaused] = useState(false);
   const [cannonSoundEnabled, setCannonSoundEnabled] = useState(false);
@@ -112,6 +114,20 @@ export default function Home() {
   useEffect(() => {
     setIntroVideoSrc(chooseIntroVideo());
   }, []);
+
+  useEffect(() => {
+    if (!appearanceReady || !introEnabled || !introVisible) return;
+
+    if (introPhase === "blackout") {
+      const timeout = window.setTimeout(() => setIntroPhase("broadcast"), 3000);
+      return () => window.clearTimeout(timeout);
+    }
+
+    if (introPhase === "tuning") {
+      const timeout = window.setTimeout(() => setIntroPhase("title"), 3000);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [appearanceReady, introEnabled, introVisible, introPhase]);
 
   useEffect(() => {
     if (!ready) return;
@@ -495,6 +511,12 @@ export default function Home() {
       }
     };
     reader.readAsText(file);
+  }
+
+  function startChannelChange() {
+    if (introPhase !== "broadcast") return;
+    introVideo.current?.pause();
+    setIntroPhase("tuning");
   }
 
   function closeIntro() {
@@ -1607,91 +1629,123 @@ export default function Home() {
       )}
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
       {introEnabled && introVisible && (
-        <section className={introLeaving ? "intro-screen is-leaving" : "intro-screen"} data-theme={siteTheme} role="dialog" aria-modal="true" aria-label="Introduction de L’Expiation">
-          <div className="intro-grain" aria-hidden="true" />
-          <div className="intro-topline">
-            <span>L’EXPIATION <b>·</b> PANEM</span>
-            <span>ARCHIVES OFFICIELLES <b>·</b> 001</span>
-          </div>
-
-          <div className="intro-layout">
-            <div className="intro-copy">
-              <div className="intro-sun-seal" aria-hidden="true"><img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="" /><span>✦</span></div>
-              <div className="intro-transmission-line"><i /> <span>TRANSMISSION EN DIRECT</span><b>50e ÉDITION</b></div>
-              <p className="intro-kicker">TRANSMISSION OFFICIELLE DE L’EXPIATION</p>
-              <h1>LE SOLEIL SE LÈVE.<br /><em>LA MOISSON COMMENCE.</em></h1>
-              <p className="intro-description">Bienvenue dans L’Expiation. Crée tes tributs, réunis tes districts et assiste à une édition des Jeux dont le récit est entièrement imprévisible.</p>
-              <div className="intro-actions">
-                <button className="intro-enter-button" onClick={closeIntro}>Entrer dans L’Expiation <span>→</span></button>
-                <button className="intro-skip-button" onClick={closeIntro}>Passer l'introduction</button>
-              </div>
-              <div className="intro-motto"><span>ORDRE</span><i>✦</i><span>PROSPERITE</span><i>✦</i><span>UNITE</span></div>
-            </div>
-
-            <div className="intro-media-card">
-              <div className="intro-tv">
-                <div className="intro-tv-screen-bezel">
-                  <div className="intro-video-frame">
-                    {introVideoSrc && !introVideoUnavailable ? (
-                      <video
-                        key={introVideoSrc}
-                        ref={introVideo}
-                        className="intro-video"
-                        autoPlay
-                        muted={introMuted}
-                        loop
-                        playsInline
-                        preload="auto"
-                        onError={() => {
-                          if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
-                            setIntroVideoSrc("/media/Intro_HungerGames.mp4");
-                          } else {
-                            setIntroVideoUnavailable(true);
-                          }
-                        }}
-                      >
-                        <source src={introVideoSrc} type="video/mp4" />
-                      </video>
-                    ) : (
-                      <div className="intro-video-fallback">
-                        <div className="fallback-sun" />
-                        <div className="fallback-spire" />
-                        <span>{introVideoSrc ? "TRANSMISSION EN ATTENTE" : "SELECTION DE LA TRANSMISSION"}</span>
-                        <small>{introVideoSrc ? "Cette archive ne peut pas etre lue. La video originale est utilisee en secours." : "Une archive de Panem est en cours de selection."}</small>
-                      </div>
-                    )}
-                    <div className="intro-video-vignette" aria-hidden="true" />
+        <section
+          className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
+          data-theme={siteTheme}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Introduction de L’Expiation"
+        >
+          <div className="crt-tube">
+            {introPhase === "broadcast" && (
+              <div className="crt-broadcast">
+                {introVideoSrc && !introVideoUnavailable ? (
+                  <video
+                    key={introVideoSrc}
+                    ref={introVideo}
+                    className="crt-broadcast-video"
+                    autoPlay
+                    muted={introMuted}
+                    playsInline
+                    preload="auto"
+                    onPlay={() => setIntroPlaybackStarted(true)}
+                    onEnded={startChannelChange}
+                    onError={() => {
+                      if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
+                        setIntroVideoSrc("/media/Intro_HungerGames.mp4");
+                        setIntroPlaybackStarted(false);
+                      } else {
+                        setIntroVideoUnavailable(true);
+                      }
+                    }}
+                  >
+                    <source src={introVideoSrc} type="video/mp4" />
+                  </video>
+                ) : (
+                  <div className="crt-broadcast-fallback" role="status">
+                    <span>TRANSMISSION INTERROMPUE</span>
+                    <small>L’archive ne peut pas être lue sur cet appareil.</small>
                   </div>
+                )}
+
+                <div className="crt-broadcast-header" aria-hidden="true">
+                  <span>CAPITOL TELEVISION</span>
+                  <strong>50e ÉDITION</strong>
                 </div>
-                <div className="intro-tv-control-panel">
-                  <div className="intro-tv-speaker" aria-hidden="true" />
-                  <span className="intro-tv-channel" aria-hidden="true">01 · PANEM</span>
-                  <div className="intro-tv-knobs">
-                    <span className="intro-tv-knob" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className="intro-tv-knob intro-tv-sound-button"
-                      onClick={toggleIntroSound}
-                      disabled={!introVideoSrc || introVideoUnavailable}
-                      aria-label={introMuted ? "Activer le son" : "Couper le son"}
-                      aria-pressed={!introMuted}
-                      title={introMuted ? "Activer le son" : "Couper le son"}
-                    >
-                      <span aria-hidden="true">{introMuted ? "◖" : "◗"}</span>
-                    </button>
-                  </div>
-                  <span className="intro-tv-power" aria-hidden="true"><i /> SOUS TENSION</span>
-                  <span className="intro-tv-model" aria-hidden="true">CAPITOL TV</span>
+
+                {!introPlaybackStarted && !introVideoUnavailable && (
+                  <button
+                    className="crt-play-button"
+                    type="button"
+                    onClick={() => {
+                      const playback = introVideo.current?.play();
+                      if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
+                    }}
+                  >
+                    Lancer la transmission
+                  </button>
+                )}
+
+                <div className="crt-broadcast-controls">
+                  <button
+                    className="crt-sound-button"
+                    type="button"
+                    onClick={toggleIntroSound}
+                    disabled={!introVideoSrc || introVideoUnavailable}
+                    aria-label={introMuted ? "Activer le son" : "Couper le son"}
+                    aria-pressed={!introMuted}
+                  >
+                    {introMuted ? "SON : COUPÉ" : "SON : ACTIVÉ"}
+                  </button>
+                  <button className="crt-skip-button" type="button" onClick={startChannelChange}>
+                    Passer <span aria-hidden="true">»</span>
+                  </button>
                 </div>
               </div>
-            </div>
+            )}
+
+            {introPhase === "tuning" && (
+              <div className="crt-tuning" aria-live="polite">
+                <div className="crt-tuning-noise" aria-hidden="true" />
+                <div className="crt-tuning-beam" aria-hidden="true" />
+                <div className="crt-tuning-label">
+                  <span>CHANGEMENT DE CHAÎNE</span>
+                  <strong>02</strong>
+                  <small>RECHERCHE DU SIGNAL</small>
+                </div>
+              </div>
+            )}
+
+            {introPhase === "title" && (
+              <div className="crt-title-screen">
+                <video
+                  className="crt-title-video"
+                  src="/media/Rue-fond.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-hidden="true"
+                />
+                <div className="crt-title-shade" aria-hidden="true" />
+                <div className="crt-title-content">
+                  <p className="crt-title-overline">PANEM · TRANSMISSION OFFICIELLE</p>
+                  <h1>{brandTitle}</h1>
+                  <p className="crt-title-subtitle">{brandSubtitle}</p>
+                  <button className="crt-enter-button" type="button" onClick={closeIntro}>
+                    Entrer dans L’Expiation <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                <span className="crt-channel-label">CH 02 · PANEM</span>
+              </div>
+            )}
           </div>
 
-          <div className="intro-bottomline">
-            <span>L’EXPIATION · MULTIJOUEUR</span>
-            <span>LE SPECTACLE COMMENCE A L'AUBE</span>
-            <span>50<sup>e</sup> EDITION <b>·</b> PANEM</span>
-          </div>
+          <div className="crt-glass-reflection" aria-hidden="true" />
+          <div className="crt-scanlines" aria-hidden="true" />
+          <div className="crt-rgb-fringe" aria-hidden="true" />
+          <div className="crt-vignette" aria-hidden="true" />
         </section>
       )}
     </main>
