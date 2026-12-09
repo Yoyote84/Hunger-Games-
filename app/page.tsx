@@ -1067,6 +1067,7 @@ export default function Home() {
           <div className="breadcrumb">{gameMode === "solo" ? "PARTIE SOLO" : "PARTIE MULTIJOUEUR"} <span>/</span> {activeTab === "dashboard" ? "ACCUEIL" : activeTab === "foundation" ? "FONDATION" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "SALON" : "PARAMETRES"}</div>
           <div className="topbar-right">
             <span className="save-label"><span className="status-dot" /> {ready ? gameMode === "solo" ? "Sauvegarde solo" : multiplayerSession ? "Partie synchronisée" : "Mode multijoueur" : "Chargement..."}</span>
+            {gamepadConnected && <span className="gamepad-indicator">MANETTE ACTIVE</span>}
             <span className="avatar-organizer">{multiplayerSession?.role === "joueur" ? "M" : multiplayerSession?.role === "spectateur" ? "S" : "O"}</span>
             <span className="organizer-name">{multiplayerSession?.role === "joueur" ? "Mentor" : multiplayerSession?.role === "spectateur" ? "Spectateur" : "Organisateur"}</span>
           </div>

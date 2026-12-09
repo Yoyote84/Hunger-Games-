@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test:narrative": "node --experimental-strip-types --test tests/narrative.test.mjs",
     "test:finalization": "node --test tests/finalization.test.mjs",
-    "test:districts": "node --experimental-strip-types --test tests/districts.test.mjs"
+    "test:districts": "node --experimental-strip-types --test tests/districts.test.mjs",
+    "test:multiplayer": "node --test tests/multiplayer.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",
