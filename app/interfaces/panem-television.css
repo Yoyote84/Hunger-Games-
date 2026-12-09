@@ -183,11 +183,11 @@
 .panem-program-content .capitol-tv-program>small { color:#a9a18f; font:11px/1.45 Georgia,serif; }
 .panem-program-content .capitol-tv-program>b { color:#d6b87f; font:800 7px Arial,sans-serif; letter-spacing:.1em; }
 .panem-program-content .capitol-tv-district-network { margin-top:15px; padding:13px 0; border:0; border-bottom:1px solid rgba(190,160,110,.42); border-radius:0; background:transparent; box-shadow:none; }
-.panem-program-content .capitol-tv-district-list { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; }
-.panem-program-content .capitol-tv-district { min-width:0; display:grid; grid-template-rows:auto 52px auto; justify-items:center; align-items:center; gap:4px; padding:6px 2px 5px; border:1px solid transparent; border-radius:0; background:transparent; color:#d7c7a8; }
+.panem-program-content .capitol-tv-district-list { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+.panem-program-content .capitol-tv-district { min-width:0; display:grid; grid-template-rows:16px 96px auto; justify-items:center; align-items:center; gap:4px; padding:7px 3px 6px; border:1px solid transparent; border-radius:0; background:transparent; color:#d7c7a8; }
 .panem-program-content .capitol-tv-district.active { border-color:#d0ad73; background:rgba(203,171,113,.12); box-shadow:none; }
 .panem-program-content .capitol-tv-district>span { color:#d8c49d; font:700 10px Georgia,serif; }
-.panem-program-content .capitol-tv-district-seal { width:48px; height:48px; object-fit:contain; background:#1b2224; border:1px solid #736247; filter:none; }
+.panem-program-content .capitol-tv-district-seal { width:70px; height:94px; object-fit:contain; background:#17252b; border:1px solid #a48a61; filter:none; }
 .panem-program-content .capitol-tv-district small { overflow:hidden; max-width:100%; color:#a99d85; font:700 6px Arial,sans-serif; letter-spacing:.08em; text-overflow:ellipsis; }
 .panem-program-content .capitol-tv-selected-district { display:flex; align-items:center; gap:13px; margin-top:10px; padding:10px 0 0; border:0; border-top:1px solid rgba(181,151,102,.28); border-radius:0; background:transparent; }
 .panem-program-content .capitol-tv-selected-mark { width:64px; height:64px; flex:0 0 64px; padding:4px; border:1px solid #9b8054; border-radius:0; background:#19252b; }
@@ -248,10 +248,10 @@
 .panem-program-content .district-tuning-console { display:grid; grid-template-columns:minmax(225px,.58fr) minmax(0,1.42fr); gap:14px; margin-top:14px; }
 .panem-program-content .district-frequency-bank { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:3px; padding:10px; border:1px solid #66583f; border-radius:0; background:linear-gradient(145deg,#1c3038,#101a20); box-shadow:none; }
 .panem-program-content .district-frequency-heading { grid-column:1/-1; padding:0 0 7px; border-bottom:1px solid rgba(185,155,108,.35); color:#b9a782; font:800 7px Arial,sans-serif; letter-spacing:.16em; }
-.panem-program-content .district-frequency { min-width:0; min-height:72px; display:grid; grid-template-columns:21px 48px minmax(0,1fr); align-items:center; gap:5px; padding:5px 4px; border:0; border-bottom:1px solid rgba(185,155,108,.2); border-radius:0; background:transparent; color:#e5d6b9; text-align:left; }
+.panem-program-content .district-frequency { min-width:0; min-height:84px; display:grid; grid-template-columns:21px 56px minmax(0,1fr); align-items:center; gap:6px; padding:5px 4px; border:0; border-bottom:1px solid rgba(185,155,108,.2); border-radius:0; background:transparent; color:#e5d6b9; text-align:left; }
 .panem-program-content .district-frequency:hover,.panem-program-content .district-frequency.selected { background:rgba(204,174,119,.1); box-shadow:inset 2px 0 var(--district-accent); }
 .panem-program-content .district-frequency>b { color:#ddc697; font:500 13px Georgia,serif; }
-.panem-program-content .district-frequency-seal { width:46px; height:46px; object-fit:contain; border:1px solid #776348; border-radius:0; background:#192126; }
+.panem-program-content .district-frequency-seal { width:52px; height:72px; object-fit:contain; border:1px solid #776348; border-radius:0; background:#192126; }
 .panem-program-content .district-frequency>span { min-width:0; display:grid; gap:4px; }
 .panem-program-content .district-frequency>span strong { color:#e4d5b9; font:700 7px Arial,sans-serif; }
 .panem-program-content .district-frequency>span small { color:#aa9d83; font:700 6px Arial,sans-serif; }
@@ -264,7 +264,7 @@
 .panem-program-content .district-receiver-image-title strong { color:#f0dfc0; font:500 38px Georgia,serif; }
 .panem-program-content .district-receiver-information { padding:13px 16px; background:linear-gradient(90deg,rgba(25,41,48,.96),rgba(15,25,31,.96)); }
 .panem-program-content .district-receiver-heading { gap:14px; }
-.panem-program-content .district-receiver-symbol { width:92px; height:92px; flex:0 0 92px; padding:5px; border:1px solid #9d8055; border-radius:0; background:#20292b; }
+.panem-program-content .district-receiver-symbol { width:106px; height:150px; flex:0 0 106px; padding:5px; border:1px solid #9d8055; border-radius:0; background:#20292b; }
 .panem-program-content .district-receiver-symbol img { width:100%; height:100%; object-fit:contain; }
 .panem-program-content .district-receiver-heading h2 { color:#ecddc2; font:500 25px Georgia,serif; }
 .panem-program-content .district-receiver-heading p { color:#b2aa99; font:11px/1.45 Georgia,serif; }
@@ -456,14 +456,16 @@
   .panem-program-content .capitol-tv-programmes-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .panem-program-content .capitol-tv-program { min-height:116px; border-bottom:1px solid rgba(183,153,103,.3); }
   .panem-program-content .capitol-tv-district-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .panem-program-content .capitol-tv-district-seal { width:52px; height:52px; }
+  .panem-program-content .capitol-tv-district { grid-template-rows:14px 78px auto; }
+  .panem-program-content .capitol-tv-district-seal { width:58px; height:76px; }
   .panem-program-content .archive-channel-guide { grid-template-columns:1fr 1fr; }
   .panem-program-content .archive-guide-heading { grid-column:1/-1; }
   .panem-program-content .archive-program { border-top:1px solid rgba(185,155,108,.3); }
   .panem-program-content .district-tuning-console { grid-template-columns:1fr; }
   .panem-program-content .district-frequency-bank { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .panem-program-content .district-frequency { min-height:65px; grid-template-columns:17px 38px minmax(0,1fr); }
-  .panem-program-content .district-frequency-seal { width:36px; height:36px; }
+  .panem-program-content .district-frequency { min-height:70px; grid-template-columns:16px 42px minmax(0,1fr); }
+  .panem-program-content .district-frequency-seal { width:38px; height:62px; }
+  .panem-program-content .district-receiver-symbol { width:78px; height:112px; flex-basis:78px; }
   .panem-program-content .district-receiver-screen { min-height:210px; }
   .panem-program-content .reaping-poster { grid-template-columns:1fr; }
   .panem-program-content .reaping-feature { min-height:230px; }
