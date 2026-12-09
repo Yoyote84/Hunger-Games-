@@ -331,3 +331,11 @@
 - Les styles Capitole, District 12 et Arène écrasaient chacun l'arrière-plan commun de l'introduction.
 - Chaque thème réutilise maintenant l'image `/media/Images%20fond.jpg` en conservant sa teinte et son voile de lisibilité.
 - La vidéo et les commandes de l'introduction restent intactes.
+
+
+## 2026-12-09 — Hébergement alternatif Cloudflare Pages
+
+- Ajout d'une configuration de test Next.js `output: export` pour générer le dossier `out/` et une version hébergeable en statique.
+- Ajout de `DEPLOY_CLOUDFLARE.md` avec les étapes de connexion GitHub, les variables Supabase, les quotas et les essais de validation.
+- Préparation isolée dans `hosting/cloudflare-pages-static-export` ; le déploiement Vercel et ses fonctionnalités sont préservés.
+- Pas de bascule déclarée : le build statique et le test réel à deux appareils restent à réussir.
