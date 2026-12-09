@@ -344,9 +344,9 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   if (!isSupabaseConfigured()) return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
-      <div className="national-switchboard-brand"><span>CAPITOL TV</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
-      <div className="national-switchboard-core"><span>SIGNAL EN ATTENTE</span><strong>PANEM</strong><small>CANAL DE TRANSMISSION INDISPONIBLE</small></div>
-      <div className="national-switchboard-lights"><i /><i /><i /><span>CANAL 05</span><b>HORS LIGNE</b></div>
+      <div className="national-switchboard-brand"><span>SYSTÈME CENTRAL DU CAPITOLE</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
+      <div className="national-switchboard-core"><span>LIAISON EN ATTENTE</span><strong>PANEM</strong><small>CONNEXION AU RÉSEAU INDISPONIBLE</small></div>
+      <div className="national-switchboard-lights"><i /><i /><i /><span>PORT 05</span><b>HORS LIGNE</b></div>
     </div>
     <section className="network-access-board">
       <span className="eyebrow">LIAISON ENTRE DISTRICTS</span><h2>Le réseau de Panem attend sa liaison.</h2>
@@ -357,11 +357,11 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
-      <div className="national-switchboard-brand"><span>CAPITOL TV</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
-      <div className="national-switchboard-core"><span>{session ? "CODE DE TRANSMISSION" : "SIGNAL EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>
-      <div className="national-switchboard-lights"><i /><i /><i /><span>CANAL 05</span><b>EN LIGNE</b></div>
+      <div className="national-switchboard-brand"><span>SYSTÈME CENTRAL DU CAPITOLE</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
+      <div className="national-switchboard-core"><span>{session ? "CODE DE SESSION" : "LIAISON EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>
+      <div className="national-switchboard-lights"><i /><i /><i /><span>PORT 05</span><b>EN LIGNE</b></div>
     </div>
-    <header className="network-station-heading"><div><span className="eyebrow">CANAL 05 · LIAISONS INTERRÉGIONALES</span><h1>Le réseau <em>national.</em></h1><p>Une fréquence commune relie l’organisateur, les tributs, les mentors et les observateurs.</p></div><div className="network-station-seal"><span>05</span><small>RÉSEAU<br />PANEM</small></div></header>
+    <header className="network-station-heading"><div><span className="eyebrow">PORT 05 · LIAISONS INTERRÉGIONALES</span><h1>Le réseau <em>national.</em></h1><p>Une liaison commune relie l’organisateur, les tributs, les mentors et les observateurs.</p></div><div className="network-station-seal"><span>05</span><small>RÉSEAU<br />PANEM</small></div></header>
     {!session ? <>
       <section className="network-access-board">
         <span className="eyebrow">IDENTITÉ DU CITOYEN</span><label className="multiplayer-field">Nom de transmission<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
@@ -372,7 +372,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
       </section>
     </> : <>
       <section className="network-session-board">
-        <div className="network-session-heading"><div><span className="eyebrow">CODE DE TRANSMISSION · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
+        <div className="network-session-heading"><div><span className="eyebrow">CODE DE SESSION · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
         <div className="multiplayer-room-meta"><span>{members.length} citoyen(s) relié(s) au réseau</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) enregistrés pour l’arène</span><span>{session.role==="organisateur"?"Tu assures la régie de cette édition.":session.role==="joueur"?"Tu présentes ton tribut et participes comme mentor.":"Tu observes la transmission."}</span></div>
         <div className="network-member-frequency-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Régie du Capitole":member.role==="joueur"?"Tribut / mentor":"Observateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de parachutage</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
