@@ -819,7 +819,7 @@ export default function Home() {
           onSponsorRequest={queueSponsorRequest}
           onPlayerTribute={importPlayerTribute}
           onOwnTribute={setPlayerTribute}
-          onOpenTributes={() => setActiveTab("tributes")}
+          onCreateTribute={addTribute}
         />
 
         {notice && (

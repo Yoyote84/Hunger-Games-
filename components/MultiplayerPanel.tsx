@@ -39,12 +39,12 @@ interface Props {
   onSponsorRequest: (request: SponsorRequest) => void;
   onPlayerTribute: (tribute: Tribute) => void;
   onOwnTribute: (tribute: Tribute | null) => void;
-  onOpenTributes: () => void;
+  onCreateTribute: () => void;
 }
 
 const SESSION_KEY = "hunger-games-multiplayer:room:v1";
 
-export default function MultiplayerPanel({ active, game, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onOpenTributes }: Props) {
+export default function MultiplayerPanel({ active, game, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onCreateTribute }: Props) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -262,7 +262,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
         <div className="multiplayer-room-meta"><span>{members.length} participant(s) inscrit(s)</span><span>{session.role==="organisateur"?"Tu contrôles le déroulement des Jeux.":session.role==="joueur"?"Tu inscris ton propre tribut et participes comme mentor.":"Tu observes la simulation."}</span></div>
         <div className="multiplayer-member-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Organisateur":member.role==="joueur"?"Joueur / mentor":"Spectateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de sponsors</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
-        {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p><button className="button button-primary" onClick={onOpenTributes}>{ownMember?.tribute ? "Modifier mon personnage" : "Ouvrir le créateur de personnage"}</button></div>}
+        {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p>{game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé. Tu pourras créer un personnage dans une nouvelle partie.</p> : <button className="button button-primary" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer mon personnage"}</button>}</div>}
         {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
         {session.role === "organisateur" && <p className="multiplayer-message">En tant qu'organisateur, garde cet onglet ouvert pour contrôler la simulation et traiter les demandes de sponsors.</p>}
       </section>
