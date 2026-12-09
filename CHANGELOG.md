@@ -324,3 +324,10 @@
 - Ajout d'un voile en dégradé pour garder le texte et les commandes lisibles sur l'image.
 - La vidéo d'introduction et ses commandes ne sont pas modifiées.
 - Aucun code du moteur de jeu ou du multijoueur n'a été changé.
+
+
+## 2026-12-09 — Correction de l'arrière-plan pour les trois thèmes
+
+- Les styles Capitole, District 12 et Arène écrasaient chacun l'arrière-plan commun de l'introduction.
+- Chaque thème réutilise maintenant l'image `/media/Images%20fond.jpg` en conservant sa teinte et son voile de lisibilité.
+- La vidéo et les commandes de l'introduction restent intactes.
