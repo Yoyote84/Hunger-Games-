@@ -1,6 +1,4 @@
-<!-- Exemple de bloc décoratif.
-     À insérer dans une section JSX de app/page.tsx.
-     Ce bloc n'appelle aucune fonction et ne modifie aucune règle. -->
+{/* Exemple de bloc décoratif. À insérer dans une section JSX. */}
 
 <section className="carte-annonce apparition-douce">
   <span className="carte-annonce__etiquette">MESSAGE DU CAPITOLE</span>
@@ -11,8 +9,7 @@
   </p>
 </section>
 
-<!-- Exemple d'un badge de district.
-     La couleur peut être changée dans la variable CSS. -->
+{/* Exemple d'un badge de district. La couleur se change dans la variable CSS. */}
 
 <span
   className="badge-district"
