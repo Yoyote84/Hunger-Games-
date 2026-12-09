@@ -304,7 +304,7 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 
 ## Correction du roster en ligne — 9 décembre 2026
 
-Le défaut venait de la création de salon : l'application transmettait à Supabase tout le jeu local de l'organisateur, y compris d'anciens personnages. Une nouvelle salle démarre maintenant avec une liste vide, deux tributs minimum, puis uniquement les fiches explicitement créées pour cette partie. Le nombre d'emplacements augmente avec les inscriptions. La sauvegarde hors ligne reste dans sa propre clé locale ; l'état de chaque salle utilise une clé distincte. Le salon affiche séparément les personnes connectées et les tributs inscrits.
+Le défaut venait de la création de salon : l'application transmettait à Supabase tout le jeu local de l'organisateur, y compris d'anciens personnages. Une nouvelle salle démarre maintenant avec une liste vide, deux tributs minimum, puis uniquement les fiches explicitement créées pour cette partie. Le nombre d'emplacements augmente avec les inscriptions. La sauvegarde hors ligne reste dans sa propre clé locale ; l'état de chaque salle utilise une clé distincte. Le salon affiche séparément les membres enregistrés dans la salle et les tributs inscrits. Le nombre de membres n'est pas une mesure de présence réseau instantanée.
 
 Deux tests ont été ajoutés : isolation d'une sauvegarde locale de 13 personnages, puis lancement d'une simulation à exactement deux tributs en ligne. L'exécution CI et le déploiement restent à confirmer.
 

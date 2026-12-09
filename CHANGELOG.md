@@ -5,7 +5,7 @@
 - Une nouvelle salle ne reprend plus les personnages de la sauvegarde locale de l'organisateur.
 - Le roster en ligne démarre vide avec deux participants minimum ; les inscriptions réelles déterminent ensuite le nombre de tributs.
 - Les sauvegardes hors ligne et les états des salles sont stockés séparément sur l'appareil.
-- Le salon distingue désormais le nombre de personnes connectées du nombre de tributs réellement inscrits.
+- Le salon distingue désormais le nombre de membres enregistrés du nombre de tributs réellement inscrits.
 - Ajout de tests couvrant une ancienne sauvegarde locale de 13 personnages et une nouvelle partie avec exactement deux tributs.
 - Vérification GitHub Actions #88 : TypeScript, 38 tests et build Next.js réussis ; déploiement Vercel Production READY.
 

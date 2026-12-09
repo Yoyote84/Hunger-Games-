@@ -140,7 +140,7 @@ Après élimination complète de son district, un mentor peut transférer des cr
 - Une nouvelle salle commence avec un roster vide ; les anciennes fiches locales ne sont plus importées dans la partie.
 - Deux tributs minimum ; le nombre s'ajuste lorsque les personnages de cette salle sont inscrits.
 - Sauvegarde hors ligne séparée de la sauvegarde propre à chaque salle.
-- Le salon différencie les personnes connectées des tributs présents dans l'arène.
+- Le salon différencie les membres enregistrés des tributs présents dans l'arène ; le suivi de présence réseau instantanée reste à développer.
 - Tests ajoutés ; validation CI, déploiement et test réel à deux appareils encore requis.
 
 
