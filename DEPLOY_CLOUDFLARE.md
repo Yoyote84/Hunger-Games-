@@ -1,54 +1,96 @@
-# Déploiement alternatif — Cloudflare Pages
+# Déploiement gratuit — Cloudflare Workers Static Assets
 
-Cette procédure prépare un deuxième hébergement gratuit pour le site sans supprimer Vercel. Le projet reste relié à GitHub ; les données et le multijoueur continuent d'utiliser Supabase.
+Le dépôt est préparé pour publier la version statique du site sur le Worker Cloudflare déjà créé, sans OpenNext et sans exécution de code Worker pour les pages du jeu. Vercel reste disponible comme solution de secours.
 
-## Pourquoi Cloudflare Pages
+## Architecture retenue
 
-Le projet est principalement une interface exécutée dans le navigateur :
-- `app/page.tsx` et le panneau multijoueur sont des composants client.
-- L'authentification invitée, les salons, les sauvegardes de parties et Supabase Realtime sont appelés depuis le navigateur.
-- Le dépôt ne contient pas de route API Next.js dans `app/api`.
+- Next.js utilise `output: "export"` et produit le site complet dans `out/`.
+- `wrangler.jsonc` déclare le Worker existant `hunger-games` et le dossier `./out` comme seuls assets statiques.
+- Aucun champ `main` ni script Worker applicatif n'est déclaré : Cloudflare sert directement les fichiers statiques.
+- Supabase Auth, PostgreSQL et Realtime sont utilisés directement par le navigateur ; ils ne passent pas par un Worker Cloudflare.
+- Cette configuration évite l'autoconfiguration Next.js/OpenNext qui avait créé le binding `WORKER_SELF_REFERENCE` vers `hunger-games-multiplayer`, inexistant sur le compte.
 
-La branche de test active l'export statique de Next.js. Cela produit des fichiers HTML, CSS et JavaScript dans `out/`, servis comme fichiers statiques. Les requêtes d'assets statiques Cloudflare Pages sont gratuites et illimitées ; les builds restent limités à 500 par mois sur le forfait Free, un build simultané, et 20 minutes par build. La limite est donc nettement différente de celle des déploiements Vercel Hobby, mais elle n'est pas « illimitée » pour les publications.
+Le nom `name` dans `wrangler.jsonc` doit rester exactement égal au Worker existant dans Cloudflare : `hunger-games`.
 
-## Créer le site Cloudflare Pages
+## Configuration Workers Builds
 
-1. Ouvrir https://dash.cloudflare.com/ et se connecter ou créer un compte gratuit.
-2. Ouvrir **Workers & Pages**, choisir **Create application**, puis **Pages** et **Connect to Git**.
-3. Autoriser l'application Cloudflare Workers & Pages sur GitHub et sélectionner `Yoyote84/Hunger-Games-`.
-4. Configurer le projet :
-   - Nom : `hunger-games-multiplayer` (ou un nom libre).
-   - Production branch : `main`.
-   - Framework preset : **Next.js (Static HTML Export)**.
-   - Build command : `npx next build`.
-   - Build output directory : `out`.
-   - Root directory : `/`.
-5. Ajouter les variables d'environnement de production :
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   
-   Utiliser les mêmes valeurs publiques déjà configurées pour le site actuel. Ne jamais ajouter la clé Supabase `service_role` dans les variables du navigateur.
-6. Lancer le premier déploiement. Cloudflare donne une adresse `*.pages.dev`.
-7. Tester l'accueil, la création d'une partie solo, la création d'un salon multijoueur, l'inscription d'un joueur depuis un second appareil, la synchronisation Realtime, les médias et la sauvegarde/historique.
-8. Ne remplacer le lien partagé aux joueurs qu'après validation complète. Garder Vercel en secours pendant la période d'essai.
+Le Worker Cloudflare est déjà relié au dépôt GitHub `Yoyote84/Hunger-Games-`. Dans **Workers & Pages → hunger-games → Settings → Builds**, utiliser :
 
-## Limites à connaître
+| Réglage | Valeur |
+| --- | --- |
+| Dépôt | `Yoyote84/Hunger-Games-` |
+| Branche de production | `hosting/cloudflare-pages-static-export` |
+| Répertoire racine | `/` |
+| Commande de build | `npm run build` |
+| Commande de déploiement | `npx wrangler deploy` |
+| Builds de prévisualisation | Désactivés pendant la validation |
 
-- Fichiers statiques : requêtes et bande passante gratuites et illimitées sur Pages.
-- Builds : 500 par mois sur Free, un à la fois, délai maximal de 20 minutes.
-- Fichiers : 20 000 par site sur Free ; 25 MiB maximum par fichier.
-- Les Pages Functions ne sont pas nécessaires pour cette version statique ; les créer ferait passer leurs requêtes sous les quotas Workers.
-- Les routes API Next.js, le rendu serveur dynamique, les cookies/headers côté serveur et les fonctions qui exigent un serveur Next.js ne sont pas fournis par un export statique.
+Ne pas configurer `npx @opennextjs/cloudflare build`, `opennextjs-cloudflare`, ni un preset SSR Next.js. Ne pas supprimer le Worker existant.
 
-## Critères de validation avant bascule
+## Variables Supabase de compilation
 
-- [ ] `npm run typecheck` passe.
-- [ ] `npm run test:narrative` passe.
-- [ ] `npm run test:finalization` passe.
-- [ ] `npm run build` crée le dossier `out/` et contient `index.html`.
-- [ ] `out/media/Images fond.jpg` existe et les vidéos/audio sont présents.
-- [ ] Les deux variables Supabase sont définies dans Cloudflare Pages.
-- [ ] Test réel sur deux appareils : création/rejoindre un salon, tribut, Realtime, progression par l'organisateur et archive finale.
-- [ ] Vérification mobile/ordinateur avant de changer l'URL de référence.
+Dans **Settings → Builds → Build variables and secrets**, créer ces deux variables pour la production :
 
-Ne pas supprimer le projet Vercel ni ses déploiements pendant cette migration. Ce document décrit l'alternative ; la création du compte Cloudflare et l'autorisation de GitHub doivent être réalisées dans le tableau de bord par le propriétaire du compte.
+- `NEXT_PUBLIC_SUPABASE_URL` = URL du projet Supabase.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` = clé publique `anon` (ou publishable key) du projet Supabase.
+
+Ces deux valeurs sont nécessaires pendant la compilation Next.js, car les variables `NEXT_PUBLIC_*` sont intégrées au JavaScript transmis au navigateur. La clé publique anon/publishable est conçue pour être utilisée côté client ; la sécurité repose sur RLS et les autorisations SQL.
+
+**Ne jamais fournir la clé `service_role` ou une clé secrète Supabase dans une variable `NEXT_PUBLIC_*`, dans le dépôt Git, ni au navigateur.**
+
+Les variables de build ne sont pas automatiquement des variables runtime. Pour ce déploiement statique, c'est normal : elles servent à remplacer les valeurs pendant `next build`.
+
+## Pourquoi l'offre gratuite est adaptée
+
+### Cloudflare Workers Static Assets — site du jeu
+
+Cloudflare indique que les requêtes vers les assets statiques sont gratuites et illimitées, et qu'il n'y a pas de frais de stockage additionnels. Cette configuration sert uniquement des assets : le code applicatif du Worker n'est pas invoqué à chaque visite.
+
+Limites techniques gratuites à respecter :
+- **20 000 fichiers** maximum par version du Worker.
+- **25 MiB par fichier** maximum.
+- Les limites de requêtes Workers (100 000 par jour sur Free) s'appliquent aux invocations du code Worker, pas aux requêtes qui servent directement les assets statiques.
+
+### Cloudflare Workers Builds — publications
+
+Le forfait Workers Free comprend :
+- **3 000 minutes de build par mois**.
+- **Un build simultané**.
+- **20 minutes maximum par build**.
+
+Les minutes de compilation sont donc limitées, contrairement aux requêtes d'assets. Éviter les pushes inutiles et garder les previews désactivées permet de limiter les builds déclenchés. Il ne faut pas confondre limite de builds et limite de visiteurs.
+
+### Supabase Free — multijoueur et données
+
+Cloudflare ne supprime pas les limites du service de base de données. Le projet Supabase Free actuellement relié au jeu dispose notamment de :
+- 500 MB de base PostgreSQL.
+- 5 GB d'egress inclus.
+- 200 connexions Realtime simultanées.
+- 2 millions de messages Realtime par mois.
+- 100 messages Realtime par seconde.
+- Les projets gratuits peuvent être mis en pause après une semaine d'inactivité.
+
+Les quotas Supabase sont partagés selon les règles de l'organisation et peuvent être atteints indépendamment de Cloudflare. La sauvegarde des données et la surveillance des usages restent nécessaires.
+
+## Vérifications automatiques
+
+La CI doit :
+- Installer et vérifier les types TypeScript.
+- Exécuter les tests narratifs et de finalisation.
+- Construire le site exporté.
+- Vérifier les médias principaux.
+- Vérifier que le nombre de fichiers et la taille de chaque asset respectent les limites Workers Free.
+- Exécuter `wrangler deploy --dry-run` afin de valider la configuration sans publier.
+
+## Validation réelle avant de basculer le lien public
+
+- [ ] Le build Cloudflare se termine sans lancer OpenNext.
+- [ ] La sortie confirme le Worker `hunger-games` et l'upload de `out/`.
+- [ ] La page d'accueil, les images, les vidéos et le son du canon s'affichent.
+- [ ] Les deux variables Supabase sont prises en compte dans le JavaScript généré.
+- [ ] Test sur deux appareils : création et inscription dans un salon, Realtime, tributs, contrôle organisateur, sponsors et progression.
+- [ ] Reconnexion d'un joueur et restauration de l'état.
+- [ ] Archive complète après la fin des Jeux.
+- [ ] Vercel reste conservé comme secours jusqu'à la fin des tests.
+
+Le mode statique ne fournit pas de routes API Next.js, de Server Actions ni de rendu serveur dynamique. Il ne faut pas en ajouter sans revoir l'architecture d'hébergement.
