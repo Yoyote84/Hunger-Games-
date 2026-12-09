@@ -40,6 +40,13 @@ jobs:
           test -f out/index.html
           test -f "out/media/Images fond.jpg"
           test -f out/media/Intro_HungerGames.mp4
+          for district in $(seq -w 1 12); do
+            test -s "out/media/panem/district-${district}.webp"
+          done
+          test -s out/media/panem/crt-static.mp4
+          test -s out/media/panem/arena-forest.mp4
+          test -s out/media/panem/district-12-ruins.mp4
+          test -s out/media/panem/SOURCES.md
           asset_count="$(find out -type f | wc -l)"
           echo "Nombre de fichiers statiques : $asset_count"
           test "$asset_count" -le 20000
