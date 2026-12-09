@@ -19,3 +19,15 @@ Le composant d'ouverture lit le fichier automatiquement, en muet (restriction ha
 ## Etat actuel
 
 Le fichier existe dans GitHub sur la branche `main` (1 532 090 octets). Le code de lancement utilise `/media/Intro_HungerGames.mp4`. La lecture sur un vrai navigateur mobile reste a confirmer.
+
+
+## Téléviseur de l'introduction — PNG détouré — 9 décembre 2026
+
+- Le téléviseur dessiné en CSS est remplacé par un cadre PNG transparent trouvé sur le Web : « Old Tv Frame Png, Transparent Png ».
+- Source de l'image : https://www.vhv.rs/viewpic/iiwiR_old-tv-frame-png-transparent-png/
+- Fichier utilisé : https://www.vhv.rs/dpng/d/1-13269_old-tv-frame-png-transparent-png.png
+- Métadonnées indiquées par la source : 1020 × 608 px, contributeur « St Augustine Record », licence « Personal Use Only ».
+- La vidéo est placée sous le PNG et apparaît à travers l'ouverture transparente de l'écran. La commande sonore reste cliquable sur le panneau de la télévision.
+- Le fichier original `public/media/Images fond.jpg` n'est pas modifié : portrait, mains, bouquet, couleurs et texture du décor sont conservés.
+- Aucun cadre de carte, texte ou décoration extérieure n'est ajouté autour de la télévision. La position reste dans la zone de droite, avec une légère remontée.
+- L'image reste hébergée par VHV ; le rendu dépend donc de la disponibilité de cette source externe.
