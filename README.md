@@ -63,6 +63,6 @@ L'état de la simulation du salon est publié par l'organisateur dans Supabase e
 
 Cette archive de partie ne constitue pas une sauvegarde de secours de toute la base Supabase. L'export régulier hors site de la base complète doit être configuré séparément.
 
-## Hébergement Cloudflare — Workers Static Assets
+## Hébergement Cloudflare Pages
 
-Le dépôt prépare une version statique Next.js dans `out/`, servie par le Worker Cloudflare existant `hunger-games` via `wrangler.jsonc`. Cette cible évite OpenNext et sert directement les assets ; le multijoueur continue d'utiliser Supabase dans le navigateur. Les requêtes d'assets statiques et leur bande passante sont gratuites et illimitées selon Cloudflare. Les compilations et Supabase conservent leurs propres quotas. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
+Le projet Cloudflare Pages `hunger-games-multiplayer` est créé et relié à GitHub. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
