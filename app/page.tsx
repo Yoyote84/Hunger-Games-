@@ -281,9 +281,8 @@ export default function Home() {
         setMentorDistrict(null);
         if (multiplayerSession) setNotice("Mode solo activé. La partie multijoueur reste conservée séparément.");
       }
-      // En restant déjà en solo, on garde aussi les changements non sauvegardés si l'auto-save est désactivée.
       setGameMode("solo");
-      setActiveTab("dashboard");
+      setActiveTab("tributes");
       return;
     }
 
@@ -1043,8 +1042,8 @@ export default function Home() {
         soundEnabled={interfaceSoundEnabled}
         onToggleSound={() => setInterfaceSoundEnabled((enabled) => !enabled)}
         onReplayIntro={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}
-        onSoloHome={() => switchGameMode("solo")}
-        onMultiplayer={() => switchGameMode("multijoueur")}
+        onSoloHome={() => setActiveTab("dashboard")}
+        onMultiplayer={() => setActiveTab("dashboard")}
         onNavigate={(channel) => setActiveTab(channel)}
         tributeCount={gameMode === "multijoueur" && !multiplayerSession ? 0 : multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}
         livingCount={livingTributes.length}
@@ -1055,6 +1054,15 @@ export default function Home() {
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
       >
+        {activeTab !== "dashboard" && (
+          <nav className="hunger-games-workspace-nav" aria-label="Navigation interne Hunger Games">
+            <button type="button" className={activeTab === "tributes" ? "is-active" : ""} onClick={() => setActiveTab("tributes")} disabled={!((gameMode === "solo") || (!!multiplayerSession && multiplayerSession.role !== "spectateur"))} aria-current={activeTab === "tributes" ? "page" : undefined}>LES TRIBUTS</button>
+            <button type="button" className={activeTab === "simulation" ? "is-active" : ""} onClick={() => setActiveTab("simulation")} disabled={gameMode === "multijoueur" && !multiplayerSession} aria-current={activeTab === "simulation" ? "page" : undefined}>L’ARÈNE</button>
+            {gameMode === "multijoueur" && (
+              <button type="button" className={activeTab === "multiplayer" ? "is-active" : ""} onClick={() => setActiveTab("multiplayer")} aria-current={activeTab === "multiplayer" ? "page" : undefined}>RÉSEAU MULTI</button>
+            )}
+          </nav>
+        )}
         <MultiplayerPanel
           active={activeTab === "multiplayer"}
           mode={gameMode}
@@ -1075,209 +1083,27 @@ export default function Home() {
           </div>
         )}
 
-        {activeTab === "dashboard" && gameMode === "solo" && (
-          <div className="capitol-lobby">
-            <div className="capitol-lobby-grain" aria-hidden="true" />
-
-            <header className="capitol-lobby-header">
-              <div className="capitol-identity">
-                <span className="capitol-identity-seal"><img src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest/scale-to-width/360?cb=20250623064923" alt="Emblème de Panem" /></span>
-                <span><strong>CAPITOL TV</strong><small>UNIR LES CITOYENS DE PANEM</small></span>
-              </div>
-              <div className="capitol-broadcast-status">
-                <i className="capitol-signal-light" />
-                <span>CANAL NATIONAL 01</span>
-                <b>·</b>
-                <span>50e ÉDITION</span>
-                {gamepadConnected && <><b>·</b><span>MANETTE ACTIVE</span></>}
-              </div>
-              <button
-                className="capitol-audio-toggle"
-                type="button"
-                onClick={() => setInterfaceSoundEnabled((enabled) => !enabled)}
-                aria-pressed={interfaceSoundEnabled}
-                aria-label={interfaceSoundEnabled ? "Couper les sons de l’interface" : "Activer les sons de l’interface"}
-              >
-                <span aria-hidden="true">♫</span>{interfaceSoundEnabled ? "SON ACTIVÉ" : "SON COUPÉ"}
-              </button>
-              <button
-                className="capitol-replay-button"
-                type="button"
-                onClick={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}
-              >
-                <span aria-hidden="true">◉</span> REVOIR LA TRANSMISSION
-              </button>
+        {activeTab === "dashboard" && (
+          <div className="hunger-games-mode-screen">
+            <header className="hunger-games-mode-heading">
+              <span className="eyebrow">CAPITOL TV · PANEM · 50e ÉDITION</span>
+              <h1>HUNGER <em>GAMES</em></h1>
+              <p>Choisis ton mode de jeu. Tu pourras ensuite créer tes tributs, préparer ton édition et lancer les Jeux.</p>
             </header>
-
-            <div className="capitol-lobby-main capitol-tv-menu">
-              <div className="capitol-tv-edition-bar">
-                <span><b>CAPITOL TV</b> <i>·</i> CANAL NATIONAL</span>
-                <span>50e ÉDITION DES JEUX</span>
-                <span className="capitol-tv-edition-live"><i /> À L’ANTENNE</span>
-              </div>
-
-              <div className="capitol-tv-lead-layout">
-                <article className="capitol-tv-lead">
-                  <div className="capitol-tv-lead-screen">
-                    <video autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-                      <source src="/media/Panem.mp4" type="video/mp4" />
-                    </video>
-                    <div className="capitol-tv-lead-shade" />
-                    <div className="capitol-tv-lead-copy">
-                      <span className="capitol-tv-section-label">VISIONNAGE OBLIGATOIRE <i>·</i> 50e ÉDITION</span>
-                      <h1>LA MOISSON<br /><em>APPROCHE.</em></h1>
-                      <p>Citoyens de Panem, suivez les préparatifs de la grande Expiation et découvrez les visages qui représenteront les douze districts.</p>
-                      <button
-                        className="capitol-tv-primary"
-                        type="button"
-                        onClick={() => setActiveTab(simulation ? "simulation" : "tributes")}
-                        disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}
-                      >
-                        {simulation ? (simulation.status === "finished" ? "REVOIR LES JEUX" : "SUIVRE LES JEUX") : "PRÉPARER LA MOISSON"}
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                    <span className="capitol-tv-screen-corner">CAPITOL TV <b>·</b> DIRECT</span>
-                  </div>
-                  <div className="capitol-tv-lead-caption">
-                    <span>PROGRAMME OFFICIEL DU CAPITOLE</span>
-                    <span>TRANSMISSION 01 <b>·</b> PANEM</span>
-                  </div>
-                </article>
-
-                <aside className="capitol-tv-editorial-rail">
-                  <section className="capitol-tv-headline">
-                    <span className="capitol-tv-section-label">À LA UNE <i>·</i> ACTUALITÉS DE PANEM</span>
-                    <h2>Unis dans la paix.<br /><em>Unis dans les Jeux.</em></h2>
-                    <p>Les douze districts se préparent à la cérémonie. Consultez les informations officielles et les dossiers transmis au Capitole.</p>
-                    <button type="button" onClick={() => setActiveTab("districts")}>CONSULTER LES DISTRICTS <span aria-hidden="true">→</span></button>
-                  </section>
-
-                  <section className="capitol-tv-edition-record">
-                    <div className="capitol-tv-record-heading">
-                      <span>ÉTAT DE L’ÉDITION</span>
-                      <b>{!simulation ? "PRÉPARATION" : simulation.status === "finished" ? "ARCHIVES" : "EN DIRECT"}</b>
-                    </div>
-                    <div className="capitol-tv-record-stat">
-                      <strong>{String(namedCount).padStart(2, "0")}<small> / {game.settings.tributeLimit}</small></strong>
-                      <span>TRIBUTS IDENTIFIÉS</span>
-                    </div>
-                    <div className="capitol-tv-record-track" role="progressbar" aria-label="Tributs identifiés" aria-valuemin={0} aria-valuemax={game.settings.tributeLimit} aria-valuenow={namedCount}>
-                      <i style={{ width: Math.min(100, Math.round((namedCount / Math.max(1, game.settings.tributeLimit)) * 100)) + "%" }} />
-                    </div>
-                    <small>{slotsToFill === 0 ? "LES DOSSIERS SONT COMPLETS" : slotsToFill + " DOSSIER(S) EN ATTENTE"}</small>
-                  </section>
-
-                  <button className="capitol-tv-multiplayer-link" type="button" onClick={() => switchGameMode("multijoueur")}>
-                    <span><b>ÉDITION PARTAGÉE</b><small>Rejoindre une transmission multijoueur</small></span>
-                    <strong aria-hidden="true">→</strong>
-                  </button>
-                </aside>
-              </div>
-
-              <section className="capitol-tv-programmes">
-                <div className="capitol-tv-section-heading">
-                  <div>
-                    <span>GUIDE DES PROGRAMMES</span>
-                    <strong>Les services officiels</strong>
-                  </div>
-                  <small>CHOISISSEZ VOTRE CANAL</small>
-                </div>
-                <div className="capitol-tv-programmes-grid">
-                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("tributes")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
-                    <span className="capitol-tv-program-number">01 <i>·</i> DOSSIERS</span>
-                    <strong>LA MOISSON</strong>
-                    <small>Portraits, inscriptions et sélection des tributs.</small>
-                    <b>OUVRIR LE DOSSIER <i>→</i></b>
-                  </button>
-                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("districts")}>
-                    <span className="capitol-tv-program-number">02 <i>·</i> PANEM NEWS</span>
-                    <strong>LES DISTRICTS</strong>
-                    <small>Les douze secteurs et leurs identités.</small>
-                    <b>VOIR LES SECTEURS <i>→</i></b>
-                  </button>
-                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("simulation")}>
-                    <span className="capitol-tv-program-number">03 <i>·</i> SURVEILLANCE</span>
-                    <strong>L’ARÈNE</strong>
-                    <small>Simulation, biomes et interventions des sponsors.</small>
-                    <b>ACCÉDER À L’ARÈNE <i>→</i></b>
-                  </button>
-                  <button className="capitol-tv-program" type="button" onClick={() => setActiveTab("settings")} disabled={!!multiplayerSession && multiplayerSession.role !== "organisateur"}>
-                    <span className="capitol-tv-program-number">04 <i>·</i> RÉGIE</span>
-                    <strong>LA RÉGIE</strong>
-                    <small>Règlement, organisation et contrôle de l’édition.</small>
-                    <b>OUVRIR LA RÉGIE <i>→</i></b>
-                  </button>
-                </div>
-              </section>
-
-              <section className="capitol-tv-district-network">
-                <div className="capitol-tv-section-heading">
-                  <div>
-                    <span>RÉSEAU NATIONAL</span>
-                    <strong>Les douze districts de Panem</strong>
-                  </div>
-                  <small>SÉLECTIONNER UN SECTEUR</small>
-                </div>
-                <div className="capitol-tv-district-list">
-                  {DISTRICT_PROFILES.map((profile) => (
-                    <button
-                      className={selectedDistrict === profile.district ? "capitol-tv-district active" : "capitol-tv-district"}
-                      key={profile.district}
-                      type="button"
-                      style={{ "--district-accent": profile.accent } as CSSProperties}
-                      onClick={() => setSelectedDistrict(profile.district)}
-                      aria-label={"District " + profile.district + " : " + profile.industry}
-                      aria-pressed={selectedDistrict === profile.district}
-                    >
-                      <span>{String(profile.district).padStart(2, "0")}</span>
-                      <img className="capitol-tv-district-seal" src={profile.emblem} alt="" />
-                      <small>{profile.signal}</small>
-                    </button>
-                  ))}
-                </div>
-                <div className="capitol-tv-selected-district">
-                  <div className="capitol-tv-selected-mark" style={{ "--district-accent": selectedDistrictProfile.accent } as CSSProperties}><img src={selectedDistrictProfile.emblem} alt={"Emblème officiel du district " + selectedDistrict} /></div>
-                  <div>
-                    <span>DISTRICT {String(selectedDistrict).padStart(2, "0")} <i>·</i> {selectedDistrictProfile.signal}</span>
-                    <strong>{selectedDistrictProfile.industry}</strong>
-                    <small>{selectedDistrictProfile.landscape}</small><small className="district-pantone-label">PANTONE {selectedDistrictProfile.pantoneCode} · {selectedDistrictProfile.pantoneName}</small>
-                  </div>
-                  <button type="button" onClick={() => setActiveTab("districts")}>OUVRIR LES ARCHIVES <span aria-hidden="true">→</span></button>
-                </div>
-              </section>
-
-              <div className="capitol-tv-public-notice">
-                <span>COMMUNIQUÉ DU CAPITOLE</span>
-                <strong>ORDRE <i>·</i> PROSPÉRITÉ <i>·</i> UNITÉ</strong>
-                <small>LA SOURCE OFFICIELLE DE PANEM</small>
-              </div>
+            <div className="hunger-games-mode-choices">
+              <button className="hunger-games-mode-choice hunger-games-mode-choice--solo" type="button" onClick={() => switchGameMode("solo")}>
+                <span className="hunger-games-mode-number">MODE 01</span>
+                <strong>SOLO</strong>
+                <span className="hunger-games-mode-description">Crée et gère tes tributs sur cet appareil, puis lance ta propre édition.</span>
+                <b>JOUER EN SOLO <i aria-hidden="true">→</i></b>
+              </button>
+              <button className="hunger-games-mode-choice hunger-games-mode-choice--multi" type="button" onClick={() => switchGameMode("multijoueur")}>
+                <span className="hunger-games-mode-number">MODE 02</span>
+                <strong>MULTI</strong>
+                <span className="hunger-games-mode-description">Ouvre une édition partagée ou rejoins la partie d’un autre joueur.</span>
+                <b>JOUER EN MULTI <i aria-hidden="true">→</i></b>
+              </button>
             </div>
-
-            <footer className="capitol-lobby-footer">
-              <span>CAPITOL BROADCAST NETWORK <b>·</b> 001</span>
-              <span><i /> {simulation ? (simulation.status === "finished" ? "ARCHIVES DE L’ÉDITION PRÊTES" : "SURVEILLANCE DE L’ARÈNE ACTIVE") : "EN ATTENTE DU SIGNAL DE DÉPART"}</span>
-              <span>ORDRE · PROSPÉRITÉ · UNITÉ</span>
-            </footer>
-          </div>
-        )}
-
-        {activeTab === "dashboard" && gameMode === "multijoueur" && (
-          <div className="content">
-            <div className="page-heading">
-              <div>
-                <div className="eyebrow">LIAISON ENTRE DISTRICTS</div>
-                <h1>Une édition <em>partagée.</em></h1>
-                <p>Cette partie utilise ses propres tributs et sa propre sauvegarde. Tes personnages solo ne sont ni visibles ni importés ici.</p>
-              </div>
-              <button className="button button-outline" onClick={() => setActiveTab("multiplayer")}>Accéder au réseau national <span>→</span></button>
-            </div>
-            <section className="panel-card mode-separation-note">
-              <span className="eyebrow">REGISTRES DISTINCTS</span>
-              <h2>Chaque édition conserve son propre registre.</h2>
-              <p>En solo, les fiches restent sur cet appareil. En multijoueur, les tributs sont enregistrés dans le réseau national et visibles par les membres autorisés. Passer d'un mode à l'autre ne supprime pas l'autre partie.</p>
-              <button className="button button-primary" onClick={() => switchGameMode("solo")}>Revenir à ma partie solo</button>
-            </section>
           </div>
         )}
 
