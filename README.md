@@ -2,6 +2,10 @@
 
 Site web francophone de simulation multijoueur inspire des mecanismes generiques des simulateurs de Hunger Games.
 
+![Image de fond officielle de l'introduction](public/media/Images%20fond.jpg)
+
+> **Cette image est stockée dans ce dépôt**, dans `public/media/Images fond.jpg`. GitHub l'affiche ici comme aperçu du fichier. Dans le site, elle est utilisée comme fond de l'écran d'introduction des Jeux.
+
 ## Principes du projet
 - 12 tributs par défaut, configurable de 2 à 48.
 - Personnages personnalisables.
@@ -23,10 +27,15 @@ Prerequis : Node.js 20.9 ou superieur.
 4. Verifier les types : npm run typecheck
 5. Construire la version de production : npm run build
 
-## Deploiement Vercel
-Importer le depot GitHub Yoyote84/Hunger-Games- dans Vercel. Framework preset : Next.js. Le repertoire racine est /. La branche de production est main.
+## Dépôt principal et version en ligne
 
-Une fois le depot connecte, chaque push sur main declenche un nouveau deploiement Vercel.
+**Le dépôt GitHub reste la source principale du projet** : tout le code, les images, les vidéos, les sons et les migrations Supabase sont versionnés ici.
+
+GitHub affiche les fichiers et ce README, mais n'exécute pas l'application Next.js. Pour jouer, Cloudflare Pages publie automatiquement une copie compilée de ce même dépôt depuis la branche `main` :
+
+https://hunger-games-multiplayer.pages.dev
+
+Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
 ## État réel
 Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.0. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
