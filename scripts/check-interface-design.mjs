@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("app/page.tsx", "utf8");
-const computerShell = readFileSync("components/panem/TelevisionShell.tsx", "utf8");
+const terminalShell = readFileSync("components/panem/PanemTerminalShell.tsx", "utf8");
 const multiplayer = readFileSync("components/MultiplayerPanel.tsx", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
@@ -16,17 +16,23 @@ const screens = [
 ];
 
 const errors = [];
-if (!computerShell.includes("panem-computer-sidebar") || !computerShell.includes("panem-computer-display")) {
-  errors.push("La structure du poste informatique Panem est absente.");
+if (!terminalShell.includes("panem-computer-sidebar") || !terminalShell.includes("panem-computer-display") || !terminalShell.includes("panem-terminal-station")) {
+  errors.push("La structure du terminal Panem est absente.");
 }
-if (!computerShell.includes("panem-computer-keyboard") || !computerShell.includes("panem-computer-controls")) {
-  errors.push("Le clavier et les commandes du terminal sont absents.");
+if (terminalShell.includes("panem-computer-keyboard") || terminalShell.includes("KEY_ROWS")) {
+  errors.push("Un clavier simulé est encore présent dans le terminal.");
 }
-if (!page.includes("<PanemComputerShell") || !computerShell.includes("data-interface={activeChannel}") || !computerShell.includes("scene-interface--")) {
-  errors.push("L’ordinateur central doit identifier la rubrique active.");
+if (!terminalShell.includes("panem-computer-controls")) {
+  errors.push("Les commandes du terminal sont absentes.");
+}
+if (!page.includes("<PanemTerminalShell") || !page.includes("panem-boot-sequence") || !terminalShell.includes("data-interface={activeChannel}") || !terminalShell.includes("scene-interface--")) {
+  errors.push("Le terminal doit identifier la rubrique active et intégrer le démarrage cathodique.");
 }
 if (!layout.includes('./interfaces/shared.css')) {
   errors.push("La feuille de structure commune des interfaces n’est pas chargée.");
+}
+if (!layout.includes("./interfaces/panem-terminal.css")) {
+  errors.push("La feuille de style du terminal Panem n’est pas chargée.");
 }
 if (!workflow.includes("node scripts/check-interface-design.mjs")) {
   errors.push("Le contrôle anti-régression des interfaces n’est pas lancé par GitHub Actions.");
@@ -55,5 +61,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : terminal Panem, clavier, commandes et 6 interfaces autonomes vérifiés.");
+  console.log("Contrôle réussi : terminal Panem sans clavier simulé, démarrage cathodique et 6 interfaces autonomes vérifiés.");
 }

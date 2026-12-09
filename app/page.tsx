@@ -24,7 +24,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
-import PanemComputerShell from "@/components/panem/TelevisionShell";
+import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 
 type Tab = "dashboard" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "settings";
@@ -61,7 +61,7 @@ export default function Home() {
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
   const [introLeaving, setIntroLeaving] = useState(false);
-  const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "tuning" | "title">("blackout");
+  const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "boot">("blackout");
   const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [introMuted, setIntroMuted] = useState(true);
   const [autoPaused, setAutoPaused] = useState(false);
@@ -79,22 +79,6 @@ export default function Home() {
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
   const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
-  const crtTitleLayoutRef = useRef<HTMLDivElement | null>(null);
-  const crtTitleFirstIRef = useRef<HTMLSpanElement | null>(null);
-  const crtTitleHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const crtTitleFooterRef = useRef<HTMLDivElement | null>(null);
-  const [crtEntryAnchor, setCrtEntryAnchor] = useState<{ left: number; top: number } | null>(null);
-  const introTitle = brandTitle || "L'EXPIATION";
-  const firstITitleIndex = Math.max(0, (() => {
-    const index = introTitle.toUpperCase().indexOf("I");
-    return index >= 0 ? index : introTitle.length - 1;
-  })());
-  const crtEntryButtonStyle = crtEntryAnchor
-    ? ({
-        "--crt-entry-anchor-left": `${crtEntryAnchor.left}px`,
-        "--crt-entry-anchor-top": `${crtEntryAnchor.top}px`
-      } as CSSProperties)
-    : undefined;
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
@@ -140,67 +124,27 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (introPhase !== "title") {
-      setCrtEntryAnchor(null);
-      return;
-    }
-
-    const layout = crtTitleLayoutRef.current;
-    const letter = crtTitleFirstIRef.current;
-    const heading = crtTitleHeadingRef.current;
-    const footer = crtTitleFooterRef.current;
-    if (!layout || !letter || !heading || !footer) return;
-
-    let animationFrame = 0;
-    const measureAnchor = () => {
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      animationFrame = window.requestAnimationFrame(() => {
-        const layoutRect = layout.getBoundingClientRect();
-        const letterRect = letter.getBoundingClientRect();
-        const headingRect = heading.getBoundingClientRect();
-        const footerRect = footer.getBoundingClientRect();
-
-        // Horizontalement : axe du premier « I ».
-        // Verticalement : milieu exact de l'espace entre le bas du titre et le haut du bandeau Panem.
-        setCrtEntryAnchor({
-          left: letterRect.left + letterRect.width / 2 - layoutRect.left,
-          top: (headingRect.bottom + footerRect.top) / 2 - layoutRect.top
-        });
-      });
-    };
-
-    measureAnchor();
-    const observer = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(measureAnchor)
-      : null;
-    observer?.observe(layout);
-    observer?.observe(letter);
-    observer?.observe(heading);
-    observer?.observe(footer);
-    layout.addEventListener("animationend", measureAnchor);
-    window.addEventListener("resize", measureAnchor, { passive: true });
-    window.visualViewport?.addEventListener("resize", measureAnchor);
-
-    return () => {
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      observer?.disconnect();
-      layout.removeEventListener("animationend", measureAnchor);
-      window.removeEventListener("resize", measureAnchor);
-      window.visualViewport?.removeEventListener("resize", measureAnchor);
-    };
-  }, [introPhase, brandTitle]);
-
-  useEffect(() => {
     if (!appearanceReady || !introEnabled || !introVisible) return;
 
     if (introPhase === "blackout") {
-      const timeout = window.setTimeout(() => setIntroPhase("broadcast"), 3000);
+      const timeout = window.setTimeout(() => setIntroPhase("broadcast"), 900);
       return () => window.clearTimeout(timeout);
     }
 
-    if (introPhase === "tuning") {
-      const timeout = window.setTimeout(() => setIntroPhase("title"), 3000);
-      return () => window.clearTimeout(timeout);
+    if (introPhase === "boot") {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let closeTimeout: number | undefined;
+      const bootTimeout = window.setTimeout(() => {
+        setIntroLeaving(true);
+        closeTimeout = window.setTimeout(() => {
+          setIntroVisible(false);
+          setIntroLeaving(false);
+        }, reducedMotion ? 80 : 420);
+      }, reducedMotion ? 120 : 2600);
+      return () => {
+        window.clearTimeout(bootTimeout);
+        if (closeTimeout !== undefined) window.clearTimeout(closeTimeout);
+      };
     }
   }, [appearanceReady, introEnabled, introVisible, introPhase]);
 
@@ -594,19 +538,8 @@ export default function Home() {
   function startChannelChange() {
     if (introPhase !== "broadcast") return;
     introVideo.current?.pause();
-    setIntroPhase("tuning");
+    setIntroPhase("boot");
   }
-
-  function closeIntro() {
-    if (introLeaving) return;
-    if (introVideo.current) introVideo.current.pause();
-    setIntroLeaving(true);
-    window.setTimeout(() => {
-      setIntroVisible(false);
-      setIntroLeaving(false);
-    }, 480);
-  }
-
 
   function toggleIntroSound() {
     const video = introVideo.current;
@@ -1031,7 +964,7 @@ export default function Home() {
 
   return (
     <>
-      <PanemComputerShell
+      <PanemTerminalShell
         activeChannel={activeTab}
         gameMode={gameMode}
         brandTitle={brandTitle || "L'EXPIATION"}
@@ -1041,7 +974,7 @@ export default function Home() {
         gamepadConnected={gamepadConnected}
         soundEnabled={interfaceSoundEnabled}
         onToggleSound={() => setInterfaceSoundEnabled((enabled) => !enabled)}
-        onReplayIntro={() => { setIntroEnabled(true); setIntroLeaving(false); setIntroVisible(true); }}
+        onReplayIntro={() => { setIntroVideoSrc(chooseIntroVideo()); setIntroVideoUnavailable(false); setIntroPlaybackStarted(false); setIntroPhase("blackout"); setIntroLeaving(false); setIntroEnabled(true); setIntroVisible(true); }}
         onSoloHome={() => setActiveTab("dashboard")}
         onMultiplayer={() => setActiveTab("dashboard")}
         onNavigate={(channel) => setActiveTab(channel)}
@@ -1661,7 +1594,113 @@ export default function Home() {
         )}
 
         <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>SYSTÈME PANEM · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
-      </PanemComputerShell>
+            {introEnabled && introVisible && (
+              <section
+                className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
+                data-theme={siteTheme}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Démarrage du terminal Panem"
+              >
+                <div className="crt-tube">
+                  {introPhase === "broadcast" && (
+                    <div className="crt-broadcast">
+                      {introVideoSrc && !introVideoUnavailable ? (
+                        <video
+                          key={introVideoSrc}
+                          ref={introVideo}
+                          className="crt-broadcast-video"
+                          autoPlay
+                          muted={introMuted}
+                          playsInline
+                          preload="auto"
+                          onPlay={() => setIntroPlaybackStarted(true)}
+                          onEnded={startChannelChange}
+                          onError={() => {
+                            if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
+                              setIntroVideoSrc("/media/Intro_HungerGames.mp4");
+                              setIntroPlaybackStarted(false);
+                            } else {
+                              setIntroVideoUnavailable(true);
+                            }
+                          }}
+                        >
+                          <source src={introVideoSrc} type="video/mp4" />
+                        </video>
+                      ) : (
+                        <div className="crt-broadcast-fallback" role="status">
+                          <span>ARCHIVE PANEM INDISPONIBLE</span>
+                          <small>Initialisation du terminal central.</small>
+                        </div>
+                      )}
+
+                      <div className="crt-broadcast-header" aria-hidden="true">
+                        <span>CENTRE INFORMATIQUE DU CAPITOLE</span>
+                        <strong>50e ÉDITION</strong>
+                      </div>
+
+                      {!introPlaybackStarted && !introVideoUnavailable && (
+                        <button
+                          className="crt-play-button"
+                          type="button"
+                          onClick={() => {
+                            const playback = introVideo.current?.play();
+                            if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
+                          }}
+                        >
+                          Lancer la séquence
+                        </button>
+                      )}
+
+                      <div className="crt-broadcast-controls">
+                        <button
+                          className="crt-sound-button"
+                          type="button"
+                          onClick={toggleIntroSound}
+                          disabled={!introVideoSrc || introVideoUnavailable}
+                          aria-label={introMuted ? "Activer le son" : "Couper le son"}
+                          aria-pressed={!introMuted}
+                        >
+                          {introMuted ? "SON : COUPÉ" : "SON : ACTIVÉ"}
+                        </button>
+                        <button className="crt-skip-button" type="button" onClick={startChannelChange}>
+                          Passer <span aria-hidden="true">»</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {introPhase === "boot" && (
+                    <div className="panem-boot-sequence" role="status" aria-live="polite">
+                      <div className="panem-boot-heading">
+                        <img className="panem-boot-emblem" src="/icons/panem-192.png" alt="" />
+                        <div>
+                          <strong>PANEM CENTRAL SYSTEM</strong>
+                          <div>TERMINAL HG-01 · DÉMARRAGE</div>
+                        </div>
+                        <span>ROM 50.01</span>
+                      </div>
+                      <div className="panem-boot-lines">
+                        <div className="panem-boot-line"><span>TEST MÉMOIRE</span><b>OK</b></div>
+                        <div className="panem-boot-line"><span>LECTEUR DE DONNÉES</span><b>OK</b></div>
+                        <div className="panem-boot-line"><span>RÉSEAU DES DISTRICTS</span><b>PRÊT</b></div>
+                        <div className="panem-boot-line"><span>SIMULATION DE L’ARÈNE</span><b>CHARGÉE</b></div>
+                      </div>
+                      <div className="panem-boot-progress" aria-hidden="true"><i /></div>
+                      <div className="panem-boot-footer">
+                        <span>OUVERTURE DE L’INTERFACE</span>
+                        <span>INITIALISATION <i className="panem-boot-cursor" /></span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="crt-glass-reflection" aria-hidden="true" />
+                <div className="crt-scanlines" aria-hidden="true" />
+                <div className="crt-rgb-fringe" aria-hidden="true" />
+                <div className="crt-vignette" aria-hidden="true" />
+              </section>
+            )}
+      </PanemTerminalShell>
 
       {draft && (
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
@@ -1740,156 +1779,6 @@ export default function Home() {
         </div>
       )}
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
-      {introEnabled && introVisible && (
-        <section
-          className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
-          data-theme={siteTheme}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Introduction de L’Expiation"
-        >
-          <div className="crt-tube">
-            {introPhase === "broadcast" && (
-              <div className="crt-broadcast">
-                {introVideoSrc && !introVideoUnavailable ? (
-                  <video
-                    key={introVideoSrc}
-                    ref={introVideo}
-                    className="crt-broadcast-video"
-                    autoPlay
-                    muted={introMuted}
-                    playsInline
-                    preload="auto"
-                    onPlay={() => setIntroPlaybackStarted(true)}
-                    onEnded={startChannelChange}
-                    onError={() => {
-                      if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
-                        setIntroVideoSrc("/media/Intro_HungerGames.mp4");
-                        setIntroPlaybackStarted(false);
-                      } else {
-                        setIntroVideoUnavailable(true);
-                      }
-                    }}
-                  >
-                    <source src={introVideoSrc} type="video/mp4" />
-                  </video>
-                ) : (
-                  <div className="crt-broadcast-fallback" role="status">
-                    <span>SÉQUENCE INTROUVABLE</span>
-                    <small>Les archives locales ne peuvent pas être lues sur cet appareil.</small>
-                  </div>
-                )}
-
-                <div className="crt-broadcast-header" aria-hidden="true">
-                  <span>CENTRE INFORMATIQUE DU CAPITOLE</span>
-                  <strong>50e ÉDITION</strong>
-                </div>
-
-                {!introPlaybackStarted && !introVideoUnavailable && (
-                  <button
-                    className="crt-play-button"
-                    type="button"
-                    onClick={() => {
-                      const playback = introVideo.current?.play();
-                      if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
-                    }}
-                  >
-                    Lancer la séquence
-                  </button>
-                )}
-
-                <div className="crt-broadcast-controls">
-                  <button
-                    className="crt-sound-button"
-                    type="button"
-                    onClick={toggleIntroSound}
-                    disabled={!introVideoSrc || introVideoUnavailable}
-                    aria-label={introMuted ? "Activer le son" : "Couper le son"}
-                    aria-pressed={!introMuted}
-                  >
-                    {introMuted ? "SON : COUPÉ" : "SON : ACTIVÉ"}
-                  </button>
-                  <button className="crt-skip-button" type="button" onClick={startChannelChange}>
-                    Passer <span aria-hidden="true">»</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {introPhase === "tuning" && (
-              <div className="crt-tuning" aria-live="polite">
-                <div className="crt-tuning-noise" aria-hidden="true" />
-                <div className="crt-tuning-beam" aria-hidden="true" />
-                <div className="crt-tuning-label">
-                  <span>INITIALISATION DU TERMINAL</span>
-                  <strong>HG-01</strong>
-                  <small>CHARGEMENT DES MODULES PANEM</small>
-                </div>
-              </div>
-            )}
-
-            {introPhase === "title" && (
-              <div className="crt-title-screen">
-                <video
-                  className="crt-title-video"
-                  src="/media/Rue-fond.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                />
-                <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-layout" ref={crtTitleLayoutRef}>
-                  <div className="crt-title-identity">
-                    <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
-                    <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
-                    <h1 ref={crtTitleHeadingRef}>
-                      {introTitle.slice(0, firstITitleIndex)}
-                      <span className="crt-title-entry-anchor" ref={crtTitleFirstIRef}>{introTitle.slice(firstITitleIndex, firstITitleIndex + 1)}</span>
-                      {introTitle.slice(firstITitleIndex + 1)}
-                    </h1>
-
-
-                  </div>
-                  <button
-                    className="crt-entry-image-button"
-                    type="button"
-                    style={crtEntryButtonStyle}
-                    onClick={(event) => {
-                      event.currentTarget.blur();
-                      closeIntro();
-                    }}
-                    aria-label="Entrer dans L’Expiation"
-                    title="Entrer dans L’Expiation"
-                  >
-                    <img
-                      className="crt-entry-image"
-                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
-                      alt=""
-                      width="2500"
-                      height="2345"
-                      draggable={false}
-                      fetchPriority="high"
-                    />
-                  </button>
-                </div>
-
-                <div className="crt-title-footer" ref={crtTitleFooterRef}>
-                  <span>PANEM · TRANSMISSION OFFICIELLE</span>
-                  <span className="crt-channel-label">SESSION HG-01 · PANEM</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="crt-glass-reflection" aria-hidden="true" />
-          <div className="crt-scanlines" aria-hidden="true" />
-          <div className="crt-rgb-fringe" aria-hidden="true" />
-          <div className="crt-vignette" aria-hidden="true" />
-        </section>
-      )}
     </>
   );
 }

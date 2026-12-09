@@ -42,14 +42,7 @@ const PROGRAMS: ProgramDefinition[] = [
   { id: "dashboard", number: "01", label: "HUNGER GAMES", short: "MENU PRINCIPAL" }
 ];
 
-const KEY_ROWS = [
-  ["ESC", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"],
-  ["²", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "°", "+"],
-  ["TAB", "A", "Z", "E", "R", "T", "Y", "U", "I", "O", "P", "^", "$"],
-  ["MAJ", "Q", "S", "D", "F", "G", "H", "J", "K", "L", "M", "ENTRÉE"]
-];
-
-export default function PanemComputerShell(props: Props) {
+export default function PanemTerminalShell(props: Props) {
   const {
     children, activeChannel, gameMode, brandTitle, brandSubtitle, saveText, roleText,
     gamepadConnected, soundEnabled, onToggleSound, onReplayIntro, onSoloHome,
@@ -66,7 +59,7 @@ export default function PanemComputerShell(props: Props) {
 
   return (
     <main
-      className={"panem-capitol-station panem-computer-station scene-interface scene-interface--" + activeChannel}
+      className={"panem-capitol-station panem-computer-station panem-terminal-station scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-theme={siteTheme}
       data-scene={activeChannel}
@@ -80,7 +73,7 @@ export default function PanemComputerShell(props: Props) {
           </span>
           <span className="panem-computer-brand-copy">
             <strong>{brandTitle}</strong>
-            <small>{brandSubtitle} · SYSTÈME INFORMATIQUE DE PANEM</small>
+            <small>{brandSubtitle} · TERMINAL CENTRAL DE PANEM</small>
           </span>
         </div>
 
@@ -154,7 +147,7 @@ export default function PanemComputerShell(props: Props) {
           </div>
         </div>
         <div className="panem-computer-display-brand">
-          <span>ÉCRAN À TUBE CATHODIQUE</span>
+          <span>ÉCRAN À PHOSPHORE VERT</span>
           <strong>PANEM</strong>
           <span>MODÈLE HG-01</span>
         </div>
@@ -172,26 +165,6 @@ export default function PanemComputerShell(props: Props) {
             <span><i className="is-on" /> ALIMENTATION</span>
             <span><i /> MÉMOIRE</span>
             <span><i className="is-red" /> ACTIVITÉ</span>
-          </div>
-        </div>
-
-        <div className="panem-computer-keyboard" aria-hidden="true">
-          {KEY_ROWS.map((keys, rowIndex) => (
-            <div className="panem-computer-key-row" key={rowIndex}>
-              {keys.map((key, keyIndex) => (
-                <span
-                  className={"panem-computer-key" + (key === "ENTRÉE" ? " panem-computer-key--enter" : "") + (key === "MAJ" || key === "TAB" ? " panem-computer-key--wide" : "")}
-                  key={key + "-" + keyIndex}
-                >{key}</span>
-              ))}
-            </div>
-          ))}
-          <div className="panem-computer-key-row panem-computer-key-row--last">
-            <span className="panem-computer-key panem-computer-key--wide">CTRL</span>
-            <span className="panem-computer-key">ALT</span>
-            <span className="panem-computer-key panem-computer-key--space">ESPACE</span>
-            <span className="panem-computer-key">ALT GR</span>
-            <span className="panem-computer-key panem-computer-key--wide">CTRL</span>
           </div>
         </div>
 
