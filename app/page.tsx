@@ -945,10 +945,18 @@ export default function Home() {
     let connected = false;
     let previousDirection = "";
     const previousButtons = new Map<number, boolean>();
+    const getFocusableControls = () => {
+      const overlay = document.querySelector<HTMLElement>(".crt-intro:not(.is-leaving), .modal-backdrop");
+      const selector = overlay?.classList.contains("crt-intro")
+        ? ".crt-intro button:not(:disabled)"
+        : overlay
+          ? ".modal-backdrop button:not(:disabled), .modal-backdrop input:not(:disabled), .modal-backdrop select:not(:disabled), .modal-backdrop textarea:not(:disabled)"
+          : ".main-panel button:not(:disabled), .main-panel a[href], .main-panel input:not(:disabled), .main-panel select:not(:disabled), .main-panel textarea:not(:disabled)";
+      return Array.from(document.querySelectorAll<HTMLElement>(selector))
+        .filter((element) => element.getClientRects().length > 0 && !element.closest("[aria-hidden='true']"));
+    };
     const moveFocus = (direction: string) => {
-      const controls = Array.from(document.querySelectorAll<HTMLElement>(
-        ".main-panel button:not(:disabled), .main-panel a[href], .main-panel input:not(:disabled), .main-panel select:not(:disabled), .main-panel textarea:not(:disabled)"
-      )).filter((element) => element.getClientRects().length > 0 && !element.closest("[aria-hidden='true']"));
+      const controls = getFocusableControls();
       if (!controls.length) return;
       const currentIndex = controls.indexOf(document.activeElement as HTMLElement);
       const forward = direction === "right" || direction === "down";
@@ -983,14 +991,22 @@ export default function Home() {
           const active = document.activeElement;
           if (active instanceof HTMLElement && active !== document.body) active.click();
           else {
-            const first = document.querySelector<HTMLElement>(".main-panel button:not(:disabled), .main-panel a[href], .main-panel input:not(:disabled)");
+            const first = getFocusableControls()[0];
             first?.focus({ preventScroll: true });
             first?.click();
           }
         }
         if (edge(1)) {
           if (draft) setDraft(null);
-          else if (activeTab !== "dashboard") setActiveTab("dashboard");
+          else {
+            const intro = document.querySelector<HTMLElement>(".crt-intro:not(.is-leaving)");
+            if (intro) {
+              const backControl = intro.querySelector<HTMLElement>(".crt-skip-button, .crt-entry-image-button");
+              backControl?.click();
+            } else if (activeTab !== "dashboard") {
+              setActiveTab(gameMode === "multijoueur" ? "multiplayer" : "dashboard");
+            }
+          }
         }
       } else {
         previousButtons.clear();
@@ -1008,7 +1024,7 @@ export default function Home() {
       window.removeEventListener("gamepadconnected", onConnected);
       window.removeEventListener("gamepaddisconnected", onDisconnected);
     };
-  }, [draft, activeTab]);
+  }, [draft, activeTab, gameMode]);
 
   const isPlayer = multiplayerSession?.role === "joueur";
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
