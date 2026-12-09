@@ -1079,6 +1079,22 @@ export default function Home() {
       </aside>
 
       <section className="main-panel">
+        {!(activeTab === "dashboard" && gameMode === "solo") && (
+          <nav className="world-dock" aria-label="Navigation dans Panem">
+            <button className="world-dock-seal" type="button" onClick={() => setActiveTab("dashboard")} aria-label="Retour au canal national" title="Canal national">
+              <img src="/icons/panem-192.png" alt="" />
+            </button>
+            <span className="world-dock-caption">PANEM</span>
+            <button className={activeTab === "dashboard" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => setActiveTab("dashboard")} title="Canal national"><b>00</b><small>Capitole</small></button>
+            <button className={activeTab === "foundation" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => setActiveTab("foundation")} title="Archives nationales"><b>01</b><small>Archives</small></button>
+            <button className={activeTab === "districts" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => setActiveTab("districts")} title="Districts de Panem"><b>02</b><small>Districts</small></button>
+            <button className={activeTab === "tributes" ? "world-dock-link active" : "world-dock-link"} type="button" disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur")} onClick={() => setActiveTab("tributes")} title="Registre des tributs"><b>03</b><small>Tributs</small></button>
+            <button className={activeTab === "simulation" ? "world-dock-link active" : "world-dock-link"} type="button" disabled={gameMode === "multijoueur" && !multiplayerSession} onClick={() => setActiveTab("simulation")} title="L'arène"><b>04</b><small>Arène</small></button>
+            <button className={activeTab === "multiplayer" || gameMode === "multijoueur" ? "world-dock-link active" : "world-dock-link"} type="button" onClick={() => switchGameMode("multijoueur")} title="Réseau national"><b>05</b><small>Réseau</small></button>
+            <button className={activeTab === "settings" ? "world-dock-link active" : "world-dock-link"} type="button" disabled={(gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur")} onClick={() => setActiveTab("settings")} title="Régie"><b>06</b><small>Régie</small></button>
+            <span className="world-dock-signal"><i /> TRANSMISSION ACTIVE</span>
+          </nav>
+        )}
         <header className="topbar">
           <div className="breadcrumb">{gameMode === "solo" ? "ÉDITION INDIVIDUELLE" : "RÉSEAU NATIONAL"} <span>/</span> {activeTab === "dashboard" ? "CANAL NATIONAL" : activeTab === "foundation" ? "ARCHIVES" : activeTab === "districts" ? "UNIVERS DES DISTRICTS" : activeTab === "tributes" ? "DOSSIERS DES TRIBUTS" : activeTab === "simulation" ? "ARÈNE & RÉGIE" : activeTab === "multiplayer" ? "LIAISON PANEM" : "RÉGIE"}</div>
           <div className="topbar-right">
@@ -1476,7 +1492,28 @@ export default function Home() {
         )}
 
         {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content">
+          <div className="content tribute-archive-page">
+            <section className="reaping-poster" aria-label="Présentation officielle des tributs">
+              <div className="reaping-poster-copy">
+                <span className="reaping-poster-kicker">CAPITOL TV · CÉRÉMONIE DE LA MOISSON</span>
+                <h2>Les visages de <em>la cinquantième.</em></h2>
+                <p>Les dossiers des participants sélectionnés pour la prochaine édition des Jeux.</p>
+                <div className="reaping-poster-stats">
+                  <span><b>{namedCount.toString().padStart(2, "0")}</b> IDENTIFIÉS</span>
+                  <span><b>{selectedCount.toString().padStart(2, "0")}</b> RETENUS</span>
+                  <span><b>{reserveCount.toString().padStart(2, "0")}</b> EN RÉSERVE</span>
+                </div>
+              </div>
+              {visibleTributes[0] ? (
+                <div className="reaping-feature" data-district={visibleTributes[0].district} style={{ "--district-accent": getDistrictProfile(visibleTributes[0].district).accent, "--district-deep": getDistrictProfile(visibleTributes[0].district).deep } as CSSProperties}>
+                  <div className="reaping-feature-portrait">{visibleTributes[0].portrait ? <img src={visibleTributes[0].portrait} alt="" /> : <span>{getDistrictProfile(visibleTributes[0].district).symbol}</span>}</div>
+                  <div className="reaping-feature-caption"><small>PREMIER DOSSIER À L’AFFICHE</small><strong>{visibleTributes[0].name || "Identité en attente"}</strong><span>DISTRICT {String(visibleTributes[0].district).padStart(2, "0")}</span></div>
+                </div>
+              ) : (
+                <div className="reaping-feature reaping-feature-empty"><span>50</span><small>REGISTRE EN ATTENTE</small></div>
+              )}
+              <span className="reaping-poster-stamp">ÉDITION<br />50</span>
+            </section>
             <div className="page-heading">
               <div>
                 <div className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "CANAL 03 · DOSSIERS DES TRIBUTS"}</div>
@@ -1532,6 +1569,21 @@ export default function Home() {
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content simulation-content">
+            <section className="arena-broadcast-opening" data-biome={simulation?.arena.biomeId ?? "unselected"}>
+              <div className="arena-opening-landscape" aria-hidden="true">
+                <span className="arena-opening-sun" />
+                <span className="arena-opening-ridge ridge-back" />
+                <span className="arena-opening-ridge ridge-middle" />
+                <span className="arena-opening-ridge ridge-front" />
+                <span className="arena-opening-grid" />
+              </div>
+              <div className="arena-opening-copy">
+                <span className="arena-opening-kicker">CAPITOL TV · DIFFUSION DES JEUX</span>
+                <h2>{simulation ? simulation.arena.arenaName : "L’arène attend son premier signal."}</h2>
+                <p>{simulation ? simulation.arena.description : "Douze environnements possibles. Un seul terrain sera révélé au lancement de l’édition."}</p>
+              </div>
+              <div className="arena-opening-stamp"><b>{simulation ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation ? "JOUR EN COURS" : "BIOMES POSSIBLES"}</span></div>
+            </section>
             <div className="page-heading">
               <div>
                 <div className="eyebrow">CANAL 04 · TRANSMISSION DE L’ARÈNE</div>
@@ -1796,6 +1848,16 @@ export default function Home() {
                 <p>Les valeurs initiales du projet sont conservees ici.</p>
               </div>
             </div>
+
+            <section className="regie-console-hero" aria-label="État de la régie">
+              <div className="regie-console-title"><span>CAPITOL TV · SALLE DES MAÎTRES DU JEU</span><strong>CONSOLE DE DIFFUSION</strong><small>ÉDITION 50 · PANEM</small></div>
+              <div className="regie-instruments">
+                <div className="regie-instrument"><span>TRIBUTS PRÉVUS</span><strong>{String(game.settings.tributeLimit).padStart(2, "0")}</strong><i style={{ "--meter-value": Math.min(100, game.settings.tributeLimit / 48 * 100) + "%" } as CSSProperties} /></div>
+                <div className="regie-instrument"><span>SECTEURS</span><strong>12</strong><i style={{ "--meter-value": "100%" } as CSSProperties} /></div>
+                <div className="regie-instrument"><span>INTERVALLE</span><strong>{game.settings.eventIntervalSeconds}<small>SEC</small></strong><i style={{ "--meter-value": Math.max(8, Math.min(60, game.settings.eventIntervalSeconds)) / 60 * 100 + "%" } as CSSProperties} /></div>
+                <div className="regie-instrument regie-instrument-status"><span>TRANSMISSION</span><strong><i /> PRÊTE</strong><small>CANAL NATIONAL 01</small></div>
+              </div>
+            </section>
 
             <section className="panel-card settings-panel">
               <div className="settings-row">
