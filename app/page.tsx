@@ -1713,7 +1713,7 @@ export default function Home() {
             <span>{brandSubtitle || "MULTIJOUEUR"} <b>·</b> L’EXPIATION</span>
           </div>
         </section>
-      )}}
+      )}
     </main>
   );
 }

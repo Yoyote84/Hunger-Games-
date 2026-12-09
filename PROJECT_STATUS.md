@@ -501,3 +501,9 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Sur téléphone, les moniteurs latéraux sont masqués pour préserver l'écran central et la lisibilité ; les commandes restent accessibles.
 - Aucun changement au moteur narratif, aux tributs, aux règles, aux sponsors, aux salons Supabase ou à la synchronisation.
 - La validation CI, la publication et les tests physiques Android/Chromebook restent à effectuer.
+
+
+### Correctif de structure — 9 décembre 2026
+
+- Relecture du bloc JSX de l'introduction et correction de sa fermeture avant validation CI.
+- Aucun changement des fonctionnalités ou du design de la salle de contrôle.

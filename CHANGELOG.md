@@ -420,3 +420,9 @@
 - Version applicative portée à 0.7.2.
 - Référence documentée : dossier de la Guilde des directeurs artistiques sur le décor Control Room de *The Ballad of Songbirds & Snakes* ; inspiration visuelle complémentaire des décors années 1970 de *Sunrise on the Reaping*.
 - Vérification technique et déploiement à effectuer.
+
+
+### Correctif de structure JSX — 9 décembre 2026
+
+- Correction de la fermeture du bloc React de la salle de contrôle avant la validation CI.
+- Aucun changement visuel ou fonctionnel supplémentaire.
