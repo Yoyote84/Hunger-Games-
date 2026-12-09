@@ -251,7 +251,7 @@ export default function MultiplayerPanel({ active, game, onGameState, onSessionC
     window.localStorage.removeItem(STORAGE_KEY + ":room:" + session.roomId);
     setSession(null); setMembers([]); onSessionChange(null); onMentorDistrict(null); onOwnTribute(null);
     setMessage(wasOrganizer
-      ? "Cette salle et son historique sont conservés. Tu as simplement fermé la session sur cet appareil ; tu peux créer une nouvelle partie ou revenir avec son code."
+      ? "Cette salle et son historique sont conservés sous le code " + session.code + ". Tu peux créer une nouvelle partie ou rejoindre à nouveau cet ancien salon avec ce code."
       : "Tu as quitté cette session sur cet appareil.");
   }
 
