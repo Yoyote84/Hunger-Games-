@@ -343,6 +343,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
 
   if (!isSupabaseConfigured()) return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
+      <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
       <div className="national-switchboard-brand"><span>CAPITOL TV</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
       <div className="national-switchboard-core"><span>SIGNAL EN ATTENTE</span><strong>PANEM</strong><small>CANAL DE TRANSMISSION INDISPONIBLE</small></div>
       <div className="national-switchboard-lights"><i /><i /><i /><span>CANAL 05</span><b>HORS LIGNE</b></div>
@@ -355,6 +356,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
 
   return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
+      <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
       <div className="national-switchboard-brand"><span>CAPITOL TV</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
       <div className="national-switchboard-core"><span>{session ? "CODE DE TRANSMISSION" : "SIGNAL EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>
       <div className="national-switchboard-lights"><i /><i /><i /><span>CANAL 05</span><b>EN LIGNE</b></div>
