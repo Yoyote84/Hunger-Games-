@@ -2,7 +2,7 @@
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { compressPortrait } from "@/lib/image";
-import { chooseIntroVideo, INTRO_VIDEO_PATHS } from "@/lib/intro";
+import { chooseIntroVideo } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
 import {
   createId,
@@ -243,7 +243,6 @@ export default function Home() {
   const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, game.tributes, mentorDistrict) : 0;
   const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, game.tributes, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
-  const introChannelIndex = Math.max(0, INTRO_VIDEO_PATHS.findIndex((path) => path === introVideoSrc));
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -508,14 +507,6 @@ export default function Home() {
     }, 480);
   }
 
-  function tuneIntroChannel() {
-    const currentIndex = INTRO_VIDEO_PATHS.indexOf(introVideoSrc as (typeof INTRO_VIDEO_PATHS)[number]);
-    const nextIndex = (currentIndex + 1 + INTRO_VIDEO_PATHS.length) % INTRO_VIDEO_PATHS.length;
-    if (introVideo.current) introVideo.current.pause();
-    setIntroMuted(true);
-    setIntroVideoUnavailable(false);
-    setIntroVideoSrc(INTRO_VIDEO_PATHS[nextIndex]);
-  }
 
   function toggleIntroSound() {
     const video = introVideo.current;
@@ -1672,16 +1663,9 @@ export default function Home() {
                 </div>
                 <div className="intro-tv-control-panel">
                   <div className="intro-tv-speaker" aria-hidden="true" />
-                  <span className="intro-tv-channel" aria-hidden="true">{String(introChannelIndex + 1).padStart(2, "0")} · PANEM</span>
+                  <span className="intro-tv-channel" aria-hidden="true">01 · PANEM</span>
                   <div className="intro-tv-knobs">
-                    <button
-                      type="button"
-                      className="intro-tv-knob intro-tv-tune-button"
-                      onClick={tuneIntroChannel}
-                      disabled={!introVideoSrc}
-                      aria-label="Changer de canal télévisé"
-                      title="Changer de canal"
-                    ><span aria-hidden="true">↻</span></button>
+                    <span className="intro-tv-knob" aria-hidden="true" />
                     <button
                       type="button"
                       className="intro-tv-knob intro-tv-sound-button"
