@@ -19,6 +19,23 @@ Licence : https://www.pexels.com/license/ — usage gratuit autorisé dans les s
 - District 11 — Damir K, « Tractor Harvesting in a Golden Wheat Field » : https://www.pexels.com/photo/tractor-harvesting-in-a-golden-wheat-field-33447908/
 - District 12 — Nici Gottstein, « Coal Mining and Processing Plant » : https://www.pexels.com/photo/coal-mining-and-processing-plant-10313427/
 
+## Emblèmes des districts
+
+Les douze sceaux sont les visuels de district associés aux supports promotionnels officiels du premier film. Les fichiers sont téléchargés sans redessin ni recréation depuis l'archive Symbols.com (fiche de symbole et attribution à Jesse Brauner). Chaque sceau possède sa page individuelle sur Symbols.com. Les visuels restent des créations protégées par leurs ayants droit ; cette mention documente la provenance et ne constitue pas une licence commerciale.
+
+- District 01 : https://www.symbols.com/symbol/district-1
+- District 02 : https://www.symbols.com/symbol/district-2
+- District 03 : https://www.symbols.com/symbol/district-3
+- District 04 : https://www.symbols.com/symbol/district-4
+- District 05 : https://www.symbols.com/symbol/district-5
+- District 06 : https://www.symbols.com/symbol/district-6
+- District 07 : https://www.symbols.com/symbol/district-7
+- District 08 : https://www.symbols.com/symbol/district-8
+- District 09 : https://www.symbols.com/symbol/district-9
+- District 10 : https://www.symbols.com/symbol/district-10
+- District 11 : https://www.symbols.com/symbol/district-11
+- District 12 : https://www.symbols.com/symbol/district-12
+
 ## Séquences vidéo
 
 - CRT : Engin Akyurt, « Static Picture on an Old Television Screen » : https://www.pexels.com/video/static-picture-on-an-old-television-screen-3290180/
