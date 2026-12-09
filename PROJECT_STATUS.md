@@ -399,3 +399,12 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Modification CSS isolée dans `app/globals.css` ; aucun changement du moteur narratif, des personnages, des sauvegardes ou du multijoueur.
 - Travail réalisé sur `design/intro-background-jpg` à partir de la branche `main` au commit `cc0d1e790cc10855509b39c5a8ef06b26ea10925`.
 - Vérifications de compilation et tests de CI à effectuer avant intégration ; l'affichage réel sur Android reste à contrôler après publication.
+
+
+## Correction du fond d'introduction selon le thème — 9 décembre 2026
+
+- Diagnostic : les règles CSS propres aux thèmes Capitole, District 12 et Arène remplaçaient la propriété `background` générale de `.intro-screen`, masquant l'image personnelle.
+- Correction : les trois variantes réutilisent maintenant `/media/Images%20fond.jpg` avec leur teinte respective et un dégradé translucide.
+- L'image source reste `public/media/Images fond.jpg` ; aucun déplacement ni renommage du fichier.
+- Le code HTML/React de la vidéo et des commandes d'introduction n'est pas modifié.
+- Test visuel navigateur et publication Vercel restent à confirmer.
