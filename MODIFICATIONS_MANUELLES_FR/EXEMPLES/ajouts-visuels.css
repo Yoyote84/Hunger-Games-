@@ -1,0 +1,82 @@
+/* ============================================================
+   EXEMPLES VISUELS POUR L'EXPIATION
+   Ces styles sont des modèles : ce fichier n'est pas chargé
+   automatiquement par l'application.
+   Copie uniquement les éléments dont tu as besoin dans
+   app/globals.css.
+   ============================================================ */
+
+/* Carte d'annonce : encadré décoratif sans action sur le jeu. */
+.carte-annonce {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid rgba(220, 183, 122, 0.42);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(220, 183, 122, 0.12), transparent 58%),
+    #211a18;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+}
+
+.carte-annonce__etiquette {
+  display: block;
+  margin-bottom: 12px;
+  color: #d7ad72;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.carte-annonce__titre {
+  margin: 0;
+  color: #f4e8d8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  font-weight: 500;
+}
+
+.carte-annonce__texte {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  color: #c9b8a7;
+  line-height: 1.7;
+}
+
+/* Badge de district : la couleur est fournie par le bloc qui l'utilise. */
+.badge-district {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--couleur-district, #8b8b8b);
+  border-radius: 999px;
+  color: var(--couleur-district, #ffffff);
+  background: color-mix(in srgb, var(--couleur-district, #8b8b8b) 14%, transparent);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+/* Animation d'apparition douce, sans mouvement excessif. */
+.apparition-douce {
+  animation: apparition-douce 500ms ease both;
+}
+
+@keyframes apparition-douce {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Réduction des animations si le joueur le demande dans son appareil. */
+@media (prefers-reduced-motion: reduce) {
+  .apparition-douce {
+    animation: none;
+  }
+}
