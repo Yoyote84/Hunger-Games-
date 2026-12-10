@@ -514,7 +514,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
           {game.simulation ? <p className="multiplayer-message" role="status">Inscriptions fermées.</p> : selectableSavedTributes.length > 0 ? <>
             <label className="multiplayer-field">Personnage
               <select value={selectedSavedTributeId} onChange={(event) => setSelectedSavedTributeId(event.target.value)}>
-                <option value="">Choisir un personnage…</option>
+                <option value="">Choisir…</option>
                 {selectableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
               </select>
             </label>
