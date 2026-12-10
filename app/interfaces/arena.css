@@ -1706,6 +1706,43 @@
   box-shadow: inset 0 0 28px rgba(18, 123, 151, .14);
 }
 
+.scene-interface--simulation .arena-countdown-terminal--setup {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.scene-interface--simulation .arena-countdown-setup-heading {
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 0;
+}
+
+.scene-interface--simulation .arena-countdown-setup-heading h2 {
+  margin: 0;
+  color: #e6f4f3;
+  font: 700 clamp(16px, 2.4vw, 22px)/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .04em;
+}
+
+.scene-interface--simulation .arena-countdown-setup-heading .arena-terminal-instruction {
+  margin: 0;
+}
+
+.scene-interface--simulation .arena-countdown-terminal--setup .arena-format-choices {
+  margin: 0 12px;
+}
+
+.scene-interface--simulation .arena-countdown-terminal--setup .simulation-readiness {
+  margin: 0 12px;
+}
+
+.scene-interface--simulation .arena-countdown-terminal--setup .arena-countdown-idle,
+.scene-interface--simulation .arena-countdown-terminal--setup .arena-countdown-error,
+.scene-interface--simulation .arena-countdown-terminal--setup .arena-countdown-live {
+  margin: 0 12px;
+}
+
 .scene-interface--simulation .arena-countdown-terminal > header {
   display: flex;
   min-height: 27px;

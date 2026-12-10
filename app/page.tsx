@@ -72,6 +72,7 @@ export default function Home() {
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
+  const [arenaPreflightOpen, setArenaPreflightOpen] = useState(false);
   const [arenaCountdownStatus, setArenaCountdownStatus] = useState<"idle" | "starting" | "playing" | "launching" | "error">("idle");
   const [arenaCountdownValue, setArenaCountdownValue] = useState(50);
   const [arenaAudioRemaining, setArenaAudioRemaining] = useState(55.2);
@@ -100,7 +101,10 @@ export default function Home() {
   function navigateTo(nextTab: Tab) {
     const currentTab = activeTabRef.current;
     if (currentTab === nextTab) return;
-    if (currentTab === "simulation" && nextTab !== "simulation") stopArenaCountdown();
+    if (currentTab === "simulation" && nextTab !== "simulation") {
+      stopArenaCountdown();
+      setArenaPreflightOpen(false);
+    }
     navigationHistoryRef.current.push(currentTab);
     const nextIndex = navigationIndexRef.current + 1;
     navigationPathRef.current = navigationPathRef.current.slice(0, nextIndex);
@@ -113,6 +117,18 @@ export default function Home() {
     }
   }
 
+  function openArenaEntry() {
+    if (gameMode === "solo" && !multiplayerSession) {
+      setArenaPreflightOpen(true);
+      setArenaCountdownStatus("idle");
+      setArenaCountdownValue(50);
+      setArenaAudioRemaining(55.2);
+      setArenaCountdownAudioReady(false);
+      setArenaCountdownAudioLoading(true);
+    }
+    navigateTo("simulation");
+  }
+
   function navigateBack() {
     if (navigationHistoryRef.current.length === 0) return;
     if (typeof window !== "undefined" && navigationIndexRef.current > 0 && window.history.state?.panemIndex === navigationIndexRef.current) {
@@ -120,7 +136,10 @@ export default function Home() {
       return;
     }
     const previousTab = navigationHistoryRef.current.pop() ?? "home";
-    if (activeTabRef.current === "simulation" && previousTab !== "simulation") stopArenaCountdown();
+    if (activeTabRef.current === "simulation" && previousTab !== "simulation") {
+      stopArenaCountdown();
+      setArenaPreflightOpen(false);
+    }
     navigationIndexRef.current = Math.max(0, navigationIndexRef.current - 1);
     activeTabRef.current = previousTab;
     setActiveTab(previousTab);
@@ -148,7 +167,10 @@ export default function Home() {
       }
       navigationIndexRef.current = nextIndex;
       navigationPathRef.current[nextIndex] = nextTab;
-      if (activeTabRef.current === "simulation" && nextTab !== "simulation") stopArenaCountdown();
+      if (activeTabRef.current === "simulation" && nextTab !== "simulation") {
+        stopArenaCountdown();
+        setArenaPreflightOpen(false);
+      }
       activeTabRef.current = nextTab;
       setActiveTab(nextTab);
     };
@@ -1153,7 +1175,10 @@ export default function Home() {
       }
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setAutoPaused(false);
-      if (generatedTributesOverride !== undefined) setArenaCountdownStatus("idle");
+      if (generatedTributesOverride !== undefined) {
+        setArenaCountdownStatus("idle");
+        setArenaPreflightOpen(false);
+      }
       navigateTo("simulation");
       setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
     } catch (error) {
@@ -2051,7 +2076,7 @@ export default function Home() {
               <div className="archive-guide-heading"><h2>Dossiers</h2></div>
               <button className="archive-program archive-program-reaping" type="button" onClick={() => navigateTo("tributes")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 03 · LA MOISSON</span><strong>Les tributs</strong><b>OUVRIR →</b></button>
               <button className="archive-program archive-program-districts" type="button" onClick={() => navigateTo("districts")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 02 · PANEM</span><strong>Les districts</strong><b>OUVRIR →</b></button>
-              <button className="archive-program archive-program-arena" type="button" onClick={() => navigateTo("simulation")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><b>OUVRIR →</b></button>
+              <button className="archive-program archive-program-arena" type="button" onClick={openArenaEntry}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><b>OUVRIR →</b></button>
               <button className="archive-program archive-program-regie" type="button" onClick={() => navigateTo("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><b>OUVRIR →</b></button>
             </section>
             <footer className="archive-station-footer"><span>PANEM · ARCHIVES NATIONALES</span><span>ORDRE · PROSPÉRITÉ · UNITÉ</span></footer>
@@ -2155,7 +2180,7 @@ export default function Home() {
                 <h1>Choisis ton <em>district.</em></h1>
               </div>
               <div className="solo-district-roster-actions">
-                <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>
+                <button className="button button-primary arena-entry-action" type="button" onClick={openArenaEntry}>ENTRER DANS L’ARÈNE →</button>
                 <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>REGISTRE ↗</button>
                 <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>RÉSERVE ↗</button>
               </div>
@@ -2279,11 +2304,11 @@ export default function Home() {
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content arena-live-studio">
-            <section className="arena-broadcast-opening" data-biome={simulation?.arena.biomeId ?? "unselected"}>
+            <section className="arena-broadcast-opening" data-biome={arenaPreflightOpen ? "unselected" : simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
                 <video
                   className="arena-opening-video"
-                  src={simulation?.arena.biomeId === "cite_ruinee" ? "/media/panem/district-12-ruins.mp4" : "/media/panem/arena-forest.mp4"}
+                  src={!arenaPreflightOpen && simulation?.arena.biomeId === "cite_ruinee" ? "/media/panem/district-12-ruins.mp4" : "/media/panem/arena-forest.mp4"}
                   autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata"
                 />
                 <span className="arena-opening-grid" />
@@ -2292,14 +2317,14 @@ export default function Home() {
               <div className="arena-terminal-topline">
                 <span>PANEM / ARENA CONTROL</span>
                 <span>HG-04 · CORE TERMINAL</span>
-                <span className="arena-terminal-link">{simulation ? "● SIGNAL ACTIF" : "● VEILLE"}</span>
+                <span className="arena-terminal-link">{simulation && !arenaPreflightOpen ? "● SIGNAL ACTIF" : "● VEILLE"}</span>
               </div>
               <div className="arena-opening-copy">
                 <span className="arena-opening-kicker">UNITÉ DE CONTRÔLE 04</span>
-                <h2>{simulation ? simulation.arena.arenaName : "ARÈNE / EN ATTENTE"}</h2>
-                {simulation && <p>{simulation.arena.biomeName} · {simulation.arena.climate}</p>}
+                <h2>{simulation && !arenaPreflightOpen ? simulation.arena.arenaName : "ARÈNE / EN ATTENTE"}</h2>
+                {simulation && !arenaPreflightOpen && <p>{simulation.arena.biomeName} · {simulation.arena.climate}</p>}
               </div>
-              <div className="arena-opening-stamp"><b>{simulation ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation ? "JOUR" : "BIOMES"}</span></div>
+              <div className="arena-opening-stamp"><b>{simulation && !arenaPreflightOpen ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation && !arenaPreflightOpen ? "JOUR" : "BIOMES"}</span></div>
             </section>
             <div className="page-heading">
               <div>
@@ -2309,15 +2334,22 @@ export default function Home() {
               <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
             </div>
 
-            {!simulation ? (
+            {(!simulation || arenaPreflightOpen) ? (
               <>
               <div className="simulation-preflight">
                 <section className="panel-card simulation-launch-card">
                   <span className="eyebrow">AVANT LE LANCEMENT</span>
                   {gameMode === "solo" && !multiplayerSession ? (
-                    <>
-                      <h2>Initialisation de l’édition</h2>
-                      <p className="arena-terminal-instruction">CHOISIS LE NOMBRE DE TRIBUTS À GÉNÉRER AUTOMATIQUEMENT. TON PERSONNAGE SERA AJOUTÉ AU TOTAL.</p>
+                    <section className="arena-countdown-terminal arena-countdown-terminal--setup" aria-label="Terminal de préparation et de lancement des Jeux">
+                      <header>
+                        <span>HG / ARENA CONTROL</span>
+                        <span>{arenaCountdownStatus === "playing" ? "AUDIO LIVE" : arenaCountdownStatus === "launching" ? "DÉPART" : arenaCountdownStatus === "starting" ? "SYNCHRONISATION" : arenaCountdownStatus === "error" ? "ERREUR AUDIO" : "EN ATTENTE"}</span>
+                      </header>
+                      <div className="arena-countdown-setup-heading">
+                        <span className="eyebrow">AVANT LE LANCEMENT</span>
+                        <h2>Initialisation de l’édition</h2>
+                        <p className="arena-terminal-instruction">CHOISIS LE NOMBRE DE TRIBUTS À GÉNÉRER AUTOMATIQUEMENT. TON PERSONNAGE SERA AJOUTÉ AU TOTAL.</p>
+                      </div>
                       <audio
                         ref={arenaCountdownAudioRef}
                         src="/audio/arena/hunger-games-countdown.mp3"
@@ -2348,7 +2380,7 @@ export default function Home() {
                         <button
                           type="button"
                           className={quickGeneratedCount === 23 ? "quick-roster-choice is-active" : "quick-roster-choice"}
-                          aria-pressed={quickGeneratedCount === 23 && arenaCountdownStatus !== "idle"}
+                          aria-pressed={quickGeneratedCount === 23}
                           onClick={() => startArenaCountdown(23)}
                           disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
                         >
@@ -2357,7 +2389,7 @@ export default function Home() {
                         <button
                           type="button"
                           className={quickGeneratedCount === 47 ? "quick-roster-choice is-active" : "quick-roster-choice"}
-                          aria-pressed={quickGeneratedCount === 47 && arenaCountdownStatus !== "idle"}
+                          aria-pressed={quickGeneratedCount === 47}
                           onClick={() => startArenaCountdown(47)}
                           disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
                         >
@@ -2369,27 +2401,24 @@ export default function Home() {
                         <div className="readiness-track"><span style={{ width: game.tributes.length ? "100%" : "0%" }} /></div>
                         <div className="readiness-note">{hasPersonalSoloTribute ? "Personnage prêt." : "Choisis un district pour créer ton personnage."}</div>
                       </div>
-                      <section className="arena-countdown-terminal" aria-label="Terminal de compte à rebours">
-                        <header><span>HG / ARENA CONTROL</span><span>{arenaCountdownStatus === "playing" ? "AUDIO LIVE" : arenaCountdownStatus === "launching" ? "DÉPART" : arenaCountdownStatus === "starting" ? "SYNCHRONISATION" : arenaCountdownStatus === "error" ? "ERREUR AUDIO" : "EN ATTENTE"}</span></header>
-                        {arenaCountdownStatus === "idle" ? (
-                          <div className="arena-countdown-idle">{arenaCountdownAudioLoading ? "CHARGEMENT DE LA BANDE AUDIO…" : arenaCountdownAudioReady ? "SÉLECTIONNE 23 OU 47 TRIBUTS POUR LANCER LA SÉQUENCE." : "BANDE AUDIO INDISPONIBLE."}</div>
-                        ) : arenaCountdownStatus === "error" ? (
-                          <div className="arena-countdown-error" role="alert">LECTURE IMPOSSIBLE — APPUIE À NOUVEAU SUR LE FORMAT CHOISI.</div>
-                        ) : (
-                          <div className="arena-countdown-live" role="status" aria-live="polite">
-                            <span className="arena-countdown-label">DÉPART DES JEUX DANS</span>
-                            <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
-                            <span className="arena-countdown-unit">SECONDES</span>
-                            <div className="arena-countdown-audio-meta">
-                              <span>{arenaCountdownValue === 0 ? "COMPTE TERMINÉ · FIN DE LA BANDE AUDIO" : "COMPTE SYNCHRONISÉ SUR L’AUDIO"}</span>
-                              <b>{arenaAudioRemaining.toFixed(1)} S RESTANTES</b>
-                            </div>
-                            <div className="arena-countdown-progress"><i style={{ width: `${Math.min(100, Math.max(0, (1 - arenaAudioRemaining / 55.2) * 100))}%` }} /></div>
-                            {arenaCountdownValue === 0 && <small>LE DÉPART EST AUTOMATIQUE À LA FIN DE L’AUDIO.</small>}
+                      {arenaCountdownStatus === "idle" ? (
+                        <div className="arena-countdown-idle">{arenaCountdownAudioLoading ? "CHARGEMENT DE LA BANDE AUDIO…" : arenaCountdownAudioReady ? "SÉLECTIONNE 23 OU 47 TRIBUTS POUR LANCER LA SÉQUENCE." : "BANDE AUDIO INDISPONIBLE."}</div>
+                      ) : arenaCountdownStatus === "error" ? (
+                        <div className="arena-countdown-error" role="alert">LECTURE IMPOSSIBLE — APPUIE À NOUVEAU SUR LE FORMAT CHOISI.</div>
+                      ) : (
+                        <div className="arena-countdown-live" role="status" aria-live="polite">
+                          <span className="arena-countdown-label">DÉPART DES JEUX DANS</span>
+                          <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
+                          <span className="arena-countdown-unit">SECONDES</span>
+                          <div className="arena-countdown-audio-meta">
+                            <span>{arenaCountdownValue === 0 ? "COMPTE TERMINÉ · FIN DE LA BANDE AUDIO" : "COMPTE SYNCHRONISÉ SUR L’AUDIO"}</span>
+                            <b>{arenaAudioRemaining.toFixed(1)} S RESTANTES</b>
                           </div>
-                        )}
-                      </section>
-                    </>
+                          <div className="arena-countdown-progress"><i style={{ width: `${Math.min(100, Math.max(0, (1 - arenaAudioRemaining / 55.2) * 100))}%` }} /></div>
+                          {arenaCountdownValue === 0 && <small>LE DÉPART EST AUTOMATIQUE À LA FIN DE L’AUDIO.</small>}
+                        </div>
+                      )}
+                    </section>
                   ) : (
                     <>
                       <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>

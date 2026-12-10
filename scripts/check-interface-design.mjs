@@ -826,7 +826,7 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !dashboardMarkup.includes('switchGameMode("solo")') ||
     dashboardMarkup.includes('navigateTo("simulation")') ||
     dashboardMarkup.includes("ARÈNE") ||
-    !page.includes('<button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>') ||
+    !page.includes('<button className="button button-primary arena-entry-action" type="button" onClick={openArenaEntry}>') ||
     page.includes('{hasPersonalSoloTribute && <button className="button button-primary arena-entry-action"') ||
     page.includes("arenaEntryTransition") ||
     page.includes("arenaEntryOverlay") ||
@@ -835,7 +835,11 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !page.includes('function startArenaCountdown(generatedTributes: 23 | 47)') ||
     !page.includes('src="/audio/arena/hunger-games-countdown.mp3"') ||
     !page.includes("onEnded={finishArenaCountdown}") ||
-    !page.includes("launchSimulation(quickGeneratedCount)")) {
+    !page.includes("launchSimulation(quickGeneratedCount)") ||
+    !page.includes("function openArenaEntry()") ||
+    !page.includes("setArenaPreflightOpen(true)") ||
+    !page.includes("(!simulation || arenaPreflightOpen)") ||
+    !page.includes('aria-label="Terminal de préparation et de lancement des Jeux"')) {
   errors.push("Les menus d’origine doivent rester intacts et le lancement Solo doit passer par le terminal audio avec compte synchronisé.");
 }
 if (page.includes("soloArenaBiomeId") || page.includes("arena-biome-select-grid") || page.includes("arenaBiomeId") || arenaStyles.includes(".arena-biome-select-grid")) {
