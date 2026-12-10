@@ -492,6 +492,14 @@ if (!terminalGameStyles.includes(selectionContrastSelector) ||
   errors.push("Les textes des boutons, districts et sous-écrans doivent conserver un contraste élevé dans tous les états de sélection, y compris les fenêtres.");
 }
 
+
+/* La navigation interne garde les intitulés seuls, sans faux raccourcis F1/F2/F3. */
+if (terminalGameStyles.includes('content:"[F1]"') ||
+    terminalGameStyles.includes('content:"[F2]"') ||
+    terminalGameStyles.includes('content:"[F3]"')) {
+  errors.push("Les faux raccourcis F1/F2/F3 ne doivent pas apparaître dans les onglets Accueil, Hunger Games, tributs ou arène.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
