@@ -239,7 +239,8 @@ if (!hardwareStyles.includes(".panem-terminal-editor-overlay") ||
 }
 
 /* Anti-régression : cadrage complet des vidéos et sceau sans plaque verte. */
-if (!terminalGameStyles.includes("object-fit: contain !important") ||
+if (!terminalGameStyles.includes("object-fit: cover !important") ||
+    terminalGameStyles.includes("object-fit: contain !important") ||
     !terminalGameStyles.includes(".intro-screen.crt-intro .crt-broadcast-video") ||
     !terminalGameStyles.includes(".panem-terminal-station .archive-film-video") ||
     !terminalGameStyles.includes(".panem-terminal-station .arena-opening-video") ||

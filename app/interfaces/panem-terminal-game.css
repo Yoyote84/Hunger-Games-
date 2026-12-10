@@ -1374,7 +1374,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 
 
 /* Ajustements définitifs de l'image dans le tube CRT.
-   Les vidéos occupent exactement leur zone d'écran, sans recadrer le moindre texte. */
+   Les sources 4:3 remplissent la surface 4:3 du tube, sans bandes noires. */
 .intro-screen.crt-intro .crt-broadcast-video,
 .intro-screen.crt-intro .crt-title-video,
 .panem-terminal-station .archive-film-video,
@@ -1388,7 +1388,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  object-fit: contain !important;
+  object-fit: cover !important;
   object-position: center center !important;
   background: #000;
 }
