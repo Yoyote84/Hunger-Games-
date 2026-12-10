@@ -51,7 +51,7 @@
   background: rgba(19, 16, 12, .5);
   box-shadow: none;
 }
-.scene-interface--tributes .reaping-feature-portrait { height: 100%; }
+.scene-interface--tributes .reaping-feature-portrait { width: min(100%, 360px); height: auto; aspect-ratio: 1 / 1; margin-inline: auto; }
 .scene-interface--tributes .reaping-feature-portrait img { width: 100%; height: 100%; object-fit: cover; }
 .scene-interface--tributes .reaping-feature-caption { background: rgba(16, 13, 10, .88); }
 .scene-interface--tributes .reaping-casting-heading {
@@ -130,7 +130,7 @@
   .scene-interface--tributes .reaping-poster { grid-template-columns: 1fr; min-height: 0; }
   .scene-interface--tributes .reaping-poster-copy { padding: 22px 17px; }
   .scene-interface--tributes .reaping-feature { min-height: 240px; border-left: 0; border-top: 1px solid rgba(232, 209, 171, .55); }
-  .scene-interface--tributes .reaping-feature-portrait { height: 240px; }
+  .scene-interface--tributes .reaping-feature-portrait { width: min(100%, 240px); height: auto; aspect-ratio: 1 / 1; margin-inline: auto; }
   .scene-interface--tributes .reaping-casting-heading { align-items: flex-start; flex-direction: column; }
   .scene-interface--tributes .reaping-contact-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scene-interface--tributes .reaping-contact-frame { min-height: 240px; }
