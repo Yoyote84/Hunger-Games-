@@ -1316,6 +1316,7 @@ export default function Home() {
               </div>
             )}
           </div>
+        )}
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content arena-live-studio">
