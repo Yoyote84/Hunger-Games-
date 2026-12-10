@@ -76,8 +76,6 @@ export default function Home() {
   const [formError, setFormError] = useState("");
   const [siteTheme, setSiteTheme] = useState<"capitole" | "district" | "arena">("capitole");
   const [accentColor, setAccentColor] = useState("#d5a35e");
-  const [brandTitle, setBrandTitle] = useState("L'EXPIATION");
-  const [brandSubtitle, setBrandSubtitle] = useState("MULTIJOUEUR");
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [introVisible, setIntroVisible] = useState(false);
@@ -109,7 +107,7 @@ export default function Home() {
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
   const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
-  const introTitle = brandTitle || "L'EXPIATION";
+  const introTitle = "L’EXPIATION";
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
@@ -124,20 +122,10 @@ export default function Home() {
         const appearance = JSON.parse(savedAppearance) as {
           theme?: "capitole" | "district" | "arena";
           accentColor?: string;
-          brandTitle?: string;
-          brandSubtitle?: string;
           introEnabled?: boolean;
         };
         if (appearance.theme === "capitole" || appearance.theme === "district" || appearance.theme === "arena") setSiteTheme(appearance.theme);
         if (typeof appearance.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(appearance.accentColor)) setAccentColor(appearance.accentColor);
-        if (typeof appearance.brandTitle === "string") {
-          const savedTitle = appearance.brandTitle.slice(0, 32);
-          setBrandTitle(savedTitle === "HUNGER GAMES" ? "L'EXPIATION" : savedTitle);
-        }
-        if (typeof appearance.brandSubtitle === "string") {
-          const savedSubtitle = appearance.brandSubtitle.slice(0, 32);
-          setBrandSubtitle(savedSubtitle === "MULTIPLAYER" ? "MULTIJOUEUR" : savedSubtitle);
-        }
         if (typeof appearance.introEnabled === "boolean") {
           setIntroEnabled(appearance.introEnabled);
         }
@@ -213,14 +201,12 @@ export default function Home() {
       window.localStorage.setItem("hunger-games-appearance:v1", JSON.stringify({
         theme: siteTheme,
         accentColor,
-        brandTitle: brandTitle.slice(0, 32),
-        brandSubtitle: brandSubtitle.slice(0, 32),
         introEnabled
       }));
     } catch {
       setNotice("Impossible de sauvegarder les preferences d'apparence sur cet appareil.");
     }
-  }, [appearanceReady, siteTheme, accentColor, brandTitle, brandSubtitle, introEnabled]);
+  }, [appearanceReady, siteTheme, accentColor, introEnabled]);
 
   const appearanceStyle = { "--user-accent": accentColor } as CSSProperties;
 
@@ -265,8 +251,6 @@ export default function Home() {
   function resetAppearance() {
     setSiteTheme("capitole");
     setAccentColor("#d5a35e");
-    setBrandTitle("L'EXPIATION");
-    setBrandSubtitle("MULTIJOUEUR");
     setIntroEnabled(true);
     setNotice("L'apparence du site a ete restauree.");
   }
@@ -2059,14 +2043,11 @@ export default function Home() {
               </div>
 
               <div className="appearance-form">
-                <label className="appearance-field">
-                  <span>Nom affiche dans l'en-tete</span>
-                  <input value={brandTitle} maxLength={32} onChange={(event) => setBrandTitle(event.target.value)} placeholder="L'EXPIATION" />
-                </label>
-                <label className="appearance-field">
-                  <span>Sous-titre</span>
-                  <input value={brandSubtitle} maxLength={32} onChange={(event) => setBrandSubtitle(event.target.value)} placeholder="MULTIJOUEUR" />
-                </label>
+                <div className="appearance-field appearance-field--fixed-identity">
+                  <span>Identité de l’écran de verrouillage</span>
+                  <strong>L’EXPIATION</strong>
+                  <small>Le sceau Panem d’origine est conservé.</small>
+                </div>
                 <label className="appearance-field color-field">
                   <span>Couleur d'accent personnalisee</span>
                   <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
