@@ -1,0 +1,164 @@
+import { createId, emptyTribute, type Tribute } from "./model.ts";
+import { getDistrictProfile } from "./districts.ts";
+import { safeRandom, type RandomSource } from "./arena.ts";
+import { generateTributeBiography } from "./tribute-biography.ts";
+
+const FIRST_NAMES = [
+  "Aline", "Alma", "Anouk", "Ariane", "Basile", "Célian", "Clara", "Dorian",
+  "Élie", "Éloi", "Estelle", "Faustine", "Gabriel", "Héloïse", "Ilan", "Inès",
+  "Isaac", "Jade", "Jonas", "Léonie", "Livia", "Lou", "Maël", "Marius",
+  "Mila", "Nils", "Noé", "Nora", "Olympe", "Robin", "Salomé", "Sacha",
+  "Solène", "Thaïs", "Tilio", "Violette", "Yanis", "Yuna", "Zélie", "Adèle",
+  "Augustin", "Côme", "Elena", "Lazare", "Malo", "Nina", "Soren", "Tess"
+] as const;
+
+const FAMILY_NAMES = [
+  "Aubier", "Borel", "Cendre", "Delmas", "Dorléac", "Érable", "Fauvel",
+  "Gervais", "Harel", "Joubert", "Lenoir", "Marceau", "Noiret", "Orme",
+  "Perrin", "Rivière", "Sorel", "Valette", "Varenne", "Vidal", "Aubry",
+  "Bellier", "Clerval", "Delaunay", "Fournier", "Garnier", "Lacombe",
+  "Mercier", "Morel", "Renard", "Roussel", "Serin", "Tissot", "Vasseur"
+] as const;
+
+const TRAIT_BANK = [
+  "Observateur", "Prudent", "Loyal", "Méfiant", "Inventif", "Patient",
+  "Impulsif", "Solidaire", "Discret", "Déterminé", "Rêveur", "Méthodique",
+  "Protecteur", "Curieux", "Rusé", "Courageux", "Réservé", "Persévérant",
+  "Charismatique", "Indépendant", "Empathique", "Stratège", "Farouche",
+  "Ingénieux", "Calme", "Fier", "Adaptable", "Obstiné", "Diplomate"
+] as const;
+
+const DISTRICT_SKILLS: Record<number, readonly string[]> = {
+  1: ["repérer les détails et reconnaître la valeur des objets", "négocier et maîtriser son apparence"],
+  2: ["travailler la pierre et garder son équilibre", "porter des charges et se défendre"],
+  3: ["comprendre les mécanismes et réparer les petits appareils", "observer les systèmes et leurs failles"],
+  4: ["lire les courants et manier les cordages", "nager longtemps et retenir sa respiration"],
+  5: ["repérer les variations d'énergie et comprendre les installations", "rester prudent près des machines"],
+  6: ["lire les itinéraires et mémoriser les trajets", "se déplacer avec peu de bruit"],
+  7: ["reconnaître les arbres et se déplacer en forêt", "travailler le bois et fabriquer des outils simples"],
+  8: ["réparer les tissus et travailler avec précision", "faire des nœuds et improviser des liens"],
+  9: ["connaître les récoltes et reconnaître les graines", "évaluer les réserves et économiser les vivres"],
+  10: ["comprendre le comportement des animaux", "repérer les traces et garder son calme"],
+  11: ["reconnaître les plantes et les saisons", "s'orienter dans les champs et les vergers"],
+  12: ["reconnaître les galeries et les roches", "avancer dans l'obscurité et économiser ses forces"]
+};
+
+const STAT_BASES: Record<number, readonly number[]> = {
+  1: [5, 6, 6, 5, 8, 6], 2: [8, 5, 5, 7, 5, 4], 3: [4, 6, 9, 5, 5, 8],
+  4: [5, 8, 5, 8, 5, 6], 5: [5, 6, 8, 6, 5, 7], 6: [5, 8, 6, 7, 5, 8],
+  7: [6, 7, 5, 8, 4, 7], 8: [4, 7, 7, 6, 6, 8], 9: [6, 5, 5, 8, 5, 5],
+  10: [8, 5, 5, 7, 5, 4], 11: [5, 7, 6, 8, 6, 6], 12: [7, 5, 6, 8, 4, 7]
+};
+
+const STAT_KEYS = ["force", "agilite", "intelligence", "survie", "charisme", "discretion"] as const;
+
+function pick<T>(items: readonly T[], random: RandomSource): T {
+  return items[Math.floor(safeRandom(random) * items.length)];
+}
+
+function uniqueName(random: RandomSource, used: Set<string>, district: number, index: number): string {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const candidate = pick(FIRST_NAMES, random) + " " + pick(FAMILY_NAMES, random);
+    if (!used.has(candidate)) {
+      used.add(candidate);
+      return candidate;
+    }
+  }
+  const fallback = "Tribut " + String(district).padStart(2, "0") + "-" + String(index + 1).padStart(2, "0");
+  used.add(fallback);
+  return fallback;
+}
+
+function generatedPortrait(name: string, district: number): string {
+  const profile = getDistrictProfile(district);
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${profile.deep}"/><stop offset="1" stop-color="#101c29"/></linearGradient></defs><rect width="240" height="300" fill="url(#g)"/><circle cx="120" cy="104" r="52" fill="${profile.accent}" opacity=".28"/><path d="M37 286c6-66 37-99 83-99s77 33 83 99" fill="${profile.accent}" opacity=".42"/><circle cx="120" cy="112" r="39" fill="#d7d0c4" opacity=".8"/><path d="M78 104c4-48 83-58 88 0-22-12-55-17-88 0" fill="#1e2935"/><text x="120" y="270" text-anchor="middle" fill="#f3ead9" font-family="Arial,sans-serif" font-size="26" letter-spacing="3">${initials}</text><text x="120" y="28" text-anchor="middle" fill="${profile.accent}" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">DISTRICT ${String(district).padStart(2, "0")}</text></svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+function generatedStats(district: number, random: RandomSource): Tribute["stats"] {
+  const bases = STAT_BASES[district] ?? STAT_BASES[12];
+  return Object.fromEntries(STAT_KEYS.map((key, index) => {
+    const variation = Math.floor(safeRandom(random) * 5) - 2;
+    return [key, Math.min(10, Math.max(0, bases[index] + variation))];
+  })) as Tribute["stats"];
+}
+
+function createGeneratedTribute(
+  district: number,
+  index: number,
+  random: RandomSource,
+  usedNames: Set<string>
+): Tribute {
+  const profile = getDistrictProfile(district);
+  const name = uniqueName(random, usedNames, district, index);
+  const age = 12 + Math.floor(safeRandom(random) * 7);
+  const traits = [...new Set([pick(TRAIT_BANK, random), pick(TRAIT_BANK, random), pick(TRAIT_BANK, random)])].slice(0, 2);
+  const skills = DISTRICT_SKILLS[district] ?? DISTRICT_SKILLS[12];
+  const talent = pick(skills, random);
+  const temperament = pick([
+    "préfère observer avant d'agir",
+    "fait confiance à son instinct",
+    "cherche d'abord à protéger les plus faibles",
+    "se montre calme même lorsqu'il doute",
+    "a tendance à prendre des risques pour comprendre",
+    "accorde difficilement sa confiance"
+  ], random);
+  const tribute: Tribute = {
+    ...emptyTribute(district),
+    id: createId(),
+    selectedForGame: true,
+    name,
+    age,
+    district,
+    pronouns: safeRandom(random) < 0.5 ? "elle" : "il",
+    portrait: generatedPortrait(name, district),
+    description: `${name}, âgé(e) de ${age} ans, a grandi dans le District ${String(district).padStart(2, "0")}, au milieu de ${profile.industry.toLocaleLowerCase("fr")}. ${name.split(" ")[0]} ${temperament} et sait ${talent}.`,
+    stats: generatedStats(district, random),
+    traits,
+    relations: []
+  };
+  return tribute;
+}
+
+/**
+ * Crée les adversaires d'une partie Solo rapide sans les ajouter au registre personnel.
+ * Le personnage du joueur est inclus dans une répartition équilibrée de 2 ou 4 tributs par district.
+ */
+export function generateQuickSoloRoster(
+  player: Tribute,
+  generatedCount: 23 | 47,
+  random: RandomSource = Math.random
+): Tribute[] {
+  if (generatedCount !== 23 && generatedCount !== 47) {
+    throw new Error("Le nombre de tributs générés doit être 23 ou 47.");
+  }
+  if (!player.name.trim() || !Number.isInteger(player.district) || player.district < 1 || player.district > 12) {
+    throw new Error("Le personnage du joueur doit avoir un nom et un district valide.");
+  }
+  const perDistrict = generatedCount === 23 ? 2 : 4;
+  const usedNames = new Set<string>([player.name]);
+  const roster: Tribute[] = [{
+    ...player,
+    selectedForGame: true,
+    stats: { ...player.stats },
+    traits: [...player.traits],
+    relations: player.relations.map((relation) => ({ ...relation })),
+    ...(player.biography ? { biography: [...player.biography] } : {})
+  }];
+  let sequence = 0;
+  for (let district = 1; district <= 12; district += 1) {
+    const missing = perDistrict - (player.district === district ? 1 : 0);
+    for (let index = 0; index < missing; index += 1) {
+      roster.push(createGeneratedTribute(district, sequence++, random, usedNames));
+    }
+  }
+  const biographyRoster = [...roster];
+  return roster.map((tribute) => {
+    if (tribute.id === player.id) return tribute;
+    return {
+      ...tribute,
+      biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), random, biographyRoster)
+    };
+  });
+}
