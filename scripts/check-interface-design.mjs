@@ -17,7 +17,7 @@ const screens = [
 ];
 
 const errors = [];
-if (!terminalShell.includes("panem-computer-sidebar") || !terminalShell.includes("panem-computer-display") || !terminalShell.includes("panem-terminal-station")) {
+if (!terminalShell.includes("panem-computer-display") || !terminalShell.includes("panem-terminal-station") || !terminalShell.includes("panem-computer-base")) {
   errors.push("La structure du terminal Panem est absente.");
 }
 if (terminalShell.includes("panem-computer-keyboard") || terminalShell.includes("KEY_ROWS")) {
@@ -85,10 +85,36 @@ if (!page.includes('onClick={() => switchGameMode("solo")}') || !page.includes('
   errors.push("Les options du terminal doivent toujours lancer les modes Solo et Multi existants.");
 }
 
+
+if (!page.includes('const [introVisible, setIntroVisible] = useState(false);') || !page.includes("function powerOnComputer()")) {
+  errors.push("Le terminal doit rester éteint jusqu'à l'appui sur le bouton DÉMARRAGE.");
+}
+if (!terminalShell.includes("panem-computer-control--sound") || !terminalShell.includes("panem-computer-control--power")) {
+  errors.push("Les commandes physiques SON et DÉMARRAGE doivent rester sur la coque.");
+}
+if (terminalShell.includes("panem-computer-sidebar") || terminalShell.includes("RÉPERTOIRE") || terminalShell.includes("PROGRAMMES")) {
+  errors.push("Le panneau Répertoire/Programmes doit être absent de la coque.");
+}
+if (!page.includes("gameSoundEnabled") || !page.includes("muted={!gameSoundEnabled}") || !page.includes("if (!gameSoundEnabled) return;")) {
+  errors.push("Le bouton SON de la coque doit contrôler les vidéos et les effets audio du jeu.");
+}
+if (page.includes("crt-sound-button") || page.includes("toggleIntroSound")) {
+  errors.push("Aucun bouton SON secondaire ne doit apparaître dans l'écran du terminal.");
+}
+if (!terminalStyles.includes('grid-template-areas:"header" "display" "controls"')) {
+  errors.push("L'écran cathodique doit occuper la coque complète sans rail de programmes.");
+}
+
+if (page.includes("cannonSoundEnabled") || page.includes("toggleCannonSound")) {
+  errors.push("Le canon ne doit pas avoir un interrupteur sonore séparé du bouton SON général.");
+}
+if (!page.includes("function toggleGameSound()") || !page.includes("onToggleSound={toggleGameSound}")) {
+  errors.push("Le bouton physique SON doit appeler l'interrupteur audio général.");
+}
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : terminal Panem avec menu texte numéroté, intro restaurée et modes Solo/Multi actifs.");
+  console.log("Contrôle réussi : terminal Panem sans répertoire latéral, avec bouton physique de démarrage et commande SON générale.");
 }

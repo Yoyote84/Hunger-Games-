@@ -20,50 +20,42 @@ type Props = {
   brandTitle: string;
   brandSubtitle: string;
   saveText: string;
-  roleText: string;
   gamepadConnected: boolean;
   soundEnabled: boolean;
   onToggleSound: () => void;
-  onReplayIntro: () => void;
-  onSoloHome: () => void;
-  onMultiplayer: () => void;
-  onNavigate: (channel: ComputerWorkspace) => void;
-  tributeCount: number;
-  livingCount: number;
-  districtCount: number;
-  canAccessTributes: boolean;
-  canAccessSimulation: boolean;
-  canAccessSettings: boolean;
+  computerPoweredOn: boolean;
+  onPowerOn: () => void;
   appearanceStyle: CSSProperties;
   siteTheme: "capitole" | "district" | "arena";
 };
 
 const PROGRAMS: ProgramDefinition[] = [
-  { id: "dashboard", number: "01", label: "HUNGER GAMES", short: "MENU PRINCIPAL" }
+  { id: "dashboard", number: "01", label: "HUNGER GAMES", short: "MENU PRINCIPAL" },
+  { id: "foundation", number: "02", label: "ARCHIVES", short: "REGISTRE NATIONAL" },
+  { id: "districts", number: "03", label: "DISTRICTS", short: "SECTEURS DE PANEM" },
+  { id: "tributes", number: "04", label: "TRIBUTS", short: "DOSSIERS DE PARTICIPANTS" },
+  { id: "simulation", number: "05", label: "ARÈNE", short: "SIMULATION DES JEUX" },
+  { id: "multiplayer", number: "06", label: "RÉSEAU", short: "SESSION MULTIJOUEUR" },
+  { id: "settings", number: "07", label: "PARAMÈTRES", short: "CONFIGURATION DU SYSTÈME" }
 ];
 
 export default function PanemTerminalShell(props: Props) {
   const {
-    children, activeChannel, gameMode, brandTitle, brandSubtitle, saveText, roleText,
-    gamepadConnected, soundEnabled, onToggleSound, onReplayIntro, onSoloHome,
-    onMultiplayer, onNavigate, appearanceStyle, siteTheme
+    children, activeChannel, gameMode, brandTitle, brandSubtitle, saveText,
+    gamepadConnected, soundEnabled, onToggleSound, computerPoweredOn, onPowerOn,
+    appearanceStyle, siteTheme
   } = props;
 
   const currentProgram = PROGRAMS.find((program) => program.id === activeChannel) ?? PROGRAMS[0];
 
-  const navigate = (workspace: ComputerWorkspace) => {
-    if (workspace === "dashboard") onSoloHome();
-    else if (workspace === "multiplayer") onMultiplayer();
-    else onNavigate(workspace);
-  };
-
   return (
     <main
-      className={"panem-capitol-station panem-computer-station panem-terminal-station scene-interface scene-interface--" + activeChannel}
+      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-theme={siteTheme}
       data-scene={activeChannel}
       data-game-mode={gameMode}
+      data-powered-on={computerPoweredOn ? "true" : "false"}
       style={appearanceStyle}
     >
       <header className="panem-computer-header">
@@ -83,48 +75,16 @@ export default function PanemTerminalShell(props: Props) {
         </div>
 
         <div className="panem-computer-system">
-          <span className="panem-computer-system-line"><i /> SYSTÈME OPÉRATIONNEL</span>
-          <strong>{gamepadConnected ? "CONTRÔLEUR CONNECTÉ" : "POSTE UTILISATEUR"}</strong>
-          <small>{gameMode === "solo" ? "SESSION SOLO" : "SESSION MULTIJOUEUR"}</small>
+          <span className="panem-computer-system-line">
+            <i className={computerPoweredOn ? "is-on" : "is-off"} />
+            {computerPoweredOn ? "SYSTÈME OPÉRATIONNEL" : "SYSTÈME HORS TENSION"}
+          </span>
+          <strong>{computerPoweredOn ? (gamepadConnected ? "CONTRÔLEUR CONNECTÉ" : "POSTE UTILISATEUR") : "EN ATTENTE DE DÉMARRAGE"}</strong>
+          <small>{computerPoweredOn ? (gameMode === "solo" ? "SESSION SOLO" : "SESSION MULTIJOUEUR") : "HG-01 · VEILLE"}</small>
         </div>
       </header>
 
-      <aside className="panem-computer-sidebar" aria-label="Programmes de l’ordinateur Panem">
-        <div className="panem-computer-sidebar-heading">
-          <span>RÉPERTOIRE</span>
-          <strong>PROGRAMMES</strong>
-        </div>
-        <nav className="panem-computer-program-list" aria-label="Menu principal">
-          {PROGRAMS.map((program) => (
-            <button
-              key={program.id}
-              type="button"
-              className={"panem-computer-program" + (program.id === activeChannel ? " is-active" : "")}
-              onClick={() => navigate(program.id)}
-              aria-current={program.id === activeChannel ? "page" : undefined}
-            >
-              <span className="panem-computer-program-number">{program.number}</span>
-              <span className="panem-computer-program-mark" aria-hidden="true">▸</span>
-              <span className="panem-computer-program-copy">
-                <strong>{program.label}</strong>
-                <small>{program.short}</small>
-              </span>
-            </button>
-          ))}
-        </nav>
-        <div className="panem-computer-sidebar-register">
-          <span>SESSION EN COURS</span>
-          <strong>{gameMode === "solo" ? "SOLO" : "MULTI"}</strong>
-          <small>{roleText}</small>
-        </div>
-        <div className="panem-computer-sidebar-foot">
-          <span className="panem-computer-led" />
-          <span>RÉSEAU PANEM</span>
-          <b>01</b>
-        </div>
-      </aside>
-
-      <section className="panem-computer-display" aria-label="Écran de l’ordinateur Panem">
+      <section className="panem-computer-display" aria-label="Écran cathodique de l’ordinateur Panem">
         <div className="panem-computer-display-top">
           <span>TERMINAL / HG-01</span>
           <strong>{currentProgram.number} · {currentProgram.label}</strong>
@@ -133,7 +93,7 @@ export default function PanemTerminalShell(props: Props) {
         <div className="panem-computer-bezel">
           <div className="panem-computer-glass">
             <div className="panem-computer-screenbar">
-              <span><i /> SESSION ACTIVE</span>
+              <span><i /> {computerPoweredOn ? "SESSION ACTIVE" : "ALIMENTATION COUPÉE"}</span>
               <strong>JEUX DE LA FAIM · PANEM</strong>
               <span>V. 50.01</span>
             </div>
@@ -153,31 +113,31 @@ export default function PanemTerminalShell(props: Props) {
         </div>
       </section>
 
-      <footer className="panem-computer-base">
+      <footer className="panem-computer-base" aria-label="Commandes physiques du terminal">
         <div className="panem-computer-base-status">
           <div className="panem-computer-drive">
             <span>UNITÉ SYSTÈME</span>
             <strong>HG / PANEM</strong>
-            <small>{currentProgram.number} · {currentProgram.short}</small>
+            <small>{computerPoweredOn ? currentProgram.number + " · " + currentProgram.short : "SYSTÈME EN VEILLE"}</small>
           </div>
           <div className="panem-computer-drive-slot" aria-hidden="true"><i /></div>
-          <div className="panem-computer-indicators" aria-label="État des commandes">
-            <span><i className="is-on" /> ALIMENTATION</span>
-            <span><i /> MÉMOIRE</span>
+          <div className="panem-computer-indicators" aria-label="État du terminal">
+            <span><i className={computerPoweredOn ? "is-on" : ""} /> ALIMENTATION</span>
+            <span><i className={computerPoweredOn ? "is-on" : ""} /> MÉMOIRE</span>
             <span><i className="is-red" /> ACTIVITÉ</span>
           </div>
         </div>
 
         <div className="panem-computer-controls">
-          <button type="button" className="panem-computer-control" onClick={onToggleSound} aria-pressed={soundEnabled}>
+          <button type="button" className="panem-computer-control panem-computer-control--sound" onClick={onToggleSound} aria-pressed={soundEnabled} aria-label={soundEnabled ? "Couper tous les sons du jeu" : "Activer tous les sons du jeu"}>
             <span className="panem-computer-control-lamp" />
             <strong>SON</strong>
             <small>{soundEnabled ? "MARCHE" : "COUPÉ"}</small>
           </button>
-          <button type="button" className="panem-computer-control" onClick={onReplayIntro}>
+          <button type="button" className="panem-computer-control panem-computer-control--power" onClick={onPowerOn} disabled={computerPoweredOn} aria-pressed={computerPoweredOn} aria-label={computerPoweredOn ? "Ordinateur déjà allumé" : "Démarrer l’ordinateur Panem"}>
             <span className="panem-computer-control-lamp" />
             <strong>DÉMARRAGE</strong>
-            <small>RELANCER</small>
+            <small>{computerPoweredOn ? "EN SERVICE" : "APPUYER POUR ALLUMER"}</small>
           </button>
           <div className="panem-computer-maker">
             <strong>PANEM</strong>

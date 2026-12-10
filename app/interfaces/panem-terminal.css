@@ -280,7 +280,7 @@ body:has(.panem-terminal-station) .editor-modal button:focus-visible,body:has(.p
 .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-display { grid-area:display; }
 .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-base { grid-area:controls; }
 .panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-base {
-  grid-area:controls; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-area:controls; grid-template-columns:minmax(0,1fr) auto;
 }
 
 /* Fenêtre PC étroite : on compacte le poste sans le transformer en téléphone. */
@@ -638,4 +638,180 @@ body:has(.panem-terminal-station) .editor-modal button:focus-visible,body:has(.p
   .panem-terminal-station .panem-os-system-line { gap:3px 7px; letter-spacing:.02em; }
   .panem-terminal-station .panem-os-section-heading { font-size:8px; }
   .panem-terminal-station .panem-program-content .panem-os-option-action { white-space:normal; }
+}
+
+
+/* Révision matérielle HG-01 : un seul écran cathodique pleine largeur, sans répertoire latéral. */
+.panem-capitol-station.panem-computer-station.panem-terminal-station {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:clamp(62px,8vh,78px) minmax(0,1fr) clamp(84px,11vh,98px);
+  grid-template-areas:"header" "display" "controls";
+  width:100%;
+  height:100dvh;
+  min-height:560px;
+  min-width:0;
+  overflow:hidden;
+}
+.panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-header { grid-area:header; }
+.panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-display { grid-area:display; min-width:0; min-height:0; }
+.panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-base { grid-area:controls; }
+.panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-display { padding:clamp(8px,1.2vw,16px); gap:7px; }
+.panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-base { grid-template-columns:minmax(0,1fr) auto; }
+.panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-controls { justify-content:center; }
+
+.panem-terminal-station .panem-computer-control--power[aria-pressed="false"] .panem-computer-control-lamp {
+  background:#a64b3c;
+  box-shadow:0 0 7px rgba(166,75,60,.55);
+}
+.panem-terminal-station .panem-computer-control--power[aria-pressed="true"] .panem-computer-control-lamp,
+.panem-terminal-station .panem-computer-control--sound[aria-pressed="true"] .panem-computer-control-lamp {
+  background:#819d6c;
+  box-shadow:0 0 7px rgba(129,157,108,.7);
+}
+.panem-terminal-station .panem-computer-control--power:disabled { cursor:default; opacity:.88; }
+.panem-terminal-station .panem-computer-system-line i.is-off {
+  background:#a64b3c;
+  box-shadow:0 0 6px rgba(166,75,60,.45);
+}
+.panem-terminal-station[data-powered-on="false"] .panem-computer-glass {
+  background:#020503;
+  box-shadow:inset 0 0 32px rgba(0,0,0,.92),0 0 0 1px #0e120d;
+}
+.panem-terminal-station[data-powered-on="false"] .panem-computer-screenbar,
+.panem-terminal-station[data-powered-on="false"] .panem-computer-viewport,
+.panem-terminal-station[data-powered-on="false"] .panem-computer-screen-foot { visibility:hidden; }
+.panem-terminal-station[data-powered-on="false"] .panem-computer-glass::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:12;
+  background:#020503;
+  pointer-events:none;
+}
+
+@media (pointer:coarse) and (orientation:portrait) and (max-width:900px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:58px minmax(0,1fr) 74px;
+    grid-template-areas:"header" "display" "controls";
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    padding:max(5px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));
+    overflow:hidden;
+    border:7px solid #33372d;
+    border-radius:24px;
+  }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-header { grid-area:header; }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-display { grid-area:display; }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-base { grid-area:controls; }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-base {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px;
+    padding:5px 7px;
+  }
+  .panem-terminal-station .panem-computer-drive-slot,
+  .panem-terminal-station .panem-computer-indicators,
+  .panem-terminal-station .panem-computer-maker { display:none; }
+  .panem-terminal-station .panem-computer-controls { gap:5px; }
+  .panem-terminal-station .panem-computer-control { min-width:68px; min-height:48px; padding:4px 6px; }
+  .panem-terminal-station .panem-computer-control strong { font-size:6px; }
+  .panem-terminal-station .panem-computer-control small { font-size:5px; }
+  .panem-terminal-station .panem-computer-display { padding:6px 4px 4px; }
+  .panem-terminal-station .panem-computer-bezel { min-height:0; padding:5px; }
+  .panem-terminal-station .panem-computer-glass { min-height:0; }
+}
+
+@media (pointer:coarse) and (orientation:landscape) and (max-width:1100px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:48px minmax(0,1fr) 68px;
+    grid-template-areas:"header" "display" "controls";
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    padding:4px max(5px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-right));
+    overflow:hidden;
+    border:5px solid #33372d;
+    border-radius:18px;
+  }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-header { grid-area:header; }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-display { grid-area:display; }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station > .panem-computer-base { grid-area:controls; }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-base {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px;
+    padding:4px 7px;
+  }
+  .panem-terminal-station .panem-computer-drive-slot,
+  .panem-terminal-station .panem-computer-indicators,
+  .panem-terminal-station .panem-computer-maker { display:none; }
+  .panem-terminal-station .panem-computer-controls { gap:5px; }
+  .panem-terminal-station .panem-computer-control { min-width:58px; min-height:46px; padding:3px 4px; }
+}
+
+/* Introduction plus discrète : slogan, titre et emblème réduits sans déplacer le point d'entrée. */
+.panem-terminal-station .crt-intro .crt-title-identity {
+  top:clamp(26px,10%,76px);
+  width:min(48%,560px);
+  padding:clamp(9px,1.2vw,16px) clamp(12px,1.5vw,19px);
+}
+.panem-terminal-station .crt-intro .crt-title-slogan { font-size:clamp(7px,.68vw,10px); letter-spacing:.16em; }
+.panem-terminal-station .crt-intro .crt-title-identity h1 { font-size:clamp(19px,2.7vw,35px); letter-spacing:.08em; }
+.panem-terminal-station .crt-intro .crt-title-ornament { margin:7px 0; }
+.panem-terminal-station .crt-intro .crt-title-footer { font-size:6px; letter-spacing:.12em; }
+.panem-terminal-station .crt-intro .crt-entry-image-button {
+  width:clamp(72px,8vw,112px);
+  padding:4px;
+  border:0 !important;
+  border-radius:50% !important;
+  outline:0 !important;
+  background:transparent !important;
+  -webkit-tap-highlight-color:transparent;
+}
+.panem-terminal-station .crt-intro .crt-entry-image-button:focus,
+.panem-terminal-station .crt-intro .crt-entry-image-button:focus-visible,
+.panem-terminal-station .crt-intro .crt-entry-image-button:active {
+  outline:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station .crt-intro .crt-entry-image-button::before { border-radius:50%; }
+.panem-terminal-station .crt-intro .crt-entry-image { display:block; width:100%; height:100%; object-fit:contain; }
+@media (max-width:760px) {
+  .panem-terminal-station .crt-intro .crt-title-identity { top:8%; width:min(80%,420px); left:7%; padding:9px 12px; }
+  .panem-terminal-station .crt-intro .crt-title-slogan { font-size:7px; }
+  .panem-terminal-station .crt-intro .crt-title-identity h1 { font-size:clamp(18px,5vw,27px); }
+  .panem-terminal-station .crt-intro .crt-entry-image-button { width:clamp(66px,18vw,92px); left:7%; }
+  .panem-terminal-station .crt-intro .crt-title-footer { font-size:5px; }
+}
+
+/* Les vidéos utilisent exactement la surface intérieure du tube, sans étirement ni cadre rapporté. */
+.panem-terminal-station .crt-intro .crt-broadcast,
+.panem-terminal-station .crt-intro .crt-title-screen {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  aspect-ratio:auto;
+}
+.panem-terminal-station .crt-intro .crt-broadcast-video,
+.panem-terminal-station .crt-intro .crt-title-video {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  border:0;
+  aspect-ratio:auto;
+  object-fit:cover;
+  object-position:center center;
 }

@@ -42,7 +42,10 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [selectedDistrict, setSelectedDistrict] = useState(12);
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
-  const [interfaceSoundEnabled, setInterfaceSoundEnabled] = useState(false);
+  const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
+  const [computerPoweredOn, setComputerPoweredOn] = useState(false);
+  const gameSoundEnabledRef = useRef(false);
+  const cannonAudioUnlocking = useRef(false);
   const [gamepadConnected, setGamepadConnected] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
@@ -59,13 +62,11 @@ export default function Home() {
   const [brandSubtitle, setBrandSubtitle] = useState("MULTIJOUEUR");
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
-  const [introVisible, setIntroVisible] = useState(true);
+  const [introVisible, setIntroVisible] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
   const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "boot" | "title">("blackout");
   const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
-  const [introMuted, setIntroMuted] = useState(true);
   const [autoPaused, setAutoPaused] = useState(false);
-  const [cannonSoundEnabled, setCannonSoundEnabled] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [selectedSponsorGiftId, setSelectedSponsorGiftId] = useState("water_bottle");
@@ -74,6 +75,7 @@ export default function Home() {
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
   const gameRef = useRef(game);
   const interfaceAudioContext = useRef<AudioContext | null>(null);
+  const activeGameAudioContexts = useRef<Set<AudioContext>>(new Set());
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
@@ -125,7 +127,6 @@ export default function Home() {
         }
         if (typeof appearance.introEnabled === "boolean") {
           setIntroEnabled(appearance.introEnabled);
-          setIntroVisible(appearance.introEnabled);
         }
       }
     } catch {
@@ -191,7 +192,7 @@ export default function Home() {
   }, [introPhase, brandTitle]);
 
   useEffect(() => {
-    if (!appearanceReady || !introEnabled || !introVisible) return;
+    if (!appearanceReady || !computerPoweredOn || !introEnabled || !introVisible) return;
 
     if (introPhase === "blackout") {
       const timeout = window.setTimeout(() => setIntroPhase("broadcast"), 3000);
@@ -202,7 +203,7 @@ export default function Home() {
       const timeout = window.setTimeout(() => setIntroPhase("title"), 3000);
       return () => window.clearTimeout(timeout);
     }
-  }, [appearanceReady, introEnabled, introVisible, introPhase]);
+  }, [appearanceReady, computerPoweredOn, introEnabled, introVisible, introPhase]);
 
   useEffect(() => {
     if (!ready) return;
@@ -305,7 +306,6 @@ export default function Home() {
     setBrandTitle("L'EXPIATION");
     setBrandSubtitle("MULTIJOUEUR");
     setIntroEnabled(true);
-    setIntroVisible(true);
     setNotice("L'apparence du site a ete restauree.");
   }
 
@@ -591,6 +591,54 @@ export default function Home() {
     reader.readAsText(file);
   }
 
+  function toggleGameSound() {
+    const nextEnabled = !gameSoundEnabledRef.current;
+    gameSoundEnabledRef.current = nextEnabled;
+    setGameSoundEnabled(nextEnabled);
+
+    const audio = cannonAudio.current;
+    if (nextEnabled && audio) {
+      cannonAudioUnlocking.current = true;
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = true;
+      audio.volume = 0;
+      const unlock = audio.play();
+      if (unlock) {
+        void unlock.then(() => {
+          audio.pause();
+          audio.currentTime = 0;
+          cannonAudioUnlocking.current = false;
+          const enabled = gameSoundEnabledRef.current;
+          audio.muted = !enabled;
+          audio.volume = enabled ? 1 : 0;
+        }).catch(() => {
+          cannonAudioUnlocking.current = false;
+          const enabled = gameSoundEnabledRef.current;
+          audio.muted = !enabled;
+          audio.volume = enabled ? 1 : 0;
+        });
+      } else {
+        cannonAudioUnlocking.current = false;
+      }
+    }
+  }
+
+  function powerOnComputer() {
+    if (computerPoweredOn) return;
+    setComputerPoweredOn(true);
+    setIntroLeaving(false);
+    if (!introEnabled) {
+      setIntroVisible(false);
+      return;
+    }
+    setIntroVideoSrc(chooseIntroVideo());
+    setIntroVideoUnavailable(false);
+    setIntroPlaybackStarted(false);
+    setIntroPhase("blackout");
+    setIntroVisible(true);
+  }
+
   function startChannelChange() {
     if (introPhase !== "broadcast") return;
     introVideo.current?.pause();
@@ -607,16 +655,6 @@ export default function Home() {
     }, 480);
   }
 
-
-  function toggleIntroSound() {
-    const video = introVideo.current;
-    const nextMuted = !introMuted;
-    setIntroMuted(nextMuted);
-    if (video) {
-      video.muted = nextMuted;
-      if (!nextMuted) void video.play().catch(() => setNotice("Appuie sur le bouton de lecture de la video pour activer le son."));
-    }
-  }
 
   function updateSetting<K extends keyof GameState["settings"]>(key: K, value: GameState["settings"][K]) {
     setGame((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));
@@ -674,40 +712,8 @@ export default function Home() {
     }
   }
 
-  async function toggleCannonSound() {
-    const audio = cannonAudio.current;
-    if (!audio) return;
-
-    if (cannonSoundEnabled) {
-      audio.pause();
-      audio.currentTime = 0;
-      setCannonSoundEnabled(false);
-      setNotice("Le son du canon est désactivé.");
-      return;
-    }
-
-    try {
-      // Déverrouille la lecture audio à partir d'une action explicite de l'utilisateur.
-      audio.muted = true;
-      audio.volume = 0;
-      audio.currentTime = 0;
-      await audio.play();
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = false;
-      audio.volume = 1;
-      setCannonSoundEnabled(true);
-      setNotice("Le canon est activé. Il retentira à chaque élimination.");
-    } catch {
-      audio.muted = false;
-      audio.volume = 1;
-      setCannonSoundEnabled(false);
-      setNotice("Impossible de charger le canon. Vérifie que le fichier The_Hunger_Games_Canon.mp3 est bien présent dans public/audio/canon/.");
-    }
-  }
-
   function playCannonSound() {
-    if (!cannonSoundEnabled) return;
+    if (!gameSoundEnabled || cannonAudioUnlocking.current) return;
     const audio = cannonAudio.current;
     if (!audio) return;
     audio.pause();
@@ -715,14 +721,15 @@ export default function Home() {
     audio.muted = false;
     audio.volume = 1;
     void audio.play().catch(() => {
-      setCannonSoundEnabled(false);
-      setNotice("Le navigateur a bloqué le son du canon. Réactive-le avec le bouton prévu.");
+      setNotice("Le navigateur a bloqué le son du canon. Réactive le son avec le bouton SON de la coque.");
     });
   }
 
   function playParachuteSound() {
+    if (!gameSoundEnabled) return;
     try {
       const context = new window.AudioContext();
+      activeGameAudioContexts.current.add(context);
       void context.resume();
       const notes = [1174.66, 1567.98, 1975.53];
       notes.forEach((frequency, index) => {
@@ -739,7 +746,10 @@ export default function Home() {
         oscillator.start(start);
         oscillator.stop(start + 0.5);
       });
-      window.setTimeout(() => { void context.close(); }, 1200);
+      window.setTimeout(() => {
+        activeGameAudioContexts.current.delete(context);
+        void context.close();
+      }, 1200);
     } catch {
       setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
     }
@@ -915,7 +925,31 @@ export default function Home() {
   }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
   useEffect(() => {
-    if (!interfaceSoundEnabled) return;
+    gameSoundEnabledRef.current = gameSoundEnabled;
+    const audio = cannonAudio.current;
+    if (audio) {
+      const canPlaySound = gameSoundEnabled && !cannonAudioUnlocking.current;
+      audio.muted = !canPlaySound;
+      audio.volume = canPlaySound ? 1 : 0;
+      if (!gameSoundEnabled) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }
+
+    if (!gameSoundEnabled) {
+      for (const context of activeGameAudioContexts.current) void context.close();
+      activeGameAudioContexts.current.clear();
+      if (interfaceAudioContext.current?.state === "running") {
+        void interfaceAudioContext.current.suspend();
+      }
+    } else if (interfaceAudioContext.current?.state === "suspended") {
+      void interfaceAudioContext.current.resume();
+    }
+  }, [gameSoundEnabled]);
+
+  useEffect(() => {
+    if (!gameSoundEnabled) return;
     const playSignal = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const control = event.target.closest("button:not(:disabled), a[href], input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), select:not(:disabled)");
@@ -937,7 +971,7 @@ export default function Home() {
     };
     document.addEventListener("click", playSignal, true);
     return () => document.removeEventListener("click", playSignal, true);
-  }, [interfaceSoundEnabled]);
+  }, [gameSoundEnabled]);
 
   useEffect(() => {
     if (typeof navigator.getGamepads !== "function") return;
@@ -1037,20 +1071,11 @@ export default function Home() {
         brandTitle={brandTitle || "L'EXPIATION"}
         brandSubtitle={brandSubtitle || "MULTIJOUEUR"}
         saveText={!ready ? "INITIALISATION DU TERMINAL" : gameMode === "solo" ? "SAUVEGARDE LOCALE" : multiplayerSession ? "SESSION SYNCHRONISÉE" : "RÉSEAU EN ATTENTE"}
-        roleText={multiplayerSession?.role === "joueur" ? "MENTOR" : multiplayerSession?.role === "spectateur" ? "OBSERVATEUR" : "MAÎTRE DE L’ÉDITION"}
         gamepadConnected={gamepadConnected}
-        soundEnabled={interfaceSoundEnabled}
-        onToggleSound={() => setInterfaceSoundEnabled((enabled) => !enabled)}
-        onReplayIntro={() => { setIntroVideoSrc(chooseIntroVideo()); setIntroVideoUnavailable(false); setIntroPlaybackStarted(false); setIntroPhase("blackout"); setIntroLeaving(false); setIntroEnabled(true); setIntroVisible(true); }}
-        onSoloHome={() => setActiveTab("dashboard")}
-        onMultiplayer={() => setActiveTab("dashboard")}
-        onNavigate={(channel) => setActiveTab(channel)}
-        tributeCount={gameMode === "multijoueur" && !multiplayerSession ? 0 : multiplayerSession?.role === "joueur" ? (playerTribute ? 1 : 0) : game.tributes.length}
-        livingCount={livingTributes.length}
-        districtCount={DISTRICT_COUNT}
-        canAccessTributes={!((gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role === "spectateur"))}
-        canAccessSimulation={!(gameMode === "multijoueur" && !multiplayerSession)}
-        canAccessSettings={!((gameMode === "multijoueur" && !multiplayerSession) || (!!multiplayerSession && multiplayerSession.role !== "organisateur"))}
+        soundEnabled={gameSoundEnabled}
+        onToggleSound={toggleGameSound}
+        computerPoweredOn={computerPoweredOn}
+        onPowerOn={powerOnComputer}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
       >
@@ -1166,7 +1191,7 @@ export default function Home() {
               <div className="archive-station-seal"><span>50</span><small>ÉDITION<br />NATIONALE</small></div>
             </header>
             <section className="archive-film-reel" aria-label="Film d'archives du Capitole">
-              <video className="archive-film-video" src="/media/panem/district-12-ruins.mp4" autoPlay loop muted playsInline preload="metadata" />
+              <video className="archive-film-video" src="/media/panem/district-12-ruins.mp4" autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata" />
               <div className="archive-film-shade" />
               <div className="archive-film-copy">
                 <span>FILM D’ARCHIVES · PANEM · 50e ÉDITION</span>
@@ -1231,7 +1256,7 @@ export default function Home() {
                 <div className="district-receiver-top"><span>DOSSIER LOCAL · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span><span><i /> DONNÉES LOCALES</span></div>
                 <div className="district-receiver-screen">
                   {selectedDistrict === 12 ? (
-                    <video src="/media/panem/district-12-ruins.mp4" autoPlay loop muted playsInline preload="metadata" />
+                    <video src="/media/panem/district-12-ruins.mp4" autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata" />
                   ) : (
                     <img src={"/media/panem/district-" + String(selectedDistrict).padStart(2, "0") + ".webp"} alt={selectedDistrictProfile.landscape} />
                   )}
@@ -1336,7 +1361,7 @@ export default function Home() {
                 <video
                   className="arena-opening-video"
                   src={simulation?.arena.biomeId === "cite_ruinee" ? "/media/panem/district-12-ruins.mp4" : "/media/panem/arena-forest.mp4"}
-                  autoPlay loop muted playsInline preload="metadata"
+                  autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata"
                 />
                 <span className="arena-opening-grid" />
               </div>
@@ -1409,7 +1434,6 @@ export default function Home() {
                   <div className="simulation-command-actions">
                     <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
                     {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
-                    <button className="button button-soft" onClick={toggleCannonSound}>{cannonSoundEnabled ? "Canon activé · Couper le son" : "Activer le son du canon"}</button>
                     {(!multiplayerSession || multiplayerSession.role === "organisateur") && <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>}
                   </div>
                 </section>
@@ -1704,7 +1728,7 @@ export default function Home() {
 
               <div className="appearance-row">
                 <div><strong>Video d'ouverture</strong><p>Afficher la sequence du Capitole a chaque chargement du site.</p></div>
-                <label className="switch"><input type="checkbox" checked={introEnabled} onChange={(event) => { setIntroEnabled(event.target.checked); setIntroVisible(event.target.checked); }} /><span /></label>
+                <label className="switch"><input type="checkbox" checked={introEnabled} onChange={(event) => setIntroEnabled(event.target.checked)} /><span /></label>
               </div>
               <p className="appearance-local-note">Ces preferences sont actuellement sauvegardees sur cet appareil et dans ce navigateur. Elles ne changent pas encore l'apparence des autres visiteurs. Le reglage commun a tous sera ajoute avec les comptes et les sauvegardes partagees.</p>
             </section>
@@ -1730,7 +1754,7 @@ export default function Home() {
                     ref={introVideo}
                     className="crt-broadcast-video"
                     autoPlay
-                    muted={introMuted}
+                    muted={!gameSoundEnabled}
                     playsInline
                     preload="auto"
                     onPlay={() => setIntroPlaybackStarted(true)}
@@ -1772,16 +1796,6 @@ export default function Home() {
                 )}
 
                 <div className="crt-broadcast-controls">
-                  <button
-                    className="crt-sound-button"
-                    type="button"
-                    onClick={toggleIntroSound}
-                    disabled={!introVideoSrc || introVideoUnavailable}
-                    aria-label={introMuted ? "Activer le son" : "Couper le son"}
-                    aria-pressed={!introMuted}
-                  >
-                    {introMuted ? "SON : COUPÉ" : "SON : ACTIVÉ"}
-                  </button>
                   <button className="crt-skip-button" type="button" onClick={startChannelChange}>
                     Passer <span aria-hidden="true">»</span>
                   </button>
@@ -1820,7 +1834,7 @@ export default function Home() {
                   src="/media/Rue-fond.mp4"
                   autoPlay
                   loop
-                  muted
+                  muted={!gameSoundEnabled}
                   playsInline
                   preload="auto"
                   aria-hidden="true"
