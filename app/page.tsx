@@ -1289,28 +1289,6 @@ export default function Home() {
                 <p>CHOISISSEZ UNE RUBRIQUE</p>
               </div>
             </header>
-            <section className="panem-control-room-monitor-bank" aria-hidden="true">
-              <div className="panem-control-room-monitor-heading">
-                <span>RÉSEAU DE SURVEILLANCE</span>
-                <span>RETOURS 01—04</span>
-              </div>
-              <div className="panem-control-room-monitor-grid">
-                {[
-                  { channel: "01", label: "ARÈNE" },
-                  { channel: "02", label: "MOISSON" },
-                  { channel: "03", label: "CAPITOLE" },
-                  { channel: "04", label: "ARCHIVES" }
-                ].map((monitor) => (
-                  <div className="panem-control-room-monitor" key={monitor.channel}>
-                    <div className="panem-control-monitor-glass">
-                      <span>{`CAM ${monitor.channel}`}</span>
-                      <i aria-hidden="true" />
-                    </div>
-                    <small>{monitor.label}</small>
-                  </div>
-                ))}
-              </div>
-            </section>
             <div className="panem-os-rule panem-os-rule--double" />
             <section className="panem-os-menu" aria-label="Menu principal">
               <div className="panem-os-section-heading"><span>MENU PRINCIPAL</span><span>LECTURE / ACCÈS</span></div>
