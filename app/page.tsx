@@ -2010,7 +2010,7 @@ export default function Home() {
               </div>
               <div className="panem-os-section-heading">
                 <span>RUBRIQUES DE PANEM</span>
-                <span>05 — 10</span>
+                <span>05 — 09</span>
               </div>
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques du jeu">
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("foundation")}>
@@ -2027,11 +2027,6 @@ export default function Home() {
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">07</span>
                   <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
                   <span className="panem-os-option-action">CONSULTER →</span>
-                </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("simulation")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">08</span>
-                  <span className="panem-os-option-copy"><strong>ARÈNE</strong><small>Accéder au poste de contrôle et préparer une édition.</small></span>
-                  <span className="panem-os-option-action">ACCÉDER →</span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("sponsors-guide")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">09</span>
