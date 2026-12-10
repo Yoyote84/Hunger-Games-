@@ -9,7 +9,7 @@ export function recordEliminationInMemorial(
   simulation: SimulationState,
   tributeId: string
 ): MemorialRecord[] {
-  if (!simulation.memorialEligibleTributeIds.includes(tributeId)) return [...current];
+  if (simulation.origin !== "solo" || !simulation.memorialEligibleTributeIds.includes(tributeId)) return [...current];
   const id = simulation.id + ":" + tributeId;
   if (current.some((entry) => entry.id === id)) return [...current];
   const tribute = simulation.participantTributes.find((entry) => entry.id === tributeId);
