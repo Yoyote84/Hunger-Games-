@@ -2064,7 +2064,7 @@ export default function Home() {
                       </div>
                     </article>
                   ))}</div>
-                ) : <div className="district-tribute-directory-empty">AUCUNE FICHE EN RÉSERVE. CRÉE UN PERSONNAGE POUR L'AFFECTER PLUS TARD.</div>}
+                ) : <div className="district-tribute-directory-empty">RÉSERVE VIDE</div>}
               </section>
             )}
           </div>
@@ -2358,21 +2358,21 @@ export default function Home() {
                     <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
                     <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
                   </div>
-                  <p className="sponsor-drop-instructions">Chaque joueur choisit un seul district pour toute la partie. Tant qu'un tribut de ce district vit, le mentor ne peut soutenir que ce district.</p>
+                  <p className="sponsor-drop-instructions">Un seul district de mentor par partie.</p>
                   {mentorDistrict === null ? (
                     <div className="sponsor-district-choice">
-                      <label htmlFor="mentor-district-choice">CHOISIR MON DISTRICT DE MENTOR</label>
+                      <label htmlFor="mentor-district-choice">DISTRICT MENTOR</label>
                       <select id="mentor-district-choice" value="" onChange={(event) => void chooseMentorDistrict(event.target.value)}>
-                        <option value="">Sélectionner un district représenté…</option>
+                        <option value="">Choisir…</option>
                         {mentorDistrictChoices.map((district) => <option value={district} key={district}>District {district}</option>)}
                       </select>
-                      <small>{multiplayerSession ? "Choix enregistré sur le serveur et verrouillé pour toute la partie." : "Choix verrouillé pour cette partie sur cet appareil."}</small>
+                      <small>Choix définitif.</small>
                     </div>
                   ) : (
-                    <div className="sponsor-mentor-lock"><span>TON DISTRICT POUR CETTE PARTIE</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Tous les tributs de ton district sont éliminés." : mentorLivingCount + " tribut(s) encore vivant(s) dans ton district."} · Choix verrouillé</small></div>
+                    <div className="sponsor-mentor-lock"><span>DISTRICT</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Éliminé" : mentorLivingCount + " vivant(s)"}</small></div>
                   )}
                   <div className="sponsor-budget-summary" aria-label="Réserve du mentor">
-                    <div className="sponsor-budget-cell sponsor-budget-primary"><span>FONDS DU DISTRICT {mentorDistrict ?? "—"}</span><strong>{mentorFund?.balance.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>Crédits disponibles pour ton mentorat</small></div>
+                    <div className="sponsor-budget-cell sponsor-budget-primary"><span>FONDS DU DISTRICT {mentorDistrict ?? "—"}</span><strong>{mentorFund?.balance.toLocaleString("fr-FR") ?? "—"} crédits</strong> </div>
                     <div className="sponsor-budget-cell"><span>DÉJÀ DÉPENSÉ</span><strong>{mentorFund?.totalSpent.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>{mentorFund?.transferredOut.toLocaleString("fr-FR") ?? 0} transférés · {mentorFund?.transferredIn.toLocaleString("fr-FR") ?? 0} reçus</small></div>
                     <div className="sponsor-budget-cell"><span>PROCHAIN SOUTIEN</span><strong>{mentorDistrictDead ? "Terminé" : mentorDistrict !== null ? "+" + nextSponsorFunding.toLocaleString("fr-FR") : "—"}</strong><small>{mentorDistrictDead ? "District éliminé" : "À l'ouverture du prochain jour"}</small></div>
                   </div>
@@ -2398,7 +2398,7 @@ export default function Home() {
                       )}
                       {mentorDistrictDead && transferRecipientDistricts.length > 0 && (
                         <div className="sponsor-transfer-panel">
-                          <div><strong>Transférer des crédits à un autre mentor</strong><small>Ton district étant éliminé, tu peux aider les survivants ou transférer des crédits à un autre mentor de la partie.</small></div>
+                          <div><strong>Transférer des crédits</strong><small>District éliminé : solde transférable.</small></div>
                           <div className="sponsor-transfer-controls">
                             <select aria-label="Mentor destinataire" value={String(selectedTransferDistrict)} onChange={(event) => setTransferTargetDistrict(event.target.value)}>
                               {transferRecipientDistricts.map((district) => <option value={district} key={district}>Mentor du District {district}</option>)}
@@ -2609,7 +2609,7 @@ export default function Home() {
             </nav>
             {selectedMemorial ? (
               <article className="memorial-record-page">
-                <button className="memorial-back" type="button" onClick={() => setSelectedMemorialId(null)}>← RETOUR AUX PERSONNAGES DU DISTRICT {String(selectedMemorialDistrict).padStart(2, "0")}</button>
+                <button className="memorial-back" type="button" onClick={() => setSelectedMemorialId(null)}>← RETOUR</button>
                 <div className="memorial-record-layout">
                   <div className="memorial-record-portrait">{selectedMemorial.tribute.portrait ? <img src={selectedMemorial.tribute.portrait} alt={"Portrait de " + selectedMemorial.tribute.name} /> : <span aria-hidden="true">♙</span>}</div>
                   <div className="memorial-record-copy">
@@ -2662,8 +2662,7 @@ export default function Home() {
                   </select>
                 </div>
               ) : (
-                <div className="settings-row">
-                </div>
+                 
               )}
               <div className="settings-row">
                 <div><strong>Narration automatique</strong></div>
@@ -2688,11 +2687,11 @@ export default function Home() {
             <section className="regie-picture-board">
               <div className="section-heading">
                 <div><h2>Apparence</h2></div>
-                <button className="text-button" type="button" onClick={resetAppearance}>Restaurer les valeurs initiales</button>
+                <button className="text-button" type="button" onClick={resetAppearance}>Réinitialiser</button>
               </div>
 
               <div className="appearance-block">
-                <strong>Choisir un canal visuel</strong>
+                 
                 <div className="theme-choices">
                   <button type="button" className={siteTheme === "capitole" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("capitole")}>
                     <span className="theme-preview theme-preview-capitole"><i /><i /><i /></span>
