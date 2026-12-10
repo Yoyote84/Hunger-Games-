@@ -601,6 +601,32 @@ if (!unifiedTerminalStyles.includes("@media (max-width:760px)") ||
     !unifiedTerminalStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
   errors.push("La charte terminal doit couvrir les formats Android portrait et paysage.");
 }
+const biographySource = readFileSync("lib/tribute-biography.ts", "utf8");
+const soloDistrictMarkupStart = page.indexOf('activeTab === "tributes" && gameMode === "solo"');
+const soloDistrictMarkupEnd = page.indexOf('activeTab === "tributes" && gameMode === "multijoueur"', soloDistrictMarkupStart);
+const soloDistrictMarkup = page.slice(soloDistrictMarkupStart, soloDistrictMarkupEnd);
+for (const required of [
+  "solo-district-roster-grid", "solo-district-card-portraits", "createTributeInDistrict",
+  "openEditor(tribute)", "DISTRICT", "setActiveTab(\"districts\")"
+]) {
+  if (!soloDistrictMarkup.includes(required)) errors.push("Parcours Solo par districts : élément absent (" + required + ").");
+}
+const districtDirectoryStart = page.indexOf('activeTab === "districts" && (');
+const districtDirectoryEnd = page.indexOf('activeTab === "tributes"', districtDirectoryStart);
+const districtDirectoryMarkup = page.slice(districtDirectoryStart, districtDirectoryEnd);
+for (const required of [
+  "district-module-tabs", "districtContentTab === \"tributes\"", "registeredDistrictTributes",
+  "district-tribute-directory-card", "selectedDistrictTributeBiography", "generateTributeBiography"
+]) {
+  if (!districtDirectoryMarkup.includes(required)) errors.push("Répertoire des tributs : élément absent (" + required + ").");
+}
+for (const source of ["tribute.age", "tribute.district", "tribute.traits", "tribute.stats", "tribute.pronouns", "tribute.description", "createSeededRandom"]) {
+  if (!biographySource.includes(source)) errors.push("Biographie locale : donnée ou générateur absent (" + source + ").");
+}
+for (const style of ["solo-district-roster-grid", "district-tribute-directory-grid", "district-tribute-biography-layout", "@media (max-width:760px)", "@media (orientation:landscape)"]) {
+  if (!hardwareStyles.includes(style)) errors.push("Habillage bleu des districts et tributs absent (" + style + ").");
+}
+
 const hardwareImportIndex = layout.indexOf('./interfaces/panem-computer-hardware.css');
 const gameImportIndex = layout.indexOf('./interfaces/panem-terminal-game.css');
 if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < gameImportIndex) {

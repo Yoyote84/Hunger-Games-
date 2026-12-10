@@ -1703,3 +1703,134 @@ body:has(.panem-terminal-station.is-game-interface) .modal-backdrop :is(input,se
     padding-bottom:10px !important;
   }
 }
+
+
+/* SOLO — cases de districts à portraits, dans la continuité du terminal bleu. */
+.panem-terminal-station.is-game-interface .panem-program-content .solo-district-roster {
+  width:min(1320px,100%); padding:clamp(16px,2.8vw,34px); color:#eadfc8;
+  background:linear-gradient(155deg,rgba(25,73,132,.94),rgba(11,42,87,.97));
+  border:1px solid rgba(215,180,107,.4); box-shadow:inset 0 0 0 1px rgba(255,241,210,.035);
+}
+.panem-terminal-station.is-game-interface .solo-district-roster-heading {
+  display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:18px;
+  padding-bottom:20px; border-bottom:1px solid rgba(215,180,107,.42);
+}
+.panem-terminal-station.is-game-interface .solo-district-roster-heading h1 {
+  margin:8px 0; color:#fff1d2; font:500 clamp(30px,4vw,48px)/1 Georgia,"Times New Roman",serif;
+}
+.panem-terminal-station.is-game-interface .solo-district-roster-heading h1 em { color:#ddbf7e; }
+.panem-terminal-station.is-game-interface .solo-district-roster-heading p { max-width:650px; margin:0; color:#dfcfad; font-size:12px; line-height:1.65; }
+.panem-terminal-station.is-game-interface .solo-district-roster-summary {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin:16px 0 12px;
+  color:#ddbf7e; font-size:9px; font-weight:750; letter-spacing:.16em;
+}
+.panem-terminal-station.is-game-interface .solo-district-roster-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; }
+.panem-terminal-station.is-game-interface .solo-district-card {
+  min-width:0; padding:10px; border:1px solid rgba(215,180,107,.52);
+  background:linear-gradient(155deg,rgba(25,73,132,.88),rgba(9,42,84,.95));
+  box-shadow:inset 0 0 0 1px rgba(255,241,210,.035);
+}
+.panem-terminal-station.is-game-interface .solo-district-card > header {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 2px 9px;
+  color:#fff1d2; font-size:10px; font-weight:750; letter-spacing:.13em;
+}
+.panem-terminal-station.is-game-interface .solo-district-card > header strong { color:#ddbf7e; font-variant-numeric:tabular-nums; }
+.panem-terminal-station.is-game-interface .solo-district-card-portraits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.panem-terminal-station.is-game-interface .solo-district-portrait,
+.panem-terminal-station.is-game-interface .solo-district-empty {
+  width:100%; min-width:0; aspect-ratio:4/5; display:grid; place-items:center; overflow:hidden; padding:0;
+  border:1px solid rgba(221,191,126,.64); background:#0b2a57; color:#ddbf7e;
+}
+.panem-terminal-station.is-game-interface .solo-district-portrait img { display:block; width:100%; height:100%; object-fit:cover; }
+.panem-terminal-station.is-game-interface .solo-district-portrait-placeholder { font:44px Georgia,serif; opacity:.8; }
+.panem-terminal-station.is-game-interface .solo-district-empty span { font:36px Arial,sans-serif; }
+.panem-terminal-station.is-game-interface .solo-district-portrait:hover,
+.panem-terminal-station.is-game-interface .solo-district-empty:hover { border-color:#fff1d2; filter:brightness(1.12); }
+.panem-terminal-station.is-game-interface .solo-district-add {
+  width:100%; min-height:28px; margin-top:6px; border:1px dashed rgba(221,191,126,.48);
+  background:rgba(11,42,87,.5); color:#ddbf7e; font-size:18px;
+}
+.panem-terminal-station.is-game-interface .solo-district-roster-footer { margin-top:18px; color:#cbbd9e; font-size:8px; line-height:1.6; letter-spacing:.1em; }
+
+/* DISTRICTS — sous-onglet Tributs et biographies locales. */
+.district-module-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:16px 0 18px; padding-bottom:10px; border-bottom:1px solid rgba(215,180,107,.42); }
+.district-module-tabs button {
+  min-height:36px; padding:7px 13px; border:1px solid rgba(215,180,107,.42);
+  background:rgba(11,42,87,.62); color:#eadfc8; font-size:9px; font-weight:750; letter-spacing:.13em;
+}
+.district-module-tabs button.is-active,
+.district-module-tabs button[aria-pressed="true"] { border-color:#ddbf7e; background:#194984; color:#fff1d2; box-shadow:inset 0 -2px #ddbf7e; }
+.district-module-tabs button span { margin-left:7px; color:#ddbf7e; }
+.district-tribute-directory {
+  min-width:0; padding:clamp(14px,2vw,24px); border:1px solid rgba(215,180,107,.48);
+  background:linear-gradient(155deg,rgba(25,73,132,.9),rgba(11,42,87,.98)); color:#eadfc8;
+}
+.district-tribute-directory-heading {
+  display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:18px;
+  padding-bottom:17px; border-bottom:1px solid rgba(215,180,107,.4);
+}
+.district-tribute-directory-heading h2 { margin:7px 0; color:#fff1d2; font:500 clamp(26px,3.8vw,40px)/1 Georgia,"Times New Roman",serif; }
+.district-tribute-directory-heading p { max-width:620px; margin:0; color:#dfcfad; font-size:11px; line-height:1.6; }
+.district-tribute-directory-heading > strong { color:#ddbf7e; font:500 36px Georgia,serif; }
+.district-tribute-directory-heading > strong small { display:block; margin-top:4px; font:700 8px Arial,sans-serif; letter-spacing:.16em; }
+.district-tribute-directory-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.district-tribute-directory-card {
+  min-width:0; display:flex; flex-direction:column; gap:8px; padding:8px;
+  border:1px solid rgba(215,180,107,.4); background:rgba(9,42,84,.78); color:#fff1d2; text-align:left;
+}
+.district-tribute-directory-card:hover { border-color:#fff1d2; background:#194984; }
+.district-tribute-directory-portrait {
+  width:100%; aspect-ratio:4/5; display:grid; place-items:center; overflow:hidden;
+  border:1px solid rgba(221,191,126,.5); background:#0b2a57; color:#ddbf7e;
+}
+.district-tribute-directory-portrait img { display:block; width:100%; height:100%; object-fit:cover; }
+.district-tribute-directory-portrait > span { font:48px Georgia,serif; }
+.district-tribute-directory-card > strong {
+  min-width:0; overflow:hidden; color:#fff1d2; font:500 15px Georgia,serif; text-overflow:ellipsis; white-space:nowrap;
+}
+.district-tribute-directory-empty {
+  margin-top:18px; padding:32px 12px; border:1px dashed rgba(215,180,107,.4);
+  color:#dfcfad; text-align:center; font-size:10px; letter-spacing:.13em;
+}
+.district-tribute-biography { min-width:0; }
+.district-tribute-back {
+  min-height:34px; margin-bottom:18px; padding:6px 10px; border:1px solid rgba(215,180,107,.5);
+  background:rgba(9,42,84,.6); color:#fff1d2; font-size:9px; font-weight:750; letter-spacing:.1em;
+}
+.district-tribute-biography-layout { display:grid; grid-template-columns:minmax(210px,.65fr) minmax(0,1.35fr); gap:clamp(18px,3vw,34px); }
+.district-tribute-biography-portrait {
+  width:100%; max-height:640px; aspect-ratio:3/4; display:grid; place-items:center; overflow:hidden;
+  border:1px solid rgba(221,191,126,.7); background:#0b2a57; color:#ddbf7e;
+}
+.district-tribute-biography-portrait img { display:block; width:100%; height:100%; object-fit:cover; }
+.district-tribute-biography-portrait > span { font:80px Georgia,serif; }
+.district-tribute-biography-copy h2 { margin:8px 0; color:#fff1d2; font:500 clamp(30px,4vw,46px)/1 Georgia,"Times New Roman",serif; }
+.district-tribute-biography-meta { margin:0 0 13px; color:#ddbf7e; font-size:9px; font-weight:750; line-height:1.7; letter-spacing:.12em; }
+.district-tribute-traits { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 16px; }
+.district-tribute-traits span { padding:5px 8px; border:1px solid rgba(221,191,126,.42); color:#fff1d2; font-size:9px; }
+.district-tribute-biography-text { display:grid; gap:11px; }
+.district-tribute-biography-text p { margin:0; color:#eadfc8; font:13px/1.75 Georgia,"Times New Roman",serif; }
+.district-tribute-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:20px; }
+.district-tribute-stats > div { padding:9px; border:1px solid rgba(215,180,107,.34); background:rgba(9,42,84,.52); }
+.district-tribute-stats span { display:block; color:#cbbd9e; font-size:8px; letter-spacing:.1em; }
+.district-tribute-stats strong { display:block; margin-top:4px; color:#fff1d2; font:500 21px Georgia,serif; }
+.district-tribute-stats small { padding-left:2px; color:#ddbf7e; font:10px Arial,sans-serif; }
+@media (max-width:1000px) {
+  .panem-terminal-station.is-game-interface .solo-district-roster-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .district-tribute-directory-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  .panem-terminal-station.is-game-interface .solo-district-roster { padding:14px; }
+  .panem-terminal-station.is-game-interface .solo-district-roster-heading { align-items:flex-start; }
+  .panem-terminal-station.is-game-interface .solo-district-roster-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .panem-terminal-station.is-game-interface .solo-district-card { padding:7px; }
+  .district-tribute-directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .district-tribute-biography-layout { grid-template-columns:minmax(0,1fr); }
+  .district-tribute-biography-portrait { width:min(100%,360px); margin-inline:auto; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station.is-game-interface .solo-district-roster-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .district-tribute-directory-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .district-tribute-biography-layout { grid-template-columns:minmax(160px,.55fr) minmax(0,1.45fr); }
+  .district-tribute-biography-portrait { max-height:360px; }
+}
