@@ -9,6 +9,7 @@ export type ComputerWorkspace =
 
 type Props = {
   children: ReactNode;
+  screenOverlay?: ReactNode;
   activeChannel: ComputerWorkspace;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 export default function PanemTerminalShell({
-  children, activeChannel, soundEnabled, onToggleSound,
+  children, screenOverlay, activeChannel, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
   computerPoweredOn, onPowerToggle, appearanceStyle, siteTheme
 }: Props) {
@@ -41,6 +42,11 @@ export default function PanemTerminalShell({
             <div className="panem-computer-viewport">
               <div className="panem-program-content">{children}</div>
             </div>
+            {screenOverlay && (
+              <div className="panem-computer-screen-overlay">
+                {screenOverlay}
+              </div>
+            )}
           </div>
         </div>
         <div className="panem-computer-display-brand" aria-label="Panem">
