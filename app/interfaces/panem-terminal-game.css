@@ -1494,3 +1494,224 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
     min-height: 0 !important;
   }
 }
+
+
+/* Accueil principal et documentation joueur : rendu monochrome du terminal Panem. */
+.panem-terminal-station .panem-program-content .panem-home-panel {
+  gap:clamp(7px,1.3vh,13px);
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-identity {
+  align-items:center;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-identity h1 {
+  margin:4px 0;
+  font-size:clamp(18px,2.4vw,27px);
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-identity p {
+  margin-top:5px;
+}
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option {
+  min-height:clamp(43px,7.2vh,58px);
+}
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-copy {
+  gap:2px;
+}
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-copy strong {
+  font-size:clamp(10px,1vw,13px);
+}
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-copy small {
+  font-size:clamp(7px,.72vw,10px);
+}
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-action {
+  font-size:clamp(7px,.65vw,9px);
+}
+.panem-terminal-station .panem-reference-panel,
+.panem-terminal-station .panem-reference-panel * {
+  box-sizing:border-box;
+  font-family:"Courier New",Courier,monospace;
+  text-shadow:none;
+}
+.panem-terminal-station .panem-reference-panel {
+  --reference-green:#c2d6a5;
+  --reference-dim:#8ea67a;
+  --reference-line:rgba(177,205,143,.34);
+  width:100%;
+  min-height:100%;
+  max-height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:clamp(12px,2.2vw,24px);
+  color:var(--reference-green);
+  background:
+    repeating-linear-gradient(0deg,rgba(170,205,133,.025) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0,rgba(96,133,75,.1),transparent 65%),
+    #07110a;
+  font-size:clamp(9px,.82vw,12px);
+  line-height:1.55;
+}
+.panem-terminal-station .panem-reference-header {
+  padding-bottom:clamp(12px,2vh,20px);
+  margin-bottom:clamp(12px,2vh,20px);
+  border-bottom:3px double rgba(177,205,143,.56);
+}
+.panem-terminal-station .panem-reference-kicker,
+.panem-terminal-station .panem-reference-index,
+.panem-terminal-station .panem-reference-card-number {
+  display:block;
+  color:var(--reference-dim);
+  font-size:clamp(7px,.68vw,9px);
+  font-weight:700;
+  letter-spacing:.1em;
+}
+.panem-terminal-station .panem-reference-header h1 {
+  margin:7px 0;
+  color:var(--reference-green);
+  font-size:clamp(17px,2.1vw,25px);
+  line-height:1.15;
+  letter-spacing:.08em;
+}
+.panem-terminal-station .panem-reference-header p {
+  max-width:76ch;
+  margin:0;
+  color:var(--reference-dim);
+}
+.panem-terminal-station .panem-reference-section {
+  padding:clamp(10px,1.7vh,16px) 0;
+  border-bottom:1px dotted var(--reference-line);
+}
+.panem-terminal-station .panem-reference-section h2,
+.panem-terminal-station .panem-reference-card h2 {
+  margin:5px 0 7px;
+  color:var(--reference-green);
+  font-size:clamp(12px,1.12vw,15px);
+  line-height:1.3;
+}
+.panem-terminal-station .panem-reference-section p,
+.panem-terminal-station .panem-reference-card p {
+  margin:5px 0;
+  color:#b5c5a1;
+}
+.panem-terminal-station .panem-reference-section strong,
+.panem-terminal-station .panem-reference-card strong {
+  color:var(--reference-green);
+}
+.panem-terminal-station .panem-reference-steps {
+  display:grid;
+  gap:6px;
+  margin:10px 0 0;
+  padding:0;
+  list-style:none;
+  counter-reset:reference-step;
+}
+.panem-terminal-station .panem-reference-steps li {
+  display:grid;
+  grid-template-columns:minmax(90px,22%) minmax(0,1fr);
+  gap:8px;
+  padding:7px 0;
+  border-top:1px dotted var(--reference-line);
+}
+.panem-terminal-station .panem-reference-steps li span {
+  color:var(--reference-dim);
+}
+.panem-terminal-station .panem-reference-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.panem-terminal-station .panem-reference-card {
+  min-width:0;
+  padding:10px;
+  border:1px solid var(--reference-line);
+  background:rgba(125,155,96,.045);
+}
+.panem-terminal-station .panem-reference-card h2 {
+  margin:5px 0;
+}
+.panem-terminal-station .panem-reference-card-landscape {
+  color:var(--reference-dim) !important;
+  font-weight:700;
+}
+.panem-terminal-station .panem-reference-card-detail {
+  display:grid;
+  gap:3px;
+  margin-top:8px;
+  padding-top:6px;
+  border-top:1px dotted var(--reference-line);
+  color:var(--reference-dim);
+  font-size:clamp(7px,.66vw,9px);
+}
+.panem-terminal-station .panem-reference-card-detail strong {
+  letter-spacing:.08em;
+}
+.panem-terminal-station .panem-reference-gift-group {
+  padding:8px 0 3px;
+  border-top:1px dotted var(--reference-line);
+}
+.panem-terminal-station .panem-reference-gift-group h3 {
+  margin:0 0 6px;
+  color:var(--reference-green);
+  font-size:clamp(10px,.9vw,12px);
+  letter-spacing:.08em;
+}
+.panem-terminal-station .panem-reference-gift-group ul {
+  display:grid;
+  gap:5px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.panem-terminal-station .panem-reference-gift-group li {
+  display:grid;
+  grid-template-columns:minmax(105px,34%) minmax(0,1fr);
+  gap:8px;
+  padding:5px 0;
+  border-bottom:1px dotted rgba(177,205,143,.2);
+}
+.panem-terminal-station .panem-reference-gift-group li span {
+  color:var(--reference-dim);
+}
+.panem-terminal-station .panem-reference-footer {
+  padding-top:13px;
+  color:var(--reference-dim);
+  font-size:clamp(7px,.65vw,9px);
+  letter-spacing:.08em;
+}
+@media (max-width:760px) {
+  .panem-terminal-station .panem-program-content .panem-home-options .panem-os-option {
+    grid-template-columns:12px 22px minmax(0,1fr);
+    min-height:46px;
+    padding:6px 3px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-action {
+    grid-column:3;
+    white-space:normal;
+    font-size:7px;
+  }
+  .panem-terminal-station .panem-reference-panel {
+    padding:11px 9px;
+    font-size:10px;
+  }
+  .panem-terminal-station .panem-reference-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .panem-terminal-station .panem-reference-steps li {
+    grid-template-columns:minmax(84px,30%) minmax(0,1fr);
+  }
+  .panem-terminal-station .panem-reference-gift-group li {
+    grid-template-columns:minmax(92px,38%) minmax(0,1fr);
+    gap:6px;
+  }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station .panem-program-content .panem-home-panel {
+    gap:6px;
+    padding:8px 10px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-options .panem-os-option {
+    min-height:38px;
+    padding:4px 5px;
+  }
+  .panem-terminal-station .panem-reference-panel {
+    padding:9px 12px;
+  }
+}

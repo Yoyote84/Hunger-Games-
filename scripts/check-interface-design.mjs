@@ -90,6 +90,23 @@ if (!terminalStyles.includes("@media (pointer:coarse) and (orientation:portrait)
 if (!page.includes("panem-os-panel") || !page.includes("panem-os-menu-options") || !page.includes("panem-os-option")) {
   errors.push("Le menu principal doit être composé comme un écran de terminal textuel.");
 }
+if (!page.includes('useState<Tab>("home")') ||
+    !page.includes('onClick={() => setActiveTab("dashboard")}>') ||
+    !page.includes('onClick={() => setActiveTab("rules")}>') ||
+    !page.includes('onClick={() => setActiveTab("district-guide")}>') ||
+    !page.includes('onClick={() => setActiveTab("arena-guide")}>') ||
+    !page.includes('onClick={() => setActiveTab("sponsors-guide")}>')) {
+  errors.push("L'accueil doit présenter les cinq rubriques du PC, dont quatre guides documentaires.");
+}
+for (const reference of ["panem-reference-rules", "panem-reference-districts", "panem-reference-arena", "panem-reference-sponsors"]) {
+  if (!page.includes(reference)) errors.push("Page documentaire manquante : " + reference + ".");
+}
+if (!page.includes("DISTRICT_PROFILES.map") || !page.includes("BIOME_LIBRARY.map") || !page.includes("SPONSOR_GIFTS.filter")) {
+  errors.push("Les guides doivent être alimentés par les catalogues du jeu existants.");
+}
+if (!page.includes('setActiveTab("home")') || !page.includes("isReferencePage")) {
+  errors.push("Les pages d'accueil et de documentation doivent permettre un retour cohérent.");
+}
 if (page.includes("hunger-games-mode-choice") || page.includes("hunger-games-mode-choices")) {
   errors.push("Les anciennes cartes modernes Solo/Multi sont encore présentes.");
 }
@@ -323,5 +340,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : introduction originale restaurée, districts numérotés et fiche de tribut intégrée au tube CRT.");
+  console.log("Contrôle réussi : menu d’accueil à cinq rubriques, guides joueurs reliés aux données du jeu et interface CRT conservée.");
 }
