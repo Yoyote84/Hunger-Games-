@@ -1,6 +1,6 @@
 "use client";
 
-import { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { PointerEvent as ReactPointerEvent, SyntheticEvent, useEffect, useMemo, useRef, useState } from "react";
 
 interface TributePortraitCropperProps {
   file: File;
@@ -71,7 +71,7 @@ export default function TributePortraitCropper({ file, onCancel, onConfirm }: Tr
     return Math.max(-limit, Math.min(limit, value));
   }
 
-  function handleImageLoad(event: React.SyntheticEvent<HTMLImageElement>) {
+  function handleImageLoad(event: SyntheticEvent<HTMLImageElement>) {
     setImageDimensions({
       width: event.currentTarget.naturalWidth,
       height: event.currentTarget.naturalHeight
