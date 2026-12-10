@@ -70,6 +70,66 @@ export default function Home() {
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
+  const navigationHistoryRef = useRef<Tab[]>([]);
+  const navigationPathRef = useRef<Tab[]>(["home"]);
+  const navigationIndexRef = useRef(0);
+  const activeTabRef = useRef<Tab>("home");
+
+  function navigateTo(nextTab: Tab) {
+    const currentTab = activeTabRef.current;
+    if (currentTab === nextTab) return;
+    navigationHistoryRef.current.push(currentTab);
+    const nextIndex = navigationIndexRef.current + 1;
+    navigationPathRef.current = navigationPathRef.current.slice(0, nextIndex);
+    navigationPathRef.current[nextIndex] = nextTab;
+    navigationIndexRef.current = nextIndex;
+    activeTabRef.current = nextTab;
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      window.history.pushState({ ...(window.history.state ?? {}), panemTab: nextTab, panemIndex: nextIndex }, "");
+    }
+  }
+
+  function navigateBack() {
+    if (navigationHistoryRef.current.length === 0) return;
+    if (typeof window !== "undefined" && navigationIndexRef.current > 0 && window.history.state?.panemIndex === navigationIndexRef.current) {
+      window.history.back();
+      return;
+    }
+    const previousTab = navigationHistoryRef.current.pop() ?? "home";
+    navigationIndexRef.current = Math.max(0, navigationIndexRef.current - 1);
+    activeTabRef.current = previousTab;
+    setActiveTab(previousTab);
+    navigationPathRef.current[navigationIndexRef.current] = previousTab;
+    if (typeof window !== "undefined") {
+      window.history.replaceState({ ...(window.history.state ?? {}), panemTab: previousTab, panemIndex: navigationIndexRef.current }, "");
+    }
+  }
+
+  useEffect(() => {
+    window.history.replaceState({ ...(window.history.state ?? {}), panemTab: activeTabRef.current, panemIndex: 0 }, "");
+    const handleBrowserBack = (event: PopStateEvent) => {
+      const nextIndex = typeof event.state?.panemIndex === "number" && Number.isInteger(event.state.panemIndex)
+        ? Math.max(0, event.state.panemIndex)
+        : 0;
+      const validTabs: Tab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "settings"];
+      const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as Tab : "home";
+      if (nextIndex < navigationIndexRef.current) {
+        while (navigationHistoryRef.current.length > nextIndex) navigationHistoryRef.current.pop();
+      } else if (nextIndex > navigationIndexRef.current) {
+        for (let index = navigationIndexRef.current; index < nextIndex; index += 1) {
+          const previousTab = navigationPathRef.current[index];
+          if (previousTab) navigationHistoryRef.current.push(previousTab);
+        }
+      }
+      navigationIndexRef.current = nextIndex;
+      navigationPathRef.current[nextIndex] = nextTab;
+      activeTabRef.current = nextTab;
+      setActiveTab(nextTab);
+    };
+    window.addEventListener("popstate", handleBrowserBack);
+    return () => window.removeEventListener("popstate", handleBrowserBack);
+  }, []);
   const [selectedDistrict, setSelectedDistrict] = useState(12);
   const [selectedDistrictTributeId, setSelectedDistrictTributeId] = useState<string | null>(null);
   const [districtSubTab, setDistrictSubTab] = useState<"dossier" | "reserve">("dossier");
@@ -310,7 +370,7 @@ export default function Home() {
       }
       setGameMode("solo");
       setSelectedDistrictTributeId(null);
-      setActiveTab("tributes");
+      navigateTo("tributes");
       return;
     }
 
@@ -321,14 +381,14 @@ export default function Home() {
     setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
     setDraft(null);
     setGameMode("multijoueur");
-    setActiveTab("multiplayer");
+    navigateTo("multiplayer");
   }
 
   function handleMultiplayerSessionChange(nextSession: MultiplayerSession | null) {
     setMultiplayerSession(nextSession);
     if (nextSession) {
       setGameMode("multijoueur");
-      setActiveTab("multiplayer");
+      navigateTo("multiplayer");
     }
   }
 
@@ -1000,7 +1060,7 @@ export default function Home() {
       }
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setAutoPaused(false);
-      setActiveTab("simulation");
+      navigateTo("simulation");
       setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation.");
@@ -1015,7 +1075,7 @@ export default function Home() {
       const next = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "creative" });
       setGame((current) => ({ ...current, creativeSimulation: next }));
       setCreativeAutoPaused(false);
-      setActiveTab("creative-simulation");
+      navigateTo("creative-simulation");
       setNotice("La partie Créative démarre. Les personnages restent dans le registre Créatif, même après leur élimination.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie Créative.");
@@ -1037,7 +1097,7 @@ export default function Home() {
     if (!window.confirm("Réinitialiser la simulation Créative ? Les personnages enregistrés dans Créatif seront conservés.")) return;
     setGame((current) => ({ ...current, creativeSimulation: null }));
     setCreativeAutoPaused(false);
-    setActiveTab("creative");
+    navigateTo("creative");
     setNotice("La simulation Créative a été effacée. Le registre Créatif est conservé.");
   }
 
@@ -1422,7 +1482,7 @@ export default function Home() {
               const backControl = intro.querySelector<HTMLElement>(".crt-skip-button, .crt-entry-image-button");
               backControl?.click();
             } else if (activeTab !== "dashboard") {
-              setActiveTab(gameMode === "multijoueur" ? "multiplayer" : "dashboard");
+              navigateTo(gameMode === "multijoueur" ? "multiplayer" : "dashboard");
             }
           }
         }
@@ -1617,9 +1677,10 @@ export default function Home() {
         siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
-        {activeTab !== "home" && activeTab !== "dashboard" && (
-          <nav className="hunger-games-workspace-nav" aria-label="Retour au menu principal">
-            <button type="button" onClick={() => setActiveTab("home")}>← ACCUEIL</button>
+        {activeTab !== "home" && (
+          <nav className="hunger-games-workspace-nav" aria-label="Navigation de l’espace">
+            <button type="button" onClick={navigateBack} disabled={navigationHistoryRef.current.length === 0}>← RETOUR</button>
+            <button type="button" onClick={() => navigateTo("home")}>⌂ MENU</button>
           </nav>
         )}
         <MultiplayerPanel
@@ -1674,23 +1735,23 @@ export default function Home() {
             </div>
             <nav className="panem-os-menu" aria-label="Menu principal">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques">
-                <button className="panem-os-option" type="button" onClick={() => setActiveTab("dashboard")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("dashboard")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
                   <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => setActiveTab("rules")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("rules")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
                   <span className="panem-os-option-copy"><strong>RÈGLES</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => setActiveTab("district-guide")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("district-guide")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
                   <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => setActiveTab("arena-guide")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("arena-guide")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
                   <span className="panem-os-option-copy"><strong>ARÈNE</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => setActiveTab("sponsors-guide")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("sponsors-guide")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">5.</span>
                   <span className="panem-os-option-copy"><strong>SPONSORS</strong></span>
                 </button>
@@ -1852,15 +1913,15 @@ export default function Home() {
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
                   <span className="panem-os-option-copy"><strong>MULTIJOUEUR</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); setActiveTab("creative"); }}>
+                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); navigateTo("creative"); }}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
                   <span className="panem-os-option-copy"><strong>CRÉATIF</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); setActiveTab("memorial"); setSelectedMemorialId(null); }}>
+                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); navigateTo("memorial"); setSelectedMemorialId(null); }}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
                   <span className="panem-os-option-copy"><strong>COMMÉMORATION</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => setActiveTab("home")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("home")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">0.</span>
                   <span className="panem-os-option-copy"><strong>RETOUR AU MENU PRINCIPAL</strong></span>
                 </button>
@@ -1882,7 +1943,7 @@ export default function Home() {
                 <span>FILM D’ARCHIVES · PANEM · 50e ÉDITION</span>
                 <h2>Un pays.<br /><em>Douze districts.</em></h2>
                 <p>Les images officielles, les dossiers des participants et les précédentes éditions de la cérémonie sont conservés dans le registre national.</p>
-                <button className="archive-film-action" type="button" onClick={() => setActiveTab("districts")}>Consulter les secteurs <b>→</b></button>
+                <button className="archive-film-action" type="button" onClick={() => navigateTo("districts")}>Consulter les secteurs <b>→</b></button>
               </div>
               <div className="archive-film-counter"><b>50</b><span>ANNÉES DE JEUX<br />ENREGISTRÉES</span></div>
               <div className="archive-film-caption"><span>ARCHIVE PANEM · BANDE 050-A</span><span>LECTURE ANALOGIQUE · IMAGE D’ORIGINE</span></div>
@@ -1903,10 +1964,10 @@ export default function Home() {
             </section>
             <section className="archive-channel-guide">
               <div className="archive-guide-heading"><span className="eyebrow">DOSSIERS CONSERVÉS</span><h2>Ouvrir un dossier</h2><p>Chaque module ouvre une section du système de gestion des Jeux.</p></div>
-              <button className="archive-program archive-program-reaping" type="button" onClick={() => setActiveTab("tributes")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 03 · LA MOISSON</span><strong>Les tributs</strong><small>Portraits, inscriptions et dossiers individuels.</small><b>OUVRIR LE REGISTRE →</b></button>
-              <button className="archive-program archive-program-districts" type="button" onClick={() => setActiveTab("districts")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 02 · PANEM</span><strong>Les districts</strong><small>Territoires, industries et données locales.</small><b>OUVRIR LE MODULE →</b></button>
-              <button className="archive-program archive-program-arena" type="button" onClick={() => setActiveTab("simulation")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><small>Suivi de l’arène et chronologie des événements.</small><b>OUVRIR L’ARÈNE →</b></button>
-              <button className="archive-program archive-program-regie" type="button" onClick={() => setActiveTab("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><small>Règlement, rythme et conditions de l’édition.</small><b>OUVRIR LA RÉGIE →</b></button>
+              <button className="archive-program archive-program-reaping" type="button" onClick={() => navigateTo("tributes")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 03 · LA MOISSON</span><strong>Les tributs</strong><small>Portraits, inscriptions et dossiers individuels.</small><b>OUVRIR LE REGISTRE →</b></button>
+              <button className="archive-program archive-program-districts" type="button" onClick={() => navigateTo("districts")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 02 · PANEM</span><strong>Les districts</strong><small>Territoires, industries et données locales.</small><b>OUVRIR LE MODULE →</b></button>
+              <button className="archive-program archive-program-arena" type="button" onClick={() => navigateTo("simulation")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><small>Suivi de l’arène et chronologie des événements.</small><b>OUVRIR L’ARÈNE →</b></button>
+              <button className="archive-program archive-program-regie" type="button" onClick={() => navigateTo("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><small>Règlement, rythme et conditions de l’édition.</small><b>OUVRIR LA RÉGIE →</b></button>
             </section>
             <footer className="archive-station-footer"><span>PANEM · ARCHIVES NATIONALES</span><span>ORDRE · PROSPÉRITÉ · UNITÉ</span></footer>
           </div>
@@ -2012,8 +2073,8 @@ export default function Home() {
                 <p>Tu crées ou déplaces un seul personnage personnel. Les autres tributs de l'arène seront générés automatiquement au lancement.</p>
               </div>
               <div className="solo-district-roster-actions">
-                <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); setActiveTab("districts"); }}>DOSSIER DES TRIBUTS ↗</button>
-                <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); setActiveTab("districts"); }}>TRIBUTS ENREGISTRÉS ↗</button>
+                <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>DOSSIER DES TRIBUTS ↗</button>
+                <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>TRIBUTS ENREGISTRÉS ↗</button>
               </div>
             </header>
             <div className="solo-district-roster-summary">
@@ -2159,7 +2220,7 @@ export default function Home() {
                 <h1>Le direct des <em>Jeux.</em></h1>
                 <p>Chaque partie reçoit une arène aléatoire : biome, météo, ressources et dangers influencent les événements préécrits.</p>
               </div>
-              <button className="button button-outline" onClick={() => setActiveTab("dashboard")}>Retour à l'accueil</button>
+              <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour à l'accueil</button>
             </div>
 
             {!simulation ? (
@@ -2440,7 +2501,7 @@ export default function Home() {
               <div><span className="eyebrow">SÉLECTION DE L'ÉDITION</span><strong>{game.creativeTributes.filter((tribute) => tribute.selectedForGame).length} personnage(s) sélectionné(s)</strong>
                 <small>De 2 à 48 personnages peuvent participer. Les autres restent enregistrés en réserve Créative.</small></div>
               <div className="creative-roster-actions">
-                <button className="button button-outline" type="button" onClick={() => setActiveTab("creative-simulation")} disabled={!game.creativeSimulation}>REPRENDRE LE DIRECT</button>
+                <button className="button button-outline" type="button" onClick={() => navigateTo("creative-simulation")} disabled={!game.creativeSimulation}>REPRENDRE LE DIRECT</button>
                 <button className="button button-primary" type="button" onClick={addCreativeTribute} disabled={game.creativeTributes.length >= 48 || game.creativeSimulation?.status === "running"}>＋ CRÉER UN PERSONNAGE</button>
               </div>
             </div>
@@ -2485,7 +2546,7 @@ export default function Home() {
               <div className="creative-live-empty">
                 <span className="eyebrow">MODE CRÉATIF · TRANSMISSION</span><h1>Aucun direct <em>créatif.</em></h1>
                 <p>Choisis les personnages qui participeront à l'édition dans ton registre Créatif.</p>
-                <button className="button button-primary" type="button" onClick={() => setActiveTab("creative")}>OUVRIR LE REGISTRE CRÉATIF</button>
+                <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>OUVRIR LE REGISTRE CRÉATIF</button>
               </div>
             ) : (
               <>
@@ -2496,7 +2557,7 @@ export default function Home() {
                   <span className="creative-live-total">{game.creativeSimulation.roster.filter((entry) => entry.alive).length} / {game.creativeSimulation.roster.length} VIVANTS</span>
                 </header>
                 <div className="creative-live-actions">
-                  <button className="button button-outline" type="button" onClick={() => setActiveTab("creative")}>← REGISTRE CRÉATIF</button>
+                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← REGISTRE CRÉATIF</button>
                   <button className="button button-primary" type="button" onClick={advanceCreativeGame} disabled={game.creativeSimulation.status !== "running"}>PASSER L'ÉVÉNEMENT →</button>
                   {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setCreativeAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{creativeAutoPaused ? "REPRENDRE" : "PAUSE"}</button>}
                   <button className="text-button" type="button" onClick={resetCreativeSimulation}>RÉINITIALISER</button>
