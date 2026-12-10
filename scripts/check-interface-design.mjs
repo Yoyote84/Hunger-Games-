@@ -106,11 +106,11 @@ if (!page.includes('useState<RulesGuideSection>("modes")') ||
 if (!existsSync("lib/district-encyclopedia.ts")) errors.push("L'encyclopédie documentée des douze districts est absente.");
 
 if (!page.includes('useState<Tab>("home")') ||
-    !page.includes('onClick={() => setActiveTab("dashboard")}>') ||
-    !page.includes('onClick={() => setActiveTab("rules")}>') ||
-    !page.includes('onClick={() => setActiveTab("district-guide")}>') ||
-    !page.includes('onClick={() => setActiveTab("arena-guide")}>') ||
-    !page.includes('onClick={() => setActiveTab("sponsors-guide")}>')) {
+    !page.includes('onClick={() => navigateTo("dashboard")}>') ||
+    !page.includes('onClick={() => navigateTo("rules")}>') ||
+    !page.includes('onClick={() => navigateTo("district-guide")}>') ||
+    !page.includes('onClick={() => navigateTo("arena-guide")}>') ||
+    !page.includes('onClick={() => navigateTo("sponsors-guide")}>')) {
   errors.push("L'accueil doit présenter les cinq rubriques du PC, dont quatre guides documentaires.");
 }
 for (const reference of ["panem-reference-rules", "panem-reference-districts", "panem-reference-arena", "panem-reference-sponsors"]) {
@@ -125,10 +125,15 @@ const internalNavigation = internalNavigationStart >= 0 && internalNavigationEnd
   ? page.slice(internalNavigationStart, internalNavigationEnd)
   : "";
 const internalNavigationButtons = (internalNavigation.match(/<button/g) || []).length;
-if (!page.includes('setActiveTab("home")') ||
-    !internalNavigation.includes("← ACCUEIL") ||
-    internalNavigationButtons !== 1) {
-  errors.push("Les sous-écrans doivent proposer uniquement le retour Accueil, sans répéter les autres rubriques du menu principal.");
+if (!page.includes("function navigateTo(nextTab: Tab)") ||
+    !page.includes("function navigateBack()") ||
+    !page.includes('window.addEventListener("popstate", handleBrowserBack)') ||
+    !internalNavigation.includes("onClick={navigateBack}") ||
+    !internalNavigation.includes("← RETOUR") ||
+    !internalNavigation.includes('onClick={() => navigateTo("home")}') ||
+    !internalNavigation.includes("⌂ MENU") ||
+    internalNavigationButtons !== 2) {
+  errors.push("Chaque rubrique doit proposer le retour à l’écran précédent, le raccourci Menu et la prise en charge du bouton Retour du navigateur.");
 }
 const internalNavigationStyleStart = globalStyles.indexOf(".hunger-games-workspace-nav {");
 const internalNavigationStyleEnd = globalStyles.indexOf("}", internalNavigationStyleStart);
