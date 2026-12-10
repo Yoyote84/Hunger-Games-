@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("app/page.tsx", "utf8");
 const terminalShell = readFileSync("components/panem/PanemTerminalShell.tsx", "utf8");
+const terminalStyles = readFileSync("app/interfaces/panem-terminal.css", "utf8");
 const multiplayer = readFileSync("components/MultiplayerPanel.tsx", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
@@ -56,10 +57,24 @@ for (const screen of screens) {
   }
 }
 
+
+if (!page.includes('introPhase === "title"') || !page.includes("crt-entry-image-button") || !page.includes("function closeIntro()")) {
+  errors.push("L’écran-titre d’introduction et son emblème d’entrée doivent rester présents.");
+}
+if (!page.includes('introPhase === "boot"') || !page.includes('setIntroPhase("title")')) {
+  errors.push("La nouvelle animation de démarrage doit précéder l’écran-titre, sans le supprimer.");
+}
+if (!terminalStyles.includes('grid-template-areas:"header header" "rail display" "controls controls"') || !terminalStyles.includes("grid-area:controls")) {
+  errors.push("La coque terminale et son bandeau inférieur doivent partager la même grille.");
+}
+if (!terminalStyles.includes("@media (pointer:coarse) and (orientation:portrait)") || !terminalStyles.includes("@media (pointer:coarse) and (orientation:landscape)")) {
+  errors.push("Les dispositions portables portrait et paysage doivent être définies.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : terminal Panem sans clavier simulé, démarrage cathodique et 6 interfaces autonomes vérifiés.");
+  console.log("Contrôle réussi : terminal Panem sans clavier simulé, intro restaurée, grille corrigée et vues tactile/PC vérifiées.");
 }
