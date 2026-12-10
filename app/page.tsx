@@ -1098,6 +1098,153 @@ export default function Home() {
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
   const isReferencePage = ["rules", "district-guide", "arena-guide", "sponsors-guide"].includes(activeTab);
 
+  const introOverlay = introEnabled && introVisible ? (
+        <section
+          className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
+          data-theme={siteTheme}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Introduction de L’Expiation"
+        >
+          <div className="crt-tube">
+            {introPhase === "broadcast" && (
+              <>
+                <div className="crt-broadcast">
+                {introVideoSrc && !introVideoUnavailable ? (
+                  <video
+                    key={introVideoSrc}
+                    ref={introVideo}
+                    className="crt-broadcast-video"
+                    autoPlay
+                    muted={!gameSoundEnabled}
+                    playsInline
+                    preload="auto"
+                    onPlay={() => setIntroPlaybackStarted(true)}
+                    onEnded={startChannelChange}
+                    onError={() => {
+                      if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
+                        setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
+                        setIntroPlaybackStarted(false);
+                      } else {
+                        setIntroVideoUnavailable(true);
+                      }
+                    }}
+                  >
+                    <source src={introVideoSrc} type="video/mp4" />
+                  </video>
+                ) : (
+                  <div className="crt-broadcast-fallback" role="status">
+                    <span>SÉQUENCE INTROUVABLE</span>
+                    <small>Les archives locales ne peuvent pas être lues sur cet appareil.</small>
+                  </div>
+                )}
+
+                {!introPlaybackStarted && !introVideoUnavailable && (
+                  <button
+                    className="crt-play-button"
+                    type="button"
+                    onClick={() => {
+                      const playback = introVideo.current?.play();
+                      if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
+                    }}
+                  >
+                    Lancer la séquence
+                  </button>
+                )}
+
+              </div>
+              <button
+                className="crt-skip-button"
+                type="button"
+                onClick={skipIntro}
+                aria-label="Passer la vidéo et démarrer le PC"
+                title="Passer la vidéo et démarrer le PC"
+              >
+                  PASSER <span aria-hidden="true">›</span>
+                </button>
+              </>
+            )}
+
+            {introPhase === "boot" && (
+              <div className="panem-boot-sequence" role="status" aria-live="polite">
+                <div className="panem-boot-heading">
+                  <strong>DÉMARRAGE DU SYSTÈME</strong>
+                  <span>PANEM / TERMINAL CENTRAL</span>
+                </div>
+                <div className="panem-boot-lines">
+                  <div className="panem-boot-line"><span>NOYAU PANEM.SYS</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>INDEX DES ARCHIVES</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>REGISTRE DES 12 DISTRICTS</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>FICHIER DES TRIBUTS</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>MODULE DE L’ARÈNE</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>CONSOLE DU CAPITOLE</span><b>[ OK ]</b></div>
+                </div>
+                <div className="panem-boot-progress" aria-hidden="true"><i /></div>
+                <div className="panem-boot-footer">
+                  <span>CHARGEMENT DES MODULES SYSTÈME</span>
+                  <span>EN COURS</span>
+                </div>
+                <div className="panem-boot-prompt" aria-hidden="true">
+                  <span>PANEM &gt;</span><i className="panem-boot-cursor" />
+                </div>
+              </div>
+            )}
+
+            {introPhase === "title" && (
+              <div className="crt-title-screen">
+                <video
+                  key={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
+                  className="crt-title-video"
+                  src={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
+                  autoPlay
+                  loop
+                  muted={!gameSoundEnabled}
+                  playsInline
+                  preload="auto"
+                  aria-hidden="true"
+                />
+                <div className="crt-title-shade" aria-hidden="true" />
+                <div className="crt-title-layout">
+                  <div className="crt-title-identity">
+                    <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
+                    <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
+                    <h1>{introTitle}</h1>
+
+
+                  </div>
+                  <button
+                    className="crt-entry-image-button"
+                    type="button"
+                    onClick={(event) => {
+                      event.currentTarget.blur();
+                      closeIntro();
+                    }}
+                    aria-label="Entrer dans L’Expiation"
+                    title="Entrer dans L’Expiation"
+                  >
+                    <img
+                      className="crt-entry-image"
+                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
+                      alt=""
+                      width="2500"
+                      height="2345"
+                      draggable={false}
+                      fetchPriority="high"
+                    />
+                  </button>
+                </div>
+
+              </div>
+            )}
+          </div>
+
+          <div className="crt-glass-reflection" aria-hidden="true" />
+          <div className="crt-scanlines" aria-hidden="true" />
+          <div className="crt-rgb-fringe" aria-hidden="true" />
+          <div className="crt-vignette" aria-hidden="true" />
+        </section>
+  ) : null;
+
   return (
     <>
       <PanemTerminalShell
@@ -1111,6 +1258,7 @@ export default function Home() {
         onPowerToggle={toggleComputerPower}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
+        screenOverlay={introOverlay}
       >
         {activeTab !== "home" && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation interne Hunger Games">
@@ -1157,6 +1305,28 @@ export default function Home() {
                 <p>CHOISISSEZ UNE RUBRIQUE</p>
               </div>
             </header>
+            <section className="panem-control-room-monitor-bank" aria-hidden="true">
+              <div className="panem-control-room-monitor-heading">
+                <span>RÉSEAU DE SURVEILLANCE</span>
+                <span>RETOURS 01—04</span>
+              </div>
+              <div className="panem-control-room-monitor-grid">
+                {[
+                  { channel: "01", label: "ARÈNE" },
+                  { channel: "02", label: "MOISSON" },
+                  { channel: "03", label: "CAPITOLE" },
+                  { channel: "04", label: "ARCHIVES" }
+                ].map((monitor) => (
+                  <div className="panem-control-room-monitor" key={monitor.channel}>
+                    <div className="panem-control-monitor-glass">
+                      <span>{`CAM ${monitor.channel}`}</span>
+                      <i aria-hidden="true" />
+                    </div>
+                    <small>{monitor.label}</small>
+                  </div>
+                ))}
+              </div>
+            </section>
             <div className="panem-os-rule panem-os-rule--double" />
             <section className="panem-os-menu" aria-label="Menu principal">
               <div className="panem-os-section-heading"><span>MENU PRINCIPAL</span><span>LECTURE / ACCÈS</span></div>
@@ -1914,152 +2084,6 @@ export default function Home() {
         )}
 
         
-      {introEnabled && introVisible && (
-        <section
-          className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
-          data-theme={siteTheme}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Introduction de L’Expiation"
-        >
-          <div className="crt-tube">
-            {introPhase === "broadcast" && (
-              <>
-                <div className="crt-broadcast">
-                {introVideoSrc && !introVideoUnavailable ? (
-                  <video
-                    key={introVideoSrc}
-                    ref={introVideo}
-                    className="crt-broadcast-video"
-                    autoPlay
-                    muted={!gameSoundEnabled}
-                    playsInline
-                    preload="auto"
-                    onPlay={() => setIntroPlaybackStarted(true)}
-                    onEnded={startChannelChange}
-                    onError={() => {
-                      if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
-                        setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
-                        setIntroPlaybackStarted(false);
-                      } else {
-                        setIntroVideoUnavailable(true);
-                      }
-                    }}
-                  >
-                    <source src={introVideoSrc} type="video/mp4" />
-                  </video>
-                ) : (
-                  <div className="crt-broadcast-fallback" role="status">
-                    <span>SÉQUENCE INTROUVABLE</span>
-                    <small>Les archives locales ne peuvent pas être lues sur cet appareil.</small>
-                  </div>
-                )}
-
-                {!introPlaybackStarted && !introVideoUnavailable && (
-                  <button
-                    className="crt-play-button"
-                    type="button"
-                    onClick={() => {
-                      const playback = introVideo.current?.play();
-                      if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
-                    }}
-                  >
-                    Lancer la séquence
-                  </button>
-                )}
-
-              </div>
-              <button
-                className="crt-skip-button"
-                type="button"
-                onClick={skipIntro}
-                aria-label="Passer la vidéo et démarrer le PC"
-                title="Passer la vidéo et démarrer le PC"
-              >
-                  PASSER <span aria-hidden="true">›</span>
-                </button>
-              </>
-            )}
-
-            {introPhase === "boot" && (
-              <div className="panem-boot-sequence" role="status" aria-live="polite">
-                <div className="panem-boot-heading">
-                  <strong>DÉMARRAGE DU SYSTÈME</strong>
-                  <span>PANEM / TERMINAL CENTRAL</span>
-                </div>
-                <div className="panem-boot-lines">
-                  <div className="panem-boot-line"><span>NOYAU PANEM.SYS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>INDEX DES ARCHIVES</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>REGISTRE DES 12 DISTRICTS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>FICHIER DES TRIBUTS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>MODULE DE L’ARÈNE</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>CONSOLE DU CAPITOLE</span><b>[ OK ]</b></div>
-                </div>
-                <div className="panem-boot-progress" aria-hidden="true"><i /></div>
-                <div className="panem-boot-footer">
-                  <span>CHARGEMENT DES MODULES SYSTÈME</span>
-                  <span>EN COURS</span>
-                </div>
-                <div className="panem-boot-prompt" aria-hidden="true">
-                  <span>PANEM &gt;</span><i className="panem-boot-cursor" />
-                </div>
-              </div>
-            )}
-
-            {introPhase === "title" && (
-              <div className="crt-title-screen">
-                <video
-                  key={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
-                  className="crt-title-video"
-                  src={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
-                  autoPlay
-                  loop
-                  muted={!gameSoundEnabled}
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                />
-                <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-layout">
-                  <div className="crt-title-identity">
-                    <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
-                    <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
-                    <h1>{introTitle}</h1>
-
-
-                  </div>
-                  <button
-                    className="crt-entry-image-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.currentTarget.blur();
-                      closeIntro();
-                    }}
-                    aria-label="Entrer dans L’Expiation"
-                    title="Entrer dans L’Expiation"
-                  >
-                    <img
-                      className="crt-entry-image"
-                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
-                      alt=""
-                      width="2500"
-                      height="2345"
-                      draggable={false}
-                      fetchPriority="high"
-                    />
-                  </button>
-                </div>
-
-              </div>
-            )}
-          </div>
-
-          <div className="crt-glass-reflection" aria-hidden="true" />
-          <div className="crt-scanlines" aria-hidden="true" />
-          <div className="crt-rgb-fringe" aria-hidden="true" />
-          <div className="crt-vignette" aria-hidden="true" />
-        </section>
-      )}
       {draft && (
         <div className="modal-backdrop panem-terminal-editor-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
           <section className="editor-modal" data-district={draft.district} style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties} role="dialog" aria-modal="true" aria-labelledby="editor-title">
