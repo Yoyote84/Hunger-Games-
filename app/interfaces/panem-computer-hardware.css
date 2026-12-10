@@ -904,20 +904,20 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   min-height:100%;
   padding:clamp(12px,2.2vw,24px);
   overflow:visible;
-  color:#c2d6a5;
+  color:#eadfc8;
   background:transparent !important;
   font:12px/1.45 "Courier New",Courier,monospace;
   letter-spacing:0;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-command-line {
   margin:0 0 15px;
-  color:#c2d6a5;
+  color:#eadfc8;
   font:12px/1.4 "Courier New",Courier,monospace;
   letter-spacing:0;
   white-space:pre;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-command-prompt {
-  color:#c2d6a5;
+  color:#eadfc8;
   font-weight:700;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-menu {
@@ -940,17 +940,17 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   border-bottom:0 !important;
   background:transparent !important;
   box-shadow:none !important;
-  color:#c2d6a5 !important;
+  color:#fff1d2 !important;
   text-align:left;
   transform:none !important;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-cursor {
   opacity:0;
-  color:#c2d6a5 !important;
+  color:#fff1d2 !important;
   font:700 13px/1 "Courier New",Courier,monospace;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-number {
-  color:#c2d6a5 !important;
+  color:#fff1d2 !important;
   font:400 12px/1.35 "Courier New",Courier,monospace;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-copy {
@@ -958,18 +958,18 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   min-width:0;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-copy strong {
-  color:#c2d6a5 !important;
+  color:#fff1d2 !important;
   font:400 12px/1.35 "Courier New",Courier,monospace !important;
   letter-spacing:.025em;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option:is(:hover,:focus-visible,:active) {
   outline:0 !important;
-  background:#c2d6a5 !important;
-  color:#020704 !important;
+  background:#ddbf7e !important;
+  color:#2c271f !important;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option:is(:hover,:focus-visible,:active) * {
-  color:#020704 !important;
-  -webkit-text-fill-color:#020704 !important;
+  color:#2c271f !important;
+  -webkit-text-fill-color:#2c271f !important;
 }
 .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option:is(:hover,:focus-visible,:active) .panem-os-option-cursor {
   opacity:1;
@@ -1002,20 +1002,32 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   }
 }
 
+/* Palette partagée par l'accueil, les programmes et leurs fenêtres. */
+.panem-terminal-station {
+  --terminal-screen:#123b73;
+  --terminal-screen-raised:#194984;
+  --terminal-screen-deep:#0b2a57;
+  --terminal-ink:#eadfc8;
+  --terminal-ink-strong:#fff1d2;
+  --terminal-ink-muted:#dfcfad;
+  --terminal-gold:#ddbf7e;
+  --terminal-line:rgba(215,180,107,.46);
+}
+
 /* ============================================================
    CHARTE TERMINAL COMMUNE — tous les programmes après l'accueil.
-   Accueil noir conservé ; rubriques et sous-rubriques sur tube bleu.
+   Accueil et sous-rubriques sur le même tube bleu, avec texte ivoire.
    ============================================================ */
 .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) {
   --terminal-unified-screen:#123b73;
   --terminal-unified-raised:#194984;
   --terminal-unified-recessed:#0b2a57;
-  --terminal-unified-phosphor:#c2d6a5;
-  --terminal-unified-bright:#e1eccb;
-  --terminal-unified-dim:#b5ca98;
-  --terminal-unified-border:rgba(194,214,165,.38);
-  --terminal-unified-border-strong:rgba(194,214,165,.68);
-  --terminal-unified-ink:#102c50;
+  --terminal-unified-phosphor:#eadfc8;
+  --terminal-unified-bright:#fff1d2;
+  --terminal-unified-dim:#dfcfad;
+  --terminal-unified-border:rgba(215,180,107,.38);
+  --terminal-unified-border-strong:rgba(215,180,107,.68);
+  --terminal-unified-ink:#2c271f;
 }
 
 /* Même tube bleu derrière chaque programme, y compris les pages documentaires. */
@@ -1223,7 +1235,7 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   button,a[href],[role="button"],summary
 ):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) {
   border-color:var(--terminal-unified-bright) !important;
-  background:var(--terminal-unified-phosphor) !important;
+  background:#ddbf7e !important;
   color:var(--terminal-unified-ink) !important;
   -webkit-text-fill-color:var(--terminal-unified-ink) !important;
   outline-color:var(--terminal-unified-bright) !important;
@@ -1312,8 +1324,11 @@ body:has(.panem-terminal-station.is-powered-on) .modal-backdrop :is(input,select
   }
 }
 
-/* Accueil volontairement noir ; tous les autres programmes utilisent le tube bleu. */
+/* Accueil et sous-programmes partagent le même tube bleu. */
 .panem-terminal-station:has(.panem-home-panel) .panem-computer-viewport {
-  background:#020704 !important;
-  scrollbar-color:#c2d6a5 #020704 !important;
+  background:
+    repeating-linear-gradient(0deg,rgba(215,226,255,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.2),transparent 68%),
+    #123b73 !important;
+  scrollbar-color:#ddbf7e #0b2a57 !important;
 }
