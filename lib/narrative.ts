@@ -7,6 +7,7 @@ import type {
   SimulationOutcome,
   SimulationPhase,
   SimulationState,
+  SimulationOrigin,
   SimulatedTribute,
   StatKey,
   Tribute
@@ -262,7 +263,28 @@ export function getPhaseLabel(phase: SimulationPhase): string {
   return SIMULATION_PHASE_LABELS[phase];
 }
 
-export function startSimulation(tributes: readonly Tribute[], now = new Date(), random: RandomSource = Math.random, weatherEnabled = true): SimulationState {
+export interface StartSimulationOptions {
+  origin?: SimulationOrigin;
+  memorialEligibleTributeIds?: readonly string[];
+}
+
+function snapshotTribute(tribute: Tribute): Tribute {
+  return {
+    ...tribute,
+    stats: { ...tribute.stats },
+    traits: [...tribute.traits],
+    relations: tribute.relations.map((relation) => ({ ...relation })),
+    ...(tribute.biography ? { biography: [...tribute.biography] } : {})
+  };
+}
+
+export function startSimulation(
+  tributes: readonly Tribute[],
+  now = new Date(),
+  random: RandomSource = Math.random,
+  weatherEnabled = true,
+  options: StartSimulationOptions = {}
+): SimulationState {
   const namedTributes = tributes.filter((tribute) => tribute.name.trim().length > 0);
   if (namedTributes.length !== tributes.length) throw new Error("Tous les tributs retenus doivent avoir un nom.");
   if (namedTributes.length < 2 || namedTributes.length > 48) throw new Error("Une partie doit compter entre 2 et 48 tributs.");
@@ -300,7 +322,18 @@ export function startSimulation(tributes: readonly Tribute[], now = new Date(), 
 
   return {
     id: createId(), status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
-    sequence: 1, startedAt: timestamp, updatedAt: timestamp, roster, arena, sponsorship: createSponsorshipState(namedTributes), alliances: initialAlliances, events: [prologue], winnerTributeId: null
+    sequence: 1,
+    startedAt: timestamp,
+    updatedAt: timestamp,
+    roster,
+    participantTributes: namedTributes.map(snapshotTribute),
+    origin: options.origin ?? "multijoueur",
+    memorialEligibleTributeIds: (options.memorialEligibleTributeIds ?? []).filter((id) => knownIds.has(id)).slice(0, 1),
+    arena,
+    sponsorship: createSponsorshipState(namedTributes),
+    alliances: initialAlliances,
+    events: [prologue],
+    winnerTributeId: null
   };
 }
 
