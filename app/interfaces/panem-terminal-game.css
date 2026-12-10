@@ -154,9 +154,6 @@
   box-shadow:none !important;
   transform:none !important;
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:nth-child(1)::before { content:"[F1]"; color:var(--hg-amber); }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:nth-child(2)::before { content:"[F2]"; color:var(--hg-amber); }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:nth-child(3)::before { content:"[F3]"; color:var(--hg-amber); }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button.is-active,
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:hover:not(:disabled),
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:focus-visible {
@@ -164,10 +161,6 @@
   color:var(--hg-screen) !important;
   background:var(--hg-green) !important;
   outline:0 !important;
-}
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button.is-active::before,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:hover::before {
-  color:#0b2c57 !important;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:disabled {
   opacity:.35;
