@@ -164,23 +164,6 @@ test("le générateur propose douze biomes avec ressources et dangers propres", 
   assert.equal(generated.size, 12);
 });
 
-test("le mode Solo respecte le biome choisi dans la sélection de l’arène", () => {
-  const tributes = makeTributes(4);
-  for (const [index, biome] of BIOME_LIBRARY.entries()) {
-    const simulation = startSimulation(
-      tributes,
-      new Date("2026-12-10T12:00:00.000Z"),
-      seededRandom(index + 101),
-      true,
-      { origin: "solo", arenaBiomeId: biome.id }
-    );
-    assert.equal(simulation.arena.biomeId, biome.id);
-    assert.equal(simulation.arena.biomeName, biome.name);
-    assert.ok(simulation.arena.resources.length >= 3);
-    assert.ok(simulation.arena.hazards.length >= 2);
-  }
-});
-
 test("la météo change au changement de jour sans répéter immédiatement le même temps", () => {
   const random = seededRandom(100);
   const arena = generateArena(random, new Date("2026-12-08T12:00:00.000Z"), true);

@@ -277,9 +277,8 @@ function createHazards(biome: BiomeDefinition, random: RandomSource): ArenaHazar
   });
 }
 
-export function generateArena(random: RandomSource = Math.random, now = new Date(), weatherEnabled = true, biomeId?: ArenaBiomeId): ArenaState {
-  const biome = (biomeId ? BIOME_LIBRARY.find((entry) => entry.id === biomeId) : undefined)
-    ?? weightedPick(BIOME_LIBRARY, random, (entry) => entry.weight);
+export function generateArena(random: RandomSource = Math.random, now = new Date(), weatherEnabled = true): ArenaState {
+  const biome = weightedPick(BIOME_LIBRARY, random, (entry) => entry.weight);
   const arenaName = biome.arenaNames[Math.floor(safeRandom(random) * biome.arenaNames.length)] ?? biome.arenaNames[0];
   const weather = weatherEnabled
     ? chooseBiomeWeather(biome, random)

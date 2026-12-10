@@ -30,7 +30,6 @@ import {
   Tribute,
   STORAGE_KEY,
   GameMode,
-  ArenaBiomeId,
   getGameStorageKey
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
@@ -151,7 +150,6 @@ export default function Home() {
   const [selectedMemorialDistrict, setSelectedMemorialDistrict] = useState(1);
   const [selectedMemorialId, setSelectedMemorialId] = useState<string | null>(null);
   const [quickGeneratedCount, setQuickGeneratedCount] = useState<23 | 47>(23);
-  const [soloArenaBiomeId, setSoloArenaBiomeId] = useState<ArenaBiomeId | "aleatoire">("aleatoire");
   const [districtWikiNumber, setDistrictWikiNumber] = useState(1);
   const [districtWikiSection, setDistrictWikiSection] = useState<DistrictGuideSectionId>("identity");
   const [rulesGuideSection, setRulesGuideSection] = useState<RulesGuideSection>("modes");
@@ -461,7 +459,6 @@ export default function Home() {
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
   const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
   const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
-  const selectedSoloArenaBiome = soloArenaBiomeId === "aleatoire" ? null : BIOME_LIBRARY.find((biome) => biome.id === soloArenaBiomeId) ?? BIOME_LIBRARY[0];
   const selectedSponsorWikiGift = SPONSOR_GIFTS.find((gift) => gift.id === sponsorGuideGiftId) ?? SPONSOR_GIFTS[0];
   const registeredDistrictTributes = game.tributes.filter((tribute) => tribute.name.trim().length > 0);
   const registeredReserveTributes = game.unassignedTributes.filter((tribute) => tribute.name.trim().length > 0);
@@ -1082,8 +1079,7 @@ export default function Home() {
         participants = generateQuickSoloRoster(player, quickGeneratedCount);
         nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
           origin: "solo",
-          memorialEligibleTributeIds: [player.id],
-          ...(soloArenaBiomeId === "aleatoire" ? {} : { arenaBiomeId: soloArenaBiomeId })
+          memorialEligibleTributeIds: [player.id]
         });
       } else {
         participants = game.tributes.filter((tribute) => tribute.selectedForGame);
@@ -2138,7 +2134,7 @@ export default function Home() {
                 <h1>Choisis ton <em>district.</em></h1>
               </div>
               <div className="solo-district-roster-actions">
-                {hasPersonalSoloTribute && <button className="button button-primary arena-entry-action" type="button" onClick={() => { setBiomeAtlasOpen(true); navigateTo("simulation"); }}>ENTRER DANS L’ARÈNE →</button>}
+                <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>
                 <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>REGISTRE ↗</button>
                 <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>RÉSERVE ↗</button>
               </div>
@@ -2335,75 +2331,23 @@ export default function Home() {
                   <div className="phase-preview"><b>04</b><div><strong>Ravitaillement</strong></div></div>
                   <div className="phase-preview"><b>05</b><div><strong>Finale</strong></div></div>
                   
-                  {gameMode === "solo" && !multiplayerSession ? (
-                    <>
-                      <div className="arena-selection-summary" data-biome={soloArenaBiomeId}>
-                        <div>
-                          <span className="eyebrow">ARÈNE RETENUE POUR CETTE ÉDITION</span>
-                          <strong>{selectedSoloArenaBiome?.name ?? "Tirage aléatoire du Capitole"}</strong>
-                          <small>{selectedSoloArenaBiome ? selectedSoloArenaBiome.climate : "Le Capitole choisira parmi les 12 environnements."}</small>
-                        </div>
-                        <span className="arena-selection-state">{soloArenaBiomeId === "aleatoire" ? "ALÉATOIRE" : "SÉLECTIONNÉE"}</span>
+                  <button className="arena-atlas-toggle" type="button" onClick={() => setBiomeAtlasOpen((open) => !open)} aria-expanded={biomeAtlasOpen}>
+                    {biomeAtlasOpen ? "Refermer l’atlas des 12 arènes" : "Explorer les 12 décors de l’arène"} <span>{biomeAtlasOpen ? "−" : "+"}</span>
+                  </button>
+                  {biomeAtlasOpen && (
+                    <div className="arena-biome-atlas">
+                      <div className="arena-biome-atlas-heading"><span className="eyebrow">12 ARÈNES</span></div>
+                      <div className="arena-biome-atlas-grid">
+                        {BIOME_LIBRARY.map((biome, index) => (
+                          <article className="arena-biome-screen" key={biome.id} data-biome={biome.id}>
+                            <span>{String(index + 1).padStart(2, "0")} / 12</span>
+                            <strong>{biome.name}</strong>
+                            <small>{biome.climate}</small>
+                            <p>{biome.description}</p>
+                          </article>
+                        ))}
                       </div>
-                      <button className="arena-atlas-toggle" type="button" onClick={() => setBiomeAtlasOpen((open) => !open)} aria-expanded={biomeAtlasOpen}>
-                        {biomeAtlasOpen ? "Refermer la sélection des arènes" : "Choisir parmi les 12 arènes"} <span>{biomeAtlasOpen ? "−" : "+"}</span>
-                      </button>
-                      {biomeAtlasOpen && (
-                        <div className="arena-biome-atlas">
-                          <div className="arena-biome-atlas-heading"><span className="eyebrow">SÉLECTION DU TERRAIN · 12 BIOMES</span></div>
-                          <div className="arena-biome-select-grid" role="group" aria-label="Sélectionner l’arène de la partie Solo">
-                            <button
-                              className={soloArenaBiomeId === "aleatoire" ? "arena-biome-select-option is-active" : "arena-biome-select-option"}
-                              type="button"
-                              data-biome="aleatoire"
-                              aria-pressed={soloArenaBiomeId === "aleatoire"}
-                              onClick={() => setSoloArenaBiomeId("aleatoire")}
-                            >
-                              <span>00 / 12</span>
-                              <strong>Au hasard</strong>
-                              <small>Tirage du Capitole</small>
-                              <p>Le terrain sera choisi aléatoirement parmi les douze environnements.</p>
-                            </button>
-                            {BIOME_LIBRARY.map((biome, index) => (
-                              <button
-                                className={soloArenaBiomeId === biome.id ? "arena-biome-select-option is-active" : "arena-biome-select-option"}
-                                key={biome.id}
-                                type="button"
-                                data-biome={biome.id}
-                                aria-pressed={soloArenaBiomeId === biome.id}
-                                onClick={() => setSoloArenaBiomeId(biome.id)}
-                              >
-                                <span>{String(index + 1).padStart(2, "0")} / 12</span>
-                                <strong>{biome.name}</strong>
-                                <small>{biome.climate}</small>
-                                <p>{biome.description}</p>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <button className="arena-atlas-toggle" type="button" onClick={() => setBiomeAtlasOpen((open) => !open)} aria-expanded={biomeAtlasOpen}>
-                        {biomeAtlasOpen ? "Refermer l’atlas des 12 arènes" : "Explorer les 12 décors de l’arène"} <span>{biomeAtlasOpen ? "−" : "+"}</span>
-                      </button>
-                      {biomeAtlasOpen && (
-                        <div className="arena-biome-atlas">
-                          <div className="arena-biome-atlas-heading"><span className="eyebrow">12 ARÈNES</span></div>
-                          <div className="arena-biome-atlas-grid">
-                            {BIOME_LIBRARY.map((biome, index) => (
-                              <article className="arena-biome-screen" key={biome.id} data-biome={biome.id}>
-                                <span>{String(index + 1).padStart(2, "0")} / 12</span>
-                                <strong>{biome.name}</strong>
-                                <small>{biome.climate}</small>
-                                <p>{biome.description}</p>
-                              </article>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
+                    </div>
                   )}
                 </section>
               </div>
