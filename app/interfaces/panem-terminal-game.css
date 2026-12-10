@@ -5,26 +5,26 @@
  */
 
 .panem-terminal-station:not(:has(.crt-intro)) {
-  --hg-screen:#030a06;
-  --hg-screen-raised:#08150d;
-  --hg-screen-raised-2:#0d1c11;
-  --hg-green:#c2d7a7;
-  --hg-green-bright:#e1ebc9;
-  --hg-green-dim:#809875;
-  --hg-green-faint:#536b50;
-  --hg-amber:#d0ad70;
-  --hg-red:#c77969;
-  --hg-border:rgba(156,190,126,.38);
-  --hg-border-strong:rgba(174,203,144,.68);
+  --hg-screen:#081b23;
+  --hg-screen-raised:#102b33;
+  --hg-screen-raised-2:#173b42;
+  --hg-green:#bfded6;
+  --hg-green-bright:#f4ead5;
+  --hg-green-dim:#86b4b1;
+  --hg-green-faint:#527d7f;
+  --hg-amber:#e2aa64;
+  --hg-red:#c66d58;
+  --hg-border:rgba(123,183,179,.38);
+  --hg-border-strong:rgba(226,170,100,.72);
 }
 
 /* Surface active : terminal texte, jamais une page web bleue ou crème. */
 .panem-terminal-station:not(:has(.crt-intro)) .panem-computer-viewport {
   background:
-    repeating-linear-gradient(0deg,rgba(170,205,133,.035) 0 1px,transparent 1px 3px),
-    radial-gradient(ellipse at 50% 0%,rgba(92,132,73,.1),transparent 65%),
+    repeating-linear-gradient(0deg,rgba(204,231,222,.04) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(53,139,147,.14),transparent 68%),
     var(--hg-screen) !important;
-  scrollbar-color:#738b61 #071109;
+  scrollbar-color:#b17d55 #0c242c;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content {
   min-height:100%;
