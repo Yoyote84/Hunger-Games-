@@ -706,6 +706,22 @@ if (!page.includes("generateQuickSoloRoster(player, quickGeneratedCount)") ||
   errors.push("La génération Solo, le registre Créatif et les règles de Commémoration ne sont pas correctement isolés.");
 }
 
+
+const portraitCropperSource = readFileSync("components/TributePortraitCropper.tsx", "utf8");
+const portraitCropperStyles = readFileSync("app/globals.css", "utf8");
+if (!page.includes('import TributePortraitCropper from "@/components/TributePortraitCropper";') ||
+    !page.includes("<TributePortraitCropper") ||
+    !page.includes('onConfirm={(portrait) =>') ||
+    !page.includes("setPortraitFile(null)")) {
+  errors.push("L'ajout de portrait des tributs doit passer par le recadrage carré partagé.");
+}
+for (const token of ["const OUTPUT_SIZE = 640;", "setPointerCapture", "onPointerMove", "drawImage(", "type=\"range\"", "toDataURL(\"image/jpeg\""]) {
+  if (!portraitCropperSource.includes(token)) errors.push("Le recadrage 1:1 est incomplet : " + token + ".");
+}
+for (const token of [".tribute-cropper-stage", "touch-action: none", "@media (max-width: 390px)", "orientation: landscape"]) {
+  if (!portraitCropperStyles.includes(token)) errors.push("La fenêtre de recadrage n'est pas adaptée aux écrans : " + token + ".");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
