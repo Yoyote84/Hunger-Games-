@@ -71,10 +71,24 @@ if (!terminalStyles.includes("@media (pointer:coarse) and (orientation:portrait)
   errors.push("Les dispositions portables portrait et paysage doivent être définies.");
 }
 
+
+if (!page.includes("panem-os-panel") || !page.includes("panem-os-menu-options") || !page.includes("panem-os-option")) {
+  errors.push("Le menu principal doit être composé comme un écran de terminal textuel.");
+}
+if (page.includes("hunger-games-mode-choice") || page.includes("hunger-games-mode-choices")) {
+  errors.push("Les anciennes cartes modernes Solo/Multi sont encore présentes.");
+}
+if (!terminalStyles.includes(".panem-os-panel") || !terminalStyles.includes(".panem-os-option") || !terminalStyles.includes("panem-os-cursor-blink")) {
+  errors.push("Le thème phosphore et le curseur du menu terminal ne sont pas définis.");
+}
+if (!page.includes('onClick={() => switchGameMode("solo")}') || !page.includes('onClick={() => switchGameMode("multijoueur")}')) {
+  errors.push("Les options du terminal doivent toujours lancer les modes Solo et Multi existants.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : terminal Panem sans clavier simulé, intro restaurée, grille corrigée et vues tactile/PC vérifiées.");
+  console.log("Contrôle réussi : terminal Panem avec menu texte numéroté, intro restaurée et modes Solo/Multi actifs.");
 }

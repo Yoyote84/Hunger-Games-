@@ -1084,27 +1084,79 @@ export default function Home() {
         )}
 
         {activeTab === "dashboard" && (
-          <div className="hunger-games-mode-screen">
-            <header className="hunger-games-mode-heading">
-              <span className="eyebrow">TERMINAL CENTRAL · PANEM · 50e ÉDITION</span>
-              <h1>HUNGER <em>GAMES</em></h1>
-              <p>Choisis ton mode de jeu. Tu pourras ensuite créer tes tributs, préparer ton édition et lancer les Jeux.</p>
+          <section className="panem-os-panel" aria-labelledby="panem-os-title">
+            <header className="panem-os-system-line">
+              <span>PANEM CENTRAL SYSTEM</span>
+              <span>TERMINAL HG-01</span>
+              <span>ROM 50.01</span>
             </header>
-            <div className="hunger-games-mode-choices">
-              <button className="hunger-games-mode-choice hunger-games-mode-choice--solo" type="button" onClick={() => switchGameMode("solo")}>
-                <span className="hunger-games-mode-number">MODE 01</span>
-                <strong>SOLO</strong>
-                <span className="hunger-games-mode-description">Crée et gère tes tributs sur cet appareil, puis lance ta propre édition.</span>
-                <b>JOUER EN SOLO <i aria-hidden="true">→</i></b>
-              </button>
-              <button className="hunger-games-mode-choice hunger-games-mode-choice--multi" type="button" onClick={() => switchGameMode("multijoueur")}>
-                <span className="hunger-games-mode-number">MODE 02</span>
-                <strong>MULTI</strong>
-                <span className="hunger-games-mode-description">Ouvre une édition partagée ou rejoins la partie d’un autre joueur.</span>
-                <b>JOUER EN MULTI <i aria-hidden="true">→</i></b>
-              </button>
+
+            <div className="panem-os-rule" aria-hidden="true" />
+
+            <div className="panem-os-identity">
+              <div>
+                <span className="panem-os-kicker">CAPITOL COMPUTING DIVISION / PROGRAMME 50</span>
+                <h1 id="panem-os-title">HUNGER GAMES</h1>
+                <p>SYSTÈME DE GESTION DES JEUX · RÉSEAU NATIONAL DE PANEM</p>
+              </div>
+              <div className="panem-os-status" aria-label="État du système">
+                <span><i /> SYSTÈME PRÊT</span>
+                <span>SESSION : AUCUNE</span>
+                <span>UTILISATEUR : INVITÉ</span>
+              </div>
             </div>
-          </div>
+
+            <div className="panem-os-rule panem-os-rule--double" aria-hidden="true" />
+
+            <div className="panem-os-main">
+              <section className="panem-os-menu" aria-labelledby="panem-os-menu-title">
+                <div className="panem-os-section-heading" id="panem-os-menu-title">
+                  <span>+ MENU PRINCIPAL</span>
+                  <span>2 PROGRAMMES DISPONIBLES</span>
+                </div>
+
+                <div className="panem-os-menu-options" role="group" aria-label="Choisir le mode de jeu">
+                  <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
+                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                    <span className="panem-os-option-number">01</span>
+                    <span className="panem-os-option-copy">
+                      <strong>SESSION SOLO</strong>
+                      <small>CRÉER ET GÉRER UNE ÉDITION LOCALE</small>
+                    </span>
+                    <span className="panem-os-option-action">[ SÉLECTIONNER ]</span>
+                  </button>
+
+                  <button className="panem-os-option" type="button" onClick={() => switchGameMode("multijoueur")}>
+                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                    <span className="panem-os-option-number">02</span>
+                    <span className="panem-os-option-copy">
+                      <strong>SESSION MULTIJOUEUR</strong>
+                      <small>CRÉER OU REJOINDRE UNE ÉDITION PARTAGÉE</small>
+                    </span>
+                    <span className="panem-os-option-action">[ SÉLECTIONNER ]</span>
+                  </button>
+                </div>
+              </section>
+
+              <aside className="panem-os-information" aria-label="État des modules">
+                <div className="panem-os-section-heading">
+                  <span>+ ÉTAT DES MODULES</span>
+                </div>
+                <div className="panem-os-module"><span>01 / ARCHIVES</span><b>PRÊT</b></div>
+                <div className="panem-os-module"><span>02 / DISTRICTS</span><b>PRÊT</b></div>
+                <div className="panem-os-module"><span>03 / ARÈNE</span><b>PRÊT</b></div>
+                <div className="panem-os-module"><span>04 / RÉSEAU</span><b>EN ATTENTE</b></div>
+              </aside>
+            </div>
+
+            <div className="panem-os-rule" aria-hidden="true" />
+
+            <footer className="panem-os-prompt">
+              <span>CHOISISSEZ UNE OPTION À L’ÉCRAN POUR CONTINUER</span>
+              <span className="panem-os-prompt-cursor" aria-hidden="true">_</span>
+              <small>ENTRÉE TACTILE / SOURIS DISPONIBLE</small>
+            </footer>
+          </section>
         )}
 
         {activeTab === "foundation" && (
