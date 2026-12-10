@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateQuickSoloRoster } from "../lib/tribute-roster.ts";
-import { emptyTribute } from "../lib/model.ts";
+import { createInitialGame, emptyTribute, normalizeSoloGame, parseGame } from "../lib/model.ts";
+import { startSimulation } from "../lib/narrative.ts";
+import { recordEliminationInMemorial } from "../lib/memorial.ts";
 
 function sequenceRandom(seed = 0) {
   let index = seed;
@@ -73,4 +75,102 @@ test("le personnage personnel conserve son identité et ses caractéristiques da
     assert.equal(savedPlayer?.district, 7);
     assert.deepEqual(savedPlayer?.stats, player.stats);
   }
+});
+
+
+test("une ancienne sauvegarde Solo conserve un seul personnage affecté et place les autres en réserve", () => {
+  const legacy = {
+    ...createInitialGame(),
+    tributes: [1, 2, 3].map((district) => ({
+      ...emptyTribute(district),
+      id: "legacy-" + district,
+      name: "Ancien personnage " + district,
+      district
+    }))
+  };
+  const migrated = normalizeSoloGame(legacy);
+  assert.deepEqual(migrated.tributes.map((tribute) => tribute.id), ["legacy-1"]);
+  assert.deepEqual(migrated.unassignedTributes.map((tribute) => tribute.id), ["legacy-2", "legacy-3"]);
+});
+
+test("une sauvegarde ancienne reçoit les registres séparés sans perdre les anciennes fiches", () => {
+  const parsed = parseGame({
+    settings: { tributeLimit: 12 },
+    tributes: [{ ...emptyTribute(4), id: "old-player", name: "Ancien personnage" }],
+    simulation: null
+  });
+  assert.equal(parsed.tributes.length, 1);
+  assert.deepEqual(parsed.unassignedTributes, []);
+  assert.deepEqual(parsed.creativeTributes, []);
+  assert.deepEqual(parsed.memorial, []);
+  assert.equal(parsed.creativeSimulation, null);
+});
+
+test("une simulation conserve les portraits et biographies de ses participants après relecture JSON", () => {
+  const player = { ...playerTribute(), biography: ["Biographie personnelle."] };
+  const npc = generateQuickSoloRoster(player, 23, sequenceRandom(8))[1];
+  const simulation = startSimulation([player, npc], new Date("2026-12-10T12:00:00.000Z"), sequenceRandom(3), false, {
+    origin: "solo",
+    memorialEligibleTributeIds: [player.id]
+  });
+  const parsed = parseGame({
+    ...createInitialGame(),
+    tributes: [player],
+    simulation: JSON.parse(JSON.stringify(simulation))
+  });
+  assert.equal(parsed.simulation?.participantTributes.length, 2);
+  assert.equal(parsed.simulation?.participantTributes.find((entry) => entry.id === npc.id)?.portrait, npc.portrait);
+  assert.deepEqual(parsed.simulation?.participantTributes.find((entry) => entry.id === player.id)?.biography, player.biography);
+  assert.equal(parsed.simulation?.origin, "solo");
+});
+
+test("seul le personnage personnel éligible entre dans Commémoration et une élimination n'est jamais dupliquée", () => {
+  const player = playerTribute();
+  const npc = generateQuickSoloRoster(player, 23, sequenceRandom(9))[1];
+  const simulation = startSimulation([player, npc], new Date("2026-12-10T12:00:00.000Z"), sequenceRandom(7), false, {
+    origin: "solo",
+    memorialEligibleTributeIds: [player.id]
+  });
+  const event = {
+    id: "death-player",
+    definitionId: "test-elimination",
+    title: "Le canon retentit",
+    text: "Le tribut du joueur est éliminé.",
+    day: 3,
+    phase: "jour",
+    sequence: 12,
+    participantIds: [npc.id, player.id],
+    outcome: "elimination",
+    eliminatedTributeId: player.id,
+    createdAt: "2026-12-10T12:00:00.000Z"
+  };
+  const eliminated = { ...simulation, events: [...simulation.events, event] };
+  const memorial = recordEliminationInMemorial([], eliminated, player.id);
+  assert.equal(memorial.length, 1);
+  assert.equal(memorial[0].tribute.id, player.id);
+  assert.equal(memorial[0].district, player.district);
+  assert.equal(recordEliminationInMemorial(memorial, eliminated, player.id).length, 1);
+  assert.equal(recordEliminationInMemorial([], eliminated, npc.id).length, 0);
+});
+
+test("une simulation Créative ne peut jamais alimenter Commémoration", () => {
+  const player = playerTribute();
+  const simulation = startSimulation([player, { ...player, id: "creative-copy", name: "Copie Créative" }], new Date(), sequenceRandom(1), false, {
+    origin: "creative",
+    memorialEligibleTributeIds: []
+  });
+  const event = {
+    id: "creative-death",
+    definitionId: "test-elimination",
+    title: "Le canon retentit",
+    text: "Un personnage Créatif est éliminé.",
+    day: 1,
+    phase: "bain_de_sang",
+    sequence: 2,
+    participantIds: [player.id, "creative-copy"],
+    outcome: "elimination",
+    eliminatedTributeId: player.id,
+    createdAt: new Date().toISOString()
+  };
+  assert.deepEqual(recordEliminationInMemorial([], { ...simulation, events: [...simulation.events, event] }, player.id), []);
 });
