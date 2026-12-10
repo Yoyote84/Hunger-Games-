@@ -833,6 +833,16 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !page.includes('className="arena-entry-transition"')) {
   errors.push("Les menus d’origine doivent rester inchangés et l’entrée de l’arène doit être limitée au Solo.");
 }
+if (!page.includes('const [soloArenaBiomeId, setSoloArenaBiomeId] = useState<ArenaBiomeId | "aleatoire">("aleatoire")') ||
+    !page.includes('className="arena-biome-select-grid"') ||
+    !page.includes('aria-pressed={soloArenaBiomeId === biome.id}') ||
+    !page.includes('onClick={() => setSoloArenaBiomeId(biome.id)}') ||
+    !page.includes('arenaBiomeId: soloArenaBiomeId') ||
+    !page.includes('gameMode === "solo" && !multiplayerSession') ||
+    !arenaStyles.includes(".arena-biome-select-grid") ||
+    !arenaStyles.includes(".arena-biome-select-option.is-active")) {
+  errors.push("La sélection des douze arènes doit être interactive, limitée au Solo et adaptée à l’interface de l’arène.");
+}
 for (const token of [
   ".arena-entry-transition__radar",
   ".arena-entry-transition__progress",

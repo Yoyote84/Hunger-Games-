@@ -266,6 +266,7 @@ export function getPhaseLabel(phase: SimulationPhase): string {
 export interface StartSimulationOptions {
   origin?: SimulationOrigin;
   memorialEligibleTributeIds?: readonly string[];
+  arenaBiomeId?: ArenaBiomeId;
 }
 
 function snapshotTribute(tribute: Tribute): Tribute {
@@ -295,7 +296,7 @@ export function startSimulation(
   const memorialEligibleTributeIds = origin === "solo"
     ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
     : [];
-  const arena = generateArena(random, now, weatherEnabled);
+  const arena = generateArena(random, now, weatherEnabled, options.arenaBiomeId);
   const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
     tributeId: tribute.id, alive: true, condition: "indemne", kills: 0, resources: [], sponsorItems: []
   }));
