@@ -2337,18 +2337,33 @@ export default function Home() {
             {(!simulation || arenaPreflightOpen) ? (
               <>
               <div className="simulation-preflight">
-                <section className="panel-card simulation-launch-card">
-                  <span className="eyebrow">AVANT LE LANCEMENT</span>
+                <section
+                  className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel arena-launch-selection-panel" : "panel-card simulation-launch-card"}
+                  aria-label={gameMode === "solo" && !multiplayerSession ? "Menu du format de l’arène" : "Avant le lancement"}
+                >
+                  {(gameMode !== "solo" || multiplayerSession) && <span className="eyebrow">AVANT LE LANCEMENT</span>}
                   {gameMode === "solo" && !multiplayerSession ? (
-                    <section className="arena-countdown-terminal arena-countdown-terminal--setup" aria-label="Terminal de préparation et de lancement des Jeux">
-                      <header>
-                        <span>HG / ARENA CONTROL</span>
-                        <span>{arenaCountdownStatus === "playing" ? "AUDIO LIVE" : arenaCountdownStatus === "launching" ? "DÉPART" : arenaCountdownStatus === "starting" ? "SYNCHRONISATION" : arenaCountdownStatus === "error" ? "ERREUR AUDIO" : "EN ATTENTE"}</span>
-                      </header>
-                      <div className="arena-countdown-setup-heading">
-                        <span className="eyebrow">AVANT LE LANCEMENT</span>
-                        <h2>Initialisation de l’édition</h2>
-                        <p className="arena-terminal-instruction">CHOISIS LE NOMBRE DE TRIBUTS À GÉNÉRER AUTOMATIQUEMENT. TON PERSONNAGE SERA AJOUTÉ AU TOTAL.</p>
+                    <>
+                      <div className="panem-os-system-line">
+                        <span>PANEM / ARENA CONTROL</span>
+                        <span>HG-04 · CANAL 04</span>
+                      </div>
+                      <div className="panem-os-rule panem-os-rule--double" />
+                      <div className="panem-os-identity">
+                        <div>
+                          <span className="panem-os-kicker">POSTE DE CONTRÔLE · ÉDITION SOLO</span>
+                          <h1>ENTRÉE DANS L’ARÈNE</h1>
+                          <p>Choisis le format de la prochaine édition.</p>
+                        </div>
+                        <div className="panem-os-status">
+                          <span><i aria-hidden="true" />{arenaCountdownStatus === "playing" ? "AUDIO EN COURS" : arenaCountdownStatus === "launching" ? "DÉPART" : arenaCountdownStatus === "error" ? "ERREUR AUDIO" : arenaCountdownAudioReady ? "SYSTÈME PRÊT" : "INITIALISATION"}</span>
+                          <small>{arenaCountdownAudioLoading ? "CHARGEMENT DU SIGNAL AUDIO" : arenaCountdownAudioReady ? "BANDE AUDIO DISPONIBLE" : "EN ATTENTE DU SIGNAL"}</small>
+                        </div>
+                      </div>
+                      <div className="panem-os-rule" />
+                      <div className="panem-os-section-heading">
+                        <span>CHOIX DU FORMAT</span>
+                        <span>2 OPTIONS</span>
                       </div>
                       <audio
                         ref={arenaCountdownAudioRef}
@@ -2376,49 +2391,75 @@ export default function Home() {
                           setNotice("Impossible de lire le fichier audio du départ.");
                         }}
                       />
-                      <div className="quick-roster-choices arena-format-choices" role="group" aria-label="Choisir le nombre de tributs générés automatiquement">
-                        <button
-                          type="button"
-                          className={quickGeneratedCount === 23 ? "quick-roster-choice is-active" : "quick-roster-choice"}
-                          aria-pressed={quickGeneratedCount === 23}
-                          onClick={() => startArenaCountdown(23)}
-                          disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
-                        >
-                          <strong>23</strong><span>TRIBUTS GÉNÉRÉS</span><small>24 au total avec toi · 2 par district</small>
-                        </button>
-                        <button
-                          type="button"
-                          className={quickGeneratedCount === 47 ? "quick-roster-choice is-active" : "quick-roster-choice"}
-                          aria-pressed={quickGeneratedCount === 47}
-                          onClick={() => startArenaCountdown(47)}
-                          disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
-                        >
-                          <strong>47</strong><span>TRIBUTS GÉNÉRÉS</span><small>48 au total avec toi · 4 par district</small>
-                        </button>
+                      <nav className="panem-os-menu" aria-label="Choisir le nombre de tributs">
+                        <div className="panem-os-menu-options panem-home-options arena-roster-options">
+                          <button
+                            type="button"
+                            className="panem-os-option arena-roster-choice"
+                            aria-pressed={quickGeneratedCount === 23}
+                            onClick={() => startArenaCountdown(23)}
+                            disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
+                          >
+                            <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                            <span className="panem-os-option-number">1.</span>
+                            <span className="panem-os-option-copy">
+                              <strong>23 TRIBUTS</strong>
+                              <small>24 au total avec ton personnage · 2 par district</small>
+                            </span>
+                            <span className="panem-os-option-action">{quickGeneratedCount === 23 && arenaCountdownStatus !== "idle" ? "SÉLECTIONNÉ" : "CHOISIR →"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="panem-os-option arena-roster-choice"
+                            aria-pressed={quickGeneratedCount === 47}
+                            onClick={() => startArenaCountdown(47)}
+                            disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
+                          >
+                            <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                            <span className="panem-os-option-number">2.</span>
+                            <span className="panem-os-option-copy">
+                              <strong>47 TRIBUTS</strong>
+                              <small>48 au total avec ton personnage · 4 par district</small>
+                            </span>
+                            <span className="panem-os-option-action">{quickGeneratedCount === 47 && arenaCountdownStatus !== "idle" ? "SÉLECTIONNÉ" : "CHOISIR →"}</span>
+                          </button>
+                        </div>
+                      </nav>
+                      <div className="panem-os-rule" />
+                      <div className="panem-os-prompt" role="status" aria-live="polite">
+                        <span className="panem-os-prompt-cursor" aria-hidden="true">▌</span>
+                        <span>{arenaCountdownStatus === "error"
+                          ? "LECTURE AUDIO IMPOSSIBLE · RÉESSAIE APRÈS RECHARGEMENT."
+                          : !hasPersonalSoloTribute
+                            ? "CRÉE D’ABORD TON PERSONNAGE DANS UN DISTRICT."
+                            : arenaCountdownAudioLoading
+                              ? "INITIALISATION DU TERMINAL AUDIO…"
+                              : arenaCountdownAudioReady
+                                ? arenaCountdownStatus === "idle"
+                                  ? "SÉLECTIONNE 23 OU 47 TRIBUTS POUR COMMENCER."
+                                  : arenaCountdownValue === 0
+                                    ? "COMPTE À REBOURS TERMINÉ · FIN DE LA BANDE AUDIO."
+                                    : "COMPTE À REBOURS SYNCHRONISÉ SUR L’AUDIO."
+                                : "BANDE AUDIO INDISPONIBLE."}</span>
+                        <small>{hasPersonalSoloTribute ? "PERSONNAGE PRÊT" : "PERSONNAGE REQUIS"}</small>
                       </div>
-                      <div className="simulation-readiness">
-                        <div className="readiness-count"><strong>{game.tributes.length ? "01" : "00"}</strong><span>/ 1 personnage</span></div>
-                        <div className="readiness-track"><span style={{ width: game.tributes.length ? "100%" : "0%" }} /></div>
-                        <div className="readiness-note">{hasPersonalSoloTribute ? "Personnage prêt." : "Choisis un district pour créer ton personnage."}</div>
-                      </div>
-                      {arenaCountdownStatus === "idle" ? (
-                        <div className="arena-countdown-idle">{arenaCountdownAudioLoading ? "CHARGEMENT DE LA BANDE AUDIO…" : arenaCountdownAudioReady ? "SÉLECTIONNE 23 OU 47 TRIBUTS POUR LANCER LA SÉQUENCE." : "BANDE AUDIO INDISPONIBLE."}</div>
-                      ) : arenaCountdownStatus === "error" ? (
-                        <div className="arena-countdown-error" role="alert">LECTURE IMPOSSIBLE — APPUIE À NOUVEAU SUR LE FORMAT CHOISI.</div>
-                      ) : (
-                        <div className="arena-countdown-live" role="status" aria-live="polite">
-                          <span className="arena-countdown-label">DÉPART DES JEUX DANS</span>
-                          <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
-                          <span className="arena-countdown-unit">SECONDES</span>
-                          <div className="arena-countdown-audio-meta">
-                            <span>{arenaCountdownValue === 0 ? "COMPTE TERMINÉ · FIN DE LA BANDE AUDIO" : "COMPTE SYNCHRONISÉ SUR L’AUDIO"}</span>
-                            <b>{arenaAudioRemaining.toFixed(1)} S RESTANTES</b>
+                      {["starting", "playing", "launching"].includes(arenaCountdownStatus) && (
+                        <div className="arena-menu-live" aria-label="Compte à rebours avant le départ">
+                          <div className="arena-menu-clock">
+                            <span>DÉPART DES JEUX DANS</span>
+                            <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
+                            <span>SECONDES</span>
                           </div>
-                          <div className="arena-countdown-progress"><i style={{ width: `${Math.min(100, Math.max(0, (1 - arenaAudioRemaining / 55.2) * 100))}%` }} /></div>
-                          {arenaCountdownValue === 0 && <small>LE DÉPART EST AUTOMATIQUE À LA FIN DE L’AUDIO.</small>}
+                          <div className="arena-menu-progress" aria-hidden="true">
+                            <i style={{ width: `${Math.min(100, Math.max(0, (1 - arenaAudioRemaining / 55.2) * 100))}%` }} />
+                          </div>
+                          <div className="panem-os-module">
+                            <span>FIN DE LA BANDE AUDIO</span>
+                            <b>{arenaAudioRemaining.toFixed(1)} S</b>
+                          </div>
                         </div>
                       )}
-                    </section>
+                    </>
                   ) : (
                     <>
                       <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>

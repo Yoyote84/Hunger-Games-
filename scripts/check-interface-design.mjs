@@ -839,17 +839,21 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !page.includes("function openArenaEntry()") ||
     !page.includes("setArenaPreflightOpen(true)") ||
     !page.includes("(!simulation || arenaPreflightOpen)") ||
-    !page.includes('aria-label="Terminal de préparation et de lancement des Jeux"')) {
+    !page.includes('"Menu du format de l’arène"') ||
+    !page.includes("panem-os-panel panem-home-panel arena-launch-selection-panel") ||
+    !page.includes("arena-roster-choice") ||
+    !page.includes("<strong>23 TRIBUTS</strong>") ||
+    !page.includes("<strong>47 TRIBUTS</strong>")) {
   errors.push("Les menus d’origine doivent rester intacts et le lancement Solo doit passer par le terminal audio avec compte synchronisé.");
 }
 if (page.includes("soloArenaBiomeId") || page.includes("arena-biome-select-grid") || page.includes("arenaBiomeId") || arenaStyles.includes(".arena-biome-select-grid")) {
   errors.push("Le biome de l’arène doit rester tiré automatiquement parmi les douze environnements, sans sélection manuelle.");
 }
 for (const token of [
-  ".arena-countdown-terminal",
-  ".arena-countdown-live > strong",
-  ".arena-countdown-progress",
-  ".arena-format-choices",
+  ".arena-launch-selection-panel",
+  ".arena-launch-selection-panel .arena-roster-choice",
+  ".arena-menu-live",
+  ".arena-menu-progress",
   "@media (max-width: 760px)",
   "@media (orientation: landscape) and (max-height: 560px)"
 ]) {
