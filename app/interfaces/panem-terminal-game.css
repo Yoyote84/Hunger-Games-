@@ -8,13 +8,13 @@
   --hg-screen:#123b73;
   --hg-screen-raised:#194984;
   --hg-screen-raised-2:#225b98;
-  --hg-green:#bfded6;
-  --hg-green-bright:#f4ead5;
-  --hg-green-dim:#86b4b1;
-  --hg-green-faint:#527d7f;
+  --hg-green:#c4d9f6;
+  --hg-green-bright:#edf5ff;
+  --hg-green-dim:#95b9e8;
+  --hg-green-faint:#6689bd;
   --hg-amber:#e2aa64;
   --hg-red:#c66d58;
-  --hg-border:rgba(123,183,179,.38);
+  --hg-border:rgba(125,166,221,.42);
   --hg-border-strong:rgba(226,170,100,.72);
 }
 
@@ -134,7 +134,7 @@
   border:0;
   border-bottom:1px solid var(--hg-border-strong);
   border-radius:0;
-  background:#061109 !important;
+  background:var(--hg-screen-raised) !important;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button {
   position:relative;
@@ -167,7 +167,7 @@
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button.is-active::before,
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:hover::before {
-  color:#182416 !important;
+  color:#0b2c57 !important;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:disabled {
   opacity:.35;
@@ -184,7 +184,7 @@
   border-left:3px solid var(--hg-amber);
   border-radius:0;
   color:var(--hg-green-bright);
-  background:#0b190e !important;
+  background:var(--hg-screen-raised) !important;
   font:10px/1.45 "Courier New",monospace;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .notice button {
@@ -243,7 +243,7 @@ body:has(.panem-terminal-station) .modal-backdrop button:disabled {
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button.button-primary,
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-launch-button {
   border-color:var(--hg-green-bright) !important;
-  color:#071109 !important;
+  color:#0b2c57 !important;
   background:var(--hg-green) !important;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button-outline,
@@ -254,8 +254,8 @@ body:has(.panem-terminal-station) .modal-backdrop button:disabled {
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button-primary:hover:not(:disabled),
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button.button-primary:hover:not(:disabled) {
-  color:#071109 !important;
-  background:#e2eccb !important;
+  color:#0b2c57 !important;
+  background:#dceaff !important;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content a {
   color:var(--hg-amber);
@@ -282,7 +282,7 @@ body:has(.panem-terminal-station) .modal-backdrop :is(input:not([type="checkbox"
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content textarea::placeholder,
 body:has(.panem-terminal-station) .modal-backdrop input::placeholder,
 body:has(.panem-terminal-station) .modal-backdrop textarea::placeholder {
-  color:#70856a !important;
+  color:#7899c4 !important;
   opacity:1;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content input:focus,
@@ -573,7 +573,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   text-align:left;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency.selected {
-  color:#071109 !important;
+  color:#0b2c57 !important;
   background:var(--hg-green) !important;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency.selected :is(strong,small,b,i) { color:#071109 !important; }
@@ -642,7 +642,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-radius:0 !important;
   color:var(--hg-green) !important;
   background:
-    repeating-linear-gradient(0deg,rgba(170,205,133,.025) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,rgba(190,218,255,.035) 0 1px,transparent 1px 3px),
     var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
@@ -1532,9 +1532,9 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   text-shadow:none;
 }
 .panem-terminal-station .panem-reference-panel {
-  --reference-green:#c2d6a5;
-  --reference-dim:#8ea67a;
-  --reference-line:rgba(177,205,143,.34);
+  --reference-green:#dceaff;
+  --reference-dim:#9bbbe6;
+  --reference-line:rgba(132,172,226,.4);
   width:100%;
   min-height:100%;
   max-height:100%;
@@ -1543,16 +1543,16 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   padding:clamp(12px,2.2vw,24px);
   color:var(--reference-green);
   background:
-    repeating-linear-gradient(0deg,rgba(170,205,133,.025) 0 1px,transparent 1px 3px),
-    radial-gradient(ellipse at 50% 0,rgba(96,133,75,.1),transparent 65%),
-    #07110a;
+    repeating-linear-gradient(0deg,rgba(190,218,255,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0,rgba(74,126,194,.16),transparent 65%),
+    #103568;
   font-size:clamp(9px,.82vw,12px);
   line-height:1.55;
 }
 .panem-terminal-station .panem-reference-header {
   padding-bottom:clamp(12px,2vh,20px);
   margin-bottom:clamp(12px,2vh,20px);
-  border-bottom:3px double rgba(177,205,143,.56);
+  border-bottom:3px double rgba(132,172,226,.6);
 }
 .panem-terminal-station .panem-reference-kicker,
 .panem-terminal-station .panem-reference-index,
@@ -1589,7 +1589,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .panem-terminal-station .panem-reference-section p,
 .panem-terminal-station .panem-reference-card p {
   margin:5px 0;
-  color:#b5c5a1;
+  color:#c3d8f4;
 }
 .panem-terminal-station .panem-reference-section strong,
 .panem-terminal-station .panem-reference-card strong {
@@ -1718,33 +1718,33 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 
 
 /* Encyclopédie à tiroirs : seuls le chapitre et la fiche choisis sont affichés. */
-.panem-terminal-station .panem-reference-subnav{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:3px 1px 9px;margin:0 0 9px;border-bottom:1px solid var(--reference-line,rgba(177,205,143,.34));scrollbar-width:thin}
-.panem-terminal-station .panem-reference-subnav button{flex:0 0 auto;min-height:32px;padding:6px 10px;border:1px solid var(--reference-line,rgba(177,205,143,.34));border-radius:2px;color:var(--reference-dim,#8ea67a);background:rgba(125,155,96,.045);font:700 clamp(8px,.72vw,10px)/1.2 "Courier New",monospace;letter-spacing:.04em;cursor:pointer}
-.panem-terminal-station .panem-reference-subnav button.is-active,.panem-terminal-station .panem-reference-subnav button[aria-pressed="true"]{color:var(--reference-green,#c2d6a5);border-color:rgba(194,214,165,.85);background:rgba(165,197,126,.13)}
+.panem-terminal-station .panem-reference-subnav{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:3px 1px 9px;margin:0 0 9px;border-bottom:1px solid var(--reference-line,rgba(132,172,226,.4));scrollbar-width:thin}
+.panem-terminal-station .panem-reference-subnav button{flex:0 0 auto;min-height:32px;padding:6px 10px;border:1px solid var(--reference-line,rgba(132,172,226,.4));border-radius:2px;color:var(--reference-dim,#9bbbe6);background:rgba(85,139,207,.1);font:700 clamp(8px,.72vw,10px)/1.2 "Courier New",monospace;letter-spacing:.04em;cursor:pointer}
+.panem-terminal-station .panem-reference-subnav button.is-active,.panem-terminal-station .panem-reference-subnav button[aria-pressed="true"]{color:var(--reference-green,#dceaff);border-color:rgba(191,216,250,.9);background:rgba(88,145,218,.22)}
 .panem-terminal-station .panem-reference-district-selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 12px}
-.panem-terminal-station .panem-reference-district-selector button{display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:6px;min-width:0;min-height:38px;padding:5px 7px;border:1px solid var(--reference-line,rgba(177,205,143,.34));border-radius:2px;background:rgba(125,155,96,.035);color:var(--reference-dim,#8ea67a);text-align:left;cursor:pointer}
-.panem-terminal-station .panem-reference-district-selector button strong{color:var(--reference-green,#c2d6a5);font-size:11px}
+.panem-terminal-station .panem-reference-district-selector button{display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:6px;min-width:0;min-height:38px;padding:5px 7px;border:1px solid var(--reference-line,rgba(132,172,226,.4));border-radius:2px;background:rgba(85,139,207,.08);color:var(--reference-dim,#9bbbe6);text-align:left;cursor:pointer}
+.panem-terminal-station .panem-reference-district-selector button strong{color:var(--reference-green,#dceaff);font-size:11px}
 .panem-terminal-station .panem-reference-district-selector button span{overflow:hidden;font:8px/1.25 "Courier New",monospace;text-overflow:ellipsis}
-.panem-terminal-station .panem-reference-district-selector button.is-active,.panem-terminal-station .panem-reference-district-selector button[aria-pressed="true"]{border-color:rgba(194,214,165,.9);background:rgba(165,197,126,.14);box-shadow:inset 2px 0 0 var(--reference-green,#c2d6a5)}
-.panem-terminal-station .panem-reference-district-current{margin:0 0 10px;padding:9px 10px;border-left:2px solid rgba(194,214,165,.72);background:rgba(125,155,96,.055)}
-.panem-terminal-station .panem-reference-district-current h2{margin:4px 0;color:var(--reference-green,#c2d6a5);font:700 clamp(12px,1.1vw,15px)/1.3 "Courier New",monospace}
-.panem-terminal-station .panem-reference-district-current p{margin:3px 0 0;color:var(--reference-dim,#8ea67a);font-size:clamp(8px,.7vw,10px)}
-.panem-terminal-station .panem-reference-facts{display:grid;gap:6px;margin:10px 0 0;padding:0 0 0 17px;color:#b5c5a1}
+.panem-terminal-station .panem-reference-district-selector button.is-active,.panem-terminal-station .panem-reference-district-selector button[aria-pressed="true"]{border-color:rgba(191,216,250,.95);background:rgba(88,145,218,.24);box-shadow:inset 2px 0 0 var(--reference-green,#dceaff)}
+.panem-terminal-station .panem-reference-district-current{margin:0 0 10px;padding:9px 10px;border-left:2px solid rgba(165,202,246,.78);background:rgba(85,139,207,.1)}
+.panem-terminal-station .panem-reference-district-current h2{margin:4px 0;color:var(--reference-green,#dceaff);font:700 clamp(12px,1.1vw,15px)/1.3 "Courier New",monospace}
+.panem-terminal-station .panem-reference-district-current p{margin:3px 0 0;color:var(--reference-dim,#9bbbe6);font-size:clamp(8px,.7vw,10px)}
+.panem-terminal-station .panem-reference-facts{display:grid;gap:6px;margin:10px 0 0;padding:0 0 0 17px;color:#c3d8f4}
 .panem-terminal-station .panem-reference-facts li{padding-left:3px}
-.panem-terminal-station .panem-reference-confidence{display:grid;gap:4px;margin-top:12px;padding:8px 10px;border:1px dashed var(--reference-line,rgba(177,205,143,.34));color:var(--reference-dim,#8ea67a);font-size:clamp(8px,.7vw,10px)}
-.panem-terminal-station .panem-reference-confidence strong{color:var(--reference-green,#c2d6a5);letter-spacing:.08em}
+.panem-terminal-station .panem-reference-confidence{display:grid;gap:4px;margin-top:12px;padding:8px 10px;border:1px dashed var(--reference-line,rgba(132,172,226,.4));color:var(--reference-dim,#9bbbe6);font-size:clamp(8px,.7vw,10px)}
+.panem-terminal-station .panem-reference-confidence strong{color:var(--reference-green,#dceaff);letter-spacing:.08em}
 .panem-terminal-station .panem-reference-sources{display:grid;gap:10px;margin:12px 0 0;padding:0;list-style:none}
-.panem-terminal-station .panem-reference-sources li{display:grid;gap:3px;padding:8px 0;border-bottom:1px dotted var(--reference-line,rgba(177,205,143,.34))}
-.panem-terminal-station .panem-reference-sources a{color:var(--reference-green,#c2d6a5);font-weight:700;text-decoration:underline;text-underline-offset:2px}
-.panem-terminal-station .panem-reference-sources span{color:var(--reference-dim,#8ea67a);font-size:clamp(8px,.68vw,9px)}
-.panem-terminal-station .panem-reference-subnav--nested{margin-top:10px;margin-bottom:8px;border-top:1px dotted var(--reference-line,rgba(177,205,143,.34));padding-top:8px}
+.panem-terminal-station .panem-reference-sources li{display:grid;gap:3px;padding:8px 0;border-bottom:1px dotted var(--reference-line,rgba(132,172,226,.4))}
+.panem-terminal-station .panem-reference-sources a{color:var(--reference-green,#dceaff);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.panem-terminal-station .panem-reference-sources span{color:var(--reference-dim,#9bbbe6);font-size:clamp(8px,.68vw,9px)}
+.panem-terminal-station .panem-reference-subnav--nested{margin-top:10px;margin-bottom:8px;border-top:1px dotted var(--reference-line,rgba(132,172,226,.4));padding-top:8px}
 .panem-terminal-station .panem-reference-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0}
-.panem-terminal-station .panem-reference-choice-grid button{min-width:0;padding:7px;border:1px solid var(--reference-line,rgba(177,205,143,.34));background:rgba(125,155,96,.035);color:var(--reference-dim,#8ea67a);font:8px/1.3 "Courier New",monospace;text-align:left}
-.panem-terminal-station .panem-reference-choice-grid button.is-active,.panem-terminal-station .panem-reference-choice-grid button[aria-pressed="true"]{color:var(--reference-green,#c2d6a5);border-color:rgba(194,214,165,.9);background:rgba(165,197,126,.14)}
-.panem-terminal-station .panem-reference-selected-gift{margin-top:10px;padding:10px;border:1px solid var(--reference-line,rgba(177,205,143,.34));background:rgba(125,155,96,.045)}
-.panem-terminal-station .panem-reference-selected-gift h3{margin:5px 0;color:var(--reference-green,#c2d6a5);font-size:clamp(11px,1vw,14px)}
-.panem-terminal-station .panem-reference-selected-gift p{margin:5px 0;color:#b5c5a1}
-.panem-terminal-station .panem-reference-gift-price{margin:8px 0;color:var(--reference-green,#c2d6a5);font-size:clamp(8px,.7vw,10px);font-weight:700;letter-spacing:.06em}
+.panem-terminal-station .panem-reference-choice-grid button{min-width:0;padding:7px;border:1px solid var(--reference-line,rgba(132,172,226,.4));background:rgba(85,139,207,.08);color:var(--reference-dim,#9bbbe6);font:8px/1.3 "Courier New",monospace;text-align:left}
+.panem-terminal-station .panem-reference-choice-grid button.is-active,.panem-terminal-station .panem-reference-choice-grid button[aria-pressed="true"]{color:var(--reference-green,#dceaff);border-color:rgba(191,216,250,.95);background:rgba(88,145,218,.24)}
+.panem-terminal-station .panem-reference-selected-gift{margin-top:10px;padding:10px;border:1px solid var(--reference-line,rgba(132,172,226,.4));background:rgba(85,139,207,.1)}
+.panem-terminal-station .panem-reference-selected-gift h3{margin:5px 0;color:var(--reference-green,#dceaff);font-size:clamp(11px,1vw,14px)}
+.panem-terminal-station .panem-reference-selected-gift p{margin:5px 0;color:#c3d8f4}
+.panem-terminal-station .panem-reference-gift-price{margin:8px 0;color:var(--reference-green,#dceaff);font-size:clamp(8px,.7vw,10px);font-weight:700;letter-spacing:.06em}
 @media (max-width:760px){.panem-terminal-station .panem-reference-district-selector{grid-template-columns:repeat(2,minmax(0,1fr))}.panem-terminal-station .panem-reference-district-selector button{min-height:36px;grid-template-columns:22px minmax(0,1fr);padding:4px 5px}.panem-terminal-station .panem-reference-district-selector button span{font-size:7px}.panem-terminal-station .panem-reference-subnav button{min-height:34px;padding:7px 9px;font-size:8px}.panem-terminal-station .panem-reference-choice-grid{grid-template-columns:minmax(0,1fr)}}
 @media (orientation:landscape) and (max-height:560px){.panem-terminal-station .panem-reference-district-selector{grid-template-columns:repeat(4,minmax(0,1fr))}.panem-terminal-station .panem-reference-district-selector button{min-height:31px}.panem-terminal-station .panem-reference-district-current{padding:6px 8px}.panem-terminal-station .panem-reference-section{padding:8px 0}}
 
@@ -1757,10 +1757,10 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   min-height:clamp(230px,42vh,440px);
   margin-top:10px;
   padding:clamp(14px,2.2vw,24px);
-  border:1px solid rgba(177,205,143,.55);
+  border:1px solid rgba(132,172,226,.55);
   background:
     linear-gradient(145deg,rgba(165,197,126,.08),transparent 58%),
-    rgba(5,15,8,.96);
+    rgba(7,25,57,.96);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.22);
 }
 .panem-terminal-station .panem-reference-gift-page-header {
@@ -1773,7 +1773,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 }
 .panem-terminal-station .panem-reference-gift-page-header h2 {
   margin:8px 0 0;
-  color:#e1ebc9;
+  color:#e5f0ff;
   font-size:clamp(15px,1.5vw,22px);
 }
 .panem-terminal-station .panem-reference-gift-close {
@@ -1782,9 +1782,9 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   min-width:44px;
   min-height:44px !important;
   padding:0 !important;
-  border:1px solid rgba(194,214,165,.72) !important;
+  border:1px solid rgba(191,216,250,.82) !important;
   color:#e1ebc9 !important;
-  background:#0a1a0e !important;
+  background:#123c73 !important;
   font:700 27px/1 "Courier New",monospace !important;
 }
 .panem-terminal-station .panem-reference-gift-page-body {
@@ -1795,7 +1795,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 }
 .panem-terminal-station .panem-reference-gift-page-body p {
   margin:0;
-  color:#c0cfad;
+  color:#c7daf3;
   font-size:clamp(11px,1vw,14px);
   line-height:1.75;
 }
@@ -1803,7 +1803,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   margin:0;
   padding:12px 10px;
   border:1px solid rgba(177,205,143,.34);
-  background:rgba(125,155,96,.08);
+  background:rgba(85,139,207,.12);
   font-size:clamp(10px,.9vw,12px);
 }
 
@@ -1819,8 +1819,8 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   cursor:pointer;
 }
 .panem-terminal-station .panem-computer-viewport button:active:not(:disabled) {
-  border-color:#e1ebc9 !important;
-  background:#263b27;
+  border-color:#e5f0ff !important;
+  background:#24528d !important;
 }
 @media (pointer:coarse) {
   .panem-terminal-station .panem-computer-viewport :is(button,[role="button"]) {
@@ -1831,9 +1831,82 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
     user-select:none;
   }
   .panem-terminal-station .panem-computer-viewport button:active:not(:disabled) {
-    outline:1px solid rgba(225,235,201,.7);
+    outline:1px solid rgba(195,218,250,.8);
     outline-offset:-2px;
   }
+}
+
+/* Cohérence de phosphore : toutes les rubriques internes, onglets et fiches partagent le même bleu CRT. */
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) {
+  --hg-green:#c4d9f6;
+  --hg-green-bright:#edf5ff;
+  --hg-green-dim:#95b9e8;
+  --hg-green-faint:#6689bd;
+  --hg-border:rgba(125,166,221,.42);
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .hunger-games-workspace-nav {
+  background:var(--hg-screen-raised) !important;
+  border-bottom-color:rgba(132,172,226,.6) !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .hunger-games-workspace-nav button {
+  color:#a9c8ef !important;
+  border-color:rgba(132,172,226,.38) !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .hunger-games-workspace-nav button.is-active,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .hunger-games-workspace-nav button:hover:not(:disabled),
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .hunger-games-workspace-nav button:focus-visible {
+  color:#0b2c57 !important;
+  border-bottom-color:#dceaff !important;
+  background:#b9d4fa !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel {
+  --reference-green:#dceaff;
+  --reference-dim:#9bbbe6;
+  --reference-line:rgba(132,172,226,.4);
+  color:#c3d8f4 !important;
+  background:
+    repeating-linear-gradient(0deg,rgba(190,218,255,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0,rgba(74,126,194,.16),transparent 65%),
+    #103568 !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel :is(p,li,small,span) {
+  color:#b9d1ef;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel :is(h1,h2,h3,strong,b) {
+  color:#e5f0ff !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-subnav button,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-choice-grid button,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-district-selector button {
+  color:#a9c8ef !important;
+  border-color:rgba(132,172,226,.55) !important;
+  background:rgba(20,59,111,.72) !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-subnav button.is-active,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-subnav button[aria-pressed="true"],
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-choice-grid button.is-active,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-district-selector button.is-active,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-district-selector button[aria-pressed="true"] {
+  color:#071f44 !important;
+  border-color:#dceaff !important;
+  background:rgba(164,201,250,.92) !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-gift-page,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-selected-gift,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-district-current,
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-confidence {
+  border-color:rgba(132,172,226,.5) !important;
+  background:rgba(12,43,87,.8) !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel .panem-reference-gift-close {
+  color:#e5f0ff !important;
+  border-color:#9bbbe6 !important;
+  background:#174984 !important;
+}
+.panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-program-content button:active:not(:disabled) {
+  color:#071f44 !important;
+  border-color:#dceaff !important;
+  background:#a4c9fa !important;
 }
 
 /* Bouton de saut discret, réservé à la séquence vidéo initiale. */
@@ -1865,7 +1938,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .intro-screen.crt-intro .crt-skip-button:focus-visible,
 .intro-screen.crt-intro .crt-skip-button:active {
   border-color:rgba(225,235,201,.72);
-  color:#e1ebc9;
+  color:#e5f0ff;
   background:rgba(3,12,7,.82);
   opacity:1;
 }
@@ -1894,13 +1967,13 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   align-items:stretch;
   gap:clamp(11px,2.1vh,20px);
   padding:clamp(16px,3.8vw,42px);
-  color:#c8d8ae;
+  color:#c8dcfb;
   background:
-    repeating-linear-gradient(0deg,rgba(174,199,140,.035) 0 1px,transparent 1px 4px),
-    radial-gradient(ellipse at 50% 42%,rgba(113,151,87,.09),transparent 68%),
-    #020703;
+    repeating-linear-gradient(0deg,rgba(190,218,255,.04) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 42%,rgba(73,132,220,.2),transparent 68%),
+    #123b73;
   font:700 clamp(9px,1vw,12px)/1.45 "Courier New",monospace;
-  text-shadow:0 0 6px rgba(163,202,125,.22);
+  text-shadow:0 0 6px rgba(170,207,255,.3);
 }
 .panem-terminal-station .crt-intro .panem-boot-heading {
   display:flex;
@@ -1909,15 +1982,15 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   justify-content:space-between;
   gap:6px 12px;
   padding:0 0 9px;
-  border-bottom:1px solid rgba(176,204,143,.42);
+  border-bottom:1px solid rgba(145,186,239,.5);
 }
 .panem-terminal-station .crt-intro .panem-boot-heading strong {
-  color:#e1e9cf;
+  color:#e5f0ff;
   font:700 clamp(11px,1.45vw,16px)/1.3 "Courier New",monospace;
   letter-spacing:.08em;
 }
 .panem-terminal-station .crt-intro .panem-boot-heading span {
-  color:#879b72;
+  color:#9bbbe6;
   font:700 clamp(7px,.72vw,9px)/1.3 "Courier New",monospace;
   letter-spacing:.07em;
 }
@@ -1932,7 +2005,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   align-items:baseline;
   gap:9px;
   min-width:0;
-  color:#aebf94;
+  color:#b9d1ef;
   font:700 clamp(8px,.9vw,11px)/1.35 "Courier New",monospace;
   letter-spacing:.015em;
   white-space:nowrap;
@@ -1948,34 +2021,34 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .panem-terminal-station .crt-intro .panem-boot-line span {
   min-width:0;
   overflow:hidden;
-  color:#aebf94;
+  color:#b9d1ef;
   text-overflow:ellipsis;
 }
 .panem-terminal-station .crt-intro .panem-boot-line b {
-  color:#d9e7bd;
+  color:#e5f0ff;
   font-weight:700;
   letter-spacing:.03em;
 }
 .panem-terminal-station .crt-intro .panem-boot-progress {
   height:7px;
   overflow:hidden;
-  border:1px solid rgba(138,155,112,.82);
-  background:#101a10;
+  border:1px solid rgba(153,190,240,.85);
+  background:#0b2c57;
   box-shadow:inset 0 0 4px rgba(0,0,0,.7);
 }
 .panem-terminal-station .crt-intro .panem-boot-progress i {
   display:block;
   width:0;
   height:100%;
-  background:repeating-linear-gradient(90deg,#a9c487 0 7px,#809c63 7px 9px);
-  box-shadow:0 0 8px rgba(169,196,135,.4);
+  background:repeating-linear-gradient(90deg,#a8c9f8 0 7px,#6e9ddd 7px 9px);
+  box-shadow:0 0 8px rgba(157,195,247,.5);
   animation:panem-terminal-load 4.8s steps(24,end) forwards;
 }
 .panem-terminal-station .crt-intro .panem-boot-footer {
   display:flex;
   justify-content:space-between;
   gap:8px;
-  color:#829775;
+  color:#9bbbe6;
   font:700 clamp(6px,.65vw,8px)/1.3 "Courier New",monospace;
   letter-spacing:.06em;
 }
@@ -1984,7 +2057,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   align-items:center;
   gap:7px;
   min-height:13px;
-  color:#c8d8ae;
+  color:#c8dcfb;
   font:700 10px/1 "Courier New",monospace;
 }
 .panem-terminal-station .crt-intro .panem-boot-cursor {
@@ -1992,7 +2065,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   width:7px;
   height:11px;
   vertical-align:middle;
-  background:#c9d9a9;
+  background:#bad4fa;
   opacity:0;
   animation:panem-terminal-cursor .8s steps(2,end) 3.7s infinite;
 }
