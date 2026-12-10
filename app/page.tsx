@@ -348,7 +348,7 @@ export default function Home() {
 
   const appearanceStyle = { "--user-accent": accentColor } as CSSProperties;
 
-  function switchGameMode(nextMode: GameMode) {
+  function switchGameMode(nextMode: GameMode, destination?: Tab) {
     if (nextMode === "solo") {
       const mustRestoreSolo = gameMode !== "solo" || Boolean(multiplayerSession);
       if (mustRestoreSolo) {
@@ -370,7 +370,7 @@ export default function Home() {
       }
       setGameMode("solo");
       setSelectedDistrictTributeId(null);
-      navigateTo("tributes");
+      navigateTo(destination ?? "tributes");
       return;
     }
 
@@ -381,7 +381,7 @@ export default function Home() {
     setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
     setDraft(null);
     setGameMode("multijoueur");
-    navigateTo("multiplayer");
+    navigateTo(destination ?? "multiplayer");
   }
 
   function handleMultiplayerSessionChange(nextSession: MultiplayerSession | null) {
@@ -1913,11 +1913,11 @@ export default function Home() {
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
                   <span className="panem-os-option-copy"><strong>MULTIJOUEUR</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); navigateTo("creative"); }}>
+                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo", "creative"); }}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
                   <span className="panem-os-option-copy"><strong>CRÉATIF</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); navigateTo("memorial"); setSelectedMemorialId(null); }}>
+                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo", "memorial"); setSelectedMemorialId(null); }}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
                   <span className="panem-os-option-copy"><strong>COMMÉMORATION</strong></span>
                 </button>
