@@ -337,6 +337,11 @@ export default function Home() {
   }, [game.tributes, gameMode, multiplayerSession, playerTribute, search, districtFilter]);
 
   function openEditor(tribute: Tribute) {
+    const collection: DraftCollection = gameMode === "multijoueur"
+      ? "multiplayer"
+      : activeTab === "creative"
+        ? "creative"
+        : activeTab === "districts" && districtSubTab === "reserve" ? "reserve" : "solo";
     if (gameMode === "multijoueur" && multiplayerSession?.role === "joueur" && playerTribute?.id !== tribute.id) {
       setNotice("Tu peux uniquement modifier le personnage que tu as inscrit avec ce compte.");
       return;
@@ -345,11 +350,12 @@ export default function Home() {
       setNotice("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
       return;
     }
-    if (game.simulation?.status === "running") {
-      setNotice("La simulation est en cours. Termine ou réinitialise les Jeux avant de modifier les tributs.");
+    const selectedSimulation = collection === "creative" ? game.creativeSimulation : collection === "multiplayer" ? game.simulation : game.simulation;
+    if (selectedSimulation?.status === "running") {
+      setNotice("La simulation de ce registre est en cours. Termine ou réinitialise les Jeux avant de modifier les tributs.");
       return;
     }
-    setDraftCollection(gameMode === "multijoueur" ? "multiplayer" : activeTab === "creative" ? "creative" : activeTab === "districts" && districtSubTab === "reserve" ? "reserve" : "solo");
+    setDraftCollection(collection);
     setDraft(JSON.parse(JSON.stringify(tribute)) as Tribute);
     setTraitInput("");
     setRelationshipTarget("");
@@ -414,8 +420,8 @@ export default function Home() {
   }
 
   function addReserveTribute() {
-    if (game.simulation?.status === "running" || game.creativeSimulation?.status === "running") {
-      setNotice("Termine la simulation en cours avant de créer une nouvelle fiche.");
+    if (game.simulation?.status === "running") {
+      setNotice("Termine la simulation Solo en cours avant de créer une fiche dans la réserve.");
       return;
     }
     if (game.unassignedTributes.length + game.tributes.length >= 48) {
@@ -578,7 +584,10 @@ export default function Home() {
     if (!draft) return;
     const targetCollection: DraftCollection = draftCollection === "solo" ? "reserve" : draftCollection;
     const targetList = targetCollection === "creative" ? game.creativeTributes : targetCollection === "reserve" ? game.unassignedTributes : game.tributes;
-    if (targetList.length >= 48) {
+    const targetCount = targetCollection === "reserve"
+      ? game.unassignedTributes.length + game.tributes.length
+      : targetList.length;
+    if (targetCount >= 48) {
       setFormError("Ce registre contient déjà 48 personnages.");
       return;
     }
