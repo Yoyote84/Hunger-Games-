@@ -97,7 +97,7 @@ if (!page.includes('useState<RulesGuideSection>("modes")') ||
     !page.includes("DISTRICT_ENCYCLOPEDIA.map") ||
     !page.includes("DISTRICT_GUIDE_SECTIONS.map") ||
     !page.includes("selectedDistrictWiki[districtWikiSection]") ||
-    !page.includes("SPONSOR_GIFTS.filter(gift=>gift.category===sponsorGuideCategory)") ||
+    !page.includes("SPONSOR_GIFTS.filter(gift => gift.category === sponsorGuideCategory)") ||
     !page.includes("selectedArenaWikiBiome.resources.map") ||
     !readFileSync("app/interfaces/panem-terminal-game.css", "utf8").includes(".panem-reference-subnav") ||
     !readFileSync("app/interfaces/panem-terminal-game.css", "utf8").includes(".panem-reference-district-selector")) {
