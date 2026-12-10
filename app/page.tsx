@@ -1249,7 +1249,7 @@ export default function Home() {
         {activeTab !== "home" && activeTab !== "dashboard" && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation interne Hunger Games">
             <button type="button" onClick={() => setActiveTab("home")}>← ACCUEIL</button>
-            {!isReferencePage && activeTab !== "dashboard" && (
+            {!isReferencePage && (
               <>
                 <button type="button" className={activeTab === "tributes" ? "is-active" : ""} onClick={() => setActiveTab("tributes")} disabled={!((gameMode === "solo") || (!!multiplayerSession && multiplayerSession.role !== "spectateur"))} aria-current={activeTab === "tributes" ? "page" : undefined}>LES TRIBUTS</button>
                 <button type="button" className={activeTab === "simulation" ? "is-active" : ""} onClick={() => setActiveTab("simulation")} disabled={gameMode === "multijoueur" && !multiplayerSession} aria-current={activeTab === "simulation" ? "page" : undefined}>L’ARÈNE</button>
