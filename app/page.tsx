@@ -2259,6 +2259,161 @@ export default function Home() {
         )}
 
 
+        {activeTab === "creative" && (
+          <section className="content creative-roster-station">
+            <header className="creative-station-heading">
+              <div><span className="eyebrow">MODE CRÉATIF · REGISTRE INDÉPENDANT</span><h1>Atelier <em>créatif.</em></h1>
+                <p>Crée autant de personnages que nécessaire, prépare ton groupe puis lance tes propres Jeux. Les personnages restent dans ce registre, même après leur élimination.</p></div>
+              <div className="creative-station-count"><strong>{String(game.creativeTributes.length).padStart(2, "0")}</strong><span> / 48 FICHES</span></div>
+            </header>
+            <div className="creative-roster-toolbar">
+              <div><span className="eyebrow">SÉLECTION DE L'ÉDITION</span><strong>{game.creativeTributes.filter((tribute) => tribute.selectedForGame).length} personnage(s) sélectionné(s)</strong>
+                <small>De 2 à 48 personnages peuvent participer. Les autres restent enregistrés en réserve Créative.</small></div>
+              <div className="creative-roster-actions">
+                <button className="button button-outline" type="button" onClick={() => setActiveTab("creative-simulation")} disabled={!game.creativeSimulation}>REPRENDRE LE DIRECT</button>
+                <button className="button button-primary" type="button" onClick={addCreativeTribute} disabled={game.creativeTributes.length >= 48 || game.creativeSimulation?.status === "running"}>＋ CRÉER UN PERSONNAGE</button>
+              </div>
+            </div>
+            {game.creativeTributes.length > 0 ? (
+              <div className="creative-roster-grid">
+                {game.creativeTributes.map((tribute) => (
+                  <article className={tribute.selectedForGame ? "creative-tribute-card is-selected" : "creative-tribute-card"} key={tribute.id}>
+                    <button className="creative-tribute-identity" type="button" onClick={() => openEditor(tribute)} aria-label={"Modifier " + tribute.name}>
+                      <span className="creative-tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
+                      <span className="creative-tribute-name">{tribute.name}</span>
+                      <small>DISTRICT {String(tribute.district).padStart(2, "0")} · {tribute.age} ANS</small>
+                    </button>
+                    <div className="creative-tribute-card-footer">
+                      <label className="creative-tribute-toggle">
+                        <input type="checkbox" checked={tribute.selectedForGame} disabled={game.creativeSimulation?.status === "running"}
+                          onChange={(event) => setGame((current) => ({ ...current, creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: event.target.checked } : entry) }))} />
+                        <span>PARTICIPANT</span>
+                      </label>
+                      <span className="creative-tribute-state">{tribute.selectedForGame ? "RETENU" : "EN RÉSERVE"}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="creative-roster-empty"><span aria-hidden="true">♙</span><strong>Le registre Créatif est vide.</strong><p>Crée ton premier personnage. Tu pourras ensuite composer une édition entièrement personnalisée.</p>
+                <button className="button button-primary" type="button" onClick={addCreativeTribute}>CRÉER LE PREMIER PERSONNAGE</button></div>
+            )}
+            <footer className="creative-roster-footer">
+              <span>{game.creativeTributes.filter((tribute) => tribute.selectedForGame).length} RETENU(S) · {game.creativeTributes.length} PERSONNAGE(S) ENREGISTRÉ(S)</span>
+              <button className="button button-primary" type="button" onClick={launchCreativeSimulation}
+                disabled={game.creativeSimulation?.status === "running" || game.creativeTributes.filter((tribute) => tribute.selectedForGame).length < 2}>
+                LANCER LES JEUX CRÉATIFS <span>→</span>
+              </button>
+            </footer>
+            <p className="creative-roster-note">Les éliminations d'une partie Créative ne sont jamais ajoutées à Commémoration. Les personnages restent dans ton registre Créatif.</p>
+          </section>
+        )}
+
+        {activeTab === "creative-simulation" && (
+          <section className="content creative-live-studio">
+            {!game.creativeSimulation ? (
+              <div className="creative-live-empty">
+                <span className="eyebrow">MODE CRÉATIF · TRANSMISSION</span><h1>Aucun direct <em>créatif.</em></h1>
+                <p>Choisis les personnages qui participeront à l'édition dans ton registre Créatif.</p>
+                <button className="button button-primary" type="button" onClick={() => setActiveTab("creative")}>OUVRIR LE REGISTRE CRÉATIF</button>
+              </div>
+            ) : (
+              <>
+                <header className="creative-live-heading">
+                  <div><span className="eyebrow">ARÈNE CRÉATIVE · {game.creativeSimulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + game.creativeSimulation.day}</span>
+                    <h1>{game.creativeSimulation.arena.arenaName}</h1>
+                    <p>{game.creativeSimulation.arena.description}</p></div>
+                  <span className="creative-live-total">{game.creativeSimulation.roster.filter((entry) => entry.alive).length} / {game.creativeSimulation.roster.length} VIVANTS</span>
+                </header>
+                <div className="creative-live-actions">
+                  <button className="button button-outline" type="button" onClick={() => setActiveTab("creative")}>← REGISTRE CRÉATIF</button>
+                  <button className="button button-primary" type="button" onClick={advanceCreativeGame} disabled={game.creativeSimulation.status !== "running"}>PASSER L'ÉVÉNEMENT →</button>
+                  {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{autoPaused ? "REPRENDRE" : "PAUSE"}</button>}
+                  <button className="text-button" type="button" onClick={resetCreativeSimulation}>RÉINITIALISER</button>
+                </div>
+                {game.creativeSimulation.status === "finished" && (
+                  <section className="creative-live-winner">
+                    <span className="eyebrow">VAINQUEUR DE L'ÉDITION CRÉATIVE</span>
+                    <h2>{game.creativeSimulation.participantTributes.find((tribute) => tribute.id === game.creativeSimulation?.winnerTributeId)?.name ?? "Aucun vainqueur"}</h2>
+                    <p>Les personnages, y compris ceux éliminés, restent dans le registre Créatif.</p>
+                  </section>
+                )}
+                <div className="creative-live-columns">
+                  <section className="creative-live-roster">
+                    <div className="section-heading"><div><span className="eyebrow">ÉTAT DE L'ARÈNE</span><h2>Les tributs</h2></div></div>
+                    {game.creativeSimulation.participantTributes.map((tribute) => {
+                      const status = game.creativeSimulation?.roster.find((entry) => entry.tributeId === tribute.id);
+                      return <article className={status?.alive ? "creative-live-tribute" : "creative-live-tribute is-eliminated"} key={tribute.id}>
+                        <span className="creative-live-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
+                        <span><strong>{tribute.name}</strong><small>District {String(tribute.district).padStart(2, "0")} · {tribute.age} ans</small></span>
+                        <b>{status?.alive ? "VIVANT" : "ÉLIMINÉ"}</b>
+                      </article>;
+                    })}
+                  </section>
+                  <section className="creative-live-timeline">
+                    <div className="section-heading"><div><span className="eyebrow">CHRONOLOGIE</span><h2>Les événements</h2></div><span>{game.creativeSimulation.events.length}</span></div>
+                    {[...game.creativeSimulation.events].reverse().map((entry) => (
+                      <article className={"creative-live-event event-" + entry.outcome} key={entry.id}>
+                        <small>JOUR {entry.day} · {getPhaseLabel(entry.phase)} · {entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome.toUpperCase()}</small>
+                        <strong>{entry.title}</strong><p>{entry.text}</p>
+                      </article>
+                    ))}
+                  </section>
+                </div>
+                <footer className="creative-live-footer">REGISTRE CRÉATIF CONSERVÉ · AUCUN PERSONNAGE TRANSFÉRÉ EN COMMÉMORATION</footer>
+              </>
+            )}
+          </section>
+        )}
+
+        {activeTab === "memorial" && (
+          <section className="content memorial-station">
+            <header className="memorial-station-heading">
+              <div><span className="eyebrow">PANTHÉON DES DISTRICTS · PERSONNAGES DU JOUEUR</span><h1>Commémoration.</h1>
+                <p>Ce lieu conserve uniquement les personnages personnels du Solo classique tombés pendant les Jeux. Les adversaires générés et les personnages Créatifs n'y figurent jamais.</p></div>
+              <span className="memorial-station-total"><strong>{String(game.memorial.length).padStart(2, "0")}</strong><small>HISTOIRE(S)</small></span>
+            </header>
+            <nav className="memorial-district-selector" aria-label="Filtrer les commémorations par district">
+              {DISTRICT_PROFILES.map((profile) => {
+                const count = game.memorial.filter((entry) => entry.district === profile.district).length;
+                return <button key={profile.district} type="button" className={selectedMemorialDistrict === profile.district ? "is-active" : ""}
+                  aria-pressed={selectedMemorialDistrict === profile.district} onClick={() => { setSelectedMemorialDistrict(profile.district); setSelectedMemorialId(null); }}>
+                  <strong>{String(profile.district).padStart(2, "0")}</strong><span>{count} MÉMOIRE(S)</span>
+                </button>;
+              })}
+            </nav>
+            {selectedMemorial ? (
+              <article className="memorial-record-page">
+                <button className="memorial-back" type="button" onClick={() => setSelectedMemorialId(null)}>← RETOUR AUX PERSONNAGES DU DISTRICT {String(selectedMemorialDistrict).padStart(2, "0")}</button>
+                <div className="memorial-record-layout">
+                  <div className="memorial-record-portrait">{selectedMemorial.tribute.portrait ? <img src={selectedMemorial.tribute.portrait} alt={"Portrait de " + selectedMemorial.tribute.name} /> : <span aria-hidden="true">♙</span>}</div>
+                  <div className="memorial-record-copy">
+                    <span className="eyebrow">DOSSIER COMMÉMORATIF · DISTRICT {String(selectedMemorial.district).padStart(2, "0")}</span>
+                    <h2>{selectedMemorial.tribute.name}</h2>
+                    <p className="memorial-record-meta">{selectedMemorial.tribute.age} ANS · JOUR {selectedMemorial.day} · {getPhaseLabel(selectedMemorial.phase).toUpperCase()}</p>
+                    <div className="memorial-record-circumstance"><strong>{selectedMemorial.eventTitle}</strong><p>{selectedMemorial.eventText}</p></div>
+                    <div className="district-tribute-traits">{selectedMemorial.tribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>
+                    <div className="district-tribute-biography-text">{(selectedMemorial.tribute.biography ?? []).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+                    <div className="district-tribute-stats">{STAT_DEFINITIONS.map((stat) => <div key={stat.key}><span>{stat.label}</span><strong>{selectedMemorial.tribute.stats[stat.key]}<small>/10</small></strong></div>)}</div>
+                  </div>
+                </div>
+              </article>
+            ) : memorialForDistrict.length > 0 ? (
+              <div className="memorial-gallery">
+                <header><span className="eyebrow">DISTRICT {String(selectedMemorialDistrict).padStart(2, "0")}</span><h2>Ceux dont le nom demeure.</h2><p>{getDistrictProfile(selectedMemorialDistrict).industry}</p></header>
+                <div className="memorial-gallery-grid">{memorialForDistrict.map((record) => (
+                  <button className="memorial-gallery-card" key={record.id} type="button" onClick={() => setSelectedMemorialId(record.id)}>
+                    <span className="memorial-gallery-portrait">{record.tribute.portrait ? <img src={record.tribute.portrait} alt="" /> : "♙"}</span>
+                    <strong>{record.tribute.name}</strong><small>JOUR {record.day} · {record.tribute.age} ANS</small>
+                  </button>
+                ))}</div>
+              </div>
+            ) : (
+              <div className="memorial-empty"><span aria-hidden="true">✦</span><strong>Aucune commémoration dans ce district.</strong><p>Seul ton personnage personnel du Solo classique peut rejoindre ce registre après son élimination.</p></div>
+            )}
+          </section>
+        )}
+
         {activeTab === "settings" && (
           <div className="content capitol-regie-studio">
             <div className="page-heading">

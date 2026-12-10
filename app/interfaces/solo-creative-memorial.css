@@ -1,0 +1,203 @@
+/* Registres Solo, Créatif et Commémoration — continuité bleue CRT */
+.district-module-tabs,
+.memorial-district-selector,
+.creative-roster-actions,
+.creative-live-actions,
+.solo-district-roster-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+.district-module-tabs {
+  margin:18px 0 24px;
+  border-bottom:1px solid rgba(201,218,242,.24);
+}
+.district-module-tabs button,
+.memorial-district-selector button {
+  min-height:44px;
+  border:1px solid rgba(201,218,242,.25);
+  background:rgba(7,22,47,.34);
+  color:#e7edf7;
+  padding:10px 16px;
+  letter-spacing:.08em;
+  font:inherit;
+  cursor:pointer;
+}
+.district-module-tabs button.is-active,
+.memorial-district-selector button.is-active,
+.quick-roster-choice.is-active {
+  border-color:#c5ddff;
+  background:rgba(125,170,225,.2);
+  box-shadow:inset 0 0 0 1px rgba(205,226,255,.25),0 0 18px rgba(118,170,232,.12);
+}
+.district-module-tabs button span { margin-left:8px; opacity:.72; }
+.district-reserve-station,.creative-roster-station,.creative-live-studio,.memorial-station { color:#e8eef8; }
+.district-reserve-assign-bar,.creative-roster-toolbar,.creative-roster-footer,.creative-live-heading,.memorial-station-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:16px;
+  padding:16px 0;
+  border-bottom:1px solid rgba(201,218,242,.2);
+}
+.district-reserve-assign-bar label {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#cdd9e9;
+}
+.district-reserve-grid,.creative-roster-grid,.memorial-gallery-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:14px;
+  margin:22px 0;
+}
+.district-reserve-card,.creative-tribute-card {
+  min-width:0;
+  border:1px solid rgba(201,218,242,.2);
+  background:linear-gradient(145deg,rgba(13,42,81,.78),rgba(4,17,40,.88));
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.district-reserve-identity,.creative-tribute-identity,.memorial-gallery-card {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  text-align:left;
+  border:0;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+  min-width:0;
+}
+.district-reserve-identity strong,.creative-tribute-name,.memorial-gallery-card strong { color:#f0f4fb; font-weight:700; }
+.district-reserve-identity small,.creative-tribute-identity small,.memorial-gallery-card small { color:#aebfd7; }
+.district-reserve-identity .district-tribute-directory-portrait,
+.creative-tribute-portrait,.creative-live-portrait,.memorial-gallery-portrait {
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  background:#102c52;
+  border:1px solid rgba(204,224,255,.25);
+}
+.district-reserve-identity img,.creative-tribute-portrait img,.creative-live-portrait img,.memorial-gallery-portrait img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.district-reserve-card-actions { display:grid; gap:8px; }
+.district-reserve-card-actions .button { width:100%; min-height:40px; }
+.creative-station-heading,.memorial-station-heading {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  padding-bottom:18px;
+  border-bottom:1px solid rgba(201,218,242,.2);
+}
+.creative-station-heading h1,.memorial-station-heading h1,.creative-live-heading h1 { margin:.25rem 0; color:#f2f6fc; }
+.creative-station-heading p,.memorial-station-heading p,.creative-live-heading p { max-width:760px; color:#bdcce0; }
+.creative-station-count,.memorial-station-total {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  color:#cbd9ed;
+  white-space:nowrap;
+}
+.creative-station-count strong,.memorial-station-total strong { font-size:clamp(2rem,5vw,3.8rem); line-height:1; color:#f2f6fc; }
+.creative-tribute-card.is-selected { border-color:rgba(185,216,255,.65); box-shadow:0 0 0 1px rgba(185,216,255,.14); }
+.creative-tribute-card-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.creative-tribute-toggle { display:flex; align-items:center; gap:8px; color:#e1e9f5; font-size:.75rem; letter-spacing:.06em; }
+.creative-tribute-state { color:#afc4df; font-size:.68rem; letter-spacing:.08em; }
+.creative-roster-toolbar small { display:block; margin-top:5px; color:#aebfd7; }
+.creative-roster-toolbar strong { display:block; margin-top:5px; color:#eef4fc; }
+.creative-roster-empty,.creative-live-empty,.memorial-empty {
+  min-height:220px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:10px;
+  border:1px dashed rgba(201,218,242,.28);
+  background:rgba(7,22,47,.28);
+  padding:24px;
+  color:#c3d1e4;
+}
+.creative-roster-empty>span,.memorial-empty>span { font-size:2.4rem; color:#bdd6f7; }
+.creative-roster-empty strong,.memorial-empty strong { color:#f0f4fb; }
+.creative-roster-footer { margin-top:18px; }
+.creative-roster-footer>span,.creative-roster-note,.creative-live-footer { color:#aebfd7; font-size:.75rem; letter-spacing:.06em; }
+.creative-live-total { padding:10px 14px; border:1px solid rgba(201,218,242,.28); color:#e8f0fc; white-space:nowrap; }
+.creative-live-actions { margin:18px 0; }
+.creative-live-winner { margin:18px 0; padding:22px; background:rgba(105,144,195,.13); border:1px solid rgba(201,218,242,.28); }
+.creative-live-winner h2 { color:#f1f5fb; margin:.4rem 0; }
+.creative-live-columns { display:grid; grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr); gap:18px; }
+.creative-live-roster,.creative-live-timeline {
+  min-width:0; border:1px solid rgba(201,218,242,.2); background:rgba(5,20,43,.48); padding:16px;
+}
+.creative-live-tribute {
+  display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:10px;
+  padding:10px 0; border-bottom:1px solid rgba(201,218,242,.13);
+}
+.creative-live-portrait { width:48px; height:58px; aspect-ratio:auto; }
+.creative-live-tribute strong { display:block; color:#eff4fb; }
+.creative-live-tribute small { color:#aec0d8; }
+.creative-live-tribute>b { color:#c6ddfa; font-size:.68rem; letter-spacing:.06em; }
+.creative-live-tribute.is-eliminated { opacity:.5; }
+.creative-live-event { padding:12px 0; border-bottom:1px solid rgba(201,218,242,.13); }
+.creative-live-event small { color:#a9bfdc; display:block; margin-bottom:5px; }
+.creative-live-event strong { color:#f1f5fb; }
+.creative-live-event p { color:#c2d0e3; margin:.35rem 0 0; }
+.creative-live-footer { padding:16px 0; }
+.memorial-station-total { padding:12px 18px; border:1px solid rgba(201,218,242,.25); background:rgba(7,22,47,.3); }
+.memorial-district-selector { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:18px 0; }
+.memorial-district-selector button { display:flex; flex-direction:column; align-items:flex-start; min-width:0; gap:4px; padding:10px; }
+.memorial-district-selector button strong { font-size:1.15rem; }
+.memorial-district-selector button span { font-size:.58rem; opacity:.7; }
+.memorial-gallery { padding-top:14px; }
+.memorial-gallery header { margin-bottom:16px; }
+.memorial-gallery header h2 { color:#edf3fc; margin:.3rem 0; }
+.memorial-gallery header p { color:#b5c5da; margin:0; }
+.memorial-gallery-card { padding:10px; border:1px solid rgba(201,218,242,.2); background:linear-gradient(145deg,rgba(13,42,81,.74),rgba(4,17,40,.92)); }
+.memorial-gallery-card:hover { border-color:rgba(213,232,255,.65); }
+.memorial-record-page { padding:14px 0; }
+.memorial-back { border:0; background:transparent; color:#c8daf1; cursor:pointer; padding:10px 0; letter-spacing:.06em; }
+.memorial-record-layout { display:grid; grid-template-columns:minmax(190px,.62fr) minmax(0,1.38fr); gap:24px; align-items:start; }
+.memorial-record-portrait { min-width:0; aspect-ratio:4/5; background:#0b2548; border:1px solid rgba(201,218,242,.3); overflow:hidden; }
+.memorial-record-portrait img { width:100%; height:100%; object-fit:cover; }
+.memorial-record-copy h2 { font-size:clamp(1.7rem,4vw,2.7rem); color:#f1f5fb; margin:.25rem 0; }
+.memorial-record-meta { color:#b9c9de; letter-spacing:.07em; font-size:.76rem; }
+.memorial-record-circumstance { margin:16px 0; padding:14px; border-left:2px solid #a9c8ee; background:rgba(7,22,47,.45); }
+.memorial-record-circumstance strong { color:#f2f5fb; }
+.memorial-record-circumstance p { color:#c0cfe2; margin:.4rem 0 0; }
+.quick-roster-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.quick-roster-choice { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-height:110px; text-align:left; color:#eff4fc; border:1px solid rgba(201,218,242,.25); background:rgba(7,22,47,.42); padding:14px; cursor:pointer; }
+.quick-roster-choice strong { font-size:2rem; }
+.quick-roster-choice span { font-size:.7rem; letter-spacing:.08em; }
+.quick-roster-choice small { color:#b4c6df; }
+@media (max-width:760px) {
+  .creative-live-columns { grid-template-columns:1fr; }
+  .memorial-district-selector { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .memorial-record-layout { grid-template-columns:1fr; }
+  .memorial-record-portrait { max-width:320px; }
+  .creative-station-heading,.memorial-station-heading { align-items:flex-start; }
+  .creative-roster-footer { align-items:flex-start; flex-direction:column; }
+  .creative-roster-footer .button { width:100%; }
+  .district-reserve-assign-bar label { align-items:flex-start; flex-direction:column; }
+  .district-reserve-assign-bar select { min-width:210px; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .memorial-district-selector { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  .memorial-district-selector button { min-height:38px; padding:5px; }
+  .creative-live-columns { grid-template-columns:minmax(230px,.75fr) minmax(0,1.25fr); }
+  .memorial-record-layout { grid-template-columns:minmax(150px,.48fr) minmax(0,1.52fr); }
+  .memorial-record-portrait { max-width:none; }
+  .creative-tribute-portrait { max-height:190px; }
+}
