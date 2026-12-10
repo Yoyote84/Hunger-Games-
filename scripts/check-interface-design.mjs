@@ -105,23 +105,13 @@ if (!page.includes('useState<RulesGuideSection>("modes")') ||
 }
 if (!existsSync("lib/district-encyclopedia.ts")) errors.push("L'encyclopédie documentée des douze districts est absente.");
 
-const pcDesktopStart = page.indexOf('{activeTab === "home" && (');
-const pcDesktopEnd = page.indexOf('{activeTab === "rules" && (', pcDesktopStart);
-const pcDesktopMarkup = page.slice(pcDesktopStart, pcDesktopEnd);
-const appMenuStart = page.indexOf('{activeTab === "dashboard" && (');
-const appMenuEnd = page.indexOf('{activeTab === "foundation" && (', appMenuStart);
-const appMenuMarkup = page.slice(appMenuStart, appMenuEnd);
 if (!page.includes('useState<Tab>("home")') ||
-    !pcDesktopMarkup.includes('aria-label="Bureau du PC"') ||
-    !pcDesktopMarkup.includes('onClick={() => navigateTo("dashboard")}>') ||
-    pcDesktopMarkup.includes("ARÈNE") ||
-    !appMenuMarkup.includes('aria-label="Accueil de l’application Hunger Games"') ||
-    !appMenuMarkup.includes('onClick={() => navigateTo("rules")}') ||
-    !appMenuMarkup.includes('onClick={() => navigateTo("district-guide")}') ||
-    !appMenuMarkup.includes('onClick={() => navigateTo("sponsors-guide")}') ||
-    !appMenuMarkup.includes('onClick={() => navigateTo("simulation")}') ||
-    !appMenuMarkup.includes("ARÈNE")) {
-  errors.push("Le bureau du PC doit rester un bureau distinct ; les rubriques du jeu, dont l’arène, doivent se trouver dans l’application Hunger Games.");
+    !page.includes('onClick={() => navigateTo("dashboard")}>') ||
+    !page.includes('onClick={() => navigateTo("rules")}>') ||
+    !page.includes('onClick={() => navigateTo("district-guide")}>') ||
+    !page.includes('onClick={() => navigateTo("arena-guide")}>') ||
+    !page.includes('onClick={() => navigateTo("sponsors-guide")}>')) {
+  errors.push("L'accueil doit présenter les cinq rubriques du PC, dont quatre guides documentaires.");
 }
 for (const reference of ["panem-reference-rules", "panem-reference-districts", "panem-reference-arena", "panem-reference-sponsors"]) {
   if (!page.includes(reference)) errors.push("Page documentaire manquante : " + reference + ".");
@@ -256,13 +246,9 @@ if (!bootMarkup.includes("DÉMARRAGE DU SYSTÈME") ||
 if (page.includes('<footer className="site-footer">')) {
   errors.push("Le pied de page répète la marque dans l'écran du jeu.");
 }
-const appMenuStartForDecorations = page.indexOf('{activeTab === "dashboard" && (');
-const appMenuEndForDecorations = page.indexOf('{activeTab === "foundation" && (', appMenuStartForDecorations);
-const appMenuForDecorations = page.slice(appMenuStartForDecorations, appMenuEndForDecorations);
-if (appMenuForDecorations.includes("panem-os-system-line") ||
-    appMenuForDecorations.includes("panem-os-information") ||
-    appMenuForDecorations.includes("ROM 50.01")) {
-  errors.push("Le menu de l’application Hunger Games contient encore les états et identifiants décoratifs supprimés.");
+if (page.includes("panem-os-system-line") || page.includes("panem-os-information") ||
+    page.includes("panem-os-status") || page.includes("ROM 50.01")) {
+  errors.push("Le menu principal contient encore les états et identifiants décoratifs supprimés.");
 }
 
 
@@ -671,40 +657,16 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 }
 
 
-/* Le bureau du PC reste distinct de l’application Hunger Games.
-   Les rubriques du jeu ne doivent apparaître qu’après l’ouverture de l’application. */
-const pcHomeStart = page.indexOf('{activeTab === "home" && (');
-const pcHomeEnd = page.indexOf('{activeTab === "rules" && (', pcHomeStart);
-const pcHomeMarkup = page.slice(pcHomeStart, pcHomeEnd);
-const hungerGamesMenuStart = page.indexOf('{activeTab === "dashboard" && (');
-const hungerGamesMenuEnd = page.indexOf('{activeTab === "foundation" && (', hungerGamesMenuStart);
-const hungerGamesMenuMarkup = page.slice(hungerGamesMenuStart, hungerGamesMenuEnd);
+/* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
+   les écrans de jeu activent ensuite leur propre habillage bleu. */
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);') ||
     !page.includes("gameExperience={isGameExperience}") ||
-    !pcHomeMarkup.includes('aria-label="Bureau du PC"') ||
-    !pcHomeMarkup.includes("BUREAU DU PC") ||
-    !pcHomeMarkup.includes("HUNGER GAMES") ||
-    pcHomeMarkup.includes("ARÈNE") ||
-    pcHomeMarkup.includes("RÈGLES") ||
-    pcHomeMarkup.includes("DISTRICTS") ||
-    pcHomeMarkup.includes("SPONSORS") ||
-    !pcHomeMarkup.includes('navigateTo("dashboard")') ||
-    !hungerGamesMenuMarkup.includes('aria-label="Accueil de l’application Hunger Games"') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("simulation")') ||
-    !hungerGamesMenuMarkup.includes("ARÈNE") ||
-    !page.includes('className="button button-primary arena-entry-action"') ||
-    page.includes('{hasPersonalSoloTribute && <button className="button button-primary arena-entry-action"') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("rules")') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("district-guide")') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("sponsors-guide")') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("foundation")') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("settings")') ||
-    !hungerGamesMenuMarkup.includes('navigateTo("home")') ||
+    !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
     !page.includes('activeTab !== "home" && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
-  errors.push("Le bureau du PC doit lancer l’application Hunger Games ; Arène et toutes les rubriques du jeu doivent rester dans son menu interne.");
+  errors.push("Le sélecteur Hunger Games doit reprendre le menu terminal, puis activer l'interface de jeu après le choix du mode.");
 }
 for (const token of [
   ".panem-terminal-station.is-game-interface",
@@ -850,18 +812,26 @@ if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/pane
   errors.push("Les styles dédiés de l’arène doivent être chargés après les styles généraux du terminal.");
 }
 
-
-/* Accès direct et séquence de déploiement du poste de contrôle de l'arène. */
-for (const token of [
-  'onClick={() => navigateTo("simulation")}',
-  'arena-entry-action',
-  'const [arenaEntryTransition, setArenaEntryTransition] = useState(false)',
-  'screenOverlay={introOverlay}',
-  ') : arenaEntryOverlay;',
-  'className="arena-entry-transition"',
-  'onClick={() => setArenaEntryTransition(false)}'
-]) {
-  if (!page.includes(token)) errors.push("Entrée de l’arène ou séquence de transition absente : " + token + ".");
+/* Accès au poste de contrôle réservé au Solo, menus historiques préservés. */
+const homeStart = page.indexOf('{activeTab === "home" && (');
+const homeEnd = page.indexOf('{activeTab === "rules" && (', homeStart);
+const homeMarkup = page.slice(homeStart, homeEnd);
+const dashboardStart = page.indexOf('{activeTab === "dashboard" && (');
+const dashboardEnd = page.indexOf('{activeTab === "foundation" && (', dashboardStart);
+const dashboardMarkup = page.slice(dashboardStart, dashboardEnd);
+if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
+    !homeMarkup.includes('navigateTo("arena-guide")') ||
+    homeMarkup.includes('navigateTo("simulation")') ||
+    !dashboardMarkup.includes('aria-label="Choix du mode de jeu"') ||
+    !dashboardMarkup.includes('switchGameMode("solo")') ||
+    dashboardMarkup.includes('navigateTo("simulation")') ||
+    dashboardMarkup.includes("ARÈNE") ||
+    !page.includes('{hasPersonalSoloTribute && <button className="button button-primary arena-entry-action"') ||
+    !page.includes('const [arenaEntryTransition, setArenaEntryTransition] = useState(false)') ||
+    !page.includes('screenOverlay={introOverlay}') ||
+    !page.includes(') : arenaEntryOverlay;') ||
+    !page.includes('className="arena-entry-transition"')) {
+  errors.push("Les menus d’origine doivent rester inchangés et l’entrée de l’arène doit être limitée au Solo.");
 }
 for (const token of [
   ".arena-entry-transition__radar",
