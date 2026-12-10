@@ -197,3 +197,220 @@
   .panem-terminal-station .panem-program-content .panem-os-panel { padding:15px 10px; }
   .panem-terminal-station .panem-program-content .panem-os-option { min-height:48px; }
 }
+
+
+/* Tributs — liste directe et épurée : portrait, nom, district et statut utile. */
+.panem-terminal-station .panem-program-content .tribute-terminal {
+  display:block;
+  width:100%;
+  max-width:none;
+  min-height:100%;
+  margin:0;
+  padding:clamp(10px,1.8vw,22px);
+  color:var(--terminal-phosphor);
+  background:transparent;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 10px;
+  padding:0 0 8px;
+  border-bottom:1px solid rgba(156,190,126,.38);
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-heading h1 {
+  margin:0;
+  color:#d5e4bd;
+  font:700 15px/1.2 "Courier New",monospace !important;
+  letter-spacing:.12em;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-heading > button {
+  min-height:31px;
+  padding:5px 12px;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-tools {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0 0 10px;
+  padding:0 0 9px;
+  border-bottom:1px solid rgba(156,190,126,.25);
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-tools .search-box {
+  flex:1 1 190px;
+  min-width:100px;
+  min-height:32px;
+  margin:0;
+  padding:3px 7px;
+  border:1px solid rgba(156,190,126,.42) !important;
+  border-radius:0 !important;
+  background:#020905 !important;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-tools .search-box input {
+  min-width:0;
+  min-height:24px;
+  padding:2px 4px;
+  border:0 !important;
+  outline:0;
+  color:#d5e4bd !important;
+  background:transparent !important;
+  font:10px/1.2 "Courier New",monospace !important;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-tools .search-box span {
+  color:#8ea67a !important;
+  font:12px "Courier New",monospace;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-tools select {
+  flex:0 1 175px;
+  min-width:120px;
+  min-height:32px;
+  padding:4px 7px;
+  border:1px solid rgba(156,190,126,.42) !important;
+  border-radius:0 !important;
+  color:#c2d6a5 !important;
+  background:#020905 !important;
+  font:9px/1.2 "Courier New",monospace !important;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-transfer {
+  position:relative;
+  flex:0 0 auto;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-transfer summary {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:4px 9px;
+  border:1px solid rgba(156,190,126,.42);
+  color:#8ea67a;
+  background:#061109;
+  cursor:pointer;
+  font:700 8px/1 "Courier New",monospace !important;
+  list-style:none;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-transfer summary::-webkit-details-marker { display:none; }
+.panem-terminal-station .panem-program-content .tribute-terminal-transfer[open] summary {
+  color:#071109;
+  background:#c2d6a5;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-transfer-menu {
+  position:absolute;
+  z-index:20;
+  top:calc(100% + 3px);
+  right:0;
+  display:grid;
+  min-width:112px;
+  gap:4px;
+  padding:5px;
+  border:1px solid rgba(156,190,126,.6);
+  background:#030a06;
+  box-shadow:0 5px 16px rgba(0,0,0,.4);
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-transfer-menu button {
+  justify-content:flex-start;
+  min-height:28px;
+  padding:4px 7px;
+  font-size:8px !important;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 14px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-top:1px solid rgba(156,190,126,.35);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-row {
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) auto auto 10px;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  margin:0;
+  padding:5px 4px;
+  border:0 !important;
+  border-bottom:1px solid rgba(156,190,126,.24) !important;
+  border-radius:0 !important;
+  color:#c2d6a5 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  text-align:left;
+  cursor:pointer;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-row:hover,
+.panem-terminal-station .panem-program-content .tribute-terminal-row:focus-visible {
+  outline:1px solid rgba(194,214,165,.65) !important;
+  outline-offset:-1px;
+  background:rgba(165,197,126,.09) !important;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-portrait {
+  display:block;
+  width:30px;
+  height:34px;
+  overflow:hidden;
+  border:1px solid rgba(156,190,126,.38);
+  background:#030a06;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-portrait img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:grayscale(.88) sepia(.1) contrast(1.05);
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-name {
+  overflow:hidden;
+  color:#dce7c7 !important;
+  font:700 10px/1.25 "Courier New",monospace !important;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-district {
+  color:#8ea67a !important;
+  font:700 7px/1.2 "Courier New",monospace !important;
+  letter-spacing:.025em;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-state {
+  color:#8a987b !important;
+  font:700 7px/1.2 "Courier New",monospace !important;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-state.is-selected { color:#d0ad70 !important; }
+.panem-terminal-station .panem-program-content .tribute-terminal-arrow {
+  color:#829873;
+  font:700 14px/1 "Courier New",monospace;
+  text-align:right;
+}
+.panem-terminal-station .panem-program-content .tribute-terminal-empty {
+  padding:18px 8px;
+  border-bottom:1px solid rgba(156,190,126,.25);
+  color:#8ea67a;
+  font:700 9px/1.4 "Courier New",monospace;
+  letter-spacing:.07em;
+}
+@media (max-width:760px) {
+  .panem-terminal-station .panem-program-content .tribute-terminal { padding:9px 7px; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-heading { margin-bottom:8px; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-tools { flex-wrap:wrap; gap:6px; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-tools .search-box { flex:1 1 100%; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-tools select { flex:1 1 auto; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-list { grid-template-columns:minmax(0,1fr); gap:0; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-row {
+    grid-template-columns:32px minmax(0,1fr) auto 9px;
+    min-height:46px;
+    gap:6px;
+  }
+  .panem-terminal-station .panem-program-content .tribute-terminal-district { grid-column:2; grid-row:2; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-name { grid-column:2; grid-row:1; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-state { grid-column:3; grid-row:1 / span 2; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-arrow { grid-column:4; grid-row:1 / span 2; }
+  .panem-terminal-station .panem-program-content .tribute-terminal-portrait { grid-column:1; grid-row:1 / span 2; width:28px; height:32px; }
+}

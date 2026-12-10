@@ -1230,72 +1230,92 @@ export default function Home() {
 
 
         {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content reaping-broadcast-studio">
-            <section className="reaping-poster" aria-label="Présentation officielle des tributs">
-              <div className="reaping-poster-copy">
-                <span className="reaping-poster-kicker">DOSSIER 03 · CÉRÉMONIE DE LA MOISSON</span>
-                <h2>Les visages de <em>la cinquantième.</em></h2>
-                <p>Chaque nom, chaque visage, chaque district : les candidats sont présentés au public de Panem.</p>
-                <div className="reaping-poster-stats">
-                  <span><b>{namedCount.toString().padStart(2, "0")}</b> IDENTIFIÉS</span>
-                  <span><b>{selectedCount.toString().padStart(2, "0")}</b> RETENUS</span>
-                  <span><b>{reserveCount.toString().padStart(2, "0")}</b> EN RÉSERVE</span>
-                </div>
-              </div>
-              {visibleTributes[0] ? (
-                <div className="reaping-feature" data-district={visibleTributes[0].district} style={{ "--district-accent": getDistrictProfile(visibleTributes[0].district).accent, "--district-deep": getDistrictProfile(visibleTributes[0].district).deep } as CSSProperties}>
-                  <div className="reaping-feature-portrait">{visibleTributes[0].portrait ? <img src={visibleTributes[0].portrait} alt="" /> : <img className="reaping-district-seal" src={getDistrictProfile(visibleTributes[0].district).emblem} alt={"Emblème du district " + visibleTributes[0].district} />}</div>
-                  <div className="reaping-feature-caption"><small>PREMIER DOSSIER À L’AFFICHE</small><strong>{visibleTributes[0].name || "Identité en attente"}</strong><span>DISTRICT {String(visibleTributes[0].district).padStart(2, "0")}</span></div>
-                </div>
-              ) : (
-                <div className="reaping-feature reaping-feature-empty"><span>50</span><small>REGISTRE EN ATTENTE</small></div>
-              )}
-              <span className="reaping-poster-stamp">ÉDITION<br />50</span>
-            </section>
-            <header className="reaping-casting-heading">
-              <div><span className="eyebrow">{isPlayer ? "TON INSCRIPTION AUX JEUX" : "REGISTRE OFFICIEL · DISTRIBUTION DES TRIBUTS"}</span><h1>{isPlayer ? <>Mon <em>personnage.</em></> : <>La sélection <em>officielle.</em></>}</h1><p>{isPlayer ? "Prépare ton portrait et ton dossier pour la cinquantième édition." : "Les portraits retenus par le Capitole et les fiches conservées en réserve."}</p></div>
-              <button className="button button-primary" onClick={addTribute} disabled={isPlayer ? Boolean(game.simulation) : game.tributes.length >= 48}>{isPlayer ? (playerTribute ? "✎ Modifier mon personnage" : "＋ Créer mon personnage") : "＋ Ajouter un tribut"}</button>
+          <div className="content reaping-broadcast-studio tribute-terminal">
+            <header className="tribute-terminal-heading">
+              <h1>{isPlayer ? "MON TRIBUT" : "TRIBUTS"}</h1>
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={addTribute}
+                disabled={isPlayer ? Boolean(game.simulation) : game.simulation?.status === "running" || game.tributes.length >= 48}
+              >
+                {isPlayer ? (playerTribute ? "MODIFIER" : "CRÉER") : "AJOUTER"}
+              </button>
             </header>
-            <div className="reaping-broadcast-tools">
-              <label className="search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un nom dans les dossiers…" /></label>
-              <select className="filter-select" value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)} aria-label="Filtrer par district">
-                <option value="all">Tous les districts</option>
-                {Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={String(index + 1)} key={index}>District {index + 1}</option>)}
+
+            <div className="tribute-terminal-tools">
+              <label className="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="RECHERCHER UN NOM"
+                  aria-label="Rechercher un tribut"
+                />
+              </label>
+              <select
+                className="filter-select"
+                value={districtFilter}
+                onChange={(event) => setDistrictFilter(event.target.value)}
+                aria-label="Filtrer par district"
+              >
+                <option value="all">TOUS LES DISTRICTS</option>
+                {Array.from({ length: DISTRICT_COUNT }, (_, index) => (
+                  <option value={String(index + 1)} key={index}>DISTRICT {String(index + 1).padStart(2, "0")}</option>
+                ))}
               </select>
-              <div className="toolbar-spacer" />
-              {!isPlayer && <>
-                <button className="button button-soft" onClick={exportTributes}>↓ Exporter les dossiers</button>
-                <button className="button button-soft" onClick={() => importInput.current?.click()}>↑ Importer</button>
-                <input ref={importInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={importTributes} />
-              </>}
+
+              {!isPlayer && (
+                <details className="tribute-terminal-transfer">
+                  <summary>OUTILS</summary>
+                  <div className="tribute-terminal-transfer-menu">
+                    <button className="button button-soft" type="button" onClick={exportTributes}>EXPORTER</button>
+                    <button className="button button-soft" type="button" onClick={() => importInput.current?.click()}>IMPORTER</button>
+                  </div>
+                </details>
+              )}
+              <input
+                ref={importInput}
+                className="visually-hidden"
+                type="file"
+                accept="application/json,.json"
+                onChange={importTributes}
+              />
             </div>
-            <div className="reaping-roster-line"><span><strong>{isPlayer ? (playerTribute?.name ? 1 : 0) : namedCount}</strong> / {isPlayer ? 1 : game.settings.tributeLimit} IDENTIFIÉS</span><span>{isPlayer ? (playerTribute ? "INSCRIPTION REÇUE" : "EN ATTENTE") : selectedCount + " RETENUS · " + reserveCount + " EN RÉSERVE · " + visibleTributes.length + " À L’ÉCRAN"}</span></div>
-            <div className="reaping-contact-sheet" aria-label="Portraits des tributs enregistrés">
-              {visibleTributes.map((tribute, index) => {
+
+            <div className="reaping-contact-sheet tribute-terminal-list" aria-label="Liste des tributs">
+              {visibleTributes.map((tribute) => {
                 const profile = getDistrictProfile(tribute.district);
                 return (
-                  <button className="reaping-contact-frame" key={tribute.id} data-district={tribute.district}
-                    style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
-                    onClick={() => openEditor(tribute)}>
-                    <span className="reaping-frame-number">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="reaping-frame-status">{tribute.selectedForGame ? (tribute.name ? "RETENU" : "À IDENTIFIER") : "RÉSERVE"}</span>
-                    <span className="reaping-frame-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <img className="reaping-district-seal" src={profile.emblem} alt={"Emblème du district " + tribute.district} />}</span>
-                    <span className="reaping-frame-lower">
-                      <span className="reaping-frame-district">DISTRICT {String(tribute.district).padStart(2, "0")} · {profile.signal}</span>
-                      <strong>{tribute.name || "Emplacement libre"}</strong>
-                      <small>{tribute.age} ans · {tribute.pronouns}</small>
-                      <span className="reaping-frame-aptitudes">{STAT_DEFINITIONS.slice(0, 4).map((stat) => <i key={stat.key} title={stat.label} style={{ "--aptitude-value": (tribute.stats[stat.key] * 10) + "%" } as CSSProperties}><b>{stat.key.slice(0, 1).toUpperCase()}</b></i>)}</span>
-                      <span className="reaping-frame-open">OUVRIR LE DOSSIER <b>→</b></span>
+                  <button
+                    className="reaping-contact-frame tribute-terminal-row"
+                    key={tribute.id}
+                    type="button"
+                    onClick={() => openEditor(tribute)}
+                    aria-label={`Modifier ${tribute.name || "le tribut sans nom"}, district ${tribute.district}`}
+                  >
+                    <span className="tribute-terminal-portrait">
+                      {tribute.portrait
+                        ? <img src={tribute.portrait} alt="" />
+                        : <img src={profile.emblem} alt="" />}
                     </span>
+                    <strong className="tribute-terminal-name">{tribute.name || "SANS NOM"}</strong>
+                    <span className="tribute-terminal-district">DISTRICT {String(tribute.district).padStart(2, "0")}</span>
+                    <span className={tribute.selectedForGame ? "tribute-terminal-state is-selected" : "tribute-terminal-state"}>
+                      {tribute.selectedForGame ? "RETENU" : "RÉSERVE"}
+                    </span>
+                    <span className="tribute-terminal-arrow" aria-hidden="true">›</span>
                   </button>
                 );
               })}
             </div>
-            {visibleTributes.length === 0 && <div className="reaping-empty-signal"><strong>AUCUN DOSSIER</strong><span>{isPlayer ? "Aucune inscription détectée. Crée ton dossier pour apparaître dans le registre de la Moisson." : "Aucun dossier ne correspond à la recherche."}</span></div>}
+
+            {visibleTributes.length === 0 && (
+              <div className="tribute-terminal-empty">
+                {isPlayer ? "AUCUN TRIBUT INSCRIT" : "AUCUN RÉSULTAT"}
+              </div>
+            )}
           </div>
-        )}
-
-
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
           <div className="content arena-live-studio">

@@ -173,10 +173,34 @@ if (page.includes("panem-os-system-line") || page.includes("panem-os-information
   errors.push("Le menu principal contient encore les états et identifiants décoratifs supprimés.");
 }
 
+
+const tributeMarkupStart = page.indexOf('className="content reaping-broadcast-studio tribute-terminal"');
+const tributeMarkupEnd = page.indexOf('activeTab === "simulation"', tributeMarkupStart);
+const tributeMarkup = page.slice(tributeMarkupStart, tributeMarkupEnd);
+for (const required of [
+  "tribute-terminal-heading", "tribute-terminal-tools", "tribute-terminal-list",
+  "tribute-terminal-portrait", "tribute-terminal-name", "tribute-terminal-district",
+  "tribute-terminal-state", "onClick={() => openEditor(tribute)}", "onClick={addTribute}",
+  "exportTributes", "importTributes", "districtFilter", "setSearch"
+]) {
+  if (!tributeMarkup.includes(required)) errors.push("Rubrique Tributs : élément utile absent (" + required + ").");
+}
+for (const removed of [
+  "reaping-poster", "reaping-feature", "reaping-poster-stats", "reaping-roster-line",
+  "reaping-frame-aptitudes", "reaping-frame-open", "PREMIER DOSSIER À L’AFFICHE",
+  "IDENTIFIÉS", "RETENUS", "EN RÉSERVE"
+]) {
+  if (tributeMarkup.includes(removed)) errors.push("Rubrique Tributs : information décorative encore présente (" + removed + ").");
+}
+const tributeHardwareStyles = readFileSync("app/interfaces/panem-computer-hardware.css", "utf8");
+for (const style of ["tribute-terminal-list", "tribute-terminal-row", "tribute-terminal-tools", "@media (max-width:760px)"]) {
+  if (!tributeHardwareStyles.includes(style)) errors.push("Style minimal de la rubrique Tributs absent (" + style + ").");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : coque CRT épurée, menu principal minimal et rubriques du jeu conservées.");
+  console.log("Contrôle réussi : rubrique Tributs simplifiée et actions de gestion conservées.");
 }
