@@ -338,9 +338,9 @@ export function parseGame(value: unknown): GameState {
       },
       traits: Array.isArray(item.traits) ? item.traits.filter((trait): trait is string => typeof trait === "string").slice(0, 3) : [],
       relations: Array.isArray(item.relations) ? item.relations.filter((relation) => relation && typeof relation.targetId === "string" && isRelationType(relation.type)) : [],
-      biography: Array.isArray(item.biography)
-        ? item.biography.filter((paragraph): paragraph is string => typeof paragraph === "string").slice(0, 32)
-        : undefined
+      ...(Array.isArray(item.biography) ? {
+        biography: item.biography.filter((paragraph): paragraph is string => typeof paragraph === "string").slice(0, 32)
+      } : {})
     } satisfies Tribute;
   });
 
