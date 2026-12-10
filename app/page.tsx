@@ -2661,9 +2661,7 @@ export default function Home() {
                     {Array.from({ length: 47 }, (_, index) => <option value={index + 2} key={index}>{index + 2} tributs</option>)}
                   </select>
                 </div>
-              ) : (
-                 
-              )}
+              ) : null}
               <div className="settings-row">
                 <div><strong>Narration automatique</strong></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.automaticProgression} onChange={(event) => updateSetting("automaticProgression", event.target.checked)} /><span /></label>
