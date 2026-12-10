@@ -212,10 +212,15 @@ if (!hardwareStyles.includes('grid-template-areas:"display" "controls"') ||
 const bootStart = page.indexOf('{introPhase === "boot" && (');
 const bootEnd = page.indexOf('{introPhase === "title" && (', bootStart);
 const bootMarkup = page.slice(bootStart, bootEnd);
+const bootLineCount = (bootMarkup.match(/className="panem-boot-line"/g) || []).length;
 if (!bootMarkup.includes("DÉMARRAGE DU SYSTÈME") ||
-    bootMarkup.includes("ROM 50.01") || bootMarkup.includes("TEST MÉMOIRE") ||
-    bootMarkup.includes("LECTEUR DE DONNÉES") || bootMarkup.includes("SIMULATION DE L’ARÈNE")) {
-  errors.push("L'animation de démarrage doit rester simple, sans faux diagnostics ni versions.");
+    !bootMarkup.includes("PANEM / TERMINAL CENTRAL") ||
+    !bootMarkup.includes("panem-boot-lines") ||
+    !bootMarkup.includes("panem-boot-progress") ||
+    !bootMarkup.includes("panem-boot-prompt") ||
+    bootLineCount !== 6 ||
+    !page.includes('setIntroPhase("title"), 5200')) {
+  errors.push("Le démarrage doit présenter une vraie séquence textuelle de terminal, six états successifs et un temps de chargement cohérent.");
 }
 if (page.includes('<footer className="site-footer">')) {
   errors.push("Le pied de page répète la marque dans l'écran du jeu.");
@@ -380,8 +385,16 @@ if (!page.includes("function skipIntro()") ||
 }
 if (!terminalGameStyles.includes("opacity:.72") ||
     !terminalGameStyles.includes("min-width:68px") ||
-    !terminalGameStyles.includes("font:700 7px/1 Arial,sans-serif")) {
-  errors.push("Le bouton Passer doit rester visuellement discret et compact.");
+    !terminalGameStyles.includes("font:700 7px/1 Arial,sans-serif") ||
+    !terminalGameStyles.includes("bottom:max(10px,env(safe-area-inset-bottom)) !important") ||
+    !terminalGameStyles.includes("top:auto !important")) {
+  errors.push("Le bouton Passer doit rester discret et se situer en bas à droite de la vitre.");
+}
+if (!terminalGameStyles.includes(".panem-boot-line:nth-child(6)") ||
+    !terminalGameStyles.includes("animation:panem-terminal-load 4.8s steps(24,end) forwards") ||
+    !terminalGameStyles.includes(".panem-boot-prompt") ||
+    !terminalGameStyles.includes("panem-terminal-prompt-in")) {
+  errors.push("L'animation de chargement doit révéler progressivement les lignes, la progression et le curseur du terminal.");
 }
 if (!terminalGameStyles.includes("panem-reference-gift-page") ||
     !terminalGameStyles.includes("panem-reference-gift-close") ||

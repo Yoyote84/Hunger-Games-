@@ -1839,8 +1839,9 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 /* Bouton de saut discret, réservé à la séquence vidéo initiale. */
 .intro-screen.crt-intro .crt-skip-button {
   position:absolute;
-  top:clamp(8px,1.2vw,13px);
-  right:clamp(8px,1.2vw,13px);
+  top:auto;
+  right:clamp(10px,1.5vw,17px);
+  bottom:clamp(10px,1.5vw,17px);
   z-index:30;
   display:inline-flex;
   align-items:center;
@@ -1874,11 +1875,188 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 }
 @media (pointer:coarse) {
   .intro-screen.crt-intro .crt-skip-button {
-    min-width:76px;
-    min-height:36px;
+    min-width:68px;
+    min-height:40px;
+    padding:5px 8px;
     opacity:.8;
   }
   .intro-screen.crt-intro .crt-entry-image-button {
     touch-action:manipulation;
+  }
+}
+
+
+/* Démarrage du terminal : séquence textuelle inspirée des vrais écrans de boot monochromes. */
+.panem-terminal-station .crt-intro .panem-boot-sequence {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:stretch;
+  gap:clamp(11px,2.1vh,20px);
+  padding:clamp(16px,3.8vw,42px);
+  color:#c8d8ae;
+  background:
+    repeating-linear-gradient(0deg,rgba(174,199,140,.035) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 42%,rgba(113,151,87,.09),transparent 68%),
+    #020703;
+  font:700 clamp(9px,1vw,12px)/1.45 "Courier New",monospace;
+  text-shadow:0 0 6px rgba(163,202,125,.22);
+}
+.panem-terminal-station .crt-intro .panem-boot-heading {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px 12px;
+  padding:0 0 9px;
+  border-bottom:1px solid rgba(176,204,143,.42);
+}
+.panem-terminal-station .crt-intro .panem-boot-heading strong {
+  color:#e1e9cf;
+  font:700 clamp(11px,1.45vw,16px)/1.3 "Courier New",monospace;
+  letter-spacing:.08em;
+}
+.panem-terminal-station .crt-intro .panem-boot-heading span {
+  color:#879b72;
+  font:700 clamp(7px,.72vw,9px)/1.3 "Courier New",monospace;
+  letter-spacing:.07em;
+}
+.panem-terminal-station .crt-intro .panem-boot-lines {
+  display:grid;
+  gap:clamp(6px,1.15vh,10px);
+  width:100%;
+}
+.panem-terminal-station .crt-intro .panem-boot-line {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:baseline;
+  gap:9px;
+  min-width:0;
+  color:#aebf94;
+  font:700 clamp(8px,.9vw,11px)/1.35 "Courier New",monospace;
+  letter-spacing:.015em;
+  white-space:nowrap;
+  opacity:0;
+  animation:panem-terminal-line-in .22s steps(4,end) forwards;
+}
+.panem-terminal-station .crt-intro .panem-boot-line:nth-child(1) { animation-delay:.16s; }
+.panem-terminal-station .crt-intro .panem-boot-line:nth-child(2) { animation-delay:.78s; }
+.panem-terminal-station .crt-intro .panem-boot-line:nth-child(3) { animation-delay:1.40s; }
+.panem-terminal-station .crt-intro .panem-boot-line:nth-child(4) { animation-delay:2.02s; }
+.panem-terminal-station .crt-intro .panem-boot-line:nth-child(5) { animation-delay:2.64s; }
+.panem-terminal-station .crt-intro .panem-boot-line:nth-child(6) { animation-delay:3.26s; }
+.panem-terminal-station .crt-intro .panem-boot-line span {
+  min-width:0;
+  overflow:hidden;
+  color:#aebf94;
+  text-overflow:ellipsis;
+}
+.panem-terminal-station .crt-intro .panem-boot-line b {
+  color:#d9e7bd;
+  font-weight:700;
+  letter-spacing:.03em;
+}
+.panem-terminal-station .crt-intro .panem-boot-progress {
+  height:7px;
+  overflow:hidden;
+  border:1px solid rgba(138,155,112,.82);
+  background:#101a10;
+  box-shadow:inset 0 0 4px rgba(0,0,0,.7);
+}
+.panem-terminal-station .crt-intro .panem-boot-progress i {
+  display:block;
+  width:0;
+  height:100%;
+  background:repeating-linear-gradient(90deg,#a9c487 0 7px,#809c63 7px 9px);
+  box-shadow:0 0 8px rgba(169,196,135,.4);
+  animation:panem-terminal-load 4.8s steps(24,end) forwards;
+}
+.panem-terminal-station .crt-intro .panem-boot-footer {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  color:#829775;
+  font:700 clamp(6px,.65vw,8px)/1.3 "Courier New",monospace;
+  letter-spacing:.06em;
+}
+.panem-terminal-station .crt-intro .panem-boot-prompt {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:13px;
+  color:#c8d8ae;
+  font:700 10px/1 "Courier New",monospace;
+}
+.panem-terminal-station .crt-intro .panem-boot-cursor {
+  display:inline-block;
+  width:7px;
+  height:11px;
+  vertical-align:middle;
+  background:#c9d9a9;
+  opacity:0;
+  animation:panem-terminal-cursor .8s steps(2,end) 3.7s infinite;
+}
+.panem-terminal-station .crt-intro .panem-boot-prompt {
+  animation:panem-terminal-prompt-in .2s steps(3,end) 3.62s both;
+}
+@keyframes panem-terminal-prompt-in {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .panem-terminal-station .crt-intro .panem-boot-sequence {
+    gap:clamp(8px,1.5vh,13px);
+    padding:14px 12px;
+  }
+  .panem-terminal-station .crt-intro .panem-boot-line {
+    font-size:clamp(7px,2.1vw,9px);
+    gap:5px;
+  }
+  .panem-terminal-station .crt-intro .panem-boot-heading strong {
+    font-size:clamp(10px,2.8vw,13px);
+  }
+  .panem-terminal-station .crt-intro .panem-boot-heading span {
+    font-size:6px;
+  }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station .crt-intro .panem-boot-sequence {
+    gap:6px;
+    padding:7px 14px;
+  }
+  .panem-terminal-station .crt-intro .panem-boot-lines { gap:3px; }
+  .panem-terminal-station .crt-intro .panem-boot-line { font-size:8px; }
+  .panem-terminal-station .crt-intro .panem-boot-heading { padding-bottom:5px; }
+  .panem-terminal-station .crt-intro .panem-boot-progress { height:5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .panem-terminal-station .crt-intro .panem-boot-line,
+  .panem-terminal-station .crt-intro .panem-boot-prompt {
+    opacity:1;
+    animation:none !important;
+  }
+  .panem-terminal-station .crt-intro .panem-boot-progress i {
+    width:100%;
+    animation:none !important;
+  }
+}
+
+/* Le bouton PASSER reste discret dans l'angle inférieur droit de la vitre. */
+.panem-terminal-station .crt-intro .crt-broadcast .crt-skip-button {
+  top:auto !important;
+  right:max(10px,env(safe-area-inset-right)) !important;
+  bottom:max(10px,env(safe-area-inset-bottom)) !important;
+  min-width:68px;
+  min-height:30px;
+  padding:5px 8px;
+  border:1px solid rgba(205,218,180,.28);
+  color:rgba(225,235,201,.68);
+  background:rgba(3,12,7,.38);
+  opacity:.72;
+}
+@media (pointer:coarse) {
+  .panem-terminal-station .crt-intro .crt-broadcast .crt-skip-button {
+    min-height:40px;
+    opacity:.8;
   }
 }

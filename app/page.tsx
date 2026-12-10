@@ -162,7 +162,7 @@ export default function Home() {
     }
 
     if (introPhase === "boot") {
-      const timeout = window.setTimeout(() => setIntroPhase("title"), 3000);
+      const timeout = window.setTimeout(() => setIntroPhase("title"), 5200);
       return () => window.clearTimeout(timeout);
     }
   }, [appearanceReady, computerPoweredOn, introEnabled, introVisible, introPhase]);
@@ -1973,8 +1973,26 @@ export default function Home() {
 
             {introPhase === "boot" && (
               <div className="panem-boot-sequence" role="status" aria-live="polite">
-                <div className="panem-boot-heading"><strong>DÉMARRAGE DU SYSTÈME</strong></div>
+                <div className="panem-boot-heading">
+                  <strong>DÉMARRAGE DU SYSTÈME</strong>
+                  <span>PANEM / TERMINAL CENTRAL</span>
+                </div>
+                <div className="panem-boot-lines">
+                  <div className="panem-boot-line"><span>NOYAU PANEM.SYS</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>INDEX DES ARCHIVES</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>REGISTRE DES 12 DISTRICTS</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>FICHIER DES TRIBUTS</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>MODULE DE L’ARÈNE</span><b>[ OK ]</b></div>
+                  <div className="panem-boot-line"><span>CONSOLE DU CAPITOLE</span><b>[ OK ]</b></div>
+                </div>
                 <div className="panem-boot-progress" aria-hidden="true"><i /></div>
+                <div className="panem-boot-footer">
+                  <span>CHARGEMENT DES MODULES SYSTÈME</span>
+                  <span>EN COURS</span>
+                </div>
+                <div className="panem-boot-prompt" aria-hidden="true">
+                  <span>PANEM &gt;</span><i className="panem-boot-cursor" />
+                </div>
               </div>
             )}
 
