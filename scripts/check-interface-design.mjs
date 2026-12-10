@@ -657,16 +657,38 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 }
 
 
-/* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
-   les écrans de jeu activent ensuite leur propre habillage bleu. */
+/* Le bureau du PC reste distinct de l’application Hunger Games.
+   Les rubriques du jeu ne doivent apparaître qu’après l’ouverture de l’application. */
+const pcHomeStart = page.indexOf('{activeTab === "home" && (');
+const pcHomeEnd = page.indexOf('{activeTab === "rules" && (', pcHomeStart);
+const pcHomeMarkup = page.slice(pcHomeStart, pcHomeEnd);
+const hungerGamesMenuStart = page.indexOf('{activeTab === "dashboard" && (');
+const hungerGamesMenuEnd = page.indexOf('{activeTab === "foundation" && (', hungerGamesMenuStart);
+const hungerGamesMenuMarkup = page.slice(hungerGamesMenuStart, hungerGamesMenuEnd);
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);') ||
     !page.includes("gameExperience={isGameExperience}") ||
-    !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
+    !pcHomeMarkup.includes('aria-label="Bureau du PC"') ||
+    !pcHomeMarkup.includes("BUREAU DU PC") ||
+    !pcHomeMarkup.includes("HUNGER GAMES") ||
+    pcHomeMarkup.includes("ARÈNE") ||
+    pcHomeMarkup.includes("RÈGLES") ||
+    pcHomeMarkup.includes("DISTRICTS") ||
+    pcHomeMarkup.includes("SPONSORS") ||
+    !pcHomeMarkup.includes('navigateTo("dashboard")') ||
+    !hungerGamesMenuMarkup.includes('aria-label="Accueil de l’application Hunger Games"') ||
+    !hungerGamesMenuMarkup.includes('navigateTo("simulation")') ||
+    !hungerGamesMenuMarkup.includes("ARÈNE") ||
+    !hungerGamesMenuMarkup.includes('navigateTo("rules")') ||
+    !hungerGamesMenuMarkup.includes('navigateTo("district-guide")') ||
+    !hungerGamesMenuMarkup.includes('navigateTo("sponsors-guide")') ||
+    !hungerGamesMenuMarkup.includes('navigateTo("foundation")') ||
+    !hungerGamesMenuMarkup.includes('navigateTo("settings")') ||
+    !hungerGamesMenuMarkup.includes('navigateTo("home")') ||
     !page.includes('activeTab !== "home" && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
-  errors.push("Le sélecteur Hunger Games doit reprendre le menu terminal, puis activer l'interface de jeu après le choix du mode.");
+  errors.push("Le bureau du PC doit lancer l’application Hunger Games ; Arène et toutes les rubriques du jeu doivent rester dans son menu interne.");
 }
 for (const token of [
   ".panem-terminal-station.is-game-interface",
