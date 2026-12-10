@@ -41,7 +41,9 @@ jobs:
         run: |
           test -f out/index.html
           test -f "out/media/Images fond.jpg"
-          test -s "out/media/Pc verrouillage/Rue-fond2.mp4"
+          for lock_video in Mort Mort1 Mort2 Mort3 Mort4 Mort5; do
+            test -s "out/media/Pc verrouillage/${lock_video}.mp4"
+          done
           for intro_video in Intro_HungerGames Panem Panem2 Panem3 Panem4 Panem5 Panem6; do
             test -s "out/media/Intro/${intro_video}.mp4"
           done

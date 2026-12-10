@@ -4,7 +4,7 @@ import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from
 import { compressPortrait } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
-import { chooseIntroVideo } from "@/lib/intro";
+import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
 import {
   createId,
@@ -69,6 +69,7 @@ export default function Home() {
   const [autoPaused, setAutoPaused] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
+  const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
   const [selectedSponsorGiftId, setSelectedSponsorGiftId] = useState("water_bottle");
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
@@ -628,6 +629,7 @@ export default function Home() {
     if (computerPoweredOn) return;
     setComputerPoweredOn(true);
     setIntroLeaving(false);
+    setPcLockVideoSrc(choosePcLockVideo());
     if (!introEnabled) {
       setIntroVisible(false);
       return;
@@ -1771,8 +1773,9 @@ export default function Home() {
             {introPhase === "title" && (
               <div className="crt-title-screen">
                 <video
+                  key={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
                   className="crt-title-video"
-                  src="/media/Pc%20verrouillage/Rue-fond2.mp4"
+                  src={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
                   autoPlay
                   loop
                   muted={!gameSoundEnabled}

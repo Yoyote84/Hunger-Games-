@@ -3,7 +3,7 @@ import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
-import { INTRO_VIDEO_PATHS, chooseIntroVideo } from "../lib/intro.ts";
+import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
@@ -249,6 +249,20 @@ test("les sept vidéos MP4 d'introduction sont toutes candidates au tirage aléa
   assert.equal(chooseIntroVideo(() => 0.999999), INTRO_VIDEO_PATHS[6]);
   assert.equal(chooseIntroVideo(() => -1), INTRO_VIDEO_PATHS[0]);
   assert.equal(chooseIntroVideo(() => Number.NaN), INTRO_VIDEO_PATHS[0]);
+});
+
+test("les six vidéos Mort du verrouillage sont candidates au tirage aléatoire", () => {
+  assert.equal(PC_LOCK_VIDEO_PATHS.length, 6);
+  assert.deepEqual(
+    PC_LOCK_VIDEO_PATHS.map((_, index) =>
+      choosePcLockVideo(() => index / PC_LOCK_VIDEO_PATHS.length)
+    ),
+    [...PC_LOCK_VIDEO_PATHS]
+  );
+  assert.equal(choosePcLockVideo(() => 0.999999), PC_LOCK_VIDEO_PATHS[5]);
+  assert.equal(choosePcLockVideo(() => -1), PC_LOCK_VIDEO_PATHS[0]);
+  assert.equal(choosePcLockVideo(() => Number.NaN), PC_LOCK_VIDEO_PATHS[0]);
+  assert.ok(PC_LOCK_VIDEO_PATHS.every((path) => path.startsWith("/media/Pc%20verrouillage/")));
 });
 
 

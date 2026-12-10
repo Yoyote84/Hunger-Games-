@@ -4,13 +4,16 @@ Les vidéos du lancement et de l'écran cathodique sont rangées dans des dossie
 
 ## Écran cathodique — titre et verrouillage
 
-Fichier actif :
+Les six vidéos de verrouillage sont rangées dans `public/media/Pc verrouillage/` :
 
-```text
-public/media/Pc verrouillage/Rue-fond2.mp4
-```
+- `Mort.mp4`
+- `Mort1.mp4`
+- `Mort2.mp4`
+- `Mort3.mp4`
+- `Mort4.mp4`
+- `Mort5.mp4`
 
-Le lecteur du titre utilise le chemin public `/media/Pc%20verrouillage/Rue-fond2.mp4`.
+Au démarrage du PC, le jeu en choisit une au hasard. Elle se lance automatiquement derrière le titre et tourne en boucle jusqu'à la fermeture de l'introduction ou au prochain arrêt du PC. À chaque nouvel allumage, un nouveau tirage est effectué.
 
 ## Introduction — vidéos de Panem
 
@@ -35,7 +38,7 @@ La liste utilisée par le tirage aléatoire se trouve dans `lib/intro.ts`. Chaqu
 ## Déploiement et vérification
 
 1. Vérifier la présence des sept vidéos dans `public/media/Intro/`.
-2. Vérifier la présence de `Rue-fond2.mp4` dans `public/media/Pc verrouillage/`.
+2. Vérifier la présence des six vidéos `Mort.mp4` à `Mort5.mp4` dans `public/media/Pc verrouillage/`.
 3. Le workflow GitHub Actions contrôle ces chemins pendant la construction.
 4. Après le déploiement Cloudflare Pages, tester la lecture réelle sur ordinateur et Android, en portrait et en paysage.
 

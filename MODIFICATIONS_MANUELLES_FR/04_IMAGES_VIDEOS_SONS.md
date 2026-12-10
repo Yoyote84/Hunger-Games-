@@ -53,6 +53,21 @@ Pour ajouter une vidéo d'introduction :
 
 **Règle importante :** ne fixe jamais `introVideoSrc` sur une vidéo précise et ne remplace pas le tirage aléatoire. Chaque joueur doit continuer à recevoir une sélection indépendante au chargement de sa page.
 
+## Vidéos de l'écran de verrouillage du PC
+
+Les six clips sont placés dans `public/media/Pc verrouillage/` :
+
+```text
+Mort.mp4
+Mort1.mp4
+Mort2.mp4
+Mort3.mp4
+Mort4.mp4
+Mort5.mp4
+```
+
+Le jeu utilise `choosePcLockVideo()` pour en choisir un au hasard à chaque allumage du PC. Le lecteur de l'écran-titre démarre automatiquement et utilise l'attribut `loop` pour recommencer la vidéo sans interruption. Le son reste commandé par le bouton sonore général de l'ordinateur.
+
 ## Son du canon
 
 Emplacement actuel :
