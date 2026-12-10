@@ -111,10 +111,36 @@ if (page.includes("cannonSoundEnabled") || page.includes("toggleCannonSound")) {
 if (!page.includes("function toggleGameSound()") || !page.includes("onToggleSound={toggleGameSound}")) {
   errors.push("Le bouton physique SON doit appeler l'interrupteur audio général.");
 }
+
+const terminalGameStyles = readFileSync("app/interfaces/panem-terminal-game.css", "utf8");
+if (!layout.includes('./interfaces/panem-terminal-game.css')) {
+  errors.push("La charte terminal globale n'est pas chargée après les styles des écrans.");
+}
+for (const token of [
+  "data-terminal-program", "hunger-games-workspace-nav",
+  "archive-station", "district-broadcast-station", "reaping-broadcast-studio",
+  "arena-live-studio", "multiplayer-content", "capitol-regie-studio",
+  "modal-backdrop", "editor-modal", "form-grid", "simulation-timeline"
+]) {
+  if (!terminalGameStyles.includes(token)) errors.push("Charte terminal incomplète : " + token + ".");
+}
+if (!page.includes('data-terminal-program="01 · ARCHIVES NATIONALES"') ||
+    !page.includes('data-terminal-program="02 · DISTRICTS DE PANEM"') ||
+    !page.includes('data-terminal-program="03 · REGISTRE DES TRIBUTS"') ||
+    !page.includes('data-terminal-program="04 · CONSOLE DE L’ARÈNE"') ||
+    !page.includes('data-terminal-program="06 · PARAMÈTRES SYSTÈME"') ||
+    !multiplayer.includes('data-terminal-program="05 · RÉSEAU NATIONAL"')) {
+  errors.push("Chaque rubrique doit être identifiée comme un programme du terminal Panem.");
+}
+if (!terminalGameStyles.includes("@media (max-width:760px)") ||
+    !terminalGameStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
+  errors.push("La charte terminal doit couvrir les formats téléphone portrait et paysage.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : terminal Panem sans répertoire latéral, avec bouton physique de démarrage et commande SON générale.");
+  console.log("Contrôle réussi : toutes les rubriques, sous-écrans, formulaires et fenêtres héritent de la charte terminal Panem.");
 }

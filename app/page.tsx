@@ -1185,7 +1185,7 @@ export default function Home() {
         )}
 
         {activeTab === "foundation" && (
-          <div className="content archive-station">
+          <div className="content archive-station" data-terminal-program="01 · ARCHIVES NATIONALES">
             <header className="archive-station-masthead">
               <div><span className="eyebrow">BASE DE DONNÉES · ARCHIVES DU CAPITOLE</span><h1>Les mémoires <em>de Panem.</em></h1><p>Registre officiel de la cinquantième Expiation.</p></div>
               <div className="archive-station-seal"><span>50</span><small>ÉDITION<br />NATIONALE</small></div>
@@ -1229,7 +1229,7 @@ export default function Home() {
 
 
         {activeTab === "districts" && (
-          <div className="content district-broadcast-station" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+          <div className="content district-broadcast-station" data-terminal-program="02 · DISTRICTS DE PANEM" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
             <header className="district-station-masthead">
               <div><span className="eyebrow">BASE DE DONNÉES · INDEX DES DISTRICTS</span><h1>Les douze <em>secteurs.</em></h1><p>Sélectionne un district pour consulter sa fiche et ses données officielles.</p></div>
               <div className="district-tuner-status"><i /> RÉCEPTION ACTIVE <b>02 / 12</b></div>
@@ -1287,7 +1287,7 @@ export default function Home() {
 
 
         {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content reaping-broadcast-studio">
+          <div className="content reaping-broadcast-studio" data-terminal-program="03 · REGISTRE DES TRIBUTS">
             <section className="reaping-poster" aria-label="Présentation officielle des tributs">
               <div className="reaping-poster-copy">
                 <span className="reaping-poster-kicker">DOSSIER 03 · CÉRÉMONIE DE LA MOISSON</span>
@@ -1355,7 +1355,7 @@ export default function Home() {
 
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content arena-live-studio">
+          <div className="content arena-live-studio" data-terminal-program="04 · CONSOLE DE L’ARÈNE">
             <section className="arena-broadcast-opening" data-biome={simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
                 <video
@@ -1627,7 +1627,7 @@ export default function Home() {
 
 
         {activeTab === "settings" && (
-          <div className="content capitol-regie-studio">
+          <div className="content capitol-regie-studio" data-terminal-program="06 · PARAMÈTRES SYSTÈME">
             <div className="page-heading">
               <div>
                 <div className="eyebrow">RÉGIE DU CAPITOLE · PARAMÈTRES DE L’ÉDITION</div>
