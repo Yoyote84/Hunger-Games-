@@ -1406,7 +1406,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   background: transparent !important;
 }
 .intro-screen.crt-intro .crt-entry-image {
-  filter: url(#crt-remove-green-emblem-background) drop-shadow(0 0 9px rgba(255, 215, 151, .16)) !important;
+  filter: url(#crt-remove-green-emblem-background) !important;
   background: transparent !important;
 }
 
