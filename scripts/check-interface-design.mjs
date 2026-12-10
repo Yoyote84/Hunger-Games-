@@ -501,7 +501,7 @@ if (terminalGameStyles.includes('content:"[F1]"') ||
 }
 
 
-/* Cohérence complète : accueil noir, tous les autres programmes sur le même tube bleu. */
+/* Cohérence complète : accueil noir, toutes les autres rubriques sur tube bleu. */
 const terminalScreenTabs = [
   "home", "dashboard", "foundation", "districts", "tributes",
   "simulation", "multiplayer", "settings", "rules",
@@ -551,16 +551,14 @@ for (const styleToken of [
   }
 }
 if (!unifiedTerminalStyles.includes(".panem-terminal-station:has(.panem-home-panel) .panem-computer-viewport") ||
-    !unifiedTerminalStyles.includes("#123b73 !important") ||
-    unifiedTerminalStyles.includes("background:#020704 !important")) {
-  errors.push("L'écran d'accueil et les rubriques doivent partager le même fond bleu.");
+    !unifiedTerminalStyles.includes("background:#020704 !important") ||
+    !unifiedTerminalStyles.includes("#123b73 !important")) {
+  errors.push("L'accueil doit rester noir et les autres rubriques doivent utiliser le tube bleu.");
 }
-if (!unifiedTerminalStyles.includes("background:var(--terminal-gold) !important") ||
-    !unifiedTerminalStyles.includes("-webkit-text-fill-color:#2c271f !important")) {
-  errors.push("La sélection dorée doit rester lisible dans tous les onglets et sous-onglets.");
+if (!unifiedTerminalStyles.includes("background:var(--terminal-unified-phosphor) !important") ||
+    !unifiedTerminalStyles.includes("-webkit-text-fill-color:var(--terminal-unified-ink) !important")) {
+  errors.push("La sélection inversée doit rester lisible dans tous les onglets et sous-onglets.");
 }
-
-
 
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
