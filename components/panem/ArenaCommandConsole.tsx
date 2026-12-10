@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
 
 type SimulationStatus = "idle" | "running" | "finished";
 type ConsoleTone = "system" | "input" | "success" | "error";
@@ -36,11 +36,10 @@ export default function ArenaCommandConsole(props: Props) {
     { id: 0, tone: "system", text: "PANEM ARENA CONTROL // CANAL 04 INITIALISÉ." },
     { id: 1, tone: "system", text: "Saisir HELP pour afficher les commandes." }
   ]);
-  const nextId = useRef(2);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  let nextLineId = 2;
 
   function write(tone: ConsoleTone, text: string) {
-    const id = nextId.current++;
+    const id = nextLineId++;
     setLines((current) => [...current, { id, tone, text }].slice(-8));
   }
 
@@ -65,6 +64,7 @@ export default function ArenaCommandConsole(props: Props) {
         if (props.status !== "idle") write("system", props.biomeName.toUpperCase() + " · " + props.climate.toUpperCase() + " · " + props.weather.toUpperCase());
         break;
       case "roster":
+      case "survivants":
         write("system", "REGISTRE : " + props.total + " TRIBUTS · " + props.alive + " ENCORE EN JEU.");
         break;
       case "events":
@@ -94,9 +94,14 @@ export default function ArenaCommandConsole(props: Props) {
         if (props.status !== "running") write("error", "AUCUNE SIMULATION ACTIVE.");
         else if (!props.canControl) write("error", "ACCÈS REFUSÉ : MODE OBSERVATEUR.");
         else if (!props.automaticProgression) write("error", "PROGRESSION AUTOMATIQUE DÉSACTIVÉE.");
-        else {
+        else if (command === "pause" && !props.paused) {
           props.onTogglePause();
-          write("success", command === "pause" && !props.paused ? "DÉFILEMENT MIS EN PAUSE." : "DÉFILEMENT RELANCÉ.");
+          write("success", "DÉFILEMENT MIS EN PAUSE.");
+        } else if (command !== "pause" && props.paused) {
+          props.onTogglePause();
+          write("success", "DÉFILEMENT RELANCÉ.");
+        } else {
+          write("system", props.paused ? "DÉFILEMENT DÉJÀ EN PAUSE." : "DÉFILEMENT DÉJÀ ACTIF.");
         }
         break;
       case "clear":
@@ -151,7 +156,6 @@ export default function ArenaCommandConsole(props: Props) {
       <form className="arena-terminal-console__prompt" onSubmit={submit}>
         <label htmlFor="arena-terminal-command">HG://ARENA<span aria-hidden="true">&gt;</span></label>
         <input
-          ref={inputRef}
           id="arena-terminal-command"
           type="text"
           value={value}
