@@ -264,17 +264,17 @@ if (!terminalGameStyles.includes(".panem-terminal-station:not(:has(.crt-intro))"
   errors.push("Le thème terminal des pages ne doit pas réduire les polices de l'introduction.");
 }
 const lockscreenTitleStyle = ".panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity";
-const blueSubnavRequired = [
-  "--hg-green:#c4d9f6",
-  "--reference-green:#dceaff",
-  "--reference-dim:#9bbbe6",
+const accessibleSubnavRequired = [
+  "--hg-green:#eadfc8",
+  "--reference-green:#fff1d2",
+  "--reference-dim:#dfcfad",
   ".panem-reference-panel .panem-reference-subnav button.is-active",
   "background:rgba(20,59,111,.72) !important",
-  "color:#071f44 !important",
+  "color:#2c271f !important",
   ".hunger-games-workspace-nav button.is-active"
 ];
-for (const required of blueSubnavRequired) {
-  if (!terminalGameStyles.includes(required)) errors.push("Les onglets et sous-écrans doivent utiliser le phosphore bleu du terminal (" + required + ").");
+for (const required of accessibleSubnavRequired) {
+  if (!terminalGameStyles.includes(required)) errors.push("Les onglets et sous-écrans doivent utiliser la nouvelle palette ivoire et or (" + required + ").");
 }
 if (terminalGameStyles.includes("--reference-green:#c2d6a5") ||
     terminalGameStyles.includes("rgba(165,197,126,.13)") ||
@@ -486,8 +486,8 @@ if (page.includes("panem-control-room-monitor-bank") ||
 const selectionContrastSelector = ':is(button,a,[role="button"]):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active)';
 if (!terminalGameStyles.includes(selectionContrastSelector) ||
     !terminalGameStyles.includes(selectionContrastSelector + " *") ||
-    !terminalGameStyles.includes("background:#b9d4fa !important") ||
-    !terminalGameStyles.includes("-webkit-text-fill-color:#071f44 !important") ||
+    !terminalGameStyles.includes("background:#ddbf7e !important") ||
+    !terminalGameStyles.includes("-webkit-text-fill-color:#2c271f !important") ||
     !terminalGameStyles.includes("body:has(.panem-terminal-station) .modal-backdrop button")) {
   errors.push("Les textes des boutons, districts et sous-écrans doivent conserver un contraste élevé dans tous les états de sélection, y compris les fenêtres.");
 }
