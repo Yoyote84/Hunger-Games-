@@ -256,6 +256,22 @@ if (!terminalGameStyles.includes("transform: scale(.92)") ||
   errors.push("Le titre et le sceau du verrouillage doivent conserver leur taille réduite.");
 }
 
+/* Anti-régression : les surfaces visibles des deux écrans cathodiques restent en 4:3. */
+if (!hardwareStyles.includes("--terminal-screen-height") ||
+    !hardwareStyles.includes("--terminal-screen-height) * 1.333333") ||
+    !hardwareStyles.includes('grid-template-areas: "display" "controls" !important') ||
+    !hardwareStyles.includes("orientation: portrait") ||
+    !hardwareStyles.includes("orientation: landscape")) {
+  errors.push("Le moniteur du PC doit conserver une surface 4:3 sur PC et Android.");
+}
+if (!terminalGameStyles.includes(".intro-screen.crt-intro .crt-tube {") ||
+    !terminalGameStyles.includes("min(86svh, 850px)") ||
+    !terminalGameStyles.includes("var(--intro-screen-rim)") ||
+    !terminalGameStyles.includes("width: 96vw !important") ||
+    !terminalGameStyles.includes(") * .75")) {
+  errors.push("L'écran CRT de l'introduction doit lui aussi rester au format 4:3.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);

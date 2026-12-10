@@ -1418,3 +1418,47 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .intro-screen.crt-intro .crt-entry-image-button {
   width: clamp(92px, 12vw, 156px) !important;
 }
+
+
+/* La séquence d'allumage utilise elle aussi une surface cathodique 4:3.
+   La largeur est calculée depuis la hauteur utile, sans bandes latérales ajoutées. */
+.intro-screen.crt-intro .crt-tube {
+  --intro-tube-padding: clamp(9px, 1.4vw, 18px);
+  --intro-tube-frame: clamp(9px, 1.5vw, 18px);
+  --intro-tube-footer: 42px;
+  --intro-screen-rim: 5px;
+  width: min(
+    96vw,
+    calc(
+      (min(86svh, 850px) - var(--intro-tube-footer)
+        - (2 * var(--intro-tube-padding))
+        - (2 * var(--intro-tube-frame))
+        - (2 * var(--intro-screen-rim))) * 1.333333
+      + (2 * var(--intro-tube-padding))
+      + (2 * var(--intro-tube-frame))
+      + (2 * var(--intro-screen-rim))
+    )
+  ) !important;
+  height: min(86svh, 850px) !important;
+  min-height: min(330px, 86svh) !important;
+  padding: var(--intro-tube-padding);
+  border-width: var(--intro-tube-frame);
+  grid-template-rows: minmax(0, 1fr) var(--intro-tube-footer);
+}
+
+/* Sur un téléphone tenu verticalement, le moniteur reste horizontal au format 4:3. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .intro-screen.crt-intro .crt-tube {
+    width: 96vw !important;
+    height: calc(
+      (96vw - (2 * var(--intro-tube-padding))
+        - (2 * var(--intro-tube-frame))
+        - (2 * var(--intro-screen-rim))) * .75
+      + var(--intro-tube-footer)
+      + (2 * var(--intro-tube-padding))
+      + (2 * var(--intro-tube-frame))
+      + (2 * var(--intro-screen-rim))
+    ) !important;
+    min-height: 0 !important;
+  }
+}

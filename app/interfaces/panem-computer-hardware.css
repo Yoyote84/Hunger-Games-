@@ -578,3 +578,104 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   overflow-y:auto !important;
   overscroll-behavior:contain;
 }
+
+
+/* Le vrai tube du PC est au format 4:3, quel que soit l'écran de l'appareil.
+   Le calcul tient compte des bordures, du bezel, de la plaque PANEM et de la base. */
+.panem-capitol-station.panem-computer-station.panem-terminal-station {
+  --terminal-case-pad: clamp(7px, 1.3vw, 16px);
+  --terminal-display-pad-top: clamp(7px, 1.2vw, 14px);
+  --terminal-display-pad-x: clamp(7px, 1.4vw, 16px);
+  --terminal-bezel-pad: clamp(7px, 1.15vw, 14px);
+  --terminal-base-height: clamp(68px, 10vh, 88px);
+  --terminal-screen-height: calc(
+    100dvh - (2 * var(--terminal-case-pad)) - 2px
+    - var(--terminal-base-height) - var(--terminal-display-pad-top)
+    - 3px - 23px - (2 * var(--terminal-bezel-pad)) - 10px
+  );
+  width: min(
+    100vw,
+    calc(
+      var(--terminal-screen-height) * 1.333333
+      + (2 * var(--terminal-display-pad-x))
+      + (2 * var(--terminal-bezel-pad))
+      + 14px + (2 * var(--terminal-case-pad)) + 2px
+    )
+  );
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--terminal-case-pad);
+  grid-template-rows: minmax(0, 1fr) var(--terminal-base-height) !important;
+  grid-template-areas: "display" "controls" !important;
+}
+.panem-terminal-station .panem-computer-display {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: var(--terminal-display-pad-top) var(--terminal-display-pad-x) 0;
+}
+.panem-terminal-station .panem-computer-bezel {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--terminal-bezel-pad);
+}
+
+/* En portrait, le moniteur reste un vrai 4:3 et se centre sur la hauteur disponible. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 900px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    --terminal-base-height: 74px;
+    --terminal-display-pad-top: 6px;
+    --terminal-display-pad-x: 4px;
+    --terminal-bezel-pad: 5px;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    padding: max(5px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom));
+    border: 7px solid #33372d;
+    grid-template-rows: auto var(--terminal-base-height) !important;
+    grid-template-areas: "display" "controls" !important;
+    align-content: center;
+  }
+  .panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-display {
+    width: 100%;
+    height: calc(
+      (100vw - 12px - 14px - (2 * var(--terminal-display-pad-x))
+        - (2 * var(--terminal-bezel-pad)) - 14px) * .75
+      + var(--terminal-display-pad-top) + 23px
+      + (2 * var(--terminal-bezel-pad)) + 13px
+    );
+  }
+  .panem-terminal-station .panem-computer-display {
+    padding: var(--terminal-display-pad-top) var(--terminal-display-pad-x) 0;
+  }
+}
+
+/* En paysage Android, le tube 4:3 se dimensionne sur la hauteur réelle du téléphone. */
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 1100px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    --terminal-case-pad: 4px;
+    --terminal-base-height: 68px;
+    --terminal-display-pad-top: 5px;
+    --terminal-display-pad-x: 5px;
+    --terminal-bezel-pad: 5px;
+    width: min(
+      100vw,
+      calc(
+        var(--terminal-screen-height) * 1.333333
+        + (2 * var(--terminal-display-pad-x))
+        + (2 * var(--terminal-bezel-pad))
+        + 14px + (2 * var(--terminal-case-pad)) + 2px
+      )
+    );
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    padding: var(--terminal-case-pad);
+    grid-template-rows: minmax(0, 1fr) var(--terminal-base-height) !important;
+    grid-template-areas: "display" "controls" !important;
+  }
+}
