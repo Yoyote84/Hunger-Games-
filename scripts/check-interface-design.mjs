@@ -110,8 +110,12 @@ if (!terminalShell.includes("panem-computer-control--sound") || !terminalShell.i
 if (terminalShell.includes("panem-computer-sidebar") || terminalShell.includes("RÉPERTOIRE") || terminalShell.includes("PROGRAMMES")) {
   errors.push("Le panneau Répertoire/Programmes doit être absent de la coque.");
 }
-if (!page.includes("gameSoundEnabled") || !page.includes("muted={!gameSoundEnabled}") || !page.includes("if (!gameSoundEnabled) return;")) {
-  errors.push("Le bouton SON de la coque doit contrôler les vidéos et les effets audio du jeu.");
+if (!page.includes("gameSoundEnabled") ||
+    !page.includes("muted={!gameSoundEnabled}") ||
+    !page.includes("media.volume = gameVolume / 100") ||
+    !page.includes("media.muted = !canPlaySound") ||
+    !page.includes("function changeGameVolume(delta: number)")) {
+  errors.push("Les commandes SON et VOL de la coque doivent contrôler les vidéos et les effets audio du jeu.");
 }
 if (page.includes("crt-sound-button") || page.includes("toggleIntroSound")) {
   errors.push("Aucun bouton SON secondaire ne doit apparaître dans l'écran du terminal.");
@@ -163,8 +167,9 @@ for (const removedElement of [
 }
 if (!terminalShell.includes("<span>PANEM</span>") ||
     !terminalShell.includes("<strong>SON</strong>") ||
-    !terminalShell.includes("<strong>DÉMARRAGE</strong>")) {
-  errors.push("La coque doit conserver une seule marque et les deux commandes physiques.");
+    !terminalShell.includes('{computerPoweredOn ? "ARRÊT" : "DÉMARRAGE"}') ||
+    !terminalShell.includes("panem-computer-volume-readout")) {
+  errors.push("La coque doit conserver sa marque, les commandes SON/VOL et l'interrupteur marche-arrêt.");
 }
 if (!hardwareStyles.includes('grid-template-areas:"display" "controls"') ||
     !hardwareStyles.includes("panem-computer-display-brand") ||
