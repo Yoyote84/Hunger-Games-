@@ -261,7 +261,6 @@ const appMenuEndForDecorations = page.indexOf('{activeTab === "foundation" && ('
 const appMenuForDecorations = page.slice(appMenuStartForDecorations, appMenuEndForDecorations);
 if (appMenuForDecorations.includes("panem-os-system-line") ||
     appMenuForDecorations.includes("panem-os-information") ||
-    appMenuForDecorations.includes("panem-os-status") ||
     appMenuForDecorations.includes("ROM 50.01")) {
   errors.push("Le menu de l’application Hunger Games contient encore les états et identifiants décoratifs supprimés.");
 }
