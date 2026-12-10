@@ -1748,10 +1748,7 @@ export default function Home() {
 
         {activeTab === "home" && (
           <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
-            <div className="panem-os-command-line">
-              <span className="panem-os-command-prompt">C:\&gt;</span> MENU
-            </div>
-            <nav className="panem-os-menu" aria-label="Menu principal">
+<nav className="panem-os-menu" aria-label="Menu principal">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques">
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("dashboard")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
@@ -1781,10 +1778,8 @@ export default function Home() {
         {activeTab === "rules" && (
           <article className="panem-reference-panel panem-reference-rules">
             <header className="panem-reference-header">
-              <span className="panem-reference-kicker">MANUEL DU JOUEUR · INDEX DES RÈGLES</span>
-              <h1>RÈGLES DU JEU</h1>
-              <p>Choisis un chapitre pour consulter uniquement les informations qui t'intéressent.</p>
-            </header>
+<h1>RÈGLES DU JEU</h1>
+</header>
             <nav className="panem-reference-subnav" aria-label="Chapitres des règles">
               {([["modes","Modes de jeu"],["tributes","Les tributs"],["phases","Déroulement"],["simulation","Simulation"],["victory","Victoire"]] as const).map(([id,label]) => <button key={id} type="button" className={rulesGuideSection===id?"is-active":""} aria-pressed={rulesGuideSection===id} onClick={()=>setRulesGuideSection(id)}>{label}</button>)}
             </nav>
@@ -1793,21 +1788,20 @@ export default function Home() {
             {rulesGuideSection==="phases" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 03 · CHRONOLOGIE</span><h2>Les phases d'une édition</h2><ol className="panem-reference-steps"><li><strong>Bain de sang</strong><span>La ruée initiale autour de la Cornucopia et les premiers choix des tributs.</span></li><li><strong>Journée</strong><span>Déplacements, rencontres, ressources, alliances et dangers.</span></li><li><strong>Nuit</strong><span>Repos, vigilance, blessures et rencontres dans l'obscurité.</span></li><li><strong>Ravitaillement</strong><span>Arrivée possible de colis et compétition autour des provisions.</span></li><li><strong>Finale</strong><span>Les derniers affrontements déterminent l'issue de l'édition.</span></li></ol></section>}
             {rulesGuideSection==="simulation" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 04 · MOTEUR DE JEU</span><h2>Une histoire qui évolue</h2><p>Les événements sont sélectionnés dans une bibliothèque de récits préécrits. Ils peuvent entraîner une élimination, une blessure, un soin, une alliance, la découverte d'une ressource ou la livraison d'un cadeau sponsor.</p><p>La progression automatique est activée par défaut : un événement est révélé toutes les 15 secondes. L'organisateur peut aussi mettre la narration en pause ou avancer manuellement.</p><p>Le terrain est choisi parmi douze biomes. Lorsque la météo dynamique est activée, les conditions possibles dépendent de l'environnement sélectionné.</p></section>}
             {rulesGuideSection==="victory" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 05 · FIN DE PARTIE</span><h2>Le dernier tribut</h2><p>La simulation se poursuit jusqu'à ce qu'un seul tribut soit déclaré vainqueur. Son identité et la chronologie complète des événements sont conservées dans la partie.</p><p>L'organisateur peut consulter l'historique ou réinitialiser une simulation terminée.</p></section>}
-            <footer className="panem-reference-footer">DOCUMENTATION JOUEUR · LES COMMANDES DE PARTIE SONT DANS HUNGER GAMES</footer>
-          </article>
+</article>
         )}
 
         {activeTab === "district-guide" && (
           <article className="panem-reference-panel panem-reference-districts">
-            <header className="panem-reference-header"><span className="panem-reference-kicker">WIKIPANEM · ENCYCLOPÉDIE TERRITORIALE</span><h1>LES 12 DISTRICTS</h1><p>Sélectionne un district, puis un chapitre de sa fiche. Les informations sont séparées selon leur degré de fiabilité.</p></header>
+            <header className="panem-reference-header"><h1>LES 12 DISTRICTS</h1></header>
             <div className="panem-reference-district-selector" role="group" aria-label="Sélectionner un district">
-              {DISTRICT_ENCYCLOPEDIA.map(entry => <button key={entry.district} type="button" className={districtWikiNumber===entry.district?"is-active":""} aria-pressed={districtWikiNumber===entry.district} onClick={()=>{setDistrictWikiNumber(entry.district);setDistrictWikiSection("identity");}}><strong>{String(entry.district).padStart(2,"0")}</strong><span>{entry.specialty}</span></button>)}
+              {DISTRICT_ENCYCLOPEDIA.map(entry => <button key={entry.district} type="button" className={districtWikiNumber===entry.district?"is-active":""} aria-pressed={districtWikiNumber===entry.district} onClick={()=>{setDistrictWikiNumber(entry.district);setDistrictWikiSection("identity");}}><strong>{String(entry.district).padStart(2,"0")}</strong></button>)}
             </div>
-            <div className="panem-reference-district-current"><span className="panem-reference-index">DOSSIER SÉLECTIONNÉ · DISTRICT {String(selectedDistrictWiki.district).padStart(2,"0")}</span><h2>{selectedDistrictWiki.title}</h2><p>{selectedDistrictWiki.summary}</p></div>
+            <div className="panem-reference-district-current"><h2>{selectedDistrictWiki.title}</h2></div>
             <nav className="panem-reference-subnav" aria-label="Chapitres du dossier du district">
               {DISTRICT_GUIDE_SECTIONS.map(section=><button key={section.id} type="button" className={districtWikiSection===section.id?"is-active":""} aria-pressed={districtWikiSection===section.id} onClick={()=>setDistrictWikiSection(section.id)}>{section.label}</button>)}
             </nav>
-            {districtWikiSection==="identity" && <section className="panem-reference-section"><span className="panem-reference-index">FICHE SIGNALÉTIQUE</span><h2>{selectedDistrictWiki.specialty}</h2><p>{selectedDistrictWiki.summary}</p><p>Cette spécialité décrit ce que le secteur fournit au Capitole et au reste de la nation.</p><div className="panem-reference-confidence"><strong>NIVEAU DE DOCUMENTATION</strong><span>Activité confirmée par le guide officiel Scholastic. Les détails complémentaires sont signalés dans chaque chapitre.</span></div></section>}
+            {districtWikiSection==="identity" && <section className="panem-reference-section"><span className="panem-reference-index">FICHE SIGNALÉTIQUE</span><h2>{selectedDistrictWiki.specialty}</h2><p>{selectedDistrictWiki.summary}</p><div className="panem-reference-confidence"><strong>NIVEAU DE DOCUMENTATION</strong><span>Activité confirmée par le guide officiel Scholastic. Les détails complémentaires sont signalés dans chaque chapitre.</span></div></section>}
             {districtWikiSection!=="identity" && districtWikiSection!=="sources" && <section className="panem-reference-section"><span className="panem-reference-index">DISTRICT {String(selectedDistrictWiki.district).padStart(2,"0")} · {DISTRICT_GUIDE_SECTIONS.find(section=>section.id===districtWikiSection)?.label.toUpperCase()}</span><h2>{selectedDistrictWiki[districtWikiSection].title}</h2>{selectedDistrictWiki[districtWikiSection].paragraphs.map((p,i)=><p key={i}>{p}</p>)}{selectedDistrictWiki[districtWikiSection].facts && <ul className="panem-reference-facts">{selectedDistrictWiki[districtWikiSection].facts?.map((fact,i)=><li key={i}>{fact}</li>)}</ul>}{selectedDistrictWiki[districtWikiSection].reliability && <div className="panem-reference-confidence"><strong>NOTE DE FIABILITÉ</strong><span>{selectedDistrictWiki[districtWikiSection].reliability}</span></div>}</section>}
             {districtWikiSection==="sources" && <section className="panem-reference-section"><span className="panem-reference-index">RÉFÉRENCES ET FIABILITÉ</span><h2>Sources du dossier</h2><p>Les romans et les documents éditoriaux officiels priment. Les wikis communautaires servent à retrouver des détails complémentaires, mais leurs estimations et interprétations ne sont pas toutes canoniques.</p><ul className="panem-reference-sources">{selectedDistrictWiki.sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a><span>{source.nature}</span></li>)}</ul></section>}
             <footer className="panem-reference-footer">WIKIPANEM · FICHE {String(selectedDistrictWiki.district).padStart(2,"0")} / 12 · CONSULTATION</footer>
@@ -1816,12 +1810,11 @@ export default function Home() {
 
         {activeTab === "arena-guide" && (
           <article className="panem-reference-panel panem-reference-arena">
-            <header className="panem-reference-header"><span className="panem-reference-kicker">PANEM · ENCYCLOPÉDIE DES ENVIRONNEMENTS</span><h1>L’ARÈNE</h1><p>Choisis un environnement, puis consulte sa présentation, ses ressources, ses dangers ou les conditions météo compatibles.</p></header>
+            <header className="panem-reference-header"><h1>L’ARÈNE</h1></header>
             <div className="panem-reference-district-selector panem-reference-biome-selector" role="group" aria-label="Sélectionner un environnement">
               {BIOME_LIBRARY.map((biome,index)=><button key={biome.id} type="button" className={arenaGuideBiome===biome.id?"is-active":""} aria-pressed={arenaGuideBiome===biome.id} onClick={()=>{setArenaGuideBiome(biome.id);setArenaGuideSection("overview");}}><strong>{String(index+1).padStart(2,"0")}</strong><span>{biome.name}</span></button>)}
             </div>
-            <div className="panem-reference-district-current"><span className="panem-reference-index">ENVIRONNEMENT SÉLECTIONNÉ</span><h2>{selectedArenaWikiBiome.name}</h2><p>{selectedArenaWikiBiome.climate}</p></div>
-            <nav className="panem-reference-subnav" aria-label="Chapitres de l'environnement">
+<nav className="panem-reference-subnav" aria-label="Chapitres de l'environnement">
               {([["overview","Présentation"],["resources","Ressources"],["hazards","Dangers"],["weather","Météo"]] as const).map(([id,label])=><button key={id} type="button" className={arenaGuideSection===id?"is-active":""} aria-pressed={arenaGuideSection===id} onClick={()=>setArenaGuideSection(id)}>{label}</button>)}
             </nav>
             {arenaGuideSection==="overview" && <section className="panem-reference-section"><span className="panem-reference-index">DESCRIPTION DU BIOME</span><h2>{selectedArenaWikiBiome.name}</h2><p>{selectedArenaWikiBiome.description}</p></section>}
@@ -1834,7 +1827,7 @@ export default function Home() {
 
         {activeTab === "sponsors-guide" && (
           <article className="panem-reference-panel panem-reference-sponsors">
-            <header className="panem-reference-header"><span className="panem-reference-kicker">CAPITOLE · ENCYCLOPÉDIE DES PARRAINAGES</span><h1>LES SPONSORS</h1><p>Choisis un chapitre pour comprendre les fonds, les règles d'envoi ou les objets disponibles.</p></header>
+            <header className="panem-reference-header"><h1>LES SPONSORS</h1></header>
             <nav className="panem-reference-subnav" aria-label="Chapitres des sponsors">
               {([["principles","Principe"],["funds","Crédits"],["delivery","Envois"],["catalog","Catalogue"]] as const).map(([id,label])=><button key={id} type="button" className={sponsorGuideSection===id?"is-active":""} aria-pressed={sponsorGuideSection===id} onClick={()=>setSponsorGuideSection(id)}>{label}</button>)}
             </nav>
@@ -1912,16 +1905,12 @@ export default function Home() {
                 )}
               </section>
             )}
-            <footer className="panem-reference-footer">GUIDE DES PARRAINAGES · CONSULTATION UNIQUEMENT</footer>
-          </article>
+</article>
         )}
 
         {activeTab === "dashboard" && (
           <section className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu">
-            <div className="panem-os-command-line">
-              <span className="panem-os-command-prompt">C:\&gt;</span> HUNGER GAMES
-            </div>
-            <nav className="panem-os-menu" aria-label="Choisir un mode de jeu">
+<nav className="panem-os-menu" aria-label="Choisir un mode de jeu">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Modes de jeu">
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
@@ -1981,11 +1970,11 @@ export default function Home() {
               </div>
             </section>
             <section className="archive-channel-guide">
-              <div className="archive-guide-heading"><span className="eyebrow">DOSSIERS CONSERVÉS</span><h2>Ouvrir un dossier</h2><p>Chaque module ouvre une section du système de gestion des Jeux.</p></div>
-              <button className="archive-program archive-program-reaping" type="button" onClick={() => navigateTo("tributes")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 03 · LA MOISSON</span><strong>Les tributs</strong><small>Portraits, inscriptions et dossiers individuels.</small><b>OUVRIR LE REGISTRE →</b></button>
-              <button className="archive-program archive-program-districts" type="button" onClick={() => navigateTo("districts")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 02 · PANEM</span><strong>Les districts</strong><small>Territoires, industries et données locales.</small><b>OUVRIR LE MODULE →</b></button>
-              <button className="archive-program archive-program-arena" type="button" onClick={() => navigateTo("simulation")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><small>Suivi de l’arène et chronologie des événements.</small><b>OUVRIR L’ARÈNE →</b></button>
-              <button className="archive-program archive-program-regie" type="button" onClick={() => navigateTo("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><small>Règlement, rythme et conditions de l’édition.</small><b>OUVRIR LA RÉGIE →</b></button>
+              <div className="archive-guide-heading"><h2>Dossiers</h2></div>
+              <button className="archive-program archive-program-reaping" type="button" onClick={() => navigateTo("tributes")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 03 · LA MOISSON</span><strong>Les tributs</strong><b>OUVRIR →</b></button>
+              <button className="archive-program archive-program-districts" type="button" onClick={() => navigateTo("districts")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 02 · PANEM</span><strong>Les districts</strong><b>OUVRIR →</b></button>
+              <button className="archive-program archive-program-arena" type="button" onClick={() => navigateTo("simulation")}><span className="archive-program-image" /><span className="archive-program-index">MODULE 04 · L’ARÈNE</span><strong>L’arène</strong><b>OUVRIR →</b></button>
+              <button className="archive-program archive-program-regie" type="button" onClick={() => navigateTo("settings")}><span className="archive-program-image" /><span className="archive-program-index">POSTE DE RÉGIE</span><strong>Les commandes</strong><b>OUVRIR →</b></button>
             </section>
             <footer className="archive-station-footer"><span>PANEM · ARCHIVES NATIONALES</span><span>ORDRE · PROSPÉRITÉ · UNITÉ</span></footer>
           </div>
@@ -1997,14 +1986,14 @@ export default function Home() {
             style={{ "--district-accent": getDistrictProfile(selectedDistrict).accent, "--district-deep": getDistrictProfile(selectedDistrict).deep } as CSSProperties}>
             <header className="district-station-masthead">
               <div><span className="eyebrow">ARCHIVES DE PANEM · REGISTRES PERSONNELS</span><h1>Registre des <em>tributs.</em></h1>
-                <p>Les personnages affectés et les fiches en attente restent dans deux registres indépendants.</p></div>
+</div>
               <div className="district-tuner-status"><i /> {districtSubTab === "dossier" ? "DOSSIER ACTIF" : "RÉSERVE"} <b>{String(registeredDistrictTributes.length + registeredReserveTributes.length).padStart(2, "0")} / 48</b></div>
             </header>
             <nav className="district-module-tabs" aria-label="Registres des personnages">
               <button type="button" className={districtSubTab === "dossier" ? "is-active" : ""} aria-pressed={districtSubTab === "dossier"}
-                onClick={() => { setDistrictSubTab("dossier"); setSelectedDistrictTributeId(null); }}>DOSSIER DES TRIBUTS</button>
+                onClick={() => { setDistrictSubTab("dossier"); setSelectedDistrictTributeId(null); }}>TRIBUTS</button>
               <button type="button" className={districtSubTab === "reserve" ? "is-active" : ""} aria-pressed={districtSubTab === "reserve"}
-                onClick={() => { setDistrictSubTab("reserve"); setSelectedDistrictTributeId(null); }}>TRIBUTS ENREGISTRÉS <span>{registeredReserveTributes.length}</span></button>
+                onClick={() => { setDistrictSubTab("reserve"); setSelectedDistrictTributeId(null); }}>RÉSERVE <span>{registeredReserveTributes.length}</span></button>
             </nav>
 
             {districtSubTab === "dossier" ? (
@@ -2027,7 +2016,7 @@ export default function Home() {
                 ) : (
                   <>
                     <header className="district-tribute-directory-heading"><div><span className="eyebrow">DOSSIER SOLO · PERSONNAGE PERSONNEL</span>
-                      <h2>Un seul personnage affecté.</h2><p>Le personnage personnel est affecté à un district. Les autres adversaires seront générés au lancement des Jeux.</p></div>
+                      <h2>Personnage affecté</h2></div>
                       <strong>{String(registeredDistrictTributes.length).padStart(2, "0")} <small>FICHE(S)</small></strong>
                     </header>
                     {registeredDistrictTributes.length > 0 ? (
@@ -2041,8 +2030,7 @@ export default function Home() {
                       ))}</div>
                     ) : (
                       <div className="district-tribute-directory-empty">
-                        AUCUN PERSONNAGE AFFECTÉ.
-                        <button className="button button-primary" type="button" onClick={() => createTributeInDistrict(selectedDistrict)}>CRÉER MON PERSONNAGE · DISTRICT {selectedDistrict}</button>
+                        AUCUN PERSONNAGE<button className="button button-primary" type="button" onClick={() => createTributeInDistrict(selectedDistrict)}>＋ CRÉER</button>
                       </div>
                     )}
                   </>
@@ -2051,9 +2039,8 @@ export default function Home() {
             ) : (
               <section className="district-reserve-station" aria-label="Tributs enregistrés en attente d'affectation">
                 <header className="district-tribute-directory-heading">
-                  <div><span className="eyebrow">RÉSERVE PERSONNELLE · AFFECTATION DIFFÉRÉE</span><h2>Tributs enregistrés.</h2>
-                    <p>Crée des fiches maintenant, puis affecte-les plus tard à un district. Elles ne prennent pas la place de ton personnage Solo tant qu'elles sont ici.</p></div>
-                  <button className="button button-primary" type="button" onClick={addReserveTribute} disabled={game.unassignedTributes.length + game.tributes.length >= 48}>＋ CRÉER UNE FICHE</button>
+                  <div><h2>Réserve</h2></div>
+                  <button className="button button-primary" type="button" onClick={addReserveTribute} disabled={game.unassignedTributes.length + game.tributes.length >= 48}>＋ CRÉER</button>
                 </header>
                 <div className="district-reserve-assign-bar">
                   <label>District d'affectation
@@ -2061,18 +2048,17 @@ export default function Home() {
                       {DISTRICT_PROFILES.map((profile) => <option key={profile.district} value={profile.district}>District {String(profile.district).padStart(2, "0")}</option>)}
                     </select>
                   </label>
-                  <span>{registeredReserveTributes.length} fiche(s) en attente · 48 places maximum dans les registres Solo et Réserve.</span>
-                </div>
+</div>
                 {registeredReserveTributes.length > 0 ? (
                   <div className="district-reserve-grid">{registeredReserveTributes.map((tribute) => (
                     <article className="district-reserve-card" key={tribute.id}>
                       <button className="district-reserve-identity" type="button" onClick={() => openEditor(tribute)} aria-label={"Modifier " + tribute.name}>
                         <span className="district-tribute-directory-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
-                        <strong>{tribute.name}</strong><small>{tribute.age} ans · District envisagé {String(tribute.district).padStart(2, "0")}</small>
+                        <strong>{tribute.name}</strong>
                       </button>
                       <div className="district-reserve-card-actions">
                         <button className="button button-soft" type="button" onClick={() => openEditor(tribute)}>MODIFIER</button>
-                        <button className="button button-primary" type="button" onClick={() => assignReserveTribute(tribute.id, selectedReserveDistrict)}>AFFECTER AU DISTRICT {selectedReserveDistrict}</button>
+                        <button className="button button-primary" type="button" onClick={() => assignReserveTribute(tribute.id, selectedReserveDistrict)}>AFFECTER</button>
                       </div>
                     </article>
                   ))}</div>
@@ -2086,18 +2072,15 @@ export default function Home() {
           <div className="content solo-district-roster">
             <header className="solo-district-roster-heading">
               <div>
-                <span className="eyebrow">MODE SOLO · PERSONNAGE DU JOUEUR</span>
-                <h1>Choisis ton <em>district.</em></h1>
-                <p>Tu crées ou déplaces un seul personnage personnel. Les autres tributs de l'arène seront générés automatiquement au lancement.</p>
-              </div>
+<h1>Choisis ton <em>district.</em></h1>
+</div>
               <div className="solo-district-roster-actions">
-                <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>DOSSIER DES TRIBUTS ↗</button>
-                <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>TRIBUTS ENREGISTRÉS ↗</button>
+                <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>REGISTRE ↗</button>
+                <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>RÉSERVE ↗</button>
               </div>
             </header>
             <div className="solo-district-roster-summary">
-              <span>{game.tributes.length ? "1 PERSONNAGE PERSONNEL AFFECTÉ" : "AUCUN PERSONNAGE PERSONNEL"}</span>
-              <span>24 OU 48 PARTICIPANTS · 2 OU 4 PAR DISTRICT</span>
+              <span>{game.tributes.length ? "PERSONNAGE 1 / 1" : "PERSONNAGE 0 / 1"}</span>
             </div>
             <div className="solo-district-roster-grid" aria-label="Sélectionner un district pour créer ou modifier un personnage">
               {DISTRICT_PROFILES.map((profile) => {
@@ -2122,8 +2105,7 @@ export default function Home() {
                 );
               })}
             </div>
-            <footer className="solo-district-roster-footer">LES DOSSIERS SONT CONSERVÉS SUR CET APPAREIL · LES PHOTOS SONT LES SEULES IDENTITÉS VISIBLES DANS LES CASES</footer>
-          </div>
+</div>
         )}
 
         {activeTab === "tributes" && gameMode === "multijoueur" && multiplayerSession && (
@@ -2232,449 +2214,10 @@ export default function Home() {
               </div>
               <div className="arena-opening-stamp"><b>{simulation ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation ? "JOUR EN COURS" : "BIOMES POSSIBLES"}</span></div>
             </section>
-            <div className="page-heading">
-              <div>
-                <div className="eyebrow">MODULE 04 · DONNÉES DE L’ARÈNE</div>
-                <h1>Le direct des <em>Jeux.</em></h1>
-                <p>Chaque partie reçoit une arène aléatoire : biome, météo, ressources et dangers influencent les événements préécrits.</p>
-              </div>
-              <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour à l'accueil</button>
-            </div>
-
-            {!simulation ? (
-              <div className="simulation-preflight">
-                <section className="panel-card simulation-launch-card">
-                  <span className="eyebrow">AVANT LE LANCEMENT</span>
-                  {gameMode === "solo" && !multiplayerSession ? (
-                    <>
-                      <h2>Choisis la taille de l'édition.</h2>
-                      <p>Ton personnage est le seul tribut personnel. Les autres sont générés localement, avec leurs propres identités, statistiques et biographies, sans être enregistrés dans tes registres.</p>
-                      <div className="quick-roster-choices" role="group" aria-label="Nombre d'adversaires générés">
-                        <button type="button" className={quickGeneratedCount === 23 ? "quick-roster-choice is-active" : "quick-roster-choice"} aria-pressed={quickGeneratedCount === 23} onClick={() => setQuickGeneratedCount(23)}>
-                          <strong>23</strong><span>TRIBUTS GÉNÉRÉS</span><small>24 au total · 2 par district</small>
-                        </button>
-                        <button type="button" className={quickGeneratedCount === 47 ? "quick-roster-choice is-active" : "quick-roster-choice"} aria-pressed={quickGeneratedCount === 47} onClick={() => setQuickGeneratedCount(47)}>
-                          <strong>47</strong><span>TRIBUTS GÉNÉRÉS</span><small>48 au total · 4 par district</small>
-                        </button>
-                      </div>
-                      <div className="simulation-readiness">
-                        <div className="readiness-count"><strong>{game.tributes.length ? "01" : "00"}</strong><span>/ 1 personnage personnel créé</span></div>
-                        <div className="readiness-track"><span style={{ width: game.tributes.length ? "100%" : "0%" }} /></div>
-                        <div className="readiness-note">{hasPersonalSoloTribute ? "Ton personnage est prêt. Les adversaires seront créés au lancement." : "Crée ton personnage dans l'un des douze districts avant de lancer les Jeux."}</div>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
-                      <p>Une arène parmi douze est tirée au sort à chaque lancement. Son climat, ses ressources et ses dangers orientent les événements. Le moteur déroule ensuite les phases des Jeux.</p>
-                      <div className="simulation-readiness">
-                        <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} participants nommés</span></div>
-                        <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
-                        <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
-                      </div>
-                    </>
-                  )}
-                  <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>
-                  <p className="simulation-local-note">Défilement automatique : un événement toutes les {game.settings.eventIntervalSeconds} secondes. La pause et le passage manuel restent disponibles. En multijoueur, l’organisateur pilote le direct et les autres membres reçoivent le même état en temps réel.</p>
-                </section>
-                <section className="panel-card simulation-rules-card">
-                  <span className="eyebrow">DÉROULEMENT PRÉVU</span>
-                  <div className="phase-preview"><b>01</b><div><strong>Bain de sang</strong><small>Ouverture et premiers événements</small></div></div>
-                  <div className="phase-preview"><b>02</b><div><strong>Journée</strong><small>Déplacements, ressources et rencontres</small></div></div>
-                  <div className="phase-preview"><b>03</b><div><strong>Nuit</strong><small>Repos, alliances et dangers</small></div></div>
-                  <div className="phase-preview"><b>04</b><div><strong>Ravitaillement</strong><small>Colis et affrontements périodiques</small></div></div>
-                  <div className="phase-preview"><b>05</b><div><strong>Finale</strong><small>Déclenchée automatiquement à trois survivants</small></div></div>
-                  <div className="simulation-rule-note"><strong>Arène vivante</strong><p>Les ressources peuvent rejoindre le sac d’un tribut. Les dangers du biome et la météo du jour rendent certains événements plus probables. Tous les textes restent préécrits.</p></div>
-                  <button className="arena-atlas-toggle" type="button" onClick={() => setBiomeAtlasOpen((open) => !open)} aria-expanded={biomeAtlasOpen}>
-                    {biomeAtlasOpen ? "Refermer l’atlas des 12 arènes" : "Explorer les 12 décors de l’arène"} <span>{biomeAtlasOpen ? "−" : "+"}</span>
-                  </button>
-                  {biomeAtlasOpen && (
-                    <div className="arena-biome-atlas">
-                      <div className="arena-biome-atlas-heading"><span className="eyebrow">ARCHIVES DES ENVIRONNEMENTS</span><small>Le biome est tiré au sort au lancement des Jeux.</small></div>
-                      <div className="arena-biome-atlas-grid">
-                        {BIOME_LIBRARY.map((biome, index) => (
-                          <article className="arena-biome-screen" key={biome.id} data-biome={biome.id}>
-                            <span>{String(index + 1).padStart(2, "0")} / 12</span>
-                            <strong>{biome.name}</strong>
-                            <small>{biome.climate}</small>
-                            <p>{biome.description}</p>
-                          </article>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </section>
-              </div>
-            ) : (
-              <>
-                <section className="simulation-command-panel panel-card">
-                  <div className="simulation-command-copy">
-                    <span className="eyebrow">{simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + String(simulation.day).padStart(2, "0") + " · " + getPhaseLabel(simulation.phase).toUpperCase()}</span>
-                    <h2>{simulation.status === "finished" ? "Le vainqueur est connu." : getPhaseLabel(simulation.phase) + " : la partie continue."}</h2>
-                    <p>{simulation.status === "finished" ? `La chronologie complète est conservée ${multiplayerSession ? "dans la partie partagée." : "dans l'historique local de cette partie."}` : game.settings.automaticProgression ? (autoPaused ? "La narration est en pause. Reprends le direct ou passe un événement." : `La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`) : "Le défilement automatique est désactivé : utilise le bouton pour révéler chaque événement."}</p>
-                  </div>
-                  <div className="simulation-command-actions">
-                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
-                    {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
-                    {(!multiplayerSession || multiplayerSession.role === "organisateur") && <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>}
-                  </div>
-                </section>
-
-                {simulation.status === "finished" && (
-                  <section className="simulation-winner panel-card">
-                    <span className="winner-seal">✦</span>
-                    <div><span className="eyebrow">VAINQUEUR DES JEUX</span><h2>{winnerTribute?.name ?? "Vainqueur inconnu"}</h2><p>District {winnerTribute?.district ?? "—"} · {simulation.events.length - 1} événements archivés</p></div>
-                  </section>
-                )}
-
-                <div className="simulation-metrics">
-                  <article className="metric-card"><span className="metric-caption">SURVIVANTS</span><div className="metric-value">{String(livingTributes.length).padStart(2, "0")}<small> / {simulation.roster.length}</small></div><div className="metric-foot">Tributs encore en vie</div></article>
-                  <article className="metric-card"><span className="metric-caption">ÉLIMINATIONS</span><div className="metric-value">{String(simulation.roster.filter((entry) => !entry.alive).length).padStart(2, "0")}</div><div className="metric-foot">Sorties de l'arène</div></article>
-                  <article className="metric-card"><span className="metric-caption">ALLIANCES</span><div className="metric-value">{String(simulation.alliances.length).padStart(2, "0")}</div><div className="metric-foot">Liens formés en jeu</div></article>
-                  <article className="metric-card"><span className="metric-caption">ÉVÉNEMENTS</span><div className="metric-value">{String(simulation.events.length - 1).padStart(2, "0")}</div><div className="metric-foot">Événements après le prologue</div></article>
-                </div>
-
-                <section className="panel-card simulation-arena-card" data-biome={simulation.arena.biomeId}>
-                  <div className="section-heading">
-                    <div><span className="eyebrow">CARTE DE L’ARÈNE · JOUR {simulation.day}</span><h2>{simulation.arena.arenaName}</h2></div>
-                    <span className="simulation-count">{simulation.arena.biomeName}</span>
-                  </div>
-                  <div className="simulation-arena-layout">
-                    <div className="simulation-arena-overview">
-                      <span className="arena-biome-stamp">✦</span>
-                      <p>{simulation.arena.description}</p>
-                      <div className="arena-facts"><span>Climat : {simulation.arena.climate}</span><span>{simulation.arena.resources.length} ressources identifiées</span><span>{simulation.arena.hazards.length} dangers signalés</span></div>
-                    </div>
-                    <div className="simulation-weather-card">
-                      <div className="simulation-weather-heading"><span className="weather-icon">{simulation.arena.weather.icon}</span><div><strong>{simulation.arena.weather.label}</strong><small>{simulation.arena.weatherEnabled ? "Météo du jour" : "Météo désactivée"}</small></div><b>{simulation.arena.weather.temperatureC}°C</b></div>
-                      <p>{simulation.arena.weather.description}</p>
-                      {simulation.arena.weatherHistory.length > 1 && <small className="weather-history-note">Dernier changement : jour {simulation.arena.weatherHistory[simulation.arena.weatherHistory.length - 1].day}</small>}
-                    </div>
-                  </div>
-                  <div className="arena-assets-grid">
-                    <div className="arena-assets-block">
-                      <div className="arena-assets-title"><strong>Ressources de l’arène</strong><span>À découvrir</span></div>
-                      {simulation.arena.resources.map((resource) => {
-                        const abundance = resource.abundance === "abondante" ? "Abondante" : resource.abundance === "rare" ? "Rare" : "Modérée";
-                        return <div className="arena-asset-row" key={resource.id}><span className="arena-asset-icon">◇</span><div><strong>{resource.label}</strong><small>{resource.description}</small></div><b>{abundance}</b></div>;
-                      })}
-                    </div>
-                    <div className="arena-assets-block">
-                      <div className="arena-assets-title"><strong>Dangers recensés</strong><span>Risques du terrain</span></div>
-                      {simulation.arena.hazards.map((hazard) => {
-                        const severity = hazard.severity === "extreme" ? "Extrême" : hazard.severity === "elevee" ? "Élevé" : "Modéré";
-                        return <div className="arena-asset-row hazard-row" key={hazard.id}><span className="arena-asset-icon">⚠</span><div><strong>{hazard.label}</strong><small>{hazard.description}</small></div><b>{severity}</b></div>;
-                      })}
-                    </div>
-                  </div>
-                  {simulation.arena.weatherHistory.length > 1 && <div className="arena-weather-history"><strong>Historique météo</strong>{simulation.arena.weatherHistory.map((entry) => <span key={entry.day}>J{entry.day} · {entry.weather.icon} {entry.weather.label}</span>)}</div>}
-                </section>
-
-                <section className="panel-card sponsor-drop-panel" aria-label="Envoyer un cadeau sponsor" data-district={mentorDistrict ?? "capitole"}
-                  style={{ "--district-accent": getDistrictProfile(mentorDistrict ?? 1).accent, "--district-deep": getDistrictProfile(mentorDistrict ?? 1).deep } as CSSProperties}>
-                  <div className="section-heading">
-                    <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
-                    <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
-                  </div>
-                  <p className="sponsor-drop-instructions">Chaque joueur choisit un seul district pour toute la partie. Tant qu'un tribut de ce district vit, le mentor ne peut soutenir que ce district.</p>
-                  {mentorDistrict === null ? (
-                    <div className="sponsor-district-choice">
-                      <label htmlFor="mentor-district-choice">CHOISIR MON DISTRICT DE MENTOR</label>
-                      <select id="mentor-district-choice" value="" onChange={(event) => void chooseMentorDistrict(event.target.value)}>
-                        <option value="">Sélectionner un district représenté…</option>
-                        {mentorDistrictChoices.map((district) => <option value={district} key={district}>District {district}</option>)}
-                      </select>
-                      <small>{multiplayerSession ? "Choix enregistré sur le serveur et verrouillé pour toute la partie." : "Choix verrouillé pour cette partie sur cet appareil."}</small>
-                    </div>
-                  ) : (
-                    <div className="sponsor-mentor-lock"><span>TON DISTRICT POUR CETTE PARTIE</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Tous les tributs de ton district sont éliminés." : mentorLivingCount + " tribut(s) encore vivant(s) dans ton district."} · Choix verrouillé</small></div>
-                  )}
-                  <div className="sponsor-budget-summary" aria-label="Réserve du mentor">
-                    <div className="sponsor-budget-cell sponsor-budget-primary"><span>FONDS DU DISTRICT {mentorDistrict ?? "—"}</span><strong>{mentorFund?.balance.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>Crédits disponibles pour ton mentorat</small></div>
-                    <div className="sponsor-budget-cell"><span>DÉJÀ DÉPENSÉ</span><strong>{mentorFund?.totalSpent.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>{mentorFund?.transferredOut.toLocaleString("fr-FR") ?? 0} transférés · {mentorFund?.transferredIn.toLocaleString("fr-FR") ?? 0} reçus</small></div>
-                    <div className="sponsor-budget-cell"><span>PROCHAIN SOUTIEN</span><strong>{mentorDistrictDead ? "Terminé" : mentorDistrict !== null ? "+" + nextSponsorFunding.toLocaleString("fr-FR") : "—"}</strong><small>{mentorDistrictDead ? "District éliminé" : "À l'ouverture du prochain jour"}</small></div>
-                  </div>
-                  {mentorDistrict !== null && (
-                    <>
-                      <div className="sponsor-gift-shelf-heading"><strong>{mentorDistrictDead ? "Aider les districts encore en jeu" : "Cadeaux finançables pour ton district"}</strong><span>{availableSponsorGifts.length} / {SPONSOR_GIFTS.length} disponibles</span></div>
-                      {availableSponsorGifts.length > 0 ? (
-                        <div className="sponsor-gift-shelf" role="group" aria-label="Choisir uniquement parmi les cadeaux finançables">
-                          {availableSponsorGifts.map((gift) => {
-                            const price = getSponsorGiftPrice(gift.id, simulation.day);
-                            const selected = selectedSponsorGift?.id === gift.id;
-                            return (
-                              <button type="button" className={selected ? "sponsor-gift-pick selected" : "sponsor-gift-pick"} key={gift.id} onClick={() => setSelectedSponsorGiftId(gift.id)} aria-pressed={selected}>
-                                <span>{gift.category.toUpperCase()}</span>
-                                <strong>{gift.name}</strong>
-                                <small>{price.toLocaleString("fr-FR")} crédits · jour {simulation.day}</small>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="sponsor-gift-unavailable">{mentorDistrictDead ? "Aucun cadeau n'est finançable avec ton solde restant." : "Aucun colis n'est actuellement abordable. Prochain soutien estimé : " + nextSponsorFunding.toLocaleString("fr-FR") + " crédits."}</div>
-                      )}
-                      {mentorDistrictDead && transferRecipientDistricts.length > 0 && (
-                        <div className="sponsor-transfer-panel">
-                          <div><strong>Transférer des crédits à un autre mentor</strong><small>Ton district étant éliminé, tu peux aider les survivants ou transférer des crédits à un autre mentor de la partie.</small></div>
-                          <div className="sponsor-transfer-controls">
-                            <select aria-label="Mentor destinataire" value={String(selectedTransferDistrict)} onChange={(event) => setTransferTargetDistrict(event.target.value)}>
-                              {transferRecipientDistricts.map((district) => <option value={district} key={district}>Mentor du District {district}</option>)}
-                            </select>
-                            <input aria-label="Montant à transférer" type="number" min="1" max={mentorFund?.balance ?? 0} step="1" value={transferCredits} onChange={(event) => setTransferCredits(event.target.value)} />
-                            <button type="button" onClick={() => void transferMentorCredits()} disabled={!selectedTransferDistrict || !Number.isSafeInteger(Number(transferCredits)) || Number(transferCredits) <= 0 || Number(transferCredits) > (mentorFund?.balance ?? 0)}>Transférer</button>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                  <div className="sponsor-map-heading">
-                    <div><span className="eyebrow">CARTE INTERACTIVE DE L'ARÈNE</span><h3>{mentorDistrictDead ? "Choisis un survivant d'un autre district" : "Touche un tribut de ton district"}</h3></div>
-                    <div className="sponsor-selected-gift"><span>COLIS SÉLECTIONNÉ</span>{selectedSponsorGift ? <><strong>{selectedSponsorGift.name}</strong><small>Coût : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits</small></> : <strong>Aucun colis finançable</strong>}</div>
-                  </div>
-                  <div className="sponsor-drop-map">
-                    {mentorEligibleTributes.map((tribute) => {
-                      const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
-                      const inventoryCount = status?.sponsorItems.length ?? 0;
-                      return (
-                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
-                          <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span className="sponsor-district-number">{String(tribute.district).padStart(2, "0")}</span>}</span>
-                          <strong>{tribute.name}</strong>
-                          <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>
-                          <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift ? "Toucher pour envoyer" : "Aucun cadeau abordable"}</em>
-                        </button>
-                      );
-                    })}
-                    {mentorDistrict === null && <p className="sponsor-map-empty">Choisis d'abord ton district de mentor.</p>}
-                    {mentorDistrict !== null && mentorEligibleTributes.length === 0 && <p className="sponsor-map-empty">Aucun tribut éligible ne peut recevoir de colis.</p>}
-                  </div>
-                  <p className="sponsor-drop-footnote">Les fonds sont séparés par district. Tant que ton district a des survivants, aucun autre district n'apparaît sur ta carte. Après son élimination complète, tu peux aider un autre survivant avec ton solde ou transférer des crédits à son mentor. Chaque parachute débite ton fonds et les autres districts gardent leur propre réserve.</p>
-                  {mentorDistrict !== null && simulation.sponsorship.transfers.filter((entry) => entry.fromDistrict === mentorDistrict || entry.toDistrict === mentorDistrict).slice(-3).map((entry) => (
-                    <div className="sponsor-transfer-history" key={entry.id}>
-                      {entry.fromDistrict === mentorDistrict ? "Transfert vers le District " + entry.toDistrict : "Transfert reçu du District " + entry.fromDistrict}
-                      {" · " + entry.amount.toLocaleString("fr-FR") + " crédits · Jour " + entry.day}
-                    </div>
-                  ))}
-                  {simulation.sponsorship.deliveries.length > 0 && (() => {
-                    const latest = simulation.sponsorship.deliveries[simulation.sponsorship.deliveries.length - 1];
-                    const recipient = simulationParticipants.find((tribute) => tribute.id === latest.tributeId);
-                    return <div className="sponsor-drop-latest"><strong>Dernière livraison</strong><span>🪂 {latest.giftName} → {recipient?.name ?? "Tribut"} · Jour {latest.day}</span></div>;
-                  })()}
-                </section>
-
-                <div className="simulation-columns">
-                  <section className="panel-card simulation-survivors">
-                    <div className="section-heading"><div><span className="eyebrow">ENCORE EN JEU</span><h2>Les survivants</h2></div><span className="simulation-count">{livingTributes.length} vivant(s)</span></div>
-                    <div className="survivor-grid">
-                      {livingTributes.map((tribute) => {
-                        const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
-                        const inventory = (status?.resources ?? []).map((resourceId) => simulation.arena.resources.find((resource) => resource.id === resourceId)?.label).filter(Boolean);
-                        const sponsorInventory = (status?.sponsorItems ?? []).map((giftId) => getSponsorGift(giftId)?.name).filter(Boolean);
-                        return <div className="survivor-item" key={tribute.id}>
-                          <div className="survivor-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
-                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span>{inventory.length > 0 && <small className="survivor-inventory">Sac : {inventory.join(" · ")}</small>}{sponsorInventory.length > 0 && <small className="survivor-inventory sponsor-inventory">Sponsors : {sponsorInventory.join(" · ")}</small>}</div>
-                          <span className={status?.condition === "blesse" ? "survivor-condition injured" : "survivor-condition"}>{status?.condition === "blesse" ? "Blessé" : "Indemne"}</span>
-                        </div>;
-                      })}
-                    </div>
-                  </section>
-
-                  <section className="panel-card simulation-alliances">
-                    <div className="section-heading"><div><span className="eyebrow">LIENS FORMÉS EN ARÈNE</span><h2>Les alliances</h2></div></div>
-                    {simulation.alliances.length ? simulation.alliances.map((alliance, index) => {
-                      const first = simulationParticipants.find((tribute) => tribute.id === alliance.memberIds[0]);
-                      const second = simulationParticipants.find((tribute) => tribute.id === alliance.memberIds[1]);
-                      return <div className="alliance-row" key={alliance.memberIds.join("-") + index}><span>✦</span><strong>{first?.name ?? "Tribut"} + {second?.name ?? "Tribut"}</strong><small>{alliance.formedAtSequence === 0 ? "Alliance déclarée avant les Jeux" : "Formée à l'événement " + alliance.formedAtSequence}</small></div>;
-                    }) : <p className="empty-inline">Aucune alliance n'a encore été formée.</p>}
-                  </section>
-                </div>
-
-                <section className="panel-card simulation-timeline">
-                  <div className="section-heading"><div><span className="eyebrow">ARCHIVES DE L'ARÈNE</span><h2>Chronologie des événements</h2></div><span className="simulation-count">{simulation.events.length} entrée(s)</span></div>
-                  <div className="event-timeline">
-                    {[...simulation.events].reverse().map((entry) => {
-                      const names = entry.participantIds.map((id) => simulationParticipants.find((tribute) => tribute.id === id)?.name).filter(Boolean);
-                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : entry.outcome === "ressource" ? "RESSOURCE" : entry.outcome === "cadeau_sponsor" ? "CADEAU SPONSOR" : "ÉVÉNEMENT";
-                      return <article className={"event-entry event-" + entry.outcome} key={entry.id}>
-                        <div className="event-index">{String(entry.sequence).padStart(2, "0")}</div>
-                        <div className="event-entry-main"><div className="event-meta"><span>JOUR {entry.day} · {getPhaseLabel(entry.phase)}</span><b>{outcomeLabel}</b></div><h3>{entry.title}</h3><p>{entry.text}</p><small>{names.join(" · ")}{entry.giftCost ? " · " + entry.giftCost.toLocaleString("fr-FR") + " crédits" : ""}</small>{entry.outcome === "cadeau_sponsor" && <span className="event-parachute-tag">✧ PARACHUTE ARGENTÉ · {entry.mentorName}</span>}</div>
-                      </article>;
-                    })}
-                  </div>
-                </section>
-              </>
-            )}
-          </div>
-        )}
-
-
-        {activeTab === "creative" && (
-          <section className="content creative-roster-station">
-            <header className="creative-station-heading">
-              <div><span className="eyebrow">MODE CRÉATIF · REGISTRE INDÉPENDANT</span><h1>Atelier <em>créatif.</em></h1>
-                <p>Crée autant de personnages que nécessaire, prépare ton groupe puis lance tes propres Jeux. Les personnages restent dans ce registre, même après leur élimination.</p></div>
-              <div className="creative-station-count"><strong>{String(game.creativeTributes.length).padStart(2, "0")}</strong><span> / 48 FICHES</span></div>
-            </header>
-            <div className="creative-roster-toolbar">
-              <div><span className="eyebrow">SÉLECTION DE L'ÉDITION</span><strong>{game.creativeTributes.filter((tribute) => tribute.selectedForGame).length} personnage(s) sélectionné(s)</strong>
-                <small>De 2 à 48 personnages peuvent participer. Les autres restent enregistrés en réserve Créative.</small></div>
-              <div className="creative-roster-actions">
-                <button className="button button-outline" type="button" onClick={() => navigateTo("creative-simulation")} disabled={!game.creativeSimulation}>REPRENDRE LE DIRECT</button>
-                <button className="button button-primary" type="button" onClick={addCreativeTribute} disabled={game.creativeTributes.length >= 48 || game.creativeSimulation?.status === "running"}>＋ CRÉER UN PERSONNAGE</button>
-              </div>
-            </div>
-            {game.creativeTributes.length > 0 ? (
-              <div className="creative-roster-grid">
-                {game.creativeTributes.map((tribute) => (
-                  <article className={tribute.selectedForGame ? "creative-tribute-card is-selected" : "creative-tribute-card"} key={tribute.id}>
-                    <button className="creative-tribute-identity" type="button" onClick={() => openEditor(tribute)} aria-label={"Modifier " + tribute.name}>
-                      <span className="creative-tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
-                      <span className="creative-tribute-name">{tribute.name}</span>
-                      <small>DISTRICT {String(tribute.district).padStart(2, "0")} · {tribute.age} ANS</small>
-                    </button>
-                    <div className="creative-tribute-card-footer">
-                      <label className="creative-tribute-toggle">
-                        <input type="checkbox" checked={tribute.selectedForGame} disabled={game.creativeSimulation?.status === "running"}
-                          onChange={(event) => setGame((current) => ({ ...current, creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: event.target.checked } : entry) }))} />
-                        <span>PARTICIPANT</span>
-                      </label>
-                      <span className="creative-tribute-state">{tribute.selectedForGame ? "RETENU" : "EN RÉSERVE"}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="creative-roster-empty"><span aria-hidden="true">♙</span><strong>Le registre Créatif est vide.</strong><p>Crée ton premier personnage. Tu pourras ensuite composer une édition entièrement personnalisée.</p>
-                <button className="button button-primary" type="button" onClick={addCreativeTribute}>CRÉER LE PREMIER PERSONNAGE</button></div>
-            )}
-            <footer className="creative-roster-footer">
-              <span>{game.creativeTributes.filter((tribute) => tribute.selectedForGame).length} RETENU(S) · {game.creativeTributes.length} PERSONNAGE(S) ENREGISTRÉ(S)</span>
-              <button className="button button-primary" type="button" onClick={launchCreativeSimulation}
-                disabled={game.creativeSimulation?.status === "running" || game.creativeTributes.filter((tribute) => tribute.selectedForGame).length < 2}>
-                LANCER LES JEUX CRÉATIFS <span>→</span>
-              </button>
-            </footer>
-            <p className="creative-roster-note">Les éliminations d'une partie Créative ne sont jamais ajoutées à Commémoration. Les personnages restent dans ton registre Créatif.</p>
-          </section>
-        )}
-
-        {activeTab === "creative-simulation" && (
-          <section className="content creative-live-studio">
-            {!game.creativeSimulation ? (
-              <div className="creative-live-empty">
-                <span className="eyebrow">MODE CRÉATIF · TRANSMISSION</span><h1>Aucun direct <em>créatif.</em></h1>
-                <p>Choisis les personnages qui participeront à l'édition dans ton registre Créatif.</p>
-                <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>OUVRIR LE REGISTRE CRÉATIF</button>
-              </div>
-            ) : (
-              <>
-                <header className="creative-live-heading">
-                  <div><span className="eyebrow">ARÈNE CRÉATIVE · {game.creativeSimulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + game.creativeSimulation.day}</span>
-                    <h1>{game.creativeSimulation.arena.arenaName}</h1>
-                    <p>{game.creativeSimulation.arena.description}</p></div>
-                  <span className="creative-live-total">{game.creativeSimulation.roster.filter((entry) => entry.alive).length} / {game.creativeSimulation.roster.length} VIVANTS</span>
-                </header>
-                <div className="creative-live-actions">
-                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← REGISTRE CRÉATIF</button>
-                  <button className="button button-primary" type="button" onClick={advanceCreativeGame} disabled={game.creativeSimulation.status !== "running"}>PASSER L'ÉVÉNEMENT →</button>
-                  {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setCreativeAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{creativeAutoPaused ? "REPRENDRE" : "PAUSE"}</button>}
-                  <button className="text-button" type="button" onClick={resetCreativeSimulation}>RÉINITIALISER</button>
-                </div>
-                {game.creativeSimulation.status === "finished" && (
-                  <section className="creative-live-winner">
-                    <span className="eyebrow">VAINQUEUR DE L'ÉDITION CRÉATIVE</span>
-                    <h2>{game.creativeSimulation.participantTributes.find((tribute) => tribute.id === game.creativeSimulation?.winnerTributeId)?.name ?? "Aucun vainqueur"}</h2>
-                    <p>Les personnages, y compris ceux éliminés, restent dans le registre Créatif.</p>
-                  </section>
-                )}
-                <div className="creative-live-columns">
-                  <section className="creative-live-roster">
-                    <div className="section-heading"><div><span className="eyebrow">ÉTAT DE L'ARÈNE</span><h2>Les tributs</h2></div></div>
-                    {game.creativeSimulation.participantTributes.map((tribute) => {
-                      const status = game.creativeSimulation?.roster.find((entry) => entry.tributeId === tribute.id);
-                      return <article className={status?.alive ? "creative-live-tribute" : "creative-live-tribute is-eliminated"} key={tribute.id}>
-                        <span className="creative-live-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
-                        <span><strong>{tribute.name}</strong><small>District {String(tribute.district).padStart(2, "0")} · {tribute.age} ans</small></span>
-                        <b>{status?.alive ? "VIVANT" : "ÉLIMINÉ"}</b>
-                      </article>;
-                    })}
-                  </section>
-                  <section className="creative-live-timeline">
-                    <div className="section-heading"><div><span className="eyebrow">CHRONOLOGIE</span><h2>Les événements</h2></div><span>{game.creativeSimulation.events.length}</span></div>
-                    {[...game.creativeSimulation.events].reverse().map((entry) => (
-                      <article className={"creative-live-event event-" + entry.outcome} key={entry.id}>
-                        <small>JOUR {entry.day} · {getPhaseLabel(entry.phase)} · {entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome.toUpperCase()}</small>
-                        <strong>{entry.title}</strong><p>{entry.text}</p>
-                      </article>
-                    ))}
-                  </section>
-                </div>
-                <footer className="creative-live-footer">REGISTRE CRÉATIF CONSERVÉ · AUCUN PERSONNAGE TRANSFÉRÉ EN COMMÉMORATION</footer>
-              </>
-            )}
-          </section>
-        )}
-
-        {activeTab === "memorial" && (
-          <section className="content memorial-station">
-            <header className="memorial-station-heading">
-              <div><span className="eyebrow">PANTHÉON DES DISTRICTS · PERSONNAGES PERSONNELS</span><h1>Commémoration.</h1>
-                <p>Ce lieu conserve tes personnages personnels du Solo classique et les tributs que tu as inscrits en Multijoueur. Les adversaires des autres joueurs, les adversaires générés et les personnages Créatifs n'y figurent pas.</p></div>
-              <span className="memorial-station-total"><strong>{String(memorialRecords.length).padStart(2, "0")}</strong><small>HISTOIRE(S)</small></span>
-            </header>
-            <nav className="memorial-district-selector" aria-label="Filtrer les commémorations par district">
-              {DISTRICT_PROFILES.map((profile) => {
-                const count = memorialRecords.filter((entry) => entry.district === profile.district).length;
-                return <button key={profile.district} type="button" className={selectedMemorialDistrict === profile.district ? "is-active" : ""}
-                  aria-pressed={selectedMemorialDistrict === profile.district} onClick={() => { setSelectedMemorialDistrict(profile.district); setSelectedMemorialId(null); }}>
-                  <strong>{String(profile.district).padStart(2, "0")}</strong><span>{count} MÉMOIRE(S)</span>
-                </button>;
-              })}
-            </nav>
-            {selectedMemorial ? (
-              <article className="memorial-record-page">
-                <button className="memorial-back" type="button" onClick={() => setSelectedMemorialId(null)}>← RETOUR AUX PERSONNAGES DU DISTRICT {String(selectedMemorialDistrict).padStart(2, "0")}</button>
-                <div className="memorial-record-layout">
-                  <div className="memorial-record-portrait">{selectedMemorial.tribute.portrait ? <img src={selectedMemorial.tribute.portrait} alt={"Portrait de " + selectedMemorial.tribute.name} /> : <span aria-hidden="true">♙</span>}</div>
-                  <div className="memorial-record-copy">
-                    <span className="eyebrow">DOSSIER COMMÉMORATIF · {selectedMemorial.origin === "multijoueur" ? "MULTIJOUEUR" : "SOLO CLASSIQUE"} · DISTRICT {String(selectedMemorial.district).padStart(2, "0")}</span>
-                    <h2>{selectedMemorial.tribute.name}</h2>
-                    <p className="memorial-record-meta">{selectedMemorial.tribute.age} ANS · JOUR {selectedMemorial.day} · {getPhaseLabel(selectedMemorial.phase).toUpperCase()}</p>
-                    <div className="memorial-record-circumstance"><strong>{selectedMemorial.eventTitle}</strong><p>{selectedMemorial.eventText}</p></div>
-                    <div className="district-tribute-traits">{selectedMemorial.tribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>
-                    <div className="district-tribute-biography-text">{(selectedMemorial.tribute.biography ?? []).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-                    <div className="district-tribute-stats">{STAT_DEFINITIONS.map((stat) => <div key={stat.key}><span>{stat.label}</span><strong>{selectedMemorial.tribute.stats[stat.key]}<small>/10</small></strong></div>)}</div>
-                  </div>
-                </div>
-              </article>
-            ) : memorialForDistrict.length > 0 ? (
-              <div className="memorial-gallery">
-                <header><span className="eyebrow">DISTRICT {String(selectedMemorialDistrict).padStart(2, "0")}</span><h2>Ceux dont le nom demeure.</h2><p>{getDistrictProfile(selectedMemorialDistrict).industry}</p></header>
-                <div className="memorial-gallery-grid">{memorialForDistrict.map((record) => (
-                  <button className="memorial-gallery-card" key={record.id} type="button" onClick={() => setSelectedMemorialId(record.id)}>
-                    <span className="memorial-gallery-portrait">{record.tribute.portrait ? <img src={record.tribute.portrait} alt="" /> : "♙"}</span>
-                    <strong>{record.tribute.name}</strong><small>{record.origin === "multijoueur" ? "MULTI" : "SOLO"} · JOUR {record.day} · {record.tribute.age} ANS</small>
-                  </button>
-                ))}</div>
-              </div>
-            ) : (
-              <div className="memorial-empty"><span aria-hidden="true">✦</span><strong>Aucune commémoration dans ce district.</strong><p>Ton personnage personnel du Solo ou un tribut que tu as inscrit comme joueur en Multijoueur pourra rejoindre ce registre après son élimination.</p></div>
-            )}
-          </section>
-        )}
-
-        {activeTab === "settings" && (
-          <div className="content capitol-regie-studio">
-            <div className="page-heading">
-              <div>
-                <div className="eyebrow">RÉGIE DU CAPITOLE · PARAMÈTRES DE L’ÉDITION</div>
-                <h1>Paramètres du <em>terminal.</em></h1>
-                <p>Les valeurs initiales du projet sont conservees ici.</p>
-              </div>
-            </div>
+            <div className="page-heading"><h1>Paramètres</h1></div>
 
             <section className="regie-console-hero" aria-label="État de la régie">
-              <div className="regie-console-title"><span>CENTRE DE CONTRÔLE · CAPITOLE</span><strong>CONSOLE DE GESTION</strong><small>ÉDITION 50 · PANEM</small></div>
+              <div className="regie-console-title"><strong>RÉGLAGES</strong></div>
               <div className="regie-instruments">
                 <div className="regie-instrument"><span>TRIBUTS PRÉVUS</span><strong>{String(game.settings.tributeLimit).padStart(2, "0")}</strong><i style={{ "--meter-value": Math.min(100, game.settings.tributeLimit / 48 * 100) + "%" } as CSSProperties} /></div>
                 <div className="regie-instrument"><span>SECTEURS</span><strong>12</strong><i style={{ "--meter-value": "100%" } as CSSProperties} /></div>
@@ -2686,71 +2229,60 @@ export default function Home() {
             <section className="regie-control-board">
               {gameMode === "multijoueur" ? (
                 <div className="settings-row">
-                  <div><strong>Nombre de tributs</strong><p>Choisis un groupe de 2 à 48 personnages pour cette édition multijoueur. Les autres fiches restent en réserve.</p></div>
+                  <div><strong>Nombre de tributs</strong></div>
                   <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value))}>
                     {Array.from({ length: 47 }, (_, index) => <option value={index + 2} key={index}>{index + 2} tributs</option>)}
                   </select>
                 </div>
               ) : (
                 <div className="settings-row">
-                  <div><strong>Format des Jeux Solo</strong><p>Le Solo rapide se règle juste avant le lancement : 24 participants avec 2 par district, ou 48 avec 4 par district. Un seul personnage personnel est enregistré.</p></div>
-                  <div className="setting-value">24 / 48 · 2 / 4 PAR DISTRICT</div>
+                  
                 </div>
               )}
-              <div className="settings-row">
-                <div><strong>Districts de Panem</strong><p>Les 12 districts restent fixes. En Solo classique, un seul personnage personnel est affecté. En Créatif, plusieurs personnages peuvent appartenir au même district.</p></div>
-                <div className="setting-value">12 districts</div>
-              </div>
-              <div className="settings-row">
+<div className="settings-row">
                 <div><strong>Generation de l'arene</strong><p>Une arene sera tiree aleatoirement pour chaque partie.</p></div>
                 <div className="setting-value">Aleatoire</div>
               </div>
-              <div className="settings-row">
-                <div><strong>Mortalite</strong><p>Frequence standard des eliminations et des dangers.</p></div>
-                <div className="setting-value">Normale</div>
-              </div>
-              <div className="settings-row">
-                <div><strong>Narration automatique</strong><p>Les événements se succèdent sans clic. Tu peux suspendre le direct ou passer un événement immédiatement.</p></div>
+<div className="settings-row">
+                <div><strong>Narration automatique</strong></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.automaticProgression} onChange={(event) => updateSetting("automaticProgression", event.target.checked)} /><span /></label>
               </div>
               <div className="settings-row">
-                <div><strong>Intervalle entre les événements</strong><p>Un délai plus long laisse le temps de lire chaque scène. Le réglage initial est de 15 secondes.</p></div>
+                <div><strong>Intervalle</strong></div>
                 <select className="filter-select setting-select" value={game.settings.eventIntervalSeconds} onChange={(event) => updateSetting("eventIntervalSeconds", Number(event.target.value))}>
                   {[8, 10, 12, 15, 20, 30, 45, 60].map((seconds) => <option value={seconds} key={seconds}>{seconds} secondes</option>)}
                 </select>
               </div>
               <div className="settings-row">
-                <div><strong>Meteo dynamique</strong><p>La meteo influencera l'arene et certains evenements.</p></div>
+                <div><strong>Météo</strong></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.weather} onChange={(event) => updateSetting("weather", event.target.checked)} /><span /></label>
               </div>
               <div className="settings-row">
-                <div><strong>Sauvegarde sur cet appareil</strong><p>Conserve les fiches dans le navigateur actuel. Ce n'est pas encore une sauvegarde en ligne.</p></div>
+                <div><strong>Sauvegarde locale</strong></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.autoSave} onChange={(event) => updateSetting("autoSave", event.target.checked)} /><span /></label>
               </div>
-              <div className="settings-note"><strong>Textes des événements</strong><p>Les textes des evenements seront rediges a l'avance. Le moteur selectionnera les textes compatibles par tirage aleatoire, sans generation de texte ni appel a une API d'IA.</p></div>
-            </section>
+</section>
 
             <section className="regie-picture-board">
               <div className="section-heading">
-                <div><span className="eyebrow">IDENTITÉ DE LA TRANSMISSION</span><h2>L’habillage de Panem</h2></div>
+                <div><h2>Apparence</h2></div>
                 <button className="text-button" type="button" onClick={resetAppearance}>Restaurer les valeurs initiales</button>
               </div>
 
               <div className="appearance-block">
                 <strong>Choisir un canal visuel</strong>
-                <p>Les couleurs changent immediatement pour te permettre de comparer les styles.</p>
-                <div className="theme-choices">
+<div className="theme-choices">
                   <button type="button" className={siteTheme === "capitole" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("capitole")}>
                     <span className="theme-preview theme-preview-capitole"><i /><i /><i /></span>
-                    <b>Capitol TV</b><small>Propagande, ivoire et bronze</small>
+                    <b>Capitol TV</b>
                   </button>
                   <button type="button" className={siteTheme === "district" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("district")}>
                     <span className="theme-preview theme-preview-district"><i /><i /><i /></span>
-                    <b>District 12</b><small>Charbon, olive et cuivre</small>
+                    <b>District 12</b>
                   </button>
                   <button type="button" className={siteTheme === "arena" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("arena")}>
                     <span className="theme-preview theme-preview-arena"><i /><i /><i /></span>
-                    <b>Arène botanique</b><small>Sauge, végétation et sable</small>
+                    <b>Arène botanique</b>
                   </button>
                 </div>
               </div>
@@ -2759,8 +2291,7 @@ export default function Home() {
                 <div className="appearance-field appearance-field--fixed-identity">
                   <span>Identité de l’écran de verrouillage</span>
                   <strong>L’EXPIATION</strong>
-                  <small>Le sceau Panem d’origine est conservé.</small>
-                </div>
+</div>
                 <label className="appearance-field color-field">
                   <span>Couleur d'accent personnalisee</span>
                   <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
@@ -2771,8 +2302,7 @@ export default function Home() {
                 <div><strong>Video d'ouverture</strong><p>Afficher la sequence du Capitole a chaque chargement du site.</p></div>
                 <label className="switch"><input type="checkbox" checked={introEnabled} onChange={(event) => setIntroEnabled(event.target.checked)} /><span /></label>
               </div>
-              <p className="appearance-local-note">Ces preferences sont actuellement sauvegardees sur cet appareil et dans ce navigateur. Elles ne changent pas encore l'apparence des autres visiteurs. Le reglage commun a tous sera ajoute avec les comptes et les sauvegardes partagees.</p>
-            </section>
+</section>
 
           </div>
         )}
@@ -2786,29 +2316,29 @@ export default function Home() {
             style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties}
             role={gameMode === "solo" ? "region" : "dialog"} aria-modal={gameMode === "solo" ? undefined : true} aria-labelledby="editor-title">
             <div className="modal-header">
-              <div><span className="eyebrow">{isPlayer ? "TON PERSONNAGE · INSCRIPTION MULTIJOUEUR" : "ARCHIVE PANEM · DISTRICT " + String(draft.district).padStart(2, "0")}</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
+              <div><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
               <button className="close-button" onClick={() => setDraft(null)} aria-label={gameMode === "solo" ? "Retour aux districts" : "Fermer"}>{gameMode === "solo" ? "↩" : "×"}</button>
             </div>
             <div className="editor-body">
               <div className="editor-identity">
                 <div className="editor-portrait">{draft.portrait ? <img src={draft.portrait} alt="Portrait du tribut" /> : <span>♙</span>}</div>
-                <div><strong>Portrait du tribut</strong><p>Recadrage obligatoire au format carré 1:1 avant sauvegarde.</p><button className="button button-soft" type="button" onClick={() => portraitInput.current?.click()}>Choisir une image</button>
+                <div><strong>Portrait</strong><button className="button button-soft" type="button" onClick={() => portraitInput.current?.click()}>Choisir</button>
                   <input ref={portraitInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePortrait} />
                   {draft.portrait && <button className="remove-portrait" type="button" onClick={() => updateDraftField("portrait", "")}>Retirer le portrait</button>}
                 </div>
               </div>
 
               <div className="form-grid">
-                <label className="field field-wide">Nom du personnage<input autoFocus value={draft.name} onChange={(event) => updateDraftField("name", event.target.value)} placeholder="Ex. Katniss Everdeen" maxLength={48} /></label>
-                <label className="field">Age<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
+                <label className="field field-wide">Nom<input autoFocus value={draft.name} onChange={(event) => updateDraftField("name", event.target.value)} placeholder="Ex. Katniss Everdeen" maxLength={48} /></label>
+                <label className="field">Âge<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
                 <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
                 <label className="field">Pronoms<input value={draft.pronouns} onChange={(event) => updateDraftField("pronouns", event.target.value)} placeholder="il/elle" maxLength={24} /></label>
-                {!isPlayer && <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Inclure dans la prochaine partie</strong><small>Décoche pour garder ce personnage en réserve, sans le supprimer.</small></span></label>}
-                <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Personnalite, histoire, apparence, motivations..." rows={3} maxLength={600} /></label>
+                {!isPlayer && <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Participer aux Jeux</strong></span></label>}
+                <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Histoire, apparence, motivations…" rows={3} maxLength={600} /></label>
               </div>
 
               <div className="editor-section">
-                <div className="editor-section-heading"><div><span className="eyebrow">APTITUDES</span><h3>Statistiques</h3></div><span>De 0 a 10</span></div>
+                <div className="editor-section-heading"><h3>Statistiques</h3></div>
                 <div className="stat-editor">
                   {STAT_DEFINITIONS.map((stat) => (
                     <label className="stat-control" key={stat.key}>
@@ -2820,29 +2350,29 @@ export default function Home() {
               </div>
 
               <div className="editor-section">
-                <div className="editor-section-heading"><div><span className="eyebrow">PERSONNALITE</span><h3>Traits de caractere</h3></div><span>{draft.traits.length} / 3</span></div>
+                <div className="editor-section-heading"><h3>Traits <small>{draft.traits.length}/3</small></h3></div>
                 <div className="trait-list">{draft.traits.map((trait) => <button type="button" key={trait} onClick={() => updateDraftField("traits", draft.traits.filter((entry) => entry !== trait))}>{trait} <b>×</b></button>)}</div>
-                <div className="inline-add"><input value={traitInput} onChange={(event) => setTraitInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTrait(); } }} placeholder="Ajouter un trait (ex. Loyal)" maxLength={32} /><button className="button button-soft" type="button" onClick={addTrait} disabled={draft.traits.length >= 3}>Ajouter</button></div>
+                <div className="inline-add"><input value={traitInput} onChange={(event) => setTraitInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTrait(); } }} placeholder="Ajouter un trait" maxLength={32} /><button className="button button-soft" type="button" onClick={addTrait} disabled={draft.traits.length >= 3}>Ajouter</button></div>
               </div>
 
               <div className="editor-section">
-                <div className="editor-section-heading"><div><span className="eyebrow">LIENS ENTRE PERSONNAGES</span><h3>Relations</h3></div><span>{draft.relations.length} relation(s)</span></div>
+                <div className="editor-section-heading"><h3>Relations <small>{draft.relations.length}</small></h3></div>
                 <div className="relation-list">
                   {draft.relations.map((relation) => {
                     const target = editorRelationshipTributes.find((tribute) => tribute.id === relation.targetId);
                     return <div className="relation-item" key={relation.targetId}><span>{target?.name || "Tribut sans nom"}</span><small>{RELATION_LABELS[relation.type]}</small><button type="button" onClick={() => updateDraftField("relations", draft.relations.filter((entry) => entry.targetId !== relation.targetId))} aria-label="Supprimer la relation">×</button></div>;
                   })}
-                  {draft.relations.length === 0 && <p className="empty-inline">Aucune relation ajoutee pour le moment.</p>}
+                  {draft.relations.length === 0 && <p className="empty-inline">Aucune relation.</p>}
                 </div>
                 <div className="relation-add">
                   <select value={relationshipTarget} onChange={(event) => setRelationshipTarget(event.target.value)}>
-                    <option value="">Choisir un tribut</option>
+                    <option value="">Personnage</option>
                     {editorRelationshipTributes.filter((tribute) => tribute.id !== draft.id && tribute.name.trim()).map((tribute) => <option key={tribute.id} value={tribute.id}>{tribute.name}</option>)}
                   </select>
                   <select value={relationshipType} onChange={(event) => setRelationshipType(event.target.value as RelationType)}>
                     <option value="alliance">Alliance</option><option value="amitie">Amitie</option><option value="rivalite">Rivalite</option><option value="famille">Famille</option>
                   </select>
-                  <button className="button button-soft" type="button" onClick={addRelationship} disabled={!relationshipTarget}>Lier</button>
+                  <button className="button button-soft" type="button" onClick={addRelationship} disabled={!relationshipTarget}>Ajouter</button>
                 </div>
               </div>
 
