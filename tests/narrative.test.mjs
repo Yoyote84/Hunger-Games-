@@ -32,14 +32,15 @@ function seededRandom(seed) {
   };
 }
 
-test("le moteur accepte de 2 à 48 tributs et refuse les groupes hors limites", () => {
-  assert.throws(() => startSimulation(makeTributes(1)), /entre 2 et 48/);
-  assert.throws(() => startSimulation(makeTributes(49)), /entre 2 et 48/);
+test("le moteur accepte de 2 à 84 tributs et refuse les groupes hors limites", () => {
+  assert.throws(() => startSimulation(makeTributes(1)), /entre 2 et 84/);
+  assert.throws(() => startSimulation(makeTributes(85)), /entre 2 et 84/);
   assert.equal(startSimulation(makeTributes(2)).roster.length, 2);
   assert.equal(startSimulation(makeTributes(48)).roster.length, 48);
+  assert.equal(startSimulation(makeTributes(84)).roster.length, 84);
 });
 test("le lancement crée le nombre exact de survivants et un prologue préécrit", () => {
-  for (const count of [2, 4, 12, 24, 48]) {
+  for (const count of [2, 4, 12, 24, 48, 84]) {
     const state = startSimulation(makeTributes(count), new Date("2026-12-08T12:00:00.000Z"));
     assert.equal(state.status, "running");
     assert.equal(state.phase, "bain_de_sang");
@@ -111,23 +112,32 @@ test("les 12 districts restent fixes et tous les tributs peuvent choisir le mêm
   const legacy = {
     ...legacyGame,
     settings: { ...legacyGame.settings, districtCount: 24 },
-    tributes: makeTributes(48).map((tribute, index) => ({
+    tributes: makeTributes(84).map((tribute, index) => ({
       ...tribute,
       district: index < 12 ? index + 1 : 24
     }))
   };
   const parsed = parseGame(legacy);
   assert.equal(DISTRICT_COUNT, 12);
-  assert.equal(parsed.tributes.length, 48);
+  assert.equal(parsed.tributes.length, 84);
   assert.ok(parsed.tributes.every((tribute) => tribute.district >= 1 && tribute.district <= 12));
-  assert.equal(parsed.tributes[47].district, 12);
+  assert.equal(parsed.tributes[83].district, 12);
 
-  const sameDistrict = makeTributes(48).map((tribute) => ({ ...tribute, district: 12 }));
+  const sameDistrict = makeTributes(84).map((tribute) => ({ ...tribute, district: 12 }));
   const simulation = startSimulation(sameDistrict);
-  assert.equal(simulation.roster.length, 48);
+  assert.equal(simulation.roster.length, 84);
   assert.ok(sameDistrict.every((tribute) => tribute.district === 12));
 });
 
+
+test("le registre Solo prépare 84 emplacements, sept par district, avec douze participants par défaut", () => {
+  const game = createInitialGame();
+  assert.equal(game.tributes.length, 84);
+  for (let district = 1; district <= 12; district += 1) {
+    assert.equal(game.tributes.filter((tribute) => tribute.district === district).length, 7);
+  }
+  assert.equal(game.tributes.filter((tribute) => tribute.selectedForGame).length, 12);
+});
 
 test("la narration laisse au moins huit secondes pour lire chaque événement", () => {
   assert.equal(DEFAULT_SETTINGS.eventIntervalSeconds, 15);
