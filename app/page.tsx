@@ -1279,42 +1279,34 @@ export default function Home() {
         )}
 
         {activeTab === "home" && (
-          <section className="panem-os-panel panem-home-panel" aria-labelledby="panem-home-title">
-            <header className="panem-os-identity">
-              <div>
-                <span className="panem-os-kicker">PANEM · TERMINAL DES JOUEURS</span>
-                <h1 id="panem-home-title">HUNGER GAMES</h1>
-                <p>CHOISISSEZ UNE RUBRIQUE</p>
-              </div>
-            </header>
-            <div className="panem-os-rule panem-os-rule--double" />
-            <section className="panem-os-menu" aria-label="Menu principal">
-              <div className="panem-os-section-heading"><span>MENU PRINCIPAL</span><span>LECTURE / ACCÈS</span></div>
-              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques du terminal">
+          <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
+            <div className="panem-os-command-line">
+              <span className="panem-os-command-prompt">C:\&gt;</span> MENU
+            </div>
+            <nav className="panem-os-menu" aria-label="Menu principal">
+              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques">
                 <button className="panem-os-option" type="button" onClick={() => setActiveTab("dashboard")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">01</span>
-                  <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong><small>Accéder au jeu et choisir Solo ou Multijoueur.</small></span><span className="panem-os-option-action">JOUER →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
+                  <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => setActiveTab("rules")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">02</span>
-                  <span className="panem-os-option-copy"><strong>RÈGLES DU JEU</strong><small>Comprendre le déroulement et les conditions de victoire.</small></span><span className="panem-os-option-action">CONSULTER →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
+                  <span className="panem-os-option-copy"><strong>RÈGLES</strong></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => setActiveTab("district-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">03</span>
-                  <span className="panem-os-option-copy"><strong>DISTRICTS</strong><small>Découvrir les douze secteurs et leurs spécialités.</small></span><span className="panem-os-option-action">CONSULTER →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
+                  <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => setActiveTab("arena-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">04</span>
-                  <span className="panem-os-option-copy"><strong>ARÈNE</strong><small>Explorer les terrains, la météo, les ressources et les dangers.</small></span><span className="panem-os-option-action">CONSULTER →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
+                  <span className="panem-os-option-copy"><strong>ARÈNE</strong></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => setActiveTab("sponsors-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">05</span>
-                  <span className="panem-os-option-copy"><strong>SPONSORS</strong><small>Lire le guide des crédits, des colis et du parrainage.</small></span><span className="panem-os-option-action">CONSULTER →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">5.</span>
+                  <span className="panem-os-option-copy"><strong>SPONSORS</strong></span>
                 </button>
               </div>
-            </section>
-            <div className="panem-os-rule" />
-            <div className="panem-os-prompt"><span className="panem-os-prompt-cursor">█</span><span>EN ATTENTE DE SÉLECTION</span><small>CAPITOLE · ÉDITION 50</small></div>
+            </nav>
           </section>
         )}
 
