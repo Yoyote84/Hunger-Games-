@@ -1734,7 +1734,7 @@ export default function Home() {
           <div className="crt-rgb-fringe" aria-hidden="true" />
           <div className="crt-vignette" aria-hidden="true" />
         </section>
-  ) : null;
+  ) : arenaEntryOverlay;
 
   return (
     <>
@@ -1750,7 +1750,7 @@ export default function Home() {
         onPowerToggle={toggleComputerPower}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
-        screenOverlay={introOverlay ?? arenaEntryOverlay}
+        screenOverlay={introOverlay}
       >
         {activeTab !== "home" && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation de l’espace">
