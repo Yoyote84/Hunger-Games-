@@ -1804,31 +1804,28 @@ export default function Home() {
         )}
 
         {activeTab === "home" && (
-          <section className="panem-os-panel panem-home-panel panem-pc-desktop-home" aria-label="Bureau du PC">
-            <header className="panem-os-identity">
-              <div>
-                <span className="panem-os-kicker">SYSTÈME D’EXPLOITATION · PANEM</span>
-                <h1>BUREAU DU PC</h1>
-                <p>Applications installées sur cet ordinateur.</p>
-              </div>
-              <div className="panem-os-status">
-                <span><i aria-hidden="true" />SYSTÈME DISPONIBLE</span>
-                <span>POSTE PERSONNEL</span>
-              </div>
-            </header>
-            <nav className="panem-os-menu" aria-label="Applications du PC">
-              <div className="panem-os-section-heading">
-                <span>APPLICATIONS</span>
-                <span>01 INSTALLÉE</span>
-              </div>
-              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Applications">
+          <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
+            <nav className="panem-os-menu" aria-label="Menu principal">
+              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques">
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("dashboard")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">01</span>
-                  <span className="panem-os-option-copy">
-                    <strong>HUNGER GAMES</strong>
-                    <small>Application de simulation et de gestion de Panem.</small>
-                  </span>
-                  <span className="panem-os-option-action">OUVRIR →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
+                  <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("rules")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
+                  <span className="panem-os-option-copy"><strong>RÈGLES</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("district-guide")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
+                  <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("arena-guide")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
+                  <span className="panem-os-option-copy"><strong>ARÈNE</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("sponsors-guide")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">5.</span>
+                  <span className="panem-os-option-copy"><strong>SPONSORS</strong></span>
                 </button>
               </div>
             </nav>
@@ -1969,86 +1966,28 @@ export default function Home() {
         )}
 
         {activeTab === "dashboard" && (
-          <section className="panem-os-panel panem-home-panel" aria-label="Accueil de l’application Hunger Games">
-            <header className="panem-os-identity">
-              <div>
-                <span className="panem-os-kicker">APPLICATION · PANEM / HG-01</span>
-                <h1>HUNGER GAMES</h1>
-                <p>Modes de jeu et rubriques de l’univers Panem.</p>
-              </div>
-              <div className="panem-os-status">
-                <span><i aria-hidden="true" />APPLICATION ACTIVE</span>
-                <span>MENU CENTRAL</span>
-              </div>
-            </header>
-            <nav className="panem-os-menu" aria-label="Navigation Hunger Games">
-              <div className="panem-os-section-heading">
-                <span>MODES DE JEU</span>
-                <span>01 — 04</span>
-              </div>
+          <section className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu">
+            <nav className="panem-os-menu" aria-label="Choisir un mode de jeu">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Modes de jeu">
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">01</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
                   <span className="panem-os-option-copy"><strong>SOLO</strong></span>
-                  <span className="panem-os-option-action">OUVRIR →</span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("multijoueur")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">02</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
                   <span className="panem-os-option-copy"><strong>MULTIJOUEUR</strong></span>
-                  <span className="panem-os-option-action">OUVRIR →</span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo", "creative"); }}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">03</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
                   <span className="panem-os-option-copy"><strong>CRÉATIF</strong></span>
-                  <span className="panem-os-option-action">OUVRIR →</span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo", "memorial"); setSelectedMemorialId(null); }}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">04</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
                   <span className="panem-os-option-copy"><strong>COMMÉMORATION</strong></span>
-                  <span className="panem-os-option-action">OUVRIR →</span>
                 </button>
-              </div>
-              <div className="panem-os-section-heading">
-                <span>RUBRIQUES DE PANEM</span>
-                <span>05 — 10</span>
-              </div>
-              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques du jeu">
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("foundation")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">05</span>
-                  <span className="panem-os-option-copy"><strong>ARCHIVES</strong><small>Registres et mémoire des éditions.</small></span>
-                  <span className="panem-os-option-action">CONSULTER →</span>
-                </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("rules")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">06</span>
-                  <span className="panem-os-option-copy"><strong>RÈGLES</strong></span>
-                  <span className="panem-os-option-action">CONSULTER →</span>
-                </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("district-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">07</span>
-                  <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
-                  <span className="panem-os-option-action">CONSULTER →</span>
-                </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("simulation")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">08</span>
-                  <span className="panem-os-option-copy"><strong>ARÈNE</strong><small>Accéder au poste de contrôle et préparer une édition.</small></span>
-                  <span className="panem-os-option-action">ACCÉDER →</span>
-                </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("sponsors-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">09</span>
-                  <span className="panem-os-option-copy"><strong>SPONSORS</strong></span>
-                  <span className="panem-os-option-action">CONSULTER →</span>
-                </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("settings")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">10</span>
-                  <span className="panem-os-option-copy"><strong>PARAMÈTRES</strong></span>
-                  <span className="panem-os-option-action">CONFIGURER →</span>
-                </button>
-              </div>
-              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Navigation système">
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("home")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">00</span>
-                  <span className="panem-os-option-copy"><strong>RETOUR AU BUREAU DU PC</strong></span>
-                  <span className="panem-os-option-action">QUITTER →</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">0.</span>
+                  <span className="panem-os-option-copy"><strong>RETOUR AU MENU PRINCIPAL</strong></span>
                 </button>
               </div>
             </nav>
@@ -2195,7 +2134,7 @@ export default function Home() {
                 <h1>Choisis ton <em>district.</em></h1>
               </div>
               <div className="solo-district-roster-actions">
-                <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>
+                {hasPersonalSoloTribute && <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>}
                 <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>REGISTRE ↗</button>
                 <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>RÉSERVE ↗</button>
               </div>
