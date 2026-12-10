@@ -4,6 +4,8 @@ import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from
 import { compressPortrait } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
+import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
+import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
 import {
@@ -26,8 +28,12 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
+import type { SponsorGiftCategory } from "@/lib/sponsorship";
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "settings";
+type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
+type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
+type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -41,6 +47,14 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [selectedDistrict, setSelectedDistrict] = useState(12);
+  const [districtWikiNumber, setDistrictWikiNumber] = useState(1);
+  const [districtWikiSection, setDistrictWikiSection] = useState<DistrictGuideSectionId>("identity");
+  const [rulesGuideSection, setRulesGuideSection] = useState<RulesGuideSection>("modes");
+  const [arenaGuideBiome, setArenaGuideBiome] = useState<string>("foret_boreale");
+  const [arenaGuideSection, setArenaGuideSection] = useState<ArenaGuideSection>("overview");
+  const [sponsorGuideSection, setSponsorGuideSection] = useState<SponsorGuideSection>("principles");
+  const [sponsorGuideCategory, setSponsorGuideCategory] = useState<SponsorGiftCategory>("Eau");
+  const [sponsorGuideGiftId, setSponsorGuideGiftId] = useState("water_bottle");
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
   const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
   const [gameVolume, setGameVolume] = useState(70);
@@ -272,6 +286,9 @@ export default function Home() {
   const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, game.tributes, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
   const selectedDistrictProfile = getDistrictProfile(selectedDistrict);
+  const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
+  const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
+  const selectedSponsorWikiGift = SPONSOR_GIFTS.find((gift) => gift.id === sponsorGuideGiftId) ?? SPONSOR_GIFTS[0];
   const selectedDistrictTributes = game.tributes.filter((tribute) => tribute.district === selectedDistrict);
   const selectedDistrictParticipants = selectedDistrictTributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
   const selectedDistrictReserves = selectedDistrictTributes.filter((tribute) => !tribute.selectedForGame);
@@ -1151,130 +1168,67 @@ export default function Home() {
         {activeTab === "rules" && (
           <article className="panem-reference-panel panem-reference-rules">
             <header className="panem-reference-header">
-              <span className="panem-reference-kicker">MANUEL OFFICIEL · GUIDE DES JOUEURS</span>
+              <span className="panem-reference-kicker">MANUEL DU JOUEUR · INDEX DES RÈGLES</span>
               <h1>RÈGLES DU JEU</h1>
-              <p>Les repères essentiels pour préparer une édition et suivre les Jeux jusqu’à leur conclusion.</p>
+              <p>Choisis un chapitre pour consulter uniquement les informations qui t'intéressent.</p>
             </header>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">01 · PRÉPARER L’ÉDITION</span>
-              <h2>Choisir son mode</h2>
-              <p><strong>Solo :</strong> une partie est organisée sur cet appareil. Le registre commence avec 12 emplacements de tributs ; le nombre de participants peut être ajusté dans les paramètres.</p>
-              <p><strong>Multijoueur :</strong> un organisateur ouvre une salle et les joueurs y inscrivent leur propre tribut. Une salle commence avec deux places et peut accueillir jusqu’à 48 participants.</p>
-            </div>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">02 · LES TRIBUTS</span>
-              <h2>Créer son personnage</h2>
-              <p>Chaque fiche comporte un nom, un âge, un district, un portrait, une description et six caractéristiques : force, agilité, intelligence, survie, charisme et discrétion.</p>
-              <p>Des traits et des relations peuvent compléter le profil. Les liens disponibles sont l’alliance, l’amitié, la rivalité et la famille ; ils peuvent influencer les rencontres racontées pendant la simulation.</p>
-            </div>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">03 · LE DÉROULEMENT</span>
-              <h2>Les grandes phases</h2>
-              <ol className="panem-reference-steps">
-                <li><strong>Bain de sang</strong><span>La ruée initiale autour de la Cornucopia et les premiers choix des tributs.</span></li>
-                <li><strong>Journée</strong><span>Déplacements, rencontres, ressources, alliances et dangers de l’arène.</span></li>
-                <li><strong>Nuit</strong><span>Repos, vigilance, blessures et rencontres dans l’obscurité.</span></li>
-                <li><strong>Ravitaillement</strong><span>Arrivée possible de colis et compétition autour des provisions.</span></li>
-                <li><strong>Finale</strong><span>Les derniers affrontements déterminent l’issue de l’édition.</span></li>
-              </ol>
-            </div>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">04 · LA SIMULATION</span>
-              <h2>Une histoire qui évolue</h2>
-              <p>Les événements sont sélectionnés dans une bibliothèque de récits préécrits. Ils peuvent entraîner une élimination, une blessure, un soin, une alliance, la découverte d’une ressource ou la livraison d’un cadeau sponsor.</p>
-              <p>La progression automatique est activée par défaut : un nouvel événement est révélé toutes les 15 secondes. L’organisateur peut aussi mettre la narration en pause ou avancer manuellement.</p>
-            </div>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">05 · LA VICTOIRE</span>
-              <h2>Le dernier tribut</h2>
-              <p>La simulation se poursuit jusqu’à sa conclusion. Le tribut vainqueur est enregistré avec la chronologie complète des événements de l’édition.</p>
-            </div>
+            <nav className="panem-reference-subnav" aria-label="Chapitres des règles">
+              {([["modes","Modes de jeu"],["tributes","Les tributs"],["phases","Déroulement"],["simulation","Simulation"],["victory","Victoire"]] as const).map(([id,label]) => <button key={id} type="button" className={rulesGuideSection===id?"is-active":""} aria-pressed={rulesGuideSection===id} onClick={()=>setRulesGuideSection(id)}>{label}</button>)}
+            </nav>
+            {rulesGuideSection==="modes" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 01 · ORGANISATION</span><h2>Choisir son mode de jeu</h2><p><strong>Solo :</strong> une partie est organisée sur cet appareil. Le registre démarre avec 12 emplacements ; le nombre de participants peut être modifié dans les paramètres.</p><p><strong>Multijoueur :</strong> un organisateur ouvre une salle et les joueurs y inscrivent leur propre tribut. Une salle commence avec deux places et peut accueillir jusqu'à 48 participants.</p><p>Les sauvegardes Solo et Multijoueur restent séparées.</p></section>}
+            {rulesGuideSection==="tributes" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 02 · PERSONNAGES</span><h2>Créer un tribut</h2><p>Chaque fiche comporte un nom, un âge, un district, un portrait, une description et six caractéristiques : force, agilité, intelligence, survie, charisme et discrétion.</p><p>Trois traits au maximum peuvent compléter le profil. Les relations disponibles sont l'alliance, l'amitié, la rivalité et la famille ; elles influencent les rencontres possibles pendant la simulation.</p><p>En multijoueur, chaque participant inscrit son propre personnage dans la salle de l'organisateur.</p></section>}
+            {rulesGuideSection==="phases" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 03 · CHRONOLOGIE</span><h2>Les phases d'une édition</h2><ol className="panem-reference-steps"><li><strong>Bain de sang</strong><span>La ruée initiale autour de la Cornucopia et les premiers choix des tributs.</span></li><li><strong>Journée</strong><span>Déplacements, rencontres, ressources, alliances et dangers.</span></li><li><strong>Nuit</strong><span>Repos, vigilance, blessures et rencontres dans l'obscurité.</span></li><li><strong>Ravitaillement</strong><span>Arrivée possible de colis et compétition autour des provisions.</span></li><li><strong>Finale</strong><span>Les derniers affrontements déterminent l'issue de l'édition.</span></li></ol></section>}
+            {rulesGuideSection==="simulation" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 04 · MOTEUR DE JEU</span><h2>Une histoire qui évolue</h2><p>Les événements sont sélectionnés dans une bibliothèque de récits préécrits. Ils peuvent entraîner une élimination, une blessure, un soin, une alliance, la découverte d'une ressource ou la livraison d'un cadeau sponsor.</p><p>La progression automatique est activée par défaut : un événement est révélé toutes les 15 secondes. L'organisateur peut aussi mettre la narration en pause ou avancer manuellement.</p><p>Le terrain est choisi parmi douze biomes. Lorsque la météo dynamique est activée, les conditions possibles dépendent de l'environnement sélectionné.</p></section>}
+            {rulesGuideSection==="victory" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 05 · FIN DE PARTIE</span><h2>Le dernier tribut</h2><p>La simulation se poursuit jusqu'à ce qu'un seul tribut soit déclaré vainqueur. Son identité et la chronologie complète des événements sont conservées dans la partie.</p><p>L'organisateur peut consulter l'historique ou réinitialiser une simulation terminée.</p></section>}
             <footer className="panem-reference-footer">DOCUMENTATION JOUEUR · LES COMMANDES DE PARTIE SONT DANS HUNGER GAMES</footer>
           </article>
         )}
 
         {activeTab === "district-guide" && (
           <article className="panem-reference-panel panem-reference-districts">
-            <header className="panem-reference-header">
-              <span className="panem-reference-kicker">PANEM · REGISTRE TERRITORIAL</span>
-              <h1>LES 12 DISTRICTS</h1>
-              <p>Chaque district possède une activité, un paysage et une identité propres.</p>
-            </header>
-            <div className="panem-reference-grid">
-              {DISTRICT_PROFILES.map((profile) => (
-                <section className="panem-reference-card panem-reference-district-card" key={profile.district}>
-                  <span className="panem-reference-card-number">DISTRICT {String(profile.district).padStart(2, "0")}</span>
-                  <h2>{profile.industry}</h2>
-                  <p className="panem-reference-card-landscape">{profile.landscape}</p>
-                  <p>{profile.description}</p>
-                </section>
-              ))}
+            <header className="panem-reference-header"><span className="panem-reference-kicker">WIKIPANEM · ENCYCLOPÉDIE TERRITORIALE</span><h1>LES 12 DISTRICTS</h1><p>Sélectionne un district, puis un chapitre de sa fiche. Les informations sont séparées selon leur degré de fiabilité.</p></header>
+            <div className="panem-reference-district-selector" role="group" aria-label="Sélectionner un district">
+              {DISTRICT_ENCYCLOPEDIA.map(entry => <button key={entry.district} type="button" className={districtWikiNumber===entry.district?"is-active":""} aria-pressed={districtWikiNumber===entry.district} onClick={()=>{setDistrictWikiNumber(entry.district);setDistrictWikiSection("identity");}}><strong>{String(entry.district).padStart(2,"0")}</strong><span>{entry.specialty}</span></button>)}
             </div>
-            <footer className="panem-reference-footer">INDEX DES DISTRICTS · CONSULTATION UNIQUEMENT</footer>
+            <div className="panem-reference-district-current"><span className="panem-reference-index">DOSSIER SÉLECTIONNÉ · DISTRICT {String(selectedDistrictWiki.district).padStart(2,"0")}</span><h2>{selectedDistrictWiki.title}</h2><p>{selectedDistrictWiki.summary}</p></div>
+            <nav className="panem-reference-subnav" aria-label="Chapitres du dossier du district">
+              {DISTRICT_GUIDE_SECTIONS.map(section=><button key={section.id} type="button" className={districtWikiSection===section.id?"is-active":""} aria-pressed={districtWikiSection===section.id} onClick={()=>setDistrictWikiSection(section.id)}>{section.label}</button>)}
+            </nav>
+            {districtWikiSection==="identity" && <section className="panem-reference-section"><span className="panem-reference-index">FICHE SIGNALÉTIQUE</span><h2>{selectedDistrictWiki.specialty}</h2><p>{selectedDistrictWiki.summary}</p><p>Cette spécialité décrit ce que le secteur fournit au Capitole et au reste de la nation.</p><div className="panem-reference-confidence"><strong>NIVEAU DE DOCUMENTATION</strong><span>Activité confirmée par le guide officiel Scholastic. Les détails complémentaires sont signalés dans chaque chapitre.</span></div></section>}
+            {districtWikiSection!=="identity" && districtWikiSection!=="sources" && <section className="panem-reference-section"><span className="panem-reference-index">DISTRICT {String(selectedDistrictWiki.district).padStart(2,"0")} · {DISTRICT_GUIDE_SECTIONS.find(section=>section.id===districtWikiSection)?.label.toUpperCase()}</span><h2>{selectedDistrictWiki[districtWikiSection].title}</h2>{selectedDistrictWiki[districtWikiSection].paragraphs.map((p,i)=><p key={i}>{p}</p>)}{selectedDistrictWiki[districtWikiSection].facts && <ul className="panem-reference-facts">{selectedDistrictWiki[districtWikiSection].facts?.map((fact,i)=><li key={i}>{fact}</li>)}</ul>}{selectedDistrictWiki[districtWikiSection].reliability && <div className="panem-reference-confidence"><strong>NOTE DE FIABILITÉ</strong><span>{selectedDistrictWiki[districtWikiSection].reliability}</span></div>}</section>}
+            {districtWikiSection==="sources" && <section className="panem-reference-section"><span className="panem-reference-index">RÉFÉRENCES ET FIABILITÉ</span><h2>Sources du dossier</h2><p>Les romans et les documents éditoriaux officiels priment. Les wikis communautaires servent à retrouver des détails complémentaires, mais leurs estimations et interprétations ne sont pas toutes canoniques.</p><ul className="panem-reference-sources">{selectedDistrictWiki.sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a><span>{source.nature}</span></li>)}</ul></section>}
+            <footer className="panem-reference-footer">WIKIPANEM · FICHE {String(selectedDistrictWiki.district).padStart(2,"0")} / 12 · CONSULTATION</footer>
           </article>
         )}
 
         {activeTab === "arena-guide" && (
           <article className="panem-reference-panel panem-reference-arena">
-            <header className="panem-reference-header">
-              <span className="panem-reference-kicker">PANEM · DOSSIER DES INSTALLATIONS</span>
-              <h1>L’ARÈNE</h1>
-              <p>Le terrain de l’édition est tiré au sort au lancement. Chaque environnement possède ses propres ressources, son climat et ses dangers.</p>
-            </header>
-            <div className="panem-reference-grid">
-              {BIOME_LIBRARY.map((biome, index) => (
-                <section className="panem-reference-card" key={biome.id}>
-                  <span className="panem-reference-card-number">ENVIRONNEMENT {String(index + 1).padStart(2, "0")}</span>
-                  <h2>{biome.name}</h2>
-                  <p className="panem-reference-card-landscape">{biome.climate}</p>
-                  <p>{biome.description}</p>
-                  <div className="panem-reference-card-detail"><strong>RESSOURCES</strong><span>{biome.resources.map((item) => item.label).join(" · ")}</span></div>
-                  <div className="panem-reference-card-detail"><strong>DANGERS</strong><span>{biome.hazards.map((item) => item.label).join(" · ")}</span></div>
-                </section>
-              ))}
+            <header className="panem-reference-header"><span className="panem-reference-kicker">PANEM · ENCYCLOPÉDIE DES ENVIRONNEMENTS</span><h1>L’ARÈNE</h1><p>Choisis un environnement, puis consulte sa présentation, ses ressources, ses dangers ou les conditions météo compatibles.</p></header>
+            <div className="panem-reference-district-selector panem-reference-biome-selector" role="group" aria-label="Sélectionner un environnement">
+              {BIOME_LIBRARY.map((biome,index)=><button key={biome.id} type="button" className={arenaGuideBiome===biome.id?"is-active":""} aria-pressed={arenaGuideBiome===biome.id} onClick={()=>{setArenaGuideBiome(biome.id);setArenaGuideSection("overview");}}><strong>{String(index+1).padStart(2,"0")}</strong><span>{biome.name}</span></button>)}
             </div>
-            <section className="panem-reference-section">
-              <span className="panem-reference-index">CONDITIONS MÉTÉOROLOGIQUES</span>
-              <h2>Le temps peut changer</h2>
-              <p>Ciel dégagé, pluie, orage, brouillard, neige, canicule, vent, cendres, grêle ou gel : lorsque la météo dynamique est activée, elle est choisie en fonction du biome et peut peser sur les déplacements et la survie.</p>
-            </section>
-            <footer className="panem-reference-footer">DOSSIER DE L’ARÈNE · CONSULTATION UNIQUEMENT</footer>
+            <div className="panem-reference-district-current"><span className="panem-reference-index">ENVIRONNEMENT SÉLECTIONNÉ</span><h2>{selectedArenaWikiBiome.name}</h2><p>{selectedArenaWikiBiome.climate}</p></div>
+            <nav className="panem-reference-subnav" aria-label="Chapitres de l'environnement">
+              {([["overview","Présentation"],["resources","Ressources"],["hazards","Dangers"],["weather","Météo"]] as const).map(([id,label])=><button key={id} type="button" className={arenaGuideSection===id?"is-active":""} aria-pressed={arenaGuideSection===id} onClick={()=>setArenaGuideSection(id)}>{label}</button>)}
+            </nav>
+            {arenaGuideSection==="overview" && <section className="panem-reference-section"><span className="panem-reference-index">DESCRIPTION DU BIOME</span><h2>{selectedArenaWikiBiome.name}</h2><p>{selectedArenaWikiBiome.description}</p></section>}
+            {arenaGuideSection==="resources" && <section className="panem-reference-section"><span className="panem-reference-index">RESSOURCES POSSIBLES</span><h2>Ce que l'arène peut offrir</h2><ul className="panem-reference-facts">{selectedArenaWikiBiome.resources.map(item=><li key={item.id}><strong>{item.label}.</strong> {item.description} Abondance : {item.abundance==="rare"?"rare":item.abundance==="moderee"?"modérée":"abondante"}.</li>)}</ul></section>}
+            {arenaGuideSection==="hazards" && <section className="panem-reference-section"><span className="panem-reference-index">DANGERS IDENTIFIÉS</span><h2>Les risques de cet environnement</h2><ul className="panem-reference-facts">{selectedArenaWikiBiome.hazards.map(item=><li key={item.id}><strong>{item.label}.</strong> {item.description} Gravité : {item.severity==="moderee"?"modérée":item.severity==="elevee"?"élevée":"extrême"}.</li>)}</ul></section>}
+            {arenaGuideSection==="weather" && <section className="panem-reference-section"><span className="panem-reference-index">MÉTÉO COMPATIBLE</span><h2>Conditions possibles</h2><p>La météo est tirée dans le groupe de conditions prévu pour ce biome. Si la météo dynamique est désactivée, l'environnement reste sous un ciel neutre.</p><ul className="panem-reference-facts">{selectedArenaWikiBiome.weatherPool.map(weather=><li key={weather.id}>{weather.id.replaceAll("_"," ").toLocaleUpperCase("fr")}</li>)}</ul></section>}
+            <footer className="panem-reference-footer">DOSSIER DE L’ARÈNE · {selectedArenaWikiBiome.name.toUpperCase()} · CONSULTATION</footer>
           </article>
         )}
 
         {activeTab === "sponsors-guide" && (
           <article className="panem-reference-panel panem-reference-sponsors">
-            <header className="panem-reference-header">
-              <span className="panem-reference-kicker">CAPITOLE · SERVICE DES PARRAINAGES</span>
-              <h1>LES SPONSORS</h1>
-              <p>Les soutiens du Capitole peuvent faire parvenir des ressources aux tributs par parachute argenté.</p>
-            </header>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">01 · LES FONDS</span>
-              <h2>Un budget par district</h2>
-              <p>Chaque district représenté dans l’arène commence avec un fonds de 2 000 crédits. Tant qu’il conserve au moins un tribut vivant, il reçoit ensuite un financement quotidien calculé selon le charisme moyen de ses tributs et leurs éliminations.</p>
-              <p>Les crédits restent séparés par district. Un transfert vers un autre fonds devient possible lorsque le dernier tribut du district du mentor a été éliminé.</p>
-            </div>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">02 · ENVOYER UN COLIS</span>
-              <h2>Choisir le bon soutien</h2>
-              <p>Tant qu’un tribut de ton district est encore vivant, tu peux uniquement parrainer un survivant de ce district. Lorsque ton district n’a plus de survivant, les colis peuvent soutenir les tributs vivants des autres districts de l’édition.</p>
-              <p>Le prix d’un cadeau augmente de 28 % à chaque nouveau jour de la simulation. Un colis de soin peut notamment remettre un tribut blessé en état indemne ; les autres cadeaux rejoignent son équipement et peuvent renforcer certaines caractéristiques.</p>
-            </div>
-            <div className="panem-reference-section">
-              <span className="panem-reference-index">03 · CATALOGUE</span>
-              <h2>Les cadeaux disponibles</h2>
-              {(["Eau", "Nourriture", "Médecine", "Outil", "Arme"] as const).map((category) => (
-                <div className="panem-reference-gift-group" key={category}>
-                  <h3>{category}</h3>
-                  <ul>
-                    {SPONSOR_GIFTS.filter((gift) => gift.category === category).map((gift) => (
-                      <li key={gift.id}><strong>{gift.name}</strong><span>{gift.description}</span></li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            <header className="panem-reference-header"><span className="panem-reference-kicker">CAPITOLE · ENCYCLOPÉDIE DES PARRAINAGES</span><h1>LES SPONSORS</h1><p>Choisis un chapitre pour comprendre les fonds, les règles d'envoi ou les objets disponibles.</p></header>
+            <nav className="panem-reference-subnav" aria-label="Chapitres des sponsors">
+              {([["principles","Principe"],["funds","Crédits"],["delivery","Envois"],["catalog","Catalogue"]] as const).map(([id,label])=><button key={id} type="button" className={sponsorGuideSection===id?"is-active":""} aria-pressed={sponsorGuideSection===id} onClick={()=>setSponsorGuideSection(id)}>{label}</button>)}
+            </nav>
+            {sponsorGuideSection==="principles" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 01 · PARRAINAGE</span><h2>Le soutien des sponsors</h2><p>Les sponsors financent des colis envoyés aux tributs vivants par parachute argenté. Le mentor décide quel tribut aider et quel objet lui faire parvenir.</p><p>Les fonds sont séparés par district afin que chaque mentor gère son propre budget. Les crédits disponibles et les envois déjà effectués sont suivis dans la partie.</p></section>}
+            {sponsorGuideSection==="funds" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 02 · COMPTES DES DISTRICTS</span><h2>Crédits et financement</h2><p>Chaque district représenté dans l'arène commence avec un fonds de 2 000 crédits. Tant qu'il possède au moins un tribut vivant, il reçoit ensuite un financement quotidien.</p><p>Le versement quotidien dépend du charisme moyen de ses tributs et du nombre d'éliminations de son équipe : 100 crédits de base, 15 crédits par point de charisme moyen et 35 crédits par élimination, dans la limite de trois éliminations comptabilisées.</p><p>Les fonds restent indépendants. Lorsqu'un district n'a plus de tribut vivant, son mentor peut transférer ses crédits vers le fonds d'un autre district de la même édition.</p></section>}
+            {sponsorGuideSection==="delivery" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 03 · LIVRAISON</span><h2>Qui peut recevoir un colis ?</h2><p>Tant qu'un tribut de ton district est vivant, tu peux uniquement parrainer un survivant de ce district. Lorsque ton district n'a plus de survivant, les colis peuvent soutenir les tributs vivants des autres districts.</p><p>Le prix d'un cadeau augmente de 28 % à chaque nouveau jour de la simulation. Les livraisons sont ajoutées à la chronologie et les objets rejoignent l'équipement du tribut. Un colis de soin peut remettre un tribut blessé en état indemne.</p><p>Un transfert de crédits est possible après l'élimination du dernier tribut de ton district. Il ne crée pas de nouveaux crédits : il déplace une partie du solde existant.</p></section>}
+            {sponsorGuideSection==="catalog" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 04 · OBJETS DISPONIBLES</span><h2>Catalogue des cadeaux</h2><div className="panem-reference-subnav panem-reference-subnav--nested" aria-label="Catégories de cadeaux">{(["Eau","Nourriture","Médecine","Outil","Arme"] as const).map(category=><button key={category} type="button" className={sponsorGuideCategory===category?"is-active":""} aria-pressed={sponsorGuideCategory===category} onClick={()=>{setSponsorGuideCategory(category);const first=SPONSOR_GIFTS.find(gift=>gift.category===category);if(first)setSponsorGuideGiftId(first.id);}}>{category}</button>)}</div><div className="panem-reference-choice-grid" role="group" aria-label="Choisir un cadeau">{SPONSOR_GIFTS.filter(gift=>gift.category===sponsorGuideCategory).map(gift=><button key={gift.id} type="button" className={sponsorGuideGiftId===gift.id?"is-active":""} aria-pressed={sponsorGuideGiftId===gift.id} onClick={()=>setSponsorGuideGiftId(gift.id)}>{gift.name}</button>)}</div><div className="panem-reference-selected-gift"><span className="panem-reference-index">{selectedSponsorWikiGift.category.toUpperCase()} · FICHE OBJET</span><h3>{selectedSponsorWikiGift.name}</h3><p>{selectedSponsorWikiGift.description}</p><div className="panem-reference-gift-price">PRIX DE BASE · {selectedSponsorWikiGift.basePrice.toLocaleString("fr-FR")} CRÉDITS</div><p>Effet : {selectedSponsorWikiGift.effect==="soin"?"soin":selectedSponsorWikiGift.effect==="protection"?"protection":selectedSponsorWikiGift.effect==="eau"?"apport d'eau":selectedSponsorWikiGift.effect==="vivres"?"ravitaillement alimentaire":selectedSponsorWikiGift.effect==="outil"?"outil de survie":"équipement offensif"}.</p></div></section>}
             <footer className="panem-reference-footer">GUIDE DES PARRAINAGES · CONSULTATION UNIQUEMENT</footer>
           </article>
         )}

@@ -90,6 +90,21 @@ if (!terminalStyles.includes("@media (pointer:coarse) and (orientation:portrait)
 if (!page.includes("panem-os-panel") || !page.includes("panem-os-menu-options") || !page.includes("panem-os-option")) {
   errors.push("Le menu principal doit être composé comme un écran de terminal textuel.");
 }
+if (!page.includes('useState<RulesGuideSection>("modes")') ||
+    !page.includes('useState<DistrictGuideSectionId>("identity")') ||
+    !page.includes('useState<ArenaGuideSection>("overview")') ||
+    !page.includes('useState<SponsorGuideSection>("principles")') ||
+    !page.includes("DISTRICT_ENCYCLOPEDIA.map") ||
+    !page.includes("DISTRICT_GUIDE_SECTIONS.map") ||
+    !page.includes("selectedDistrictWiki[districtWikiSection]") ||
+    !page.includes("SPONSOR_GIFTS.filter(gift=>gift.category===sponsorGuideCategory)") ||
+    !page.includes("selectedArenaWikiBiome.resources.map") ||
+    !css.includes(".panem-reference-subnav") ||
+    !css.includes(".panem-reference-district-selector")) {
+  errors.push("Les guides doivent être découpés en sous-rubriques sélectionnables, sans dérouler toutes les fiches.");
+}
+if (!existsSync("lib/district-encyclopedia.ts")) errors.push("L'encyclopédie documentée des douze districts est absente.");
+
 if (!page.includes('useState<Tab>("home")') ||
     !page.includes('onClick={() => setActiveTab("dashboard")}>') ||
     !page.includes('onClick={() => setActiveTab("rules")}>') ||
