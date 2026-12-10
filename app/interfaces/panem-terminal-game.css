@@ -2133,3 +2133,27 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
     opacity:.8;
   }
 }
+
+/* Contraste des sélections : le texte entier suit la couleur de la bande lumineuse. */
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(button,a,[role="button"]):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) {
+  color:#071f44 !important;
+  -webkit-text-fill-color:#071f44 !important;
+  background:#b9d4fa !important;
+  border-color:#edf5ff !important;
+  text-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(button,a,[role="button"]):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) * {
+  color:#071f44 !important;
+  -webkit-text-fill-color:#071f44 !important;
+}
+body:has(.panem-terminal-station) .modal-backdrop button:not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) {
+  color:#071f44 !important;
+  -webkit-text-fill-color:#071f44 !important;
+  background:#b9d4fa !important;
+  border-color:#edf5ff !important;
+  text-shadow:none !important;
+}
+body:has(.panem-terminal-station) .modal-backdrop button:not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) * {
+  color:#071f44 !important;
+  -webkit-text-fill-color:#071f44 !important;
+}
