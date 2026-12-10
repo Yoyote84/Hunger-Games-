@@ -248,10 +248,12 @@ if (!terminalGameStyles.includes("object-fit: cover !important") ||
     !terminalGameStyles.includes(".panem-terminal-station .national-switchboard-static")) {
   errors.push("Toutes les vidéos doivent tenir dans leur fenêtre sans recadrage.");
 }
-if (!page.includes('id="crt-remove-green-emblem-background"') ||
-    !terminalGameStyles.includes("filter: url(#crt-remove-green-emblem-background)") ||
-    !terminalGameStyles.includes("background: transparent !important")) {
-  errors.push("Le fond vert du sceau Panem doit rester supprimé.");
+if (!page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
+    page.includes("crt-remove-green-emblem-background") ||
+    page.includes("crt-filter-definitions") ||
+    !terminalGameStyles.includes(".crt-entry-image {\n  filter: none !important;") ||
+    terminalGameStyles.includes("filter: url(#crt-remove-green-emblem-background)")) {
+  errors.push("Le sceau Panem doit afficher le PNG d'origine avec sa transparence native, sans masque ni fond ajouté.");
 }
 if (!page.includes("<h1>{introTitle}</h1>") ||
     page.includes("crtTitleFirstIRef") ||
