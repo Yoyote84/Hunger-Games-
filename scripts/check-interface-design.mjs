@@ -699,7 +699,7 @@ for (const tab of ["creative", "creative-simulation", "memorial"]) {
     errors.push("Le nouvel écran n'est pas relié au terminal : " + tab + ".");
   }
 }
-if (!page.includes("generateQuickSoloRoster(player, quickGeneratedCount)") ||
+if (!page.includes("generateQuickSoloRoster(player, generatedCount)") ||
     !page.includes("memorialEligibleTributeIds: [player.id]") ||
     !page.includes('origin: "creative"') ||
     !page.includes("recordEliminationInMemorial(memorial, nextSimulation")) {
