@@ -5,6 +5,8 @@ import { compressPortrait } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
+import { generateQuickSoloRoster } from "@/lib/tribute-roster";
+import { recordEliminationInMemorial } from "@/lib/memorial";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
@@ -16,6 +18,7 @@ import {
   emptyTribute,
   GameState,
   parseGame,
+  normalizeSoloGame,
   RelationType,
   registerPlayerTribute,
   STAT_DEFINITIONS,
@@ -31,7 +34,8 @@ import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 
-type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "settings";
+type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-simulation" | "memorial" | "settings";
+type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -49,6 +53,12 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [selectedDistrict, setSelectedDistrict] = useState(12);
   const [selectedDistrictTributeId, setSelectedDistrictTributeId] = useState<string | null>(null);
+  const [districtSubTab, setDistrictSubTab] = useState<"dossier" | "reserve">("dossier");
+  const [draftCollection, setDraftCollection] = useState<DraftCollection>("solo");
+  const [selectedReserveDistrict, setSelectedReserveDistrict] = useState(12);
+  const [selectedMemorialDistrict, setSelectedMemorialDistrict] = useState(1);
+  const [selectedMemorialId, setSelectedMemorialId] = useState<string | null>(null);
+  const [quickGeneratedCount, setQuickGeneratedCount] = useState<23 | 47>(23);
   const [districtWikiNumber, setDistrictWikiNumber] = useState(1);
   const [districtWikiSection, setDistrictWikiSection] = useState<DistrictGuideSectionId>("identity");
   const [rulesGuideSection, setRulesGuideSection] = useState<RulesGuideSection>("modes");
@@ -118,12 +128,15 @@ export default function Home() {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        const restored = parseGame(JSON.parse(stored));
+        const restored = normalizeSoloGame(parseGame(JSON.parse(stored)));
+        const addBiographies = (records: Tribute[]) => records.map((tribute) => tribute.biography?.length
+          ? tribute
+          : { ...tribute, biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, records) });
         setGame({
           ...restored,
-          tributes: restored.tributes.map((tribute) => tribute.biography?.length
-            ? tribute
-            : { ...tribute, biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, restored.tributes) })
+          tributes: addBiographies(restored.tributes),
+          unassignedTributes: addBiographies(restored.unassignedTributes),
+          creativeTributes: addBiographies(restored.creativeTributes)
         });
       }
 
@@ -179,7 +192,7 @@ export default function Home() {
     try {
       const stored = window.localStorage.getItem("hunger-games-mentor-district:" + game.simulation.id);
       const district = stored ? Number(stored) : NaN;
-      const represented = new Set(game.simulation.roster.map((entry) => game.tributes.find((tribute) => tribute.id === entry.tributeId)?.district));
+      const represented = new Set(game.simulation.roster.map((entry) => game.simulation?.participantTributes.find((tribute) => tribute.id === entry.tributeId)?.district));
       const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented.has(district);
       setMentorDistrict(validDistrict ? district : null);
       if (validDistrict && game.simulation.sponsorship.legacyReserve) {
@@ -226,7 +239,7 @@ export default function Home() {
       if (mustRestoreSolo) {
         try {
           const savedSoloGame = window.localStorage.getItem(STORAGE_KEY);
-          const soloGame = savedSoloGame ? parseGame(JSON.parse(savedSoloGame)) : createInitialGame();
+          const soloGame = normalizeSoloGame(savedSoloGame ? parseGame(JSON.parse(savedSoloGame)) : createInitialGame());
           gameRef.current = soloGame;
           setGame(soloGame);
         } catch {
@@ -1124,7 +1137,7 @@ export default function Home() {
   const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
   const isReferencePage = ["rules", "district-guide", "arena-guide", "sponsors-guide"].includes(activeTab);
-  const isGameExperience = ["tributes", "simulation", "multiplayer"].includes(activeTab);
+  const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);
 
   const introOverlay = introEnabled && introVisible ? (
         <section
