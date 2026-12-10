@@ -1744,47 +1744,91 @@ export default function Home() {
           <div className="content district-broadcast-station district-tribute-dossier" data-district={selectedDistrict}
             style={{ "--district-accent": getDistrictProfile(selectedDistrict).accent, "--district-deep": getDistrictProfile(selectedDistrict).deep } as CSSProperties}>
             <header className="district-station-masthead">
-              <div><span className="eyebrow">ARCHIVES DE PANEM · DOSSIERS PERSONNELS</span><h1>Dossier des <em>tributs.</em></h1>
-                <p>Ce registre rassemble uniquement les personnages réellement créés. Les informations générales des districts restent dans leur rubrique dédiée.</p></div>
-              <div className="district-tuner-status"><i /> REGISTRE ACTIF <b>{String(registeredDistrictTributes.length).padStart(2, "0")} / 48</b></div>
+              <div><span className="eyebrow">ARCHIVES DE PANEM · REGISTRES PERSONNELS</span><h1>Registre des <em>tributs.</em></h1>
+                <p>Les personnages affectés et les fiches en attente restent dans deux registres indépendants.</p></div>
+              <div className="district-tuner-status"><i /> {districtSubTab === "dossier" ? "DOSSIER ACTIF" : "RÉSERVE"} <b>{String(registeredDistrictTributes.length + registeredReserveTributes.length).padStart(2, "0")} / 48</b></div>
             </header>
-            <section className="district-tribute-directory" aria-label="Répertoire des tributs enregistrés">
-              {selectedDistrictTribute ? (
-                <article className="district-tribute-biography">
-                  <button className="district-tribute-back" type="button" onClick={() => setSelectedDistrictTributeId(null)}>← RETOUR AU RÉPERTOIRE</button>
-                  <div className="district-tribute-biography-layout">
-                    <div className="district-tribute-biography-portrait">{selectedDistrictTribute.portrait ? <img src={selectedDistrictTribute.portrait} alt={"Portrait de " + selectedDistrictTribute.name} /> : <span aria-hidden="true">♙</span>}</div>
-                    <div className="district-tribute-biography-copy">
-                      <span className="eyebrow">DOSSIER PERSONNEL · HISTOIRE INDIVIDUELLE</span><h2>{selectedDistrictTribute.name}</h2>
-                      <p className="district-tribute-biography-meta">DISTRICT {String(selectedDistrictTribute.district).padStart(2, "0")} · {selectedDistrictTribute.age} ANS · PRONOMS {selectedDistrictTribute.pronouns || "NON PRÉCISÉS"}</p>
-                      {selectedDistrictTribute.traits.length > 0 && <div className="district-tribute-traits">{selectedDistrictTribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>}
-                      <div className="district-tribute-biography-text">{selectedDistrictTributeBiography.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-                      <div className="district-tribute-stats">{STAT_DEFINITIONS.map((stat) => <div key={stat.key}><span>{stat.label}</span><strong>{selectedDistrictTribute.stats[stat.key]}<small>/10</small></strong></div>)}</div>
+            <nav className="district-module-tabs" aria-label="Registres des personnages">
+              <button type="button" className={districtSubTab === "dossier" ? "is-active" : ""} aria-pressed={districtSubTab === "dossier"}
+                onClick={() => { setDistrictSubTab("dossier"); setSelectedDistrictTributeId(null); }}>DOSSIER DES TRIBUTS</button>
+              <button type="button" className={districtSubTab === "reserve" ? "is-active" : ""} aria-pressed={districtSubTab === "reserve"}
+                onClick={() => { setDistrictSubTab("reserve"); setSelectedDistrictTributeId(null); }}>TRIBUTS ENREGISTRÉS <span>{registeredReserveTributes.length}</span></button>
+            </nav>
+
+            {districtSubTab === "dossier" ? (
+              <section className="district-tribute-directory" aria-label="Personnage personnel affecté à un district">
+                {selectedDistrictTribute ? (
+                  <article className="district-tribute-biography">
+                    <button className="district-tribute-back" type="button" onClick={() => setSelectedDistrictTributeId(null)}>← RETOUR AU DOSSIER</button>
+                    <div className="district-tribute-biography-layout">
+                      <div className="district-tribute-biography-portrait">{selectedDistrictTribute.portrait ? <img src={selectedDistrictTribute.portrait} alt={"Portrait de " + selectedDistrictTribute.name} /> : <span aria-hidden="true">♙</span>}</div>
+                      <div className="district-tribute-biography-copy">
+                        <span className="eyebrow">PERSONNAGE SOLO · HISTOIRE INDIVIDUELLE</span><h2>{selectedDistrictTribute.name}</h2>
+                        <p className="district-tribute-biography-meta">DISTRICT {String(selectedDistrictTribute.district).padStart(2, "0")} · {selectedDistrictTribute.age} ANS · PRONOMS {selectedDistrictTribute.pronouns || "NON PRÉCISÉS"}</p>
+                        {selectedDistrictTribute.traits.length > 0 && <div className="district-tribute-traits">{selectedDistrictTribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>}
+                        <div className="district-tribute-biography-text">{selectedDistrictTributeBiography.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+                        <div className="district-tribute-stats">{STAT_DEFINITIONS.map((stat) => <div key={stat.key}><span>{stat.label}</span><strong>{selectedDistrictTribute.stats[stat.key]}<small>/10</small></strong></div>)}</div>
+                        <button className="button button-outline" type="button" onClick={() => openEditor(selectedDistrictTribute)}>MODIFIER CE PERSONNAGE</button>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ) : (
-                <>
-                  <header className="district-tribute-directory-heading"><div><span className="eyebrow">REGISTRE DE LA MOISSON · ÉDITION EN COURS</span>
-                    <h2>Les personnages enregistrés.</h2><p>Chaque portrait ouvre une histoire personnelle complète. Les tributs en réserve sont également conservés dans ce répertoire.</p></div>
-                    <strong>{String(registeredDistrictTributes.length).padStart(2, "0")} <small>FICHES</small></strong>
-                  </header>
-                  {registeredDistrictTributes.length > 0 ? (
-                    <div className="district-tribute-directory-grid">{registeredDistrictTributes.map((tribute) => (
-                      <button className="district-tribute-directory-card" key={tribute.id} type="button"
-                        onClick={() => { setSelectedDistrict(tribute.district); setSelectedDistrictTributeId(tribute.id); }}
-                        aria-label={"Consulter la biographie de " + tribute.name + ", district " + tribute.district}>
+                  </article>
+                ) : (
+                  <>
+                    <header className="district-tribute-directory-heading"><div><span className="eyebrow">DOSSIER SOLO · PERSONNAGE PERSONNEL</span>
+                      <h2>Un seul personnage affecté.</h2><p>Le personnage personnel est affecté à un district. Les autres adversaires seront générés au lancement des Jeux.</p></div>
+                      <strong>{String(registeredDistrictTributes.length).padStart(2, "0")} <small>FICHE(S)</small></strong>
+                    </header>
+                    {registeredDistrictTributes.length > 0 ? (
+                      <div className="district-tribute-directory-grid">{registeredDistrictTributes.map((tribute) => (
+                        <button className="district-tribute-directory-card" key={tribute.id} type="button"
+                          onClick={() => { setSelectedDistrict(tribute.district); setSelectedDistrictTributeId(tribute.id); }}
+                          aria-label={"Consulter la fiche de " + tribute.name + ", district " + tribute.district}>
+                          <span className="district-tribute-directory-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
+                          <strong>{tribute.name}</strong>
+                        </button>
+                      ))}</div>
+                    ) : (
+                      <div className="district-tribute-directory-empty">
+                        AUCUN PERSONNAGE AFFECTÉ.
+                        <button className="button button-primary" type="button" onClick={() => createTributeInDistrict(selectedDistrict)}>CRÉER MON PERSONNAGE · DISTRICT {selectedDistrict}</button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+            ) : (
+              <section className="district-reserve-station" aria-label="Tributs enregistrés en attente d'affectation">
+                <header className="district-tribute-directory-heading">
+                  <div><span className="eyebrow">RÉSERVE PERSONNELLE · AFFECTATION DIFFÉRÉE</span><h2>Tributs enregistrés.</h2>
+                    <p>Crée des fiches maintenant, puis affecte-les plus tard à un district. Elles ne prennent pas la place de ton personnage Solo tant qu'elles sont ici.</p></div>
+                  <button className="button button-primary" type="button" onClick={addReserveTribute} disabled={game.unassignedTributes.length + game.tributes.length >= 48}>＋ CRÉER UNE FICHE</button>
+                </header>
+                <div className="district-reserve-assign-bar">
+                  <label>District d'affectation
+                    <select className="filter-select" value={selectedReserveDistrict} onChange={(event) => setSelectedReserveDistrict(Number(event.target.value))}>
+                      {DISTRICT_PROFILES.map((profile) => <option key={profile.district} value={profile.district}>District {String(profile.district).padStart(2, "0")}</option>)}
+                    </select>
+                  </label>
+                  <span>{registeredReserveTributes.length} fiche(s) en attente · 48 places maximum dans les registres Solo et Réserve.</span>
+                </div>
+                {registeredReserveTributes.length > 0 ? (
+                  <div className="district-reserve-grid">{registeredReserveTributes.map((tribute) => (
+                    <article className="district-reserve-card" key={tribute.id}>
+                      <button className="district-reserve-identity" type="button" onClick={() => openEditor(tribute)} aria-label={"Modifier " + tribute.name}>
                         <span className="district-tribute-directory-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
-                        <strong>{tribute.name}</strong>
+                        <strong>{tribute.name}</strong><small>{tribute.age} ans · District envisagé {String(tribute.district).padStart(2, "0")}</small>
                       </button>
-                    ))}</div>
-                  ) : <div className="district-tribute-directory-empty">AUCUN PERSONNAGE CRÉÉ POUR LE MOMENT.</div>}
-                </>
-              )}
-            </section>
+                      <div className="district-reserve-card-actions">
+                        <button className="button button-soft" type="button" onClick={() => openEditor(tribute)}>MODIFIER</button>
+                        <button className="button button-primary" type="button" onClick={() => assignReserveTribute(tribute.id, selectedReserveDistrict)}>AFFECTER AU DISTRICT {selectedReserveDistrict}</button>
+                      </div>
+                    </article>
+                  ))}</div>
+                ) : <div className="district-tribute-directory-empty">AUCUNE FICHE EN RÉSERVE. CRÉE UN PERSONNAGE POUR L'AFFECTER PLUS TARD.</div>}
+              </section>
+            )}
           </div>
         )}
-
 
         {activeTab === "tributes" && gameMode === "solo" && !draft && (
           <div className="content solo-district-roster">
