@@ -373,7 +373,11 @@ const introBootStart = page.indexOf('{introPhase === "boot" && (', introBroadcas
 const introTitleStart = page.indexOf('{introPhase === "title" && (', introBootStart);
 const introBroadcastMarkup = page.slice(introBroadcastStart, introBootStart);
 const introAfterBroadcastMarkup = page.slice(introBootStart, introTitleStart);
-if (!page.includes("function skipIntro() {\\n    startChannelChange();\\n  }") ||
+const skipIntroStart = page.indexOf("function skipIntro()");
+const skipIntroEnd = page.indexOf("function updateSetting", skipIntroStart);
+const skipIntroFunction = page.slice(skipIntroStart, skipIntroEnd);
+if (skipIntroStart < 0 || !skipIntroFunction.includes("startChannelChange();") ||
+    skipIntroFunction.includes("closeIntro(") ||
     !introBroadcastMarkup.includes('onClick={skipIntro}') ||
     !introBroadcastMarkup.includes('className="crt-skip-button"') ||
     introAfterBroadcastMarkup.includes('onClick={skipIntro}') ||
