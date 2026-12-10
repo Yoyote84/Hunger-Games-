@@ -483,8 +483,11 @@ export default function Home() {
 
   function updateDraftParticipation(selected: boolean) {
     if (!draft) return;
-    if (selected && !draft.selectedForGame && selectedCount >= game.settings.tributeLimit) {
-      setFormError("Le nombre de participants prévu est déjà atteint. Augmente la limite ou retire un autre tribut.");
+    const source = draftCollection === "creative" ? game.creativeTributes : game.tributes;
+    const selectedInCollection = source.filter((tribute) => tribute.selectedForGame && tribute.id !== draft.id).length;
+    const limit = draftCollection === "creative" ? 48 : game.settings.tributeLimit;
+    if (selected && selectedInCollection >= limit) {
+      setFormError("Le nombre de participants prévu est déjà atteint.");
       return;
     }
     updateDraftField("selectedForGame", selected);
@@ -972,7 +975,7 @@ export default function Home() {
       setNotice("Choisis d'abord ton district de mentor et un cadeau finançable.");
       return;
     }
-    const target = game.tributes.find((tribute) => tribute.id === tributeId);
+    const target = simulationParticipants.find((tribute) => tribute.id === tributeId);
     if (!target) {
       setNotice("Ce tribut n'existe plus dans la partie.");
       return;
@@ -988,7 +991,7 @@ export default function Home() {
         return;
       }
       if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas envoyer de sponsors.");
-      const nextSimulation = sendSponsorGift(simulation, target, selectedSponsorGift.id, mentorDistrict, game.tributes);
+      const nextSimulation = sendSponsorGift(simulation, target, selectedSponsorGift.id, mentorDistrict, simulationParticipants);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       playParachuteSound();
       setNotice("Parachute argenté envoyé à " + target.name + " : " + selectedSponsorGift.name + ".");
@@ -1011,7 +1014,7 @@ export default function Home() {
         return;
       }
       if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas transférer de crédits.");
-      const nextSimulation = transferSponsorCredits(simulation, game.tributes, mentorDistrict, selectedTransferDistrict, amount);
+      const nextSimulation = transferSponsorCredits(simulation, simulationParticipants, mentorDistrict, selectedTransferDistrict, amount);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setNotice(amount.toLocaleString("fr-FR") + " crédits transférés au mentor du District " + selectedTransferDistrict + ".");
       setTransferCredits("250");
@@ -1080,14 +1083,25 @@ export default function Home() {
     if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
     if (!game.simulation || game.simulation.status !== "running") return;
     const previousEventCount = game.simulation.events.length;
-    const nextSimulation = advanceSimulation(game.simulation, game.tributes);
-    setGame((current) => ({ ...current, simulation: nextSimulation }));
+    const nextSimulation = advanceSimulation(game.simulation, game.simulation.participantTributes);
     const newestEvent = nextSimulation.events.length > previousEventCount
       ? nextSimulation.events[nextSimulation.events.length - 1]
       : undefined;
+    setGame((current) => {
+      let memorial = current.memorial;
+      let tributes = current.tributes;
+      if (newestEvent?.outcome === "elimination" && newestEvent.eliminatedTributeId) {
+        const updatedMemorial = recordEliminationInMemorial(memorial, nextSimulation, newestEvent.eliminatedTributeId);
+        if (updatedMemorial.length > memorial.length) {
+          memorial = updatedMemorial;
+          tributes = tributes.filter((tribute) => tribute.id !== newestEvent.eliminatedTributeId);
+        }
+      }
+      return { ...current, simulation: nextSimulation, memorial, tributes };
+    });
     if (newestEvent?.outcome === "elimination" && newestEvent.eliminatedTributeId) playCannonSound();
     if (nextSimulation.status === "finished") {
-      const champion = game.tributes.find((tribute) => tribute.id === nextSimulation.winnerTributeId);
+      const champion = nextSimulation.participantTributes.find((tribute) => tribute.id === nextSimulation.winnerTributeId);
       setNotice(champion ? champion.name + " remporte les Jeux." : "Les Jeux sont terminés.");
     }
   }
@@ -1105,6 +1119,13 @@ export default function Home() {
     const timer = window.setTimeout(advanceGame, game.settings.eventIntervalSeconds * 1000);
     return () => window.clearTimeout(timer);
   }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
+
+  useEffect(() => {
+    if (!ready || activeTab !== "creative-simulation" || !game.settings.automaticProgression || autoPaused ||
+      !game.creativeSimulation || game.creativeSimulation.status !== "running") return;
+    const timer = window.setTimeout(advanceCreativeGame, game.settings.eventIntervalSeconds * 1000);
+    return () => window.clearTimeout(timer);
+  }, [ready, activeTab, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.creativeSimulation]);
 
   useEffect(() => {
     gameSoundEnabledRef.current = gameSoundEnabled;
@@ -2108,7 +2129,7 @@ export default function Home() {
                   ))}
                   {simulation.sponsorship.deliveries.length > 0 && (() => {
                     const latest = simulation.sponsorship.deliveries[simulation.sponsorship.deliveries.length - 1];
-                    const recipient = game.tributes.find((tribute) => tribute.id === latest.tributeId);
+                    const recipient = simulationParticipants.find((tribute) => tribute.id === latest.tributeId);
                     return <div className="sponsor-drop-latest"><strong>Dernière livraison</strong><span>🪂 {latest.giftName} → {recipient?.name ?? "Tribut"} · Jour {latest.day}</span></div>;
                   })()}
                 </section>
@@ -2133,8 +2154,8 @@ export default function Home() {
                   <section className="panel-card simulation-alliances">
                     <div className="section-heading"><div><span className="eyebrow">LIENS FORMÉS EN ARÈNE</span><h2>Les alliances</h2></div></div>
                     {simulation.alliances.length ? simulation.alliances.map((alliance, index) => {
-                      const first = game.tributes.find((tribute) => tribute.id === alliance.memberIds[0]);
-                      const second = game.tributes.find((tribute) => tribute.id === alliance.memberIds[1]);
+                      const first = simulationParticipants.find((tribute) => tribute.id === alliance.memberIds[0]);
+                      const second = simulationParticipants.find((tribute) => tribute.id === alliance.memberIds[1]);
                       return <div className="alliance-row" key={alliance.memberIds.join("-") + index}><span>✦</span><strong>{first?.name ?? "Tribut"} + {second?.name ?? "Tribut"}</strong><small>{alliance.formedAtSequence === 0 ? "Alliance déclarée avant les Jeux" : "Formée à l'événement " + alliance.formedAtSequence}</small></div>;
                     }) : <p className="empty-inline">Aucune alliance n'a encore été formée.</p>}
                   </section>
@@ -2144,7 +2165,7 @@ export default function Home() {
                   <div className="section-heading"><div><span className="eyebrow">ARCHIVES DE L'ARÈNE</span><h2>Chronologie des événements</h2></div><span className="simulation-count">{simulation.events.length} entrée(s)</span></div>
                   <div className="event-timeline">
                     {[...simulation.events].reverse().map((entry) => {
-                      const names = entry.participantIds.map((id) => game.tributes.find((tribute) => tribute.id === id)?.name).filter(Boolean);
+                      const names = entry.participantIds.map((id) => simulationParticipants.find((tribute) => tribute.id === id)?.name).filter(Boolean);
                       const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : entry.outcome === "ressource" ? "RESSOURCE" : entry.outcome === "cadeau_sponsor" ? "CADEAU SPONSOR" : "ÉVÉNEMENT";
                       return <article className={"event-entry event-" + entry.outcome} key={entry.id}>
                         <div className="event-index">{String(entry.sequence).padStart(2, "0")}</div>
