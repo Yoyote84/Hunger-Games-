@@ -371,12 +371,12 @@ if (!page.includes("function skipIntro()") ||
     page.includes("VEUILLEZ PATIENTER")) {
   errors.push("L'introduction doit proposer un vrai bouton Passer à tout moment et ne plus afficher les textes décoratifs supprimés.");
 }
-if (!gameStyles.includes("panem-reference-gift-page") ||
-    !gameStyles.includes("panem-reference-gift-close") ||
-    !gameStyles.includes("touch-action:manipulation") ||
-    !gameStyles.includes("@media (pointer:coarse)") ||
-    !gameStyles.includes("min-height:40px") ||
-    !gameStyles.includes("panem-computer-viewport button:active")) {
+if (!terminalGameStyles.includes("panem-reference-gift-page") ||
+    !terminalGameStyles.includes("panem-reference-gift-close") ||
+    !terminalGameStyles.includes("touch-action:manipulation") ||
+    !terminalGameStyles.includes("@media (pointer:coarse)") ||
+    !terminalGameStyles.includes("min-height:40px") ||
+    !terminalGameStyles.includes("panem-computer-viewport button:active")) {
   errors.push("Le terminal doit conserver les fiches cadeaux et toutes ses commandes accessibles au toucher.");
 }
 
