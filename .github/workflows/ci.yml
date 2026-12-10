@@ -30,6 +30,8 @@ jobs:
         run: npm run test:narrative
       - name: Tester les identités des douze districts
         run: npm run test:districts
+      - name: Tester la génération rapide des rosters
+        run: npm run test:rosters
       - name: Tester les contrats multijoueur, rôles et synchronisation temps réel
         run: npm run test:multiplayer
       - name: Tester les contrats de finalisation et SQL
