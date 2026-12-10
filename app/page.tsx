@@ -1313,7 +1313,6 @@ export default function Home() {
       ? game.tributes
       : [...game.tributes, ...game.unassignedTributes];
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
-  const isReferencePage = ["rules", "district-guide", "arena-guide", "sponsors-guide"].includes(activeTab);
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);
 
   const introOverlay = introEnabled && introVisible ? (
@@ -1480,19 +1479,8 @@ export default function Home() {
         screenOverlay={introOverlay}
       >
         {activeTab !== "home" && activeTab !== "dashboard" && (
-          <nav className="hunger-games-workspace-nav" aria-label="Navigation interne Hunger Games">
+          <nav className="hunger-games-workspace-nav" aria-label="Retour au menu principal">
             <button type="button" onClick={() => setActiveTab("home")}>← ACCUEIL</button>
-            {!isReferencePage && (
-              <>
-                <button type="button" className={activeTab === "tributes" ? "is-active" : ""} onClick={() => setActiveTab("tributes")} disabled={!((gameMode === "solo") || (!!multiplayerSession && multiplayerSession.role !== "spectateur"))} aria-current={activeTab === "tributes" ? "page" : undefined}>{gameMode === "solo" ? "DISTRICTS" : "LES TRIBUTS"}</button>
-                <button type="button" className={activeTab === "simulation" ? "is-active" : ""} onClick={() => setActiveTab("simulation")} disabled={gameMode === "multijoueur" && !multiplayerSession} aria-current={activeTab === "simulation" ? "page" : undefined}>L’ARÈNE</button>
-                <button type="button" className={activeTab === "creative" || activeTab === "creative-simulation" ? "is-active" : ""} onClick={() => { switchGameMode("solo"); setActiveTab("creative"); }}>CRÉATIF</button>
-                <button type="button" className={activeTab === "memorial" ? "is-active" : ""} onClick={() => { switchGameMode("solo"); setActiveTab("memorial"); }}>COMMÉMORATION</button>
-                {gameMode === "multijoueur" && (
-                  <button type="button" className={activeTab === "multiplayer" ? "is-active" : ""} onClick={() => setActiveTab("multiplayer")} aria-current={activeTab === "multiplayer" ? "page" : undefined}>RÉSEAU MULTI</button>
-                )}
-              </>
-            )}
           </nav>
         )}
         <MultiplayerPanel
