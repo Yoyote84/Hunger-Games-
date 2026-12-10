@@ -1,11 +1,11 @@
 export const INTRO_VIDEO_PATHS = [
-  "/media/Intro_HungerGames.mp4",
-  "/media/Panem.mp4",
-  "/media/Panem2.mp4",
-  "/media/Panem3.mp4",
-  "/media/Panem4.mp4",
-  "/media/Panem5.mp4",
-  "/media/Panem6.mp4"
+  "/media/Intro/Intro_HungerGames.mp4",
+  "/media/Intro/Panem.mp4",
+  "/media/Intro/Panem2.mp4",
+  "/media/Intro/Panem3.mp4",
+  "/media/Intro/Panem4.mp4",
+  "/media/Intro/Panem5.mp4",
+  "/media/Intro/Panem6.mp4"
 ] as const;
 
 /** Choisit une vidéo indépendamment dans chaque navigateur à chaque chargement du site. */

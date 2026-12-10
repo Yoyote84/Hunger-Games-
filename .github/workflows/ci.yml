@@ -41,7 +41,10 @@ jobs:
         run: |
           test -f out/index.html
           test -f "out/media/Images fond.jpg"
-          test -f out/media/Intro_HungerGames.mp4
+          test -s "out/media/Pc verrouillage/Rue-fond2.mp4"
+          for intro_video in Intro_HungerGames Panem Panem2 Panem3 Panem4 Panem5 Panem6; do
+            test -s "out/media/Intro/${intro_video}.mp4"
+          done
           for district in $(seq -w 1 12); do
             test -s "out/media/panem/district-${district}.webp"
           done

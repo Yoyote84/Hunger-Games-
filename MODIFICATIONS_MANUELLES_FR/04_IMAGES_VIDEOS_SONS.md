@@ -28,24 +28,24 @@ Garde une copie de l'image d'origine avant de la remplacer. Évite les noms comp
 
 ## Vidéos d'introduction
 
-Les vidéos se trouvent dans `public/media/`. La liste utilisée pour le tirage aléatoire est dans `lib/intro.ts`.
+Les vidéos d'introduction se trouvent dans `public/media/Intro/`. La vidéo de l'écran cathodique est rangée dans `public/media/Pc verrouillage/`. La liste utilisée pour le tirage aléatoire est dans `lib/intro.ts`.
 
 Le fichier contient actuellement une liste qui ressemble à ceci :
 
 ```ts
 export const INTRO_VIDEO_PATHS = [
-  "/media/Intro_HungerGames.mp4",
-  "/media/Panem.mp4",
-  "/media/Panem2.mp4",
-  "/media/Panem3.mp4",
-  "/media/Panem4.mp4",
-  "/media/Panem5.mp4",
-  "/media/Panem6.mp4"
+  "/media/Intro/Intro_HungerGames.mp4",
+  "/media/Intro/Panem.mp4",
+  "/media/Intro/Panem2.mp4",
+  "/media/Intro/Panem3.mp4",
+  "/media/Intro/Panem4.mp4",
+  "/media/Intro/Panem5.mp4",
+  "/media/Intro/Panem6.mp4"
 ] as const;
 ```
 
-Pour ajouter une vidéo :
-1. Dépose le fichier MP4 dans `public/media/`.
+Pour ajouter une vidéo d'introduction :
+1. Dépose le fichier MP4 dans `public/media/Intro/`.
 2. Ajoute son chemin dans la liste `INTRO_VIDEO_PATHS`.
 3. Respecte les virgules et les guillemets.
 4. Ne supprime pas la fonction `chooseIntroVideo`.

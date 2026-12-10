@@ -135,10 +135,10 @@ La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La
 - [x] Commande pour entrer dans le site ou passer l'introduction
 - [x] Ecran de repli visuel si le fichier video n'est pas encore present
 - [x] Direction visuelle retrofuturiste, inspirée de Panem, des tons d'aube, du Capitole et de l'arene florale
-- [x] Conserver la video dans `public/media/Intro_HungerGames.mp4`
+- [x] Conserver la video dans `public/media/Intro/Intro_HungerGames.mp4`
 - [ ] Verifier la lecture video et le son sur Android apres mise en ligne
 
-**Important :** le fichier `public/media/Intro_HungerGames.mp4` est present dans le depot (1 532 090 octets). La lecture effective sur Android reste a tester apres deploiement.
+**Important :** le fichier `public/media/Intro/Intro_HungerGames.mp4` est present dans le depot (1 532 090 octets). La lecture effective sur Android reste a tester apres deploiement.
 
 
 ## Verification de la version avec introduction — 8 decembre 2026
@@ -165,7 +165,7 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 
 ## Renommage definitif du media — 8 decembre 2026
 
-- [x] Fichier conserve : `public/media/Intro_HungerGames.mp4` (1 532 090 octets)
+- [x] Fichier conserve : `public/media/Intro/Intro_HungerGames.mp4` (1 532 090 octets)
 - [x] Ancien doublon `public/media/hunger-games-intro.mp4` supprime du depot.
 - [x] Composant d'ouverture configure sur le nom exact `/media/Intro_HungerGames.mp4`.
 - [ ] Lecture video/audio et entree du site a tester dans le navigateur Android.
@@ -231,7 +231,7 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 
 ## Tirage aléatoire des introductions vidéo — 8 décembre 2026
 
-- [x] Les sept MP4 de `public/media` sont inclus dans le tirage : `Intro_HungerGames.mp4` et `Panem.mp4` à `Panem6.mp4`.
+- [x] Les sept MP4 de `public/media/Intro` sont inclus dans le tirage : `Intro_HungerGames.mp4` et `Panem.mp4` à `Panem6.mp4`.
 - [x] Une sélection aléatoire est faite dans le navigateur à chaque chargement du site ; chaque appareil effectue son propre tirage.
 - [x] Le lecteur vidéo charge le fichier sélectionné, conserve les commandes de son et de passage, et retente `Intro_HungerGames.mp4` si une autre archive ne peut pas être lue.
 - [ ] Vérifier la lecture des sept fichiers sur Android et ordinateur après déploiement.

@@ -1714,8 +1714,8 @@ export default function Home() {
                     onPlay={() => setIntroPlaybackStarted(true)}
                     onEnded={startChannelChange}
                     onError={() => {
-                      if (introVideoSrc !== "/media/Intro_HungerGames.mp4") {
-                        setIntroVideoSrc("/media/Intro_HungerGames.mp4");
+                      if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
+                        setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
                         setIntroPlaybackStarted(false);
                       } else {
                         setIntroVideoUnavailable(true);
@@ -1772,7 +1772,7 @@ export default function Home() {
               <div className="crt-title-screen">
                 <video
                   className="crt-title-video"
-                  src="/media/Rue-fond.mp4"
+                  src="/media/Pc%20verrouillage/Rue-fond2.mp4"
                   autoPlay
                   loop
                   muted={!gameSoundEnabled}
