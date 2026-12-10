@@ -2493,7 +2493,7 @@ export default function Home() {
         {activeTab === "creative" && (
           <section className="content creative-roster-station">
             <header className="creative-station-heading">
-              <div><span className="eyebrow">MODE CRÉATIF · REGISTRE INDÉPENDANT</span><h1>Atelier <em>créatif.</em></h1>
+              <div><h1>Atelier <em>créatif.</em></h1>
                 <p></p></div>
               <div className="creative-station-count"><strong>{String(game.creativeTributes.length).padStart(2, "0")}</strong><span> / 48 FICHES</span></div>
             </header>
@@ -2539,8 +2539,8 @@ export default function Home() {
           <section className="content creative-live-studio">
             {!game.creativeSimulation ? (
               <div className="creative-live-empty">
-                <span className="eyebrow">MODE CRÉATIF · TRANSMISSION</span><h1>Aucun direct <em>créatif.</em></h1>
-                <p>Choisis les personnages qui participeront à l'édition dans ton registre Créatif.</p>
+                <h1>Aucun direct <em>créatif.</em></h1>
+                
                 <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>OUVRIR LE REGISTRE CRÉATIF</button>
               </div>
             ) : (
@@ -2613,7 +2613,7 @@ export default function Home() {
                 <div className="memorial-record-layout">
                   <div className="memorial-record-portrait">{selectedMemorial.tribute.portrait ? <img src={selectedMemorial.tribute.portrait} alt={"Portrait de " + selectedMemorial.tribute.name} /> : <span aria-hidden="true">♙</span>}</div>
                   <div className="memorial-record-copy">
-                    <span className="eyebrow">DOSSIER COMMÉMORATIF · {selectedMemorial.origin === "multijoueur" ? "MULTIJOUEUR" : "SOLO CLASSIQUE"} · DISTRICT {String(selectedMemorial.district).padStart(2, "0")}</span>
+                    <span className="eyebrow">DISTRICT {String(selectedMemorial.district).padStart(2, "0")}</span>
                     <h2>{selectedMemorial.tribute.name}</h2>
                     <p className="memorial-record-meta">{selectedMemorial.tribute.age} ANS · JOUR {selectedMemorial.day} · {getPhaseLabel(selectedMemorial.phase).toUpperCase()}</p>
                     <div className="memorial-record-circumstance"><strong>{selectedMemorial.eventTitle}</strong><p>{selectedMemorial.eventText}</p></div>
@@ -2666,11 +2666,11 @@ export default function Home() {
                 </div>
               )}
               <div className="settings-row">
-                <div><strong>Narration automatique</strong><p>Les événements se succèdent sans clic. Tu peux suspendre le direct ou passer un événement immédiatement.</p></div>
+                <div><strong>Narration automatique</strong></div>
                 <label className="switch"><input type="checkbox" checked={game.settings.automaticProgression} onChange={(event) => updateSetting("automaticProgression", event.target.checked)} /><span /></label>
               </div>
               <div className="settings-row">
-                <div><strong>Intervalle entre les événements</strong><p>Un délai plus long laisse le temps de lire chaque scène. Le réglage initial est de 15 secondes.</p></div>
+                <div><strong>Intervalle entre les événements</strong></div>
                 <select className="filter-select setting-select" value={game.settings.eventIntervalSeconds} onChange={(event) => updateSetting("eventIntervalSeconds", Number(event.target.value))}>
                   {[8, 10, 12, 15, 20, 30, 45, 60].map((seconds) => <option value={seconds} key={seconds}>{seconds} secondes</option>)}
                 </select>
@@ -2721,7 +2721,7 @@ export default function Home() {
               </div>
 
               <div className="appearance-row">
-                <div><strong>Video d'ouverture</strong><p>Afficher la sequence du Capitole a chaque chargement du site.</p></div>
+                <div><strong>Vidéo d’ouverture</strong></div>
                 <label className="switch"><input type="checkbox" checked={introEnabled} onChange={(event) => setIntroEnabled(event.target.checked)} /><span /></label>
               </div>
             </section>
