@@ -242,7 +242,8 @@ if (!hardwareStyles.includes(".panem-terminal-editor-overlay") ||
 if (!terminalGameStyles.includes("object-fit: contain !important") ||
     !terminalGameStyles.includes(".intro-screen.crt-intro .crt-broadcast-video") ||
     !terminalGameStyles.includes(".panem-terminal-station .archive-film-video") ||
-    !terminalGameStyles.includes(".panem-terminal-station .arena-opening-video")) {
+    !terminalGameStyles.includes(".panem-terminal-station .arena-opening-video") ||
+    !terminalGameStyles.includes(".panem-terminal-station .national-switchboard-static")) {
   errors.push("Toutes les vidéos doivent tenir dans leur fenêtre sans recadrage.");
 }
 if (!page.includes('id="crt-remove-green-emblem-background"') ||

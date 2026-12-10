@@ -1378,7 +1378,8 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .intro-screen.crt-intro .crt-broadcast-video,
 .intro-screen.crt-intro .crt-title-video,
 .panem-terminal-station .archive-film-video,
-.panem-terminal-station .arena-opening-video {
+.panem-terminal-station .arena-opening-video,
+.panem-terminal-station .national-switchboard-static {
   position: absolute;
   inset: 0;
   display: block;
