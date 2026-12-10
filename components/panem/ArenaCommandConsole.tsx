@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 type SimulationStatus = "idle" | "running" | "finished";
 type ConsoleTone = "system" | "input" | "success" | "error";
@@ -36,15 +36,15 @@ export default function ArenaCommandConsole(props: Props) {
     { id: 0, tone: "system", text: "PANEM ARENA CONTROL // CANAL 04 INITIALISÉ." },
     { id: 1, tone: "system", text: "Saisir HELP pour afficher les commandes." }
   ]);
-  let nextLineId = 2;
+  const nextId = useRef(2);
 
   function write(tone: ConsoleTone, text: string) {
-    const id = nextLineId++;
+    const id = nextId.current++;
     setLines((current) => [...current, { id, tone, text }].slice(-8));
   }
 
   function runCommand(raw: string) {
-    const command = raw.trim().toLowerCase().split(/\\s+/)[0];
+    const command = raw.trim().toLowerCase().split(" ")[0];
     if (!command) return;
 
     write("input", "HG://ARENA> " + raw.trim());
