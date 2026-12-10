@@ -375,7 +375,7 @@ if (!page.includes("function skipIntro()") ||
     page.includes("CENTRE INFORMATIQUE DU CAPITOLE") ||
     page.includes("SESSION HG-01 · PANEM") ||
     page.includes("VEUILLEZ PATIENTER") ||
-    !terminalGameStyles.includes("Réservé à la séquence vidéo initiale")) {
+    !terminalGameStyles.includes("réservé à la séquence vidéo initiale")) {
   errors.push("Le bouton Passer doit exister uniquement pendant la vidéo d'introduction, puis disparaître au chargement et sur l'écran-titre.");
 }
 if (!terminalGameStyles.includes("opacity:.72") ||
