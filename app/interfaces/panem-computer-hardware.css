@@ -901,3 +901,16 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   visibility:visible !important;
   pointer-events:auto !important;
 }
+
+/* Pendant l'introduction, la vitre ne doit jamais faire défiler le menu placé dessous.
+   Les boutons PASSER et le sceau restent utilisables ; seul le geste de défilement est neutralisé. */
+.panem-terminal-station .panem-computer-viewport:has(.crt-intro) {
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+  touch-action:none !important;
+}
+
+/* Après l'introduction, la vitre redevient l'unique zone de défilement du menu. */
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-os-panel {
+  overflow:visible !important;
+}
