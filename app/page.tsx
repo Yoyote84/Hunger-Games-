@@ -192,6 +192,10 @@ export default function Home() {
   useEffect(() => { gameRef.current = game; }, [game]);
 
   useEffect(() => {
+    setPortraitFile(null);
+  }, [draft?.id]);
+
+  useEffect(() => {
     if (!sponsorGiftPageOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSponsorGiftPageOpen(false);
