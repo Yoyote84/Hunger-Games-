@@ -409,42 +409,34 @@ if (!terminalGameStyles.includes("panem-reference-gift-page") ||
   errors.push("Le terminal doit conserver les fiches cadeaux et toutes ses commandes accessibles au toucher.");
 }
 
-/* Anti-régression : les gestes tactiles doivent fonctionner sur toute la surface du PC. */
-if (!hardwareStyles.includes(".panem-home-options .panem-os-option") ||
-    !hardwareStyles.includes("pointer-events:auto !important") ||
-    !hardwareStyles.includes("touch-action:manipulation !important") ||
-    !hardwareStyles.includes("z-index:11 !important") ||
-    !hardwareStyles.includes("isolation:isolate")) {
-  errors.push("Les commandes du menu d'accueil doivent rester au premier plan et activables au toucher après l'introduction.");
-}
-
-if (!hardwareStyles.includes("touch-action:auto !important") ||
-    !hardwareStyles.includes("overflow-y:auto !important") ||
-    !hardwareStyles.includes("overscroll-behavior:auto !important") ||
-    !hardwareStyles.includes("touch-action:manipulation !important") ||
-    !hardwareStyles.includes("pointer-events:auto !important") ||
-    !hardwareStyles.includes("-webkit-overflow-scrolling:touch")) {
-  errors.push("Le terminal doit conserver les gestes tactiles natifs, le défilement et les commandes Android.");
-}
-
-/* Anti-régression : l'introduction ne doit pas défiler avec le contenu placé dessous. */
-const viewportLockStart = hardwareStyles.indexOf(".panem-terminal-station .panem-computer-viewport:has(.crt-intro)");
-const viewportLockEnd = hardwareStyles.indexOf("/* Après l'introduction", viewportLockStart);
-const viewportLockStyles = hardwareStyles.slice(viewportLockStart, viewportLockEnd);
+/* Anti-régression tactile : l'intro est séparée du viewport scrollable, sans verrou tactile persistant. */
+const viewportMarkupIndex = terminalShell.indexOf('className="panem-computer-viewport"');
+const overlayMarkupIndex = terminalShell.indexOf('className="panem-computer-screen-overlay"');
 const resetViewportStart = page.indexOf("function resetComputerViewport()");
 const resetViewportFunction = page.slice(resetViewportStart, page.indexOf("function powerOnComputer()", resetViewportStart));
 const powerOnFunction = page.slice(page.indexOf("function powerOnComputer()"), page.indexOf("function powerOffComputer()"));
 const closeIntroFunction = page.slice(page.indexOf("function closeIntro()"), page.indexOf("function skipIntro()"));
-if (viewportLockStart < 0 ||
-    !viewportLockStyles.includes("overflow:hidden !important") ||
-    !viewportLockStyles.includes("overscroll-behavior:none !important") ||
-    !viewportLockStyles.includes("touch-action:none !important") ||
-    !hardwareStyles.includes(".panem-os-panel") ||
-    !hardwareStyles.includes("overflow:visible !important") ||
+if (!terminalShell.includes("screenOverlay?: ReactNode") ||
+    viewportMarkupIndex < 0 ||
+    overlayMarkupIndex < viewportMarkupIndex ||
+    !page.includes("screenOverlay={introOverlay}") ||
+    !page.includes("const introOverlay = introEnabled && introVisible ? (") ||
+    page.includes("{introEnabled && introVisible && (") ||
+    !hardwareStyles.includes(".panem-computer-screen-overlay") ||
+    !hardwareStyles.includes("touch-action:pan-y !important") ||
+    hardwareStyles.includes("touch-action:none !important") ||
+    !hardwareStyles.includes("touch-action:manipulation !important") ||
+    !hardwareStyles.includes("-webkit-overflow-scrolling:touch") ||
     !resetViewportFunction.includes("viewport.scrollTop = 0") ||
     !powerOnFunction.includes("resetComputerViewport();") ||
     !closeIntroFunction.includes("resetComputerViewport();")) {
-  errors.push("La vitre ne doit pas défiler derrière le CRT et doit revenir en haut avant d’afficher le menu tactile.");
+  errors.push("L'introduction doit vivre hors de la zone défilante et laisser les commandes tactiles réactives après sa fermeture.");
+}
+if (!page.includes("panem-control-room-monitor-bank") ||
+    !hardwareStyles.includes(".panem-control-monitor-glass") ||
+    !terminalGameStyles.includes("--hg-screen:#081b23") ||
+    !terminalGameStyles.includes("--hg-amber:#e2aa64")) {
+  errors.push("L'habillage de régie CRT des années 1970 doit être présent sur le menu et l'ensemble des écrans.");
 }
 
 if (errors.length) {
