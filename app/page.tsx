@@ -1720,7 +1720,7 @@ export default function Home() {
                         values="1 0 0 0 0
                                 0 1 0 0 0
                                 0 0 1 0 0
-                                8 -8 0 0 -0.25"
+                                48 -48 0 0 1"
                       />
                     </filter>
                   </defs>

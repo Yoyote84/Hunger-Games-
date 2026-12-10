@@ -260,10 +260,16 @@ if (!page.includes("<h1>{introTitle}</h1>") ||
   errors.push("Le titre du verrouillage doit rester un seul texte, sans séparation sur la lettre I.");
 }
 if (!terminalGameStyles.includes("white-space: nowrap !important") ||
-    !terminalGameStyles.includes("font-size: clamp(13px, 2vw, 25px) !important") ||
-    !terminalGameStyles.includes("width: clamp(48px, 5vw, 68px) !important") ||
+    !terminalGameStyles.includes("font-size: clamp(16px, 2.6vw, 32px) !important") ||
+    !terminalGameStyles.includes("width: clamp(100px, 9vw, 128px) !important") ||
     !terminalGameStyles.includes("top: 64% !important")) {
-  errors.push("Le titre et le sceau du verrouillage doivent être compacts et adaptés au tube 4:3.");
+  errors.push("Le titre et le sceau du verrouillage doivent être lisibles et visibles dans le tube 4:3.");
+}
+if (!page.includes("48 -48 0 0 1") ||
+    page.includes("8 -8 0 0 -0.25") ||
+    !terminalGameStyles.includes("filter: url(#crt-remove-green-emblem-background) !important") ||
+    terminalGameStyles.includes("drop-shadow(0 0 9px rgba(255, 215, 151, .16)) !important")) {
+  errors.push("Le masque du sceau doit retirer uniquement le fond vert sans effacer les détails sombres ni flouter le dessin.");
 }
 if (globalStyles.includes("crt-title-entry-anchor") ||
     globalStyles.includes("--crt-entry-anchor-left")) {
