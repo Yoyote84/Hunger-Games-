@@ -722,6 +722,51 @@ for (const token of [".tribute-cropper-stage", "touch-action: none", "@media (ma
   if (!portraitCropperStyles.includes(token)) errors.push("La fenêtre de recadrage n'est pas adaptée aux écrans : " + token + ".");
 }
 
+
+/* Audit transversal : aucune vue d'un portrait de tribut ne doit réintroduire du 4:5 ou du 3:4. */
+const portraitImageUtility = readFileSync("lib/image.ts", "utf8");
+const generatedRosterSource = readFileSync("lib/tribute-roster.ts", "utf8");
+const multiplayerPortraitSource = readFileSync("components/MultiplayerPanel.tsx", "utf8");
+const portraitAspectFiles = [
+  "app/globals.css",
+  "app/interfaces/solo-creative-memorial.css",
+  "app/interfaces/panem-computer-hardware.css",
+  "app/interfaces/panem-terminal-game.css",
+  "app/interfaces/tributes.css"
+];
+for (const file of portraitAspectFiles) {
+  const styles = readFileSync(file, "utf8");
+  if (/aspect-ratio\\s*:\\s*(?:4\\s*\\/\\s*5|3\\s*\\/\\s*4)/i.test(styles)) {
+    errors.push("Un ancien format portrait rectangulaire subsiste dans " + file + ".");
+  }
+}
+if (!portraitImageUtility.includes('startsWith("data:image/")') ||
+    !portraitImageUtility.includes("PORTRAIT_OUTPUT_SIZE = 640") ||
+    !portraitImageUtility.includes("normalizePortraitsToSquare")) {
+  errors.push("La normalisation des portraits historiques doit produire de vrais fichiers carrés de 640 × 640.");
+}
+if (!generatedRosterSource.includes('viewBox="0 0 300 300"')) {
+  errors.push("Les portraits générés automatiquement doivent être carrés.");
+}
+if (!page.includes("await normalizePortraitsToSquare(imported)") ||
+    !page.includes("normalizePortraitsToSquare(restoredWithBiographies)") ||
+    !page.includes("normalizePortraitsToSquare(normalized.memorial)")) {
+  errors.push("Les sauvegardes locales, les archives et les imports JSON doivent normaliser les anciens portraits.");
+}
+if (!multiplayerPortraitSource.includes("normalizePortraitsToSquare(member.tribute)") ||
+    !multiplayerPortraitSource.includes("normalizePortraitsToSquare(parseGame(room.state))") ||
+    !multiplayerPortraitSource.includes("normalizePortraitsToSquare(parseGame(state))")) {
+  errors.push("Les portraits reçus ou synchronisés en Multijoueur doivent être normalisés au format 1:1.");
+}
+if (!portraitAspectFiles.every((file) => readFileSync(file, "utf8").length > 0) ||
+    !readFileSync("app/interfaces/solo-creative-memorial.css", "utf8").includes("height:48px; aspect-ratio:1/1;") ||
+    !readFileSync("app/interfaces/panem-computer-hardware.css", "utf8").includes("aspect-ratio:1/1;") ||
+    !readFileSync("app/interfaces/panem-terminal-game.css", "utf8").includes("aspect-ratio:1 / 1;") ||
+    !readFileSync("app/interfaces/tributes.css", "utf8").includes("aspect-ratio: 1 / 1;") ||
+    !readFileSync("app/globals.css", "utf8").includes("aspect-ratio:1 / 1;")) {
+  errors.push("Toutes les rubriques doivent afficher les portraits dans un cadre carré 1:1.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
