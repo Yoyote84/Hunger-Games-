@@ -179,6 +179,10 @@ export interface SimulationState {
   startedAt: string;
   updatedAt: string;
   roster: SimulatedTribute[];
+  /** Instantané complet pour retrouver les participants même s'ils ne sont pas dans un registre. */
+  participantTributes: Tribute[];
+  origin: SimulationOrigin;
+  memorialEligibleTributeIds: string[];
   arena: ArenaState;
   sponsorship: SponsorCampaignState;
   alliances: SimulationAlliance[];
@@ -186,10 +190,32 @@ export interface SimulationState {
   winnerTributeId: string | null;
 }
 
+export type SimulationOrigin = "solo" | "creative" | "multijoueur";
+
+export interface MemorialRecord {
+  id: string;
+  tribute: Tribute;
+  district: number;
+  simulationId: string;
+  day: number;
+  phase: PlayableSimulationPhase;
+  eventTitle: string;
+  eventText: string;
+  recordedAt: string;
+}
+
 export interface GameState {
   settings: GameSettings;
+  /** Personnage personnel affecté au district en Solo ; roster partagé en Multi. */
   tributes: Tribute[];
+  /** Fiches personnelles en attente d'affectation à un district Solo. */
+  unassignedTributes: Tribute[];
+  /** Collection persistante et indépendante du mode Créatif. */
+  creativeTributes: Tribute[];
+  /** Uniquement les éliminations du personnage personnel en Solo classique. */
+  memorial: MemorialRecord[];
   simulation: SimulationState | null;
+  creativeSimulation: SimulationState | null;
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -229,8 +255,11 @@ export function createInitialGame(): GameState {
   return {
     settings: { ...DEFAULT_SETTINGS },
     simulation: null,
-    // Les districts sont des emplacements d'interface, pas des fiches fantômes.
-    tributes: []
+    creativeSimulation: null,
+    tributes: [],
+    unassignedTributes: [],
+    creativeTributes: [],
+    memorial: []
   };
 }
 
@@ -243,7 +272,11 @@ export function createMultiplayerRoomGame(): GameState {
   return {
     settings: { ...DEFAULT_SETTINGS, tributeLimit: 2 },
     tributes: [],
-    simulation: null
+    unassignedTributes: [],
+    creativeTributes: [],
+    memorial: [],
+    simulation: null,
+    creativeSimulation: null
   };
 }
 
@@ -284,38 +317,18 @@ export function registerPlayerTribute(game: GameState, tribute: Tribute): GameSt
   };
 }
 
-export function parseGame(value: unknown): GameState {
-  const fallback = createInitialGame();
-  if (!value || typeof value !== "object") return fallback;
-  const raw = value as Partial<GameState>;
-  if (!Array.isArray(raw.tributes)) return fallback;
-
-  const rawSettings = raw.settings && typeof raw.settings === "object"
-    ? raw.settings as Partial<GameSettings>
-    : DEFAULT_SETTINGS;
-  const settings: GameSettings = {
-    ...DEFAULT_SETTINGS,
-    ...rawSettings,
-    tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, 48),
-    automaticProgression: typeof rawSettings.automaticProgression === "boolean" ? rawSettings.automaticProgression : true,
-    eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 15, 8, 60),
-    arenaMode: "random",
-    mortality: "normal",
-    progression: "organisateur",
-    narrative: "prewritten",
-    weather: typeof rawSettings.weather === "boolean" ? rawSettings.weather : true
-  };
-
+function parseTributeRecords(value: unknown, selectionLimit: number, defaultSelected: boolean): Tribute[] {
+  const records = Array.isArray(value)
+    ? value.filter((entry) => entry && typeof entry.name === "string" && entry.name.trim().length > 0).slice(0, 48)
+    : [];
   let selectedCount = 0;
-  // Migration : les anciens emplacements vides ne consomment plus les 48 places.
-  const tributeRecords = raw.tributes
-    .filter((entry) => entry && typeof entry.name === "string" && entry.name.trim().length > 0)
-    .slice(0, 48);
-  const tributes = tributeRecords.map((entry, index) => {
+  return records.map((entry, index) => {
     const item = (entry && typeof entry === "object" ? entry : {}) as Partial<Tribute>;
     const stats = (item.stats && typeof item.stats === "object" ? item.stats : {}) as Partial<Record<StatKey, unknown>>;
-    const requestedSelection = typeof item.selectedForGame === "boolean" ? item.selectedForGame : index < settings.tributeLimit;
-    const selectedForGame = requestedSelection && selectedCount < settings.tributeLimit;
+    const requestedSelection = typeof item.selectedForGame === "boolean"
+      ? item.selectedForGame
+      : defaultSelected && index < selectionLimit;
+    const selectedForGame = requestedSelection && selectedCount < selectionLimit;
     if (selectedForGame) selectedCount += 1;
     return {
       ...emptyTribute(index + 1),
@@ -343,8 +356,83 @@ export function parseGame(value: unknown): GameState {
       } : {})
     } satisfies Tribute;
   });
+}
 
-  return { settings, tributes, simulation: parseSimulation(raw.simulation, tributes) };
+function parseMemorialRecords(value: unknown): MemorialRecord[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry, index) => {
+    if (!entry || typeof entry !== "object") return [];
+    const raw = entry as Partial<MemorialRecord>;
+    const tribute = parseTributeRecords([raw.tribute], 48, false)[0];
+    const validPhase = raw.phase === "bain_de_sang" || raw.phase === "jour" || raw.phase === "nuit" || raw.phase === "ravitaillement" || raw.phase === "finale";
+    if (!tribute || !validPhase) return [];
+    return [{
+      id: typeof raw.id === "string" ? raw.id : "memorial-" + index,
+      tribute,
+      district: tribute.district,
+      simulationId: typeof raw.simulationId === "string" ? raw.simulationId : "ancienne-edition",
+      day: Number.isFinite(raw.day) ? Math.max(1, Math.floor(Number(raw.day))) : 1,
+      phase: raw.phase as PlayableSimulationPhase,
+      eventTitle: typeof raw.eventTitle === "string" ? raw.eventTitle.slice(0, 120) : "Élimination",
+      eventText: typeof raw.eventText === "string" ? raw.eventText.slice(0, 1200) : "",
+      recordedAt: typeof raw.recordedAt === "string" ? raw.recordedAt : new Date(0).toISOString()
+    }];
+  }).slice(-500);
+}
+
+/** Migration utilisée uniquement pour une sauvegarde Solo : un seul personnage reste affecté. */
+export function normalizeSoloGame(game: GameState): GameState {
+  if (game.tributes.length <= 1) return game;
+  const [player, ...extras] = game.tributes;
+  const known = new Set(game.unassignedTributes.map((tribute) => tribute.id));
+  const migrated = extras.filter((tribute) => !known.has(tribute.id)).map((tribute) => ({
+    ...tribute,
+    selectedForGame: false
+  }));
+  return {
+    ...game,
+    tributes: player ? [player] : [],
+    unassignedTributes: [...game.unassignedTributes, ...migrated]
+  };
+}
+
+export function parseGame(value: unknown): GameState {
+  const fallback = createInitialGame();
+  if (!value || typeof value !== "object") return fallback;
+  const raw = value as Partial<GameState>;
+  if (!Array.isArray(raw.tributes)) return fallback;
+
+  const rawSettings = raw.settings && typeof raw.settings === "object"
+    ? raw.settings as Partial<GameSettings>
+    : DEFAULT_SETTINGS;
+  const settings: GameSettings = {
+    ...DEFAULT_SETTINGS,
+    ...rawSettings,
+    tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, 48),
+    automaticProgression: typeof rawSettings.automaticProgression === "boolean" ? rawSettings.automaticProgression : true,
+    eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 15, 8, 60),
+    arenaMode: "random",
+    mortality: "normal",
+    progression: "organisateur",
+    narrative: "prewritten",
+    weather: typeof rawSettings.weather === "boolean" ? rawSettings.weather : true
+  };
+
+  const tributes = parseTributeRecords(raw.tributes, settings.tributeLimit, true);
+  const unassignedTributes = parseTributeRecords(raw.unassignedTributes, 0, false);
+  const creativeTributes = parseTributeRecords(raw.creativeTributes, 48, false);
+  const memorial = parseMemorialRecords(raw.memorial);
+  const allSavedTributes = [...tributes, ...unassignedTributes, ...creativeTributes];
+
+  return {
+    settings,
+    tributes,
+    unassignedTributes,
+    creativeTributes,
+    memorial,
+    simulation: parseSimulation(raw.simulation, allSavedTributes),
+    creativeSimulation: parseSimulation(raw.creativeSimulation, allSavedTributes)
+  };
 }
 
 function clampInteger(value: unknown, fallback: number, min: number, max: number): number {
@@ -446,14 +534,19 @@ function parseArena(value: unknown): ArenaState {
 }
 
 
-function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState | null {
+function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationState | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Partial<SimulationState>;
   const phases: SimulationPhase[] = ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale", "terminee"];
   if ((raw.status !== "running" && raw.status !== "finished") || !phases.includes(raw.phase as SimulationPhase)) return null;
   if (!Array.isArray(raw.roster)) return null;
 
-  const knownIds = new Set(tributes.map((tribute) => tribute.id));
+  const snapshotTributes = parseTributeRecords(raw.participantTributes, 48, false);
+  const participantTributes = snapshotTributes.length
+    ? snapshotTributes
+    : savedTributes.filter((tribute) => raw.roster?.some((entry) => entry?.tributeId === tribute.id));
+  const allTributes = [...savedTributes, ...participantTributes];
+  const knownIds = new Set(allTributes.map((tribute) => tribute.id));
   const roster = raw.roster.filter((entry) =>
     entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.alive === "boolean"
   ).map((entry) => ({
@@ -516,7 +609,7 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     : {};
   const simulationDay = Number.isFinite(raw.day) ? Math.max(1, Math.floor(Number(raw.day))) : 1;
   const representedDistricts = [...new Set(roster
-    .map((entry) => tributes.find((tribute) => tribute.id === entry.tributeId)?.district)
+    .map((entry) => allTributes.find((tribute) => tribute.id === entry.tributeId)?.district)
     .filter((district): district is number => typeof district === "number" && Number.isInteger(district) && district >= 1 && district <= 12))];
   const rawFundsByDistrict = rawSponsorship.fundsByDistrict && typeof rawSponsorship.fundsByDistrict === "object"
     ? rawSponsorship.fundsByDistrict as Record<string, unknown>
@@ -558,7 +651,7 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
         tributeId: entry.tributeId,
         giftId: entry.giftId.slice(0, 80),
         giftName: entry.giftName.slice(0, 100),
-        mentorName: typeof entry.mentorName === "string" ? entry.mentorName.slice(0, 48) : "Mentor du District " + (tributes.find((tribute) => tribute.id === entry.tributeId)?.district ?? ""),
+        mentorName: typeof entry.mentorName === "string" ? entry.mentorName.slice(0, 48) : "Mentor du District " + (allTributes.find((tribute) => tribute.id === entry.tributeId)?.district ?? ""),
         cost: Math.min(1_000_000_000, Math.floor(Number(entry.cost))),
         day: Number.isFinite(entry.day) ? Math.max(1, Math.floor(Number(entry.day))) : 1,
         createdAt: typeof entry.createdAt === "string" ? entry.createdAt : new Date(0).toISOString()
@@ -589,6 +682,11 @@ function parseSimulation(value: unknown, tributes: Tribute[]): SimulationState |
     startedAt: typeof raw.startedAt === "string" ? raw.startedAt : new Date(0).toISOString(),
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date(0).toISOString(),
     roster,
+    participantTributes,
+    origin: raw.origin === "solo" || raw.origin === "creative" || raw.origin === "multijoueur" ? raw.origin : "multijoueur",
+    memorialEligibleTributeIds: Array.isArray(raw.memorialEligibleTributeIds)
+      ? raw.memorialEligibleTributeIds.filter((id): id is string => typeof id === "string" && participantTributes.some((tribute) => tribute.id === id)).slice(0, 1)
+      : [],
     arena: parseArena(raw.arena),
     sponsorship,
     alliances,
