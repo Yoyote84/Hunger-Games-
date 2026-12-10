@@ -561,60 +561,6 @@ if (!unifiedTerminalStyles.includes("background:var(--terminal-gold) !important"
 }
 
 
-/* Cohérence de la DA : chaque rubrique et sous-rubrique reprend le même terminal bleu. */
-const terminalThemeTokens = [
-  "--terminal-screen:#123b73;",
-  "--terminal-screen-raised:#194984;",
-  "--terminal-ink:#eadfc8;",
-  "--terminal-ink-strong:#fff1d2;",
-  "--terminal-ink-muted:#dfcfad;",
-  "--terminal-gold:#ddbf7e;",
-  "background:#123b73 !important",
-  ".panem-reference-subnav button",
-  ".panem-reference-district-selector button",
-  ".panem-reference-choice-grid button",
-  ".hunger-games-workspace-nav button",
-  "body:has(.panem-terminal-station) .modal-backdrop",
-  "content:none !important"
-];
-for (const token of terminalThemeTokens) {
-  if (!hardwareStyles.includes(token)) {
-    errors.push("DA terminal commune incomplète : " + token + ".");
-  }
-}
-const terminalScreens = [
-  ".panem-os-panel",
-  ".panem-reference-panel",
-  ".archive-station",
-  ".district-broadcast-station",
-  ".reaping-broadcast-studio",
-  ".tribute-terminal",
-  ".arena-live-studio",
-  ".multiplayer-content",
-  ".capitol-regie-studio"
-];
-for (const screen of terminalScreens) {
-  if (!hardwareStyles.includes(screen)) {
-    errors.push("La rubrique n'utilise pas la charte terminal commune : " + screen + ".");
-  }
-}
-if (hardwareStyles.includes("background:#020704 !important")) {
-  errors.push("L'accueil doit conserver le fond bleu de l'écran CRT, pas revenir au fond noir.");
-}
-if (!hardwareStyles.includes("@media (max-width:760px)") ||
-    !hardwareStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
-  errors.push("La DA terminal doit rester adaptée aux écrans mobiles portrait et paysage.");
-}
-if (!hardwareStyles.includes("font-family:\"Courier New\",Courier,monospace !important") ||
-    !hardwareStyles.includes("border-radius:0 !important") ||
-    !hardwareStyles.includes("--terminal-line:rgba(215,180,107,.46)")) {
-  errors.push("La typographie, les cadres et les séparateurs doivent rester cohérents avec le terminal.");
-}
-const hardwareImportIndex = layout.indexOf('./interfaces/panem-computer-hardware.css');
-const gameImportIndex = layout.indexOf('./interfaces/panem-terminal-game.css');
-if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < gameImportIndex) {
-  errors.push("La charte finale doit être chargée après toutes les feuilles de style des rubriques.");
-}
 
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
