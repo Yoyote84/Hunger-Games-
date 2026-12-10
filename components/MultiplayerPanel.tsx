@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createInitialGame, createMultiplayerRoomGame, GameMode, GameState, getGameStorageKey, registerPlayerTribute, STORAGE_KEY, Tribute, parseGame } from "@/lib/model";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import { normalizePortraitsToSquare } from "@/lib/image";
 
 export interface MultiplayerSession {
   client: SupabaseClient;
@@ -110,17 +111,22 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     if (error) { setMessage("Le registre des citoyens reliés à cette édition est indisponible."); return; }
     const rows = (data ?? []) as RoomMember[];
     setMembers(rows);
-    if (owner) rows.forEach((member) => {
-      if (member.tribute) {
-        const signature = JSON.stringify(member.tribute);
+    if (owner) {
+      for (const member of rows) {
+        if (!member.tribute) continue;
+        const squareTribute = await normalizePortraitsToSquare(member.tribute);
+        const signature = JSON.stringify(squareTribute);
         if (importedTributes.current.get(member.user_id) !== signature) {
           importedTributes.current.set(member.user_id, signature);
-          callbacks.current.onPlayerTribute(member.tribute);
+          callbacks.current.onPlayerTribute(squareTribute);
         }
       }
-    });
+    }
     const mine = rows.find((member) => member.user_id === userId);
-    callbacks.current.onOwnTribute(mine?.role === "joueur" ? mine.tribute : null);
+    const ownTribute = mine?.role === "joueur" && mine.tribute
+      ? await normalizePortraitsToSquare(mine.tribute)
+      : null;
+    callbacks.current.onOwnTribute(ownTribute);
     if (mine?.mentor_district) callbacks.current.onMentorDistrict(mine.mentor_district);
     const { data: requests } = await supabase.from("hg_sponsor_requests")
       .select("id,user_id,district,action,payload,status,result,created_at")
@@ -149,8 +155,9 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       const restored: MultiplayerSession = { client: supabase, roomId: room.id, code: room.code, role: member.role, userId: uid, mentorDistrict: member.mentor_district };
       setSession(restored);
       callbacks.current.onSessionChange(restored);
+      const restoredGame = await normalizePortraitsToSquare(parseGame(room.state));
       lastRemoteState.current = JSON.stringify(room.state);
-      callbacks.current.onGameState(parseGame(room.state));
+      callbacks.current.onGameState(restoredGame);
       callbacks.current.onMentorDistrict(member.mentor_district);
       await refreshMembers(supabase, room.id, restored.role === "organisateur");
     } catch { window.localStorage.removeItem(SESSION_KEY); }
@@ -162,7 +169,8 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     // Le changement de mode détache cet appareil, sans supprimer le membre ni la salle distante.
     try {
       const soloGame = window.localStorage.getItem(STORAGE_KEY);
-      callbacks.current.onGameState(soloGame ? parseGame(JSON.parse(soloGame)) : createInitialGame());
+      const restoredSolo = soloGame ? parseGame(JSON.parse(soloGame)) : createInitialGame();
+      void normalizePortraitsToSquare(restoredSolo).then(callbacks.current.onGameState);
     } catch {
       callbacks.current.onGameState(createInitialGame());
     }
@@ -216,8 +224,9 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     const next: MultiplayerSession = { client: supabase, roomId, code, role, userId: uid, mentorDistrict };
     setSession(next);
     callbacks.current.onSessionChange(next);
+    const joinedGame = await normalizePortraitsToSquare(parseGame(room.state));
     lastRemoteState.current = JSON.stringify(room.state);
-    callbacks.current.onGameState(parseGame(room.state));
+    callbacks.current.onGameState(joinedGame);
     callbacks.current.onMentorDistrict(mentorDistrict);
     window.localStorage.setItem(SESSION_KEY, JSON.stringify({ roomId, code }));
     await refreshMembers(supabase, roomId, role === "organisateur");
@@ -256,7 +265,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
         const state = (payload.new as { state?: unknown }).state;
         if (state && JSON.stringify(state) !== lastRemoteState.current) {
           lastRemoteState.current = JSON.stringify(state);
-          callbacks.current.onGameState(parseGame(state));
+          void normalizePortraitsToSquare(parseGame(state)).then(callbacks.current.onGameState);
         }
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "hg_room_members", filter: "room_id=eq." + session.roomId }, () => {
@@ -360,7 +369,8 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     // Le jeu hors ligne reste isolé de l'état partagé de cette salle.
     try {
       const localGame = window.localStorage.getItem(STORAGE_KEY);
-      callbacks.current.onGameState(localGame ? parseGame(JSON.parse(localGame)) : createInitialGame());
+      const restoredSolo = localGame ? parseGame(JSON.parse(localGame)) : createInitialGame();
+      callbacks.current.onGameState(await normalizePortraitsToSquare(restoredSolo));
     } catch {
       callbacks.current.onGameState(createInitialGame());
     }
