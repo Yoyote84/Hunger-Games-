@@ -1317,3 +1317,57 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame { grid-template-rows:16px 70px auto; }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.panel-card,.simulation-launch-card,.simulation-rules-card,.simulation-command-panel) { padding:8px; }
 }
+
+
+/* INTRODUCTION : conserver exactement la hiérarchie typographique originale du titre,
+   malgré la police monospace globale du terminal de jeu. */
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-identity {
+  width:min(57%,700px);
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-slogan {
+  color:#fff3dc !important;
+  font:400 clamp(11px,1.12vw,15px)/1.65 "Kelly Slab",Georgia,serif !important;
+  letter-spacing:.2em !important;
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+  color:#ffe0a6 !important;
+  font:400 clamp(25px,3.75vw,51px)/1.24 "Michroma","Eurostile","Bank Gothic",sans-serif !important;
+  letter-spacing:.105em !important;
+  padding-left:.105em !important;
+  text-transform:uppercase;
+  overflow-wrap:normal;
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-ornament {
+  width:min(210px,48%);
+  margin:12px 0 10px;
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-ornament i {
+  font:normal 11px/1 Georgia,serif !important;
+}
+@media (max-width:760px) {
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity { width:88%; }
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-slogan {
+    font-size:clamp(9px,2.35vw,11px) !important;
+    letter-spacing:.14em !important;
+  }
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+    font-size:clamp(22px,6.2vw,34px) !important;
+    letter-spacing:.07em !important;
+    padding-left:.07em !important;
+    overflow-wrap:anywhere;
+  }
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity { width:80%; }
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+    font-size:clamp(20px,6vw,38px) !important;
+    letter-spacing:.065em !important;
+    padding-left:.065em !important;
+  }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity { width:min(58%,560px); }
+  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+    font-size:clamp(21px,4vw,37px) !important;
+  }
+}

@@ -537,3 +537,44 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
     max-height:100%;
   }
 }
+
+
+/* La fenêtre d'édition est strictement confinée au tube cathodique. */
+.panem-terminal-station .panem-computer-viewport:has(.panem-terminal-editor-overlay) {
+  position:relative !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .panem-computer-viewport:has(.panem-terminal-editor-overlay) .panem-program-content {
+  position:static !important;
+}
+body:has(.panem-terminal-station) .panem-terminal-editor-overlay {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:90 !important;
+  display:grid !important;
+  place-items:center !important;
+  width:auto !important;
+  height:auto !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  overflow:hidden !important;
+  padding:clamp(5px,1vw,12px) !important;
+  box-sizing:border-box !important;
+}
+body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-modal {
+  width:min(820px,100%) !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  overflow:hidden !important;
+}
+body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
+  min-height:0 !important;
+  max-height:100% !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+}
