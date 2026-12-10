@@ -273,11 +273,14 @@ if (!page.includes('const introTitle = "L’EXPIATION";') ||
     terminalGameStyles.includes(".panem-terminal-station .panem-program-content .crt-intro")) {
   errors.push("L’écran de verrouillage doit conserver le titre fixe L’EXPIATION, le sceau Panem d’origine et ses styles dans la couche CRT indépendante.");
 }
-if (!terminalGameStyles.includes("--hg-sunset:#ce7859") ||
-    !terminalGameStyles.includes("--hg-violet:#80658d") ||
-    !terminalGameStyles.includes("border-bottom-color:var(--hg-violet)") ||
-    !hardwareStyles.includes("--monitor-era-accent:#80658d")) {
-  errors.push("La fusion visuelle Ballad / Sunrise doit rester cohérente dans les programmes et la régie CRT.");
+if (!page.includes('const introTitle = "L’EXPIATION";') ||
+    !page.includes('<h1>{introTitle}</h1>') ||
+    !page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
+    page.includes("brandTitle") ||
+    page.includes("brandSubtitle") ||
+    !terminalGameStyles.includes("--hg-screen:#123b73") ||
+    !hardwareStyles.includes("--terminal-glass:#123b73")) {
+  errors.push("Le verrouillage doit garder son identité Panem et l'écran du PC doit avoir un fond bleu.");
 }
 
 const districtsStart = page.indexOf('activeTab === "districts" && (');
@@ -449,11 +452,15 @@ if (!terminalShell.includes("screenOverlay?: ReactNode") ||
     !closeIntroFunction.includes("resetComputerViewport();")) {
   errors.push("L'introduction doit vivre hors de la zone défilante et laisser les commandes tactiles réactives après sa fermeture.");
 }
-if (!page.includes("panem-control-room-monitor-bank") ||
-    !hardwareStyles.includes(".panem-control-monitor-glass") ||
-    !terminalGameStyles.includes("--hg-screen:#081b23") ||
-    !terminalGameStyles.includes("--hg-amber:#e2aa64")) {
-  errors.push("L'habillage de régie CRT des années 1970 doit être présent sur le menu et l'ensemble des écrans.");
+if (page.includes("panem-control-room-monitor-bank") ||
+    hardwareStyles.includes(".panem-control-monitor-glass") ||
+    !page.includes('className="panem-os-menu"') ||
+    !page.includes('className="panem-computer-viewport"') ||
+    !terminalShell.includes('className="panem-computer-display"') ||
+    !terminalShell.includes('className="panem-computer-base"') ||
+    !terminalGameStyles.includes("background:var(--hg-screen) !important") ||
+    !terminalGameStyles.includes("font:12px/1.48 \"Courier New\",Courier,monospace !important")) {
+  errors.push("L'interface doit rester un PC cathodique complet avec un véritable terminal bleu, sans mini-régie décorative.");
 }
 
 if (errors.length) {
