@@ -1426,3 +1426,39 @@
   }
   .panem-terminal-station .arena-entry-transition__progress i { width:100%; }
 }
+
+
+/* Accès au poste depuis le registre Solo et commandes secondaires de l'en-tête. */
+.scene-interface--simulation .arena-terminal-heading-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.scene-interface--simulation .arena-terminal-heading-actions .button {
+  min-height:34px;
+  padding:0 10px;
+  font:700 8px "Courier New",Courier,monospace;
+  letter-spacing:.08em;
+}
+.scene-interface--tributes .solo-district-roster-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.scene-interface--tributes .solo-district-roster-actions .arena-entry-action {
+  border-color:#e4c47f;
+  background:linear-gradient(110deg,#c9a15d,#efd18c);
+  color:#182a36;
+  white-space:nowrap;
+}
+@media (max-width:760px) {
+  .scene-interface--simulation .arena-terminal-heading-actions {
+    width:100%;
+    justify-content:flex-start;
+  }
+  .scene-interface--simulation .arena-terminal-heading-actions .button { flex:1 1 140px; }
+  .scene-interface--tributes .solo-district-roster-actions .arena-entry-action { flex:1 0 100%; }
+}

@@ -816,10 +816,11 @@ if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/pane
 /* Accès direct et séquence de déploiement du poste de contrôle de l'arène. */
 for (const token of [
   'onClick={() => navigateTo("simulation")}',
-  'className="arena-entry-action"',
+  'arena-entry-action',
   'const [arenaEntryTransition, setArenaEntryTransition] = useState(false)',
   'screenOverlay={introOverlay ?? arenaEntryOverlay}',
   'className="arena-entry-transition"',
+  "arena-terminal-heading-actions",
   'onClick={() => setArenaEntryTransition(false)}',
   'onClick={() => navigateTo("arena-guide")}'
 ]) {
