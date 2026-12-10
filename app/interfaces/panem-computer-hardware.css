@@ -771,6 +771,42 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   pointer-events:auto !important;
 }
 
+/* Menu tactile : rétablir une couche d'interaction explicite après la fermeture du CRT d'introduction.
+   Le défilement reste géré par la vitre ; les boutons du menu restent au-dessus des décors. */
+.panem-terminal-station:not(:has(.crt-intro)) .panem-computer-viewport,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content {
+  pointer-events:auto !important;
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-panel,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-os-menu,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options {
+  position:relative !important;
+  z-index:10 !important;
+  pointer-events:auto !important;
+  isolation:isolate;
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option {
+  position:relative !important;
+  z-index:11 !important;
+  display:grid !important;
+  pointer-events:auto !important;
+  touch-action:manipulation !important;
+  -webkit-tap-highlight-color:rgba(194,214,165,.18);
+  cursor:pointer;
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option > * {
+  pointer-events:none;
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option:disabled {
+  pointer-events:none !important;
+}
+@media (pointer:coarse) {
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option {
+    min-height:48px !important;
+    touch-action:manipulation !important;
+  }
+}
+
 /* L'introduction du terminal remplit la vitre déjà au format 4:3.
    On neutralise les anciens cadrages autonomes 16:9/9:16 de l'écran d'accueil. */
 .panem-terminal-station .crt-intro {
