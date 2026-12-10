@@ -951,7 +951,7 @@ body {
 .app-shell[data-theme="capitole"] .brand-mark {
   border-radius: 50%;
   border-color: rgba(215,166,92,.7);
-  color: #a9bfd5;
+  color: #f0d08a;
   background: radial-gradient(circle, rgba(174,184,203,.18), rgba(151,57,46,.18) 72%);
 }
 .app-shell[data-theme="capitole"] .nav-item.active {
@@ -1011,7 +1011,7 @@ body {
   }
 }
 
-.app-shell[data-theme="capitole"] .intro-copy h1 em { color: #a9bfd5; }
+.app-shell[data-theme="capitole"] .intro-copy h1 em { color: #f0d08a; }
 .app-shell[data-theme="district"] .intro-copy h1 em { color: #b5c29b; }
 .app-shell[data-theme="arena"] .intro-copy h1 em { color: #d2acc7; }
 .button-primary, .intro-enter-button { background: var(--user-accent, var(--gold)); }
@@ -1313,7 +1313,7 @@ body {
 .sponsor-drop-latest span { color: var(--muted); }
 .survivor-inventory.sponsor-inventory { color: #d4c38e !important; }
 .event-cadeau_sponsor { border-color: rgba(200,206,211,.25); background: linear-gradient(90deg, rgba(200,206,211,.045), transparent); }
-.event-parachute-tag { display: inline-block; margin-top: 7px; color: #c9cdd0; font-size: 7px; font-weight: 800; letter-spacing: .13em; }
+.event-parachute-tag { display: inline-block; margin-top: 7px; color: #e7dfc9; font-size: 7px; font-weight: 800; letter-spacing: .13em; }
 @media (max-width: 850px) { .sponsor-budget-summary { grid-template-columns: 1fr 1fr; } .sponsor-budget-primary { grid-column: 1/-1; } .sponsor-gift-shelf { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 560px) {
   .sponsor-drop-panel { padding: 14px; }
