@@ -265,7 +265,7 @@ export function getPhaseLabel(phase: SimulationPhase): string {
 export function startSimulation(tributes: readonly Tribute[], now = new Date(), random: RandomSource = Math.random, weatherEnabled = true): SimulationState {
   const namedTributes = tributes.filter((tribute) => tribute.name.trim().length > 0);
   if (namedTributes.length !== tributes.length) throw new Error("Tous les tributs retenus doivent avoir un nom.");
-  if (namedTributes.length < 2 || namedTributes.length > 48) throw new Error("Une partie doit compter entre 2 et 48 tributs.");
+  if (namedTributes.length < 2 || namedTributes.length > 84) throw new Error("Une partie doit compter entre 2 et 84 tributs.");
   if (new Set(namedTributes.map((tribute) => tribute.id)).size !== namedTributes.length) throw new Error("Chaque tribut doit posséder un identifiant unique.");
 
   const timestamp = now.toISOString();
