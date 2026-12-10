@@ -1332,3 +1332,374 @@ body:has(.panem-terminal-station.is-powered-on) .modal-backdrop :is(input,select
     #123b73 !important;
   scrollbar-color:#ddbf7e #0b2a57 !important;
 }
+
+
+/* ============================================================
+   EXPÉRIENCE DE JEU — SOLO / MULTI
+   Le tube reste bleu Panem ; l'interface devient une régie de jeu
+   cinématographique, distincte du menu terminal.
+   ============================================================ */
+.panem-terminal-station.is-game-interface {
+  --game-interface-blue:#123b73;
+  --game-interface-blue-deep:#0b2a57;
+  --game-interface-blue-raised:#1b4d83;
+  --game-interface-ink:#fff1d2;
+  --game-interface-muted:#cbd8e8;
+  --game-interface-gold:#ddbf7e;
+  --game-interface-line:rgba(221,191,126,.38);
+  --game-interface-panel:rgba(8,31,65,.82);
+  --game-interface-panel-raised:rgba(25,65,112,.88);
+}
+.panem-terminal-station.is-game-interface .panem-computer-viewport {
+  background:
+    repeating-linear-gradient(0deg,rgba(215,226,255,.025) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.22),transparent 70%),
+    #123b73 !important;
+  scrollbar-color:#ddbf7e #0b2a57 !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content {
+  min-height:100%;
+  color:var(--game-interface-ink) !important;
+  background:transparent !important;
+  padding:clamp(10px,1.8vw,22px) !important;
+  font:14px/1.58 Arial,Helvetica,sans-serif !important;
+  letter-spacing:normal !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content * {
+  box-sizing:border-box;
+  font-family:Arial,Helvetica,sans-serif !important;
+  letter-spacing:normal;
+  text-shadow:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(h1,h2,h3,h4) {
+  color:var(--game-interface-ink) !important;
+  font-family:Georgia,"Times New Roman",serif !important;
+  font-weight:500 !important;
+  letter-spacing:-.025em !important;
+  line-height:1.08;
+  text-transform:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(p,small,li,dt,dd,figcaption,.eyebrow,.metric-caption,.breadcrumb) {
+  color:var(--game-interface-muted) !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  line-height:1.6;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(strong,b,label,legend,th,td,summary) {
+  color:var(--game-interface-ink) !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .hunger-games-workspace-nav {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:min(1440px,100%);
+  margin:0 auto 18px;
+  padding:9px 11px;
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:14px !important;
+  background:rgba(6,27,57,.58) !important;
+  box-shadow:0 10px 24px rgba(0,0,0,.14) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .hunger-games-workspace-nav button {
+  min-height:38px;
+  padding:8px 13px;
+  border:1px solid transparent !important;
+  border-radius:9px !important;
+  background:rgba(31,75,125,.52) !important;
+  color:var(--game-interface-muted) !important;
+  font:700 10px/1.2 Arial,Helvetica,sans-serif !important;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .hunger-games-workspace-nav button.is-active {
+  border-color:rgba(255,241,210,.56) !important;
+  background:linear-gradient(135deg,#ddbf7e,#c9a45f) !important;
+  color:#2c271f !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .content {
+  width:min(1440px,100%);
+  max-width:1440px;
+  margin:0 auto;
+  padding:clamp(14px,2.1vw,28px) !important;
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:18px !important;
+  background:linear-gradient(155deg,rgba(18,59,105,.9),rgba(7,31,65,.88)) !important;
+  color:var(--game-interface-ink) !important;
+  box-shadow:0 16px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,241,210,.06) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .panem-reference-panel,.archive-station,.district-broadcast-station,
+  .reaping-broadcast-studio,.tribute-terminal,.arena-live-studio,
+  .multiplayer-content,.capitol-regie-studio
+) {
+  color:var(--game-interface-ink) !important;
+  background:transparent !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .panel-card,.metric-card,.settings-panel,.settings-note,.roadmap-card,
+  .archive-edition-ledger,.archive-channel-guide,.district-frequency-bank,
+  .district-receiver,.simulation-launch-card,.simulation-rules-card,
+  .simulation-command-panel,.simulation-arena-card,.sponsor-drop-panel,
+  .simulation-survivors,.simulation-alliances,.simulation-timeline,
+  .network-access-board,.network-session-board,.network-control-module,
+  .regie-console-hero,.regie-control-board,.regie-picture-board,
+  .arena-biome-atlas,.simulation-weather-card
+) {
+  color:var(--game-interface-ink) !important;
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:14px !important;
+  background:linear-gradient(145deg,var(--game-interface-panel-raised),var(--game-interface-panel)) !important;
+  box-shadow:0 10px 24px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,241,210,.045) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .archive-ledger-numbers > div,.archive-program,.district-frequency,
+  .tribute-terminal-row,.event-entry,.multiplayer-member,
+  .multiplayer-request,.multiplayer-history-item,.regie-instrument,
+  .settings-row,.roadmap-mini > div,.arena-asset-row,.alliance-row,
+  .survivor-item,.sponsor-budget-cell
+) {
+  color:var(--game-interface-ink) !important;
+  border:1px solid rgba(221,191,126,.24) !important;
+  border-radius:11px !important;
+  background:rgba(7,29,60,.46) !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .archive-film-reel,.national-switchboard,.arena-broadcast-opening,
+  .district-receiver-screen,.arena-biome-screen
+) {
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:16px !important;
+  background-color:var(--game-interface-blue-deep) !important;
+  box-shadow:0 14px 28px rgba(0,0,0,.2) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .archive-film-video,.national-switchboard-static,.arena-opening-video
+) {
+  filter:saturate(1.08) contrast(1.04) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .arena-broadcast-opening {
+  min-height:clamp(260px,34vw,420px);
+  overflow:hidden;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .arena-opening-copy h2 {
+  font-size:clamp(34px,5.4vw,70px) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .hunger-games-workspace-nav,.panem-reference-subnav,
+  .panem-reference-subnav--nested
+) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  gap:7px;
+  padding:0 0 9px;
+  border:0;
+  border-bottom:1px solid var(--game-interface-line);
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .panem-reference-subnav button,.panem-reference-subnav--nested button
+) {
+  min-height:38px;
+  padding:8px 12px;
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:9px !important;
+  background:rgba(18,59,105,.76) !important;
+  color:var(--game-interface-muted) !important;
+  font:700 10px/1.2 Arial,Helvetica,sans-serif !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .panem-reference-section,.panem-reference-district-current,
+  .panem-reference-confidence,.panem-reference-gift-page,
+  .panem-reference-selected-gift,.panem-reference-card,
+  .arena-biome-atlas-heading,.panem-reference-footer
+) {
+  color:var(--game-interface-ink) !important;
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:13px !important;
+  background:rgba(7,29,60,.42) !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  button,a[href],[role="button"],summary
+) {
+  border-radius:9px !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .button,.archive-film-action,.text-button,.close-button,.arena-atlas-toggle
+) {
+  min-height:38px;
+  padding:9px 14px;
+  border:1px solid rgba(221,191,126,.68) !important;
+  border-radius:9px !important;
+  background:rgba(17,63,112,.82) !important;
+  color:var(--game-interface-ink) !important;
+  font:700 11px/1.25 Arial,Helvetica,sans-serif !important;
+  letter-spacing:.015em;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .button-primary,.simulation-launch-button
+) {
+  border-color:#f0d79f !important;
+  background:linear-gradient(135deg,#e1c184,#c99e58) !important;
+  color:#2c271f !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  input,select,textarea,.search-box,.filter-select,
+  .field input,.field textarea,.multiplayer-field input,.multiplayer-field select
+) {
+  min-height:39px;
+  border:1px solid rgba(221,191,126,.55) !important;
+  border-radius:9px !important;
+  background:#092a54 !important;
+  color:var(--game-interface-ink) !important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18) !important;
+  font:13px/1.4 Arial,Helvetica,sans-serif !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(input,textarea)::placeholder {
+  color:#b8c9dc !important;
+  opacity:1;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .modal-backdrop,.panem-terminal-editor-overlay
+) {
+  background:rgba(2,12,30,.82) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  .editor-modal,.panem-reference-gift-page,.arena-biome-atlas
+) {
+  border:1px solid rgba(221,191,126,.72) !important;
+  border-radius:16px !important;
+  background:linear-gradient(155deg,#194984,#0b2a57) !important;
+  color:var(--game-interface-ink) !important;
+  box-shadow:0 22px 54px rgba(0,0,0,.35) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(
+  button,a[href],[role="button"],input,select,textarea,summary
+):focus-visible {
+  outline:2px solid #fff1d2 !important;
+  outline-offset:3px;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(button,a[href],[role="button"],summary):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) {
+  border-color:#fff1d2 !important;
+  background:linear-gradient(135deg,#e5c98d,#d4ad69) !important;
+  color:#2c271f !important;
+  -webkit-text-fill-color:#2c271f !important;
+  transform:translateY(-1px);
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(button,a[href],[role="button"],summary):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) * {
+  color:#2c271f !important;
+  -webkit-text-fill-color:#2c271f !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content :is(button,a[href],[role="button"]):disabled {
+  color:#9fb1c5 !important;
+  border-color:rgba(221,191,126,.22) !important;
+  opacity:.56;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .notice {
+  width:min(1440px,100%);
+  margin:0 auto 14px;
+  padding:12px 15px;
+  border:1px solid var(--game-interface-line) !important;
+  border-radius:11px !important;
+  background:rgba(8,34,69,.9) !important;
+  color:var(--game-interface-ink) !important;
+}
+.panem-terminal-station.is-game-interface .panem-program-content .notice :is(span,button) {
+  color:var(--game-interface-ink) !important;
+}
+body:has(.panem-terminal-station.is-game-interface) .modal-backdrop .editor-modal {
+  border:1px solid rgba(221,191,126,.76) !important;
+  border-radius:16px !important;
+  background:linear-gradient(155deg,#194984,#0b2a57) !important;
+  color:#fff1d2 !important;
+  box-shadow:0 22px 54px rgba(0,0,0,.38) !important;
+}
+body:has(.panem-terminal-station.is-game-interface) .modal-backdrop :is(h1,h2,h3,p,span,strong,label,small) {
+  color:#fff1d2 !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+}
+body:has(.panem-terminal-station.is-game-interface) .modal-backdrop :is(h2,h3) {
+  font-family:Georgia,"Times New Roman",serif !important;
+}
+body:has(.panem-terminal-station.is-game-interface) .modal-backdrop :is(input,select,textarea) {
+  border:1px solid rgba(221,191,126,.62) !important;
+  border-radius:9px !important;
+  background:#092a54 !important;
+  color:#fff1d2 !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+}
+@media (max-width:760px) {
+  .panem-terminal-station.is-game-interface .panem-program-content { padding:8px !important; }
+  .panem-terminal-station.is-game-interface .panem-program-content :is(
+    .content,.reaping-broadcast-studio,.arena-live-studio,.multiplayer-content,.capitol-regie-studio
+  ) {
+    padding:13px !important;
+    border-radius:13px !important;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content .hunger-games-workspace-nav {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:thin;
+    padding:7px;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content .hunger-games-workspace-nav button {
+    flex:0 0 auto;
+    min-height:40px;
+    padding:8px 10px;
+    font-size:9px !important;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content :is(
+    .simulation-preflight,.network-control-bank
+  ) { grid-template-columns:minmax(0,1fr); }
+  .panem-terminal-station.is-game-interface .panem-program-content :is(
+    .simulation-metrics,.tribute-terminal-list
+  ) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-terminal-station.is-game-interface .panem-program-content .national-switchboard {
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    min-height:0;
+    padding:15px;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content .national-switchboard-core {
+    padding:12px 0;
+    border:0;
+    border-top:1px solid var(--game-interface-line);
+    border-bottom:1px solid var(--game-interface-line);
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content .national-switchboard-lights {
+    grid-column:auto;
+    display:flex;
+    flex-wrap:wrap;
+    padding:8px 0 0;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content .national-switchboard-lights span,
+  .panem-terminal-station.is-game-interface .panem-program-content .national-switchboard-lights b {
+    margin-left:7px;
+  }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station.is-game-interface .panem-program-content { padding:6px 10px !important; }
+  .panem-terminal-station.is-game-interface .panem-program-content .hunger-games-workspace-nav button {
+    min-height:31px;
+    padding:5px 9px;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content .arena-broadcast-opening {
+    min-height:210px;
+  }
+  .panem-terminal-station.is-game-interface .panem-program-content :is(.content,.panel-card,.network-control-module) {
+    padding-top:10px !important;
+    padding-bottom:10px !important;
+  }
+}

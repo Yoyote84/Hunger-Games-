@@ -11,6 +11,7 @@ type Props = {
   children: ReactNode;
   screenOverlay?: ReactNode;
   activeChannel: ComputerWorkspace;
+  gameExperience: boolean;
   soundEnabled: boolean;
   onToggleSound: () => void;
   volumePercent: number;
@@ -23,14 +24,15 @@ type Props = {
 };
 
 export default function PanemTerminalShell({
-  children, screenOverlay, activeChannel, soundEnabled, onToggleSound,
+  children, screenOverlay, activeChannel, gameExperience, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
   computerPoweredOn, onPowerToggle, appearanceStyle, siteTheme
 }: Props) {
   return (
     <main
-      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + " scene-interface scene-interface--" + activeChannel}
+      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
+      data-interface-mode={gameExperience ? "game" : "terminal"}
       data-theme={siteTheme}
       data-scene={activeChannel}
       data-powered-on={computerPoweredOn ? "true" : "false"}

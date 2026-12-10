@@ -1081,6 +1081,7 @@ export default function Home() {
   const isPlayer = multiplayerSession?.role === "joueur";
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
   const isReferencePage = ["rules", "district-guide", "arena-guide", "sponsors-guide"].includes(activeTab);
+  const isGameExperience = ["tributes", "simulation", "multiplayer"].includes(activeTab);
 
   const introOverlay = introEnabled && introVisible ? (
         <section
@@ -1233,6 +1234,7 @@ export default function Home() {
     <>
       <PanemTerminalShell
         activeChannel={activeTab}
+        gameExperience={isGameExperience}
         soundEnabled={gameSoundEnabled}
         onToggleSound={toggleGameSound}
         volumePercent={gameVolume}
@@ -1244,7 +1246,7 @@ export default function Home() {
         siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
-        {activeTab !== "home" && (
+        {activeTab !== "home" && activeTab !== "dashboard" && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation interne Hunger Games">
             <button type="button" onClick={() => setActiveTab("home")}>← ACCUEIL</button>
             {!isReferencePage && activeTab !== "dashboard" && (
@@ -1449,27 +1451,27 @@ export default function Home() {
         )}
 
         {activeTab === "dashboard" && (
-          <section className="panem-os-panel" aria-labelledby="panem-os-title">
-            <header className="panem-os-identity">
-              <h1 id="panem-os-title">HUNGER GAMES</h1>
-            </header>
-            <section className="panem-os-menu" aria-label="Choix du mode de jeu">
-              <div className="panem-os-section-heading"><span>MODE DE JEU</span></div>
-              <div className="panem-os-menu-options" role="group" aria-label="Choisir le mode de jeu">
+          <section className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu">
+            <div className="panem-os-command-line">
+              <span className="panem-os-command-prompt">C:\&gt;</span> HUNGER GAMES
+            </div>
+            <nav className="panem-os-menu" aria-label="Choisir un mode de jeu">
+              <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Modes de jeu">
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                  <span className="panem-os-option-number">01</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
                   <span className="panem-os-option-copy"><strong>SOLO</strong></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("multijoueur")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                  <span className="panem-os-option-number">02</span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
                   <span className="panem-os-option-copy"><strong>MULTIJOUEUR</strong></span>
                 </button>
+                <button className="panem-os-option" type="button" onClick={() => setActiveTab("home")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">0.</span>
+                  <span className="panem-os-option-copy"><strong>RETOUR AU MENU PRINCIPAL</strong></span>
+                </button>
               </div>
-            </section>
+            </nav>
           </section>
-
         )}
 
         {activeTab === "foundation" && (

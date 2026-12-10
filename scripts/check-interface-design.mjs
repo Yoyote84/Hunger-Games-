@@ -607,6 +607,35 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
   errors.push("La charte terminal finale doit être chargée après toutes les feuilles des rubriques.");
 }
 
+
+/* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
+   les écrans de jeu activent ensuite leur propre habillage bleu. */
+if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer"].includes(activeTab);') ||
+    !page.includes("gameExperience={isGameExperience}") ||
+    !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
+    !page.includes('activeTab !== "home" && activeTab !== "dashboard"') ||
+    !page.includes('onClick={() => setActiveTab("home")}>') ||
+    !terminalShell.includes("gameExperience: boolean") ||
+    !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
+  errors.push("Le sélecteur Hunger Games doit reprendre le menu terminal, puis activer l'interface de jeu après le choix du mode.");
+}
+for (const token of [
+  ".panem-terminal-station.is-game-interface",
+  "--game-interface-blue:#123b73;",
+  "--game-interface-ink:#fff1d2;",
+  "font:14px/1.58 Arial,Helvetica,sans-serif !important",
+  ".national-switchboard",
+  ".arena-broadcast-opening",
+  ".tribute-terminal-row",
+  "body:has(.panem-terminal-station.is-game-interface) .modal-backdrop .editor-modal",
+  "@media (max-width:760px)",
+  "@media (orientation:landscape) and (max-height:560px)"
+]) {
+  if (!unifiedTerminalStyles.includes(token)) {
+    errors.push("DA de jeu bleue incomplète ou non adaptée aux formats mobiles : " + token + ".");
+  }
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
