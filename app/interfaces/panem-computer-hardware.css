@@ -742,3 +742,25 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
 .panem-terminal-station .panem-computer-control--power[aria-pressed="true"] .panem-computer-power-symbol {
   color:#8a422f;
 }
+
+
+/* Défilement tactile universel : glisser dans l'écran, y compris au-dessus des commandes. */
+.panem-terminal-station .panem-computer-viewport,
+.panem-terminal-station .panem-computer-viewport * {
+  touch-action:pan-x pan-y pinch-zoom !important;
+}
+.panem-terminal-station .panem-computer-viewport {
+  overflow:auto !important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+.panem-terminal-station .panem-computer-viewport :is(
+  .editor-body,
+  .panem-reference-section,
+  .arena-biome-atlas-grid,
+  .sponsor-gift-shelf,
+  .panem-reference-subnav
+) {
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}

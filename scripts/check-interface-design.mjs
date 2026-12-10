@@ -392,6 +392,18 @@ if (!terminalGameStyles.includes("panem-reference-gift-page") ||
   errors.push("Le terminal doit conserver les fiches cadeaux et toutes ses commandes accessibles au toucher.");
 }
 
+/* Anti-régression : les gestes tactiles doivent fonctionner sur toute la surface du PC. */
+if (!hardwareStyles.includes(".panem-terminal-station .panem-computer-viewport *") ||
+    !hardwareStyles.includes("touch-action:pan-x pan-y pinch-zoom !important") ||
+    !hardwareStyles.includes("overflow:auto !important") ||
+    !hardwareStyles.includes("-webkit-overflow-scrolling:touch") ||
+    !hardwareStyles.includes(".panem-reference-section") ||
+    !hardwareStyles.includes(".editor-body") ||
+    !hardwareStyles.includes(".arena-biome-atlas-grid") ||
+    !hardwareStyles.includes(".sponsor-gift-shelf")) {
+  errors.push("Le toucher doit permettre le défilement dans tout le PC et dans les listes/fenêtres internes.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
