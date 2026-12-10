@@ -72,6 +72,13 @@ export default function Home() {
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
+  const [arenaEntryTransition, setArenaEntryTransition] = useState(false);
+  useEffect(() => {
+    if (!arenaEntryTransition) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timeout = window.setTimeout(() => setArenaEntryTransition(false), reducedMotion ? 550 : 3600);
+    return () => window.clearTimeout(timeout);
+  }, [arenaEntryTransition]);
   const navigationHistoryRef = useRef<Tab[]>([]);
   const navigationPathRef = useRef<Tab[]>(["home"]);
   const navigationIndexRef = useRef(0);
@@ -86,6 +93,7 @@ export default function Home() {
     navigationPathRef.current[nextIndex] = nextTab;
     navigationIndexRef.current = nextIndex;
     activeTabRef.current = nextTab;
+    setArenaEntryTransition(nextTab === "simulation");
     setActiveTab(nextTab);
     if (typeof window !== "undefined") {
       window.history.pushState({ ...(window.history.state ?? {}), panemTab: nextTab, panemIndex: nextIndex }, "");
@@ -101,6 +109,7 @@ export default function Home() {
     const previousTab = navigationHistoryRef.current.pop() ?? "home";
     navigationIndexRef.current = Math.max(0, navigationIndexRef.current - 1);
     activeTabRef.current = previousTab;
+    setArenaEntryTransition(previousTab === "simulation");
     setActiveTab(previousTab);
     navigationPathRef.current[navigationIndexRef.current] = previousTab;
     if (typeof window !== "undefined") {
@@ -127,6 +136,7 @@ export default function Home() {
       navigationIndexRef.current = nextIndex;
       navigationPathRef.current[nextIndex] = nextTab;
       activeTabRef.current = nextTab;
+      setArenaEntryTransition(nextTab === "simulation");
       setActiveTab(nextTab);
     };
     window.addEventListener("popstate", handleBrowserBack);
@@ -1533,6 +1543,52 @@ export default function Home() {
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);
 
+  const arenaEntryOverlay = arenaEntryTransition ? (
+    <section
+      className="arena-entry-transition"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Accès au centre de contrôle de l’arène"
+    >
+      <div className="arena-entry-transition__scanlines" aria-hidden="true" />
+      <div className="arena-entry-transition__header">
+        <span>LE CAPITOLE / SYSTÈME CENTRAL</span>
+        <strong>CANAL 04</strong>
+        <span className="arena-entry-transition__authorization">ACCÈS AUTORISÉ</span>
+      </div>
+      <div className="arena-entry-transition__main">
+        <div className="arena-entry-transition__radar" aria-hidden="true">
+          <div className="arena-entry-transition__radar-ring">
+            <i />
+            <b>04</b>
+            <span>ARENA</span>
+          </div>
+          <span className="arena-entry-transition__radar-label arena-entry-transition__radar-label--top">RÉSEAU DE SURVEILLANCE</span>
+          <span className="arena-entry-transition__radar-label arena-entry-transition__radar-label--bottom">SECTEURS 01—12</span>
+        </div>
+        <div className="arena-entry-transition__copy">
+          <span className="arena-entry-transition__eyebrow">PROTOCOLE DE DÉPLOIEMENT // 004</span>
+          <h1>ENTRÉE DANS<br />L’ARÈNE</h1>
+          <p>Initialisation du centre de contrôle. Connexion des systèmes de surveillance et de télémétrie.</p>
+          <div className="arena-entry-transition__checks">
+            <span><i /> RÉSEAU CAPITOLE</span>
+            <span><i /> CAMÉRAS ET CAPTEURS</span>
+            <span><i /> CONTRÔLE ENVIRONNEMENTAL</span>
+          </div>
+          <strong className="arena-entry-transition__ready">LE POSTE DE CONTRÔLE EST PRÊT.</strong>
+        </div>
+      </div>
+      <div className="arena-entry-transition__footer">
+        <div className="arena-entry-transition__progress"><i /></div>
+        <div className="arena-entry-transition__footer-meta">
+          <span>MISE EN SERVICE DU SYSTÈME D’ARÈNE</span>
+          <span>HG / 04 — PANEM</span>
+        </div>
+      </div>
+      <button className="arena-entry-transition__skip" type="button" onClick={() => setArenaEntryTransition(false)}>PASSER LA SÉQUENCE →</button>
+    </section>
+  ) : null;
+
   const introOverlay = introEnabled && introVisible ? (
         <section
           className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
@@ -1694,7 +1750,7 @@ export default function Home() {
         onPowerToggle={toggleComputerPower}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
-        screenOverlay={introOverlay}
+        screenOverlay={introOverlay ?? arenaEntryOverlay}
       >
         {activeTab !== "home" && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation de l’espace">
@@ -1763,7 +1819,7 @@ export default function Home() {
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
                   <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
                 </button>
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("arena-guide")}>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("simulation")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
                   <span className="panem-os-option-copy"><strong>ARÈNE</strong></span>
                 </button>
@@ -2078,6 +2134,7 @@ export default function Home() {
                 <h1>Choisis ton <em>district.</em></h1>
               </div>
               <div className="solo-district-roster-actions">
+                {hasPersonalSoloTribute && <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>}
                 <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>REGISTRE ↗</button>
                 <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>RÉSERVE ↗</button>
               </div>
@@ -2228,7 +2285,10 @@ export default function Home() {
                 <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
                 <h1>Contrôle <em>tactique.</em></h1>
               </div>
-              <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
+              <div className="arena-terminal-heading-actions">
+                <button className="button button-soft" type="button" onClick={() => navigateTo("arena-guide")}>ATLAS DES BIOMES</button>
+                <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
+              </div>
             </div>
 
             {!simulation ? (

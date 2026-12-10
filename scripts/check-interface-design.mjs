@@ -812,6 +812,31 @@ if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/pane
   errors.push("Les styles dédiés de l’arène doivent être chargés après les styles généraux du terminal.");
 }
 
+
+/* Accès direct et séquence de déploiement du poste de contrôle de l'arène. */
+for (const token of [
+  'onClick={() => navigateTo("simulation")}',
+  'className="arena-entry-action"',
+  'const [arenaEntryTransition, setArenaEntryTransition] = useState(false)',
+  'screenOverlay={introOverlay ?? arenaEntryOverlay}',
+  'className="arena-entry-transition"',
+  'onClick={() => setArenaEntryTransition(false)}',
+  'onClick={() => navigateTo("arena-guide")}'
+]) {
+  if (!page.includes(token)) errors.push("Entrée de l’arène ou séquence de transition absente : " + token + ".");
+}
+for (const token of [
+  ".arena-entry-transition__radar",
+  ".arena-entry-transition__progress",
+  "@keyframes arena-entry-scan",
+  "@keyframes arena-entry-progress",
+  "@media (max-width:760px)",
+  "@media (orientation:landscape) and (max-height:560px)",
+  "@media (prefers-reduced-motion: reduce)"
+]) {
+  if (!arenaStyles.includes(token)) errors.push("Transition d’entrée dans l’arène incomplète ou non adaptée aux écrans : " + token + ".");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
