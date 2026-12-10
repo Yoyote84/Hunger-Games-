@@ -531,7 +531,7 @@ const unifiedTerminalStyles = readFileSync("app/interfaces/panem-computer-hardwa
 for (const styleToken of [
   ".panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-computer-viewport",
   "--terminal-unified-screen:#123b73",
-  "--terminal-unified-phosphor:#c2d6a5",
+  "--terminal-unified-phosphor:#eadfc8",
   ".panem-reference-subnav",
   ".panem-reference-district-selector",
   ".panem-reference-choice-grid",
@@ -551,13 +551,60 @@ for (const styleToken of [
   }
 }
 if (!unifiedTerminalStyles.includes(".panem-terminal-station:has(.panem-home-panel) .panem-computer-viewport") ||
-    !unifiedTerminalStyles.includes("background:#020704 !important") ||
-    !unifiedTerminalStyles.includes("#123b73 !important")) {
-  errors.push("L'accueil doit rester noir et les autres rubriques doivent utiliser le tube bleu.");
+    !unifiedTerminalStyles.includes("#123b73 !important") ||
+    unifiedTerminalStyles.includes("background:#020704 !important")) {
+  errors.push("L'accueil et les autres rubriques doivent partager le même tube bleu.");
 }
-if (!unifiedTerminalStyles.includes("background:var(--terminal-unified-phosphor) !important") ||
+if (!unifiedTerminalStyles.includes("background:#ddbf7e !important") ||
     !unifiedTerminalStyles.includes("-webkit-text-fill-color:var(--terminal-unified-ink) !important")) {
-  errors.push("La sélection inversée doit rester lisible dans tous les onglets et sous-onglets.");
+  errors.push("La sélection dorée doit rester lisible dans tous les onglets et sous-onglets.");
+}
+
+
+
+/* Cohérence complète de la charte terminal, y compris les fenêtres et sous-rubriques. */
+for (const token of [
+  "--terminal-screen:#123b73;",
+  "--terminal-ink:#eadfc8;",
+  "--terminal-ink-strong:#fff1d2;",
+  "--terminal-ink-muted:#dfcfad;",
+  "--terminal-gold:#ddbf7e;",
+  "--terminal-line:rgba(215,180,107,.46);",
+  ".panem-reference-subnav button",
+  ".panem-reference-district-selector button",
+  ".panem-reference-choice-grid button",
+  ".hunger-games-workspace-nav button",
+  ".modal-backdrop",
+  ".editor-modal",
+  "content:none !important"
+]) {
+  if (!unifiedTerminalStyles.includes(token)) {
+    errors.push("DA terminal commune incomplète : " + token + ".");
+  }
+}
+for (const screen of [
+  ".panem-os-panel",
+  ".panem-reference-panel",
+  ".archive-station",
+  ".district-broadcast-station",
+  ".reaping-broadcast-studio",
+  ".tribute-terminal",
+  ".arena-live-studio",
+  ".multiplayer-content",
+  ".capitol-regie-studio"
+]) {
+  if (!unifiedTerminalStyles.includes(screen)) {
+    errors.push("Rubrique absente de la charte terminal commune : " + screen + ".");
+  }
+}
+if (!unifiedTerminalStyles.includes("@media (max-width:760px)") ||
+    !unifiedTerminalStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
+  errors.push("La charte terminal doit couvrir les formats Android portrait et paysage.");
+}
+const hardwareImportIndex = layout.indexOf('./interfaces/panem-computer-hardware.css');
+const gameImportIndex = layout.indexOf('./interfaces/panem-terminal-game.css');
+if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < gameImportIndex) {
+  errors.push("La charte terminal finale doit être chargée après toutes les feuilles des rubriques.");
 }
 
 if (errors.length) {
