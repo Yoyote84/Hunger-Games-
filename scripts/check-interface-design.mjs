@@ -252,9 +252,21 @@ if (!page.includes('id="crt-remove-green-emblem-background"') ||
     !terminalGameStyles.includes("background: transparent !important")) {
   errors.push("Le fond vert du sceau Panem doit rester supprimé.");
 }
-if (!terminalGameStyles.includes("transform: scale(.92)") ||
-    !terminalGameStyles.includes("width: clamp(92px, 12vw, 156px)")) {
-  errors.push("Le titre et le sceau du verrouillage doivent conserver leur taille réduite.");
+if (!page.includes("<h1>{introTitle}</h1>") ||
+    page.includes("crtTitleFirstIRef") ||
+    page.includes("crtEntryAnchor") ||
+    page.includes("crt-title-entry-anchor")) {
+  errors.push("Le titre du verrouillage doit rester un seul texte, sans séparation sur la lettre I.");
+}
+if (!terminalGameStyles.includes("white-space: nowrap !important") ||
+    !terminalGameStyles.includes("font-size: clamp(13px, 2vw, 25px) !important") ||
+    !terminalGameStyles.includes("width: clamp(48px, 5vw, 68px) !important") ||
+    !terminalGameStyles.includes("top: 64% !important")) {
+  errors.push("Le titre et le sceau du verrouillage doivent être compacts et adaptés au tube 4:3.");
+}
+if (globalStyles.includes("crt-title-entry-anchor") ||
+    globalStyles.includes("--crt-entry-anchor-left")) {
+  errors.push("L'ancien ancrage dynamique du logo ne doit pas revenir.");
 }
 
 /* Anti-régression : les surfaces visibles des deux écrans cathodiques restent en 4:3. */

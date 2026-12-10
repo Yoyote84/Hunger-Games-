@@ -82,22 +82,7 @@ export default function Home() {
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
   const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
-  const crtTitleLayoutRef = useRef<HTMLDivElement | null>(null);
-  const crtTitleFirstIRef = useRef<HTMLSpanElement | null>(null);
-  const crtTitleHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const crtTitleFooterRef = useRef<HTMLDivElement | null>(null);
-  const [crtEntryAnchor, setCrtEntryAnchor] = useState<{ left: number; top: number } | null>(null);
   const introTitle = brandTitle || "L'EXPIATION";
-  const firstITitleIndex = Math.max(0, (() => {
-    const index = introTitle.toUpperCase().indexOf("I");
-    return index >= 0 ? index : introTitle.length - 1;
-  })());
-  const crtEntryButtonStyle = crtEntryAnchor
-    ? ({
-        "--crt-entry-anchor-left": `${crtEntryAnchor.left}px`,
-        "--crt-entry-anchor-top": `${crtEntryAnchor.top}px`
-      } as CSSProperties)
-    : undefined;
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const portraitInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
@@ -140,57 +125,6 @@ export default function Home() {
   useEffect(() => {
     setIntroVideoSrc(chooseIntroVideo());
   }, []);
-
-  useEffect(() => {
-    if (introPhase !== "title") {
-      setCrtEntryAnchor(null);
-      return;
-    }
-
-    const layout = crtTitleLayoutRef.current;
-    const letter = crtTitleFirstIRef.current;
-    const heading = crtTitleHeadingRef.current;
-    const footer = crtTitleFooterRef.current;
-    if (!layout || !letter || !heading || !footer) return;
-
-    let animationFrame = 0;
-    const measureAnchor = () => {
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      animationFrame = window.requestAnimationFrame(() => {
-        const layoutRect = layout.getBoundingClientRect();
-        const letterRect = letter.getBoundingClientRect();
-        const headingRect = heading.getBoundingClientRect();
-        const footerRect = footer.getBoundingClientRect();
-
-        // Horizontalement : axe du premier « I ».
-        // Verticalement : milieu exact de l'espace entre le bas du titre et le haut du bandeau Panem.
-        setCrtEntryAnchor({
-          left: letterRect.left + letterRect.width / 2 - layoutRect.left,
-          top: (headingRect.bottom + footerRect.top) / 2 - layoutRect.top
-        });
-      });
-    };
-
-    measureAnchor();
-    const observer = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(measureAnchor)
-      : null;
-    observer?.observe(layout);
-    observer?.observe(letter);
-    observer?.observe(heading);
-    observer?.observe(footer);
-    layout.addEventListener("animationend", measureAnchor);
-    window.addEventListener("resize", measureAnchor, { passive: true });
-    window.visualViewport?.addEventListener("resize", measureAnchor);
-
-    return () => {
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      observer?.disconnect();
-      layout.removeEventListener("animationend", measureAnchor);
-      window.removeEventListener("resize", measureAnchor);
-      window.visualViewport?.removeEventListener("resize", measureAnchor);
-    };
-  }, [introPhase, brandTitle]);
 
   useEffect(() => {
     if (!appearanceReady || !computerPoweredOn || !introEnabled || !introVisible) return;
@@ -1803,22 +1737,17 @@ export default function Home() {
                   aria-hidden="true"
                 />
                 <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-layout" ref={crtTitleLayoutRef}>
+                <div className="crt-title-layout">
                   <div className="crt-title-identity">
                     <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
                     <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
-                    <h1 ref={crtTitleHeadingRef}>
-                      {introTitle.slice(0, firstITitleIndex)}
-                      <span className="crt-title-entry-anchor" ref={crtTitleFirstIRef}>{introTitle.slice(firstITitleIndex, firstITitleIndex + 1)}</span>
-                      {introTitle.slice(firstITitleIndex + 1)}
-                    </h1>
+                    <h1>{introTitle}</h1>
 
 
                   </div>
                   <button
                     className="crt-entry-image-button"
                     type="button"
-                    style={crtEntryButtonStyle}
                     onClick={(event) => {
                       event.currentTarget.blur();
                       closeIntro();
@@ -1838,7 +1767,7 @@ export default function Home() {
                   </button>
                 </div>
 
-                <div className="crt-title-footer" ref={crtTitleFooterRef}>
+                <div className="crt-title-footer">
                   <span>PANEM · TRANSMISSION OFFICIELLE</span>
                   <span className="crt-channel-label">SESSION HG-01 · PANEM</span>
                 </div>

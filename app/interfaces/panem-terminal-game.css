@@ -1410,13 +1410,42 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   background: transparent !important;
 }
 
-/* Réduction légère sans changer la police, le dessin des lettres ni leur espacement. */
-.intro-screen.crt-intro .crt-title-identity h1 {
-  transform: scale(.92);
-  transform-origin: left center;
+/* Verrouillage du PC : titre compact sur une seule ligne et sceau discret,
+   calculés pour la surface cathodique 4:3, sans changer la typographie. */
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-identity {
+  top: 13% !important;
+  left: 7% !important;
+  width: 76% !important;
+  padding: 8px 12px 9px 13px !important;
 }
-.intro-screen.crt-intro .crt-entry-image-button {
-  width: clamp(92px, 12vw, 156px) !important;
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-slogan {
+  font-size: clamp(7px, .82vw, 10px) !important;
+  line-height: 1.4 !important;
+  letter-spacing: .12em !important;
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-ornament {
+  width: min(128px, 40%) !important;
+  margin: 6px 0 5px !important;
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-identity h1 {
+  display: block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  font-size: clamp(13px, 2vw, 25px) !important;
+  line-height: 1.18 !important;
+  letter-spacing: .06em !important;
+  padding-left: .06em !important;
+  transform: none !important;
+}
+.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button {
+  top: 64% !important;
+  left: 28% !important;
+  width: clamp(48px, 5vw, 68px) !important;
+  padding: 2px !important;
+  transform: translate(-50%, -50%) !important;
 }
 
 
