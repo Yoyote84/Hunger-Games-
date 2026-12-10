@@ -455,7 +455,7 @@ if (!terminalShell.includes("screenOverlay?: ReactNode") ||
 if (page.includes("panem-control-room-monitor-bank") ||
     hardwareStyles.includes(".panem-control-monitor-glass") ||
     !page.includes('className="panem-os-menu"') ||
-    !page.includes('className="panem-computer-viewport"') ||
+    !terminalShell.includes('className="panem-computer-viewport"') ||
     !terminalShell.includes('className="panem-computer-display"') ||
     !terminalShell.includes('className="panem-computer-base"') ||
     !terminalGameStyles.includes("background:var(--hg-screen) !important") ||
