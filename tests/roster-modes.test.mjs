@@ -174,3 +174,26 @@ test("une simulation Créative ne peut jamais alimenter Commémoration", () => {
   };
   assert.deepEqual(recordEliminationInMemorial([], { ...simulation, events: [...simulation.events, event] }, player.id), []);
 });
+
+
+test("même avec un identifiant éligible explicite, une simulation Créative ne crée jamais de commémoration", () => {
+  const player = playerTribute();
+  const simulation = startSimulation([player, { ...player, id: "creative-copy-guard", name: "Copie Créative" }], new Date(), sequenceRandom(17), false, {
+    origin: "creative",
+    memorialEligibleTributeIds: [player.id]
+  });
+  const event = {
+    id: "creative-death-guard",
+    definitionId: "test-elimination",
+    title: "Le canon retentit",
+    text: "Un personnage Créatif est éliminé.",
+    day: 1,
+    phase: "bain_de_sang",
+    sequence: 2,
+    participantIds: [player.id, "creative-copy-guard"],
+    outcome: "elimination",
+    eliminatedTributeId: player.id,
+    createdAt: new Date().toISOString()
+  };
+  assert.deepEqual(recordEliminationInMemorial([], { ...simulation, events: [...simulation.events, event] }, player.id), []);
+});
