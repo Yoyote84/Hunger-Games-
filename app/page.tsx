@@ -48,7 +48,6 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [selectedDistrict, setSelectedDistrict] = useState(12);
-  const [districtContentTab, setDistrictContentTab] = useState<"district" | "tributes">("district");
   const [selectedDistrictTributeId, setSelectedDistrictTributeId] = useState<string | null>(null);
   const [districtWikiNumber, setDistrictWikiNumber] = useState(1);
   const [districtWikiSection, setDistrictWikiSection] = useState<DistrictGuideSectionId>("identity");
@@ -118,7 +117,15 @@ export default function Home() {
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored) setGame(parseGame(JSON.parse(stored)));
+      if (stored) {
+        const restored = parseGame(JSON.parse(stored));
+        setGame({
+          ...restored,
+          tributes: restored.tributes.map((tribute) => tribute.biography?.length
+            ? tribute
+            : { ...tribute, biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, restored.tributes) })
+        });
+      }
 
       const savedAppearance = window.localStorage.getItem("hunger-games-appearance:v1");
       if (savedAppearance) {
@@ -234,7 +241,6 @@ export default function Home() {
         if (multiplayerSession) setNotice("Mode solo activé. La partie multijoueur reste conservée séparément.");
       }
       setGameMode("solo");
-      setDistrictContentTab("district");
       setSelectedDistrictTributeId(null);
       setActiveTab("tributes");
       return;
@@ -260,11 +266,12 @@ export default function Home() {
     setNotice("L'apparence du site a ete restauree.");
   }
 
-  const selectedTributes = game.tributes.filter((tribute) => tribute.selectedForGame);
+  const selectedTributes = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim().length > 0);
   const selectedCount = selectedTributes.length;
-  const namedCount = selectedTributes.filter((tribute) => tribute.name.trim().length > 0).length;
+  const namedCount = selectedCount;
+  const createdTributeCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
   const slotsToFill = Math.max(0, game.settings.tributeLimit - namedCount);
-  const reserveCount = game.tributes.length - selectedCount;
+  const reserveCount = Math.max(0, createdTributeCount - selectedCount);
   const simulation = game.simulation;
   const livingIds = new Set(simulation?.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId) ?? []);
   const livingTributes = simulation ? game.tributes.filter((tribute) => livingIds.has(tribute.id)) : [];
@@ -284,18 +291,16 @@ export default function Home() {
   const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, game.tributes, mentorDistrict) : 0;
   const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, game.tributes, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
-  const selectedDistrictProfile = getDistrictProfile(selectedDistrict);
   const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
   const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
   const selectedSponsorWikiGift = SPONSOR_GIFTS.find((gift) => gift.id === sponsorGuideGiftId) ?? SPONSOR_GIFTS[0];
-  const selectedDistrictTributes = game.tributes.filter((tribute) => tribute.district === selectedDistrict);
-  const selectedDistrictParticipants = selectedDistrictTributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
-  const selectedDistrictReserves = selectedDistrictTributes.filter((tribute) => !tribute.selectedForGame);
-  const registeredDistrictTributes = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
+  const registeredDistrictTributes = game.tributes.filter((tribute) => tribute.name.trim().length > 0);
   const selectedDistrictTribute = registeredDistrictTributes.find((tribute) => tribute.id === selectedDistrictTributeId) ?? null;
-  const selectedDistrictTributeBiography = selectedDistrictTribute
-    ? generateTributeBiography(selectedDistrictTribute, getDistrictProfile(selectedDistrictTribute.district))
-    : [];
+  const selectedDistrictTributeBiography = selectedDistrictTribute?.biography?.length
+    ? selectedDistrictTribute.biography
+    : selectedDistrictTribute
+      ? generateTributeBiography(selectedDistrictTribute, getDistrictProfile(selectedDistrictTribute.district), Math.random, game.tributes)
+      : [];
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -415,7 +420,8 @@ export default function Home() {
       return;
     }
     const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
-    const saved = { ...draft, name: draft.name.trim(), selectedForGame: isPlayer ? true : draft.selectedForGame };
+    const savedBase = { ...draft, name: draft.name.trim(), selectedForGame: isPlayer ? true : draft.selectedForGame };
+    const saved = { ...savedBase, biography: generateTributeBiography(savedBase, getDistrictProfile(savedBase.district), Math.random, game.tributes) };
     if (isPlayer) {
       if (game.simulation) {
         setFormError("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
@@ -475,12 +481,13 @@ export default function Home() {
       setFormError("La réserve ne peut pas dépasser 48 personnages.");
       return;
     }
+    const copyBase: Tribute = {
+      ...draft, id: createId(), name: (draft.name || "Tribut") + " (copie)",
+      selectedForGame: selectedCount < game.settings.tributeLimit, relations: [], biography: undefined
+    };
     const copy: Tribute = {
-      ...draft,
-      id: createId(),
-      name: (draft.name || "Tribut") + " (copie)",
-      selectedForGame: selectedCount < game.settings.tributeLimit,
-      relations: []
+      ...copyBase,
+      biography: generateTributeBiography(copyBase, getDistrictProfile(copyBase.district), Math.random, game.tributes)
     };
     setGame((current) => ({ ...current, tributes: [...current.tributes, copy] }));
     setDraft(copy);
@@ -1555,119 +1562,52 @@ export default function Home() {
 
 
         {activeTab === "districts" && (
-          <div className="content district-broadcast-station" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+          <div className="content district-broadcast-station district-tribute-dossier" data-district={selectedDistrict}
+            style={{ "--district-accent": getDistrictProfile(selectedDistrict).accent, "--district-deep": getDistrictProfile(selectedDistrict).deep } as CSSProperties}>
             <header className="district-station-masthead">
-              <div><span className="eyebrow">BASE DE DONNÉES · INDEX DES DISTRICTS</span><h1>Les douze <em>secteurs.</em></h1><p>Sélectionne un district pour consulter sa fiche et ses données officielles.</p></div>
-              <div className="district-tuner-status"><i /> RÉCEPTION ACTIVE <b>02 / 12</b></div>
+              <div><span className="eyebrow">ARCHIVES DE PANEM · DOSSIERS PERSONNELS</span><h1>Dossier des <em>tributs.</em></h1>
+                <p>Ce registre rassemble uniquement les personnages réellement créés. Les informations générales des districts restent dans leur rubrique dédiée.</p></div>
+              <div className="district-tuner-status"><i /> REGISTRE ACTIF <b>{String(registeredDistrictTributes.length).padStart(2, "0")} / 48</b></div>
             </header>
-            <nav className="district-module-tabs" aria-label="Contenu du module Districts">
-              <button type="button" className={districtContentTab === "district" ? "is-active" : ""} aria-pressed={districtContentTab === "district"} onClick={() => { setDistrictContentTab("district"); setSelectedDistrictTributeId(null); }}>DISTRICT</button>
-              <button type="button" className={districtContentTab === "tributes" ? "is-active" : ""} aria-pressed={districtContentTab === "tributes"} onClick={() => { setDistrictContentTab("tributes"); setSelectedDistrictTributeId(null); }}>TRIBUTS <span>{String(registeredDistrictTributes.length).padStart(2, "0")}</span></button>
-            </nav>
-            {districtContentTab === "district" ? (
-            <section className="district-tuning-console" aria-label="Sélecteur des chaînes des districts">
-              <div className="district-frequency-bank">
-                <div className="district-frequency-heading"><span>PRÉSÉLECTIONS</span><strong>12 CANAUX</strong></div>
-                {DISTRICT_PROFILES.map((profile) => {
-                  const residents = game.tributes.filter((tribute) => tribute.district === profile.district);
-                  const occupied = residents.filter((tribute) => tribute.name.trim()).length;
-                  return (
-                    <button className={selectedDistrict === profile.district ? "district-frequency selected" : "district-frequency"} key={profile.district} type="button" data-district={profile.district}
-                      style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
-                      onClick={() => setSelectedDistrict(profile.district)} aria-pressed={selectedDistrict === profile.district}>
-                      <b>{String(profile.district).padStart(2, "0")}</b>
-                      <span><strong>{profile.industry}</strong><small>{profile.signal}</small></span>
-                      <i>{String(occupied).padStart(2, "0")}</i>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="district-receiver">
-                <div className="district-receiver-top"><span>DOSSIER LOCAL · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span><span><i /> DONNÉES LOCALES</span></div>
-                <div className="district-receiver-screen district-receiver-number-screen" aria-label={"District " + selectedDistrict}>
-                  <strong>{String(selectedDistrict).padStart(2, "0")}</strong>
-                </div>
-                <div className="district-receiver-information">
-                  <div className="district-receiver-heading">
-                    <div><span className="eyebrow">DOSSIER TERRITORIAL · {selectedDistrictProfile.signal}</span><h2>{selectedDistrictProfile.landscape}</h2><p>{selectedDistrictProfile.description}</p><small className="district-pantone-label">IDENTITÉ CHROMATIQUE OFFICIELLE · PANTONE {selectedDistrictProfile.pantoneCode} · {selectedDistrictProfile.pantoneName}</small></div>
-                  </div>
-                  <div className="district-receiver-metrics">
-                    <div><strong>{String(selectedDistrictTributes.length).padStart(2, "0")}</strong><span>FICHES</span></div>
-                    <div><strong>{String(selectedDistrictParticipants.length).padStart(2, "0")}</strong><span>TRIBUTS INSCRITS</span></div>
-                    <div><strong>{String(selectedDistrictReserves.length).padStart(2, "0")}</strong><span>EN RÉSERVE</span></div>
-                  </div>
-                  <div className="district-receiver-actions">
-                    <button className="district-receiver-primary" type="button" onClick={() => { setDistrictContentTab("tributes"); setSelectedDistrictTributeId(null); }}>Voir les tributs du secteur <b>→</b></button>
-                    <button className="district-receiver-secondary" type="button" onClick={() => { setDistrictContentTab("tributes"); setSelectedDistrictTributeId(null); }}>Registre complet</button>
-                  </div>
-                </div>
-                <div className="district-receiver-bottom"><span>BASE TERRITORIALE · PANEM</span><span>SECTEUR {String(selectedDistrict).padStart(2, "0")} · DONNÉES DISPONIBLES</span></div>
-              </div>
-            </section>
-            ) : (
-              <section className="district-tribute-directory" aria-label="Répertoire des tributs inscrits">
-                {selectedDistrictTribute ? (
-                  <article className="district-tribute-biography">
-                    <button className="district-tribute-back" type="button" onClick={() => setSelectedDistrictTributeId(null)}>← RETOUR AU RÉPERTOIRE</button>
-                    <div className="district-tribute-biography-layout">
-                      <div className="district-tribute-biography-portrait">
-                        {selectedDistrictTribute.portrait
-                          ? <img src={selectedDistrictTribute.portrait} alt={"Portrait de " + selectedDistrictTribute.name} />
-                          : <span aria-hidden="true">♙</span>}
-                      </div>
-                      <div className="district-tribute-biography-copy">
-                        <span className="eyebrow">DOSSIER PERSONNEL · TRIBUT INSCRIT</span>
-                        <h2>{selectedDistrictTribute.name}</h2>
-                        <p className="district-tribute-biography-meta">DISTRICT {String(selectedDistrictTribute.district).padStart(2, "0")} · {selectedDistrictTribute.age} ANS · PRONOMS {selectedDistrictTribute.pronouns || "NON PRÉCISÉS"}</p>
-                        {selectedDistrictTribute.traits.length > 0 && (
-                          <div className="district-tribute-traits">{selectedDistrictTribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>
-                        )}
-                        <div className="district-tribute-biography-text">
-                          {selectedDistrictTributeBiography.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-                        </div>
-                        <div className="district-tribute-stats">
-                          {STAT_DEFINITIONS.map((stat) => (
-                            <div key={stat.key}><span>{stat.label}</span><strong>{selectedDistrictTribute.stats[stat.key]}<small>/10</small></strong></div>
-                          ))}
-                        </div>
-                      </div>
+            <section className="district-tribute-directory" aria-label="Répertoire des tributs enregistrés">
+              {selectedDistrictTribute ? (
+                <article className="district-tribute-biography">
+                  <button className="district-tribute-back" type="button" onClick={() => setSelectedDistrictTributeId(null)}>← RETOUR AU RÉPERTOIRE</button>
+                  <div className="district-tribute-biography-layout">
+                    <div className="district-tribute-biography-portrait">{selectedDistrictTribute.portrait ? <img src={selectedDistrictTribute.portrait} alt={"Portrait de " + selectedDistrictTribute.name} /> : <span aria-hidden="true">♙</span>}</div>
+                    <div className="district-tribute-biography-copy">
+                      <span className="eyebrow">DOSSIER PERSONNEL · HISTOIRE INDIVIDUELLE</span><h2>{selectedDistrictTribute.name}</h2>
+                      <p className="district-tribute-biography-meta">DISTRICT {String(selectedDistrictTribute.district).padStart(2, "0")} · {selectedDistrictTribute.age} ANS · PRONOMS {selectedDistrictTribute.pronouns || "NON PRÉCISÉS"}</p>
+                      {selectedDistrictTribute.traits.length > 0 && <div className="district-tribute-traits">{selectedDistrictTribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>}
+                      <div className="district-tribute-biography-text">{selectedDistrictTributeBiography.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+                      <div className="district-tribute-stats">{STAT_DEFINITIONS.map((stat) => <div key={stat.key}><span>{stat.label}</span><strong>{selectedDistrictTribute.stats[stat.key]}<small>/10</small></strong></div>)}</div>
                     </div>
-                  </article>
-                ) : (
-                  <>
-                    <header className="district-tribute-directory-heading">
-                      <div><span className="eyebrow">REGISTRE DE LA MOISSON · ÉDITION EN COURS</span><h2>Les tributs inscrits.</h2><p>Sélectionne un portrait pour consulter l'histoire et le tempérament de son personnage.</p></div>
-                      <strong>{String(registeredDistrictTributes.length).padStart(2, "0")} <small>INSCRITS</small></strong>
-                    </header>
-                    {registeredDistrictTributes.length > 0 ? (
-                      <div className="district-tribute-directory-grid">
-                        {registeredDistrictTributes.map((tribute) => (
-                          <button
-                            className="district-tribute-directory-card"
-                            key={tribute.id}
-                            type="button"
-                            onClick={() => { setSelectedDistrict(tribute.district); setSelectedDistrictTributeId(tribute.id); }}
-                            aria-label={"Consulter la biographie de " + tribute.name + ", district " + tribute.district}
-                          >
-                            <span className="district-tribute-directory-portrait">
-                              {tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}
-                            </span>
-                            <strong>{tribute.name}</strong>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="district-tribute-directory-empty">AUCUN TRIBUT INSCRIT POUR LE MOMENT.</div>
-                    )}
-                  </>
-                )}
-              </section>
-            )}
+                  </div>
+                </article>
+              ) : (
+                <>
+                  <header className="district-tribute-directory-heading"><div><span className="eyebrow">REGISTRE DE LA MOISSON · ÉDITION EN COURS</span>
+                    <h2>Les personnages enregistrés.</h2><p>Chaque portrait ouvre une histoire personnelle complète. Les tributs en réserve sont également conservés dans ce répertoire.</p></div>
+                    <strong>{String(registeredDistrictTributes.length).padStart(2, "0")} <small>FICHES</small></strong>
+                  </header>
+                  {registeredDistrictTributes.length > 0 ? (
+                    <div className="district-tribute-directory-grid">{registeredDistrictTributes.map((tribute) => (
+                      <button className="district-tribute-directory-card" key={tribute.id} type="button"
+                        onClick={() => { setSelectedDistrict(tribute.district); setSelectedDistrictTributeId(tribute.id); }}
+                        aria-label={"Consulter la biographie de " + tribute.name + ", district " + tribute.district}>
+                        <span className="district-tribute-directory-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
+                        <strong>{tribute.name}</strong>
+                      </button>
+                    ))}</div>
+                  ) : <div className="district-tribute-directory-empty">AUCUN PERSONNAGE CRÉÉ POUR LE MOMENT.</div>}
+                </>
+              )}
+            </section>
           </div>
         )}
 
 
-        {activeTab === "tributes" && gameMode === "solo" && (
+        {activeTab === "tributes" && gameMode === "solo" && !draft && (
           <div className="content solo-district-roster">
             <header className="solo-district-roster-heading">
               <div>
@@ -1675,10 +1615,10 @@ export default function Home() {
                 <h1>Choisis ton <em>district.</em></h1>
                 <p>Ouvre une case pour créer ton personnage. Une fois inscrit, son portrait occupe la case, sans afficher son nom.</p>
               </div>
-              <button className="button button-outline" type="button" onClick={() => { setDistrictContentTab("district"); setActiveTab("districts"); }}>DOSSIERS DES DISTRICTS ↗</button>
+              <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setActiveTab("districts"); }}>DOSSIER DES TRIBUTS ↗</button>
             </header>
             <div className="solo-district-roster-summary">
-              <span>{String(namedCount).padStart(2, "0")} PERSONNAGE(S) CRÉÉ(S)</span>
+              <span>{String(createdTributeCount).padStart(2, "0")} PERSONNAGE(S) CRÉÉ(S) · 48 PLACES MAXIMUM</span>
               <span>{String(DISTRICT_COUNT).padStart(2, "0")} DISTRICTS</span>
             </div>
             <div className="solo-district-roster-grid" aria-label="Sélectionner un district pour créer ou modifier un personnage">
@@ -2180,11 +2120,15 @@ export default function Home() {
 
         
       {draft && (
-        <div className="modal-backdrop panem-terminal-editor-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
-          <section className="editor-modal" data-district={draft.district} style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties} role="dialog" aria-modal="true" aria-labelledby="editor-title">
+        <div className={gameMode === "solo" ? "content solo-tribute-editor-page" : "modal-backdrop panem-terminal-editor-overlay"}
+          onMouseDown={gameMode === "solo" ? undefined : (event) => { if (event.target === event.currentTarget) setDraft(null); }}>
+          <section className={gameMode === "solo" ? "editor-modal editor-modal-page" : "editor-modal"}
+            data-district={draft.district}
+            style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties}
+            role={gameMode === "solo" ? "region" : "dialog"} aria-modal={gameMode === "solo" ? undefined : true} aria-labelledby="editor-title">
             <div className="modal-header">
               <div><span className="eyebrow">{isPlayer ? "TON PERSONNAGE · INSCRIPTION MULTIJOUEUR" : "ARCHIVE PANEM · DISTRICT " + String(draft.district).padStart(2, "0")}</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
-              <button className="close-button" onClick={() => setDraft(null)} aria-label="Fermer">×</button>
+              <button className="close-button" onClick={() => setDraft(null)} aria-label={gameMode === "solo" ? "Retour aux districts" : "Fermer"}>{gameMode === "solo" ? "↩" : "×"}</button>
             </div>
             <div className="editor-body">
               <div className="editor-identity">

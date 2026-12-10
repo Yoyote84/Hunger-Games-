@@ -304,15 +304,12 @@ if (!page.includes('const introTitle = "L’EXPIATION";') ||
 const districtsStart = page.indexOf('activeTab === "districts" && (');
 const districtsEnd = page.indexOf('activeTab === "tributes"', districtsStart);
 const districtsMarkup = page.slice(districtsStart, districtsEnd);
-if (districtsMarkup.includes("district-frequency-seal") ||
-    districtsMarkup.includes("selectedDistrictProfile.emblem") ||
-    districtsMarkup.includes("district-12-ruins.mp4") ||
-    districtsMarkup.includes('"/media/panem/district-"')) {
-  errors.push("Les photos et emblèmes des districts doivent être remplacés par leurs numéros.");
-}
-if (!districtsMarkup.includes("district-receiver-number-screen") ||
-    !districtsMarkup.includes("String(selectedDistrict).padStart(2, \"0\")")) {
-  errors.push("Le numéro du district sélectionné doit remplacer sa photographie.");
+if (!districtsMarkup.includes("district-tribute-directory") ||
+    !districtsMarkup.includes("registeredDistrictTributes") ||
+    !districtsMarkup.includes("district-tribute-directory-card") ||
+    districtsMarkup.includes("district-tuning-console") ||
+    districtsMarkup.includes("district-module-tabs")) {
+  errors.push("Le dossier des tributs doit afficher uniquement le répertoire des personnages créés, sans recopier les fiches des districts.");
 }
 if (!tributeMarkup.includes("tribute-terminal-district-number") ||
     tributeMarkup.includes("profile.emblem")) {
@@ -322,15 +319,17 @@ if (page.includes("sponsor-district-seal") ||
     !page.includes("sponsor-district-number")) {
   errors.push("La carte des sponsors doit utiliser le numéro du district à la place du sceau.");
 }
-const editorOverlayIndex = page.indexOf('className="modal-backdrop panem-terminal-editor-overlay"');
+const editorPageIndex = page.indexOf("solo-tribute-editor-page");
+const editorOverlayIndex = page.indexOf("panem-terminal-editor-overlay");
 const shellCloseIndex = page.indexOf("</PanemTerminalShell>");
-if (editorOverlayIndex < 0 || shellCloseIndex < 0 || editorOverlayIndex > shellCloseIndex) {
-  errors.push("La fiche de création doit être rendue à l'intérieur du PC.");
+if (editorPageIndex < 0 || shellCloseIndex < 0 || editorPageIndex > shellCloseIndex) {
+  errors.push("La création Solo doit être une page dédiée rendue à l'intérieur du PC.");
 }
-if (!hardwareStyles.includes(".panem-terminal-editor-overlay") ||
-    !hardwareStyles.includes("position:absolute !important") ||
-    !hardwareStyles.includes("panem-computer-viewport")) {
-  errors.push("La fenêtre de création doit être contrainte à l'écran cathodique.");
+if (editorOverlayIndex < 0 ||
+    !hardwareStyles.includes(".solo-tribute-editor-page") ||
+    !hardwareStyles.includes(".editor-modal-page") ||
+    !hardwareStyles.includes("orientation:landscape")) {
+  errors.push("L'édition Solo doit rester une vraie page responsive, sans fenêtre flottante.");
 }
 
 /* Anti-régression : cadrage complet des vidéos et sceau sans plaque verte. */
@@ -615,12 +614,13 @@ const districtDirectoryStart = page.indexOf('activeTab === "districts" && (');
 const districtDirectoryEnd = page.indexOf('activeTab === "tributes"', districtDirectoryStart);
 const districtDirectoryMarkup = page.slice(districtDirectoryStart, districtDirectoryEnd);
 for (const required of [
-  "district-module-tabs", "districtContentTab === \"tributes\"", "registeredDistrictTributes",
-  "district-tribute-directory-card", "selectedDistrictTributeBiography"
+  "district-tribute-directory", "registeredDistrictTributes",
+  "district-tribute-directory-card", "selectedDistrictTributeBiography",
+  "Les personnages enregistrés"
 ]) {
   if (!districtDirectoryMarkup.includes(required)) errors.push("Répertoire des tributs : élément absent (" + required + ").");
 }
-for (const source of ["tribute.age", "tribute.district", "tribute.traits", "tribute.stats", "tribute.pronouns", "tribute.description", "createSeededRandom"]) {
+for (const source of ["tribute.age", "tribute.district", "tribute.traits", "tribute.stats", "tribute.pronouns", "tribute.description", "RandomSource", "safeRandom", "Math.random"]) {
   if (!biographySource.includes(source)) errors.push("Biographie locale : donnée ou générateur absent (" + source + ").");
 }
 for (const style of ["solo-district-roster-grid", "district-tribute-directory-grid", "district-tribute-biography-layout", "@media (max-width:760px)", "@media (orientation:landscape)"]) {

@@ -79,6 +79,7 @@ export interface Tribute {
   stats: Record<StatKey, number>;
   traits: string[];
   relations: Relationship[];
+  biography?: string[];
 }
 
 export interface GameSettings {
@@ -228,10 +229,8 @@ export function createInitialGame(): GameState {
   return {
     settings: { ...DEFAULT_SETTINGS },
     simulation: null,
-    tributes: Array.from({ length: 12 }, (_, index) => ({
-      ...emptyTribute(index + 1),
-      id: "slot-" + String(index + 1).padStart(2, "0")
-    }))
+    // Les districts sont des emplacements d'interface, pas des fiches fantômes.
+    tributes: []
   };
 }
 
@@ -308,7 +307,11 @@ export function parseGame(value: unknown): GameState {
   };
 
   let selectedCount = 0;
-  const tributes = raw.tributes.slice(0, 48).map((entry, index) => {
+  // Migration : les anciens emplacements vides ne consomment plus les 48 places.
+  const tributeRecords = raw.tributes
+    .filter((entry) => entry && typeof entry.name === "string" && entry.name.trim().length > 0)
+    .slice(0, 48);
+  const tributes = tributeRecords.map((entry, index) => {
     const item = (entry && typeof entry === "object" ? entry : {}) as Partial<Tribute>;
     const stats = (item.stats && typeof item.stats === "object" ? item.stats : {}) as Partial<Record<StatKey, unknown>>;
     const requestedSelection = typeof item.selectedForGame === "boolean" ? item.selectedForGame : index < settings.tributeLimit;
@@ -334,7 +337,10 @@ export function parseGame(value: unknown): GameState {
         discretion: clampStat(stats.discretion)
       },
       traits: Array.isArray(item.traits) ? item.traits.filter((trait): trait is string => typeof trait === "string").slice(0, 3) : [],
-      relations: Array.isArray(item.relations) ? item.relations.filter((relation) => relation && typeof relation.targetId === "string" && isRelationType(relation.type)) : []
+      relations: Array.isArray(item.relations) ? item.relations.filter((relation) => relation && typeof relation.targetId === "string" && isRelationType(relation.type)) : [],
+      biography: Array.isArray(item.biography)
+        ? item.biography.filter((paragraph): paragraph is string => typeof paragraph === "string").slice(0, 32)
+        : undefined
     } satisfies Tribute;
   });
 

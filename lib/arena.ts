@@ -223,7 +223,7 @@ export const BIOME_LIBRARY: readonly BiomeDefinition[] = [
   }
 ];
 
-function safeRandom(random: RandomSource): number {
+export function safeRandom(random: RandomSource): number {
   const value = random();
   if (!Number.isFinite(value)) return 0;
   return Math.min(0.999999999, Math.max(0, value));

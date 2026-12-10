@@ -1836,3 +1836,65 @@ body:has(.panem-terminal-station.is-game-interface) .modal-backdrop :is(input,se
   .district-tribute-biography-layout { grid-template-columns:minmax(160px,.55fr) minmax(0,1.45fr); }
   .district-tribute-biography-portrait { max-height:360px; }
 }
+
+
+/* DOSSIER DES TRIBUTS — registre autonome, sans répétition des fiches de districts. */
+.panem-terminal-station.is-game-interface .district-tribute-dossier {
+  width:100%; max-width:1480px; min-width:0; margin-inline:auto; padding:clamp(12px,2vw,24px);
+  color:#eadfc8; background:transparent;
+}
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-station-masthead { border-color:rgba(221,191,126,.38); }
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-station-masthead h1 { color:#fff1d2; }
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-station-masthead h1 em { color:#ddbf7e; }
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-station-masthead p { color:#d5e0f0; }
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-tuner-status { color:#ddbf7e; }
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-directory {
+  border-color:rgba(221,191,126,.52); background:linear-gradient(155deg,rgba(25,73,132,.96),rgba(7,28,58,.99));
+}
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-directory-heading h2 { color:#fff1d2; }
+.panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-directory-heading p { color:#d5e0f0; }
+
+/* Solo : l'édition occupe une page entière dans le programme, sans fond modal ni flottement. */
+.panem-terminal-station.is-game-interface .solo-tribute-editor-page {
+  width:100%; max-width:1120px; min-width:0; margin-inline:auto; padding:clamp(12px,2vw,24px); background:transparent;
+}
+.panem-terminal-station.is-game-interface .editor-modal-page {
+  width:100%; max-width:none; max-height:none; min-height:0; margin:0; overflow:visible;
+  border:1px solid rgba(221,191,126,.58) !important; border-radius:2px !important; color:#eadfc8 !important;
+  background:linear-gradient(155deg,#123b73,#071c3a) !important; box-shadow:inset 0 0 0 3px rgba(4,17,37,.45) !important;
+}
+.panem-terminal-station.is-game-interface .editor-modal-page .modal-header,
+.panem-terminal-station.is-game-interface .editor-modal-page .modal-footer {
+  flex:0 0 auto; border-color:rgba(221,191,126,.38) !important; background:#0b2a57 !important; color:#fff1d2 !important;
+}
+.panem-terminal-station.is-game-interface .editor-modal-page .modal-header h2,
+.panem-terminal-station.is-game-interface .editor-modal-page .editor-section h3 { color:#fff1d2 !important; }
+.panem-terminal-station.is-game-interface .editor-modal-page .editor-body { max-height:none; overflow:visible; padding:clamp(14px,2.4vw,28px); }
+.panem-terminal-station.is-game-interface .editor-modal-page .field,
+.panem-terminal-station.is-game-interface .editor-modal-page .eyebrow,
+.panem-terminal-station.is-game-interface .editor-modal-page .editor-section-heading > span { color:#eadfc8 !important; }
+.panem-terminal-station.is-game-interface .editor-modal-page .editor-section { border-color:rgba(221,191,126,.3) !important; }
+.panem-terminal-station.is-game-interface .editor-modal-page .field input,
+.panem-terminal-station.is-game-interface .editor-modal-page .field select,
+.panem-terminal-station.is-game-interface .editor-modal-page .field textarea,
+.panem-terminal-station.is-game-interface .editor-modal-page .relation-add select,
+.panem-terminal-station.is-game-interface .editor-modal-page .inline-add input {
+  border-color:rgba(221,191,126,.5) !important; background:#f0e8d7 !important; color:#17243a !important;
+}
+.panem-terminal-station.is-game-interface .editor-modal-page .modal-footer-right { flex-wrap:wrap; }
+@media (max-width:760px) {
+  .panem-terminal-station.is-game-interface .district-tribute-dossier,
+  .panem-terminal-station.is-game-interface .solo-tribute-editor-page { padding:9px; }
+  .panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-directory { padding:12px; }
+  .panem-terminal-station.is-game-interface .editor-modal-page .form-grid { grid-template-columns:minmax(0,1fr); }
+  .panem-terminal-station.is-game-interface .editor-modal-page .editor-body { padding:13px; }
+  .panem-terminal-station.is-game-interface .editor-modal-page .modal-footer { align-items:stretch; flex-direction:column; padding:12px; }
+  .panem-terminal-station.is-game-interface .editor-modal-page .modal-footer-right { width:100%; }
+  .panem-terminal-station.is-game-interface .editor-modal-page .modal-footer-right .button { flex:1 1 150px; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station.is-game-interface .solo-tribute-editor-page { max-width:1180px; padding:8px 12px; }
+  .panem-terminal-station.is-game-interface .editor-modal-page .editor-identity { grid-template-columns:110px minmax(0,1fr); }
+  .panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-biography-layout { grid-template-columns:minmax(160px,.48fr) minmax(0,1.52fr); }
+  .panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-biography-portrait { max-height:330px; }
+}
