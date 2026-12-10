@@ -1444,3 +1444,553 @@
 @media (max-width:760px) {
   .scene-interface--tributes .solo-district-roster-actions .arena-entry-action { flex:1 0 100%; }
 }
+
+
+/* PANEM ARENA CONTROL — composition multi-fenêtres inspirée des interfaces de supercalculateur. */
+/* Cette surcouche est strictement limitée à la rubrique Arène. */
+.scene-interface--simulation .arena-live-studio {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.62fr) minmax(285px, .92fr);
+  grid-auto-rows: minmax(0, auto);
+  grid-auto-flow: row;
+  align-items: stretch;
+  gap: 11px;
+  width: min(1580px, 100%);
+  padding: 8px 0 34px;
+  background:
+    linear-gradient(rgba(62, 174, 202, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62, 174, 202, .045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.scene-interface--simulation .arena-live-studio::before {
+  inset: -10px -18px 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(32, 151, 185, .13), transparent 48%),
+    radial-gradient(ellipse at 85% 70%, rgba(24, 108, 143, .09), transparent 44%),
+    linear-gradient(90deg, transparent 49.9%, rgba(78, 196, 218, .055) 50%, transparent 50.1%);
+}
+
+.scene-interface--simulation .arena-live-studio::after {
+  position: absolute;
+  z-index: 18;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(167, 229, 235, .025) 0,
+    rgba(167, 229, 235, .025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  content: "";
+  pointer-events: none;
+  opacity: .48;
+}
+
+.scene-interface--simulation .arena-live-studio > .page-heading {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-height: 43px;
+  margin: 0;
+  padding: 5px 10px 7px;
+  border: 1px solid rgba(70, 181, 207, .42);
+  background: linear-gradient(90deg, rgba(7, 42, 62, .96), rgba(4, 22, 38, .94));
+  box-shadow: inset 0 0 0 1px rgba(153, 226, 232, .035);
+}
+
+.scene-interface--simulation .arena-live-studio > .arena-broadcast-opening {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  min-width: 0;
+  min-height: clamp(360px, 38vw, 520px);
+  height: 100%;
+  margin: 0;
+  padding: 60px clamp(13px, 2vw, 24px) 18px;
+  border: 1px solid rgba(69, 190, 218, .78);
+  outline: 1px solid rgba(30, 114, 151, .48);
+  border-radius: 0;
+  background: #020d18;
+  box-shadow:
+    inset 0 0 0 3px rgba(31, 119, 150, .13),
+    inset 0 0 48px rgba(24, 147, 177, .13),
+    0 0 22px rgba(13, 118, 151, .12);
+}
+
+.scene-interface--simulation .arena-broadcast-opening::before {
+  position: absolute;
+  z-index: 5;
+  top: 43px;
+  left: 12px;
+  padding: 4px 7px;
+  border: 1px solid rgba(89, 190, 211, .48);
+  background: rgba(2, 20, 33, .84);
+  color: #8dd9e2;
+  content: "VIRTUAL MAP  /  CAMÉRA 01  /  DIRECT";
+  font: 700 8px/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .13em;
+  pointer-events: none;
+}
+
+.scene-interface--simulation .arena-broadcast-opening::after {
+  position: absolute;
+  z-index: 2;
+  inset: -35% 0 auto;
+  height: 28%;
+  background: linear-gradient(180deg, transparent, rgba(101, 225, 233, .12), transparent);
+  content: "";
+  pointer-events: none;
+  animation: panem-arena-scan 7s linear infinite;
+}
+
+.scene-interface--simulation .arena-opening-video {
+  opacity: .78;
+  filter: saturate(.9) contrast(1.12) brightness(1.07) hue-rotate(2deg);
+}
+
+.scene-interface--simulation .arena-opening-landscape::after {
+  background:
+    linear-gradient(0deg, rgba(2, 12, 22, .82), transparent 43%),
+    linear-gradient(90deg, rgba(2, 12, 22, .25), transparent 70%);
+}
+
+.scene-interface--simulation .arena-opening-grid {
+  opacity: .32;
+  background-size: 26px 26px;
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .8) 72%, transparent 100%);
+}
+
+.scene-interface--simulation .arena-terminal-reticle {
+  top: 48%;
+  left: 57%;
+  width: clamp(100px, 12vw, 160px);
+  border-color: rgba(113, 237, 232, .78);
+  box-shadow:
+    0 0 0 11px rgba(80, 196, 215, .065),
+    0 0 0 28px rgba(80, 196, 215, .045),
+    0 0 24px rgba(80, 216, 224, .18);
+}
+
+.scene-interface--simulation .arena-terminal-topline {
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  min-height: 25px;
+  border: 1px solid rgba(86, 196, 219, .56);
+  background: linear-gradient(90deg, rgba(13, 76, 103, .96), rgba(4, 33, 54, .96));
+  color: #c4eef0;
+  font-size: 8px;
+}
+
+.scene-interface--simulation .arena-opening-copy {
+  max-width: min(74%, 650px);
+}
+
+.scene-interface--simulation .arena-opening-kicker {
+  color: #80e4db;
+  text-shadow: 0 0 9px rgba(76, 220, 216, .28);
+}
+
+.scene-interface--simulation .arena-opening-copy h2 {
+  font-size: clamp(24px, 3.2vw, 46px);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .78), 0 0 18px rgba(69, 198, 221, .45);
+}
+
+.scene-interface--simulation .arena-opening-stamp {
+  min-width: 70px;
+  align-self: flex-end;
+  border-color: rgba(92, 207, 220, .66);
+  background: rgba(3, 26, 42, .92);
+  box-shadow: inset 0 0 18px rgba(64, 190, 214, .13), 0 0 14px rgba(31, 150, 178, .12);
+}
+
+.scene-interface--simulation .arena-live-studio > .simulation-preflight {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
+  gap: 11px;
+  min-width: 0;
+}
+
+.scene-interface--simulation .arena-live-studio > .simulation-command-panel {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: stretch;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.scene-interface--simulation .arena-live-studio > .simulation-metrics {
+  grid-column: 2;
+  grid-row: 3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: stretch;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  gap: 7px;
+}
+
+.scene-interface--simulation .simulation-metrics .metric-card {
+  min-height: 92px;
+  padding: 9px;
+  border: 1px solid rgba(74, 184, 209, .48);
+  background:
+    linear-gradient(rgba(70, 172, 197, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 172, 197, .06) 1px, transparent 1px),
+    linear-gradient(145deg, rgba(8, 41, 60, .98), rgba(3, 19, 33, .98));
+  background-size: 14px 14px, 14px 14px, auto;
+  box-shadow: inset 0 0 16px rgba(34, 144, 172, .075);
+}
+
+.scene-interface--simulation .simulation-metrics .metric-card:nth-child(2) {
+  border-right: 1px solid rgba(74, 184, 209, .48);
+}
+
+.scene-interface--simulation .arena-live-studio > :is(
+  .simulation-winner,
+  .simulation-arena-card,
+  .sponsor-drop-panel,
+  .simulation-columns,
+  .simulation-timeline,
+  .arena-terminal-console
+) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.scene-interface--simulation .arena-live-studio :is(
+  .simulation-launch-card,
+  .simulation-rules-card,
+  .simulation-command-panel,
+  .simulation-arena-card,
+  .sponsor-drop-panel,
+  .simulation-survivors,
+  .simulation-alliances,
+  .simulation-timeline,
+  .simulation-winner
+) {
+  border: 1px solid rgba(70, 178, 205, .58) !important;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(rgba(69, 166, 192, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(69, 166, 192, .045) 1px, transparent 1px),
+    linear-gradient(155deg, rgba(7, 36, 54, .98), rgba(3, 19, 33, .98)) !important;
+  background-size: 20px 20px, 20px 20px, auto !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(160, 226, 230, .035),
+    inset 0 0 28px rgba(20, 124, 153, .08),
+    0 5px 18px rgba(0, 0, 0, .2) !important;
+}
+
+.scene-interface--simulation .simulation-launch-card,
+.scene-interface--simulation .simulation-rules-card {
+  min-height: 0;
+  padding: 13px;
+}
+
+.scene-interface--simulation .simulation-launch-card h2 {
+  font-size: clamp(16px, 1.45vw, 20px);
+}
+
+.scene-interface--simulation .quick-roster-choice {
+  min-height: 76px;
+  border-color: rgba(78, 184, 207, .52);
+  background: rgba(4, 24, 39, .92);
+}
+
+.scene-interface--simulation .simulation-readiness {
+  border-color: rgba(78, 184, 207, .42);
+  background: rgba(2, 14, 25, .86);
+}
+
+.scene-interface--simulation .simulation-launch-button {
+  min-height: 38px;
+  border-radius: 0;
+  box-shadow: 0 0 15px rgba(226, 190, 115, .12);
+}
+
+.scene-interface--simulation .phase-preview {
+  min-height: 26px;
+  border-bottom-color: rgba(80, 190, 213, .24);
+}
+
+.scene-interface--simulation .arena-atlas-toggle {
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(13, 73, 99, .9), rgba(5, 37, 56, .9));
+}
+
+.scene-interface--simulation .simulation-command-actions {
+  justify-content: flex-start;
+}
+
+.scene-interface--simulation .simulation-arena-card {
+  margin: 0;
+  padding: 13px;
+}
+
+.scene-interface--simulation .simulation-arena-overview {
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 54% 46%, rgba(42, 178, 195, .17), transparent 56%),
+    linear-gradient(rgba(65, 171, 195, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(65, 171, 195, .12) 1px, transparent 1px),
+    #031827;
+  background-size: auto, 18px 18px, 18px 18px, auto;
+}
+
+.scene-interface--simulation .simulation-weather-card,
+.scene-interface--simulation .arena-assets-block {
+  border-radius: 0;
+  background: rgba(3, 20, 34, .86);
+}
+
+.scene-interface--simulation .sponsor-drop-panel {
+  margin: 0;
+  border-left: 1px solid rgba(70, 178, 205, .58) !important;
+  padding: 13px;
+}
+
+.scene-interface--simulation .simulation-survivors,
+.scene-interface--simulation .simulation-alliances,
+.scene-interface--simulation .simulation-timeline {
+  padding: 13px;
+}
+
+.scene-interface--simulation .simulation-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(250px, .75fr);
+  gap: 11px;
+}
+
+.scene-interface--simulation .simulation-columns > .panel-card {
+  margin: 0;
+}
+
+.scene-interface--simulation .arena-terminal-console {
+  margin: 0;
+  border: 1px solid rgba(78, 193, 214, .68);
+  border-radius: 0;
+  background: #020d18;
+  box-shadow: inset 0 0 30px rgba(28, 136, 167, .13), 0 5px 18px rgba(0, 0, 0, .24);
+}
+
+.scene-interface--simulation .arena-terminal-console__header {
+  background: linear-gradient(90deg, #116080, #082b43);
+}
+
+.scene-interface--simulation .arena-terminal-console__prompt button {
+  border-radius: 0;
+  background: linear-gradient(180deg, #176b89, #0b425d);
+}
+
+.scene-interface--simulation .event-entry {
+  border-bottom-color: rgba(88, 188, 208, .23);
+}
+
+.scene-interface--simulation .event-index {
+  border-radius: 0;
+  background: linear-gradient(145deg, #0b3b55, #061f32);
+}
+
+@keyframes panem-arena-scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(520%); }
+}
+
+/* Android portrait : une seule colonne, commandes toujours visibles et lisibles. */
+@media (max-width: 760px) {
+  .scene-interface--simulation .arena-live-studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0 24px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .page-heading {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 39px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .arena-broadcast-opening {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: clamp(205px, 48vh, 330px);
+    height: auto;
+    padding: 45px 10px 12px;
+  }
+
+  .scene-interface--simulation .arena-broadcast-opening::before {
+    top: 37px;
+    left: 8px;
+    font-size: 6px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .simulation-preflight,
+  .scene-interface--simulation .arena-live-studio > .simulation-command-panel,
+  .scene-interface--simulation .arena-live-studio > .simulation-metrics {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .simulation-preflight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scene-interface--simulation .arena-live-studio > .simulation-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scene-interface--simulation .arena-live-studio > .arena-terminal-console {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .scene-interface--simulation .simulation-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scene-interface--simulation .arena-live-studio > :is(
+    .simulation-winner,
+    .simulation-arena-card,
+    .sponsor-drop-panel,
+    .simulation-columns,
+    .simulation-timeline
+  ) {
+    grid-column: 1;
+  }
+
+  .scene-interface--simulation .arena-terminal-topline {
+    top: 6px;
+    right: 6px;
+    left: 6px;
+    min-height: 21px;
+    gap: 5px;
+    padding: 0 5px;
+    font-size: 6px;
+    letter-spacing: .05em;
+  }
+
+  .scene-interface--simulation .arena-opening-copy {
+    max-width: 76%;
+  }
+
+  .scene-interface--simulation .arena-opening-copy h2 {
+    font-size: clamp(19px, 6vw, 28px);
+  }
+
+  .scene-interface--simulation .arena-opening-stamp {
+    min-width: 54px;
+    padding: 7px;
+  }
+
+  .scene-interface--simulation .arena-opening-stamp b {
+    font-size: 21px;
+  }
+
+  .scene-interface--simulation .simulation-command-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scene-interface--simulation .simulation-metrics .metric-card {
+    min-height: 78px;
+    padding: 8px;
+  }
+
+  .scene-interface--simulation .arena-terminal-console__prompt {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .scene-interface--simulation .arena-terminal-console__prompt label {
+    grid-column: 1 / -1;
+  }
+
+  .scene-interface--simulation .arena-terminal-console__prompt input {
+    grid-column: 1;
+  }
+
+  .scene-interface--simulation .arena-terminal-console__prompt button {
+    grid-column: 2;
+  }
+}
+
+/* Android paysage : on conserve la disposition en deux zones, sans compresser la vue. */
+@media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+  .scene-interface--simulation .arena-live-studio {
+    grid-template-columns: minmax(0, 1.35fr) minmax(230px, .85fr);
+    gap: 7px;
+    padding-top: 4px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .page-heading {
+    grid-row: 1;
+    min-height: 34px;
+    padding: 3px 8px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .arena-broadcast-opening {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    min-height: min(62vh, 330px);
+    padding: 38px 10px 9px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .simulation-preflight {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    gap: 7px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .simulation-command-panel {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 8px;
+  }
+
+  .scene-interface--simulation .arena-live-studio > .simulation-metrics {
+    grid-column: 2;
+    grid-row: 3;
+    gap: 5px;
+  }
+
+  .scene-interface--simulation .arena-terminal-topline {
+    top: 5px;
+    right: 5px;
+    left: 5px;
+    min-height: 19px;
+    font-size: 6px;
+  }
+
+  .scene-interface--simulation .arena-broadcast-opening::before {
+    top: 31px;
+    left: 7px;
+    font-size: 6px;
+  }
+
+  .scene-interface--simulation .arena-opening-copy h2 {
+    font-size: clamp(16px, 3.7vh, 24px);
+  }
+
+  .scene-interface--simulation .arena-opening-stamp {
+    min-width: 48px;
+    padding: 5px;
+  }
+
+  .scene-interface--simulation .arena-opening-stamp b {
+    font-size: 18px;
+  }
+
+  .scene-interface--simulation .simulation-columns {
+    grid-template-columns: minmax(0, 1.25fr) minmax(210px, .75fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-interface--simulation .arena-broadcast-opening::after {
+    animation: none;
+    opacity: 0;
+  }
+}
