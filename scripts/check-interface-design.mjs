@@ -828,25 +828,37 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     dashboardMarkup.includes("ARÈNE") ||
     !page.includes('<button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>') ||
     page.includes('{hasPersonalSoloTribute && <button className="button button-primary arena-entry-action"') ||
-    !page.includes('const [arenaEntryTransition, setArenaEntryTransition] = useState(false)') ||
+    page.includes("arenaEntryTransition") ||
+    page.includes("arenaEntryOverlay") ||
+    page.includes("arena-entry-transition") ||
     !page.includes('screenOverlay={introOverlay}') ||
-    !page.includes(') : arenaEntryOverlay;') ||
-    !page.includes('className="arena-entry-transition"')) {
-  errors.push("Les menus d’origine doivent rester inchangés et l’entrée de l’arène doit être limitée au Solo.");
+    !page.includes('function startArenaCountdown(generatedTributes: 23 | 47)') ||
+    !page.includes('src="/audio/arena/hunger-games-countdown.mp3"') ||
+    !page.includes("onEnded={finishArenaCountdown}") ||
+    !page.includes("launchSimulation(quickGeneratedCount)")) {
+  errors.push("Les menus d’origine doivent rester intacts et le lancement Solo doit passer par le terminal audio avec compte synchronisé.");
 }
 if (page.includes("soloArenaBiomeId") || page.includes("arena-biome-select-grid") || page.includes("arenaBiomeId") || arenaStyles.includes(".arena-biome-select-grid")) {
   errors.push("Le biome de l’arène doit rester tiré automatiquement parmi les douze environnements, sans sélection manuelle.");
 }
 for (const token of [
-  ".arena-entry-transition__radar",
-  ".arena-entry-transition__progress",
-  "@keyframes arena-entry-scan",
-  "@keyframes arena-entry-progress",
-  "@media (max-width:760px)",
-  "@media (orientation:landscape) and (max-height:560px)",
-  "@media (prefers-reduced-motion: reduce)"
+  ".arena-countdown-terminal",
+  ".arena-countdown-live > strong",
+  ".arena-countdown-progress",
+  ".arena-format-choices",
+  "@media (max-width: 760px)",
+  "@media (orientation: landscape) and (max-height: 560px)"
 ]) {
-  if (!arenaStyles.includes(token)) errors.push("Transition d’entrée dans l’arène incomplète ou non adaptée aux écrans : " + token + ".");
+  if (!arenaStyles.includes(token)) errors.push("Terminal de départ de l’arène incomplet ou non adapté aux écrans : " + token + ".");
+}
+if (!existsSync("public/audio/arena/hunger-games-countdown.mp3")) {
+  errors.push("Le fichier audio de départ des Jeux est absent du dépôt.");
+}
+if (!page.includes("Math.ceil(50 - elapsed)") ||
+    !page.includes("setArenaCountdownStatus(\"playing\")") ||
+    !page.includes("setArenaCountdownStatus(\"error\")") ||
+    !page.includes("generatedTributesOverride ?? quickGeneratedCount")) {
+  errors.push("Le compte 50 → 0 doit suivre la lecture du MP3 et générer la taille de roster sélectionnée.");
 }
 
 if (errors.length) {
@@ -854,5 +866,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : écrans CRT bleus, rubriques Solo, Créatif, réserve et Commémoration reliées, avec contrôles mobile portrait et paysage.");
+  console.log("Contrôle réussi : interfaces cohérentes, arène avec audio de 55,2 s et compte 50 → 0, modes préservés et responsive portrait/paysage.");
 }
