@@ -347,12 +347,13 @@ if (!hardwareStyles.includes("--terminal-screen-height") ||
     !hardwareStyles.includes("orientation: landscape")) {
   errors.push("Le moniteur du PC doit conserver une surface 4:3 sur PC et Android.");
 }
-if (!terminalGameStyles.includes(".intro-screen.crt-intro .crt-tube {") ||
-    !terminalGameStyles.includes("min(86svh, 850px)") ||
-    !terminalGameStyles.includes("var(--intro-screen-rim)") ||
-    !terminalGameStyles.includes("width: 96vw !important") ||
-    !terminalGameStyles.includes(") * .75")) {
-  errors.push("L'écran CRT de l'introduction doit lui aussi rester au format 4:3.");
+if (!hardwareStyles.includes(".panem-terminal-station .crt-intro .crt-tube") ||
+    !hardwareStyles.includes("inset:0 !important") ||
+    !hardwareStyles.includes("width:100% !important") ||
+    !hardwareStyles.includes("height:100% !important") ||
+    !hardwareStyles.includes("object-fit:cover !important") ||
+    !hardwareStyles.includes(".panem-terminal-station .crt-intro > .crt-tube > .crt-skip-button")) {
+  errors.push("L'introduction doit remplir la vitre 4:3 réelle et ancrer PASSER dans cette vitre.");
 }
 
 const sponsorGiftCatalogStart = page.indexOf('sponsorGuideSection === "catalog"');
@@ -383,12 +384,11 @@ if (!page.includes("function skipIntro()") ||
     !terminalGameStyles.includes("réservé à la séquence vidéo initiale")) {
   errors.push("Le bouton Passer doit exister uniquement pendant la vidéo d'introduction, puis disparaître au chargement et sur l'écran-titre.");
 }
-if (!terminalGameStyles.includes("opacity:.72") ||
-    !terminalGameStyles.includes("min-width:68px") ||
-    !terminalGameStyles.includes("font:700 7px/1 Arial,sans-serif") ||
-    !terminalGameStyles.includes("bottom:max(10px,env(safe-area-inset-bottom)) !important") ||
-    !terminalGameStyles.includes("top:auto !important")) {
-  errors.push("Le bouton Passer doit rester discret et se situer en bas à droite de la vitre.");
+if (!hardwareStyles.includes("bottom:clamp(8px,1.8vw,14px) !important") ||
+    !hardwareStyles.includes("right:clamp(8px,1.8vw,14px) !important") ||
+    !hardwareStyles.includes("min-height:40px") ||
+    !hardwareStyles.includes("pointer-events:auto !important")) {
+  errors.push("Le bouton Passer doit rester visible, tactile et ancré en bas à droite de la vitre.");
 }
 if (!terminalGameStyles.includes(".panem-boot-line:nth-child(6)") ||
     !terminalGameStyles.includes("animation:panem-terminal-load 4.8s steps(24,end) forwards") ||
@@ -406,15 +406,13 @@ if (!terminalGameStyles.includes("panem-reference-gift-page") ||
 }
 
 /* Anti-régression : les gestes tactiles doivent fonctionner sur toute la surface du PC. */
-if (!hardwareStyles.includes(".panem-terminal-station .panem-computer-viewport *") ||
-    !hardwareStyles.includes("touch-action:pan-x pan-y pinch-zoom !important") ||
-    !hardwareStyles.includes("overflow:auto !important") ||
-    !hardwareStyles.includes("-webkit-overflow-scrolling:touch") ||
-    !hardwareStyles.includes(".panem-reference-section") ||
-    !hardwareStyles.includes(".editor-body") ||
-    !hardwareStyles.includes(".arena-biome-atlas-grid") ||
-    !hardwareStyles.includes(".sponsor-gift-shelf")) {
-  errors.push("Le toucher doit permettre le défilement dans tout le PC et dans les listes/fenêtres internes.");
+if (!hardwareStyles.includes("touch-action:auto !important") ||
+    !hardwareStyles.includes("overflow-y:auto !important") ||
+    !hardwareStyles.includes("overscroll-behavior:auto !important") ||
+    !hardwareStyles.includes("touch-action:manipulation !important") ||
+    !hardwareStyles.includes("pointer-events:auto !important") ||
+    !hardwareStyles.includes("-webkit-overflow-scrolling:touch")) {
+  errors.push("Le terminal doit conserver les gestes tactiles natifs, le défilement et les commandes Android.");
 }
 
 if (errors.length) {

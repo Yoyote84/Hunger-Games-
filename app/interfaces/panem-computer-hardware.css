@@ -744,23 +744,124 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
 }
 
 
-/* Défilement tactile universel : glisser dans l'écran, y compris au-dessus des commandes. */
-.panem-terminal-station .panem-computer-viewport,
-.panem-terminal-station .panem-computer-viewport * {
-  touch-action:pan-x pan-y pinch-zoom !important;
-}
+
+
+/* Correctif Android et PC : la vitre est l'unique surface de défilement et conserve les gestes natifs. */
 .panem-terminal-station .panem-computer-viewport {
-  overflow:auto !important;
+  min-width:0;
+  min-height:0;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
   -webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain;
+  overscroll-behavior:auto !important;
+  touch-action:auto !important;
+}
+.panem-terminal-station .panem-computer-viewport * {
+  touch-action:auto !important;
 }
 .panem-terminal-station .panem-computer-viewport :is(
-  .editor-body,
-  .panem-reference-section,
-  .arena-biome-atlas-grid,
-  .sponsor-gift-shelf,
-  .panem-reference-subnav
+  button,a,[role="button"],input,select,textarea,label,summary
 ) {
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain;
+  touch-action:manipulation !important;
+  -webkit-tap-highlight-color:transparent;
+}
+.panem-terminal-station .panem-computer-viewport :is(
+  button,a,[role="button"],input,select,textarea
+) {
+  pointer-events:auto !important;
+}
+
+/* L'introduction du terminal remplit la vitre déjà au format 4:3.
+   On neutralise les anciens cadrages autonomes 16:9/9:16 de l'écran d'accueil. */
+.panem-terminal-station .crt-intro {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .crt-intro .crt-tube {
+  position:absolute !important;
+  inset:0 !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  aspect-ratio:auto !important;
+  transform:none !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .crt-intro .crt-broadcast,
+.panem-terminal-station .crt-intro .crt-title-screen {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .crt-intro .crt-broadcast-video,
+.panem-terminal-station .crt-intro .crt-title-video {
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:cover !important;
+  object-position:center center !important;
+}
+.panem-terminal-station .crt-intro > :is(
+  .crt-glass-reflection,.crt-scanlines,.crt-rgb-fringe,.crt-vignette
+) {
+  inset:0 !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  aspect-ratio:auto !important;
+  transform:none !important;
+}
+
+/* PASSER est un vrai contrôle de la vitre, indépendant du cadrage de la vidéo. */
+.panem-terminal-station .crt-intro > .crt-tube > .crt-skip-button {
+  position:absolute !important;
+  top:auto !important;
+  right:clamp(8px,1.8vw,14px) !important;
+  bottom:clamp(8px,1.8vw,14px) !important;
+  left:auto !important;
+  z-index:40 !important;
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  min-width:68px;
+  min-height:40px;
+  padding:5px 8px;
+  border:1px solid rgba(205,218,180,.42);
+  color:rgba(225,235,201,.82);
+  background:rgba(3,12,7,.64);
+  font:700 7px/1 Arial,sans-serif;
+  letter-spacing:.1em;
+  opacity:.86;
+  visibility:visible !important;
+  pointer-events:auto !important;
 }

@@ -1959,16 +1959,16 @@ export default function Home() {
                   </button>
                 )}
 
-                <button
-                  className="crt-skip-button"
-                  type="button"
-                  onClick={skipIntro}
-                  aria-label="Passer l'introduction et ouvrir l'accueil"
-                  title="Passer l'introduction"
-                >
-                  PASSER <span aria-hidden="true">›</span>
-                </button>
               </div>
+              <button
+                className="crt-skip-button"
+                type="button"
+                onClick={skipIntro}
+                aria-label="Passer l'introduction et ouvrir l'accueil"
+                title="Passer l'introduction"
+              >
+                PASSER <span aria-hidden="true">›</span>
+              </button>
             )}
 
             {introPhase === "boot" && (
