@@ -141,7 +141,7 @@ const internalNavigationStyles = internalNavigationStyleStart >= 0 && internalNa
   ? globalStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
   : "";
 if (!internalNavigationStyles.includes("justify-content: flex-start")) {
-  errors.push("Le seul bouton Accueil de la navigation interne doit rester aligné à gauche.");
+  errors.push("Les commandes de navigation interne doivent rester alignées à gauche.");
 }
 if (page.includes("hunger-games-mode-choice") || page.includes("hunger-games-mode-choices")) {
   errors.push("Les anciennes cartes modernes Solo/Multi sont encore présentes.");
@@ -629,7 +629,7 @@ const soloDistrictMarkupEnd = page.indexOf('activeTab === "tributes" && gameMode
 const soloDistrictMarkup = page.slice(soloDistrictMarkupStart, soloDistrictMarkupEnd);
 for (const required of [
   "solo-district-roster-grid", "solo-district-card-portraits", "createTributeInDistrict",
-  "openEditor(tribute)", "DISTRICT", "setActiveTab(\"districts\")"
+  "openEditor(tribute)", "DISTRICT", "navigateTo(\"districts\")"
 ]) {
   if (!soloDistrictMarkup.includes(required)) errors.push("Parcours Solo par districts : élément absent (" + required + ").");
 }
@@ -662,8 +662,8 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
-    !page.includes('activeTab !== "home" && activeTab !== "dashboard"') ||
-    !page.includes('onClick={() => setActiveTab("home")}>') ||
+    !page.includes('activeTab !== "home" && (') ||
+    !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
   errors.push("Le sélecteur Hunger Games doit reprendre le menu terminal, puis activer l'interface de jeu après le choix du mode.");
