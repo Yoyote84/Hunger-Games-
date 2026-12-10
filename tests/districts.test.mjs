@@ -45,11 +45,39 @@ test("les biographies sont générées localement à partir des données du trib
   const second = generateTributeBiography(tribute, profile);
   const joined = first.join(" ");
   assert.deepEqual(first, second, "une fiche identique garde une biographie stable");
-  assert.ok(first.length >= 4);
+  assert.ok(first.length >= 10);
   assert.match(joined, /Mila/);
   assert.match(joined, /16 ans/);
   assert.match(joined, /District 07/);
   assert.match(joined, /Loyale, Observatrice/);
   assert.match(joined, /survie/);
   assert.match(joined, /petit frère/);
+});
+
+test("84 personnages reçoivent des récits différents, stables et construits sans IA", () => {
+  const characters = Array.from({ length: 84 }, (_, index) => ({
+    ...emptyTribute((index % 12) + 1),
+    id: "unique-biography-" + String(index + 1).padStart(3, "0"),
+    name: "Personnage " + (index + 1),
+    age: 10 + (index % 30),
+    description: "Parcours propre au personnage " + index,
+    traits: [index % 2 ? "Prudent" : "Curieux"],
+    stats: {
+      force: index % 11,
+      agilite: (index + 3) % 11,
+      intelligence: (index + 5) % 11,
+      survie: (index + 7) % 11,
+      charisme: (index + 2) % 11,
+      discretion: (index + 9) % 11
+    }
+  }));
+  const stories = characters.map((character) =>
+    generateTributeBiography(character, getDistrictProfile(character.district)).join("\\n")
+  );
+  assert.equal(new Set(stories).size, 84);
+  assert.deepEqual(
+    stories[17],
+    generateTributeBiography(characters[17], getDistrictProfile(characters[17].district)).join("\\n")
+  );
+  assert.ok(stories.every((story) => story.length > 800));
 });
