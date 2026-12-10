@@ -2044,7 +2044,7 @@ export default function Home() {
                   <button className="button button-primary" type="button" onClick={addReserveTribute} disabled={game.unassignedTributes.length + game.tributes.length >= 48}>＋ CRÉER</button>
                 </header>
                 <div className="district-reserve-assign-bar">
-                  <label>District d'affectation
+                  <label>District
                     <select className="filter-select" value={selectedReserveDistrict} onChange={(event) => setSelectedReserveDistrict(Number(event.target.value))}>
                       {DISTRICT_PROFILES.map((profile) => <option key={profile.district} value={profile.district}>District {String(profile.district).padStart(2, "0")}</option>)}
                     </select>
@@ -2130,7 +2130,7 @@ export default function Home() {
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="RECHERCHER UN NOM"
+                  placeholder="Nom…"
                   aria-label="Rechercher un tribut"
                 />
               </label>
@@ -2712,7 +2712,7 @@ export default function Home() {
                   <strong>L’EXPIATION</strong>
                 </div>
                 <label className="appearance-field color-field">
-                  <span>Couleur d'accent personnalisee</span>
+                  <span>Accent</span>
                   <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
                 </label>
               </div>
