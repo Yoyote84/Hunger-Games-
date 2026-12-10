@@ -1881,10 +1881,7 @@ export default function Home() {
                           aria-label={"Créer un personnage du District " + profile.district}><span aria-hidden="true">＋</span></button>
                       )}
                     </div>
-                    {residents.length > 0 && (
-                      <button className="solo-district-add" type="button" onClick={() => createTributeInDistrict(profile.district)}
-                        aria-label={"Ajouter un personnage au District " + profile.district}>＋</button>
-                    )}
+                    {/* Le Solo conserve un seul personnage personnel : sa photo est son unique point d'édition. */}
                   </article>
                 );
               })}
