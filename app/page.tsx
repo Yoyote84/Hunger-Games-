@@ -1307,6 +1307,11 @@ export default function Home() {
 
   const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
   const editorSource = draftCollection === "creative" ? game.creativeTributes : draftCollection === "reserve" ? game.unassignedTributes : game.tributes;
+  const editorRelationshipTributes = draftCollection === "creative"
+    ? game.creativeTributes
+    : draftCollection === "multiplayer"
+      ? game.tributes
+      : [...game.tributes, ...game.unassignedTributes];
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
   const isReferencePage = ["rules", "district-guide", "arena-guide", "sponsors-guide"].includes(activeTab);
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);
@@ -2593,7 +2598,7 @@ export default function Home() {
                 <div className="editor-section-heading"><div><span className="eyebrow">LIENS ENTRE PERSONNAGES</span><h3>Relations</h3></div><span>{draft.relations.length} relation(s)</span></div>
                 <div className="relation-list">
                   {draft.relations.map((relation) => {
-                    const target = game.tributes.find((tribute) => tribute.id === relation.targetId);
+                    const target = editorRelationshipTributes.find((tribute) => tribute.id === relation.targetId);
                     return <div className="relation-item" key={relation.targetId}><span>{target?.name || "Tribut sans nom"}</span><small>{RELATION_LABELS[relation.type]}</small><button type="button" onClick={() => updateDraftField("relations", draft.relations.filter((entry) => entry.targetId !== relation.targetId))} aria-label="Supprimer la relation">×</button></div>;
                   })}
                   {draft.relations.length === 0 && <p className="empty-inline">Aucune relation ajoutee pour le moment.</p>}
@@ -2601,7 +2606,7 @@ export default function Home() {
                 <div className="relation-add">
                   <select value={relationshipTarget} onChange={(event) => setRelationshipTarget(event.target.value)}>
                     <option value="">Choisir un tribut</option>
-                    {game.tributes.filter((tribute) => tribute.id !== draft.id && tribute.name.trim()).map((tribute) => <option key={tribute.id} value={tribute.id}>{tribute.name}</option>)}
+                    {editorRelationshipTributes.filter((tribute) => tribute.id !== draft.id && tribute.name.trim()).map((tribute) => <option key={tribute.id} value={tribute.id}>{tribute.name}</option>)}
                   </select>
                   <select value={relationshipType} onChange={(event) => setRelationshipType(event.target.value as RelationType)}>
                     <option value="alliance">Alliance</option><option value="amitie">Amitie</option><option value="rivalite">Rivalite</option><option value="famille">Famille</option>
