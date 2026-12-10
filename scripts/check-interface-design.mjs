@@ -676,9 +676,10 @@ if (!page.includes('const isGameExperience = ["tributes", "simulation", "multipl
     pcHomeMarkup.includes("SPONSORS") ||
     !pcHomeMarkup.includes('navigateTo("dashboard")') ||
     !hungerGamesMenuMarkup.includes('aria-label="Accueil de l’application Hunger Games"') ||
-    hungerGamesMenuMarkup.includes('navigateTo("simulation")') ||
-    hungerGamesMenuMarkup.includes("ARÈNE") ||
+    !hungerGamesMenuMarkup.includes('navigateTo("simulation")') ||
+    !hungerGamesMenuMarkup.includes("ARÈNE") ||
     !page.includes('className="button button-primary arena-entry-action"') ||
+    page.includes('{hasPersonalSoloTribute && <button className="button button-primary arena-entry-action"') ||
     !hungerGamesMenuMarkup.includes('navigateTo("rules")') ||
     !hungerGamesMenuMarkup.includes('navigateTo("district-guide")') ||
     !hungerGamesMenuMarkup.includes('navigateTo("sponsors-guide")') ||
@@ -844,7 +845,6 @@ for (const token of [
   'screenOverlay={introOverlay}',
   ') : arenaEntryOverlay;',
   'className="arena-entry-transition"',
-  "arena-terminal-heading-actions",
   'onClick={() => setArenaEntryTransition(false)}',
   'onClick={() => navigateTo("arena-guide")}'
 ]) {

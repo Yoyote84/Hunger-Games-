@@ -2010,7 +2010,7 @@ export default function Home() {
               </div>
               <div className="panem-os-section-heading">
                 <span>RUBRIQUES DE PANEM</span>
-                <span>05 — 09</span>
+                <span>05 — 10</span>
               </div>
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques du jeu">
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("foundation")}>
@@ -2027,6 +2027,11 @@ export default function Home() {
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">07</span>
                   <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
                   <span className="panem-os-option-action">CONSULTER →</span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => navigateTo("simulation")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">08</span>
+                  <span className="panem-os-option-copy"><strong>ARÈNE</strong><small>Accéder au poste de contrôle et préparer une édition.</small></span>
+                  <span className="panem-os-option-action">ACCÉDER →</span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("sponsors-guide")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">09</span>
@@ -2190,7 +2195,7 @@ export default function Home() {
                 <h1>Choisis ton <em>district.</em></h1>
               </div>
               <div className="solo-district-roster-actions">
-                {hasPersonalSoloTribute && <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>}
+                <button className="button button-primary arena-entry-action" type="button" onClick={() => navigateTo("simulation")}>ENTRER DANS L’ARÈNE →</button>
                 <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); navigateTo("districts"); }}>REGISTRE ↗</button>
                 <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); navigateTo("districts"); }}>RÉSERVE ↗</button>
               </div>
@@ -2341,10 +2346,7 @@ export default function Home() {
                 <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
                 <h1>Contrôle <em>tactique.</em></h1>
               </div>
-              <div className="arena-terminal-heading-actions">
-                <button className="button button-soft" type="button" onClick={() => navigateTo("arena-guide")}>ATLAS DES BIOMES</button>
-                <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
-              </div>
+              <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
             </div>
 
             {!simulation ? (

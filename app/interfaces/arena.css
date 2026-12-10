@@ -1428,20 +1428,7 @@
 }
 
 
-/* Accès au poste depuis le registre Solo et commandes secondaires de l'en-tête. */
-.scene-interface--simulation .arena-terminal-heading-actions {
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  flex-wrap:wrap;
-  gap:7px;
-}
-.scene-interface--simulation .arena-terminal-heading-actions .button {
-  min-height:34px;
-  padding:0 10px;
-  font:700 8px "Courier New",Courier,monospace;
-  letter-spacing:.08em;
-}
+/* Accès direct à l'arène depuis le registre Solo. */
 .scene-interface--tributes .solo-district-roster-actions {
   display:flex;
   align-items:center;
@@ -1455,10 +1442,5 @@
   white-space:nowrap;
 }
 @media (max-width:760px) {
-  .scene-interface--simulation .arena-terminal-heading-actions {
-    width:100%;
-    justify-content:flex-start;
-  }
-  .scene-interface--simulation .arena-terminal-heading-actions .button { flex:1 1 140px; }
   .scene-interface--tributes .solo-district-roster-actions .arena-entry-action { flex:1 0 100%; }
 }
