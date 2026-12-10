@@ -1112,3 +1112,38 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
     aspect-ratio:16 / 5.5;
   }
 }
+
+
+/* Fusion des deux préquelles : les moniteurs de régie gardent le verre turquoise
+   et les cadres bronze, avec les accents prune / orange de l'ère 50e Hunger Games. */
+.panem-terminal-station .panem-control-room-monitor:nth-child(1) {
+  --monitor-era-accent:#d5a36d;
+}
+.panem-terminal-station .panem-control-room-monitor:nth-child(2) {
+  --monitor-era-accent:#ce7859;
+}
+.panem-terminal-station .panem-control-room-monitor:nth-child(3) {
+  --monitor-era-accent:#80658d;
+}
+.panem-terminal-station .panem-control-room-monitor:nth-child(4) {
+  --monitor-era-accent:#8ebdb6;
+}
+.panem-terminal-station .panem-control-monitor-glass {
+  box-shadow:
+    inset 0 0 0 1px var(--monitor-era-accent),
+    inset 0 0 14px rgba(0,0,0,.42),
+    0 2px 5px rgba(0,0,0,.35);
+}
+.panem-terminal-station .panem-control-monitor-glass::after {
+  background:var(--monitor-era-accent);
+  box-shadow:
+    -16px 8px 0 color-mix(in srgb,var(--monitor-era-accent) 60%,transparent),
+    16px -5px 0 color-mix(in srgb,var(--monitor-era-accent) 45%,transparent);
+}
+.panem-terminal-station .panem-control-monitor-glass i {
+  background:var(--monitor-era-accent);
+  box-shadow:0 0 7px color-mix(in srgb,var(--monitor-era-accent) 70%,transparent);
+}
+.panem-terminal-station .panem-control-room-monitor small {
+  color:var(--monitor-era-accent);
+}
