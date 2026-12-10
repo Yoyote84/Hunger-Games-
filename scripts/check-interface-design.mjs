@@ -427,6 +427,26 @@ if (!hardwareStyles.includes("touch-action:auto !important") ||
   errors.push("Le terminal doit conserver les gestes tactiles natifs, le défilement et les commandes Android.");
 }
 
+/* Anti-régression : l'introduction ne doit pas défiler avec le contenu placé dessous. */
+const viewportLockStart = hardwareStyles.indexOf(".panem-terminal-station .panem-computer-viewport:has(.crt-intro)");
+const viewportLockEnd = hardwareStyles.indexOf("/* Après l'introduction", viewportLockStart);
+const viewportLockStyles = hardwareStyles.slice(viewportLockStart, viewportLockEnd);
+const resetViewportStart = page.indexOf("function resetComputerViewport()");
+const resetViewportFunction = page.slice(resetViewportStart, page.indexOf("function powerOnComputer()", resetViewportStart));
+const powerOnFunction = page.slice(page.indexOf("function powerOnComputer()"), page.indexOf("function powerOffComputer()"));
+const closeIntroFunction = page.slice(page.indexOf("function closeIntro()"), page.indexOf("function skipIntro()"));
+if (viewportLockStart < 0 ||
+    !viewportLockStyles.includes("overflow:hidden !important") ||
+    !viewportLockStyles.includes("overscroll-behavior:none !important") ||
+    !viewportLockStyles.includes("touch-action:none !important") ||
+    !hardwareStyles.includes(".panem-os-panel") ||
+    !hardwareStyles.includes("overflow:visible !important") ||
+    !resetViewportFunction.includes("viewport.scrollTop = 0") ||
+    !powerOnFunction.includes("resetComputerViewport();") ||
+    !closeIntroFunction.includes("resetComputerViewport();")) {
+  errors.push("La vitre ne doit pas défiler derrière le CRT et doit revenir en haut avant d’afficher le menu tactile.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
