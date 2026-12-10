@@ -95,6 +95,7 @@ export default function Home() {
   const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "boot" | "title">("blackout");
   const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
+  const [creativeAutoPaused, setCreativeAutoPaused] = useState(false);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
@@ -400,6 +401,10 @@ export default function Home() {
       setNotice("Tu disposes d'un seul personnage personnel en Solo. Son district vient d'être sélectionné.");
       return;
     }
+    if (game.unassignedTributes.length >= 48) {
+      setNotice("Les registres Solo et Réserve peuvent contenir jusqu'à 48 personnages au total.");
+      return;
+    }
     setDraftCollection("solo");
     setDraft({ ...emptyTribute(district), selectedForGame: true });
     setTraitInput("");
@@ -591,7 +596,9 @@ export default function Home() {
     };
     setGame((current) => targetCollection === "creative"
       ? { ...current, creativeTributes: [...current.creativeTributes, copy] }
-      : { ...current, unassignedTributes: [...current.unassignedTributes, copy] });
+      : targetCollection === "reserve"
+        ? { ...current, unassignedTributes: [...current.unassignedTributes, copy] }
+        : { ...current, tributes: [...current.tributes, copy] });
     setDraft(copy);
     setDraftCollection(targetCollection);
     setNotice("Une copie indépendante a été créée. Ses relations ont été réinitialisées.");
@@ -870,7 +877,7 @@ export default function Home() {
       if (new Set(participants.map((tribute) => tribute.id)).size !== participants.length) throw new Error("Chaque personnage doit avoir une identité unique.");
       const next = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "creative" });
       setGame((current) => ({ ...current, creativeSimulation: next }));
-      setAutoPaused(false);
+      setCreativeAutoPaused(false);
       setActiveTab("creative-simulation");
       setNotice("La partie Créative démarre. Les personnages restent dans le registre Créatif, même après leur élimination.");
     } catch (error) {
@@ -892,7 +899,7 @@ export default function Home() {
     if (!game.creativeSimulation) return;
     if (!window.confirm("Réinitialiser la simulation Créative ? Les personnages enregistrés dans Créatif seront conservés.")) return;
     setGame((current) => ({ ...current, creativeSimulation: null }));
-    setAutoPaused(false);
+    setCreativeAutoPaused(false);
     setActiveTab("creative");
     setNotice("La simulation Créative a été effacée. Le registre Créatif est conservé.");
   }
@@ -1121,11 +1128,11 @@ export default function Home() {
   }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
   useEffect(() => {
-    if (!ready || activeTab !== "creative-simulation" || !game.settings.automaticProgression || autoPaused ||
+    if (!ready || activeTab !== "creative-simulation" || !game.settings.automaticProgression || creativeAutoPaused ||
       !game.creativeSimulation || game.creativeSimulation.status !== "running") return;
     const timer = window.setTimeout(advanceCreativeGame, game.settings.eventIntervalSeconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [ready, activeTab, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.creativeSimulation]);
+  }, [ready, activeTab, game.settings.automaticProgression, game.settings.eventIntervalSeconds, creativeAutoPaused, game.creativeSimulation]);
 
   useEffect(() => {
     gameSoundEnabledRef.current = gameSoundEnabled;
@@ -2328,7 +2335,7 @@ export default function Home() {
                 <div className="creative-live-actions">
                   <button className="button button-outline" type="button" onClick={() => setActiveTab("creative")}>← REGISTRE CRÉATIF</button>
                   <button className="button button-primary" type="button" onClick={advanceCreativeGame} disabled={game.creativeSimulation.status !== "running"}>PASSER L'ÉVÉNEMENT →</button>
-                  {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{autoPaused ? "REPRENDRE" : "PAUSE"}</button>}
+                  {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setCreativeAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{creativeAutoPaused ? "REPRENDRE" : "PAUSE"}</button>}
                   <button className="text-button" type="button" onClick={resetCreativeSimulation}>RÉINITIALISER</button>
                 </div>
                 {game.creativeSimulation.status === "finished" && (
@@ -2435,14 +2442,21 @@ export default function Home() {
             </section>
 
             <section className="regie-control-board">
+              {gameMode === "multijoueur" ? (
+                <div className="settings-row">
+                  <div><strong>Nombre de tributs</strong><p>Choisis un groupe de 2 à 48 personnages pour cette édition multijoueur. Les autres fiches restent en réserve.</p></div>
+                  <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value))}>
+                    {Array.from({ length: 47 }, (_, index) => <option value={index + 2} key={index}>{index + 2} tributs</option>)}
+                  </select>
+                </div>
+              ) : (
+                <div className="settings-row">
+                  <div><strong>Format des Jeux Solo</strong><p>Le Solo rapide se règle juste avant le lancement : 24 participants avec 2 par district, ou 48 avec 4 par district. Un seul personnage personnel est enregistré.</p></div>
+                  <div className="setting-value">24 / 48 · 2 / 4 PAR DISTRICT</div>
+                </div>
+              )}
               <div className="settings-row">
-                <div><strong>Nombre de tributs</strong><p>Choisis un groupe de 2 à 48 personnages. Les autres fiches restent dans la réserve.</p></div>
-                <select className="filter-select setting-select" value={game.settings.tributeLimit} onChange={(event) => configureRoster(Number(event.target.value))}>
-                  {Array.from({ length: 47 }, (_, index) => <option value={index + 2} key={index}>{index + 2} tributs</option>)}
-                </select>
-              </div>
-              <div className="settings-row">
-                <div><strong>Districts de Panem</strong><p>Les 12 districts restent fixes. Chaque fiche peut être affectée librement à l'un d'eux ; plusieurs tributs peuvent venir du même district.</p></div>
+                <div><strong>Districts de Panem</strong><p>Les 12 districts restent fixes. En Solo classique, un seul personnage personnel est affecté. En Créatif, plusieurs personnages peuvent appartenir au même district.</p></div>
                 <div className="setting-value">12 districts</div>
               </div>
               <div className="settings-row">
