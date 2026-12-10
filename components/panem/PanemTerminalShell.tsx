@@ -11,15 +11,19 @@ type Props = {
   activeChannel: ComputerWorkspace;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  volumePercent: number;
+  onVolumeDown: () => void;
+  onVolumeUp: () => void;
   computerPoweredOn: boolean;
-  onPowerOn: () => void;
+  onPowerToggle: () => void;
   appearanceStyle: CSSProperties;
   siteTheme: "capitole" | "district" | "arena";
 };
 
 export default function PanemTerminalShell({
   children, activeChannel, soundEnabled, onToggleSound,
-  computerPoweredOn, onPowerOn, appearanceStyle, siteTheme
+  volumePercent, onVolumeDown, onVolumeUp,
+  computerPoweredOn, onPowerToggle, appearanceStyle, siteTheme
 }: Props) {
   return (
     <main
@@ -53,12 +57,20 @@ export default function PanemTerminalShell({
             <span className="panem-computer-control-lamp" aria-hidden="true" />
             <strong>SON</strong>
           </button>
+          <div className="panem-computer-volume" aria-label="Réglage du volume">
+            <span className="panem-computer-volume-label">VOL</span>
+            <button type="button" className="panem-computer-volume-step" onClick={onVolumeDown}
+              disabled={volumePercent <= 0} aria-label="Diminuer le volume">−</button>
+            <output className="panem-computer-volume-readout" aria-live="polite">{volumePercent}%</output>
+            <button type="button" className="panem-computer-volume-step" onClick={onVolumeUp}
+              disabled={volumePercent >= 100} aria-label="Augmenter le volume">+</button>
+          </div>
           <button type="button" className="panem-computer-control panem-computer-control--power"
-            onClick={onPowerOn} disabled={computerPoweredOn} aria-pressed={computerPoweredOn}
-            aria-label={computerPoweredOn ? "Ordinateur allumé" : "Démarrer l’ordinateur"}>
+            onClick={onPowerToggle} aria-pressed={computerPoweredOn}
+            aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>
             <span className="panem-computer-control-lamp" aria-hidden="true" />
             <span className="panem-computer-power-symbol" aria-hidden="true">⏻</span>
-            <strong>DÉMARRAGE</strong>
+            <strong>{computerPoweredOn ? "ARRÊT" : "DÉMARRAGE"}</strong>
           </button>
         </div>
       </footer>

@@ -43,8 +43,11 @@ export default function Home() {
   const [selectedDistrict, setSelectedDistrict] = useState(12);
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
   const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
+  const [gameVolume, setGameVolume] = useState(70);
   const [computerPoweredOn, setComputerPoweredOn] = useState(false);
   const gameSoundEnabledRef = useRef(false);
+  const gameVolumeRef = useRef(70);
+  const computerPoweredOnRef = useRef(false);
   const cannonAudioUnlocking = useRef(false);
   const [gamepadConnected, setGamepadConnected] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
@@ -532,7 +535,7 @@ export default function Home() {
     setGameSoundEnabled(nextEnabled);
 
     const audio = cannonAudio.current;
-    if (nextEnabled && audio) {
+    if (nextEnabled && computerPoweredOnRef.current && gameVolumeRef.current > 0 && audio) {
       cannonAudioUnlocking.current = true;
       audio.pause();
       audio.currentTime = 0;
@@ -544,14 +547,14 @@ export default function Home() {
           audio.pause();
           audio.currentTime = 0;
           cannonAudioUnlocking.current = false;
-          const enabled = gameSoundEnabledRef.current;
-          audio.muted = !enabled;
-          audio.volume = enabled ? 1 : 0;
+          const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
+          audio.muted = !canPlaySound;
+          audio.volume = gameVolumeRef.current / 100;
         }).catch(() => {
           cannonAudioUnlocking.current = false;
-          const enabled = gameSoundEnabledRef.current;
-          audio.muted = !enabled;
-          audio.volume = enabled ? 1 : 0;
+          const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
+          audio.muted = !canPlaySound;
+          audio.volume = gameVolumeRef.current / 100;
         });
       } else {
         cannonAudioUnlocking.current = false;
@@ -559,8 +562,15 @@ export default function Home() {
     }
   }
 
+  function changeGameVolume(delta: number) {
+    const nextVolume = Math.max(0, Math.min(100, gameVolumeRef.current + delta));
+    gameVolumeRef.current = nextVolume;
+    setGameVolume(nextVolume);
+  }
+
   function powerOnComputer() {
-    if (computerPoweredOn) return;
+    if (computerPoweredOnRef.current) return;
+    computerPoweredOnRef.current = true;
     setComputerPoweredOn(true);
     setIntroLeaving(false);
     setPcLockVideoSrc(choosePcLockVideo());
@@ -573,6 +583,28 @@ export default function Home() {
     setIntroPlaybackStarted(false);
     setIntroPhase("blackout");
     setIntroVisible(true);
+  }
+
+  function powerOffComputer() {
+    if (!computerPoweredOnRef.current) return;
+    computerPoweredOnRef.current = false;
+    setComputerPoweredOn(false);
+    introVideo.current?.pause();
+    const audio = cannonAudio.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    setIntroVisible(false);
+    setIntroLeaving(false);
+    setIntroPhase("blackout");
+    setIntroPlaybackStarted(false);
+    setIntroVideoUnavailable(false);
+  }
+
+  function toggleComputerPower() {
+    if (computerPoweredOnRef.current) powerOffComputer();
+    else powerOnComputer();
   }
 
   function startChannelChange() {
@@ -649,20 +681,20 @@ export default function Home() {
   }
 
   function playCannonSound() {
-    if (!gameSoundEnabled || cannonAudioUnlocking.current) return;
+    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0 || cannonAudioUnlocking.current) return;
     const audio = cannonAudio.current;
     if (!audio) return;
     audio.pause();
     audio.currentTime = 0;
     audio.muted = false;
-    audio.volume = 1;
+    audio.volume = gameVolume / 100;
     void audio.play().catch(() => {
       setNotice("Le navigateur a bloqué le son du canon. Réactive le son avec le bouton SON de la coque.");
     });
   }
 
   function playParachuteSound() {
-    if (!gameSoundEnabled) return;
+    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
     try {
       const context = new window.AudioContext();
       activeGameAudioContexts.current.add(context);
@@ -675,7 +707,7 @@ export default function Home() {
         oscillator.type = "sine";
         oscillator.frequency.setValueAtTime(frequency, start);
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.16, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.16 * (gameVolume / 100), start + 0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
         oscillator.connect(gain);
         gain.connect(context.destination);
@@ -862,18 +894,42 @@ export default function Home() {
 
   useEffect(() => {
     gameSoundEnabledRef.current = gameSoundEnabled;
+    const canPlaySound = gameSoundEnabled && computerPoweredOn && gameVolume > 0;
     const audio = cannonAudio.current;
     if (audio) {
-      const canPlaySound = gameSoundEnabled && !cannonAudioUnlocking.current;
-      audio.muted = !canPlaySound;
-      audio.volume = canPlaySound ? 1 : 0;
-      if (!gameSoundEnabled) {
+      audio.muted = !canPlaySound || cannonAudioUnlocking.current;
+      audio.volume = gameVolume / 100;
+      if (!computerPoweredOn || !gameSoundEnabled || gameVolume === 0) {
         audio.pause();
         audio.currentTime = 0;
       }
     }
 
-    if (!gameSoundEnabled) {
+    const applyMediaSettings = (root: ParentNode) => {
+      const mediaElements = Array.from(root.querySelectorAll<HTMLMediaElement>("video, audio"));
+      if (root instanceof HTMLMediaElement) mediaElements.unshift(root);
+      for (const media of mediaElements) {
+        media.volume = gameVolume / 100;
+        media.muted = !canPlaySound || media.classList.contains("national-switchboard-static");
+        if (!computerPoweredOn) {
+          media.pause();
+        } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
+          void media.play().catch(() => undefined);
+        }
+      }
+    };
+
+    applyMediaSettings(document);
+    const mediaObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node instanceof HTMLElement) applyMediaSettings(node);
+        }
+      }
+    });
+    mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
+
+    if (!canPlaySound) {
       for (const context of activeGameAudioContexts.current) void context.close();
       activeGameAudioContexts.current.clear();
       if (interfaceAudioContext.current?.state === "running") {
@@ -882,10 +938,12 @@ export default function Home() {
     } else if (interfaceAudioContext.current?.state === "suspended") {
       void interfaceAudioContext.current.resume();
     }
-  }, [gameSoundEnabled]);
+
+    return () => mediaObserver.disconnect();
+  }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
 
   useEffect(() => {
-    if (!gameSoundEnabled) return;
+    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
     const playSignal = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const control = event.target.closest("button:not(:disabled), a[href], input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), select:not(:disabled)");
@@ -898,7 +956,7 @@ export default function Home() {
       oscillator.frequency.setValueAtTime(720, context.currentTime);
       oscillator.frequency.exponentialRampToValueAtTime(510, context.currentTime + 0.045);
       gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.018, context.currentTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.018 * (gameVolume / 100), context.currentTime + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.065);
       oscillator.connect(gain);
       gain.connect(context.destination);
@@ -907,7 +965,7 @@ export default function Home() {
     };
     document.addEventListener("click", playSignal, true);
     return () => document.removeEventListener("click", playSignal, true);
-  }, [gameSoundEnabled]);
+  }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
 
   useEffect(() => {
     if (typeof navigator.getGamepads !== "function") return;
@@ -1005,8 +1063,11 @@ export default function Home() {
         activeChannel={activeTab}
         soundEnabled={gameSoundEnabled}
         onToggleSound={toggleGameSound}
+        volumePercent={gameVolume}
+        onVolumeDown={() => changeGameVolume(-10)}
+        onVolumeUp={() => changeGameVolume(10)}
         computerPoweredOn={computerPoweredOn}
-        onPowerOn={powerOnComputer}
+        onPowerToggle={toggleComputerPower}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
       >

@@ -27,6 +27,20 @@ if (terminalShell.includes("panem-computer-keyboard") || terminalShell.includes(
 if (!terminalShell.includes("panem-computer-controls")) {
   errors.push("Les commandes du terminal sont absentes.");
 }
+if (!terminalShell.includes("onPowerToggle") ||
+    terminalShell.includes("disabled={computerPoweredOn}") ||
+    !terminalShell.includes("Éteindre l’ordinateur") ||
+    !page.includes("function powerOffComputer()") ||
+    !page.includes("function toggleComputerPower()")) {
+  errors.push("Le bouton de façade doit permettre d'éteindre puis de rallumer le PC.");
+}
+if (!terminalShell.includes("panem-computer-volume") ||
+    !terminalShell.includes("onVolumeDown") ||
+    !terminalShell.includes("onVolumeUp") ||
+    !page.includes("function changeGameVolume(delta: number)") ||
+    !page.includes("media.volume = gameVolume / 100")) {
+  errors.push("Le réglage de volume de façade doit agir sur les sons et les médias du jeu.");
+}
 if (!page.includes("<PanemTerminalShell") || !page.includes("panem-boot-sequence") || !terminalShell.includes("data-interface={activeChannel}") || !terminalShell.includes("scene-interface--")) {
   errors.push("Le terminal doit identifier la rubrique active et intégrer le démarrage cathodique.");
 }
