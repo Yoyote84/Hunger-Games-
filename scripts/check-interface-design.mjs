@@ -736,7 +736,7 @@ const portraitAspectFiles = [
 ];
 for (const file of portraitAspectFiles) {
   const styles = readFileSync(file, "utf8");
-  if (/aspect-ratio\\s*:\\s*(?:4\\s*\\/\\s*5|3\\s*\\/\\s*4)/i.test(styles)) {
+  if (/aspect-ratio\s*:\s*(?:4\s*\/\s*5|3\s*\/\s*4)/i.test(styles)) {
     errors.push("Un ancien format portrait rectangulaire subsiste dans " + file + ".");
   }
 }
