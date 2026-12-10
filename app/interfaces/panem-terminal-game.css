@@ -1437,8 +1437,8 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button,
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button:hover,
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button:hover:not(:active) {
-  top: 64% !important;
-  left: 28% !important;
+  top: 60% !important;
+  left: 26% !important;
   width: clamp(100px, 9vw, 128px) !important;
   padding: 1px !important;
   transform: translate(-50%, -50%) !important;

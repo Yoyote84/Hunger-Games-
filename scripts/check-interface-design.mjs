@@ -264,7 +264,8 @@ if (!page.includes("<h1>{introTitle}</h1>") ||
 if (!terminalGameStyles.includes("white-space: nowrap !important") ||
     !terminalGameStyles.includes("font-size: clamp(16px, 2.6vw, 32px) !important") ||
     !terminalGameStyles.includes("width: clamp(100px, 9vw, 128px) !important") ||
-    !terminalGameStyles.includes("top: 64% !important")) {
+    !terminalGameStyles.includes("top: 60% !important") ||
+    !terminalGameStyles.includes("left: 26% !important")) {
   errors.push("Le titre et le sceau du verrouillage doivent être lisibles et visibles dans le tube 4:3.");
 }
 if (!page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
