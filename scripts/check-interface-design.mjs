@@ -264,6 +264,24 @@ if (!terminalGameStyles.includes(".panem-terminal-station:not(:has(.crt-intro))"
   errors.push("Le thème terminal des pages ne doit pas réduire les polices de l'introduction.");
 }
 const lockscreenTitleStyle = ".panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity";
+const blueSubnavRequired = [
+  "--hg-green:#c4d9f6",
+  "--reference-green:#dceaff",
+  "--reference-dim:#9bbbe6",
+  ".panem-reference-panel .panem-reference-subnav button.is-active",
+  "background:rgba(20,59,111,.72) !important",
+  "color:#071f44 !important",
+  ".hunger-games-workspace-nav button.is-active"
+];
+for (const required of blueSubnavRequired) {
+  if (!terminalGameStyles.includes(required)) errors.push("Les onglets et sous-écrans doivent utiliser le phosphore bleu du terminal (" + required + ").");
+}
+if (terminalGameStyles.includes("--reference-green:#c2d6a5") ||
+    terminalGameStyles.includes("rgba(165,197,126,.13)") ||
+    terminalGameStyles.includes("background:#263b27")) {
+  errors.push("Une ancienne couleur verte reste présente dans les onglets ou états actifs du terminal.");
+}
+
 if (!page.includes('const introTitle = "L’EXPIATION";') ||
     !page.includes('<h1>{introTitle}</h1>') ||
     !page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
