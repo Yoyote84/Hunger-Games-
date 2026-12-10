@@ -55,6 +55,7 @@ export default function Home() {
   const [sponsorGuideSection, setSponsorGuideSection] = useState<SponsorGuideSection>("principles");
   const [sponsorGuideCategory, setSponsorGuideCategory] = useState<SponsorGiftCategory>("Eau");
   const [sponsorGuideGiftId, setSponsorGuideGiftId] = useState("water_bottle");
+  const [sponsorGiftPageOpen, setSponsorGiftPageOpen] = useState(false);
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
   const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
   const [gameVolume, setGameVolume] = useState(70);
@@ -96,6 +97,15 @@ export default function Home() {
   const activeGameAudioContexts = useRef<Set<AudioContext>>(new Set());
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
+
+  useEffect(() => {
+    if (!sponsorGiftPageOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSponsorGiftPageOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [sponsorGiftPageOpen]);
   const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
   const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
@@ -638,6 +648,11 @@ export default function Home() {
       setIntroVisible(false);
       setIntroLeaving(false);
     }, 480);
+  }
+
+  function skipIntro() {
+    setActiveTab("home");
+    closeIntro();
   }
 
 
@@ -1228,7 +1243,77 @@ export default function Home() {
             {sponsorGuideSection==="principles" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 01 · PARRAINAGE</span><h2>Le soutien des sponsors</h2><p>Les sponsors financent des colis envoyés aux tributs vivants par parachute argenté. Le mentor décide quel tribut aider et quel objet lui faire parvenir.</p><p>Les fonds sont séparés par district afin que chaque mentor gère son propre budget. Les crédits disponibles et les envois déjà effectués sont suivis dans la partie.</p></section>}
             {sponsorGuideSection==="funds" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 02 · COMPTES DES DISTRICTS</span><h2>Crédits et financement</h2><p>Chaque district représenté dans l'arène commence avec un fonds de 2 000 crédits. Tant qu'il possède au moins un tribut vivant, il reçoit ensuite un financement quotidien.</p><p>Le versement quotidien dépend du charisme moyen de ses tributs et du nombre d'éliminations de son équipe : 100 crédits de base, 15 crédits par point de charisme moyen et 35 crédits par élimination, dans la limite de trois éliminations comptabilisées.</p><p>Les fonds restent indépendants. Lorsqu'un district n'a plus de tribut vivant, son mentor peut transférer ses crédits vers le fonds d'un autre district de la même édition.</p></section>}
             {sponsorGuideSection==="delivery" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 03 · LIVRAISON</span><h2>Qui peut recevoir un colis ?</h2><p>Tant qu'un tribut de ton district est vivant, tu peux uniquement parrainer un survivant de ce district. Lorsque ton district n'a plus de survivant, les colis peuvent soutenir les tributs vivants des autres districts.</p><p>Le prix d'un cadeau augmente de 28 % à chaque nouveau jour de la simulation. Les livraisons sont ajoutées à la chronologie et les objets rejoignent l'équipement du tribut. Un colis de soin peut remettre un tribut blessé en état indemne.</p><p>Un transfert de crédits est possible après l'élimination du dernier tribut de ton district. Il ne crée pas de nouveaux crédits : il déplace une partie du solde existant.</p></section>}
-            {sponsorGuideSection==="catalog" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 04 · OBJETS DISPONIBLES</span><h2>Catalogue des cadeaux</h2><div className="panem-reference-subnav panem-reference-subnav--nested" aria-label="Catégories de cadeaux">{(["Eau","Nourriture","Médecine","Outil","Arme"] as const).map(category=><button key={category} type="button" className={sponsorGuideCategory===category?"is-active":""} aria-pressed={sponsorGuideCategory===category} onClick={()=>{setSponsorGuideCategory(category);const first=SPONSOR_GIFTS.find(gift=>gift.category===category);if(first)setSponsorGuideGiftId(first.id);}}>{category}</button>)}</div><div className="panem-reference-choice-grid" role="group" aria-label="Choisir un cadeau">{SPONSOR_GIFTS.filter(gift=>gift.category===sponsorGuideCategory).map(gift=><button key={gift.id} type="button" className={sponsorGuideGiftId===gift.id?"is-active":""} aria-pressed={sponsorGuideGiftId===gift.id} onClick={()=>setSponsorGuideGiftId(gift.id)}>{gift.name}</button>)}</div><div className="panem-reference-selected-gift"><span className="panem-reference-index">{selectedSponsorWikiGift.category.toUpperCase()} · FICHE OBJET</span><h3>{selectedSponsorWikiGift.name}</h3><p>{selectedSponsorWikiGift.description}</p><div className="panem-reference-gift-price">PRIX DE BASE · {selectedSponsorWikiGift.basePrice.toLocaleString("fr-FR")} CRÉDITS</div><p>Effet : {selectedSponsorWikiGift.effect==="soin"?"soin":selectedSponsorWikiGift.effect==="protection"?"protection":selectedSponsorWikiGift.effect==="eau"?"apport d'eau":selectedSponsorWikiGift.effect==="vivres"?"ravitaillement alimentaire":selectedSponsorWikiGift.effect==="outil"?"outil de survie":"équipement offensif"}.</p></div></section>}
+            {sponsorGuideSection === "catalog" && (
+              <section className="panem-reference-section">
+                {sponsorGiftPageOpen ? (
+                  <article className="panem-reference-gift-page" aria-labelledby="panem-sponsor-gift-title">
+                    <header className="panem-reference-gift-page-header">
+                      <div>
+                        <span className="panem-reference-index">{selectedSponsorWikiGift.category.toUpperCase()} · FICHE OBJET</span>
+                        <h2 id="panem-sponsor-gift-title">{selectedSponsorWikiGift.name}</h2>
+                      </div>
+                      <button
+                        className="panem-reference-gift-close"
+                        type="button"
+                        onClick={() => setSponsorGiftPageOpen(false)}
+                        aria-label="Fermer la fiche et revenir au catalogue"
+                        title="Retour au catalogue"
+                      >
+                        ×
+                      </button>
+                    </header>
+                    <div className="panem-reference-gift-page-body">
+                      <p>{selectedSponsorWikiGift.description}</p>
+                      <div className="panem-reference-gift-price">
+                        PRIX DE BASE · {selectedSponsorWikiGift.basePrice.toLocaleString("fr-FR")} CRÉDITS
+                      </div>
+                      <p>
+                        Effet : {selectedSponsorWikiGift.effect === "soin" ? "soin" : selectedSponsorWikiGift.effect === "protection" ? "protection" : selectedSponsorWikiGift.effect === "eau" ? "apport d'eau" : selectedSponsorWikiGift.effect === "vivres" ? "ravitaillement alimentaire" : selectedSponsorWikiGift.effect === "outil" ? "outil de survie" : "équipement offensif"}.
+                      </p>
+                    </div>
+                  </article>
+                ) : (
+                  <>
+                    <span className="panem-reference-index">CHAPITRE 04 · OBJETS DISPONIBLES</span>
+                    <h2>Catalogue des cadeaux</h2>
+                    <div className="panem-reference-subnav panem-reference-subnav--nested" aria-label="Catégories de cadeaux">
+                      {(["Eau", "Nourriture", "Médecine", "Outil", "Arme"] as const).map(category => (
+                        <button
+                          key={category}
+                          type="button"
+                          className={sponsorGuideCategory === category ? "is-active" : ""}
+                          aria-pressed={sponsorGuideCategory === category}
+                          onClick={() => {
+                            setSponsorGuideCategory(category);
+                            setSponsorGiftPageOpen(false);
+                            const first = SPONSOR_GIFTS.find(gift => gift.category === category);
+                            if (first) setSponsorGuideGiftId(first.id);
+                          }}
+                        >
+                          {category}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="panem-reference-choice-grid" role="group" aria-label="Choisir un cadeau">
+                      {SPONSOR_GIFTS.filter(gift => gift.category === sponsorGuideCategory).map(gift => (
+                        <button
+                          key={gift.id}
+                          type="button"
+                          className={sponsorGuideGiftId === gift.id ? "is-active" : ""}
+                          onClick={() => {
+                            setSponsorGuideGiftId(gift.id);
+                            setSponsorGiftPageOpen(true);
+                          }}
+                          aria-label={`Ouvrir la fiche de ${gift.name}`}
+                        >
+                          {gift.name}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
             <footer className="panem-reference-footer">GUIDE DES PARRAINAGES · CONSULTATION UNIQUEMENT</footer>
           </article>
         )}
@@ -1861,11 +1946,6 @@ export default function Home() {
                   </div>
                 )}
 
-                <div className="crt-broadcast-header" aria-hidden="true">
-                  <span>CENTRE INFORMATIQUE DU CAPITOLE</span>
-                  <strong>50e ÉDITION</strong>
-                </div>
-
                 {!introPlaybackStarted && !introVideoUnavailable && (
                   <button
                     className="crt-play-button"
@@ -1879,11 +1959,6 @@ export default function Home() {
                   </button>
                 )}
 
-                <div className="crt-broadcast-controls">
-                  <button className="crt-skip-button" type="button" onClick={startChannelChange}>
-                    Passer <span aria-hidden="true">»</span>
-                  </button>
-                </div>
               </div>
             )}
 
@@ -1891,10 +1966,6 @@ export default function Home() {
               <div className="panem-boot-sequence" role="status" aria-live="polite">
                 <div className="panem-boot-heading"><strong>DÉMARRAGE DU SYSTÈME</strong></div>
                 <div className="panem-boot-progress" aria-hidden="true"><i /></div>
-                <div className="panem-boot-footer">
-                  <span>VEUILLEZ PATIENTER</span>
-                  <i className="panem-boot-cursor" aria-hidden="true" />
-                </div>
               </div>
             )}
 
@@ -1942,12 +2013,17 @@ export default function Home() {
                   </button>
                 </div>
 
-                <div className="crt-title-footer">
-                  <span>PANEM · TRANSMISSION OFFICIELLE</span>
-                  <span className="crt-channel-label">SESSION HG-01 · PANEM</span>
-                </div>
               </div>
             )}
+            <button
+              className="crt-skip-button"
+              type="button"
+              onClick={skipIntro}
+              aria-label="Passer l'introduction et ouvrir l'accueil"
+              title="Passer l'introduction"
+            >
+              PASSER <span aria-hidden="true">»</span>
+            </button>
           </div>
 
           <div className="crt-glass-reflection" aria-hidden="true" />

@@ -350,6 +350,36 @@ if (!terminalGameStyles.includes(".intro-screen.crt-intro .crt-tube {") ||
   errors.push("L'écran CRT de l'introduction doit lui aussi rester au format 4:3.");
 }
 
+const sponsorGiftCatalogStart = page.indexOf('sponsorGuideSection === "catalog"');
+const sponsorGiftCatalogEnd = page.indexOf("GUIDE DES PARRAINAGES", sponsorGiftCatalogStart);
+const sponsorGiftCatalog = page.slice(sponsorGiftCatalogStart, sponsorGiftCatalogEnd);
+if (!page.includes("sponsorGiftPageOpen") ||
+    !sponsorGiftCatalog.includes("panem-reference-gift-page") ||
+    !sponsorGiftCatalog.includes("panem-reference-gift-close") ||
+    !sponsorGiftCatalog.includes("setSponsorGiftPageOpen(true)") ||
+    !sponsorGiftCatalog.includes("setSponsorGiftPageOpen(false)") ||
+    !page.includes('event.key === "Escape"') ||
+    sponsorGiftCatalog.includes("panem-reference-selected-gift")) {
+  errors.push("Le catalogue Sponsors doit ouvrir une fiche séparée, refermable par croix ou touche Échap.");
+}
+if (!page.includes("function skipIntro()") ||
+    !page.includes('onClick={skipIntro}') ||
+    !page.includes("aria-label=\"Passer l'introduction et ouvrir l'accueil\"") ||
+    page.includes('onClick={startChannelChange}>') ||
+    page.includes("CENTRE INFORMATIQUE DU CAPITOLE") ||
+    page.includes("SESSION HG-01 · PANEM") ||
+    page.includes("VEUILLEZ PATIENTER")) {
+  errors.push("L'introduction doit proposer un vrai bouton Passer à tout moment et ne plus afficher les textes décoratifs supprimés.");
+}
+if (!gameStyles.includes("panem-reference-gift-page") ||
+    !gameStyles.includes("panem-reference-gift-close") ||
+    !gameStyles.includes("touch-action:manipulation") ||
+    !gameStyles.includes("@media (pointer:coarse)") ||
+    !gameStyles.includes("min-height:40px") ||
+    !gameStyles.includes("panem-computer-viewport button:active")) {
+  errors.push("Le terminal doit conserver les fiches cadeaux et toutes ses commandes accessibles au toucher.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);

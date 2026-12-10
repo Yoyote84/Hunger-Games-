@@ -1747,3 +1747,134 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .panem-terminal-station .panem-reference-gift-price{margin:8px 0;color:var(--reference-green,#c2d6a5);font-size:clamp(8px,.7vw,10px);font-weight:700;letter-spacing:.06em}
 @media (max-width:760px){.panem-terminal-station .panem-reference-district-selector{grid-template-columns:repeat(2,minmax(0,1fr))}.panem-terminal-station .panem-reference-district-selector button{min-height:36px;grid-template-columns:22px minmax(0,1fr);padding:4px 5px}.panem-terminal-station .panem-reference-district-selector button span{font-size:7px}.panem-terminal-station .panem-reference-subnav button{min-height:34px;padding:7px 9px;font-size:8px}.panem-terminal-station .panem-reference-choice-grid{grid-template-columns:minmax(0,1fr)}}
 @media (orientation:landscape) and (max-height:560px){.panem-terminal-station .panem-reference-district-selector{grid-template-columns:repeat(4,minmax(0,1fr))}.panem-terminal-station .panem-reference-district-selector button{min-height:31px}.panem-terminal-station .panem-reference-district-current{padding:6px 8px}.panem-terminal-station .panem-reference-section{padding:8px 0}}
+
+
+/* Fiche complète d'un cadeau sponsor : une page autonome dans le terminal. */
+.panem-terminal-station .panem-reference-gift-page {
+  display:grid;
+  align-content:start;
+  gap:clamp(12px,2vw,20px);
+  min-height:clamp(230px,42vh,440px);
+  margin-top:10px;
+  padding:clamp(14px,2.2vw,24px);
+  border:1px solid rgba(177,205,143,.55);
+  background:
+    linear-gradient(145deg,rgba(165,197,126,.08),transparent 58%),
+    rgba(5,15,8,.96);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.22);
+}
+.panem-terminal-station .panem-reference-gift-page-header {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  padding-bottom:12px;
+  border-bottom:1px solid rgba(177,205,143,.34);
+}
+.panem-terminal-station .panem-reference-gift-page-header h2 {
+  margin:8px 0 0;
+  color:#e1ebc9;
+  font-size:clamp(15px,1.5vw,22px);
+}
+.panem-terminal-station .panem-reference-gift-close {
+  flex:0 0 44px;
+  width:44px;
+  min-width:44px;
+  min-height:44px !important;
+  padding:0 !important;
+  border:1px solid rgba(194,214,165,.72) !important;
+  color:#e1ebc9 !important;
+  background:#0a1a0e !important;
+  font:700 27px/1 "Courier New",monospace !important;
+}
+.panem-terminal-station .panem-reference-gift-page-body {
+  display:grid;
+  gap:12px;
+  align-content:start;
+  max-width:760px;
+}
+.panem-terminal-station .panem-reference-gift-page-body p {
+  margin:0;
+  color:#c0cfad;
+  font-size:clamp(11px,1vw,14px);
+  line-height:1.75;
+}
+.panem-terminal-station .panem-reference-gift-page-body .panem-reference-gift-price {
+  margin:0;
+  padding:12px 10px;
+  border:1px solid rgba(177,205,143,.34);
+  background:rgba(125,155,96,.08);
+  font-size:clamp(10px,.9vw,12px);
+}
+
+/* Commandes nativement tactiles : aucun geste ne dépend d'un survol de souris. */
+.panem-terminal-station .panem-computer-viewport {
+  -webkit-overflow-scrolling:touch;
+}
+.panem-terminal-station .panem-computer-viewport :is(button,a,[role="button"],input,select,textarea,label) {
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.panem-terminal-station .panem-computer-viewport :is(button,a,[role="button"]) {
+  cursor:pointer;
+}
+.panem-terminal-station .panem-computer-viewport button:active:not(:disabled) {
+  border-color:#e1ebc9 !important;
+  background:#263b27;
+}
+@media (pointer:coarse) {
+  .panem-terminal-station .panem-computer-viewport :is(button,[role="button"]) {
+    min-height:40px;
+  }
+  .panem-terminal-station .panem-computer-viewport :is(button,a,[role="button"]) {
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .panem-terminal-station .panem-computer-viewport button:active:not(:disabled) {
+    outline:1px solid rgba(225,235,201,.7);
+    outline-offset:-2px;
+  }
+}
+
+/* Le bouton Passer reste accessible sur l'image, le démarrage et le titre. */
+.intro-screen.crt-intro .crt-skip-button {
+  position:absolute;
+  top:clamp(9px,1.8vw,18px);
+  right:clamp(9px,1.8vw,18px);
+  z-index:30;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-width:82px;
+  min-height:38px;
+  padding:8px 12px;
+  border:1px solid rgba(205,218,180,.72);
+  border-radius:0;
+  color:#e1ebc9;
+  background:rgba(3,12,7,.9);
+  font:800 9px/1 Arial,sans-serif;
+  letter-spacing:.14em;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.intro-screen.crt-intro .crt-skip-button:hover,
+.intro-screen.crt-intro .crt-skip-button:focus-visible,
+.intro-screen.crt-intro .crt-skip-button:active {
+  border-color:#f0e9d3;
+  color:#f0e9d3;
+  background:rgba(25,42,27,.96);
+  outline:2px solid rgba(225,235,201,.72);
+  outline-offset:2px;
+}
+@media (pointer:coarse) {
+  .intro-screen.crt-intro .crt-skip-button {
+    min-width:94px;
+    min-height:44px;
+    padding:10px 14px;
+    font-size:10px;
+  }
+  .intro-screen.crt-intro .crt-entry-image-button {
+    touch-action:manipulation;
+  }
+}
