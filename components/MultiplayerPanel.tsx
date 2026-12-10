@@ -412,36 +412,35 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
   if (!isSupabaseConfigured()) return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
-      <div className="national-switchboard-brand"><span>SYSTÈME CENTRAL DU CAPITOLE</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
+      <div className="national-switchboard-brand"><strong>RÉSEAU NATIONAL</strong></div>
       <div className="national-switchboard-core"><span>LIAISON EN ATTENTE</span><strong>PANEM</strong><small>CONNEXION AU RÉSEAU INDISPONIBLE</small></div>
-      <div className="national-switchboard-lights"><i /><i /><i /><span>PORT 05</span><b>HORS LIGNE</b></div>
+      <div className="national-switchboard-lights"><i /><i /><i /><b>HORS LIGNE</b></div>
     </div>
     <section className="network-access-board">
-      <span className="eyebrow">LIAISON ENTRE DISTRICTS</span><h2>Le réseau de Panem attend sa liaison.</h2>
-      <p>La liaison réseau est indisponible sur cette installation. La création et la synchronisation des éditions partagées ne peuvent pas encore être ouvertes depuis ce canal.</p>
+      <h2>Réseau indisponible</h2>
     </section>
   </section>;
 
   return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
-      <div className="national-switchboard-brand"><span>SYSTÈME CENTRAL DU CAPITOLE</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
+      <div className="national-switchboard-brand"><strong>RÉSEAU NATIONAL</strong></div>
       <div className="national-switchboard-core"><span>{session ? "CODE DE SESSION" : "LIAISON EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>
-      <div className="national-switchboard-lights"><i /><i /><i /><span>PORT 05</span><b>EN LIGNE</b></div>
+      <div className="national-switchboard-lights"><i /><i /><i /><b>EN LIGNE</b></div>
     </div>
-    <header className="network-station-heading"><div><span className="eyebrow">PORT 05 · LIAISONS INTERRÉGIONALES</span><h1>Le réseau <em>national.</em></h1><p>Une liaison commune relie l’organisateur, les tributs, les mentors et les observateurs.</p></div><div className="network-station-seal"><span>05</span><small>RÉSEAU<br />PANEM</small></div></header>
+    <header className="network-station-heading"><div><h1>Réseau <em>national.</em></h1></div><div className="network-station-seal"><span>05</span></div></header>
     {!session ? <>
       <section className="network-access-board">
-        <span className="eyebrow">IDENTITÉ DU CITOYEN</span><label className="multiplayer-field">Nom de transmission<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
+        <span className="eyebrow">IDENTITÉ DU CITOYEN</span><label className="multiplayer-field">Pseudo<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
         <div className="network-control-bank">
-          <form className="network-control-module network-open-module" onSubmit={createRoom}><h2>Ouvrir une édition</h2><label className="multiplayer-field">Nom de l’édition<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Émettre le code de transmission</button></form>
-          <form className="network-control-module network-join-module" onSubmit={joinRoom}><h2>Rejoindre une édition</h2><label className="multiplayer-field">Code de transmission<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><label className="multiplayer-field">Statut dans l’édition<select value={joinRole} onChange={(e)=>setJoinRole(e.target.value as "joueur"|"spectateur")}><option value="joueur">Tribut / mentor</option><option value="spectateur">Observateur</option></select></label><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre</button></form>
+          <form className="network-control-module network-open-module" onSubmit={createRoom}><h2>Créer</h2><label className="multiplayer-field">Nom<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Créer la salle</button></form>
+          <form className="network-control-module network-join-module" onSubmit={joinRoom}><h2>Rejoindre</h2><label className="multiplayer-field">Code<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><label className="multiplayer-field">Rôle<select value={joinRole} onChange={(e)=>setJoinRole(e.target.value as "joueur"|"spectateur")}><option value="joueur">Tribut / mentor</option><option value="spectateur">Observateur</option></select></label><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre</button></form>
         </div>
       </section>
     </> : <>
       <section className="network-session-board">
-        <div className="network-session-heading"><div><span className="eyebrow">CODE DE SESSION · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
-        <div className="multiplayer-room-meta"><span>{members.length} citoyen(s) relié(s) au réseau</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) enregistrés pour l’arène</span><span>{session.role==="organisateur"?"Tu assures la régie de cette édition.":session.role==="joueur"?"Tu présentes ton tribut et participes comme mentor.":"Tu observes la transmission."}</span></div>
+        <div className="network-session-heading"><div><span className="eyebrow">{session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
+        <div className="multiplayer-room-meta"><span>{members.length} membre(s)</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s)</span></div>
         <div className="network-member-frequency-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Régie du Capitole":member.role==="joueur"?"Tribut / mentor":"Observateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}{retiredMultiplayerIds.has(member.tribute.id)?" · ÉLIMINÉ":""}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de parachutage</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
         <section className="multiplayer-history" aria-labelledby="multiplayer-history-title">
@@ -493,7 +492,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
         </section>
         {session.role === "joueur" && <div className="multiplayer-tribute-form">
           <h3>{ownActiveTribute ? "Ton personnage est inscrit" : "Choisis ton personnage"}</h3>
-          <p>Tu peux réutiliser une fiche du registre Solo — personnage du district ou tribut en réserve. Tant qu'il survit, l'original reste dans Solo ; s'il meurt en Multijoueur, il est retiré définitivement des registres et conservé dans Commémoration.</p>
+           
           {ownActiveTribute && <p className="multiplayer-message" role="status">Personnage actuellement inscrit : <strong>{ownActiveTribute.name}</strong>.</p>}
           {ownMemberTributeRetired && <p className="multiplayer-message" role="status">« {ownMember?.tribute?.name} » a été éliminé. Il ne peut plus être réinscrit ; son dossier est conservé dans Commémoration.</p>}
           {game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé.</p> : <>
@@ -511,7 +510,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
         </div>}
         {session.role === "organisateur" && <div className="multiplayer-tribute-form">
           <h3>Compléter le roster depuis Solo</h3>
-          <p>Ajoute à cette édition des personnages de ton registre Solo ou de ta réserve. Leur mort est définitive : le personnage disparaît du roster et de Solo, puis rejoint Commémoration.</p>
+           
           {game.simulation ? <p className="multiplayer-message" role="status">Le roster est verrouillé : les Jeux ont déjà commencé.</p> : selectableSavedTributes.length > 0 ? <>
             <label className="multiplayer-field">Personnage à ajouter
               <select value={selectedSavedTributeId} onChange={(event) => setSelectedSavedTributeId(event.target.value)}>
@@ -521,10 +520,10 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
             </label>
             <button className="button button-outline" type="button" onClick={addSavedTributeToRoster} disabled={!selectedSavedTributeId}>Ajouter au roster de l'édition</button>
           </> : <p className="multiplayer-message">Aucun personnage n'est enregistré dans ton Solo pour le moment.</p>}
-          <p className="multiplayer-message">Tu assures la régie de cette édition. Tu peux la mettre de côté sans supprimer la salle ni son historique.</p>
-          <button className="button button-outline" onClick={()=>void leaveRoom()}>Interrompre cette liaison (archives conservées)</button>
+           
+          <button className="button button-outline" onClick={()=>void leaveRoom()}>Quitter</button>
         </div>}
-        {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
+        {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter</button>}
       </section>
     </>}
     {message&&<p className="multiplayer-message" role="status">{message}</p>}
