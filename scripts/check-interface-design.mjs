@@ -865,6 +865,16 @@ for (const token of [
 if (!existsSync("public/audio/arena/hunger-games-countdown.mp3")) {
   errors.push("Le fichier audio de départ des Jeux est absent du dépôt.");
 }
+if (!page.includes('const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;') ||
+    !page.includes('arena-live-studio arena-format-terminal-view') ||
+    !page.includes('simulation-preflight arena-format-terminal-layout') ||
+    !page.includes('{!isArenaFormatTerminal && (') ||
+    !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view") ||
+    !arenaStyles.includes(".arena-format-terminal-view .simulation-preflight") ||
+    !arenaStyles.includes("background:transparent !important")) {
+  errors.push("L’entrée Solo de l’arène doit afficher uniquement le terminal de choix 23/47, sans bandeau de régie ni panneau de déroulement.");
+}
+
 if (!page.includes("Math.ceil(50 - elapsed)") ||
     !page.includes("setArenaCountdownStatus(\"playing\")") ||
     !page.includes("setArenaCountdownStatus(\"error\")") ||

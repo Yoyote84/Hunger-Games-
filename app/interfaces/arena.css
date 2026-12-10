@@ -1971,3 +1971,70 @@
     margin-top: 7px;
   }
 }
+
+
+/* Entrée Solo : écran terminal autonome, sans l'ancienne régie autour du menu. */
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-live-studio.arena-format-terminal-view {
+  display:flex;
+  width:min(900px,100%) !important;
+  min-height:100%;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto;
+  padding:clamp(12px,3.2vw,34px) !important;
+  color:#eadfc8;
+  font:12px/1.45 "Courier New",Courier,monospace;
+}
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .simulation-preflight {
+  display:block !important;
+  width:100%;
+  max-width:760px;
+  margin:0 auto !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:0 !important;
+}
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  margin:0 auto;
+  padding:clamp(16px,3.5vw,36px) !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#eadfc8 !important;
+  font:12px/1.45 "Courier New",Courier,monospace !important;
+}
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel .panem-os-menu {
+  width:min(620px,100%);
+  max-width:100%;
+  margin:0;
+}
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel .arena-roster-choice[aria-pressed="true"] {
+  outline:0 !important;
+  background:transparent !important;
+}
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel .arena-roster-choice {
+  min-height:clamp(48px,7.2vh,62px);
+  border-radius:0;
+}
+@media (max-width:760px) {
+  .panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-live-studio.arena-format-terminal-view {
+    width:100% !important;
+    padding:12px 8px !important;
+  }
+  .panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel {
+    padding:14px 8px !important;
+  }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-live-studio.arena-format-terminal-view {
+    align-items:flex-start;
+    padding:8px 12px !important;
+  }
+  .panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel {
+    padding:8px 12px !important;
+  }
+}

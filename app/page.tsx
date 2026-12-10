@@ -1633,7 +1633,8 @@ export default function Home() {
       ? game.tributes
       : [...game.tributes, ...game.unassignedTributes];
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
-  const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);
+  const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;
+  const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;
 
   const introOverlay = introEnabled && introVisible ? (
         <section
@@ -2303,7 +2304,8 @@ export default function Home() {
         )}
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content arena-live-studio">
+          <div className={isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio"}>
+{!isArenaFormatTerminal && (
             <section className="arena-broadcast-opening" data-biome={arenaPreflightOpen ? "unselected" : simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
                 <video
@@ -2326,6 +2328,8 @@ export default function Home() {
               </div>
               <div className="arena-opening-stamp"><b>{simulation && !arenaPreflightOpen ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation && !arenaPreflightOpen ? "JOUR" : "BIOMES"}</span></div>
             </section>
+            )}
+{!isArenaFormatTerminal && (
             <div className="page-heading">
               <div>
                 <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
@@ -2333,10 +2337,11 @@ export default function Home() {
               </div>
               <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
             </div>
+            )}
 
             {(!simulation || arenaPreflightOpen) ? (
               <>
-              <div className="simulation-preflight">
+              <div className={isArenaFormatTerminal ? "simulation-preflight arena-format-terminal-layout" : "simulation-preflight"}>
                 <section
                   className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel arena-launch-selection-panel" : "panel-card simulation-launch-card"}
                   aria-label={gameMode === "solo" && !multiplayerSession ? "Menu du format de l’arène" : "Avant le lancement"}
@@ -2396,7 +2401,7 @@ export default function Home() {
                           <button
                             type="button"
                             className="panem-os-option arena-roster-choice"
-                            aria-pressed={quickGeneratedCount === 23}
+                            aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 23}
                             onClick={() => startArenaCountdown(23)}
                             disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
                           >
@@ -2411,7 +2416,7 @@ export default function Home() {
                           <button
                             type="button"
                             className="panem-os-option arena-roster-choice"
-                            aria-pressed={quickGeneratedCount === 47}
+                            aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 47}
                             onClick={() => startArenaCountdown(47)}
                             disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
                           >
@@ -2473,6 +2478,7 @@ export default function Home() {
                   {(gameMode !== "solo" || multiplayerSession) && <button className="button button-primary simulation-launch-button" onClick={() => launchSimulation()} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>}
                   
                 </section>
+{!isArenaFormatTerminal && (
                 <section className="panel-card simulation-rules-card">
                   <span className="eyebrow">DÉROULEMENT PRÉVU</span>
                   <div className="phase-preview"><b>01</b><div><strong>Bain de sang</strong></div></div>
@@ -2500,6 +2506,7 @@ export default function Home() {
                     </div>
                   )}
                 </section>
+                )}
               </div>
               {(gameMode !== "solo" || multiplayerSession) && <ArenaCommandConsole
                 status="idle"
