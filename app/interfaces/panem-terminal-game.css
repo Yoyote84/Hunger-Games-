@@ -1321,15 +1321,15 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 
 /* INTRODUCTION : conserver exactement la hiérarchie typographique originale du titre,
    malgré la police monospace globale du terminal de jeu. */
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-identity {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity {
   width:min(57%,700px);
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-slogan {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-slogan {
   color:#fff3dc !important;
   font:400 clamp(11px,1.12vw,15px)/1.65 "Kelly Slab",Georgia,serif !important;
   letter-spacing:.2em !important;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity h1 {
   color:#ffe0a6 !important;
   font:400 clamp(25px,3.75vw,51px)/1.24 "Michroma","Eurostile","Bank Gothic",sans-serif !important;
   letter-spacing:.105em !important;
@@ -1337,20 +1337,20 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   text-transform:uppercase;
   overflow-wrap:normal;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-ornament {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-ornament {
   width:min(210px,48%);
   margin:12px 0 10px;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-ornament i {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-ornament i {
   font:normal 11px/1 Georgia,serif !important;
 }
 @media (max-width:760px) {
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity { width:88%; }
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-slogan {
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity { width:88%; }
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-slogan {
     font-size:clamp(9px,2.35vw,11px) !important;
     letter-spacing:.14em !important;
   }
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity h1 {
     font-size:clamp(22px,6.2vw,34px) !important;
     letter-spacing:.07em !important;
     padding-left:.07em !important;
@@ -1358,16 +1358,16 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   }
 }
 @media (pointer:coarse) and (orientation:portrait) {
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity { width:80%; }
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity { width:80%; }
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity h1 {
     font-size:clamp(20px,6vw,38px) !important;
     letter-spacing:.065em !important;
     padding-left:.065em !important;
   }
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:560px) {
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity { width:min(58%,560px); }
-  .panem-terminal-station .panem-program-content .crt-intro .crt-title-identity h1 {
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity { width:min(58%,560px); }
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity h1 {
     font-size:clamp(21px,4vw,37px) !important;
   }
 }
@@ -1406,22 +1406,22 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 
 /* Verrouillage du PC : titre un peu plus présent et sceau agrandi,
    tous deux dimensionnés pour la surface cathodique 4:3. */
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-identity {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-identity {
   top: 12% !important;
   left: 7% !important;
   width: 78% !important;
   padding: 9px 13px 10px 14px !important;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-slogan {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-slogan {
   font-size: clamp(11px, 1.55vw, 19px) !important;
   line-height: 1.48 !important;
   letter-spacing: .11em !important;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-ornament {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-ornament {
   width: min(150px, 42%) !important;
   margin: 7px 0 6px !important;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-identity h1 {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-identity h1 {
   display: block !important;
   width: max-content !important;
   max-width: 100% !important;
@@ -1434,9 +1434,9 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   padding-left: .06em !important;
   transform: none !important;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button,
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button:hover,
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button:hover:not(:active) {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image-button,
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image-button:hover,
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image-button:hover:not(:active) {
   top: 60% !important;
   left: 26% !important;
   width: clamp(100px, 9vw, 128px) !important;
@@ -1444,8 +1444,8 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   transform: translate(-50%, -50%) !important;
   filter: none !important;
 }
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image,
-.panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button:hover .crt-entry-image {
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image,
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image-button:hover .crt-entry-image {
   filter: none !important;
   transform: none !important;
   image-rendering: auto;
@@ -2059,4 +2059,21 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
     min-height:40px;
     opacity:.8;
   }
+}
+
+
+/* Fusion visuelle Ballad / Sunrise : acier et bronze, phosphore turquoise,
+   relevés prune et orange 70s repris discrètement dans chaque programme. */
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program]::before {
+  border-bottom-color:var(--hg-violet);
+  box-shadow:0 1px 0 rgba(206,120,89,.28);
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program]::after {
+  border-top-color:rgba(206,120,89,.48);
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button.is-active::before {
+  color:var(--hg-sunset) !important;
+}
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-os-rule--double {
+  background:linear-gradient(90deg,transparent 0%,var(--hg-violet) 22%,var(--hg-amber) 72%,var(--hg-sunset) 94%,transparent 100%) !important;
 }
