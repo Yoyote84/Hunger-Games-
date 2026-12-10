@@ -6164,7 +6164,19 @@ video {
   background:rgba(38,34,26,.76);
   color:#f0e3c9;
 }
-.reaping-frame-portrait { inset:0 0 112px; }
+.reaping-frame-portrait {
+  position:relative;
+  inset:auto;
+  display:block;
+  width:min(100%,128px);
+  height:auto;
+  aspect-ratio:1 / 1;
+  min-height:0;
+  margin-inline:auto;
+  justify-self:center;
+  align-self:center;
+  overflow:hidden;
+}
 .reaping-frame-portrait img { filter:saturate(.82) contrast(1.02); }
 .reaping-frame-lower {
   min-height:115px;
@@ -6493,7 +6505,7 @@ video {
   .reaping-contact-frame { min-height:224px; }
   .reaping-frame-lower { min-height:110px; padding:8px; }
   .reaping-frame-lower>strong { font-size:15px; }
-  .reaping-frame-portrait { bottom:110px; }
+  .reaping-frame-portrait { width:min(100%,128px); aspect-ratio:1 / 1; }
   .app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .simulation-command-panel { grid-template-columns:1fr; }
   .network-control-bank,.network-member-frequency-list { grid-template-columns:1fr; }
   .network-station-heading { align-items:flex-start; }
