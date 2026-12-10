@@ -998,3 +998,313 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
     min-height:26px;
   }
 }
+
+/* ============================================================
+   CHARTE TERMINAL COMMUNE — tous les programmes après l'accueil.
+   Accueil noir conservé ; rubriques et sous-rubriques sur tube bleu.
+   ============================================================ */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) {
+  --terminal-unified-screen:#123b73;
+  --terminal-unified-raised:#194984;
+  --terminal-unified-recessed:#0b2a57;
+  --terminal-unified-phosphor:#c2d6a5;
+  --terminal-unified-bright:#e1eccb;
+  --terminal-unified-dim:#b5ca98;
+  --terminal-unified-border:rgba(194,214,165,.38);
+  --terminal-unified-border-strong:rgba(194,214,165,.68);
+  --terminal-unified-ink:#102c50;
+}
+
+/* Même tube bleu derrière chaque programme, y compris les pages documentaires. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-computer-viewport {
+  background:
+    repeating-linear-gradient(0deg,rgba(208,228,255,.045) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.16),transparent 68%),
+    #123b73 !important;
+  scrollbar-color:#c2d6a5 #0b2a57 !important;
+}
+
+/* Les grandes rubriques reposent sur le même écran, sans panneau clair hérité. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content {
+  color:var(--terminal-unified-phosphor) !important;
+  background:transparent !important;
+  font:12px/1.48 "Courier New",Courier,monospace !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .content,.panem-os-panel,.panem-reference-panel,.archive-station,
+  .district-broadcast-station,.reaping-broadcast-studio,.tribute-terminal,
+  .arena-live-studio,.multiplayer-content,.capitol-regie-studio
+) {
+  color:var(--terminal-unified-phosphor) !important;
+  background:transparent !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  h1,h2,h3,h4,p,small,span,strong,b,em,label,legend,li,dt,dd,
+  th,td,summary,figcaption,.eyebrow,.metric-caption,.breadcrumb
+) {
+  color:var(--terminal-unified-phosphor) !important;
+  font-family:"Courier New",Courier,monospace !important;
+  text-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(h1,h2,h3,h4,strong,b) {
+  color:var(--terminal-unified-bright) !important;
+  font-weight:700 !important;
+  letter-spacing:.045em !important;
+  text-transform:uppercase;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(p,small,.eyebrow,.metric-caption,.breadcrumb) {
+  color:var(--terminal-unified-dim) !important;
+}
+
+/* Surfaces utiles conservées, mais ramenées à des lignes et aplats de terminal. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .panel-card,.metric-card,.settings-panel,.settings-note,.roadmap-card,
+  .archive-edition-ledger,.archive-channel-guide,.district-frequency-bank,
+  .district-receiver,.simulation-launch-card,.simulation-rules-card,
+  .simulation-command-panel,.simulation-arena-card,.sponsor-drop-panel,
+  .simulation-survivors,.simulation-alliances,.simulation-timeline,
+  .network-access-board,.network-session-board,.network-control-module,
+  .regie-console-hero,.regie-control-board,.regie-picture-board,
+  .arena-biome-atlas,.simulation-weather-card
+) {
+  color:var(--terminal-unified-phosphor) !important;
+  border:1px solid var(--terminal-unified-border) !important;
+  border-radius:0 !important;
+  background:rgba(25,73,132,.2) !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .archive-ledger-numbers > div,.archive-program,.district-frequency,
+  .tribute-terminal-row,.event-entry,.multiplayer-member,
+  .multiplayer-request,.multiplayer-history-item,.regie-instrument,
+  .settings-row,.roadmap-mini > div,.arena-asset-row,.alliance-row,
+  .survivor-item,.sponsor-budget-cell
+) {
+  color:var(--terminal-unified-phosphor) !important;
+  border-color:var(--terminal-unified-border) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+
+/* Les médias restent visibles, mais leurs cadres reprennent le bleu du tube. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .archive-film-reel,.national-switchboard,.arena-broadcast-opening,
+  .district-receiver-screen,.arena-biome-screen
+) {
+  border-color:var(--terminal-unified-border-strong) !important;
+  border-radius:0 !important;
+  background-color:var(--terminal-unified-recessed) !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .archive-film-shade,.arena-opening-landscape::after
+) {
+  background:linear-gradient(0deg,rgba(3,18,42,.88),rgba(3,18,42,.12) 78%) !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .archive-film-video,.national-switchboard-static,.arena-opening-video
+) {
+  filter:grayscale(.82) contrast(1.08) !important;
+}
+
+/* Toutes les navigations de premier et second niveau : même ligne de phosphore. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .hunger-games-workspace-nav,.panem-reference-subnav,
+  .panem-reference-subnav--nested
+) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:0;
+  padding:0;
+  border:0;
+  border-bottom:1px solid var(--terminal-unified-border-strong);
+  border-radius:0;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .hunger-games-workspace-nav button,.panem-reference-subnav button
+) {
+  min-height:36px;
+  padding:7px 11px;
+  border:0 !important;
+  border-right:1px solid var(--terminal-unified-border) !important;
+  border-bottom:2px solid transparent !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:var(--terminal-unified-phosphor) !important;
+  box-shadow:none !important;
+  font:700 10px/1.2 "Courier New",Courier,monospace !important;
+  letter-spacing:.025em;
+  text-transform:uppercase;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .panem-reference-district-selector button,.panem-reference-choice-grid button,
+  .theme-choice,.district-frequency
+) {
+  border:1px solid var(--terminal-unified-border) !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  color:var(--terminal-unified-phosphor) !important;
+  box-shadow:none !important;
+  font-family:"Courier New",Courier,monospace !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .panem-reference-section,.panem-reference-district-current,
+  .panem-reference-confidence,.panem-reference-gift-page,
+  .panem-reference-selected-gift,.panem-reference-card,
+  .arena-biome-atlas-heading,.panem-reference-footer
+) {
+  color:var(--terminal-unified-phosphor) !important;
+  border-color:var(--terminal-unified-border) !important;
+  border-radius:0 !important;
+  background:rgba(11,42,87,.28) !important;
+  box-shadow:none !important;
+}
+
+/* Commandes, formulaires, recherches et fenêtres. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  button,a[href],[role="button"],summary
+) {
+  border-radius:0 !important;
+  font-family:"Courier New",Courier,monospace !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .button,.archive-film-action,.text-button,.close-button
+) {
+  border:1px solid var(--terminal-unified-border-strong) !important;
+  background:transparent !important;
+  color:var(--terminal-unified-phosphor) !important;
+  font:700 10px/1.25 "Courier New",Courier,monospace !important;
+  letter-spacing:.025em;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  input,select,textarea,.search-box,.filter-select,
+  .field input,.field textarea,.multiplayer-field input,.multiplayer-field select
+) {
+  border:1px solid var(--terminal-unified-border-strong) !important;
+  border-radius:0 !important;
+  background:var(--terminal-unified-recessed) !important;
+  color:var(--terminal-unified-bright) !important;
+  box-shadow:none !important;
+  font:11px/1.35 "Courier New",Courier,monospace !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(input,textarea)::placeholder {
+  color:var(--terminal-unified-dim) !important;
+  opacity:1;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .modal-backdrop,.panem-terminal-editor-overlay
+) {
+  background:rgba(1,8,22,.86) !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  .editor-modal,.panem-reference-gift-page,.arena-biome-atlas
+) {
+  border:1px solid var(--terminal-unified-border-strong) !important;
+  border-radius:0 !important;
+  background:#123b73 !important;
+  color:var(--terminal-unified-phosphor) !important;
+  box-shadow:none !important;
+}
+
+/* Sélection terminal : vidéo inversée, comme un vrai terminal texte. */
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  button,a[href],[role="button"],summary
+):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) {
+  border-color:var(--terminal-unified-bright) !important;
+  background:var(--terminal-unified-phosphor) !important;
+  color:var(--terminal-unified-ink) !important;
+  -webkit-text-fill-color:var(--terminal-unified-ink) !important;
+  outline-color:var(--terminal-unified-bright) !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  button,a[href],[role="button"],summary
+):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) * {
+  color:var(--terminal-unified-ink) !important;
+  -webkit-text-fill-color:var(--terminal-unified-ink) !important;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+  button,a[href],[role="button"],input,select,textarea,summary
+):focus-visible {
+  outline:2px solid var(--terminal-unified-bright) !important;
+  outline-offset:2px;
+}
+.panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(button,a[href],[role="button"]):disabled {
+  color:var(--terminal-unified-dim) !important;
+  border-color:var(--terminal-unified-border) !important;
+  opacity:.58;
+}
+
+/* Fenêtres et éléments temporaires hors du flux principal, mais dans la même DA. */
+body:has(.panem-terminal-station:not(:has(.panem-home-panel))) .modal-backdrop .editor-modal {
+  border:1px solid rgba(194,214,165,.68) !important;
+  border-radius:0 !important;
+  background:#123b73 !important;
+  color:#c2d6a5 !important;
+  box-shadow:none !important;
+}
+body:has(.panem-terminal-station:not(:has(.panem-home-panel))) .modal-backdrop :is(h1,h2,h3,p,span,strong,label,small) {
+  color:#c2d6a5 !important;
+  font-family:"Courier New",Courier,monospace !important;
+}
+body:has(.panem-terminal-station:not(:has(.panem-home-panel))) .modal-backdrop :is(input,select,textarea) {
+  border:1px solid rgba(194,214,165,.68) !important;
+  border-radius:0 !important;
+  background:#0b2a57 !important;
+  color:#e1eccb !important;
+  font-family:"Courier New",Courier,monospace !important;
+}
+
+/* Compactage identique des écrans secondaires sur téléphone portrait et paysage. */
+@media (max-width:760px) {
+  .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+    .content,.panem-reference-panel,.archive-station,.district-broadcast-station,
+    .reaping-broadcast-studio,.arena-live-studio,.multiplayer-content,.capitol-regie-studio
+  ) {
+    padding-right:9px !important;
+    padding-left:9px !important;
+  }
+  .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+    .hunger-games-workspace-nav,.panem-reference-subnav,.panem-reference-subnav--nested
+  ) {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:thin;
+  }
+  .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+    .hunger-games-workspace-nav button,.panem-reference-subnav button
+  ) {
+    flex:0 0 auto;
+    min-height:40px;
+    padding:7px 9px;
+    font-size:9px !important;
+  }
+  .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+    .panem-reference-district-selector,.panem-reference-choice-grid
+  ) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+    .content,.panem-reference-panel,.archive-station,.district-broadcast-station,
+    .reaping-broadcast-studio,.arena-live-studio,.multiplayer-content,.capitol-regie-studio
+  ) {
+    padding-top:8px !important;
+    padding-bottom:10px !important;
+  }
+  .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
+    .hunger-games-workspace-nav button,.panem-reference-subnav button
+  ) {
+    min-height:30px;
+    padding:4px 8px;
+  }
+}
