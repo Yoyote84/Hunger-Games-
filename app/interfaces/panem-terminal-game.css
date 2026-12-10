@@ -1836,43 +1836,47 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   }
 }
 
-/* Le bouton Passer reste accessible sur l'image, le démarrage et le titre. */
+/* Bouton de saut discret, réservé à la séquence vidéo initiale. */
 .intro-screen.crt-intro .crt-skip-button {
   position:absolute;
-  top:clamp(9px,1.8vw,18px);
-  right:clamp(9px,1.8vw,18px);
+  top:clamp(8px,1.2vw,13px);
+  right:clamp(8px,1.2vw,13px);
   z-index:30;
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:7px;
-  min-width:82px;
-  min-height:38px;
-  padding:8px 12px;
-  border:1px solid rgba(205,218,180,.72);
+  gap:4px;
+  min-width:68px;
+  min-height:30px;
+  padding:5px 8px;
+  border:1px solid rgba(205,218,180,.28);
   border-radius:0;
-  color:#e1ebc9;
-  background:rgba(3,12,7,.9);
-  font:800 9px/1 Arial,sans-serif;
-  letter-spacing:.14em;
+  color:rgba(225,235,201,.68);
+  background:rgba(3,12,7,.38);
+  font:700 7px/1 Arial,sans-serif;
+  letter-spacing:.1em;
+  opacity:.72;
   cursor:pointer;
   touch-action:manipulation;
+  transition:opacity .16s ease,border-color .16s ease,color .16s ease,background .16s ease;
 }
 .intro-screen.crt-intro .crt-skip-button:hover,
 .intro-screen.crt-intro .crt-skip-button:focus-visible,
 .intro-screen.crt-intro .crt-skip-button:active {
-  border-color:#f0e9d3;
-  color:#f0e9d3;
-  background:rgba(25,42,27,.96);
-  outline:2px solid rgba(225,235,201,.72);
+  border-color:rgba(225,235,201,.72);
+  color:#e1ebc9;
+  background:rgba(3,12,7,.82);
+  opacity:1;
+}
+.intro-screen.crt-intro .crt-skip-button:focus-visible {
+  outline:1px solid rgba(225,235,201,.8);
   outline-offset:2px;
 }
 @media (pointer:coarse) {
   .intro-screen.crt-intro .crt-skip-button {
-    min-width:94px;
-    min-height:44px;
-    padding:10px 14px;
-    font-size:10px;
+    min-width:76px;
+    min-height:36px;
+    opacity:.8;
   }
   .intro-screen.crt-intro .crt-entry-image-button {
     touch-action:manipulation;

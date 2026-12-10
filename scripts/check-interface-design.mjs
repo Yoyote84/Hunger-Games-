@@ -362,14 +362,26 @@ if (!page.includes("sponsorGiftPageOpen") ||
     sponsorGiftCatalog.includes("panem-reference-selected-gift")) {
   errors.push("Le catalogue Sponsors doit ouvrir une fiche séparée, refermable par croix ou touche Échap.");
 }
+const introBroadcastStart = page.indexOf('{introPhase === "broadcast" && (');
+const introBootStart = page.indexOf('{introPhase === "boot" && (', introBroadcastStart);
+const introTitleStart = page.indexOf('{introPhase === "title" && (', introBootStart);
+const introBroadcastMarkup = page.slice(introBroadcastStart, introBootStart);
+const introAfterBroadcastMarkup = page.slice(introBootStart, introTitleStart);
 if (!page.includes("function skipIntro()") ||
-    !page.includes('onClick={skipIntro}') ||
-    !page.includes("aria-label=\"Passer l'introduction et ouvrir l'accueil\"") ||
-    page.includes('onClick={startChannelChange}>') ||
+    !introBroadcastMarkup.includes('onClick={skipIntro}') ||
+    !introBroadcastMarkup.includes('className="crt-skip-button"') ||
+    introAfterBroadcastMarkup.includes('onClick={skipIntro}') ||
+    introAfterBroadcastMarkup.includes('className="crt-skip-button"') ||
     page.includes("CENTRE INFORMATIQUE DU CAPITOLE") ||
     page.includes("SESSION HG-01 · PANEM") ||
-    page.includes("VEUILLEZ PATIENTER")) {
-  errors.push("L'introduction doit proposer un vrai bouton Passer à tout moment et ne plus afficher les textes décoratifs supprimés.");
+    page.includes("VEUILLEZ PATIENTER") ||
+    !terminalGameStyles.includes("Réservé à la séquence vidéo initiale")) {
+  errors.push("Le bouton Passer doit exister uniquement pendant la vidéo d'introduction, puis disparaître au chargement et sur l'écran-titre.");
+}
+if (!terminalGameStyles.includes("opacity:.72") ||
+    !terminalGameStyles.includes("min-width:68px") ||
+    !terminalGameStyles.includes("font:700 7px/1 Arial,sans-serif")) {
+  errors.push("Le bouton Passer doit rester visuellement discret et compact.");
 }
 if (!terminalGameStyles.includes("panem-reference-gift-page") ||
     !terminalGameStyles.includes("panem-reference-gift-close") ||
