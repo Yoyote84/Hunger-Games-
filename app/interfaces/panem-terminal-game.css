@@ -680,7 +680,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-portrait {
   width:72px;
-  height:84px;
+  height:72px;
   min-height:0;
   border:1px solid var(--hg-border-strong) !important;
   background:#020704 !important;
@@ -757,7 +757,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame {
   display:grid;
-  grid-template-rows:20px minmax(80px,120px) auto;
+  grid-template-rows:20px 128px auto;
   gap:4px;
   min-width:0;
   min-height:0;
@@ -778,8 +778,15 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   outline-offset:-1px;
 }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-portrait {
-  width:100%;
-  min-height:80px;
+  position:relative;
+  inset:auto;
+  display:block;
+  width:min(100%,128px);
+  height:auto;
+  aspect-ratio:1 / 1;
+  min-height:0;
+  justify-self:center;
+  align-self:center;
   overflow:hidden;
   border:1px solid var(--hg-border) !important;
   background:#020704 !important;
@@ -1286,9 +1293,9 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-screen { height:clamp(135px,28vh,195px); }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster { grid-template-columns:minmax(0,1fr); }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature { grid-template-columns:62px minmax(0,1fr); }
-  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-portrait { width:60px; height:72px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-portrait { width:60px; height:60px; }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-sheet { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame { grid-template-rows:18px 95px auto; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame { grid-template-rows:18px 128px auto; }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.simulation-preflight,.simulation-columns) { grid-template-columns:minmax(0,1fr); }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard { grid-template-columns:minmax(0,1fr) auto; }
