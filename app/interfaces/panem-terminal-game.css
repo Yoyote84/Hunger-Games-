@@ -4,7 +4,7 @@
  * Références de conception : DEC VT100 (24x80), terminaux IBM 3270 et Microbee PC85.
  */
 
-.panem-terminal-station {
+.panem-terminal-station:not(:has(.crt-intro)) {
   --hg-screen:#030a06;
   --hg-screen-raised:#08150d;
   --hg-screen-raised-2:#0d1c11;
@@ -19,14 +19,14 @@
 }
 
 /* Surface active : terminal texte, jamais une page web bleue ou crème. */
-.panem-terminal-station .panem-computer-viewport {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-computer-viewport {
   background:
     repeating-linear-gradient(0deg,rgba(170,205,133,.035) 0 1px,transparent 1px 3px),
     radial-gradient(ellipse at 50% 0%,rgba(92,132,73,.1),transparent 65%),
     var(--hg-screen) !important;
   scrollbar-color:#738b61 #071109;
 }
-.panem-terminal-station .panem-program-content {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content {
   min-height:100%;
   width:100%;
   padding:0;
@@ -35,29 +35,29 @@
   font:12px/1.48 "Courier New",Courier,monospace !important;
   letter-spacing:.015em;
 }
-.panem-terminal-station .panem-program-content,
-.panem-terminal-station .panem-program-content * {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content * {
   font-family:"Courier New",Courier,monospace !important;
   box-sizing:border-box;
   text-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content :is(h1,h2,h3,h4,strong,b,label,summary) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(h1,h2,h3,h4,strong,b,label,summary) {
   color:var(--hg-green-bright);
 }
-.panem-terminal-station .panem-program-content :is(p,small,span,li,dt,dd) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(p,small,span,li,dt,dd) {
   line-height:1.48;
 }
-.panem-terminal-station .panem-program-content :is(h1,h2,h3,h4) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(h1,h2,h3,h4) {
   margin-top:.35em;
   margin-bottom:.45em;
   font-weight:700 !important;
   letter-spacing:.035em !important;
   text-transform:uppercase;
 }
-.panem-terminal-station .panem-program-content h1 { font-size:clamp(16px,1.35vw,22px) !important; }
-.panem-terminal-station .panem-program-content h2 { font-size:clamp(14px,1.12vw,18px) !important; }
-.panem-terminal-station .panem-program-content h3 { font-size:12px !important; }
-.panem-terminal-station .panem-program-content :is(.eyebrow,[class*="kicker"],[class*="caption"],[class*="index"],[class*="stamp"]) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content h1 { font-size:clamp(16px,1.35vw,22px) !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content h2 { font-size:clamp(14px,1.12vw,18px) !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content h3 { font-size:12px !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.eyebrow,[class*="kicker"],[class*="caption"],[class*="index"],[class*="stamp"]) {
   color:var(--hg-green-dim) !important;
   font-size:8px !important;
   font-weight:700 !important;
@@ -65,23 +65,23 @@
   line-height:1.5;
   text-transform:uppercase;
 }
-.panem-terminal-station .panem-program-content p {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content p {
   color:var(--hg-green-dim) !important;
   font-size:11px !important;
   line-height:1.55;
 }
-.panem-terminal-station .panem-program-content :is(em) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(em) {
   color:var(--hg-amber) !important;
   font-style:normal;
 }
-.panem-terminal-station .panem-program-content :is(hr) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(hr) {
   height:1px;
   border:0;
   background:var(--hg-border);
 }
 
 /* Chaque écran est identifié comme un programme système. */
-.panem-terminal-station .panem-program-content [data-terminal-program] {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program] {
   position:relative;
   width:100%;
   max-width:none;
@@ -91,7 +91,7 @@
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content [data-terminal-program]::before {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program]::before {
   content:">> PANEM OS / " attr(data-terminal-program) " / ÉTAT : PRÊT";
   position:absolute;
   top:5px;
@@ -108,7 +108,7 @@
   text-transform:uppercase;
   pointer-events:none;
 }
-.panem-terminal-station .panem-program-content [data-terminal-program]::after {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program]::after {
   content:"FIN DE TRANSMISSION · PANEM CENTRAL COMPUTER";
   display:block;
   margin-top:17px;
@@ -121,7 +121,7 @@
 }
 
 /* Navigation entre les programmes : touches de fonction tactiles, pas des boutons web modernes. */
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav {
   position:relative;
   z-index:5;
   display:flex;
@@ -136,7 +136,7 @@
   border-radius:0;
   background:#061109 !important;
 }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button {
   position:relative;
   display:inline-flex;
   align-items:center;
@@ -154,28 +154,28 @@
   box-shadow:none !important;
   transform:none !important;
 }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:nth-child(1)::before { content:"[F1]"; color:var(--hg-amber); }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:nth-child(2)::before { content:"[F2]"; color:var(--hg-amber); }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:nth-child(3)::before { content:"[F3]"; color:var(--hg-amber); }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button.is-active,
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:hover:not(:disabled),
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:focus-visible {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:nth-child(1)::before { content:"[F1]"; color:var(--hg-amber); }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:nth-child(2)::before { content:"[F2]"; color:var(--hg-amber); }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:nth-child(3)::before { content:"[F3]"; color:var(--hg-amber); }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button.is-active,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:hover:not(:disabled),
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:focus-visible {
   border-bottom-color:var(--hg-green-bright) !important;
   color:var(--hg-screen) !important;
   background:var(--hg-green) !important;
   outline:0 !important;
 }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button.is-active::before,
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:hover::before {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button.is-active::before,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:hover::before {
   color:#182416 !important;
 }
-.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:disabled {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button:disabled {
   opacity:.35;
   cursor:not-allowed;
 }
 
 /* Messages système et barres d'état. */
-.panem-terminal-station .panem-program-content .notice {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .notice {
   width:auto;
   max-width:none;
   margin:8px 10px;
@@ -187,7 +187,7 @@
   background:#0b190e !important;
   font:10px/1.45 "Courier New",monospace;
 }
-.panem-terminal-station .panem-program-content .notice button {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .notice button {
   min-width:26px;
   min-height:26px;
   padding:2px 6px;
@@ -195,8 +195,8 @@
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .toolbar,
-.panem-terminal-station .panem-program-content :is(.reaping-broadcast-tools,.simulation-command-actions,.district-receiver-actions) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .toolbar,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.reaping-broadcast-tools,.simulation-command-actions,.district-receiver-actions) {
   display:flex;
   flex-wrap:wrap;
   align-items:center;
@@ -208,9 +208,9 @@
 }
 
 /* Tous les boutons deviennent des commandes rectangulaires de terminal. */
-.panem-terminal-station .panem-program-content button,
-.panem-terminal-station .panem-program-content .button,
-.panem-terminal-station .panem-program-content .text-button,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .text-button,
 body:has(.panem-terminal-station) .modal-backdrop button {
   min-height:34px;
   padding:6px 10px;
@@ -226,38 +226,38 @@ body:has(.panem-terminal-station) .modal-backdrop button {
   transition:background .12s linear,color .12s linear,border-color .12s linear;
   transform:none !important;
 }
-.panem-terminal-station .panem-program-content button:hover:not(:disabled),
-.panem-terminal-station .panem-program-content button:focus-visible,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button:hover:not(:disabled),
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button:focus-visible,
 body:has(.panem-terminal-station) .modal-backdrop button:hover:not(:disabled) {
   color:var(--hg-screen) !important;
   background:var(--hg-green) !important;
   border-color:var(--hg-green-bright) !important;
   outline:0;
 }
-.panem-terminal-station .panem-program-content button:disabled,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button:disabled,
 body:has(.panem-terminal-station) .modal-backdrop button:disabled {
   opacity:.36;
   cursor:not-allowed;
 }
-.panem-terminal-station .panem-program-content .button-primary,
-.panem-terminal-station .panem-program-content button.button-primary,
-.panem-terminal-station .panem-program-content .simulation-launch-button {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button-primary,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button.button-primary,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-launch-button {
   border-color:var(--hg-green-bright) !important;
   color:#071109 !important;
   background:var(--hg-green) !important;
 }
-.panem-terminal-station .panem-program-content .button-outline,
-.panem-terminal-station .panem-program-content .button-soft,
-.panem-terminal-station .panem-program-content .text-button {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button-outline,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button-soft,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .text-button {
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .button-primary:hover:not(:disabled),
-.panem-terminal-station .panem-program-content button.button-primary:hover:not(:disabled) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .button-primary:hover:not(:disabled),
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content button.button-primary:hover:not(:disabled) {
   color:#071109 !important;
   background:#e2eccb !important;
 }
-.panem-terminal-station .panem-program-content a {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content a {
   color:var(--hg-amber);
   text-decoration:underline;
   text-decoration-color:var(--hg-green-faint);
@@ -265,7 +265,7 @@ body:has(.panem-terminal-station) .modal-backdrop button:disabled {
 }
 
 /* Champs et formulaires : champs à lignes, comme les formulaires 3270/PC de l'époque. */
-.panem-terminal-station .panem-program-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea),
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea),
 body:has(.panem-terminal-station) .modal-backdrop :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
   min-height:36px;
   max-width:100%;
@@ -278,16 +278,16 @@ body:has(.panem-terminal-station) .modal-backdrop :is(input:not([type="checkbox"
   font:11px/1.4 "Courier New",monospace !important;
   accent-color:var(--hg-green);
 }
-.panem-terminal-station .panem-program-content input::placeholder,
-.panem-terminal-station .panem-program-content textarea::placeholder,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content input::placeholder,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content textarea::placeholder,
 body:has(.panem-terminal-station) .modal-backdrop input::placeholder,
 body:has(.panem-terminal-station) .modal-backdrop textarea::placeholder {
   color:#70856a !important;
   opacity:1;
 }
-.panem-terminal-station .panem-program-content input:focus,
-.panem-terminal-station .panem-program-content select:focus,
-.panem-terminal-station .panem-program-content textarea:focus,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content input:focus,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content select:focus,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content textarea:focus,
 body:has(.panem-terminal-station) .modal-backdrop input:focus,
 body:has(.panem-terminal-station) .modal-backdrop select:focus,
 body:has(.panem-terminal-station) .modal-backdrop textarea:focus {
@@ -295,32 +295,32 @@ body:has(.panem-terminal-station) .modal-backdrop textarea:focus {
   outline-offset:1px;
   border-color:var(--hg-green-bright) !important;
 }
-.panem-terminal-station .panem-program-content input[type="checkbox"],
-.panem-terminal-station .panem-program-content input[type="radio"],
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content input[type="checkbox"],
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content input[type="radio"],
 body:has(.panem-terminal-station) .modal-backdrop input[type="checkbox"],
 body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   accent-color:var(--hg-green);
 }
-.panem-terminal-station .panem-program-content :is(label,.field,.multiplayer-field) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(label,.field,.multiplayer-field) {
   color:var(--hg-green-dim) !important;
   font:700 9px/1.5 "Courier New",monospace !important;
   letter-spacing:.035em;
 }
-.panem-terminal-station .panem-program-content :is(.search-box,.filter-select,.field,.multiplayer-field) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.search-box,.filter-select,.field,.multiplayer-field) {
   border-radius:0 !important;
 }
-.panem-terminal-station .panem-program-content .search-box {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .search-box {
   min-height:36px;
   padding:4px 8px;
   border:1px solid var(--hg-border) !important;
   background:#020905 !important;
   color:var(--hg-green);
 }
-.panem-terminal-station .panem-program-content .search-box input {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .search-box input {
   border:0 !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .filter-select {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .filter-select {
   min-height:36px;
   border:1px solid var(--hg-border-strong) !important;
   background:#020905 !important;
@@ -328,7 +328,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 }
 
 /* Style des panneaux génériques et de toutes les cartes propres aux modules. */
-.panem-terminal-station .panem-program-content :is(
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(
   .panel-card,.simulation-launch-card,.simulation-rules-card,.simulation-command-panel,
   .simulation-arena-card,.sponsor-drop-panel,.simulation-survivors,.simulation-alliances,
   .simulation-timeline,.network-access-board,.network-session-board,.network-control-module,
@@ -342,7 +342,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:rgba(6,18,10,.88) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content :is(
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(
   .panel-card,.simulation-launch-card,.simulation-rules-card,.simulation-command-panel,
   .simulation-arena-card,.sponsor-drop-panel,.simulation-survivors,.simulation-alliances,
   .simulation-timeline,.network-access-board,.network-session-board,.network-control-module,
@@ -351,28 +351,28 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 ) {
   padding:12px 14px;
 }
-.panem-terminal-station .panem-program-content :is(.section-heading,.archive-ledger-heading,.archive-guide-heading,.network-session-heading,.simulation-weather-heading) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.section-heading,.archive-ledger-heading,.archive-guide-heading,.network-session-heading,.simulation-weather-heading) {
   padding-bottom:7px;
   border-bottom:1px solid var(--hg-border);
   color:var(--hg-green);
 }
-.panem-terminal-station .panem-program-content :is(.page-heading,.section-heading,.archive-guide-heading,.network-station-heading,.reaping-casting-heading) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.page-heading,.section-heading,.archive-guide-heading,.network-station-heading,.reaping-casting-heading) {
   align-items:flex-start;
   gap:10px;
   margin:8px 0 12px;
 }
-.panem-terminal-station .panem-program-content .page-heading h1,
-.panem-terminal-station .panem-program-content .network-station-heading h1,
-.panem-terminal-station .panem-program-content .reaping-casting-heading h1 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .page-heading h1,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-station-heading h1,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-casting-heading h1 {
   margin:5px 0;
   font:700 clamp(16px,1.35vw,22px)/1.22 "Courier New",monospace !important;
   text-transform:uppercase;
   letter-spacing:.035em;
 }
-.panem-terminal-station .panem-program-content .page-heading p { max-width:760px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .page-heading p { max-width:760px; }
 
 /* Programme 01 — archives : index de fichiers, registre et fenêtres de lecture. */
-.panem-terminal-station .panem-program-content .archive-station {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station {
   display:grid;
   grid-template-columns:minmax(0,1.25fr) minmax(210px,.75fr);
   grid-template-areas:
@@ -387,7 +387,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .archive-station-masthead {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station-masthead {
   grid-area:masthead;
   display:flex;
   align-items:center;
@@ -396,15 +396,15 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   padding:0 0 8px;
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .archive-station-masthead h1 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station-masthead h1 {
   margin:3px 0;
   color:var(--hg-green-bright) !important;
   font:700 17px/1.2 "Courier New",monospace !important;
   letter-spacing:.04em;
   text-transform:uppercase;
 }
-.panem-terminal-station .panem-program-content .archive-station-masthead p { margin:2px 0; }
-.panem-terminal-station .panem-program-content .archive-station-seal {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station-masthead p { margin:2px 0; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station-seal {
   min-width:60px;
   padding:6px;
   border:1px solid var(--hg-border-strong);
@@ -412,8 +412,8 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:transparent !important;
   text-align:center;
 }
-.panem-terminal-station .panem-program-content .archive-station-seal span { font-size:19px; }
-.panem-terminal-station .panem-program-content .archive-film-reel {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station-seal span { font-size:19px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-reel {
   grid-area:film;
   position:relative;
   min-height:clamp(145px,22vh,230px);
@@ -425,29 +425,29 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:#010503 !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .archive-film-video {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-video {
   filter:grayscale(.85) sepia(.13) contrast(1.12) !important;
   opacity:.72;
 }
-.panem-terminal-station .panem-program-content .archive-film-shade {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-shade {
   background:linear-gradient(90deg,rgba(1,8,4,.93),rgba(1,8,4,.48) 65%,rgba(1,8,4,.15)) !important;
 }
-.panem-terminal-station .panem-program-content .archive-film-copy {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-copy {
   max-width:600px;
   padding:16px;
 }
-.panem-terminal-station .panem-program-content .archive-film-copy h2 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-copy h2 {
   margin:5px 0;
   color:var(--hg-green-bright) !important;
   font:700 clamp(15px,1.6vw,21px)/1.15 "Courier New",monospace !important;
   text-transform:uppercase;
 }
-.panem-terminal-station .panem-program-content .archive-film-counter { color:var(--hg-amber) !important; }
-.panem-terminal-station .panem-program-content .archive-film-caption {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-counter { color:var(--hg-amber) !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-caption {
   color:var(--hg-green-dim) !important;
   font:700 7px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .archive-edition-ledger {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-edition-ledger {
   grid-area:ledger;
   align-self:stretch;
   margin:0;
@@ -455,22 +455,22 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border:1px solid var(--hg-border) !important;
   background:var(--hg-screen-raised) !important;
 }
-.panem-terminal-station .panem-program-content .archive-ledger-numbers {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-ledger-numbers {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:5px;
 }
-.panem-terminal-station .panem-program-content .archive-ledger-numbers > div {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-ledger-numbers > div {
   padding:7px 5px;
   border-right:1px solid var(--hg-border);
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .archive-ledger-numbers strong {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-ledger-numbers strong {
   color:var(--hg-green-bright) !important;
   font:700 17px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .archive-ledger-numbers span { color:var(--hg-green-dim) !important; font-size:7px; }
-.panem-terminal-station .panem-program-content .archive-channel-guide {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-ledger-numbers span { color:var(--hg-green-dim) !important; font-size:7px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-channel-guide {
   grid-area:guide;
   display:grid;
   grid-template-columns:1fr;
@@ -480,13 +480,13 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border:1px solid var(--hg-border) !important;
   background:var(--hg-screen-raised) !important;
 }
-.panem-terminal-station .panem-program-content .archive-guide-heading { margin-bottom:5px; }
-.panem-terminal-station .panem-program-content .archive-guide-heading h2 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-guide-heading { margin-bottom:5px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-guide-heading h2 {
   margin:3px 0;
   color:var(--hg-green-bright) !important;
   font:700 13px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .archive-program {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-program {
   display:grid;
   grid-template-columns:50px minmax(0,1fr) auto;
   align-items:center;
@@ -501,12 +501,12 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   color:var(--hg-green) !important;
   text-align:left;
 }
-.panem-terminal-station .panem-program-content .archive-program-image { display:none !important; }
-.panem-terminal-station .panem-program-content .archive-program-index { color:var(--hg-green-dim) !important; font-size:7px; }
-.panem-terminal-station .panem-program-content .archive-program strong { grid-column:2; color:var(--hg-green-bright) !important; font-size:10px; }
-.panem-terminal-station .panem-program-content .archive-program small { grid-column:2; color:var(--hg-green-dim) !important; font-size:8px; }
-.panem-terminal-station .panem-program-content .archive-program b { grid-column:3; color:var(--hg-amber) !important; font-size:7px; }
-.panem-terminal-station .panem-program-content .archive-station-footer {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-program-image { display:none !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-program-index { color:var(--hg-green-dim) !important; font-size:7px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-program strong { grid-column:2; color:var(--hg-green-bright) !important; font-size:10px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-program small { grid-column:2; color:var(--hg-green-dim) !important; font-size:8px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-program b { grid-column:3; color:var(--hg-amber) !important; font-size:7px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station-footer {
   grid-area:footer;
   display:flex;
   justify-content:space-between;
@@ -517,32 +517,32 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 }
 
 /* Programme 02 — districts : banque de canaux à gauche, fiche de fréquence à droite. */
-.panem-terminal-station .panem-program-content .district-broadcast-station {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-broadcast-station {
   display:block;
   max-width:none;
   padding-top:32px !important;
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .district-station-masthead {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-station-masthead {
   display:flex;
   align-items:center;
   justify-content:space-between;
   padding-bottom:8px;
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .district-station-masthead h1 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-station-masthead h1 {
   color:var(--hg-green-bright) !important;
   font:700 17px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .district-tuner-status { color:var(--hg-green-dim) !important; font-size:8px; }
-.panem-terminal-station .panem-program-content .district-tuning-console {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-tuner-status { color:var(--hg-green-dim) !important; font-size:8px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-tuning-console {
   display:grid;
   grid-template-columns:minmax(205px,.38fr) minmax(0,1.62fr);
   gap:10px;
   margin-top:10px;
 }
-.panem-terminal-station .panem-program-content .district-frequency-bank {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency-bank {
   display:flex;
   flex-direction:column;
   gap:0;
@@ -552,13 +552,13 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .district-frequency-heading {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency-heading {
   padding-bottom:6px;
   border-bottom:1px solid var(--hg-border);
   color:var(--hg-green-dim);
   font-size:8px;
 }
-.panem-terminal-station .panem-program-content .district-frequency {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency {
   display:grid;
   grid-template-columns:25px 20px minmax(0,1fr) 22px;
   align-items:center;
@@ -572,20 +572,20 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:transparent !important;
   text-align:left;
 }
-.panem-terminal-station .panem-program-content .district-frequency.selected {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency.selected {
   color:#071109 !important;
   background:var(--hg-green) !important;
 }
-.panem-terminal-station .panem-program-content .district-frequency.selected :is(strong,small,b,i) { color:#071109 !important; }
-.panem-terminal-station .panem-program-content .district-frequency img {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency.selected :is(strong,small,b,i) { color:#071109 !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency img {
   width:18px;
   height:18px;
   object-fit:contain;
 }
-.panem-terminal-station .panem-program-content .district-frequency span { display:grid; min-width:0; }
-.panem-terminal-station .panem-program-content .district-frequency span strong { font-size:9px; }
-.panem-terminal-station .panem-program-content .district-frequency span small { font-size:7px; color:var(--hg-green-dim) !important; }
-.panem-terminal-station .panem-program-content .district-receiver {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency span { display:grid; min-width:0; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency span strong { font-size:9px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency span small { font-size:7px; color:var(--hg-green-dim) !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver {
   min-width:0;
   padding:8px !important;
   border:1px solid var(--hg-border-strong) !important;
@@ -593,41 +593,41 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .district-receiver-screen {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-screen {
   height:clamp(150px,22vh,220px);
   min-height:0;
   border:1px solid var(--hg-border);
   background:#010503;
 }
-.panem-terminal-station .panem-program-content .district-receiver-screen :is(img,video) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-screen :is(img,video) {
   width:100%;
   height:100%;
   object-fit:cover;
   filter:grayscale(.86) sepia(.12) contrast(1.1) !important;
 }
-.panem-terminal-station .panem-program-content .district-receiver-image-shade {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-image-shade {
   background:linear-gradient(0deg,rgba(1,8,4,.78),transparent 75%) !important;
 }
-.panem-terminal-station .panem-program-content .district-receiver-image-title strong {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-image-title strong {
   color:var(--hg-green-bright) !important;
   font:700 14px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .district-receiver-information,
-.panem-terminal-station .panem-program-content .district-receiver-bottom {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-information,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-bottom {
   color:var(--hg-green-dim) !important;
   border-color:var(--hg-border) !important;
   background:transparent !important;
 }
 
 /* Programme 03 — tributs : planche-contact convertie en registre de dossiers. */
-.panem-terminal-station .panem-program-content .reaping-broadcast-studio {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-broadcast-studio {
   display:block;
   max-width:none;
   padding-top:32px !important;
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .reaping-poster {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster {
   position:relative;
   display:grid;
   grid-template-columns:minmax(0,1.3fr) minmax(150px,.5fr);
@@ -646,20 +646,20 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
     var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .reaping-poster::before {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster::before {
   inset:5px;
   border:1px dotted rgba(156,190,126,.22);
 }
-.panem-terminal-station .panem-program-content .reaping-poster-copy { max-width:none; }
-.panem-terminal-station .panem-program-content .reaping-poster h2 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster-copy { max-width:none; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster h2 {
   margin:5px 0;
   color:var(--hg-green-bright) !important;
   font:700 clamp(15px,1.4vw,20px)/1.2 "Courier New",monospace !important;
   letter-spacing:.025em;
   text-transform:uppercase;
 }
-.panem-terminal-station .panem-program-content .reaping-poster-copy p { margin:5px 0; }
-.panem-terminal-station .panem-program-content .reaping-poster-stats {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster-copy p { margin:5px 0; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster-stats {
   display:flex;
   flex-wrap:wrap;
   gap:10px;
@@ -667,15 +667,15 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   padding-top:7px;
   border-top:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .reaping-poster-stats span {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster-stats span {
   color:var(--hg-green-dim) !important;
   font-size:7px;
 }
-.panem-terminal-station .panem-program-content .reaping-poster-stats b {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster-stats b {
   color:var(--hg-green-bright) !important;
   font-size:15px;
 }
-.panem-terminal-station .panem-program-content .reaping-feature {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature {
   display:grid;
   grid-template-columns:75px minmax(0,1fr);
   align-items:center;
@@ -685,32 +685,32 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border:1px solid var(--hg-border) !important;
   background:#030b06 !important;
 }
-.panem-terminal-station .panem-program-content .reaping-feature-portrait {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-portrait {
   width:72px;
   height:84px;
   min-height:0;
   border:1px solid var(--hg-border-strong) !important;
   background:#020704 !important;
 }
-.panem-terminal-station .panem-program-content .reaping-feature-portrait img {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-portrait img {
   width:100%;
   height:100%;
   object-fit:cover;
   filter:grayscale(.92) sepia(.12) contrast(1.08) !important;
 }
-.panem-terminal-station .panem-program-content .reaping-district-seal { object-fit:contain !important; }
-.panem-terminal-station .panem-program-content .reaping-feature-caption {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-district-seal { object-fit:contain !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-caption {
   display:grid;
   gap:4px;
   min-width:0;
   color:var(--hg-green-dim) !important;
 }
-.panem-terminal-station .panem-program-content .reaping-feature-caption strong {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-caption strong {
   color:var(--hg-green-bright) !important;
   font:700 12px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .reaping-feature-caption span { color:var(--hg-amber) !important; font-size:7px; }
-.panem-terminal-station .panem-program-content .reaping-poster-stamp {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-caption span { color:var(--hg-amber) !important; font-size:7px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster-stamp {
   top:8px;
   right:8px;
   padding:3px 5px;
@@ -718,7 +718,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   color:var(--hg-red) !important;
   font-size:7px;
 }
-.panem-terminal-station .panem-program-content .reaping-casting-heading {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-casting-heading {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -728,12 +728,12 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-top:1px solid var(--hg-border);
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .reaping-casting-heading h1 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-casting-heading h1 {
   margin:3px 0;
   color:var(--hg-green-bright) !important;
   font:700 15px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .reaping-broadcast-tools {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-broadcast-tools {
   display:flex;
   flex-wrap:wrap;
   gap:6px;
@@ -742,7 +742,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-top:0;
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .reaping-roster-line {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-roster-line {
   display:flex;
   justify-content:space-between;
   gap:8px;
@@ -751,7 +751,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   color:var(--hg-green-dim) !important;
   font-size:8px;
 }
-.panem-terminal-station .panem-program-content .reaping-contact-sheet {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-sheet {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:0;
@@ -762,7 +762,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:var(--hg-screen) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .reaping-contact-frame {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame {
   display:grid;
   grid-template-rows:20px minmax(80px,120px) auto;
   gap:4px;
@@ -778,44 +778,44 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   box-shadow:none !important;
   text-align:left;
 }
-.panem-terminal-station .panem-program-content .reaping-contact-frame:hover,
-.panem-terminal-station .panem-program-content .reaping-contact-frame:focus-visible {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame:hover,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame:focus-visible {
   background:rgba(160,194,125,.09) !important;
   outline:1px solid var(--hg-green-bright) !important;
   outline-offset:-1px;
 }
-.panem-terminal-station .panem-program-content .reaping-frame-portrait {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-portrait {
   width:100%;
   min-height:80px;
   overflow:hidden;
   border:1px solid var(--hg-border) !important;
   background:#020704 !important;
 }
-.panem-terminal-station .panem-program-content .reaping-frame-portrait img {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-portrait img {
   width:100%;
   height:100%;
   object-fit:cover;
   filter:grayscale(.92) sepia(.12) contrast(1.08) !important;
 }
-.panem-terminal-station .panem-program-content .reaping-frame-lower {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-lower {
   display:grid;
   gap:3px;
   border-top:1px dotted var(--hg-border);
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .reaping-frame-lower strong { color:var(--hg-green-bright) !important; font-size:10px; }
-.panem-terminal-station .panem-program-content .reaping-frame-district,
-.panem-terminal-station .panem-program-content .reaping-frame-aptitudes { color:var(--hg-green-dim) !important; font-size:7px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-lower strong { color:var(--hg-green-bright) !important; font-size:10px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-district,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-frame-aptitudes { color:var(--hg-green-dim) !important; font-size:7px; }
 
 /* Programme 04 — arène : télémétrie, commandes et journal d'événements. */
-.panem-terminal-station .panem-program-content .arena-live-studio {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-live-studio {
   display:block;
   max-width:none;
   padding-top:32px !important;
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .arena-broadcast-opening {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-broadcast-opening {
   position:relative;
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
@@ -830,76 +830,76 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-radius:0;
   background:#020804;
 }
-.panem-terminal-station .panem-program-content .arena-opening-landscape {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-landscape {
   position:absolute;
   inset:0;
   opacity:.33;
 }
-.panem-terminal-station .panem-program-content .arena-opening-video {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-video {
   width:100%;
   height:100%;
   object-fit:cover;
   filter:grayscale(.9) sepia(.1) contrast(1.1) !important;
 }
-.panem-terminal-station .panem-program-content .arena-opening-grid { opacity:.2; }
-.panem-terminal-station .panem-program-content .arena-opening-copy {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-grid { opacity:.2; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-copy {
   position:relative;
   z-index:2;
   max-width:650px;
 }
-.panem-terminal-station .panem-program-content .arena-opening-copy h2 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-copy h2 {
   margin:4px 0;
   color:var(--hg-green-bright) !important;
   font:700 15px "Courier New",monospace !important;
   text-transform:uppercase;
 }
-.panem-terminal-station .panem-program-content .arena-opening-copy p { margin:3px 0; }
-.panem-terminal-station .panem-program-content .arena-opening-stamp {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-copy p { margin:3px 0; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-stamp {
   position:relative;
   z-index:2;
   color:var(--hg-amber) !important;
   border-left:1px solid var(--hg-border);
   padding-left:12px;
 }
-.panem-terminal-station .panem-program-content .arena-opening-stamp b {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-stamp b {
   font:700 24px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .page-heading {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .page-heading {
   display:flex;
   justify-content:space-between;
   padding:8px 0;
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .page-heading h1 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .page-heading h1 {
   color:var(--hg-green-bright) !important;
   font:700 16px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content :is(.simulation-preflight,.simulation-columns) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.simulation-preflight,.simulation-columns) {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
   margin-top:10px;
 }
-.panem-terminal-station .panem-program-content .simulation-launch-card,
-.panem-terminal-station .panem-program-content .simulation-rules-card,
-.panem-terminal-station .panem-program-content .simulation-command-panel,
-.panem-terminal-station .panem-program-content .simulation-arena-card,
-.panem-terminal-station .panem-program-content .sponsor-drop-panel,
-.panem-terminal-station .panem-program-content .simulation-survivors,
-.panem-terminal-station .panem-program-content .simulation-alliances,
-.panem-terminal-station .panem-program-content .simulation-timeline {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-launch-card,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-rules-card,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-command-panel,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-arena-card,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .sponsor-drop-panel,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-survivors,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-alliances,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-timeline {
   border:1px solid var(--hg-border) !important;
   border-radius:0 !important;
   background:var(--hg-screen-raised) !important;
   color:var(--hg-green) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .simulation-launch-card h2,
-.panem-terminal-station .panem-program-content .simulation-command-copy h2 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-launch-card h2,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-command-copy h2 {
   color:var(--hg-green-bright) !important;
   font:700 14px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .simulation-metrics {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-metrics {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:0;
@@ -907,7 +907,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border:1px solid var(--hg-border);
   background:#020905;
 }
-.panem-terminal-station .panem-program-content .metric-card {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .metric-card {
   min-width:0;
   min-height:0;
   padding:9px;
@@ -917,15 +917,15 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:transparent !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .metric-caption { color:var(--hg-green-dim) !important; font-size:7px !important; }
-.panem-terminal-station .panem-program-content .metric-value {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .metric-caption { color:var(--hg-green-dim) !important; font-size:7px !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .metric-value {
   margin-top:5px;
   color:var(--hg-green-bright) !important;
   font:700 20px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .metric-foot { margin-top:4px; color:var(--hg-green-dim) !important; font-size:7px !important; }
-.panem-terminal-station .panem-program-content .event-timeline { border-left:1px solid var(--hg-border); }
-.panem-terminal-station .panem-program-content .event-entry {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .metric-foot { margin-top:4px; color:var(--hg-green-dim) !important; font-size:7px !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .event-timeline { border-left:1px solid var(--hg-border); }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .event-entry {
   display:grid;
   grid-template-columns:52px minmax(0,1fr);
   gap:7px;
@@ -938,35 +938,35 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:transparent !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .event-index {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .event-index {
   color:var(--hg-amber) !important;
   font:700 10px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .event-entry h3 { color:var(--hg-green-bright) !important; font:700 11px "Courier New",monospace !important; }
-.panem-terminal-station .panem-program-content .event-entry p { color:var(--hg-green-dim) !important; }
-.panem-terminal-station .panem-program-content :is(.simulation-readiness,.simulation-weather-card,.simulation-winner,.sponsor-budget-summary,.sponsor-transfer-controls,.sponsor-map-heading,.sponsor-transfer-history,.simulation-arena-overview,.arena-facts) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .event-entry h3 { color:var(--hg-green-bright) !important; font:700 11px "Courier New",monospace !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .event-entry p { color:var(--hg-green-dim) !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.simulation-readiness,.simulation-weather-card,.simulation-winner,.sponsor-budget-summary,.sponsor-transfer-controls,.sponsor-map-heading,.sponsor-transfer-history,.simulation-arena-overview,.arena-facts) {
   border:1px solid var(--hg-border) !important;
   border-radius:0 !important;
   background:#07130b !important;
   color:var(--hg-green) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .arena-atlas-toggle {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-atlas-toggle {
   width:100%;
   justify-content:space-between;
   margin-top:8px;
 }
 
 /* Programme 05 — réseau : panneau de liaison, ports, membres et historique. */
-.panem-terminal-station .panem-program-content .multiplayer-content:not([hidden]) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .multiplayer-content:not([hidden]) {
   display:block;
   max-width:none;
   padding-top:32px !important;
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .multiplayer-content[hidden] { display:none !important; }
-.panem-terminal-station .panem-program-content .national-switchboard {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .multiplayer-content[hidden] { display:none !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard {
   position:relative;
   display:grid;
   grid-template-columns:1fr minmax(130px,.7fr) 1fr;
@@ -981,44 +981,44 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:#020905 !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .national-switchboard-static {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-static {
   opacity:.16;
   filter:grayscale(1) sepia(.15);
 }
-.panem-terminal-station .panem-program-content .national-switchboard-brand,
-.panem-terminal-station .panem-program-content .national-switchboard-core,
-.panem-terminal-station .panem-program-content .national-switchboard-lights {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-brand,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-core,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-lights {
   position:relative;
   z-index:2;
   color:var(--hg-green) !important;
 }
-.panem-terminal-station .panem-program-content .national-switchboard-brand strong,
-.panem-terminal-station .panem-program-content .national-switchboard-core strong {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-brand strong,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-core strong {
   color:var(--hg-green-bright) !important;
   font:700 14px "Courier New",monospace !important;
   letter-spacing:.04em;
 }
-.panem-terminal-station .panem-program-content .national-switchboard-brand span,
-.panem-terminal-station .panem-program-content .national-switchboard-brand small,
-.panem-terminal-station .panem-program-content .national-switchboard-core span,
-.panem-terminal-station .panem-program-content .national-switchboard-core small,
-.panem-terminal-station .panem-program-content .national-switchboard-lights span,
-.panem-terminal-station .panem-program-content .national-switchboard-lights b {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-brand span,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-brand small,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-core span,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-core small,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-lights span,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-lights b {
   color:var(--hg-green-dim) !important;
   font:700 7px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .network-station-heading {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-station-heading {
   display:flex;
   justify-content:space-between;
   padding:5px 0 8px;
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .network-station-heading h1 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-station-heading h1 {
   color:var(--hg-green-bright) !important;
   font:700 16px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .network-access-board,
-.panem-terminal-station .panem-program-content .network-session-board {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-access-board,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-session-board {
   margin:8px 0;
   padding:10px !important;
   border:1px solid var(--hg-border) !important;
@@ -1026,31 +1026,31 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .network-control-bank {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-control-bank {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
 }
-.panem-terminal-station .panem-program-content .network-control-module {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-control-module {
   padding:10px;
   border:1px solid var(--hg-border) !important;
   border-radius:0 !important;
   background:#030b06 !important;
 }
-.panem-terminal-station .panem-program-content .network-control-module h2 {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-control-module h2 {
   margin:2px 0 8px;
   padding-bottom:6px;
   border-bottom:1px solid var(--hg-border);
   color:var(--hg-green-bright) !important;
   font:700 12px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .multiplayer-field {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .multiplayer-field {
   display:grid;
   gap:4px;
   margin:7px 0;
   color:var(--hg-green-dim) !important;
 }
-.panem-terminal-station .panem-program-content :is(.multiplayer-member,.multiplayer-request,.multiplayer-history-item,.multiplayer-winner-ranking,.multiplayer-room-meta) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.multiplayer-member,.multiplayer-request,.multiplayer-history-item,.multiplayer-winner-ranking,.multiplayer-room-meta) {
   border:0 !important;
   border-bottom:1px dotted var(--hg-border) !important;
   border-radius:0 !important;
@@ -1060,14 +1060,14 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 }
 
 /* Programme 06 — paramètres : banc de réglages et valeurs système alignées. */
-.panem-terminal-station .panem-program-content .capitol-regie-studio {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .capitol-regie-studio {
   display:block;
   max-width:none;
   padding-top:32px !important;
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .regie-console-hero {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-console-hero {
   min-height:0;
   margin:0 0 10px;
   padding:10px 12px;
@@ -1077,24 +1077,24 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:#07140b !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .regie-console-title {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-console-title {
   display:flex;
   flex-wrap:wrap;
   gap:8px 15px;
   padding-bottom:7px;
   border-bottom:1px solid var(--hg-border);
 }
-.panem-terminal-station .panem-program-content .regie-console-title strong {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-console-title strong {
   color:var(--hg-green-bright) !important;
   font:700 12px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .regie-instruments {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-instruments {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:0;
   margin-top:8px;
 }
-.panem-terminal-station .panem-program-content .regie-instrument {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-instrument {
   min-width:0;
   padding:6px 8px;
   border:0 !important;
@@ -1102,13 +1102,13 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-radius:0 !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .regie-instrument strong {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-instrument strong {
   color:var(--hg-green-bright) !important;
   font:700 16px "Courier New",monospace !important;
 }
-.panem-terminal-station .panem-program-content .regie-instrument :is(span,small) { color:var(--hg-green-dim) !important; font-size:7px; }
-.panem-terminal-station .panem-program-content .regie-control-board,
-.panem-terminal-station .panem-program-content .regie-picture-board {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-instrument :is(span,small) { color:var(--hg-green-dim) !important; font-size:7px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-control-board,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-picture-board {
   margin:8px 0;
   padding:8px 10px !important;
   border:1px solid var(--hg-border) !important;
@@ -1116,7 +1116,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content .settings-row {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .settings-row {
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(130px,220px);
   align-items:center;
@@ -1127,13 +1127,13 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   color:var(--hg-green) !important;
   background:transparent !important;
 }
-.panem-terminal-station .panem-program-content .settings-row strong { color:var(--hg-green-bright) !important; font-size:10px; }
-.panem-terminal-station .panem-program-content .settings-row p { margin:3px 0; color:var(--hg-green-dim) !important; font-size:8px !important; }
-.panem-terminal-station .panem-program-content .setting-value { color:var(--hg-amber) !important; font:700 10px "Courier New",monospace !important; }
-.panem-terminal-station .panem-program-content .theme-choice,
-.panem-terminal-station .panem-program-content .theme-choice.selected,
-.panem-terminal-station .panem-program-content .theme-preview,
-.panem-terminal-station .panem-program-content .appearance-block {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .settings-row strong { color:var(--hg-green-bright) !important; font-size:10px; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .settings-row p { margin:3px 0; color:var(--hg-green-dim) !important; font-size:8px !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .setting-value { color:var(--hg-amber) !important; font:700 10px "Courier New",monospace !important; }
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .theme-choice,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .theme-choice.selected,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .theme-preview,
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .appearance-block {
   border:1px solid var(--hg-border) !important;
   border-radius:0 !important;
   color:var(--hg-green) !important;
@@ -1142,26 +1142,26 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 }
 
 /* Portraits et vidéos gardent leur fonction illustrative, en monochrome de terminal. */
-.panem-terminal-station .panem-program-content img {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content img {
   border-radius:0 !important;
   box-shadow:none !important;
   filter:grayscale(.82) sepia(.14) contrast(1.08);
 }
-.panem-terminal-station .panem-program-content video {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content video {
   max-width:100%;
   border-radius:0 !important;
   filter:grayscale(.76) sepia(.12) contrast(1.1);
 }
-.panem-terminal-station .panem-program-content :is(.archive-film-video,.district-receiver-screen video,.arena-opening-video,.national-switchboard-static) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-film-video,.district-receiver-screen video,.arena-opening-video,.national-switchboard-static) {
   object-fit:cover;
   object-position:center;
 }
-.panem-terminal-station .panem-program-content :is(.archive-station-seal img,.district-frequency-seal,.reaping-district-seal,.winner-seal) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-station-seal img,.district-frequency-seal,.reaping-district-seal,.winner-seal) {
   object-fit:contain !important;
 }
 
 /* Fiches, tableaux, listes et éléments de détail : lignes de registre au lieu de cartes arrondies. */
-.panem-terminal-station .panem-program-content :is(
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(
   .archive-ledger-rule,.archive-program,.district-frequency,.reaping-roster-line,
   .reaping-frame-lower,.arena-asset-row,.arena-weather-history,.alliance-row,
   .survivor-item,.survivor-inventory,.sponsor-gift-shelf,.sponsor-gift-shelf-heading,
@@ -1171,19 +1171,19 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-radius:0 !important;
   box-shadow:none !important;
 }
-.panem-terminal-station .panem-program-content :is(table) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(table) {
   width:100%;
   border-collapse:collapse;
   color:var(--hg-green);
   background:#030a06;
   font:10px/1.4 "Courier New",monospace;
 }
-.panem-terminal-station .panem-program-content :is(th,td) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(th,td) {
   padding:6px 8px;
   border:1px solid var(--hg-border);
   text-align:left;
 }
-.panem-terminal-station .panem-program-content th {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content th {
   color:var(--hg-amber);
   background:#0b190e;
   text-transform:uppercase;
@@ -1256,64 +1256,64 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 
 /* Petits écrans : même terminal, densité ajustée et commandes tactiles conservées. */
 @media (max-width:760px) {
-  .panem-terminal-station .panem-program-content { font-size:11px !important; }
-  .panem-terminal-station .panem-program-content [data-terminal-program] { padding:29px 8px 22px; }
-  .panem-terminal-station .panem-program-content [data-terminal-program]::before { left:8px; right:8px; font-size:7px; }
-  .panem-terminal-station .panem-program-content .hunger-games-workspace-nav {
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content { font-size:11px !important; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program] { padding:29px 8px 22px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program]::before { left:8px; right:8px; font-size:7px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav {
     flex-wrap:nowrap;
     justify-content:flex-start;
     overflow-x:auto;
     padding:0 3px;
   }
-  .panem-terminal-station .panem-program-content .hunger-games-workspace-nav button {
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .hunger-games-workspace-nav button {
     flex:0 0 auto;
     min-height:42px;
     padding:6px 8px;
     font-size:8px !important;
   }
-  .panem-terminal-station .panem-program-content :is(.archive-station,.district-broadcast-station,.reaping-broadcast-studio,.arena-live-studio,.multiplayer-content,.capitol-regie-studio) {
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-station,.district-broadcast-station,.reaping-broadcast-studio,.arena-live-studio,.multiplayer-content,.capitol-regie-studio) {
     max-width:none;
     padding-right:8px !important;
     padding-left:8px !important;
   }
-  .panem-terminal-station .panem-program-content .archive-station {
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-station {
     grid-template-columns:minmax(0,1fr);
     grid-template-areas:"masthead" "film" "ledger" "guide" "footer";
   }
-  .panem-terminal-station .panem-program-content .archive-ledger-numbers { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .panem-terminal-station .panem-program-content .district-tuning-console { grid-template-columns:minmax(0,1fr); }
-  .panem-terminal-station .panem-program-content .district-frequency-bank {
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-ledger-numbers { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-tuning-console { grid-template-columns:minmax(0,1fr); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency-bank {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-items:start;
   }
-  .panem-terminal-station .panem-program-content .district-frequency-heading { grid-column:1/-1; }
-  .panem-terminal-station .panem-program-content .district-frequency { grid-template-columns:20px 16px minmax(0,1fr); min-height:38px; }
-  .panem-terminal-station .panem-program-content .district-frequency > i { display:none; }
-  .panem-terminal-station .panem-program-content .district-receiver-screen { height:clamp(135px,28vh,195px); }
-  .panem-terminal-station .panem-program-content .reaping-poster { grid-template-columns:minmax(0,1fr); }
-  .panem-terminal-station .panem-program-content .reaping-feature { grid-template-columns:62px minmax(0,1fr); }
-  .panem-terminal-station .panem-program-content .reaping-feature-portrait { width:60px; height:72px; }
-  .panem-terminal-station .panem-program-content .reaping-contact-sheet { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .panem-terminal-station .panem-program-content .reaping-contact-frame { grid-template-rows:18px 95px auto; }
-  .panem-terminal-station .panem-program-content :is(.simulation-preflight,.simulation-columns) { grid-template-columns:minmax(0,1fr); }
-  .panem-terminal-station .panem-program-content .simulation-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .panem-terminal-station .panem-program-content .national-switchboard { grid-template-columns:minmax(0,1fr) auto; }
-  .panem-terminal-station .panem-program-content .national-switchboard-core { grid-column:1; grid-row:2; }
-  .panem-terminal-station .panem-program-content .network-control-bank { grid-template-columns:minmax(0,1fr); }
-  .panem-terminal-station .panem-program-content .regie-instruments { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .panem-terminal-station .panem-program-content .settings-row { grid-template-columns:minmax(0,1fr); gap:5px; }
-  .panem-terminal-station .panem-program-content .reaping-casting-heading,
-  .panem-terminal-station .panem-program-content .page-heading { flex-wrap:wrap; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency-heading { grid-column:1/-1; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency { grid-template-columns:20px 16px minmax(0,1fr); min-height:38px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-frequency > i { display:none; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .district-receiver-screen { height:clamp(135px,28vh,195px); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-poster { grid-template-columns:minmax(0,1fr); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature { grid-template-columns:62px minmax(0,1fr); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-feature-portrait { width:60px; height:72px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-sheet { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame { grid-template-rows:18px 95px auto; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.simulation-preflight,.simulation-columns) { grid-template-columns:minmax(0,1fr); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .simulation-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard { grid-template-columns:minmax(0,1fr) auto; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-core { grid-column:1; grid-row:2; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .network-control-bank { grid-template-columns:minmax(0,1fr); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .regie-instruments { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .settings-row { grid-template-columns:minmax(0,1fr); gap:5px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-casting-heading,
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .page-heading { flex-wrap:wrap; }
   body:has(.panem-terminal-station) .form-grid { grid-template-columns:minmax(0,1fr); }
   body:has(.panem-terminal-station) .form-grid .field-wide { grid-column:auto; }
   body:has(.panem-terminal-station) .editor-identity { align-items:flex-start; }
 }
 
 @media (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
-  .panem-terminal-station .panem-program-content [data-terminal-program] { padding-top:28px; }
-  .panem-terminal-station .panem-program-content .archive-film-reel,
-  .panem-terminal-station .panem-program-content .arena-broadcast-opening { max-height:135px; }
-  .panem-terminal-station .panem-program-content .reaping-contact-frame { grid-template-rows:16px 70px auto; }
-  .panem-terminal-station .panem-program-content :is(.panel-card,.simulation-launch-card,.simulation-rules-card,.simulation-command-panel) { padding:8px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content [data-terminal-program] { padding-top:28px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .archive-film-reel,
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-broadcast-opening { max-height:135px; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .reaping-contact-frame { grid-template-rows:16px 70px auto; }
+  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.panel-card,.simulation-launch-card,.simulation-rules-card,.simulation-command-panel) { padding:8px; }
 }

@@ -1188,7 +1188,6 @@ export default function Home() {
                       style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}
                       onClick={() => setSelectedDistrict(profile.district)} aria-pressed={selectedDistrict === profile.district}>
                       <b>{String(profile.district).padStart(2, "0")}</b>
-                      <img className="district-frequency-seal" src={profile.emblem} alt="" />
                       <span><strong>{profile.industry}</strong><small>{profile.signal}</small></span>
                       <i>{String(occupied).padStart(2, "0")}</i>
                     </button>
@@ -1197,19 +1196,11 @@ export default function Home() {
               </div>
               <div className="district-receiver">
                 <div className="district-receiver-top"><span>DOSSIER LOCAL · SECTEUR {String(selectedDistrict).padStart(2, "0")}</span><span><i /> DONNÉES LOCALES</span></div>
-                <div className="district-receiver-screen">
-                  {selectedDistrict === 12 ? (
-                    <video src="/media/panem/district-12-ruins.mp4" autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata" />
-                  ) : (
-                    <img src={"/media/panem/district-" + String(selectedDistrict).padStart(2, "0") + ".webp"} alt={selectedDistrictProfile.landscape} />
-                  )}
-                  <div className="district-receiver-image-shade" />
-                  <div className="district-receiver-image-title"><small>TRANSMISSION TERRITORIALE · PANEM</small><strong>DISTRICT {String(selectedDistrict).padStart(2, "0")}</strong><span>{selectedDistrictProfile.industry}</span></div>
-                  <span className="district-receiver-timecode">REC · 00:50:{String(selectedDistrict).padStart(2, "0")}</span>
+                <div className="district-receiver-screen district-receiver-number-screen" aria-label={"District " + selectedDistrict}>
+                  <strong>{String(selectedDistrict).padStart(2, "0")}</strong>
                 </div>
                 <div className="district-receiver-information">
                   <div className="district-receiver-heading">
-                    <span className="district-receiver-symbol"><img src={selectedDistrictProfile.emblem} alt={"Emblème du district " + selectedDistrict} /></span>
                     <div><span className="eyebrow">DOSSIER TERRITORIAL · {selectedDistrictProfile.signal}</span><h2>{selectedDistrictProfile.landscape}</h2><p>{selectedDistrictProfile.description}</p><small className="district-pantone-label">IDENTITÉ CHROMATIQUE OFFICIELLE · PANTONE {selectedDistrictProfile.pantoneCode} · {selectedDistrictProfile.pantoneName}</small></div>
                   </div>
                   <div className="district-receiver-metrics">
@@ -1285,7 +1276,6 @@ export default function Home() {
 
             <div className="reaping-contact-sheet tribute-terminal-list" aria-label="Liste des tributs">
               {visibleTributes.map((tribute) => {
-                const profile = getDistrictProfile(tribute.district);
                 return (
                   <button
                     className="reaping-contact-frame tribute-terminal-row"
@@ -1297,10 +1287,10 @@ export default function Home() {
                     <span className="tribute-terminal-portrait">
                       {tribute.portrait
                         ? <img src={tribute.portrait} alt="" />
-                        : <img src={profile.emblem} alt="" />}
+                        : <span className="tribute-terminal-district-number">{String(tribute.district).padStart(2, "0")}</span>}
                     </span>
                     <strong className="tribute-terminal-name">{tribute.name || "SANS NOM"}</strong>
-                    <span className="tribute-terminal-district">DISTRICT {String(tribute.district).padStart(2, "0")}</span>
+                    <span className="tribute-terminal-district">{tribute.portrait ? "DISTRICT " + String(tribute.district).padStart(2, "0") : "DISTRICT"}</span>
                     <span className={tribute.selectedForGame ? "tribute-terminal-state is-selected" : "tribute-terminal-state"}>
                       {tribute.selectedForGame ? "RETENU" : "RÉSERVE"}
                     </span>
@@ -1520,7 +1510,7 @@ export default function Home() {
                       const inventoryCount = status?.sponsorItems.length ?? 0;
                       return (
                         <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
-                          <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <img className="sponsor-district-seal" src={getDistrictProfile(tribute.district).emblem} alt="" />}</span>
+                          <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span className="sponsor-district-number">{String(tribute.district).padStart(2, "0")}</span>}</span>
                           <strong>{tribute.name}</strong>
                           <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>
                           <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift ? "Toucher pour envoyer" : "Aucun cadeau abordable"}</em>
@@ -1840,10 +1830,8 @@ export default function Home() {
           <div className="crt-vignette" aria-hidden="true" />
         </section>
       )}
-      </PanemTerminalShell>
-
       {draft && (
-        <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
+        <div className="modal-backdrop panem-terminal-editor-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setDraft(null); }}>
           <section className="editor-modal" data-district={draft.district} style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties} role="dialog" aria-modal="true" aria-labelledby="editor-title">
             <div className="modal-header">
               <div><span className="eyebrow">{isPlayer ? "TON PERSONNAGE · INSCRIPTION MULTIJOUEUR" : "ARCHIVE PANEM · DISTRICT " + String(draft.district).padStart(2, "0")}</span><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
@@ -1918,6 +1906,8 @@ export default function Home() {
           </section>
         </div>
       )}
+      </PanemTerminalShell>
+
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
 
     </>

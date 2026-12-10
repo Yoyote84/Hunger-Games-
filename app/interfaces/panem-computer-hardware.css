@@ -414,3 +414,126 @@
   .panem-terminal-station .panem-program-content .tribute-terminal-arrow { grid-column:4; grid-row:1 / span 2; }
   .panem-terminal-station .panem-program-content .tribute-terminal-portrait { grid-column:1; grid-row:1 / span 2; width:28px; height:32px; }
 }
+
+
+/* Districts: les numéros remplacent les sceaux et les images territoriales. */
+.panem-terminal-station .district-frequency {
+  grid-template-columns:32px minmax(0,1fr) 22px !important;
+}
+.panem-terminal-station .district-frequency > b {
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  border:1px solid var(--hg-border-strong);
+  color:var(--hg-green-bright);
+  background:#030a06;
+  font:700 11px/1 "Courier New",monospace;
+}
+.panem-terminal-station .district-frequency.selected > b {
+  color:#071109;
+  background:var(--hg-green);
+  border-color:var(--hg-green);
+}
+.panem-terminal-station .district-receiver-screen.district-receiver-number-screen {
+  display:grid;
+  place-items:center;
+  min-height:clamp(150px,22vh,220px);
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border:1px solid var(--hg-border-strong);
+  background:
+    repeating-linear-gradient(0deg,rgba(170,205,133,.04) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at center,rgba(92,132,73,.18),transparent 68%),
+    #020805;
+}
+.panem-terminal-station .district-receiver-number-screen > strong {
+  color:#d5e4bd;
+  font:700 clamp(80px,14vw,160px)/1 "Courier New",monospace;
+  letter-spacing:.06em;
+  text-shadow:0 0 12px rgba(183,218,143,.35);
+}
+.panem-terminal-station .district-receiver-heading {
+  display:block;
+}
+.panem-terminal-station .district-receiver-symbol,
+.panem-terminal-station .district-frequency-seal,
+.panem-terminal-station .sponsor-district-seal {
+  display:none !important;
+}
+
+/* Remplacement des emblèmes de district dans les listes par un numéro lisible. */
+.panem-terminal-station .tribute-terminal-district-number {
+  display:grid;
+  width:100%;
+  height:100%;
+  place-items:center;
+  color:#d5e4bd;
+  background:#030a06;
+  font:700 11px/1 "Courier New",monospace;
+  letter-spacing:.03em;
+}
+.panem-terminal-station .sponsor-map-pin .sponsor-district-number {
+  display:grid;
+  width:100%;
+  height:100%;
+  place-items:center;
+  color:#d5e4bd;
+  border:1px solid var(--hg-border-strong);
+  background:#030a06;
+  font:700 16px/1 "Courier New",monospace;
+}
+
+/* La fiche de personnage est une fenêtre du tube cathodique, jamais une fenêtre du navigateur. */
+.panem-terminal-station .panem-computer-viewport {
+  position:relative;
+}
+.panem-terminal-station .panem-program-content {
+  position:static;
+  z-index:auto;
+}
+body:has(.panem-terminal-station) .panem-terminal-editor-overlay {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:80 !important;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  max-height:100%;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(6px,1.4vw,16px);
+  box-sizing:border-box;
+  background:rgba(0,4,2,.88) !important;
+  backdrop-filter:none !important;
+}
+body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-modal {
+  width:min(820px,100%);
+  max-width:100%;
+  max-height:100%;
+  min-height:0;
+  margin:auto;
+  border:1px solid var(--hg-border-strong) !important;
+  border-radius:0 !important;
+  color:var(--hg-green) !important;
+  background:#030a06 !important;
+  box-shadow:0 0 0 4px rgba(115,145,89,.1),0 0 24px rgba(0,0,0,.7) !important;
+}
+body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
+  min-height:0;
+  max-height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+@media (max-width:760px) {
+  body:has(.panem-terminal-station) .panem-terminal-editor-overlay {
+    padding:5px;
+  }
+  body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-modal {
+    width:100%;
+    max-height:100%;
+  }
+}

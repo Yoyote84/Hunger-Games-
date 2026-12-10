@@ -750,42 +750,6 @@ body:has(.panem-terminal-station) .editor-modal button:focus-visible,body:has(.p
   .panem-terminal-station .panem-computer-control { min-width:58px; min-height:46px; padding:3px 4px; }
 }
 
-/* Introduction plus discrète : slogan, titre et emblème réduits sans déplacer le point d'entrée. */
-.panem-terminal-station .crt-intro .crt-title-identity {
-  top:clamp(26px,10%,76px);
-  width:min(48%,560px);
-  padding:clamp(9px,1.2vw,16px) clamp(12px,1.5vw,19px);
-}
-.panem-terminal-station .crt-intro .crt-title-slogan { font-size:clamp(7px,.68vw,10px); letter-spacing:.16em; }
-.panem-terminal-station .crt-intro .crt-title-identity h1 { font-size:clamp(19px,2.7vw,35px); letter-spacing:.08em; }
-.panem-terminal-station .crt-intro .crt-title-ornament { margin:7px 0; }
-.panem-terminal-station .crt-intro .crt-title-footer { font-size:6px; letter-spacing:.12em; }
-.panem-terminal-station .crt-intro .crt-entry-image-button {
-  width:clamp(72px,8vw,112px);
-  padding:4px;
-  border:0 !important;
-  border-radius:50% !important;
-  outline:0 !important;
-  background:transparent !important;
-  -webkit-tap-highlight-color:transparent;
-}
-.panem-terminal-station .crt-intro .crt-entry-image-button:focus,
-.panem-terminal-station .crt-intro .crt-entry-image-button:focus-visible,
-.panem-terminal-station .crt-intro .crt-entry-image-button:active {
-  outline:0 !important;
-  border:0 !important;
-  box-shadow:none !important;
-}
-.panem-terminal-station .crt-intro .crt-entry-image-button::before { border-radius:50%; }
-.panem-terminal-station .crt-intro .crt-entry-image { display:block; width:100%; height:100%; object-fit:contain; }
-@media (max-width:760px) {
-  .panem-terminal-station .crt-intro .crt-title-identity { top:8%; width:min(80%,420px); left:7%; padding:9px 12px; }
-  .panem-terminal-station .crt-intro .crt-title-slogan { font-size:7px; }
-  .panem-terminal-station .crt-intro .crt-title-identity h1 { font-size:clamp(18px,5vw,27px); }
-  .panem-terminal-station .crt-intro .crt-entry-image-button { width:clamp(66px,18vw,92px); left:7%; }
-  .panem-terminal-station .crt-intro .crt-title-footer { font-size:5px; }
-}
-
 /* Les vidéos utilisent exactement la surface intérieure du tube, sans étirement ni cadre rapporté. */
 .panem-terminal-station .crt-intro .crt-broadcast,
 .panem-terminal-station .crt-intro .crt-title-screen {

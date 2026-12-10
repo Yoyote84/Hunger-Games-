@@ -197,10 +197,51 @@ for (const style of ["tribute-terminal-list", "tribute-terminal-row", "tribute-t
   if (!tributeHardwareStyles.includes(style)) errors.push("Style minimal de la rubrique Tributs absent (" + style + ").");
 }
 
+
+if (terminalStyles.includes("Introduction plus discrète") ||
+    terminalStyles.includes("font-size:clamp(19px,2.7vw,35px)") ||
+    terminalStyles.includes("width:min(48%,560px)")) {
+  errors.push("Les tailles réduites de l'introduction n'ont pas été retirées.");
+}
+if (!terminalGameStyles.includes(".panem-terminal-station:not(:has(.crt-intro))")) {
+  errors.push("Le thème terminal des pages ne doit pas réduire les polices de l'introduction.");
+}
+const districtsStart = page.indexOf('activeTab === "districts" && (');
+const districtsEnd = page.indexOf('activeTab === "tributes"', districtsStart);
+const districtsMarkup = page.slice(districtsStart, districtsEnd);
+if (districtsMarkup.includes("district-frequency-seal") ||
+    districtsMarkup.includes("selectedDistrictProfile.emblem") ||
+    districtsMarkup.includes("district-12-ruins.mp4") ||
+    districtsMarkup.includes('"/media/panem/district-"')) {
+  errors.push("Les photos et emblèmes des districts doivent être remplacés par leurs numéros.");
+}
+if (!districtsMarkup.includes("district-receiver-number-screen") ||
+    !districtsMarkup.includes("String(selectedDistrict).padStart(2, \"0\")")) {
+  errors.push("Le numéro du district sélectionné doit remplacer sa photographie.");
+}
+if (!tributeMarkup.includes("tribute-terminal-district-number") ||
+    tributeMarkup.includes("profile.emblem")) {
+  errors.push("La liste des tributs doit afficher un numéro, pas un emblème de district.");
+}
+if (page.includes("sponsor-district-seal") ||
+    !page.includes("sponsor-district-number")) {
+  errors.push("La carte des sponsors doit utiliser le numéro du district à la place du sceau.");
+}
+const editorOverlayIndex = page.indexOf('className="modal-backdrop panem-terminal-editor-overlay"');
+const shellCloseIndex = page.indexOf("</PanemTerminalShell>");
+if (editorOverlayIndex < 0 || shellCloseIndex < 0 || editorOverlayIndex > shellCloseIndex) {
+  errors.push("La fiche de création doit être rendue à l'intérieur du PC.");
+}
+if (!hardwareStyles.includes(".panem-terminal-editor-overlay") ||
+    !hardwareStyles.includes("position:absolute !important") ||
+    !hardwareStyles.includes("panem-computer-viewport")) {
+  errors.push("La fenêtre de création doit être contrainte à l'écran cathodique.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : rubrique Tributs simplifiée et actions de gestion conservées.");
+  console.log("Contrôle réussi : introduction originale restaurée, districts numérotés et fiche de tribut intégrée au tube CRT.");
 }
