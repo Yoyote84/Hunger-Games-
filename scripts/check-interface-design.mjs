@@ -512,7 +512,7 @@ for (const tab of terminalScreenTabs) {
     errors.push("Écran terminal absent du parcours de navigation : " + tab + ".");
   }
 }
-if (!multiplayer.includes('className="multiplayer-content"')) {
+if (!multiplayer.includes("multiplayer-content")) {
   errors.push("Le programme multijoueur n'est pas intégré à la surface terminal.");
 }
 for (const subView of [
@@ -551,12 +551,13 @@ for (const styleToken of [
   }
 }
 if (!unifiedTerminalStyles.includes(".panem-terminal-station:has(.panem-home-panel) .panem-computer-viewport") ||
-    !unifiedTerminalStyles.includes("background:#020704 !important")) {
-  errors.push("L'écran d'accueil doit rester noir pendant que les autres rubriques passent au bleu.");
+    !unifiedTerminalStyles.includes("#123b73 !important") ||
+    unifiedTerminalStyles.includes("background:#020704 !important")) {
+  errors.push("L'écran d'accueil et les rubriques doivent partager le même fond bleu.");
 }
-if (!unifiedTerminalStyles.includes("background:var(--terminal-unified-phosphor) !important") ||
-    !unifiedTerminalStyles.includes("-webkit-text-fill-color:var(--terminal-unified-ink) !important")) {
-  errors.push("La sélection inversée doit rester lisible dans tous les onglets et sous-onglets.");
+if (!unifiedTerminalStyles.includes("background:var(--terminal-gold) !important") ||
+    !unifiedTerminalStyles.includes("-webkit-text-fill-color:#2c271f !important")) {
+  errors.push("La sélection dorée doit rester lisible dans tous les onglets et sous-onglets.");
 }
 
 
