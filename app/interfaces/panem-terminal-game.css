@@ -1393,20 +1393,14 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   background: #000;
 }
 
-/* Le sceau conserve son dessin doré : seule sa plaque vert olive est rendue transparente. */
-.crt-filter-definitions {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
+/* Utiliser le PNG Panema d'origine tel quel :
+   ne pas recalculer son canal alpha, ne pas appliquer de filtre ni d'ombre au dessin. */
 .intro-screen.crt-intro .crt-entry-image-button,
 .intro-screen.crt-intro .crt-entry-image-button::before {
   background: transparent !important;
 }
 .intro-screen.crt-intro .crt-entry-image {
-  filter: url(#crt-remove-green-emblem-background) !important;
+  filter: none !important;
   background: transparent !important;
 }
 
@@ -1419,9 +1413,9 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   padding: 9px 13px 10px 14px !important;
 }
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-slogan {
-  font-size: clamp(8px, .95vw, 12px) !important;
-  line-height: 1.42 !important;
-  letter-spacing: .12em !important;
+  font-size: clamp(11px, 1.55vw, 19px) !important;
+  line-height: 1.48 !important;
+  letter-spacing: .11em !important;
 }
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-title-ornament {
   width: min(150px, 42%) !important;
@@ -1452,7 +1446,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 }
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image,
 .panem-terminal-station .panem-program-content .crt-intro .crt-title-screen .crt-entry-image-button:hover .crt-entry-image {
-  filter: url(#crt-remove-green-emblem-background) !important;
+  filter: none !important;
   transform: none !important;
   image-rendering: auto;
 }

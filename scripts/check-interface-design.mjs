@@ -265,11 +265,15 @@ if (!terminalGameStyles.includes("white-space: nowrap !important") ||
     !terminalGameStyles.includes("top: 64% !important")) {
   errors.push("Le titre et le sceau du verrouillage doivent être lisibles et visibles dans le tube 4:3.");
 }
-if (!page.includes("48 -48 0 0 1") ||
-    page.includes("8 -8 0 0 -0.25") ||
-    !terminalGameStyles.includes("filter: url(#crt-remove-green-emblem-background) !important") ||
-    terminalGameStyles.includes("drop-shadow(0 0 9px rgba(255, 215, 151, .16)) !important")) {
-  errors.push("Le masque du sceau doit retirer uniquement le fond vert sans effacer les détails sombres ni flouter le dessin.");
+if (!page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
+    page.includes("crt-remove-green-emblem-background") ||
+    page.includes("crt-filter-definitions") ||
+    terminalGameStyles.includes("crt-remove-green-emblem-background")) {
+  errors.push("Le sceau doit utiliser le PNG d'origine sans filtre qui écrase sa transparence native.");
+}
+if (!terminalGameStyles.includes("font-size: clamp(11px, 1.55vw, 19px) !important") ||
+    !terminalGameStyles.includes("line-height: 1.48 !important")) {
+  errors.push("Le slogan du verrouillage doit rester bien lisible dans le tube 4:3.");
 }
 if (globalStyles.includes("crt-title-entry-anchor") ||
     globalStyles.includes("--crt-entry-anchor-left")) {
