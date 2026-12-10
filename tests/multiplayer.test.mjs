@@ -4,6 +4,7 @@ import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 const client = await read("../components/MultiplayerPanel.tsx");
+const page = await read("../app/page.tsx");
 const schema = await read("../supabase/migrations/20261208000000_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
 const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
@@ -59,4 +60,15 @@ test("les RPC privilégiées sont isolées dans private et les archives restent 
   assert.match(privileged, /security invoker/i);
   assert.match(history, /create table if not exists public\.hg_room_history/i);
   assert.match(history, /using \(private\.is_hg_room_member\(room_id\)\)/i);
+});
+
+
+test("les joueurs et organisateurs peuvent réutiliser les fiches Solo sans déplacer les originaux", () => {
+  assert.match(page, /availableSavedTributes=\{soloTributesForMultiplayer\}/);
+  assert.match(page, /restoredWithBiographies\.unassignedTributes/);
+  assert.match(client, /availableSavedTributes\.map\(\(tribute\)/);
+  assert.match(client, /registerSavedTributeAsPlayer/);
+  assert.match(client, /addSavedTributeToRoster/);
+  assert.match(client, /registerPlayerTribute\(game, \{ \.\.\.selected, selectedForGame: true \}\)/);
+  assert.match(client, /fiche d'origine reste intacte/i);
 });

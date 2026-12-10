@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createInitialGame, createMultiplayerRoomGame, GameMode, GameState, getGameStorageKey, STORAGE_KEY, Tribute, parseGame } from "@/lib/model";
+import { createInitialGame, createMultiplayerRoomGame, GameMode, GameState, getGameStorageKey, registerPlayerTribute, STORAGE_KEY, Tribute, parseGame } from "@/lib/model";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 export interface MultiplayerSession {
@@ -45,6 +45,7 @@ interface Props {
   active: boolean;
   mode: GameMode;
   game: GameState;
+  availableSavedTributes: Tribute[];
   onGameState: (game: GameState) => void;
   onSessionChange: (session: MultiplayerSession | null) => void;
   onMentorDistrict: (district: number | null) => void;
@@ -63,13 +64,14 @@ function formatHistoryTimestamp(value: string): string {
     : new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-export default function MultiplayerPanel({ active, mode, game, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onCreateTribute }: Props) {
+export default function MultiplayerPanel({ active, mode, game, availableSavedTributes, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onCreateTribute }: Props) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [roomName, setRoomName] = useState("Les Jeux de Panem");
   const [roomCodeInput, setRoomCodeInput] = useState("");
   const [joinRole, setJoinRole] = useState<"joueur" | "spectateur">("joueur");
+  const [selectedSavedTributeId, setSelectedSavedTributeId] = useState("");
   const [session, setSession] = useState<MultiplayerSession | null>(null);
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [sponsorRequests, setSponsorRequests] = useState<SponsorRequest[]>([]);
@@ -82,7 +84,11 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
   const activeRoomId = session?.roomId ?? null;
   const callbacks = useRef({ onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute });
   useEffect(() => { callbacks.current = { onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute }; }, [onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute]);
-  useEffect(() => { importedTributes.current.clear(); processedRequests.current.clear(); }, [activeRoomId]);
+  useEffect(() => {
+    importedTributes.current.clear();
+    processedRequests.current.clear();
+    setSelectedSavedTributeId("");
+  }, [activeRoomId]);
 
   const refreshHistory = useCallback(async (supabase: SupabaseClient, roomId: string) => {
     const { data, error } = await supabase.from("hg_room_history")
@@ -293,6 +299,54 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     return () => window.clearTimeout(timer);
   }, [game, session]);
 
+  async function registerSavedTributeAsPlayer() {
+    if (!session || session.role !== "joueur" || busy) return;
+    if (game.simulation) {
+      setMessage("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
+      return;
+    }
+    const selected = availableSavedTributes.find((tribute) => tribute.id === selectedSavedTributeId);
+    if (!selected) {
+      setMessage("Choisis d'abord un personnage dans ton registre Solo.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const tribute = { ...selected, selectedForGame: true };
+      const { error } = await session.client.rpc("submit_hg_tribute", {
+        p_room_id: session.roomId,
+        p_tribute: tribute
+      });
+      if (error) throw error;
+      callbacks.current.onOwnTribute(tribute);
+      setMessage("« " + tribute.name + " » est inscrit dans cette édition. La fiche d'origine reste intacte dans ton registre Solo.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Impossible d'inscrire ce personnage Solo dans l'édition.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function addSavedTributeToRoster() {
+    if (!session || session.role !== "organisateur") return;
+    if (game.simulation) {
+      setMessage("Le roster est verrouillé : les Jeux ont déjà commencé.");
+      return;
+    }
+    const selected = availableSavedTributes.find((tribute) => tribute.id === selectedSavedTributeId);
+    if (!selected) {
+      setMessage("Choisis d'abord un personnage dans ton registre Solo.");
+      return;
+    }
+    try {
+      const next = registerPlayerTribute(game, { ...selected, selectedForGame: true });
+      callbacks.current.onGameState(next);
+      setMessage("« " + selected.name + " » a été ajouté au roster. La fiche d'origine reste intacte dans ton registre Solo.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Impossible d'ajouter ce personnage au roster.");
+    }
+  }
+
   async function leaveRoom() {
     if (!session) return;
     const wasOrganizer = session.role === "organisateur";
@@ -423,9 +477,39 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
             </>
           )}
         </section>
-        {session.role==="joueur" && <div className="multiplayer-tribute-form"><h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Crée ton personnage"}</h3><p>Chaque joueur possède sa propre fiche : portrait, âge, district, pronoms, description, statistiques, traits et relations. Elle sera synchronisée avec la liste des tributs de l'organisateur.</p>{game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé. Tu pourras créer un personnage dans une nouvelle partie.</p> : <button className="button button-primary" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer mon personnage"}</button>}</div>}
+        {session.role === "joueur" && <div className="multiplayer-tribute-form">
+          <h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Choisis ton personnage"}</h3>
+          <p>Tu peux réutiliser une fiche du registre Solo — personnage du district ou tribut en réserve. Une copie est inscrite dans cette édition ; la fiche d'origine n'est ni déplacée ni modifiée.</p>
+          {ownMember?.tribute && <p className="multiplayer-message" role="status">Personnage actuellement inscrit : <strong>{ownMember.tribute.name}</strong>.</p>}
+          {game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé.</p> : <>
+            {availableSavedTributes.length > 0 ? <>
+              <label className="multiplayer-field">Personnage enregistré dans Solo
+                <select value={selectedSavedTributeId} onChange={(event) => setSelectedSavedTributeId(event.target.value)} disabled={busy}>
+                  <option value="">Choisir un personnage…</option>
+                  {availableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
+                </select>
+              </label>
+              <button className="button button-outline" type="button" onClick={() => void registerSavedTributeAsPlayer()} disabled={busy || !selectedSavedTributeId}>Inscrire ce personnage Solo</button>
+            </> : <p className="multiplayer-message">Aucun personnage n'est encore enregistré dans ton Solo. Tu peux en créer un ci-dessous.</p>}
+            <button className="button button-primary" type="button" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer un nouveau personnage"}</button>
+          </>}
+        </div>}
+        {session.role === "organisateur" && <div className="multiplayer-tribute-form">
+          <h3>Compléter le roster depuis Solo</h3>
+          <p>Ajoute à cette édition des personnages de ton registre Solo ou de ta réserve. Chaque ajout est une copie propre à la partie ; les fiches originales restent dans Solo.</p>
+          {game.simulation ? <p className="multiplayer-message" role="status">Le roster est verrouillé : les Jeux ont déjà commencé.</p> : availableSavedTributes.length > 0 ? <>
+            <label className="multiplayer-field">Personnage à ajouter
+              <select value={selectedSavedTributeId} onChange={(event) => setSelectedSavedTributeId(event.target.value)}>
+                <option value="">Choisir un personnage…</option>
+                {availableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
+              </select>
+            </label>
+            <button className="button button-outline" type="button" onClick={addSavedTributeToRoster} disabled={!selectedSavedTributeId}>Ajouter au roster de l'édition</button>
+          </> : <p className="multiplayer-message">Aucun personnage n'est enregistré dans ton Solo pour le moment.</p>}
+          <p className="multiplayer-message">Tu assures la régie de cette édition. Tu peux la mettre de côté sans supprimer la salle ni son historique.</p>
+          <button className="button button-outline" onClick={()=>void leaveRoom()}>Interrompre cette liaison (archives conservées)</button>
+        </div>}
         {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter cette partie sur cet appareil</button>}
-        {session.role === "organisateur" && <div className="multiplayer-tribute-form"><p className="multiplayer-message">Tu assures la régie de cette édition. Tu peux mettre cette session de côté sans supprimer la salle ni son historique.</p><button className="button button-outline" onClick={()=>void leaveRoom()}>Interrompre cette liaison (archives conservées)</button></div>}
       </section>
     </>}
     {message&&<p className="multiplayer-message" role="status">{message}</p>}

@@ -144,13 +144,101 @@ test("seul le personnage personnel éligible entre dans Commémoration et une é
     eliminatedTributeId: player.id,
     createdAt: "2026-12-10T12:00:00.000Z"
   };
-  const eliminated = { ...simulation, events: [...simulation.events, event] };
+  const eliminated = {
+    ...simulation,
+    roster: simulation.roster.map((entry) => entry.tributeId === player.id ? { ...entry, alive: false } : entry),
+    events: [...simulation.events, event]
+  };
   const memorial = recordEliminationInMemorial([], eliminated, player.id);
   assert.equal(memorial.length, 1);
   assert.equal(memorial[0].tribute.id, player.id);
   assert.equal(memorial[0].district, player.district);
   assert.equal(recordEliminationInMemorial(memorial, eliminated, player.id).length, 1);
   assert.equal(recordEliminationInMemorial([], eliminated, npc.id).length, 0);
+});
+
+test("le tribut personnel inscrit en Multijoueur rejoint Commémoration avec sa fiche complète", () => {
+  const player = { ...playerTribute(), biography: ["Biographie conservée depuis le registre Solo."], portrait: "portrait-personnel" };
+  const opponent = { ...playerTribute(), id: "multiplayer-opponent", name: "Personnage d'un autre joueur", district: 4 };
+  const simulation = startSimulation([player, opponent], new Date("2026-12-10T12:00:00.000Z"), sequenceRandom(31), false, {
+    origin: "multijoueur"
+  });
+  const event = {
+    id: "multi-death-player",
+    definitionId: "test-elimination",
+    title: "Le canon retentit",
+    text: "Le personnage personnel est éliminé.",
+    day: 2,
+    phase: "nuit",
+    sequence: 5,
+    participantIds: [opponent.id, player.id],
+    outcome: "elimination",
+    eliminatedTributeId: player.id,
+    createdAt: "2026-12-10T12:00:00.000Z"
+  };
+  const eliminated = {
+    ...simulation,
+    roster: simulation.roster.map((entry) => entry.tributeId === player.id ? { ...entry, alive: false } : entry),
+    events: [...simulation.events, event]
+  };
+  const memorial = recordEliminationInMemorial([], eliminated, player.id, {
+    allowMultiplayer: true,
+    personalTribute: player
+  });
+  assert.equal(memorial.length, 1);
+  assert.equal(memorial[0].origin, "multijoueur");
+  assert.equal(memorial[0].tribute.portrait, "portrait-personnel");
+  assert.deepEqual(memorial[0].tribute.biography, player.biography);
+  assert.equal(recordEliminationInMemorial(memorial, eliminated, player.id, {
+    allowMultiplayer: true,
+    personalTribute: player
+  }).length, 1);
+});
+
+test("une élimination multijoueur ne rejoint pas Commémoration sans preuve que la fiche appartient au compte courant", () => {
+  const player = playerTribute();
+  const opponent = { ...playerTribute(), id: "other-account-tribute", name: "Autre joueur" };
+  const simulation = startSimulation([player, opponent], new Date(), sequenceRandom(33), false, { origin: "multijoueur" });
+  const event = {
+    id: "multi-death-other",
+    definitionId: "test-elimination",
+    title: "Le canon retentit",
+    text: "Un autre personnage est éliminé.",
+    day: 1,
+    phase: "bain_de_sang",
+    sequence: 2,
+    participantIds: [player.id, opponent.id],
+    outcome: "elimination",
+    eliminatedTributeId: opponent.id,
+    createdAt: new Date().toISOString()
+  };
+  const eliminated = {
+    ...simulation,
+    roster: simulation.roster.map((entry) => entry.tributeId === opponent.id ? { ...entry, alive: false } : entry),
+    events: [...simulation.events, event]
+  };
+  assert.deepEqual(recordEliminationInMemorial([], eliminated, opponent.id), []);
+});
+
+test("l'origine multijoueur d'une commémoration reste conservée après relecture", () => {
+  const player = playerTribute();
+  const parsed = parseGame({
+    ...createInitialGame(),
+    tributes: [],
+    memorial: [{
+      id: "room-1:owned-tribute",
+      tribute: player,
+      district: player.district,
+      simulationId: "room-1",
+      origin: "multijoueur",
+      day: 4,
+      phase: "nuit",
+      eventTitle: "Le canon retentit",
+      eventText: "Le tribut personnel est éliminé.",
+      recordedAt: "2026-12-10T12:00:00.000Z"
+    }]
+  });
+  assert.equal(parsed.memorial[0]?.origin, "multijoueur");
 });
 
 test("une simulation Créative ne peut jamais alimenter Commémoration", () => {

@@ -17,6 +17,7 @@ import {
   DISTRICT_COUNT,
   emptyTribute,
   GameState,
+  MemorialRecord,
   parseGame,
   normalizeSoloGame,
   RelationType,
@@ -39,6 +40,8 @@ type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
+
+const MULTIPLAYER_MEMORIAL_STORAGE_KEY = "hunger-games-multiplayer:personal-memorial:v1";
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -103,6 +106,8 @@ export default function Home() {
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
+  const [soloTributesForMultiplayer, setSoloTributesForMultiplayer] = useState<Tribute[]>([]);
+  const [multiplayerMemorial, setMultiplayerMemorial] = useState<MemorialRecord[]>([]);
   const gameRef = useRef(game);
   const interfaceAudioContext = useRef<AudioContext | null>(null);
   const activeGameAudioContexts = useRef<Set<AudioContext>>(new Set());
@@ -133,12 +138,33 @@ export default function Home() {
         const addBiographies = (records: Tribute[]) => records.map((tribute) => tribute.biography?.length
           ? tribute
           : { ...tribute, biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, records) });
-        setGame({
+        const restoredWithBiographies = {
           ...restored,
           tributes: addBiographies(restored.tributes),
           unassignedTributes: addBiographies(restored.unassignedTributes),
           creativeTributes: addBiographies(restored.creativeTributes)
-        });
+        };
+        setGame(restoredWithBiographies);
+        const uniqueSoloTributes = new Map<string, Tribute>();
+        [...restoredWithBiographies.tributes, ...restoredWithBiographies.unassignedTributes]
+          .filter((tribute) => tribute.name.trim())
+          .forEach((tribute) => uniqueSoloTributes.set(tribute.id, tribute));
+        setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
+      }
+
+      try {
+        const savedMultiplayerMemorial = window.localStorage.getItem(MULTIPLAYER_MEMORIAL_STORAGE_KEY);
+        if (savedMultiplayerMemorial) {
+          const rawRecords = JSON.parse(savedMultiplayerMemorial);
+          const normalized = parseGame({
+            ...createInitialGame(),
+            tributes: [],
+            memorial: Array.isArray(rawRecords) ? rawRecords : []
+          });
+          setMultiplayerMemorial(normalized.memorial);
+        }
+      } catch {
+        setNotice("Les commémorations multijoueur n'ont pas pu être lues. Les autres sauvegardes restent intactes.");
       }
 
       const savedAppearance = window.localStorage.getItem("hunger-games-appearance:v1");
@@ -160,6 +186,15 @@ export default function Home() {
     setReady(true);
     setAppearanceReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.localStorage.setItem(MULTIPLAYER_MEMORIAL_STORAGE_KEY, JSON.stringify(multiplayerMemorial));
+    } catch {
+      setNotice("Impossible de sauvegarder les commémorations multijoueur sur cet appareil.");
+    }
+  }, [ready, multiplayerMemorial]);
 
   useEffect(() => {
     setIntroVideoSrc(chooseIntroVideo());
@@ -260,6 +295,11 @@ export default function Home() {
       return;
     }
 
+    const uniqueSoloTributes = new Map<string, Tribute>();
+    [...game.tributes, ...game.unassignedTributes]
+      .filter((tribute) => tribute.name.trim())
+      .forEach((tribute) => uniqueSoloTributes.set(tribute.id, tribute));
+    setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
     setDraft(null);
     setGameMode("multijoueur");
     setActiveTab("multiplayer");
@@ -321,8 +361,36 @@ export default function Home() {
     : selectedDistrictTribute
       ? generateTributeBiography(selectedDistrictTribute, getDistrictProfile(selectedDistrictTribute.district), Math.random, game.tributes)
       : [];
-  const selectedMemorial = game.memorial.find((entry) => entry.id === selectedMemorialId) ?? null;
-  const memorialForDistrict = game.memorial.filter((entry) => entry.district === selectedMemorialDistrict);
+  const multiplayerOwnedTributes = useMemo(() => {
+    const currentSimulation = game.simulation;
+    if (!multiplayerSession || !currentSimulation || currentSimulation.origin !== "multijoueur") return [];
+    if (multiplayerSession.role === "joueur") return playerTribute ? [playerTribute] : [];
+    if (multiplayerSession.role === "organisateur") {
+      const ownedIds = new Set(soloTributesForMultiplayer.map((tribute) => tribute.id));
+      return currentSimulation.participantTributes.filter((tribute) => ownedIds.has(tribute.id));
+    }
+    return [];
+  }, [multiplayerSession, game.simulation, playerTribute, soloTributesForMultiplayer]);
+
+  useEffect(() => {
+    const currentSimulation = game.simulation;
+    if (!ready || !currentSimulation || currentSimulation.origin !== "multijoueur" || multiplayerOwnedTributes.length === 0) return;
+    setMultiplayerMemorial((current) => multiplayerOwnedTributes.reduce(
+      (records, tribute) => recordEliminationInMemorial(records, currentSimulation, tribute.id, {
+        allowMultiplayer: true,
+        personalTribute: tribute
+      }),
+      current
+    ));
+  }, [ready, game.simulation, multiplayerOwnedTributes]);
+
+  const memorialRecords = useMemo(() => {
+    const recordsById = new Map<string, MemorialRecord>();
+    [...game.memorial, ...multiplayerMemorial].forEach((record) => recordsById.set(record.id, record));
+    return Array.from(recordsById.values()).sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt));
+  }, [game.memorial, multiplayerMemorial]);
+  const selectedMemorial = memorialRecords.find((entry) => entry.id === selectedMemorialId) ?? null;
+  const memorialForDistrict = memorialRecords.filter((entry) => entry.district === selectedMemorialDistrict);
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -1042,8 +1110,12 @@ export default function Home() {
   function importPlayerTribute(tribute: Tribute) {
     try {
       const current = gameRef.current;
-      const wasAlreadyRegistered = current.tributes.some((entry) => entry.id === tribute.id);
-      const next = registerPlayerTribute(current, tribute);
+      const completeTribute = tribute.biography?.length ? tribute : {
+        ...tribute,
+        biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, current.tributes)
+      };
+      const wasAlreadyRegistered = current.tributes.some((entry) => entry.id === completeTribute.id);
+      const next = registerPlayerTribute(current, completeTribute);
       gameRef.current = next;
       setGame(next);
       setNotice(wasAlreadyRegistered
@@ -1487,12 +1559,28 @@ export default function Home() {
           active={activeTab === "multiplayer"}
           mode={gameMode}
           game={game}
+          availableSavedTributes={soloTributesForMultiplayer}
           onGameState={(next) => { gameRef.current = next; setGame(next); }}
           onSessionChange={handleMultiplayerSessionChange}
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
           onPlayerTribute={importPlayerTribute}
-          onOwnTribute={setPlayerTribute}
+          onOwnTribute={(tribute) => {
+            if (!tribute) {
+              setPlayerTribute(null);
+              return;
+            }
+            setPlayerTribute((current) => {
+              const saved = soloTributesForMultiplayer.find((entry) => entry.id === tribute.id)
+                ?? (current?.id === tribute.id ? current : undefined);
+              if (saved?.biography?.length) return { ...tribute, biography: [...saved.biography] };
+              if (tribute.biography?.length) return tribute;
+              return {
+                ...tribute,
+                biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, soloTributesForMultiplayer)
+              };
+            });
+          }}
           onCreateTribute={addTribute}
         />
 
@@ -2375,13 +2463,13 @@ export default function Home() {
         {activeTab === "memorial" && (
           <section className="content memorial-station">
             <header className="memorial-station-heading">
-              <div><span className="eyebrow">PANTHÉON DES DISTRICTS · PERSONNAGES DU JOUEUR</span><h1>Commémoration.</h1>
-                <p>Ce lieu conserve uniquement les personnages personnels du Solo classique tombés pendant les Jeux. Les adversaires générés et les personnages Créatifs n'y figurent jamais.</p></div>
-              <span className="memorial-station-total"><strong>{String(game.memorial.length).padStart(2, "0")}</strong><small>HISTOIRE(S)</small></span>
+              <div><span className="eyebrow">PANTHÉON DES DISTRICTS · PERSONNAGES PERSONNELS</span><h1>Commémoration.</h1>
+                <p>Ce lieu conserve tes personnages personnels du Solo classique et les tributs que tu as inscrits en Multijoueur. Les adversaires des autres joueurs, les adversaires générés et les personnages Créatifs n'y figurent pas.</p></div>
+              <span className="memorial-station-total"><strong>{String(memorialRecords.length).padStart(2, "0")}</strong><small>HISTOIRE(S)</small></span>
             </header>
             <nav className="memorial-district-selector" aria-label="Filtrer les commémorations par district">
               {DISTRICT_PROFILES.map((profile) => {
-                const count = game.memorial.filter((entry) => entry.district === profile.district).length;
+                const count = memorialRecords.filter((entry) => entry.district === profile.district).length;
                 return <button key={profile.district} type="button" className={selectedMemorialDistrict === profile.district ? "is-active" : ""}
                   aria-pressed={selectedMemorialDistrict === profile.district} onClick={() => { setSelectedMemorialDistrict(profile.district); setSelectedMemorialId(null); }}>
                   <strong>{String(profile.district).padStart(2, "0")}</strong><span>{count} MÉMOIRE(S)</span>
@@ -2394,7 +2482,7 @@ export default function Home() {
                 <div className="memorial-record-layout">
                   <div className="memorial-record-portrait">{selectedMemorial.tribute.portrait ? <img src={selectedMemorial.tribute.portrait} alt={"Portrait de " + selectedMemorial.tribute.name} /> : <span aria-hidden="true">♙</span>}</div>
                   <div className="memorial-record-copy">
-                    <span className="eyebrow">DOSSIER COMMÉMORATIF · DISTRICT {String(selectedMemorial.district).padStart(2, "0")}</span>
+                    <span className="eyebrow">DOSSIER COMMÉMORATIF · {selectedMemorial.origin === "multijoueur" ? "MULTIJOUEUR" : "SOLO CLASSIQUE"} · DISTRICT {String(selectedMemorial.district).padStart(2, "0")}</span>
                     <h2>{selectedMemorial.tribute.name}</h2>
                     <p className="memorial-record-meta">{selectedMemorial.tribute.age} ANS · JOUR {selectedMemorial.day} · {getPhaseLabel(selectedMemorial.phase).toUpperCase()}</p>
                     <div className="memorial-record-circumstance"><strong>{selectedMemorial.eventTitle}</strong><p>{selectedMemorial.eventText}</p></div>
@@ -2410,12 +2498,12 @@ export default function Home() {
                 <div className="memorial-gallery-grid">{memorialForDistrict.map((record) => (
                   <button className="memorial-gallery-card" key={record.id} type="button" onClick={() => setSelectedMemorialId(record.id)}>
                     <span className="memorial-gallery-portrait">{record.tribute.portrait ? <img src={record.tribute.portrait} alt="" /> : "♙"}</span>
-                    <strong>{record.tribute.name}</strong><small>JOUR {record.day} · {record.tribute.age} ANS</small>
+                    <strong>{record.tribute.name}</strong><small>{record.origin === "multijoueur" ? "MULTI" : "SOLO"} · JOUR {record.day} · {record.tribute.age} ANS</small>
                   </button>
                 ))}</div>
               </div>
             ) : (
-              <div className="memorial-empty"><span aria-hidden="true">✦</span><strong>Aucune commémoration dans ce district.</strong><p>Seul ton personnage personnel du Solo classique peut rejoindre ce registre après son élimination.</p></div>
+              <div className="memorial-empty"><span aria-hidden="true">✦</span><strong>Aucune commémoration dans ce district.</strong><p>Ton personnage personnel du Solo ou un tribut que tu as inscrit comme joueur en Multijoueur pourra rejoindre ce registre après son élimination.</p></div>
             )}
           </section>
         )}
