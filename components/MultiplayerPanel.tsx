@@ -305,7 +305,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       setMessage("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
       return;
     }
-    const selected = availableSavedTributes.find((tribute) => tribute.id === selectedSavedTributeId);
+    const selected = selectableSavedTributes.find((tribute) => tribute.id === selectedSavedTributeId);
     if (!selected) {
       setMessage("Choisis d'abord un personnage dans ton registre Solo.");
       return;
@@ -333,7 +333,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       setMessage("Le roster est verrouillé : les Jeux ont déjà commencé.");
       return;
     }
-    const selected = availableSavedTributes.find((tribute) => tribute.id === selectedSavedTributeId);
+    const selected = selectableSavedTributes.find((tribute) => tribute.id === selectedSavedTributeId);
     if (!selected) {
       setMessage("Choisis d'abord un personnage dans ton registre Solo.");
       return;
@@ -375,6 +375,10 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
   }
 
   const ownMember = session ? members.find((member) => member.user_id === session.userId) : undefined;
+  const retiredMultiplayerIds = new Set(game.retiredMultiplayerTributeIds);
+  const selectableSavedTributes = availableSavedTributes.filter((tribute) => !retiredMultiplayerIds.has(tribute.id));
+  const ownMemberTributeRetired = Boolean(ownMember?.tribute && retiredMultiplayerIds.has(ownMember.tribute.id));
+  const ownActiveTribute = ownMember?.tribute && !ownMemberTributeRetired ? ownMember.tribute : null;
   const archiveStats = roomHistory.reduce((totals, record) => ({
     tributeCount: totals.tributeCount + record.tribute_count,
     eventCount: totals.eventCount + record.event_count,
@@ -428,7 +432,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       <section className="network-session-board">
         <div className="network-session-heading"><div><span className="eyebrow">CODE DE SESSION · {session.role.toUpperCase()}</span><h2>{session.code}</h2><p>Ce code relie les districts à la même arène.</p></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
         <div className="multiplayer-room-meta"><span>{members.length} citoyen(s) relié(s) au réseau</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s) enregistrés pour l’arène</span><span>{session.role==="organisateur"?"Tu assures la régie de cette édition.":session.role==="joueur"?"Tu présentes ton tribut et participes comme mentor.":"Tu observes la transmission."}</span></div>
-        <div className="network-member-frequency-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Régie du Capitole":member.role==="joueur"?"Tribut / mentor":"Observateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}</b>}</div>)}</div>
+        <div className="network-member-frequency-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="organisateur"?"O":member.role==="joueur"?"M":"S"}</span><div><strong>{member.display_name}</strong><small>{member.role==="organisateur"?"Régie du Capitole":member.role==="joueur"?"Tribut / mentor":"Observateur"}{member.mentor_district?" · Mentor du District "+member.mentor_district:""}</small></div>{member.tribute&&<b>{member.tribute.name}{retiredMultiplayerIds.has(member.tribute.id)?" · ÉLIMINÉ":""}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).length>0 && <div className="multiplayer-requests"><h3>Demandes de parachutage</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.user_id===session.userId).slice(0,5).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute demandé":"Transfert demandé"} · District {request.district}</strong><small>{request.status==="accepte"?"Validé":request.status==="refuse"?"Refusé":"En attente de l'organisateur"}{request.result?" · "+request.result:""}</small></div>)}</div>}
         <section className="multiplayer-history" aria-labelledby="multiplayer-history-title">
           <div className="multiplayer-history-heading">
@@ -478,30 +482,31 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
           )}
         </section>
         {session.role === "joueur" && <div className="multiplayer-tribute-form">
-          <h3>{ownMember?.tribute ? "Ton personnage est inscrit" : "Choisis ton personnage"}</h3>
-          <p>Tu peux réutiliser une fiche du registre Solo — personnage du district ou tribut en réserve. Une copie est inscrite dans cette édition ; la fiche d'origine n'est ni déplacée ni modifiée.</p>
-          {ownMember?.tribute && <p className="multiplayer-message" role="status">Personnage actuellement inscrit : <strong>{ownMember.tribute.name}</strong>.</p>}
+          <h3>{ownActiveTribute ? "Ton personnage est inscrit" : "Choisis ton personnage"}</h3>
+          <p>Tu peux réutiliser une fiche du registre Solo — personnage du district ou tribut en réserve. Tant qu'il survit, l'original reste dans Solo ; s'il meurt en Multijoueur, il est retiré définitivement des registres et conservé dans Commémoration.</p>
+          {ownActiveTribute && <p className="multiplayer-message" role="status">Personnage actuellement inscrit : <strong>{ownActiveTribute.name}</strong>.</p>}
+          {ownMemberTributeRetired && <p className="multiplayer-message" role="status">« {ownMember?.tribute?.name} » a été éliminé. Il ne peut plus être réinscrit ; son dossier est conservé dans Commémoration.</p>}
           {game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé.</p> : <>
-            {availableSavedTributes.length > 0 ? <>
+            {selectableSavedTributes.length > 0 ? <>
               <label className="multiplayer-field">Personnage enregistré dans Solo
                 <select value={selectedSavedTributeId} onChange={(event) => setSelectedSavedTributeId(event.target.value)} disabled={busy}>
                   <option value="">Choisir un personnage…</option>
-                  {availableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
+                  {selectableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
                 </select>
               </label>
               <button className="button button-outline" type="button" onClick={() => void registerSavedTributeAsPlayer()} disabled={busy || !selectedSavedTributeId}>Inscrire ce personnage Solo</button>
             </> : <p className="multiplayer-message">Aucun personnage n'est encore enregistré dans ton Solo. Tu peux en créer un ci-dessous.</p>}
-            <button className="button button-primary" type="button" onClick={onCreateTribute}>{ownMember?.tribute ? "Modifier mon personnage" : "Créer un nouveau personnage"}</button>
+            <button className="button button-primary" type="button" onClick={onCreateTribute}>{ownActiveTribute ? "Modifier mon personnage" : "Créer un nouveau personnage"}</button>
           </>}
         </div>}
         {session.role === "organisateur" && <div className="multiplayer-tribute-form">
           <h3>Compléter le roster depuis Solo</h3>
-          <p>Ajoute à cette édition des personnages de ton registre Solo ou de ta réserve. Chaque ajout est une copie propre à la partie ; les fiches originales restent dans Solo.</p>
-          {game.simulation ? <p className="multiplayer-message" role="status">Le roster est verrouillé : les Jeux ont déjà commencé.</p> : availableSavedTributes.length > 0 ? <>
+          <p>Ajoute à cette édition des personnages de ton registre Solo ou de ta réserve. Leur mort est définitive : le personnage disparaît du roster et de Solo, puis rejoint Commémoration.</p>
+          {game.simulation ? <p className="multiplayer-message" role="status">Le roster est verrouillé : les Jeux ont déjà commencé.</p> : selectableSavedTributes.length > 0 ? <>
             <label className="multiplayer-field">Personnage à ajouter
               <select value={selectedSavedTributeId} onChange={(event) => setSelectedSavedTributeId(event.target.value)}>
                 <option value="">Choisir un personnage…</option>
-                {availableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
+                {selectableSavedTributes.map((tribute) => <option value={tribute.id} key={tribute.id}>{tribute.name} · District {tribute.district}</option>)}
               </select>
             </label>
             <button className="button button-outline" type="button" onClick={addSavedTributeToRoster} disabled={!selectedSavedTributeId}>Ajouter au roster de l'édition</button>

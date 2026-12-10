@@ -20,6 +20,8 @@ import {
   MemorialRecord,
   parseGame,
   normalizeSoloGame,
+  removeTributesFromSoloRegistry,
+  retireMultiplayerTributeFromRoster,
   RelationType,
   registerPlayerTribute,
   STAT_DEFINITIONS,
@@ -42,6 +44,20 @@ type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
 
 const MULTIPLAYER_MEMORIAL_STORAGE_KEY = "hunger-games-multiplayer:personal-memorial:v1";
+const RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY = "hunger-games-multiplayer:retired-personal-tributes:v1";
+
+function readRetiredPersonalTributeIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const stored = window.localStorage.getItem(RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY);
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed)
+      ? Array.from(new Set(parsed.filter((id): id is string => typeof id === "string" && id.trim().length > 0))).slice(-1000)
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 const RELATION_LABELS: Record<RelationType, string> = {
   alliance: "Alliance",
@@ -134,7 +150,10 @@ export default function Home() {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        const restored = normalizeSoloGame(parseGame(JSON.parse(stored)));
+        const restored = removeTributesFromSoloRegistry(
+          normalizeSoloGame(parseGame(JSON.parse(stored))),
+          readRetiredPersonalTributeIds()
+        );
         const addBiographies = (records: Tribute[]) => records.map((tribute) => tribute.biography?.length
           ? tribute
           : { ...tribute, biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, records) });
@@ -361,6 +380,31 @@ export default function Home() {
     : selectedDistrictTribute
       ? generateTributeBiography(selectedDistrictTribute, getDistrictProfile(selectedDistrictTribute.district), Math.random, game.tributes)
       : [];
+  function retirePersonalTributesFromMultiplayer(tributeIds: string[]) {
+    const ids = Array.from(new Set(tributeIds.filter((id) => typeof id === "string" && id.trim().length > 0)));
+    if (ids.length === 0) return;
+    const retired = new Set(ids);
+    setSoloTributesForMultiplayer((current) => current.filter((tribute) => !retired.has(tribute.id)));
+    setPlayerTribute((current) => current && retired.has(current.id) ? null : current);
+    setDraft((current) => current && retired.has(current.id) ? null : current);
+    setSelectedDistrictTributeId((current) => current && retired.has(current) ? null : current);
+
+    try {
+      const knownRetired = new Set(readRetiredPersonalTributeIds());
+      ids.forEach((id) => knownRetired.add(id));
+      window.localStorage.setItem(RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY, JSON.stringify(Array.from(knownRetired).slice(-1000)));
+
+      const storedSolo = window.localStorage.getItem(STORAGE_KEY);
+      if (storedSolo) {
+        const soloGame = normalizeSoloGame(parseGame(JSON.parse(storedSolo)));
+        const updatedSolo = removeTributesFromSoloRegistry(soloGame, ids);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSolo));
+      }
+    } catch {
+      setNotice("Le tribut a été retiré de cette édition, mais la sauvegarde Solo n'a pas pu être actualisée sur cet appareil.");
+    }
+  }
+
   const multiplayerOwnedTributes = useMemo(() => {
     const currentSimulation = game.simulation;
     if (!multiplayerSession || !currentSimulation || currentSimulation.origin !== "multijoueur") return [];
@@ -375,14 +419,28 @@ export default function Home() {
   useEffect(() => {
     const currentSimulation = game.simulation;
     if (!ready || !currentSimulation || currentSimulation.origin !== "multijoueur" || multiplayerOwnedTributes.length === 0) return;
-    setMultiplayerMemorial((current) => multiplayerOwnedTributes.reduce(
+    const previousIds = new Set(multiplayerMemorial.map((record) => record.id));
+    const nextMemorial = multiplayerOwnedTributes.reduce(
       (records, tribute) => recordEliminationInMemorial(records, currentSimulation, tribute.id, {
         allowMultiplayer: true,
         personalTribute: tribute
       }),
-      current
-    ));
-  }, [ready, game.simulation, multiplayerOwnedTributes]);
+      multiplayerMemorial
+    );
+    const newlyRecorded = nextMemorial.filter((record) => !previousIds.has(record.id));
+    if (newlyRecorded.length === 0) return;
+    setMultiplayerMemorial(nextMemorial);
+    retirePersonalTributesFromMultiplayer(newlyRecorded.map((record) => record.tribute.id));
+  }, [ready, game.simulation, multiplayerOwnedTributes, multiplayerMemorial]);
+
+  // Le marqueur partagé évite qu'un tribut éliminé soit réimporté depuis le profil du membre.
+  // Il permet aussi de purger le registre Solo du propriétaire lorsqu'il retrouve la salle.
+  useEffect(() => {
+    if (!ready || gameMode !== "multijoueur" || !multiplayerSession) return;
+    const locallyOwnedIds = new Set(soloTributesForMultiplayer.map((tribute) => tribute.id));
+    const retiredLocallyOwnedIds = game.retiredMultiplayerTributeIds.filter((id) => locallyOwnedIds.has(id));
+    if (retiredLocallyOwnedIds.length > 0) retirePersonalTributesFromMultiplayer(retiredLocallyOwnedIds);
+  }, [ready, gameMode, multiplayerSession?.roomId, game.retiredMultiplayerTributeIds, soloTributesForMultiplayer]);
 
   const memorialRecords = useMemo(() => {
     const recordsById = new Map<string, MemorialRecord>();
@@ -395,14 +453,16 @@ export default function Home() {
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
     const source = gameMode === "multijoueur"
-      ? multiplayerSession?.role === "joueur" ? (playerTribute ? [playerTribute] : []) : multiplayerSession ? game.tributes : []
+      ? multiplayerSession?.role === "joueur"
+        ? (playerTribute && !game.retiredMultiplayerTributeIds.includes(playerTribute.id) ? [playerTribute] : [])
+        : multiplayerSession ? game.tributes : []
       : game.tributes;
     return source.filter((tribute) => {
       const matchesName = !query || tribute.name.toLocaleLowerCase("fr").includes(query);
       const matchesDistrict = districtFilter === "all" || String(tribute.district) === districtFilter;
       return matchesName && matchesDistrict;
     });
-  }, [game.tributes, gameMode, multiplayerSession, playerTribute, search, districtFilter]);
+  }, [game.tributes, gameMode, multiplayerSession, playerTribute, game.retiredMultiplayerTributeIds, search, districtFilter]);
 
   function openEditor(tribute: Tribute) {
     const collection: DraftCollection = gameMode === "multijoueur"
@@ -757,7 +817,7 @@ export default function Home() {
         if (!candidate || typeof candidate !== "object" || !Array.isArray((candidate as { tributes?: unknown }).tributes)) {
           throw new Error("Format invalide : la liste des tributs est absente.");
         }
-        const imported = parseGame(candidate);
+        const imported = removeTributesFromSoloRegistry(parseGame(candidate), readRetiredPersonalTributeIds());
         if (!window.confirm("Remplacer les tributs actuellement enregistres par ceux du fichier ?")) return;
         setGame(imported);
         setNotice("Import termine. Verifie les fiches avant de lancer une partie.");
@@ -1178,14 +1238,21 @@ export default function Home() {
     setGame((current) => {
       let memorial = current.memorial;
       let tributes = current.tributes;
+      let retiredMultiplayerTributeIds = current.retiredMultiplayerTributeIds;
       if (newestEvent?.outcome === "elimination" && newestEvent.eliminatedTributeId) {
-        const updatedMemorial = recordEliminationInMemorial(memorial, nextSimulation, newestEvent.eliminatedTributeId);
-        if (updatedMemorial.length > memorial.length) {
-          memorial = updatedMemorial;
-          tributes = tributes.filter((tribute) => tribute.id !== newestEvent.eliminatedTributeId);
+        if (nextSimulation.origin === "multijoueur") {
+          const retiredGame = retireMultiplayerTributeFromRoster(current, newestEvent.eliminatedTributeId);
+          tributes = retiredGame.tributes;
+          retiredMultiplayerTributeIds = retiredGame.retiredMultiplayerTributeIds;
+        } else {
+          const updatedMemorial = recordEliminationInMemorial(memorial, nextSimulation, newestEvent.eliminatedTributeId);
+          if (updatedMemorial.length > memorial.length) {
+            memorial = updatedMemorial;
+            tributes = tributes.filter((tribute) => tribute.id !== newestEvent.eliminatedTributeId);
+          }
         }
       }
-      return { ...current, simulation: nextSimulation, memorial, tributes };
+      return { ...current, simulation: nextSimulation, memorial, tributes, retiredMultiplayerTributeIds };
     });
     if (newestEvent?.outcome === "elimination" && newestEvent.eliminatedTributeId) playCannonSound();
     if (nextSimulation.status === "finished") {
@@ -1564,9 +1631,18 @@ export default function Home() {
           onSessionChange={handleMultiplayerSessionChange}
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
-          onPlayerTribute={importPlayerTribute}
+          onPlayerTribute={(tribute) => {
+            if (game.retiredMultiplayerTributeIds.includes(tribute.id)) return;
+            importPlayerTribute(tribute);
+          }}
           onOwnTribute={(tribute) => {
             if (!tribute) {
+              setPlayerTribute(null);
+              return;
+            }
+            const eliminatedInLoadedSimulation = Boolean(game.simulation?.roster.some((entry) => entry.tributeId === tribute.id && !entry.alive));
+            const alreadyMemorialized = multiplayerMemorial.some((record) => record.tribute.id === tribute.id);
+            if (game.retiredMultiplayerTributeIds.includes(tribute.id) && (!eliminatedInLoadedSimulation || alreadyMemorialized)) {
               setPlayerTribute(null);
               return;
             }

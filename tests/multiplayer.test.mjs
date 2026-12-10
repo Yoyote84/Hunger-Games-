@@ -63,12 +63,16 @@ test("les RPC privilégiées sont isolées dans private et les archives restent 
 });
 
 
-test("les joueurs et organisateurs peuvent réutiliser les fiches Solo sans déplacer les originaux", () => {
+test("les joueurs et organisateurs peuvent réutiliser les fiches Solo et la mort les retire des registres", () => {
   assert.match(page, /availableSavedTributes=\{soloTributesForMultiplayer\}/);
   assert.match(page, /restoredWithBiographies\.unassignedTributes/);
-  assert.match(client, /availableSavedTributes\.map\(\(tribute\)/);
+  assert.match(page, /removeTributesFromSoloRegistry/);
+  assert.match(page, /retireMultiplayerTributeFromRoster/);
+  assert.match(page, /RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY/);
+  assert.match(client, /selectableSavedTributes\.map\(\(tribute\)/);
   assert.match(client, /registerSavedTributeAsPlayer/);
   assert.match(client, /addSavedTributeToRoster/);
+  assert.match(client, /retiredMultiplayerIds\.has\(tribute\.id\)/);
   assert.match(client, /registerPlayerTribute\(game, \{ \.\.\.selected, selectedForGame: true \}\)/);
-  assert.match(client, /fiche d'origine reste intacte/i);
+  assert.match(client, /retiré définitivement/i);
 });

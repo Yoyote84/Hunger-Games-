@@ -213,8 +213,10 @@ export interface GameState {
   unassignedTributes: Tribute[];
   /** Collection persistante et indépendante du mode Créatif. */
   creativeTributes: Tribute[];
-  /** Uniquement les éliminations du personnage personnel en Solo classique. */
+  /** Registre commémoratif local en Solo ; les identifiants retirés protègent le roster partagé en Multi. */
   memorial: MemorialRecord[];
+  /** Identifiants éliminés dans une édition multijoueur, interdits de réinscription dans cette salle. */
+  retiredMultiplayerTributeIds: string[];
   simulation: SimulationState | null;
   creativeSimulation: SimulationState | null;
 }
@@ -260,7 +262,8 @@ export function createInitialGame(): GameState {
     tributes: [],
     unassignedTributes: [],
     creativeTributes: [],
-    memorial: []
+    memorial: [],
+    retiredMultiplayerTributeIds: []
   };
 }
 
@@ -276,6 +279,7 @@ export function createMultiplayerRoomGame(): GameState {
     unassignedTributes: [],
     creativeTributes: [],
     memorial: [],
+    retiredMultiplayerTributeIds: [],
     simulation: null,
     creativeSimulation: null
   };
@@ -287,6 +291,9 @@ export function createMultiplayerRoomGame(): GameState {
  * emplacements sont occupés, le nombre de participants augmente jusqu'à 48.
  */
 export function registerPlayerTribute(game: GameState, tribute: Tribute): GameState {
+  if (game.retiredMultiplayerTributeIds.includes(tribute.id)) {
+    throw new Error("Ce tribut a déjà été éliminé dans cette édition et ne peut plus être inscrit.");
+  }
   if (!tribute.name.trim()) throw new Error("Le personnage doit avoir un nom avant son inscription.");
   const tributes = [...game.tributes];
   const existingIndex = tributes.findIndex((entry) => entry.id === tribute.id);
@@ -315,6 +322,35 @@ export function registerPlayerTribute(game: GameState, tribute: Tribute): GameSt
       tributeLimit: Math.max(game.settings.tributeLimit, selectedCount)
     },
     tributes
+  };
+}
+
+/** Retire définitivement du registre Solo les fiches touchées par une mort en Multijoueur. */
+export function removeTributesFromSoloRegistry(game: GameState, tributeIds: readonly string[]): GameState {
+  const retiredIds = new Set(tributeIds.filter((id) => typeof id === "string" && id.trim().length > 0));
+  if (retiredIds.size === 0) return game;
+  const remove = (records: Tribute[]) => records
+    .filter((tribute) => !retiredIds.has(tribute.id))
+    .map((tribute) => ({
+      ...tribute,
+      relations: tribute.relations.filter((relation) => !retiredIds.has(relation.targetId))
+    }));
+  return {
+    ...game,
+    tributes: remove(game.tributes),
+    unassignedTributes: remove(game.unassignedTributes)
+  };
+}
+
+/** Retire un tribut éliminé du roster jouable, tout en gardant son instantané dans la simulation. */
+export function retireMultiplayerTributeFromRoster(game: GameState, tributeId: string): GameState {
+  if (!tributeId.trim()) return game;
+  const retiredIds = new Set(game.retiredMultiplayerTributeIds);
+  retiredIds.add(tributeId);
+  return {
+    ...game,
+    tributes: game.tributes.filter((tribute) => tribute.id !== tributeId),
+    retiredMultiplayerTributeIds: Array.from(retiredIds).slice(-500)
   };
 }
 
@@ -424,6 +460,9 @@ export function parseGame(value: unknown): GameState {
   const unassignedTributes = parseTributeRecords(raw.unassignedTributes, 0, false);
   const creativeTributes = parseTributeRecords(raw.creativeTributes, 48, false);
   const memorial = parseMemorialRecords(raw.memorial);
+  const retiredMultiplayerTributeIds = Array.isArray(raw.retiredMultiplayerTributeIds)
+    ? Array.from(new Set(raw.retiredMultiplayerTributeIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0))).slice(-500)
+    : [];
   const allSavedTributes = [...tributes, ...unassignedTributes, ...creativeTributes];
 
   return {
@@ -432,6 +471,7 @@ export function parseGame(value: unknown): GameState {
     unassignedTributes,
     creativeTributes,
     memorial,
+    retiredMultiplayerTributeIds,
     simulation: parseSimulation(raw.simulation, allSavedTributes),
     creativeSimulation: parseSimulation(raw.creativeSimulation, allSavedTributes)
   };

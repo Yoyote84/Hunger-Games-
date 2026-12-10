@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateQuickSoloRoster } from "../lib/tribute-roster.ts";
-import { createInitialGame, emptyTribute, normalizeSoloGame, parseGame } from "../lib/model.ts";
+import { createInitialGame, emptyTribute, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
 import { startSimulation } from "../lib/narrative.ts";
 import { recordEliminationInMemorial } from "../lib/memorial.ts";
 
@@ -77,6 +77,34 @@ test("le personnage personnel conserve son identité et ses caractéristiques da
   }
 });
 
+
+test("une mort en Multijoueur supprime le tribut du registre Solo actif et de la réserve sans toucher au Créatif", () => {
+  const active = { ...playerTribute(), id: "retired-active", name: "Tribut affecté" };
+  const reserve = { ...playerTribute(), id: "retired-reserve", name: "Tribut en réserve" };
+  const creative = { ...playerTribute(), id: "creative-kept", name: "Personnage Créatif" };
+  const game = {
+    ...createInitialGame(),
+    tributes: [active],
+    unassignedTributes: [reserve],
+    creativeTributes: [creative]
+  };
+  const updated = removeTributesFromSoloRegistry(game, [active.id, reserve.id]);
+  assert.deepEqual(updated.tributes, []);
+  assert.deepEqual(updated.unassignedTributes, []);
+  assert.deepEqual(updated.creativeTributes.map((tribute) => tribute.id), [creative.id]);
+});
+
+test("un tribut éliminé en Multijoueur disparaît du roster jouable et ne peut plus être réinscrit", () => {
+  const dead = { ...playerTribute(), id: "dead-in-multiplayer", name: "Tribut éliminé" };
+  const living = { ...playerTribute(), id: "living-in-multiplayer", name: "Tribut survivant" };
+  const game = { ...createInitialGame(), tributes: [dead, living] };
+  const retired = retireMultiplayerTributeFromRoster(game, dead.id);
+  assert.deepEqual(retired.tributes.map((tribute) => tribute.id), [living.id]);
+  assert.deepEqual(retired.retiredMultiplayerTributeIds, [dead.id]);
+  const restored = parseGame(JSON.parse(JSON.stringify(retired)));
+  assert.deepEqual(restored.retiredMultiplayerTributeIds, [dead.id]);
+  assert.throws(() => registerPlayerTribute(restored, dead), /déjà été éliminé/);
+});
 
 test("une ancienne sauvegarde Solo conserve un seul personnage affecté et place les autres en réserve", () => {
   const legacy = {
