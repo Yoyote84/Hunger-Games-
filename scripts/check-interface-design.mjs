@@ -105,13 +105,23 @@ if (!page.includes('useState<RulesGuideSection>("modes")') ||
 }
 if (!existsSync("lib/district-encyclopedia.ts")) errors.push("L'encyclopédie documentée des douze districts est absente.");
 
+const pcDesktopStart = page.indexOf('{activeTab === "home" && (');
+const pcDesktopEnd = page.indexOf('{activeTab === "rules" && (', pcDesktopStart);
+const pcDesktopMarkup = page.slice(pcDesktopStart, pcDesktopEnd);
+const appMenuStart = page.indexOf('{activeTab === "dashboard" && (');
+const appMenuEnd = page.indexOf('{activeTab === "foundation" && (', appMenuStart);
+const appMenuMarkup = page.slice(appMenuStart, appMenuEnd);
 if (!page.includes('useState<Tab>("home")') ||
-    !page.includes('onClick={() => navigateTo("dashboard")}>') ||
-    !page.includes('onClick={() => navigateTo("rules")}>') ||
-    !page.includes('onClick={() => navigateTo("district-guide")}>') ||
-    !page.includes('onClick={() => navigateTo("arena-guide")}>') ||
-    !page.includes('onClick={() => navigateTo("sponsors-guide")}>')) {
-  errors.push("L'accueil doit présenter les cinq rubriques du PC, dont quatre guides documentaires.");
+    !pcDesktopMarkup.includes('aria-label="Bureau du PC"') ||
+    !pcDesktopMarkup.includes('onClick={() => navigateTo("dashboard")}>') ||
+    pcDesktopMarkup.includes("ARÈNE") ||
+    !appMenuMarkup.includes('aria-label="Accueil de l’application Hunger Games"') ||
+    !appMenuMarkup.includes('onClick={() => navigateTo("rules")}') ||
+    !appMenuMarkup.includes('onClick={() => navigateTo("district-guide")}') ||
+    !appMenuMarkup.includes('onClick={() => navigateTo("sponsors-guide")}') ||
+    !appMenuMarkup.includes('onClick={() => navigateTo("simulation")}') ||
+    !appMenuMarkup.includes("ARÈNE")) {
+  errors.push("Le bureau du PC doit rester un bureau distinct ; les rubriques du jeu, dont l’arène, doivent se trouver dans l’application Hunger Games.");
 }
 for (const reference of ["panem-reference-rules", "panem-reference-districts", "panem-reference-arena", "panem-reference-sponsors"]) {
   if (!page.includes(reference)) errors.push("Page documentaire manquante : " + reference + ".");
@@ -246,9 +256,14 @@ if (!bootMarkup.includes("DÉMARRAGE DU SYSTÈME") ||
 if (page.includes('<footer className="site-footer">')) {
   errors.push("Le pied de page répète la marque dans l'écran du jeu.");
 }
-if (page.includes("panem-os-system-line") || page.includes("panem-os-information") ||
-    page.includes("panem-os-status") || page.includes("ROM 50.01")) {
-  errors.push("Le menu principal contient encore les états et identifiants décoratifs supprimés.");
+const appMenuStartForDecorations = page.indexOf('{activeTab === "dashboard" && (');
+const appMenuEndForDecorations = page.indexOf('{activeTab === "foundation" && (', appMenuStartForDecorations);
+const appMenuForDecorations = page.slice(appMenuStartForDecorations, appMenuEndForDecorations);
+if (appMenuForDecorations.includes("panem-os-system-line") ||
+    appMenuForDecorations.includes("panem-os-information") ||
+    appMenuForDecorations.includes("panem-os-status") ||
+    appMenuForDecorations.includes("ROM 50.01")) {
+  errors.push("Le menu de l’application Hunger Games contient encore les états et identifiants décoratifs supprimés.");
 }
 
 
@@ -845,8 +860,7 @@ for (const token of [
   'screenOverlay={introOverlay}',
   ') : arenaEntryOverlay;',
   'className="arena-entry-transition"',
-  'onClick={() => setArenaEntryTransition(false)}',
-  'onClick={() => navigateTo("arena-guide")}'
+  'onClick={() => setArenaEntryTransition(false)}'
 ]) {
   if (!page.includes(token)) errors.push("Entrée de l’arène ou séquence de transition absente : " + token + ".");
 }
