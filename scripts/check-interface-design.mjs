@@ -119,8 +119,24 @@ for (const reference of ["panem-reference-rules", "panem-reference-districts", "
 if (!page.includes("DISTRICT_PROFILES.map") || !page.includes("BIOME_LIBRARY.map") || !page.includes("SPONSOR_GIFTS.filter")) {
   errors.push("Les guides doivent être alimentés par les catalogues du jeu existants.");
 }
-if (!page.includes('setActiveTab("home")') || !page.includes("isReferencePage")) {
-  errors.push("Les pages d'accueil et de documentation doivent permettre un retour cohérent.");
+const internalNavigationStart = page.indexOf('<nav className="hunger-games-workspace-nav"');
+const internalNavigationEnd = page.indexOf("</nav>", internalNavigationStart);
+const internalNavigation = internalNavigationStart >= 0 && internalNavigationEnd >= 0
+  ? page.slice(internalNavigationStart, internalNavigationEnd)
+  : "";
+const internalNavigationButtons = (internalNavigation.match(/<button\\b/g) || []).length;
+if (!page.includes('setActiveTab("home")') ||
+    !internalNavigation.includes("← ACCUEIL") ||
+    internalNavigationButtons !== 1) {
+  errors.push("Les sous-écrans doivent proposer uniquement le retour Accueil, sans répéter les autres rubriques du menu principal.");
+}
+const internalNavigationStyleStart = globalStyles.indexOf(".hunger-games-workspace-nav {");
+const internalNavigationStyleEnd = globalStyles.indexOf("}", internalNavigationStyleStart);
+const internalNavigationStyles = internalNavigationStyleStart >= 0 && internalNavigationStyleEnd >= 0
+  ? globalStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
+  : "";
+if (!internalNavigationStyles.includes("justify-content: flex-start")) {
+  errors.push("Le seul bouton Accueil de la navigation interne doit rester aligné à gauche.");
 }
 if (page.includes("hunger-games-mode-choice") || page.includes("hunger-games-mode-choices")) {
   errors.push("Les anciennes cartes modernes Solo/Multi sont encore présentes.");
