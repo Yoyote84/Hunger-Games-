@@ -263,6 +263,23 @@ if (terminalStyles.includes("Introduction plus discrète") ||
 if (!terminalGameStyles.includes(".panem-terminal-station:not(:has(.crt-intro))")) {
   errors.push("Le thème terminal des pages ne doit pas réduire les polices de l'introduction.");
 }
+const lockscreenTitleStyle = ".panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-identity";
+if (!page.includes('const introTitle = "L’EXPIATION";') ||
+    !page.includes('<h1>{introTitle}</h1>') ||
+    !page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
+    page.includes("brandTitle") ||
+    page.includes("brandSubtitle") ||
+    !terminalGameStyles.includes(lockscreenTitleStyle) ||
+    terminalGameStyles.includes(".panem-terminal-station .panem-program-content .crt-intro")) {
+  errors.push("L’écran de verrouillage doit conserver le titre fixe L’EXPIATION, le sceau Panem d’origine et ses styles dans la couche CRT indépendante.");
+}
+if (!terminalGameStyles.includes("--hg-sunset:#ce7859") ||
+    !terminalGameStyles.includes("--hg-violet:#80658d") ||
+    !terminalGameStyles.includes("border-bottom-color:var(--hg-violet)") ||
+    !hardwareStyles.includes("--monitor-era-accent:#80658d")) {
+  errors.push("La fusion visuelle Ballad / Sunrise doit rester cohérente dans les programmes et la régie CRT.");
+}
+
 const districtsStart = page.indexOf('activeTab === "districts" && (');
 const districtsEnd = page.indexOf('activeTab === "tributes"', districtsStart);
 const districtsMarkup = page.slice(districtsStart, districtsEnd);
