@@ -1834,15 +1834,18 @@ export default function Home() {
           <div className="content solo-district-roster">
             <header className="solo-district-roster-heading">
               <div>
-                <span className="eyebrow">MODE SOLO · SÉLECTION DES DISTRICTS</span>
+                <span className="eyebrow">MODE SOLO · PERSONNAGE DU JOUEUR</span>
                 <h1>Choisis ton <em>district.</em></h1>
-                <p>Ouvre une case pour créer ton personnage. Une fois inscrit, son portrait occupe la case, sans afficher son nom.</p>
+                <p>Tu crées ou déplaces un seul personnage personnel. Les autres tributs de l'arène seront générés automatiquement au lancement.</p>
               </div>
-              <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setActiveTab("districts"); }}>DOSSIER DES TRIBUTS ↗</button>
+              <div className="solo-district-roster-actions">
+                <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("dossier"); setActiveTab("districts"); }}>DOSSIER DES TRIBUTS ↗</button>
+                <button className="button button-soft" type="button" onClick={() => { setSelectedDistrictTributeId(null); setDistrictSubTab("reserve"); setActiveTab("districts"); }}>TRIBUTS ENREGISTRÉS ↗</button>
+              </div>
             </header>
             <div className="solo-district-roster-summary">
-              <span>{String(createdTributeCount).padStart(2, "0")} PERSONNAGE(S) CRÉÉ(S) · 48 PLACES MAXIMUM</span>
-              <span>{String(DISTRICT_COUNT).padStart(2, "0")} DISTRICTS</span>
+              <span>{game.tributes.length ? "1 PERSONNAGE PERSONNEL AFFECTÉ" : "AUCUN PERSONNAGE PERSONNEL"}</span>
+              <span>24 OU 48 PARTICIPANTS · 2 OU 4 PAR DISTRICT</span>
             </div>
             <div className="solo-district-roster-grid" aria-label="Sélectionner un district pour créer ou modifier un personnage">
               {DISTRICT_PROFILES.map((profile) => {
@@ -1993,13 +1996,35 @@ export default function Home() {
               <div className="simulation-preflight">
                 <section className="panel-card simulation-launch-card">
                   <span className="eyebrow">AVANT LE LANCEMENT</span>
-                  <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
-                  <p>Une arène parmi douze est tirée au sort à chaque lancement. Son climat, ses ressources et ses dangers orientent les événements. Le moteur déroule ensuite les phases des Jeux.</p>
-                  <div className="simulation-readiness">
-                    <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} participants nommés</span></div>
-                    <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
-                    <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
-                  </div>
+                  {gameMode === "solo" && !multiplayerSession ? (
+                    <>
+                      <h2>Choisis la taille de l'édition.</h2>
+                      <p>Ton personnage est le seul tribut personnel. Les autres sont générés localement, avec leurs propres identités, statistiques et biographies, sans être enregistrés dans tes registres.</p>
+                      <div className="quick-roster-choices" role="group" aria-label="Nombre d'adversaires générés">
+                        <button type="button" className={quickGeneratedCount === 23 ? "quick-roster-choice is-active" : "quick-roster-choice"} aria-pressed={quickGeneratedCount === 23} onClick={() => setQuickGeneratedCount(23)}>
+                          <strong>23</strong><span>TRIBUTS GÉNÉRÉS</span><small>24 au total · 2 par district</small>
+                        </button>
+                        <button type="button" className={quickGeneratedCount === 47 ? "quick-roster-choice is-active" : "quick-roster-choice"} aria-pressed={quickGeneratedCount === 47} onClick={() => setQuickGeneratedCount(47)}>
+                          <strong>47</strong><span>TRIBUTS GÉNÉRÉS</span><small>48 au total · 4 par district</small>
+                        </button>
+                      </div>
+                      <div className="simulation-readiness">
+                        <div className="readiness-count"><strong>{game.tributes.length ? "01" : "00"}</strong><span>/ 1 personnage personnel créé</span></div>
+                        <div className="readiness-track"><span style={{ width: game.tributes.length ? "100%" : "0%" }} /></div>
+                        <div className="readiness-note">{hasPersonalSoloTribute ? "Ton personnage est prêt. Les adversaires seront créés au lancement." : "Crée ton personnage dans l'un des douze districts avant de lancer les Jeux."}</div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
+                      <p>Une arène parmi douze est tirée au sort à chaque lancement. Son climat, ses ressources et ses dangers orientent les événements. Le moteur déroule ensuite les phases des Jeux.</p>
+                      <div className="simulation-readiness">
+                        <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} participants nommés</span></div>
+                        <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
+                        <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
+                      </div>
+                    </>
+                  )}
                   <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>
                   <p className="simulation-local-note">Défilement automatique : un événement toutes les {game.settings.eventIntervalSeconds} secondes. La pause et le passage manuel restent disponibles. En multijoueur, l’organisateur pilote le direct et les autres membres reçoivent le même état en temps réel.</p>
                 </section>
