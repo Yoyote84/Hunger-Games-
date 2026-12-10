@@ -291,6 +291,10 @@ export function startSimulation(
   if (new Set(namedTributes.map((tribute) => tribute.id)).size !== namedTributes.length) throw new Error("Chaque tribut doit posséder un identifiant unique.");
 
   const timestamp = now.toISOString();
+  const origin = options.origin ?? "multijoueur";
+  const memorialEligibleTributeIds = origin === "solo"
+    ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
+    : [];
   const arena = generateArena(random, now, weatherEnabled);
   const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
     tributeId: tribute.id, alive: true, condition: "indemne", kills: 0, resources: [], sponsorItems: []
@@ -327,8 +331,8 @@ export function startSimulation(
     updatedAt: timestamp,
     roster,
     participantTributes: namedTributes.map(snapshotTribute),
-    origin: options.origin ?? "multijoueur",
-    memorialEligibleTributeIds: (options.memorialEligibleTributeIds ?? []).filter((id) => knownIds.has(id)).slice(0, 1),
+    origin,
+    memorialEligibleTributeIds,
     arena,
     sponsorship: createSponsorshipState(namedTributes),
     alliances: initialAlliances,
