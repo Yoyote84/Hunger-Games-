@@ -410,6 +410,14 @@ if (!terminalGameStyles.includes("panem-reference-gift-page") ||
 }
 
 /* Anti-régression : les gestes tactiles doivent fonctionner sur toute la surface du PC. */
+if (!hardwareStyles.includes(".panem-home-options .panem-os-option") ||
+    !hardwareStyles.includes("pointer-events:auto !important") ||
+    !hardwareStyles.includes("touch-action:manipulation !important") ||
+    !hardwareStyles.includes("z-index:11 !important") ||
+    !hardwareStyles.includes("isolation:isolate")) {
+  errors.push("Les commandes du menu d'accueil doivent rester au premier plan et activables au toucher après l'introduction.");
+}
+
 if (!hardwareStyles.includes("touch-action:auto !important") ||
     !hardwareStyles.includes("overflow-y:auto !important") ||
     !hardwareStyles.includes("overscroll-behavior:auto !important") ||
