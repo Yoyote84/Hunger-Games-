@@ -875,6 +875,17 @@ if (!page.includes('const isArenaFormatTerminal = activeTab === "simulation" && 
   errors.push("L’entrée Solo de l’arène doit afficher uniquement le terminal de choix 23/47, sans bandeau de régie ni panneau de déroulement.");
 }
 
+if (!page.includes('className="panem-os-command-line arena-terminal-message"') ||
+    !page.includes('className="panem-os-command-line arena-countdown-line"') ||
+    page.includes("POSTE DE CONTRÔLE · ÉDITION SOLO") ||
+    page.includes("CHOIX DU FORMAT") ||
+    page.includes("BANDE AUDIO DISPONIBLE") ||
+    !arenaStyles.includes(".arena-format-terminal-view .arena-terminal-message") ||
+    !arenaStyles.includes(".arena-format-terminal-view .arena-countdown-line") ||
+    !arenaStyles.includes("font:12px/1.45 \"Courier New\",Courier,monospace !important")) {
+  errors.push("Le menu de départ Solo doit rester un terminal épuré, dans la même typographie que l’accueil.");
+}
+
 if (!page.includes("Math.ceil(50 - elapsed)") ||
     !page.includes("setArenaCountdownStatus(\"playing\")") ||
     !page.includes("setArenaCountdownStatus(\"error\")") ||

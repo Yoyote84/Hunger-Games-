@@ -2349,27 +2349,6 @@ export default function Home() {
                   {(gameMode !== "solo" || multiplayerSession) && <span className="eyebrow">AVANT LE LANCEMENT</span>}
                   {gameMode === "solo" && !multiplayerSession ? (
                     <>
-                      <div className="panem-os-system-line">
-                        <span>PANEM / ARENA CONTROL</span>
-                        <span>HG-04 · CANAL 04</span>
-                      </div>
-                      <div className="panem-os-rule panem-os-rule--double" />
-                      <div className="panem-os-identity">
-                        <div>
-                          <span className="panem-os-kicker">POSTE DE CONTRÔLE · ÉDITION SOLO</span>
-                          <h1>ENTRÉE DANS L’ARÈNE</h1>
-                          <p>Choisis le format de la prochaine édition.</p>
-                        </div>
-                        <div className="panem-os-status">
-                          <span><i aria-hidden="true" />{arenaCountdownStatus === "playing" ? "AUDIO EN COURS" : arenaCountdownStatus === "launching" ? "DÉPART" : arenaCountdownStatus === "error" ? "ERREUR AUDIO" : arenaCountdownAudioReady ? "SYSTÈME PRÊT" : "INITIALISATION"}</span>
-                          <small>{arenaCountdownAudioLoading ? "CHARGEMENT DU SIGNAL AUDIO" : arenaCountdownAudioReady ? "BANDE AUDIO DISPONIBLE" : "EN ATTENTE DU SIGNAL"}</small>
-                        </div>
-                      </div>
-                      <div className="panem-os-rule" />
-                      <div className="panem-os-section-heading">
-                        <span>CHOIX DU FORMAT</span>
-                        <span>2 OPTIONS</span>
-                      </div>
                       <audio
                         ref={arenaCountdownAudioRef}
                         src="/audio/arena/hunger-games-countdown.mp3"
@@ -2409,9 +2388,7 @@ export default function Home() {
                             <span className="panem-os-option-number">1.</span>
                             <span className="panem-os-option-copy">
                               <strong>23 TRIBUTS</strong>
-                              <small>24 au total avec ton personnage · 2 par district</small>
                             </span>
-                            <span className="panem-os-option-action">{quickGeneratedCount === 23 && arenaCountdownStatus !== "idle" ? "SÉLECTIONNÉ" : "CHOISIR →"}</span>
                           </button>
                           <button
                             type="button"
@@ -2424,43 +2401,34 @@ export default function Home() {
                             <span className="panem-os-option-number">2.</span>
                             <span className="panem-os-option-copy">
                               <strong>47 TRIBUTS</strong>
-                              <small>48 au total avec ton personnage · 4 par district</small>
                             </span>
-                            <span className="panem-os-option-action">{quickGeneratedCount === 47 && arenaCountdownStatus !== "idle" ? "SÉLECTIONNÉ" : "CHOISIR →"}</span>
                           </button>
                         </div>
                       </nav>
-                      <div className="panem-os-rule" />
-                      <div className="panem-os-prompt" role="status" aria-live="polite">
-                        <span className="panem-os-prompt-cursor" aria-hidden="true">▌</span>
-                        <span>{arenaCountdownStatus === "error"
-                          ? "LECTURE AUDIO IMPOSSIBLE · RÉESSAIE APRÈS RECHARGEMENT."
+                      <div className="panem-os-command-line arena-terminal-message" role="status" aria-live="polite">
+                        <span className="panem-os-command-prompt">PANEM&gt;</span>{" "}
+                        {arenaCountdownStatus === "error"
+                          ? "LECTURE AUDIO IMPOSSIBLE."
                           : !hasPersonalSoloTribute
                             ? "CRÉE D’ABORD TON PERSONNAGE DANS UN DISTRICT."
                             : arenaCountdownAudioLoading
-                              ? "INITIALISATION DU TERMINAL AUDIO…"
-                              : arenaCountdownAudioReady
-                                ? arenaCountdownStatus === "idle"
-                                  ? "SÉLECTIONNE 23 OU 47 TRIBUTS POUR COMMENCER."
-                                  : arenaCountdownValue === 0
-                                    ? "COMPTE À REBOURS TERMINÉ · FIN DE LA BANDE AUDIO."
-                                    : "COMPTE À REBOURS SYNCHRONISÉ SUR L’AUDIO."
-                                : "BANDE AUDIO INDISPONIBLE."}</span>
-                        <small>{hasPersonalSoloTribute ? "PERSONNAGE PRÊT" : "PERSONNAGE REQUIS"}</small>
+                              ? "INITIALISATION DU SIGNAL AUDIO…"
+                              : arenaCountdownStatus === "starting"
+                                ? "PRÉPARATION DU DÉPART…"
+                                : arenaCountdownStatus === "playing"
+                                  ? "SIGNAL ACTIF · COMPTE À REBOURS EN COURS."
+                                  : arenaCountdownStatus === "launching"
+                                    ? "DÉPART DES JEUX…"
+                                    : arenaCountdownAudioReady
+                                      ? "SÉLECTIONNE 23 OU 47 TRIBUTS."
+                                      : "SIGNAL AUDIO INDISPONIBLE."}
                       </div>
                       {["starting", "playing", "launching"].includes(arenaCountdownStatus) && (
                         <div className="arena-menu-live" aria-label="Compte à rebours avant le départ">
-                          <div className="arena-menu-clock">
-                            <span>DÉPART DES JEUX DANS</span>
-                            <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
-                            <span>SECONDES</span>
-                          </div>
-                          <div className="arena-menu-progress" aria-hidden="true">
-                            <i style={{ width: `${Math.min(100, Math.max(0, (1 - arenaAudioRemaining / 55.2) * 100))}%` }} />
-                          </div>
-                          <div className="panem-os-module">
-                            <span>FIN DE LA BANDE AUDIO</span>
-                            <b>{arenaAudioRemaining.toFixed(1)} S</b>
+                          <div className="panem-os-command-line arena-countdown-line">
+                            <span className="panem-os-command-prompt">DÉPART DANS&gt;</span>{" "}
+                            <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>{" "}
+                            SECONDES
                           </div>
                         </div>
                       )}
