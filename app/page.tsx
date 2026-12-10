@@ -1772,6 +1772,25 @@ export default function Home() {
 
             {introPhase === "title" && (
               <div className="crt-title-screen">
+                <svg
+                  className="crt-filter-definitions"
+                  width="0"
+                  height="0"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <defs>
+                    <filter id="crt-remove-green-emblem-background" colorInterpolationFilters="sRGB">
+                      <feColorMatrix
+                        type="matrix"
+                        values="1 0 0 0 0
+                                0 1 0 0 0
+                                0 0 1 0 0
+                                8 -8 0 0 -0.25"
+                      />
+                    </filter>
+                  </defs>
+                </svg>
                 <video
                   key={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
                   className="crt-title-video"

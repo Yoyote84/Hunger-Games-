@@ -238,6 +238,23 @@ if (!hardwareStyles.includes(".panem-terminal-editor-overlay") ||
   errors.push("La fenêtre de création doit être contrainte à l'écran cathodique.");
 }
 
+/* Anti-régression : cadrage complet des vidéos et sceau sans plaque verte. */
+if (!terminalGameStyles.includes("object-fit: contain !important") ||
+    !terminalGameStyles.includes(".intro-screen.crt-intro .crt-broadcast-video") ||
+    !terminalGameStyles.includes(".panem-terminal-station .archive-film-video") ||
+    !terminalGameStyles.includes(".panem-terminal-station .arena-opening-video")) {
+  errors.push("Toutes les vidéos doivent tenir dans leur fenêtre sans recadrage.");
+}
+if (!page.includes('id="crt-remove-green-emblem-background"') ||
+    !terminalGameStyles.includes("filter: url(#crt-remove-green-emblem-background)") ||
+    !terminalGameStyles.includes("background: transparent !important")) {
+  errors.push("Le fond vert du sceau Panem doit rester supprimé.");
+}
+if (!terminalGameStyles.includes("transform: scale(.92)") ||
+    !terminalGameStyles.includes("width: clamp(92px, 12vw, 156px)")) {
+  errors.push("Le titre et le sceau du verrouillage doivent conserver leur taille réduite.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);

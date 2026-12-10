@@ -1371,3 +1371,49 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
     font-size:clamp(21px,4vw,37px) !important;
   }
 }
+
+
+/* Ajustements définitifs de l'image dans le tube CRT.
+   Les vidéos occupent exactement leur zone d'écran, sans recadrer le moindre texte. */
+.intro-screen.crt-intro .crt-broadcast-video,
+.intro-screen.crt-intro .crt-title-video,
+.panem-terminal-station .archive-film-video,
+.panem-terminal-station .arena-opening-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #000;
+}
+
+/* Le sceau conserve son dessin doré : seule sa plaque vert olive est rendue transparente. */
+.crt-filter-definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.intro-screen.crt-intro .crt-entry-image-button,
+.intro-screen.crt-intro .crt-entry-image-button::before {
+  background: transparent !important;
+}
+.intro-screen.crt-intro .crt-entry-image {
+  filter: url(#crt-remove-green-emblem-background) drop-shadow(0 0 9px rgba(255, 215, 151, .16)) !important;
+  background: transparent !important;
+}
+
+/* Réduction légère sans changer la police, le dessin des lettres ni leur espacement. */
+.intro-screen.crt-intro .crt-title-identity h1 {
+  transform: scale(.92);
+  transform-origin: left center;
+}
+.intro-screen.crt-intro .crt-entry-image-button {
+  width: clamp(92px, 12vw, 156px) !important;
+}
