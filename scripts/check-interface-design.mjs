@@ -246,8 +246,11 @@ if (!bootMarkup.includes("DÉMARRAGE DU SYSTÈME") ||
 if (page.includes('<footer className="site-footer">')) {
   errors.push("Le pied de page répète la marque dans l'écran du jeu.");
 }
-if (page.includes("panem-os-system-line") || page.includes("panem-os-information") ||
-    page.includes("panem-os-status") || page.includes("ROM 50.01")) {
+const mainMenuStart = page.indexOf('{activeTab === "home" && (');
+const mainMenuEnd = page.indexOf('{activeTab === "rules" && (', mainMenuStart);
+const mainMenuMarkup = page.slice(mainMenuStart, mainMenuEnd);
+if (mainMenuMarkup.includes("panem-os-system-line") || mainMenuMarkup.includes("panem-os-information") ||
+    mainMenuMarkup.includes("panem-os-status") || mainMenuMarkup.includes("ROM 50.01")) {
   errors.push("Le menu principal contient encore les états et identifiants décoratifs supprimés.");
 }
 
