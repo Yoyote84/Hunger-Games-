@@ -34,6 +34,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
+import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
@@ -2208,21 +2209,26 @@ export default function Home() {
                   autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata"
                 />
                 <span className="arena-opening-grid" />
+                <span className="arena-terminal-reticle" />
+              </div>
+              <div className="arena-terminal-topline">
+                <span>PANEM / ARENA CONTROL</span>
+                <span>HG-04 · CORE TERMINAL</span>
+                <span className="arena-terminal-link">{simulation ? "● SIGNAL ACTIF" : "● VEILLE"}</span>
               </div>
               <div className="arena-opening-copy">
-                <span className="arena-opening-kicker">TERMINAL D’ARÈNE · SUIVI DES JEUX</span>
-                <h2>{simulation ? simulation.arena.arenaName : "L’arène attend son premier signal."}</h2>
-                <p>{simulation ? simulation.arena.description : "Douze environnements possibles. Un seul terrain sera révélé au lancement de l’édition."}</p>
+                <span className="arena-opening-kicker">UNITÉ DE CONTRÔLE 04</span>
+                <h2>{simulation ? simulation.arena.arenaName : "ARÈNE / EN ATTENTE"}</h2>
+                {simulation && <p>{simulation.arena.biomeName} · {simulation.arena.climate}</p>}
               </div>
-              <div className="arena-opening-stamp"><b>{simulation ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation ? "JOUR EN COURS" : "BIOMES POSSIBLES"}</span></div>
+              <div className="arena-opening-stamp"><b>{simulation ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation ? "JOUR" : "BIOMES"}</span></div>
             </section>
             <div className="page-heading">
               <div>
-                <div className="eyebrow">MODULE 04 · DONNÉES DE L’ARÈNE</div>
-                <h1>Le direct des <em>Jeux.</em></h1>
-                <p>Chaque partie reçoit une arène aléatoire : biome, météo, ressources et dangers influencent les événements préécrits.</p>
+                <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
+                <h1>Contrôle <em>tactique.</em></h1>
               </div>
-              <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour à l'accueil</button>
+              <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
             </div>
 
             {!simulation ? (
@@ -2287,6 +2293,25 @@ export default function Home() {
                   )}
                 </section>
               </div>
+              <ArenaCommandConsole
+                status="idle"
+                canLaunch={canLaunchSimulation && (!multiplayerSession || multiplayerSession.role === "organisateur")}
+                canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
+                automaticProgression={game.settings.automaticProgression}
+                paused={false}
+                arenaName="Non initialisée"
+                biomeName="—"
+                climate="—"
+                weather="—"
+                day={0}
+                phase="Préparation"
+                alive={0}
+                total={gameMode === "solo" && !multiplayerSession ? 1 + quickGeneratedCount : game.settings.tributeLimit}
+                events={0}
+                onLaunch={launchSimulation}
+                onAdvance={() => undefined}
+                onTogglePause={() => undefined}
+              />
             ) : (
               <>
                 <section className="simulation-command-panel panel-card">
@@ -2484,6 +2509,25 @@ export default function Home() {
                     })}
                   </div>
                 </section>
+                <ArenaCommandConsole
+                  status={simulation.status}
+                  canLaunch={false}
+                  canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
+                  automaticProgression={game.settings.automaticProgression}
+                  paused={autoPaused}
+                  arenaName={simulation.arena.arenaName}
+                  biomeName={simulation.arena.biomeName}
+                  climate={simulation.arena.climate}
+                  weather={simulation.arena.weather.label}
+                  day={simulation.day}
+                  phase={getPhaseLabel(simulation.phase)}
+                  alive={livingTributes.length}
+                  total={simulation.roster.length}
+                  events={simulation.events.length}
+                  onLaunch={launchSimulation}
+                  onAdvance={advanceGame}
+                  onTogglePause={() => setAutoPaused((paused) => !paused)}
+                />
               </>
             )}
           </div>
