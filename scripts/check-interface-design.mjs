@@ -500,6 +500,65 @@ if (terminalGameStyles.includes('content:"[F1]"') ||
   errors.push("Les faux raccourcis F1/F2/F3 ne doivent pas apparaître dans les onglets Accueil, Hunger Games, tributs ou arène.");
 }
 
+
+/* Cohérence complète : accueil noir, tous les autres programmes sur le même tube bleu. */
+const terminalScreenTabs = [
+  "home", "dashboard", "foundation", "districts", "tributes",
+  "simulation", "multiplayer", "settings", "rules",
+  "district-guide", "arena-guide", "sponsors-guide"
+];
+for (const tab of terminalScreenTabs) {
+  if (!page.includes(`activeTab === "${tab}"`)) {
+    errors.push("Écran terminal absent du parcours de navigation : " + tab + ".");
+  }
+}
+if (!multiplayer.includes('className="multiplayer-content"')) {
+  errors.push("Le programme multijoueur n'est pas intégré à la surface terminal.");
+}
+for (const subView of [
+  'useState<RulesGuideSection>("modes")',
+  'useState<DistrictGuideSectionId>("identity")',
+  'useState<ArenaGuideSection>("overview")',
+  'useState<SponsorGuideSection>("principles")',
+  "rulesGuideSection===id",
+  "districtWikiSection===section.id",
+  "arenaGuideSection===id",
+  "sponsorGuideSection===id"
+]) {
+  if (!page.includes(subView)) errors.push("Sous-rubrique absente ou non sélectionnable : " + subView + ".");
+}
+const unifiedTerminalStyles = readFileSync("app/interfaces/panem-computer-hardware.css", "utf8");
+for (const styleToken of [
+  ".panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-computer-viewport",
+  "--terminal-unified-screen:#123b73",
+  "--terminal-unified-phosphor:#c2d6a5",
+  ".panem-reference-subnav",
+  ".panem-reference-district-selector",
+  ".panem-reference-choice-grid",
+  ".panem-reference-gift-page",
+  ".arena-biome-atlas",
+  ".tribute-terminal-row",
+  ".district-frequency",
+  ".national-switchboard",
+  ".modal-backdrop",
+  ".editor-modal",
+  ".multiplayer-content",
+  "@media (max-width:760px)",
+  "@media (orientation:landscape) and (max-height:560px)"
+]) {
+  if (!unifiedTerminalStyles.includes(styleToken)) {
+    errors.push("Charte terminal non appliquée à tous les écrans/sous-écrans : " + styleToken + ".");
+  }
+}
+if (!unifiedTerminalStyles.includes(".panem-terminal-station:has(.panem-home-panel) .panem-computer-viewport") ||
+    !unifiedTerminalStyles.includes("background:#020704 !important")) {
+  errors.push("L'écran d'accueil doit rester noir pendant que les autres rubriques passent au bleu.");
+}
+if (!unifiedTerminalStyles.includes("background:var(--terminal-unified-phosphor) !important") ||
+    !unifiedTerminalStyles.includes("-webkit-text-fill-color:var(--terminal-unified-ink) !important")) {
+  errors.push("La sélection inversée doit rester lisible dans tous les onglets et sous-onglets.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
