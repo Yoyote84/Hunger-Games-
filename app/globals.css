@@ -7030,7 +7030,7 @@ video {
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: .45rem;
   padding: .55rem .7rem;
   border-bottom: 1px solid rgba(195, 164, 112, .25);
