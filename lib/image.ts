@@ -6,7 +6,7 @@ export const PORTRAIT_OUTPUT_SIZE = 640;
  * pas être lues sont laissées intactes pour ne jamais casser une sauvegarde existante.
  */
 export function normalizePortraitDataUrl(source: string): Promise<string> {
-  if (!source || !/^data:image\\//i.test(source)) return Promise.resolve(source);
+  if (!source || !source.toLowerCase().startsWith("data:image/")) return Promise.resolve(source);
 
   return new Promise((resolve) => {
     const image = new Image();
