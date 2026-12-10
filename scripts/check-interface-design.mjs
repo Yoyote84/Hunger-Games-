@@ -665,7 +665,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
-    !page.includes('activeTab !== "home" && (') ||
+    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
@@ -843,7 +843,8 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !page.includes("setArenaPreflightOpen(true)") ||
     !page.includes("(!simulation || arenaPreflightOpen)") ||
     !page.includes('"Menu du format de l’arène"') ||
-    !page.includes("panem-os-panel panem-home-panel arena-launch-selection-panel") ||
+    !page.includes('className="panem-os-panel panem-home-panel"') ||
+    page.includes("panem-os-panel panem-home-panel arena-launch-selection-panel") ||
     !page.includes("arena-roster-choice") ||
     !page.includes("<strong>23 TRIBUTS</strong>") ||
     !page.includes("<strong>47 TRIBUTS</strong>")) {
