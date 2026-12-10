@@ -99,8 +99,8 @@ if (!page.includes('useState<RulesGuideSection>("modes")') ||
     !page.includes("selectedDistrictWiki[districtWikiSection]") ||
     !page.includes("SPONSOR_GIFTS.filter(gift=>gift.category===sponsorGuideCategory)") ||
     !page.includes("selectedArenaWikiBiome.resources.map") ||
-    !css.includes(".panem-reference-subnav") ||
-    !css.includes(".panem-reference-district-selector")) {
+    !terminalGameStyles.includes(".panem-reference-subnav") ||
+    !terminalGameStyles.includes(".panem-reference-district-selector")) {
   errors.push("Les guides doivent être découpés en sous-rubriques sélectionnables, sans dérouler toutes les fiches.");
 }
 if (!existsSync("lib/district-encyclopedia.ts")) errors.push("L'encyclopédie documentée des douze districts est absente.");
