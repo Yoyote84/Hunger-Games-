@@ -1,5 +1,6 @@
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
+export const MAX_TRIBUTE_COUNT = 84;
 
 export type GameMode = "solo" | "multijoueur";
 
@@ -228,9 +229,10 @@ export function createInitialGame(): GameState {
   return {
     settings: { ...DEFAULT_SETTINGS },
     simulation: null,
-    tributes: Array.from({ length: 12 }, (_, index) => ({
-      ...emptyTribute(index + 1),
-      id: "slot-" + String(index + 1).padStart(2, "0")
+    tributes: Array.from({ length: MAX_TRIBUTE_COUNT }, (_, index) => ({
+      ...emptyTribute((index % DISTRICT_COUNT) + 1),
+      id: "slot-" + String(index + 1).padStart(3, "0"),
+      selectedForGame: index < DISTRICT_COUNT
     }))
   };
 }
@@ -297,7 +299,7 @@ export function parseGame(value: unknown): GameState {
   const settings: GameSettings = {
     ...DEFAULT_SETTINGS,
     ...rawSettings,
-    tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, 48),
+    tributeLimit: clampInteger(rawSettings.tributeLimit, 12, 2, MAX_TRIBUTE_COUNT),
     automaticProgression: typeof rawSettings.automaticProgression === "boolean" ? rawSettings.automaticProgression : true,
     eventIntervalSeconds: clampInteger(rawSettings.eventIntervalSeconds, 15, 8, 60),
     arenaMode: "random",
@@ -308,7 +310,7 @@ export function parseGame(value: unknown): GameState {
   };
 
   let selectedCount = 0;
-  const tributes = raw.tributes.slice(0, 48).map((entry, index) => {
+  const tributes = raw.tributes.slice(0, MAX_TRIBUTE_COUNT).map((entry, index) => {
     const item = (entry && typeof entry === "object" ? entry : {}) as Partial<Tribute>;
     const stats = (item.stats && typeof item.stats === "object" ? item.stats : {}) as Partial<Record<StatKey, unknown>>;
     const requestedSelection = typeof item.selectedForGame === "boolean" ? item.selectedForGame : index < settings.tributeLimit;
