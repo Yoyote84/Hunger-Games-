@@ -1525,7 +1525,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   text-shadow:none;
 }
 .panem-terminal-station .panem-reference-panel {
-  --reference-green:#f1dfb8;
+  --reference-green:#fff1d2;
   --reference-dim:#dfcfad;
   --reference-line:rgba(215,180,107,.42);
   width:100%;
@@ -1853,7 +1853,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   background:#ddbf7e !important;
 }
 .panem-terminal-station:not([data-interface="home"]):not(:has(.crt-intro)) .panem-reference-panel {
-  --reference-green:#f1dfb8;
+  --reference-green:#fff1d2;
   --reference-dim:#dfcfad;
   --reference-line:rgba(215,180,107,.42);
   color:#eadfc8 !important;
