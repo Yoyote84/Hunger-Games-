@@ -1,0 +1,199 @@
+/*
+ * Coque physique Panem — inspiration ordinateurs CRT 1978–1985.
+ * Une plaque de marque, un écran cathodique, une fente de façade et deux commandes.
+ * Aucun bandeau système, numéro de version, état de session ou slogan décoratif.
+ */
+.panem-capitol-station.panem-computer-station.panem-terminal-station {
+  --terminal-case:#bcb49f; --terminal-case-light:#ddd5c1; --terminal-case-dark:#6d6a5a;
+  --terminal-bezel:#292d27; --terminal-glass:#020805;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:minmax(0,1fr) clamp(68px,10vh,88px) !important;
+  grid-template-areas:"display" "controls" !important;
+  gap:0 !important;
+  width:100%; height:100dvh; min-height:520px; max-height:100dvh;
+  padding:clamp(7px,1.3vw,16px);
+  overflow:hidden;
+  border:1px solid #44463c; border-radius:clamp(8px,1.1vw,15px);
+  color:#272c24;
+  background:repeating-linear-gradient(0deg,rgba(52,49,39,.025) 0 1px,transparent 1px 5px),linear-gradient(145deg,#d0c8b4 0%,#a7a08e 66%,#827d6c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 0 -12px 24px rgba(0,0,0,.2),0 18px 48px rgba(0,0,0,.42);
+}
+.panem-terminal-station *, .panem-terminal-station *::before, .panem-terminal-station *::after { box-sizing:border-box; }
+.panem-terminal-station .panem-computer-display {
+  grid-area:display !important; display:flex; flex-direction:column; min-width:0; min-height:0;
+  padding:clamp(7px,1.2vw,14px) clamp(7px,1.4vw,16px) 0; gap:0;
+  border:1px solid #565447; border-bottom:0;
+  background:linear-gradient(145deg,#bcb49f,#9a9481 70%,#7d7969);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38);
+}
+.panem-terminal-station .panem-computer-bezel {
+  position:relative; flex:1 1 auto; min-width:0; min-height:0;
+  padding:clamp(7px,1.15vw,14px); border:1px solid #3e4238; border-radius:2px;
+  background:linear-gradient(145deg,#696758,#383c33 27%,#222720 75%,#5a584a);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.2),inset 0 -6px 13px rgba(0,0,0,.58),0 2px 5px rgba(0,0,0,.28);
+}
+.panem-terminal-station .panem-computer-bezel::before {
+  content:""; position:absolute; inset:4px; border:1px solid rgba(220,207,171,.13); pointer-events:none;
+}
+.panem-terminal-station .panem-computer-glass {
+  position:relative; display:flex; width:100%; height:100%; min-width:0; min-height:0;
+  flex-direction:column; overflow:hidden; border:5px solid #10150f; border-radius:3px;
+  background:var(--terminal-glass);
+  box-shadow:inset 0 0 0 1px rgba(185,202,157,.15),inset 0 0 32px rgba(0,0,0,.78),0 0 0 1px #0e120d;
+}
+.panem-terminal-station .panem-computer-viewport {
+  position:relative; flex:1 1 auto; min-width:0; min-height:0; overflow:auto;
+  overscroll-behavior:contain; scrollbar-color:#738b61 #071109; scrollbar-width:thin;
+  background:repeating-linear-gradient(0deg,rgba(170,205,133,.035) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 0%,rgba(92,132,73,.1),transparent 65%),#030a06;
+}
+.panem-terminal-station .panem-computer-viewport::after { content:none !important; }
+.panem-terminal-station .panem-program-content {
+  position:relative; z-index:1; min-height:100%; width:100%;
+  color:var(--terminal-phosphor); background:transparent; font:12px/1.48 "Courier New",Courier,monospace;
+}
+
+/* Une seule plaque de fabricant sur la lèvre basse du moniteur. */
+.panem-terminal-station .panem-computer-display-brand {
+  display:flex; flex:0 0 23px; align-items:center; justify-content:center; gap:5px;
+  min-height:23px; padding:2px 0 0; color:#5c584a; background:transparent;
+  font:700 7px/1 "Courier New",monospace; letter-spacing:.2em;
+}
+.panem-terminal-station .panem-computer-display-brand img {
+  width:11px; height:11px; object-fit:contain; filter:grayscale(1) sepia(.35) contrast(.8);
+}
+.panem-terminal-station .panem-computer-display-brand span { color:#555244; }
+
+/* Façade basse : une fente de ventilation et les deux commandes physiques. */
+.panem-terminal-station .panem-computer-base {
+  grid-area:controls !important; display:flex; align-items:center; justify-content:space-between;
+  gap:14px; min-width:0; min-height:0; padding:7px clamp(10px,2vw,24px);
+  border:1px solid #696455; border-top:2px solid #d5cdb9;
+  background:repeating-linear-gradient(0deg,rgba(45,43,35,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,#c8c0ac,#a69f8c 65%,#8d8775);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 10px rgba(0,0,0,.16);
+}
+.panem-terminal-station .panem-computer-drive-slot {
+  position:relative; display:block; width:clamp(74px,17vw,190px); height:17px;
+  margin-left:clamp(4px,2vw,28px); border:1px solid #777361; border-radius:1px;
+  background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(54,53,43,.5) 5px 6px),linear-gradient(180deg,#716e5d,#aaa28d 45%,#5e5c4d);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.48),0 1px 0 rgba(255,255,255,.3);
+}
+.panem-terminal-station .panem-computer-drive-slot i {
+  position:absolute; right:6px; top:5px; width:5px; height:5px; border-radius:50%;
+  background:#4d4b3e; box-shadow:inset 0 0 1px #111;
+}
+.panem-terminal-station .panem-computer-controls {
+  display:flex; align-items:center; justify-content:flex-end; gap:9px; min-width:0;
+}
+.panem-terminal-station .panem-computer-control {
+  position:relative; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px;
+  min-width:76px; min-height:39px; padding:5px 10px; border:1px solid #696454; border-radius:2px;
+  color:#37392f; background:linear-gradient(180deg,#ddd5c1 0%,#b5ad99 55%,#938c79 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(67,63,50,.18),0 1px 2px rgba(0,0,0,.16);
+  cursor:pointer; font:700 8px/1 "Courier New",monospace; letter-spacing:.08em;
+}
+.panem-terminal-station .panem-computer-control strong {
+  color:inherit; font:700 8px/1 "Courier New",monospace; letter-spacing:.08em;
+}
+.panem-terminal-station .panem-computer-control:active:not(:disabled) {
+  transform:translateY(1px); background:linear-gradient(180deg,#9a927f,#c6bea9); box-shadow:inset 0 2px 4px rgba(0,0,0,.2);
+}
+.panem-terminal-station .panem-computer-control-lamp {
+  display:block; flex:0 0 6px; width:6px; height:6px; border:1px solid #514f42; border-radius:50%;
+  background:#565446; box-shadow:inset 0 0 1px #111;
+}
+.panem-terminal-station .panem-computer-control--sound[aria-pressed="true"] .panem-computer-control-lamp,
+.panem-terminal-station .panem-computer-control--power[aria-pressed="true"] .panem-computer-control-lamp {
+  border-color:#60744e; background:#89a66d; box-shadow:0 0 5px rgba(121,160,91,.65);
+}
+.panem-terminal-station .panem-computer-control--power:disabled { cursor:default; opacity:1; }
+.panem-terminal-station .panem-computer-power-symbol { color:#36382e; font-size:14px; line-height:1; }
+
+/* Les pages ont déjà leurs vrais titres : aucun bandeau généré ne vient les répéter. */
+.panem-terminal-station .panem-program-content [data-terminal-program]::before,
+.panem-terminal-station .panem-program-content [data-terminal-program]::after {
+  content:none !important; display:none !important;
+}
+.panem-terminal-station .panem-program-content [data-terminal-program] { padding-top:10px !important; padding-bottom:18px !important; }
+
+/* Tube noir avant l'allumage. */
+.panem-terminal-station[data-powered-on="false"] .panem-computer-glass { background:#010402 !important; }
+.panem-terminal-station[data-powered-on="false"] .panem-computer-viewport { visibility:hidden; }
+.panem-terminal-station[data-powered-on="false"] .panem-computer-glass::after {
+  content:""; position:absolute; inset:0; z-index:12; background:#010402; pointer-events:none;
+}
+
+/* Téléphone portrait. */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:900px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) 70px !important;
+    grid-template-areas:"display" "controls" !important; width:100%; height:100dvh; min-height:0; max-height:100dvh;
+    padding:max(5px,env(safe-area-inset-top)) 6px max(5px,env(safe-area-inset-bottom));
+    border:5px solid #383a31; border-radius:20px;
+  }
+  .panem-terminal-station .panem-computer-display { padding:6px 5px 0; }
+  .panem-terminal-station .panem-computer-bezel { padding:5px; }
+  .panem-terminal-station .panem-computer-display-brand { flex-basis:19px; min-height:19px; }
+  .panem-terminal-station .panem-computer-base { padding:5px 8px; gap:6px; }
+  .panem-terminal-station .panem-computer-drive-slot { width:clamp(35px,10vw,70px); height:13px; margin-left:2px; }
+  .panem-terminal-station .panem-computer-controls { gap:5px; }
+  .panem-terminal-station .panem-computer-control { min-width:67px; min-height:37px; padding:4px 7px; gap:5px; font-size:7px; }
+}
+
+/* Téléphone paysage. */
+@media (pointer:coarse) and (orientation:landscape) and (max-width:1100px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) 62px !important;
+    grid-template-areas:"display" "controls" !important; width:100%; height:100dvh; min-height:0; max-height:100dvh;
+    padding:4px max(5px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-right));
+    border:4px solid #383a31; border-radius:14px;
+  }
+  .panem-terminal-station .panem-computer-display { padding:4px 6px 0; }
+  .panem-terminal-station .panem-computer-bezel { padding:5px; }
+  .panem-terminal-station .panem-computer-display-brand { flex-basis:17px; min-height:17px; }
+  .panem-terminal-station .panem-computer-base { padding:4px 9px; }
+  .panem-terminal-station .panem-computer-drive-slot { height:12px; }
+  .panem-terminal-station .panem-computer-control { min-height:34px; min-width:70px; }
+}
+
+/* Desktop : l'écran reste dominant et la façade de commandes est discrète. */
+@media (min-width:1101px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station {
+    grid-template-rows:minmax(0,1fr) 82px !important; padding:12px 18px 0; border-radius:12px;
+  }
+  .panem-terminal-station .panem-computer-base { padding:7px 28px; }
+}
+
+/* Menu principal épuré : nom du jeu et deux choix, sans diagnostics ni états fictifs. */
+.panem-terminal-station .panem-program-content .panem-os-panel {
+  display:flex; flex-direction:column; justify-content:center; gap:0; width:100%; min-height:100%;
+  padding:clamp(16px,4vw,42px); border:0; border-radius:0; color:#c2d6a5; background:transparent;
+}
+.panem-terminal-station .panem-program-content .panem-os-identity {
+  display:block; padding:0 0 14px; border-bottom:1px solid rgba(177,205,143,.55);
+}
+.panem-terminal-station .panem-program-content .panem-os-identity h1 {
+  margin:0; color:#d5e4bd; font:700 clamp(18px,2vw,25px)/1.2 "Courier New",monospace;
+  letter-spacing:.12em; text-transform:uppercase;
+}
+.panem-terminal-station .panem-program-content .panem-os-menu { width:min(720px,100%); margin:14px auto 0; }
+.panem-terminal-station .panem-program-content .panem-os-section-heading {
+  justify-content:flex-start; margin:0 0 7px; padding:0 0 6px; border-bottom:1px solid rgba(177,205,143,.32);
+  color:#8ea67a; font:700 8px/1.3 "Courier New",monospace; letter-spacing:.1em;
+}
+.panem-terminal-station .panem-program-content .panem-os-option {
+  grid-template-columns:18px 28px minmax(0,1fr); min-height:46px; padding:6px 4px;
+  border-bottom:1px solid rgba(177,205,143,.25) !important;
+}
+.panem-terminal-station .panem-program-content .panem-os-option-cursor { opacity:1; color:#c2d6a5; }
+.panem-terminal-station .panem-program-content .panem-os-option-number { color:#8ea67a; font-size:10px; }
+.panem-terminal-station .panem-program-content .panem-os-option-copy { display:block; }
+.panem-terminal-station .panem-program-content .panem-os-option-copy strong {
+  color:#d5e4bd !important; font:700 12px/1.3 "Courier New",monospace; letter-spacing:.08em;
+}
+.panem-terminal-station .panem-program-content .panem-os-option-copy small,
+.panem-terminal-station .panem-program-content .panem-os-option-action { display:none !important; }
+@media (max-width:760px) {
+  .panem-terminal-station .panem-program-content .panem-os-panel { padding:15px 10px; }
+  .panem-terminal-station .panem-program-content .panem-os-option { min-height:48px; }
+}

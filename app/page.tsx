@@ -1067,11 +1067,6 @@ export default function Home() {
     <>
       <PanemTerminalShell
         activeChannel={activeTab}
-        gameMode={gameMode}
-        brandTitle={brandTitle || "L'EXPIATION"}
-        brandSubtitle={brandSubtitle || "MULTIJOUEUR"}
-        saveText={!ready ? "INITIALISATION DU TERMINAL" : gameMode === "solo" ? "SAUVEGARDE LOCALE" : multiplayerSession ? "SESSION SYNCHRONISÉE" : "RÉSEAU EN ATTENTE"}
-        gamepadConnected={gamepadConnected}
         soundEnabled={gameSoundEnabled}
         onToggleSound={toggleGameSound}
         computerPoweredOn={computerPoweredOn}
@@ -1110,82 +1105,30 @@ export default function Home() {
 
         {activeTab === "dashboard" && (
           <section className="panem-os-panel" aria-labelledby="panem-os-title">
-            <header className="panem-os-system-line">
-              <span>PANEM CENTRAL SYSTEM</span>
-              <span>TERMINAL HG-01</span>
-              <span>ROM 50.01</span>
+            <header className="panem-os-identity">
+              <h1 id="panem-os-title">HUNGER GAMES</h1>
             </header>
-
-            <div className="panem-os-rule" aria-hidden="true" />
-
-            <div className="panem-os-identity">
-              <div>
-                <span className="panem-os-kicker">CAPITOL COMPUTING DIVISION / PROGRAMME 50</span>
-                <h1 id="panem-os-title">HUNGER GAMES</h1>
-                <p>SYSTÈME DE GESTION DES JEUX · RÉSEAU NATIONAL DE PANEM</p>
+            <section className="panem-os-menu" aria-label="Choix du mode de jeu">
+              <div className="panem-os-section-heading"><span>MODE DE JEU</span></div>
+              <div className="panem-os-menu-options" role="group" aria-label="Choisir le mode de jeu">
+                <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                  <span className="panem-os-option-number">01</span>
+                  <span className="panem-os-option-copy"><strong>SOLO</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => switchGameMode("multijoueur")}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                  <span className="panem-os-option-number">02</span>
+                  <span className="panem-os-option-copy"><strong>MULTIJOUEUR</strong></span>
+                </button>
               </div>
-              <div className="panem-os-status" aria-label="État du système">
-                <span><i /> SYSTÈME PRÊT</span>
-                <span>SESSION : AUCUNE</span>
-                <span>UTILISATEUR : INVITÉ</span>
-              </div>
-            </div>
-
-            <div className="panem-os-rule panem-os-rule--double" aria-hidden="true" />
-
-            <div className="panem-os-main">
-              <section className="panem-os-menu" aria-labelledby="panem-os-menu-title">
-                <div className="panem-os-section-heading" id="panem-os-menu-title">
-                  <span>+ MENU PRINCIPAL</span>
-                  <span>2 PROGRAMMES DISPONIBLES</span>
-                </div>
-
-                <div className="panem-os-menu-options" role="group" aria-label="Choisir le mode de jeu">
-                  <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
-                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                    <span className="panem-os-option-number">01</span>
-                    <span className="panem-os-option-copy">
-                      <strong>SESSION SOLO</strong>
-                      <small>CRÉER ET GÉRER UNE ÉDITION LOCALE</small>
-                    </span>
-                    <span className="panem-os-option-action">[ SÉLECTIONNER ]</span>
-                  </button>
-
-                  <button className="panem-os-option" type="button" onClick={() => switchGameMode("multijoueur")}>
-                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                    <span className="panem-os-option-number">02</span>
-                    <span className="panem-os-option-copy">
-                      <strong>SESSION MULTIJOUEUR</strong>
-                      <small>CRÉER OU REJOINDRE UNE ÉDITION PARTAGÉE</small>
-                    </span>
-                    <span className="panem-os-option-action">[ SÉLECTIONNER ]</span>
-                  </button>
-                </div>
-              </section>
-
-              <aside className="panem-os-information" aria-label="État des modules">
-                <div className="panem-os-section-heading">
-                  <span>+ ÉTAT DES MODULES</span>
-                </div>
-                <div className="panem-os-module"><span>01 / ARCHIVES</span><b>PRÊT</b></div>
-                <div className="panem-os-module"><span>02 / DISTRICTS</span><b>PRÊT</b></div>
-                <div className="panem-os-module"><span>03 / ARÈNE</span><b>PRÊT</b></div>
-                <div className="panem-os-module"><span>04 / RÉSEAU</span><b>EN ATTENTE</b></div>
-              </aside>
-            </div>
-
-            <div className="panem-os-rule" aria-hidden="true" />
-
-            <footer className="panem-os-prompt">
-              <span>CHOISISSEZ UNE OPTION À L’ÉCRAN POUR CONTINUER</span>
-              <span className="panem-os-prompt-cursor" aria-hidden="true">_</span>
-              <small>ENTRÉE TACTILE / SOURIS DISPONIBLE</small>
-            </footer>
+            </section>
           </section>
+
         )}
 
         {activeTab === "foundation" && (
-          <div className="content archive-station" data-terminal-program="01 · ARCHIVES NATIONALES">
+          <div className="content archive-station">
             <header className="archive-station-masthead">
               <div><span className="eyebrow">BASE DE DONNÉES · ARCHIVES DU CAPITOLE</span><h1>Les mémoires <em>de Panem.</em></h1><p>Registre officiel de la cinquantième Expiation.</p></div>
               <div className="archive-station-seal"><span>50</span><small>ÉDITION<br />NATIONALE</small></div>
@@ -1229,7 +1172,7 @@ export default function Home() {
 
 
         {activeTab === "districts" && (
-          <div className="content district-broadcast-station" data-terminal-program="02 · DISTRICTS DE PANEM" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
+          <div className="content district-broadcast-station" data-district={selectedDistrict} style={{ "--district-accent": selectedDistrictProfile.accent, "--district-deep": selectedDistrictProfile.deep } as CSSProperties}>
             <header className="district-station-masthead">
               <div><span className="eyebrow">BASE DE DONNÉES · INDEX DES DISTRICTS</span><h1>Les douze <em>secteurs.</em></h1><p>Sélectionne un district pour consulter sa fiche et ses données officielles.</p></div>
               <div className="district-tuner-status"><i /> RÉCEPTION ACTIVE <b>02 / 12</b></div>
@@ -1287,7 +1230,7 @@ export default function Home() {
 
 
         {activeTab === "tributes" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content reaping-broadcast-studio" data-terminal-program="03 · REGISTRE DES TRIBUTS">
+          <div className="content reaping-broadcast-studio">
             <section className="reaping-poster" aria-label="Présentation officielle des tributs">
               <div className="reaping-poster-copy">
                 <span className="reaping-poster-kicker">DOSSIER 03 · CÉRÉMONIE DE LA MOISSON</span>
@@ -1355,7 +1298,7 @@ export default function Home() {
 
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
-          <div className="content arena-live-studio" data-terminal-program="04 · CONSOLE DE L’ARÈNE">
+          <div className="content arena-live-studio">
             <section className="arena-broadcast-opening" data-biome={simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
                 <video
@@ -1627,7 +1570,7 @@ export default function Home() {
 
 
         {activeTab === "settings" && (
-          <div className="content capitol-regie-studio" data-terminal-program="06 · PARAMÈTRES SYSTÈME">
+          <div className="content capitol-regie-studio">
             <div className="page-heading">
               <div>
                 <div className="eyebrow">RÉGIE DU CAPITOLE · PARAMÈTRES DE L’ÉDITION</div>
@@ -1736,7 +1679,7 @@ export default function Home() {
           </div>
         )}
 
-        <footer className="site-footer"><span>{brandTitle} {brandSubtitle}</span><span>SYSTÈME PANEM · UNIS DANS LA PAIX. UNIS DANS LES JEUX.</span></footer>
+        
       {introEnabled && introVisible && (
         <section
           className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
@@ -1805,24 +1748,11 @@ export default function Home() {
 
             {introPhase === "boot" && (
               <div className="panem-boot-sequence" role="status" aria-live="polite">
-                <div className="panem-boot-heading">
-                  <img className="panem-boot-emblem" src="/icons/panem-192.png" alt="" />
-                  <div>
-                    <strong>PANEM CENTRAL SYSTEM</strong>
-                    <div>TERMINAL HG-01 · DÉMARRAGE</div>
-                  </div>
-                  <span>ROM 50.01</span>
-                </div>
-                <div className="panem-boot-lines">
-                  <div className="panem-boot-line"><span>TEST MÉMOIRE</span><b>OK</b></div>
-                  <div className="panem-boot-line"><span>LECTEUR DE DONNÉES</span><b>OK</b></div>
-                  <div className="panem-boot-line"><span>RÉSEAU DES DISTRICTS</span><b>PRÊT</b></div>
-                  <div className="panem-boot-line"><span>SIMULATION DE L’ARÈNE</span><b>CHARGÉE</b></div>
-                </div>
+                <div className="panem-boot-heading"><strong>DÉMARRAGE DU SYSTÈME</strong></div>
                 <div className="panem-boot-progress" aria-hidden="true"><i /></div>
                 <div className="panem-boot-footer">
-                  <span>OUVERTURE DE L’INTERFACE</span>
-                  <span>INITIALISATION <i className="panem-boot-cursor" /></span>
+                  <span>VEUILLEZ PATIENTER</span>
+                  <i className="panem-boot-cursor" aria-hidden="true" />
                 </div>
               </div>
             )}

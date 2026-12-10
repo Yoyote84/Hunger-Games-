@@ -117,24 +117,60 @@ if (!layout.includes('./interfaces/panem-terminal-game.css')) {
   errors.push("La charte terminal globale n'est pas chargée après les styles des écrans.");
 }
 for (const token of [
-  "data-terminal-program", "hunger-games-workspace-nav",
+  "hunger-games-workspace-nav",
   "archive-station", "district-broadcast-station", "reaping-broadcast-studio",
   "arena-live-studio", "multiplayer-content", "capitol-regie-studio",
   "modal-backdrop", "editor-modal", "form-grid", "simulation-timeline"
 ]) {
   if (!terminalGameStyles.includes(token)) errors.push("Charte terminal incomplète : " + token + ".");
 }
-if (!page.includes('data-terminal-program="01 · ARCHIVES NATIONALES"') ||
-    !page.includes('data-terminal-program="02 · DISTRICTS DE PANEM"') ||
-    !page.includes('data-terminal-program="03 · REGISTRE DES TRIBUTS"') ||
-    !page.includes('data-terminal-program="04 · CONSOLE DE L’ARÈNE"') ||
-    !page.includes('data-terminal-program="06 · PARAMÈTRES SYSTÈME"') ||
-    !multiplayer.includes('data-terminal-program="05 · RÉSEAU NATIONAL"')) {
-  errors.push("Chaque rubrique doit être identifiée comme un programme du terminal Panem.");
-}
 if (!terminalGameStyles.includes("@media (max-width:760px)") ||
     !terminalGameStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
   errors.push("La charte terminal doit couvrir les formats téléphone portrait et paysage.");
+}
+
+const hardwareStyles = readFileSync("app/interfaces/panem-computer-hardware.css", "utf8");
+if (!layout.includes('./interfaces/panem-computer-hardware.css')) {
+  errors.push("La coque matérielle épurée n'est pas chargée en dernier.");
+}
+for (const decorativeText of [
+  "CAPITOL COMPUTING DIVISION", "ORDINATEUR CENTRAL", "SYSTÈME OPÉRATIONNEL",
+  "SESSION ACTIVE", "JEUX DE LA FAIM · PANEM", "V. 50.01",
+  "CAPITOL CENTRAL SYSTEM", "ORDRE · PROSPÉRITÉ · UNITÉ"
+]) {
+  if (terminalShell.includes(decorativeText)) errors.push("Texte décoratif répété encore présent sur la coque : " + decorativeText);
+}
+for (const removedElement of [
+  "panem-computer-header", "panem-computer-screenbar", "panem-computer-screen-foot",
+  "panem-computer-display-top", "panem-computer-base-status", "panem-computer-maker"
+]) {
+  if (terminalShell.includes(removedElement)) errors.push("Élément de coque superflu encore présent : " + removedElement);
+}
+if (!terminalShell.includes("<span>PANEM</span>") ||
+    !terminalShell.includes("<strong>SON</strong>") ||
+    !terminalShell.includes("<strong>DÉMARRAGE</strong>")) {
+  errors.push("La coque doit conserver une seule marque et les deux commandes physiques.");
+}
+if (!hardwareStyles.includes('grid-template-areas:"display" "controls"') ||
+    !hardwareStyles.includes("panem-computer-display-brand") ||
+    !hardwareStyles.includes("panem-computer-control--sound") ||
+    !hardwareStyles.includes("panem-computer-control--power")) {
+  errors.push("La nouvelle coque CRT minimaliste est incomplète.");
+}
+const bootStart = page.indexOf('{introPhase === "boot" && (');
+const bootEnd = page.indexOf('{introPhase === "title" && (', bootStart);
+const bootMarkup = page.slice(bootStart, bootEnd);
+if (!bootMarkup.includes("DÉMARRAGE DU SYSTÈME") ||
+    bootMarkup.includes("ROM 50.01") || bootMarkup.includes("TEST MÉMOIRE") ||
+    bootMarkup.includes("LECTEUR DE DONNÉES") || bootMarkup.includes("SIMULATION DE L’ARÈNE")) {
+  errors.push("L'animation de démarrage doit rester simple, sans faux diagnostics ni versions.");
+}
+if (page.includes('<footer className="site-footer">')) {
+  errors.push("Le pied de page répète la marque dans l'écran du jeu.");
+}
+if (page.includes("panem-os-system-line") || page.includes("panem-os-information") ||
+    page.includes("panem-os-status") || page.includes("ROM 50.01")) {
+  errors.push("Le menu principal contient encore les états et identifiants décoratifs supprimés.");
 }
 
 if (errors.length) {
@@ -142,5 +178,5 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : toutes les rubriques, sous-écrans, formulaires et fenêtres héritent de la charte terminal Panem.");
+  console.log("Contrôle réussi : coque CRT épurée, menu principal minimal et rubriques du jeu conservées.");
 }

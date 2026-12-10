@@ -341,7 +341,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     .sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name, "fr"))
     .slice(0, 5);
 
-  if (!isSupabaseConfigured()) return <section className="content multiplayer-content" data-terminal-program="05 · RÉSEAU NATIONAL" hidden={!active}>
+  if (!isSupabaseConfigured()) return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
       <div className="national-switchboard-brand"><span>SYSTÈME CENTRAL DU CAPITOLE</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
@@ -354,7 +354,7 @@ export default function MultiplayerPanel({ active, mode, game, onGameState, onSe
     </section>
   </section>;
 
-  return <section className="content multiplayer-content" data-terminal-program="05 · RÉSEAU NATIONAL" hidden={!active}>
+  return <section className="content multiplayer-content" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <video className="national-switchboard-static" src="/media/panem/crt-static.mp4" autoPlay loop muted playsInline preload="metadata" aria-hidden="true" />
       <div className="national-switchboard-brand"><span>SYSTÈME CENTRAL DU CAPITOLE</span><strong>RÉSEAU NATIONAL</strong><small>LIAISON DES DOUZE DISTRICTS</small></div>
