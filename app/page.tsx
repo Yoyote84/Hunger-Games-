@@ -2232,6 +2232,7 @@ export default function Home() {
             </div>
 
             {!simulation ? (
+              <>
               <div className="simulation-preflight">
                 <section className="panel-card simulation-launch-card">
                   <span className="eyebrow">AVANT LE LANCEMENT</span>
@@ -2312,6 +2313,7 @@ export default function Home() {
                 onAdvance={() => undefined}
                 onTogglePause={() => undefined}
               />
+              </>
             ) : (
               <>
                 <section className="simulation-command-panel panel-card">
