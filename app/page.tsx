@@ -2,6 +2,7 @@
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import TributePortraitCropper from "@/components/TributePortraitCropper";
+import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
@@ -228,12 +229,21 @@ export default function Home() {
           unassignedTributes: addBiographies(restored.unassignedTributes),
           creativeTributes: addBiographies(restored.creativeTributes)
         };
+        const updateSavedSoloTributes = (sourceGame: GameState) => {
+          const uniqueSoloTributes = new Map<string, Tribute>();
+          [...sourceGame.tributes, ...sourceGame.unassignedTributes]
+            .filter((tribute) => tribute.name.trim())
+            .forEach((tribute) => uniqueSoloTributes.set(tribute.id, tribute));
+          setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
+        };
         setGame(restoredWithBiographies);
-        const uniqueSoloTributes = new Map<string, Tribute>();
-        [...restoredWithBiographies.tributes, ...restoredWithBiographies.unassignedTributes]
-          .filter((tribute) => tribute.name.trim())
-          .forEach((tribute) => uniqueSoloTributes.set(tribute.id, tribute));
-        setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
+        updateSavedSoloTributes(restoredWithBiographies);
+        void normalizePortraitsToSquare(restoredWithBiographies).then((squareGame) => {
+          setGame(squareGame);
+          updateSavedSoloTributes(squareGame);
+        }).catch(() => {
+          setNotice("Certains portraits sauvegardés n'ont pas pu être normalisés automatiquement.");
+        });
       }
 
       try {
@@ -246,6 +256,9 @@ export default function Home() {
             memorial: Array.isArray(rawRecords) ? rawRecords : []
           });
           setMultiplayerMemorial(normalized.memorial);
+          void normalizePortraitsToSquare(normalized.memorial).then(setMultiplayerMemorial).catch(() => {
+            setNotice("Certains portraits commémoratifs n'ont pas pu être normalisés automatiquement.");
+          });
         }
       } catch {
         setNotice("Les commémorations multijoueur n'ont pas pu être lues. Les autres sauvegardes restent intactes.");
@@ -873,7 +886,7 @@ export default function Home() {
     if (!file) return;
     const reader = new FileReader();
     reader.onerror = () => setNotice("Impossible de lire le fichier JSON.");
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result)) as { game?: unknown; tributes?: unknown };
         const candidate = parsed.game ?? parsed;
@@ -882,8 +895,10 @@ export default function Home() {
         }
         const imported = removeTributesFromSoloRegistry(parseGame(candidate), readRetiredPersonalTributeIds());
         if (!window.confirm("Remplacer les tributs actuellement enregistres par ceux du fichier ?")) return;
-        setGame(imported);
-        setNotice("Import termine. Verifie les fiches avant de lancer une partie.");
+        setNotice("Normalisation des portraits du fichier…");
+        const squareImport = await normalizePortraitsToSquare(imported);
+        setGame(squareImport);
+        setNotice("Import termine. Tous les portraits importes ont ete verifies au format 1:1.");
       } catch (error) {
         setNotice(error instanceof Error ? error.message : "Ce fichier JSON ne peut pas etre importe.");
       } finally {
