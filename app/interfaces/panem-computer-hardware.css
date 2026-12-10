@@ -746,70 +746,49 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
 
 
 
-/* Correctif Android et PC : la vitre est l'unique surface de défilement et conserve les gestes natifs. */
+/* La vitre reste une vraie zone de défilement tactile. Aucun geste n'est neutralisé. */
 .panem-terminal-station .panem-computer-viewport {
+  position:relative;
   min-width:0;
   min-height:0;
   overflow-x:hidden !important;
   overflow-y:auto !important;
   -webkit-overflow-scrolling:touch;
-  overscroll-behavior:auto !important;
-  touch-action:auto !important;
-}
-.panem-terminal-station .panem-computer-viewport * {
-  touch-action:auto !important;
+  overscroll-behavior:contain !important;
+  touch-action:pan-y !important;
 }
 .panem-terminal-station .panem-computer-viewport :is(
-  button,a,[role="button"],input,select,textarea,label,summary
+  button,a[href],[role="button"],input,select,textarea,label,summary
 ) {
   touch-action:manipulation !important;
-  -webkit-tap-highlight-color:transparent;
-}
-.panem-terminal-station .panem-computer-viewport :is(
-  button,a,[role="button"],input,select,textarea
-) {
   pointer-events:auto !important;
+  -webkit-tap-highlight-color:rgba(232,174,103,.22);
 }
-
-/* Menu tactile : rétablir une couche d'interaction explicite après la fermeture du CRT d'introduction.
-   Le défilement reste géré par la vitre ; les boutons du menu restent au-dessus des décors. */
-.panem-terminal-station:not(:has(.crt-intro)) .panem-computer-viewport,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content {
-  pointer-events:auto !important;
+.panem-terminal-station :is(button,a[href],[role="button"],input,select,textarea) {
+  -webkit-tap-highlight-color:rgba(232,174,103,.22);
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-panel,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-os-menu,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options {
-  position:relative !important;
-  z-index:10 !important;
-  pointer-events:auto !important;
-  isolation:isolate;
-}
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option {
-  position:relative !important;
-  z-index:11 !important;
-  display:grid !important;
-  pointer-events:auto !important;
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option {
+  position:relative;
+  z-index:auto;
+  display:grid;
+  min-height:48px;
   touch-action:manipulation !important;
-  -webkit-tap-highlight-color:rgba(194,214,165,.18);
+  pointer-events:auto !important;
   cursor:pointer;
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option > * {
-  pointer-events:none;
-}
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option:disabled {
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option:disabled {
   pointer-events:none !important;
 }
-@media (pointer:coarse) {
-  .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-home-options .panem-os-option {
-    min-height:48px !important;
-    touch-action:manipulation !important;
-  }
-}
 
-/* L'introduction du terminal remplit la vitre déjà au format 4:3.
-   On neutralise les anciens cadrages autonomes 16:9/9:16 de l'écran d'accueil. */
-.panem-terminal-station .crt-intro {
+/* L'introduction est une couche indépendante, sœur de la vitre défilante, jamais son contenu. */
+.panem-terminal-station .panem-computer-screen-overlay {
+  position:absolute;
+  inset:0;
+  z-index:30;
+  overflow:hidden;
+  pointer-events:none;
+}
+.panem-terminal-station .panem-computer-screen-overlay > .crt-intro {
   position:absolute !important;
   inset:0 !important;
   width:100% !important;
@@ -819,6 +798,7 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   max-width:100% !important;
   max-height:100% !important;
   overflow:hidden !important;
+  pointer-events:auto;
 }
 .panem-terminal-station .crt-intro .crt-tube {
   position:absolute !important;
@@ -878,7 +858,7 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   transform:none !important;
 }
 
-/* PASSER est un vrai contrôle de la vitre, indépendant du cadrage de la vidéo. */
+/* PASSER reste discret, visible uniquement pendant la vidéo et indépendant de son cadrage. */
 .panem-terminal-station .crt-intro > .crt-tube > .crt-skip-button {
   position:absolute !important;
   top:auto !important;
@@ -892,25 +872,243 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   min-width:68px;
   min-height:40px;
   padding:5px 8px;
-  border:1px solid rgba(205,218,180,.42);
-  color:rgba(225,235,201,.82);
-  background:rgba(3,12,7,.64);
+  border:1px solid rgba(232,202,157,.48);
+  color:rgba(255,235,203,.9);
+  background:rgba(8,18,24,.76);
   font:700 7px/1 Arial,sans-serif;
   letter-spacing:.1em;
-  opacity:.86;
+  opacity:.88;
   visibility:visible !important;
   pointer-events:auto !important;
 }
 
-/* Pendant l'introduction, la vitre ne doit jamais faire défiler le menu placé dessous.
-   Les boutons PASSER et le sceau restent utilisables ; seul le geste de défilement est neutralisé. */
-.panem-terminal-station .panem-computer-viewport:has(.crt-intro) {
-  overflow:hidden !important;
-  overscroll-behavior:none !important;
-  touch-action:none !important;
+/* Habillage Panem — régie de diffusion des années 1970 : noyer, bronze et phosphore turquoise. */
+.panem-terminal-station {
+  --terminal-case:#76523f;
+  --terminal-case-light:#c69a70;
+  --terminal-case-dark:#3a2929;
+  --terminal-bezel:#34282a;
+  --terminal-glass:#071a21;
+  --terminal-phosphor:#b9d8d1;
+  --terminal-bright:#f5e8ce;
+  --terminal-muted:#88b9b4;
+  --terminal-amber:#e7ad67;
+}
+.panem-capitol-station.panem-computer-station.panem-terminal-station {
+  border-color:#49312e;
+  background:
+    radial-gradient(ellipse at 50% -8%,rgba(255,210,149,.17),transparent 42%),
+    repeating-linear-gradient(90deg,rgba(38,20,19,.09) 0 2px,transparent 2px 7px),
+    linear-gradient(145deg,#805a44 0%,#523a34 58%,#30272a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,203,.4),
+    inset 0 -12px 24px rgba(20,10,12,.28),
+    0 18px 48px rgba(0,0,0,.42);
+}
+.panem-terminal-station .panem-computer-display {
+  border-color:#6b4c3f;
+  background:linear-gradient(145deg,#a77b5d,#705144 68%,#493632);
+  box-shadow:inset 0 1px 0 rgba(255,231,195,.34);
+}
+.panem-terminal-station .panem-computer-bezel {
+  border-color:#312426;
+  background:linear-gradient(145deg,#80604f 0%,#493638 26%,#29252c 75%,#775542 100%);
+}
+.panem-terminal-station .panem-computer-bezel::before {
+  border-color:rgba(241,195,135,.25);
+}
+.panem-terminal-station .panem-computer-glass {
+  border-color:#201c22;
+  border-radius:10px;
+  background:#061820;
+  box-shadow:
+    inset 0 0 0 1px rgba(141,205,197,.18),
+    inset 0 0 36px rgba(0,0,0,.78),
+    0 0 0 1px #21191e;
+}
+.panem-terminal-station .panem-computer-glass::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:6;
+  pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.07),transparent 22%,transparent 72%,rgba(255,210,158,.035));
+}
+.panem-terminal-station .panem-computer-viewport {
+  background:
+    repeating-linear-gradient(0deg,rgba(198,229,219,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(57,139,145,.16),transparent 68%),
+    #071a21;
+}
+.panem-terminal-station .panem-computer-viewport::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:5;
+  display:block;
+  pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(236,245,225,.025) 0 1px,transparent 1px 4px);
+}
+.panem-terminal-station .panem-computer-display-brand {
+  color:#e7c194;
+}
+.panem-terminal-station .panem-computer-display-brand span {
+  color:#765342;
+}
+.panem-terminal-station .panem-computer-base {
+  border-color:#5c4034;
+  border-top-color:#d5ae80;
+  background:
+    repeating-linear-gradient(90deg,rgba(46,27,24,.06) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,#c59b75 0%,#997254 62%,#69483b 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,239,213,.46),
+    inset 0 -5px 10px rgba(38,18,16,.22);
+}
+.panem-terminal-station .panem-computer-drive-slot {
+  border-color:#624638;
+  background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(57,32,28,.52) 5px 6px),linear-gradient(180deg,#57403a,#ac8262 45%,#4b3430);
+}
+.panem-terminal-station .panem-computer-control {
+  border-color:#77523d;
+  color:#34272a;
+  background:linear-gradient(180deg,#f0d7b1 0%,#c9a078 55%,#896149 100%);
+  box-shadow:inset 0 1px 0 rgba(255,245,224,.78),inset 0 -2px 0 rgba(69,39,32,.2),0 1px 2px rgba(0,0,0,.18);
+}
+.panem-terminal-station .panem-computer-control strong {
+  color:inherit;
+}
+.panem-terminal-station .panem-computer-control-lamp {
+  border-color:#65443d;
+  background:#9f483b;
+}
+.panem-terminal-station .panem-computer-control--sound[aria-pressed="true"] .panem-computer-control-lamp,
+.panem-terminal-station .panem-computer-control--power[aria-pressed="true"] .panem-computer-control-lamp {
+  border-color:#267f7b;
+  background:#57b7a9;
+  box-shadow:0 0 6px rgba(84,189,174,.72);
 }
 
-/* Après l'introduction, la vitre redevient l'unique zone de défilement du menu. */
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .panem-os-panel {
-  overflow:visible !important;
+/* Banque de petits moniteurs de la régie, inspirée de la salle de contrôle du Capitole. */
+.panem-terminal-station .panem-control-room-monitor-bank {
+  display:grid;
+  gap:5px;
+  width:100%;
+  min-width:0;
+  padding:2px 0 5px;
+}
+.panem-terminal-station .panem-control-room-monitor-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  color:#8ebdb6;
+  font:700 7px/1.3 "Courier New",monospace;
+  letter-spacing:.12em;
+}
+.panem-terminal-station .panem-control-room-monitor-heading span:last-child {
+  color:#d5a36d;
+}
+.panem-terminal-station .panem-control-room-monitor-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+.panem-terminal-station .panem-control-room-monitor {
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.panem-terminal-station .panem-control-monitor-glass {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-width:0;
+  aspect-ratio:16 / 6;
+  overflow:hidden;
+  border:4px solid #4a3837;
+  border-radius:7px;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(104,199,192,.4),transparent 55%),
+    linear-gradient(140deg,#1d6971,#0e3945 62%,#071c25);
+  box-shadow:
+    inset 0 0 0 1px rgba(215,232,210,.16),
+    inset 0 0 12px rgba(0,0,0,.55),
+    0 2px 0 rgba(238,197,143,.17);
+}
+.panem-terminal-station .panem-control-monitor-glass::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(239,244,218,.08) 0 1px,transparent 1px 3px);
+}
+.panem-terminal-station .panem-control-monitor-glass::after {
+  content:"";
+  position:absolute;
+  top:16%;
+  right:20%;
+  bottom:16%;
+  width:1px;
+  background:rgba(176,227,211,.5);
+  box-shadow:-16px 8px 0 rgba(176,227,211,.28),16px -5px 0 rgba(176,227,211,.24);
+}
+.panem-terminal-station .panem-control-monitor-glass span {
+  position:relative;
+  z-index:1;
+  color:#e9e3ca;
+  font:700 clamp(7px,.65vw,9px)/1 "Courier New",monospace;
+  letter-spacing:.12em;
+  text-shadow:0 0 8px rgba(162,229,215,.6);
+}
+.panem-terminal-station .panem-control-monitor-glass i {
+  position:absolute;
+  left:7px;
+  bottom:5px;
+  width:32%;
+  height:2px;
+  background:#e2ad67;
+  box-shadow:0 0 6px rgba(226,173,103,.65);
+}
+.panem-terminal-station .panem-control-room-monitor small {
+  overflow:hidden;
+  color:#c8ab88;
+  font:700 6px/1.2 "Courier New",monospace;
+  letter-spacing:.1em;
+  text-align:center;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* Interface d'accueil : phosphore turquoise, séparateurs de cuivre et commandes lisibles. */
+.panem-terminal-station .panem-program-content .panem-os-panel {
+  --os-green:#c3dfd8;
+  --os-green-dim:#8ebdb6;
+  --os-green-low:#5d8a8b;
+  --os-black:#071a21;
+  background:
+    repeating-linear-gradient(0deg,rgba(214,239,225,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 28%,rgba(56,139,144,.18),transparent 72%),
+    linear-gradient(180deg,#0b252d,#06171e) !important;
+  color:var(--os-green);
+}
+.panem-terminal-station .panem-program-content .panem-os-section-heading {
+  color:#e4c08f;
+}
+.panem-terminal-station .panem-program-content .panem-os-menu-options .panem-os-option {
+  border-bottom-color:rgba(128,190,183,.36) !important;
+}
+.panem-terminal-station .panem-program-content .panem-os-menu-options .panem-os-option:active {
+  outline:1px solid rgba(235,174,103,.7);
+  outline-offset:-1px;
+  background:rgba(220,157,91,.16) !important;
+}
+@media (max-width:760px) {
+  .panem-terminal-station .panem-control-room-monitor-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .panem-terminal-station .panem-control-monitor-glass {
+    aspect-ratio:16 / 5.5;
+  }
 }
