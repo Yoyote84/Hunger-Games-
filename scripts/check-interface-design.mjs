@@ -767,6 +767,51 @@ if (!portraitAspectFiles.every((file) => readFileSync(file, "utf8").length > 0) 
   errors.push("Toutes les rubriques doivent afficher les portraits dans un cadre carré 1:1.");
 }
 
+
+/* Arène : console de commandes et station de supervision indépendantes. */
+const arenaConsole = readFileSync("components/panem/ArenaCommandConsole.tsx", "utf8");
+const arenaStyles = readFileSync("app/interfaces/arena.css", "utf8");
+for (const token of [
+  'import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";',
+  '<ArenaCommandConsole',
+  'status="idle"',
+  "status={simulation.status}",
+  "onLaunch={launchSimulation}",
+  "onAdvance={advanceGame}"
+]) {
+  if (!page.includes(token)) errors.push("Console d’arène absente ou non reliée : " + token + ".");
+}
+for (const command of [
+  'case "help"',
+  'case "status"',
+  'case "scan"',
+  'case "roster"',
+  'case "events"',
+  'case "launch"',
+  'case "next"',
+  'case "pause"',
+  'case "clear"',
+  "setHistoryIndex",
+  'event.key === "ArrowUp"',
+  'event.key === "ArrowDown"',
+  'event.key === "Tab"'
+]) {
+  if (!arenaConsole.includes(command)) errors.push("Terminal d’arène : commande ou navigation clavier absente (" + command + ").");
+}
+for (const token of [
+  ".arena-terminal-topline",
+  ".arena-terminal-reticle",
+  ".arena-terminal-console",
+  ".arena-terminal-console__prompt",
+  "@media (max-width: 760px)",
+  "@media (orientation: landscape) and (max-height: 560px)"
+]) {
+  if (!arenaStyles.includes(token)) errors.push("Habillage IFSCL-inspiré de l’arène incomplet : " + token + ".");
+}
+if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/panem-computer-hardware.css')) {
+  errors.push("Les styles dédiés de l’arène doivent être chargés après les styles généraux du terminal.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
