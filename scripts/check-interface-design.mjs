@@ -124,7 +124,7 @@ const internalNavigationEnd = page.indexOf("</nav>", internalNavigationStart);
 const internalNavigation = internalNavigationStart >= 0 && internalNavigationEnd >= 0
   ? page.slice(internalNavigationStart, internalNavigationEnd)
   : "";
-const internalNavigationButtons = (internalNavigation.match(/<button\\b/g) || []).length;
+const internalNavigationButtons = (internalNavigation.match(/<button/g) || []).length;
 if (!page.includes('setActiveTab("home")') ||
     !internalNavigation.includes("← ACCUEIL") ||
     internalNavigationButtons !== 1) {
