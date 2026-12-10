@@ -481,6 +481,17 @@ if (page.includes("panem-control-room-monitor-bank") ||
   errors.push("L'interface doit rester un PC cathodique complet avec un véritable terminal bleu, sans mini-régie décorative.");
 }
 
+
+/* Contraste des sélections : texte parent et descendants restent lisibles sur la bande claire. */
+const selectionContrastSelector = ':is(button,a,[role="button"]):not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active)';
+if (!terminalGameStyles.includes(selectionContrastSelector) ||
+    !terminalGameStyles.includes(selectionContrastSelector + " *") ||
+    !terminalGameStyles.includes("background:#b9d4fa !important") ||
+    !terminalGameStyles.includes("-webkit-text-fill-color:#071f44 !important") ||
+    !terminalGameStyles.includes("body:has(.panem-terminal-station) .modal-backdrop button")) {
+  errors.push("Les textes des boutons, districts et sous-écrans doivent conserver un contraste élevé dans tous les états de sélection, y compris les fenêtres.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
