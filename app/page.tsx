@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import { compressPortrait } from "@/lib/image";
+import TributePortraitCropper from "@/components/TributePortraitCropper";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
@@ -158,6 +158,7 @@ export default function Home() {
   const [gamepadConnected, setGamepadConnected] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
+  const [portraitFile, setPortraitFile] = useState<File | null>(null);
   const [traitInput, setTraitInput] = useState("");
   const [relationshipTarget, setRelationshipTarget] = useState("");
   const [relationshipType, setRelationshipType] = useState<RelationType>("alliance");
@@ -829,18 +830,16 @@ export default function Home() {
     setFormError("");
   }
 
-  async function handlePortrait(event: ChangeEvent<HTMLInputElement>) {
+  function handlePortrait(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file || !draft) return;
-    try {
-      const portrait = await compressPortrait(file);
-      updateDraftField("portrait", portrait);
-      setFormError("");
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Impossible de charger ce portrait.");
-    } finally {
-      event.target.value = "";
+    if (!file.type.startsWith("image/")) {
+      setFormError("Le fichier choisi n'est pas une image.");
+      return;
     }
+    setPortraitFile(file);
+    setFormError("");
   }
 
   function exportTributes() {
@@ -2774,7 +2773,7 @@ export default function Home() {
             <div className="editor-body">
               <div className="editor-identity">
                 <div className="editor-portrait">{draft.portrait ? <img src={draft.portrait} alt="Portrait du tribut" /> : <span>♙</span>}</div>
-                <div><strong>Portrait du tribut</strong><p>Image redimensionnee et compressee avant sauvegarde.</p><button className="button button-soft" type="button" onClick={() => portraitInput.current?.click()}>Choisir une image</button>
+                <div><strong>Portrait du tribut</strong><p>Recadrage obligatoire au format carré 1:1 avant sauvegarde.</p><button className="button button-soft" type="button" onClick={() => portraitInput.current?.click()}>Choisir une image</button>
                   <input ref={portraitInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePortrait} />
                   {draft.portrait && <button className="remove-portrait" type="button" onClick={() => updateDraftField("portrait", "")}>Retirer le portrait</button>}
                 </div>
@@ -2839,6 +2838,17 @@ export default function Home() {
             </div>
           </section>
         </div>
+      )}
+      {portraitFile && draft && (
+        <TributePortraitCropper
+          file={portraitFile}
+          onCancel={() => setPortraitFile(null)}
+          onConfirm={(portrait) => {
+            updateDraftField("portrait", portrait);
+            setFormError("");
+            setPortraitFile(null);
+          }}
+        />
       )}
       </PanemTerminalShell>
 
