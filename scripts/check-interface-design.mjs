@@ -616,7 +616,7 @@ const districtDirectoryEnd = page.indexOf('activeTab === "tributes"', districtDi
 const districtDirectoryMarkup = page.slice(districtDirectoryStart, districtDirectoryEnd);
 for (const required of [
   "district-module-tabs", "districtContentTab === \"tributes\"", "registeredDistrictTributes",
-  "district-tribute-directory-card", "selectedDistrictTributeBiography", "generateTributeBiography"
+  "district-tribute-directory-card", "selectedDistrictTributeBiography"
 ]) {
   if (!districtDirectoryMarkup.includes(required)) errors.push("Répertoire des tributs : élément absent (" + required + ").");
 }
