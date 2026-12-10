@@ -286,34 +286,42 @@ export default function Home() {
   const slotsToFill = Math.max(0, game.settings.tributeLimit - namedCount);
   const reserveCount = Math.max(0, createdTributeCount - selectedCount);
   const simulation = game.simulation;
+  const simulationParticipants = simulation?.participantTributes?.length ? simulation.participantTributes : game.tributes;
   const livingIds = new Set(simulation?.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId) ?? []);
-  const livingTributes = simulation ? game.tributes.filter((tribute) => livingIds.has(tribute.id)) : [];
-  const winnerTribute = simulation?.winnerTributeId ? game.tributes.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
-  const canLaunchSimulation = selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit;
+  const livingTributes = simulation ? simulationParticipants.filter((tribute) => livingIds.has(tribute.id)) : [];
+  const winnerTribute = simulation?.winnerTributeId ? simulationParticipants.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
+  const hasPersonalSoloTribute = gameMode === "solo" && !multiplayerSession && game.tributes.length === 1 && Boolean(game.tributes[0]?.name.trim());
+  const canLaunchSimulation = multiplayerSession
+    ? selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit
+    : hasPersonalSoloTribute;
   const mentorDistrictChoices = simulation
-    ? [...new Set(simulation.roster.map((entry) => game.tributes.find((tribute) => tribute.id === entry.tributeId)?.district)
+    ? [...new Set(simulation.roster.map((entry) => simulationParticipants.find((tribute) => tribute.id === entry.tributeId)?.district)
       .filter((district): district is number => typeof district === "number" && Number.isInteger(district)))].sort((a, b) => a - b)
     : [];
   const mentorFund = simulation && mentorDistrict !== null ? getSponsorDistrictFund(simulation, mentorDistrict) : undefined;
-  const mentorLivingCount = simulation && mentorDistrict !== null ? getMentorDistrictLivingCount(simulation, game.tributes, mentorDistrict) : 0;
-  const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, game.tributes, mentorDistrict) : false;
-  const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, game.tributes, mentorDistrict) : [];
+  const mentorLivingCount = simulation && mentorDistrict !== null ? getMentorDistrictLivingCount(simulation, simulationParticipants, mentorDistrict) : 0;
+  const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
+  const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
   const availableSponsorGifts = simulation && mentorDistrict !== null ? getAvailableSponsorGifts(simulation, mentorDistrict) : [];
   const selectedSponsorGift = availableSponsorGifts.find((gift) => gift.id === selectedSponsorGiftId) ?? availableSponsorGifts[0];
   const currentSponsorGiftPrice = simulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : 0;
-  const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, game.tributes, mentorDistrict) : 0;
-  const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, game.tributes, mentorDistrict) : [];
+  const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, simulationParticipants, mentorDistrict) : 0;
+  const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, simulationParticipants, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
   const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
   const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
   const selectedSponsorWikiGift = SPONSOR_GIFTS.find((gift) => gift.id === sponsorGuideGiftId) ?? SPONSOR_GIFTS[0];
   const registeredDistrictTributes = game.tributes.filter((tribute) => tribute.name.trim().length > 0);
+  const registeredReserveTributes = game.unassignedTributes.filter((tribute) => tribute.name.trim().length > 0);
   const selectedDistrictTribute = registeredDistrictTributes.find((tribute) => tribute.id === selectedDistrictTributeId) ?? null;
+  const selectedReserveTribute = registeredReserveTributes.find((tribute) => tribute.id === selectedDistrictTributeId) ?? null;
   const selectedDistrictTributeBiography = selectedDistrictTribute?.biography?.length
     ? selectedDistrictTribute.biography
     : selectedDistrictTribute
       ? generateTributeBiography(selectedDistrictTribute, getDistrictProfile(selectedDistrictTribute.district), Math.random, game.tributes)
       : [];
+  const selectedMemorial = game.memorial.find((entry) => entry.id === selectedMemorialId) ?? null;
+  const memorialForDistrict = game.memorial.filter((entry) => entry.district === selectedMemorialDistrict);
 
   const visibleTributes = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fr");
@@ -340,6 +348,7 @@ export default function Home() {
       setNotice("La simulation est en cours. Termine ou réinitialise les Jeux avant de modifier les tributs.");
       return;
     }
+    setDraftCollection(gameMode === "multijoueur" ? "multiplayer" : activeTab === "creative" ? "creative" : activeTab === "districts" && districtSubTab === "reserve" ? "reserve" : "solo");
     setDraft(JSON.parse(JSON.stringify(tribute)) as Tribute);
     setTraitInput("");
     setRelationshipTarget("");
@@ -385,24 +394,80 @@ export default function Home() {
       setNotice("Les inscriptions sont fermées pendant une simulation en cours.");
       return;
     }
-    const emptySlot = game.tributes.find((tribute) => tribute.district === district && !tribute.name.trim());
-    if (emptySlot) {
-      openEditor(emptySlot);
+    const personal = game.tributes[0];
+    if (personal) {
+      openEditor({ ...personal, district });
+      setNotice("Tu disposes d'un seul personnage personnel en Solo. Son district vient d'être sélectionné.");
       return;
     }
-    if (game.tributes.length >= 48) {
-      setNotice("La réserve peut contenir jusqu'à 48 personnages.");
-      return;
-    }
-    const next = {
-      ...emptyTribute(district),
-      selectedForGame: selectedCount < game.settings.tributeLimit
-    };
-    setDraft(next);
+    setDraftCollection("solo");
+    setDraft({ ...emptyTribute(district), selectedForGame: true });
     setTraitInput("");
     setRelationshipTarget("");
     setRelationshipType("alliance");
     setFormError("");
+  }
+
+  function addReserveTribute() {
+    if (game.simulation?.status === "running" || game.creativeSimulation?.status === "running") {
+      setNotice("Termine la simulation en cours avant de créer une nouvelle fiche.");
+      return;
+    }
+    if (game.unassignedTributes.length + game.tributes.length >= 48) {
+      setNotice("Les registres Solo et Réserve sont limités à 48 fiches au total.");
+      return;
+    }
+    setDraftCollection("reserve");
+    setDraft({ ...emptyTribute(selectedReserveDistrict), selectedForGame: false });
+    setTraitInput("");
+    setRelationshipTarget("");
+    setRelationshipType("alliance");
+    setFormError("");
+  }
+
+  function addCreativeTribute() {
+    if (game.creativeSimulation?.status === "running") {
+      setNotice("La collection Créative est verrouillée pendant ses Jeux.");
+      return;
+    }
+    if (game.creativeTributes.length >= 48) {
+      setNotice("Le registre Créatif peut contenir jusqu'à 48 personnages.");
+      return;
+    }
+    setDraftCollection("creative");
+    setDraft({ ...emptyTribute((game.creativeTributes.length % DISTRICT_COUNT) + 1), selectedForGame: true });
+    setTraitInput("");
+    setRelationshipTarget("");
+    setRelationshipType("alliance");
+    setFormError("");
+  }
+
+  function assignReserveTribute(tributeId: string, district: number) {
+    if (game.simulation?.status === "running") {
+      setNotice("L'affectation est verrouillée pendant les Jeux.");
+      return;
+    }
+    const reserved = game.unassignedTributes.find((tribute) => tribute.id === tributeId);
+    if (!reserved) return;
+    const previous = game.tributes[0];
+    const assigned = {
+      ...reserved,
+      district,
+      selectedForGame: true,
+      biography: generateTributeBiography({ ...reserved, district }, getDistrictProfile(district), Math.random, game.tributes)
+    };
+    setGame((current) => ({
+      ...current,
+      tributes: [assigned],
+      unassignedTributes: [
+        ...current.unassignedTributes.filter((tribute) => tribute.id !== tributeId),
+        ...(previous ? [{ ...previous, selectedForGame: false }] : [])
+      ]
+    }));
+    setSelectedDistrict(district);
+    setSelectedDistrictTributeId(null);
+    setDistrictSubTab("dossier");
+    setNotice("Le personnage a été affecté au District " + district + ". L'ancien personnage personnel est conservé dans les tributs enregistrés.");
   }
 
   function updateDraftField<K extends keyof Tribute>(key: K, value: Tribute[K]) {
@@ -433,8 +498,14 @@ export default function Home() {
       return;
     }
     const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
-    const savedBase = { ...draft, name: draft.name.trim(), selectedForGame: isPlayer ? true : draft.selectedForGame };
-    const saved = { ...savedBase, biography: generateTributeBiography(savedBase, getDistrictProfile(savedBase.district), Math.random, game.tributes) };
+    const targetCollection: DraftCollection = isPlayer ? "multiplayer" : draftCollection;
+    const selectedForGame = targetCollection === "reserve" ? false : targetCollection === "solo" ? true : isPlayer ? true : draft.selectedForGame;
+    const savedBase = { ...draft, name: draft.name.trim(), selectedForGame };
+    const sourceList = targetCollection === "creative" ? game.creativeTributes : targetCollection === "reserve" ? game.unassignedTributes : game.tributes;
+    const saved = {
+      ...savedBase,
+      biography: generateTributeBiography(savedBase, getDistrictProfile(savedBase.district), Math.random, sourceList)
+    };
     if (isPlayer) {
       if (game.simulation) {
         setFormError("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
@@ -455,55 +526,71 @@ export default function Home() {
       return;
     }
     setGame((current) => {
-      const exists = current.tributes.some((tribute) => tribute.id === saved.id);
-      return {
-        ...current,
-        tributes: exists
-          ? current.tributes.map((tribute) => tribute.id === saved.id ? saved : tribute)
-          : [...current.tributes, saved]
-      };
+      const list = targetCollection === "creative" ? current.creativeTributes : targetCollection === "reserve" ? current.unassignedTributes : current.tributes;
+      const exists = list.some((tribute) => tribute.id === saved.id);
+      const updated = exists ? list.map((tribute) => tribute.id === saved.id ? saved : tribute) : [...list, saved];
+      if (targetCollection === "creative") return { ...current, creativeTributes: updated };
+      if (targetCollection === "reserve") return { ...current, unassignedTributes: updated };
+      if (targetCollection === "solo") {
+        if (!exists && current.tributes.length > 0) return current;
+        return { ...current, tributes: updated.slice(0, 1) };
+      }
+      return { ...current, tributes: updated };
     });
     setDraft(null);
-    setNotice("Fiche de tribut enregistree sur cet appareil.");
+    setNotice(targetCollection === "creative"
+      ? "Fiche enregistrée dans le registre Créatif."
+      : targetCollection === "reserve"
+        ? "Fiche conservée dans Tributs enregistrés. Tu pourras l'affecter plus tard à un district."
+        : "Fiche de tribut enregistrée sur cet appareil.");
   }
 
   function deleteDraft() {
     if (!draft) return;
-    const exists = game.tributes.some((tribute) => tribute.id === draft.id);
-    if (!exists) {
+    const collection = draftCollection;
+    const source = collection === "creative" ? game.creativeTributes : collection === "reserve" ? game.unassignedTributes : game.tributes;
+    if (!source.some((tribute) => tribute.id === draft.id)) {
       setDraft(null);
       return;
     }
-    if (!window.confirm("Supprimer definitivement cette fiche de tribut ?")) return;
-    setGame((current) => ({
-      ...current,
-      tributes: current.tributes
+    if (!window.confirm("Supprimer définitivement cette fiche de tribut ?")) return;
+    setGame((current) => {
+      const remove = (records: Tribute[]) => records
         .filter((tribute) => tribute.id !== draft.id)
-        .map((tribute) => ({
-          ...tribute,
-          relations: tribute.relations.filter((relation) => relation.targetId !== draft.id)
-        }))
-    }));
+        .map((tribute) => ({ ...tribute, relations: tribute.relations.filter((relation) => relation.targetId !== draft.id) }));
+      if (collection === "creative") return { ...current, creativeTributes: remove(current.creativeTributes) };
+      if (collection === "reserve") return { ...current, unassignedTributes: remove(current.unassignedTributes) };
+      return { ...current, tributes: remove(current.tributes) };
+    });
     setDraft(null);
-    setNotice("Tribut supprime.");
+    setNotice("Tribut supprimé.");
   }
 
   function duplicateDraft() {
     if (!draft) return;
-    if (game.tributes.length >= 48) {
-      setFormError("La réserve ne peut pas dépasser 48 personnages.");
+    const targetCollection: DraftCollection = draftCollection === "solo" ? "reserve" : draftCollection;
+    const targetList = targetCollection === "creative" ? game.creativeTributes : targetCollection === "reserve" ? game.unassignedTributes : game.tributes;
+    if (targetList.length >= 48) {
+      setFormError("Ce registre contient déjà 48 personnages.");
       return;
     }
     const copyBase: Tribute = {
-      ...draft, id: createId(), name: (draft.name || "Tribut") + " (copie)",
-      selectedForGame: selectedCount < game.settings.tributeLimit, relations: [], biography: undefined
+      ...draft,
+      id: createId(),
+      name: (draft.name || "Tribut") + " (copie)",
+      selectedForGame: targetCollection === "creative" ? draft.selectedForGame : false,
+      relations: [],
+      biography: undefined
     };
     const copy: Tribute = {
       ...copyBase,
-      biography: generateTributeBiography(copyBase, getDistrictProfile(copyBase.district), Math.random, game.tributes)
+      biography: generateTributeBiography(copyBase, getDistrictProfile(copyBase.district), Math.random, targetList)
     };
-    setGame((current) => ({ ...current, tributes: [...current.tributes, copy] }));
+    setGame((current) => targetCollection === "creative"
+      ? { ...current, creativeTributes: [...current.creativeTributes, copy] }
+      : { ...current, unassignedTributes: [...current.unassignedTributes, copy] });
     setDraft(copy);
+    setDraftCollection(targetCollection);
     setNotice("Une copie indépendante a été créée. Ses relations ont été réinitialisées.");
   }
 
@@ -747,17 +834,64 @@ export default function Home() {
       return;
     }
     try {
-      const participants = game.tributes.filter((tribute) => tribute.selectedForGame);
-      if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
-      if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
-      const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather);
+      const isSoloQuick = gameMode === "solo" && !multiplayerSession;
+      let participants: Tribute[];
+      let nextSimulation;
+      if (isSoloQuick) {
+        const player = game.tributes[0];
+        if (!player?.name.trim()) throw new Error("Crée ou affecte d'abord ton personnage dans un district.");
+        participants = generateQuickSoloRoster(player, quickGeneratedCount);
+        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
+          origin: "solo",
+          memorialEligibleTributeIds: [player.id]
+        });
+      } else {
+        participants = game.tributes.filter((tribute) => tribute.selectedForGame);
+        if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
+        if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
+        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
+      }
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setAutoPaused(false);
       setActiveTab("simulation");
-      setNotice(`Les Jeux commencent. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes ; tu peux la mettre en pause ou passer un événement.`);
+      setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation.");
     }
+  }
+
+  function launchCreativeSimulation() {
+    try {
+      const participants = game.creativeTributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
+      if (participants.length < 2 || participants.length > 48) throw new Error("Le mode Créatif demande entre 2 et 48 personnages sélectionnés.");
+      if (new Set(participants.map((tribute) => tribute.id)).size !== participants.length) throw new Error("Chaque personnage doit avoir une identité unique.");
+      const next = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "creative" });
+      setGame((current) => ({ ...current, creativeSimulation: next }));
+      setAutoPaused(false);
+      setActiveTab("creative-simulation");
+      setNotice("La partie Créative démarre. Les personnages restent dans le registre Créatif, même après leur élimination.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie Créative.");
+    }
+  }
+
+  function advanceCreativeGame() {
+    if (!game.creativeSimulation || game.creativeSimulation.status !== "running") return;
+    const before = game.creativeSimulation.events.length;
+    const next = advanceSimulation(game.creativeSimulation, game.creativeSimulation.participantTributes);
+    setGame((current) => ({ ...current, creativeSimulation: next }));
+    const newest = next.events.length > before ? next.events[next.events.length - 1] : undefined;
+    if (newest?.outcome === "elimination") playCannonSound();
+    if (next.status === "finished") setNotice("La partie Créative est terminée. Les fiches restent dans ton registre Créatif.");
+  }
+
+  function resetCreativeSimulation() {
+    if (!game.creativeSimulation) return;
+    if (!window.confirm("Réinitialiser la simulation Créative ? Les personnages enregistrés dans Créatif seront conservés.")) return;
+    setGame((current) => ({ ...current, creativeSimulation: null }));
+    setAutoPaused(false);
+    setActiveTab("creative");
+    setNotice("La simulation Créative a été effacée. Le registre Créatif est conservé.");
   }
 
   function playCannonSound() {
@@ -1135,7 +1269,8 @@ export default function Home() {
   }, [draft, activeTab, gameMode]);
 
   const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
-  const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : game.tributes.some((tribute) => tribute.id === draft.id)) : false;
+  const editorSource = draftCollection === "creative" ? game.creativeTributes : draftCollection === "reserve" ? game.unassignedTributes : game.tributes;
+  const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
   const isReferencePage = ["rules", "district-guide", "arena-guide", "sponsors-guide"].includes(activeTab);
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);
 
