@@ -1465,6 +1465,8 @@ export default function Home() {
               <>
                 <button type="button" className={activeTab === "tributes" ? "is-active" : ""} onClick={() => setActiveTab("tributes")} disabled={!((gameMode === "solo") || (!!multiplayerSession && multiplayerSession.role !== "spectateur"))} aria-current={activeTab === "tributes" ? "page" : undefined}>{gameMode === "solo" ? "DISTRICTS" : "LES TRIBUTS"}</button>
                 <button type="button" className={activeTab === "simulation" ? "is-active" : ""} onClick={() => setActiveTab("simulation")} disabled={gameMode === "multijoueur" && !multiplayerSession} aria-current={activeTab === "simulation" ? "page" : undefined}>L’ARÈNE</button>
+                <button type="button" className={activeTab === "creative" || activeTab === "creative-simulation" ? "is-active" : ""} onClick={() => { switchGameMode("solo"); setActiveTab("creative"); }}>CRÉATIF</button>
+                <button type="button" className={activeTab === "memorial" ? "is-active" : ""} onClick={() => { switchGameMode("solo"); setActiveTab("memorial"); }}>COMMÉMORATION</button>
                 {gameMode === "multijoueur" && (
                   <button type="button" className={activeTab === "multiplayer" ? "is-active" : ""} onClick={() => setActiveTab("multiplayer")} aria-current={activeTab === "multiplayer" ? "page" : undefined}>RÉSEAU MULTI</button>
                 )}
@@ -1676,6 +1678,14 @@ export default function Home() {
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("multijoueur")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
                   <span className="panem-os-option-copy"><strong>MULTIJOUEUR</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); setActiveTab("creative"); }}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
+                  <span className="panem-os-option-copy"><strong>CRÉATIF</strong></span>
+                </button>
+                <button className="panem-os-option" type="button" onClick={() => { switchGameMode("solo"); setActiveTab("memorial"); setSelectedMemorialId(null); }}>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
+                  <span className="panem-os-option-copy"><strong>COMMÉMORATION</strong></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => setActiveTab("home")}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">0.</span>
