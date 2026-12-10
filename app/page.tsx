@@ -2400,7 +2400,7 @@ export default function Home() {
                       </div>
                     </>
                   )}
-                  {(gameMode !== "solo" || multiplayerSession) && <button className="button button-primary simulation-launch-button" onClick={launchSimulation} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>}
+                  {(gameMode !== "solo" || multiplayerSession) && <button className="button button-primary simulation-launch-button" onClick={() => launchSimulation()} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>}
                   
                 </section>
                 <section className="panel-card simulation-rules-card">
