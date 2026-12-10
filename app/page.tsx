@@ -1916,7 +1916,8 @@ export default function Home() {
         >
           <div className="crt-tube">
             {introPhase === "broadcast" && (
-              <div className="crt-broadcast">
+              <>
+                <div className="crt-broadcast">
                 {introVideoSrc && !introVideoUnavailable ? (
                   <video
                     key={introVideoSrc}
@@ -1967,8 +1968,9 @@ export default function Home() {
                 aria-label="Passer l'introduction et ouvrir l'accueil"
                 title="Passer l'introduction"
               >
-                PASSER <span aria-hidden="true">›</span>
-              </button>
+                  PASSER <span aria-hidden="true">›</span>
+                </button>
+              </>
             )}
 
             {introPhase === "boot" && (
