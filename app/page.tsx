@@ -651,8 +651,7 @@ export default function Home() {
   }
 
   function skipIntro() {
-    setActiveTab("home");
-    closeIntro();
+    startChannelChange();
   }
 
 
@@ -1965,8 +1964,8 @@ export default function Home() {
                 className="crt-skip-button"
                 type="button"
                 onClick={skipIntro}
-                aria-label="Passer l'introduction et ouvrir l'accueil"
-                title="Passer l'introduction"
+                aria-label="Passer la vidéo et démarrer le PC"
+                title="Passer la vidéo et démarrer le PC"
               >
                   PASSER <span aria-hidden="true">›</span>
                 </button>
