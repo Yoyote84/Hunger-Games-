@@ -372,7 +372,7 @@ function parseMemorialRecords(value: unknown): MemorialRecord[] {
       tribute,
       district: tribute.district,
       simulationId: typeof raw.simulationId === "string" ? raw.simulationId : "ancienne-edition",
-      origin: raw.origin === "multijoueur" ? "multijoueur" : "solo",
+      origin: raw.origin === "multijoueur" ? "multijoueur" as const : "solo" as const,
       day: Number.isFinite(raw.day) ? Math.max(1, Math.floor(Number(raw.day))) : 1,
       phase: raw.phase as PlayableSimulationPhase,
       eventTitle: typeof raw.eventTitle === "string" ? raw.eventTitle.slice(0, 120) : "Élimination",
