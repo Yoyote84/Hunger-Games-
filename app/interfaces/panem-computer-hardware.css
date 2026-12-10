@@ -889,3 +889,112 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
     radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.2),transparent 68%),
     #123b73 !important;
 }
+
+/* Accueil : écran texte monochrome, sans habillage ni informations décoratives. */
+.panem-terminal-station:has(.panem-home-panel) .panem-computer-viewport {
+  background:#020704 !important;
+  scrollbar-color:#c2d6a5 #020704;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel {
+  display:block;
+  width:100%;
+  min-height:100%;
+  padding:clamp(12px,2.2vw,24px);
+  overflow:visible;
+  color:#c2d6a5;
+  background:transparent !important;
+  font:12px/1.45 "Courier New",Courier,monospace;
+  letter-spacing:0;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-command-line {
+  margin:0 0 15px;
+  color:#c2d6a5;
+  font:12px/1.4 "Courier New",Courier,monospace;
+  letter-spacing:0;
+  white-space:pre;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-command-prompt {
+  color:#c2d6a5;
+  font-weight:700;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-menu {
+  width:min(620px,100%);
+  max-width:100%;
+  margin:0;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-home-options {
+  display:grid;
+  gap:0;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option {
+  display:grid;
+  grid-template-columns:16px 27px minmax(0,1fr);
+  align-items:center;
+  min-height:32px;
+  padding:2px 4px;
+  border:0 !important;
+  border-radius:0 !important;
+  border-bottom:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#c2d6a5 !important;
+  text-align:left;
+  transform:none !important;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-cursor {
+  opacity:0;
+  color:#c2d6a5 !important;
+  font:700 13px/1 "Courier New",Courier,monospace;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-number {
+  color:#c2d6a5 !important;
+  font:400 12px/1.35 "Courier New",Courier,monospace;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-copy {
+  display:block;
+  min-width:0;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-copy strong {
+  color:#c2d6a5 !important;
+  font:400 12px/1.35 "Courier New",Courier,monospace !important;
+  letter-spacing:.025em;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option:is(:hover,:focus-visible,:active) {
+  outline:0 !important;
+  background:#c2d6a5 !important;
+  color:#020704 !important;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option:is(:hover,:focus-visible,:active) * {
+  color:#020704 !important;
+  -webkit-text-fill-color:#020704 !important;
+}
+.panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option:is(:hover,:focus-visible,:active) .panem-os-option-cursor {
+  opacity:1;
+}
+@media (max-width:760px) {
+  .panem-terminal-station .panem-program-content .panem-home-panel {
+    padding:11px 9px;
+    font-size:11px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-command-line {
+    margin-bottom:11px;
+    font-size:11px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option {
+    min-height:32px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option-copy strong {
+    font-size:11px !important;
+  }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .panem-terminal-station .panem-program-content .panem-home-panel {
+    padding:8px 12px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-command-line {
+    margin-bottom:7px;
+  }
+  .panem-terminal-station .panem-program-content .panem-home-panel .panem-os-option {
+    min-height:26px;
+  }
+}
