@@ -307,9 +307,11 @@ const districtsMarkup = page.slice(districtsStart, districtsEnd);
 if (!districtsMarkup.includes("district-tribute-directory") ||
     !districtsMarkup.includes("registeredDistrictTributes") ||
     !districtsMarkup.includes("district-tribute-directory-card") ||
-    districtsMarkup.includes("district-tuning-console") ||
-    districtsMarkup.includes("district-module-tabs")) {
-  errors.push("Le dossier des tributs doit afficher uniquement le répertoire des personnages créés, sans recopier les fiches des districts.");
+    !districtsMarkup.includes("district-module-tabs") ||
+    !districtsMarkup.includes("registeredReserveTributes") ||
+    !districtsMarkup.includes("addReserveTribute") ||
+    !districtsMarkup.includes("assignReserveTribute")) {
+  errors.push("Districts doit séparer le dossier du personnage affecté et l'onglet des tributs enregistrés en réserve.");
 }
 if (!tributeMarkup.includes("tribute-terminal-district-number") ||
     tributeMarkup.includes("profile.emblem")) {
@@ -503,7 +505,7 @@ if (terminalGameStyles.includes('content:"[F1]"') ||
 /* Cohérence complète : accueil noir, toutes les autres rubriques sur tube bleu. */
 const terminalScreenTabs = [
   "home", "dashboard", "foundation", "districts", "tributes",
-  "simulation", "multiplayer", "settings", "rules",
+  "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "settings", "rules",
   "district-guide", "arena-guide", "sponsors-guide"
 ];
 for (const tab of terminalScreenTabs) {
@@ -616,7 +618,7 @@ const districtDirectoryMarkup = page.slice(districtDirectoryStart, districtDirec
 for (const required of [
   "district-tribute-directory", "registeredDistrictTributes",
   "district-tribute-directory-card", "selectedDistrictTributeBiography",
-  "Les personnages enregistrés"
+  "registeredReserveTributes", "Tributs enregistrés", "assignReserveTribute"
 ]) {
   if (!districtDirectoryMarkup.includes(required)) errors.push("Répertoire des tributs : élément absent (" + required + ").");
 }
@@ -636,7 +638,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 
 /* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
    les écrans de jeu activent ensuite leur propre habillage bleu. */
-if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer"].includes(activeTab);') ||
+if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab);') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
     !page.includes('activeTab !== "home" && activeTab !== "dashboard"') ||
@@ -662,10 +664,31 @@ for (const token of [
   }
 }
 
+const soloCreativeStyles = readFileSync("app/interfaces/solo-creative-memorial.css", "utf8");
+for (const token of [
+  ".district-module-tabs", ".district-reserve-grid", ".creative-roster-grid",
+  ".creative-live-columns", ".memorial-district-selector", ".memorial-record-layout",
+  ".quick-roster-choices", "@media (max-width:760px)",
+  "@media (orientation:landscape) and (max-height:560px)"
+]) {
+  if (!soloCreativeStyles.includes(token)) errors.push("Écran Solo/Créatif/Commémoration incomplet ou non responsive : " + token + ".");
+}
+for (const tab of ["creative", "creative-simulation", "memorial"]) {
+  if (!page.includes(`activeTab === "${tab}"`) || !terminalShell.includes(`"${tab}"`)) {
+    errors.push("Le nouvel écran n'est pas relié au terminal : " + tab + ".");
+  }
+}
+if (!page.includes("generateQuickSoloRoster(player, quickGeneratedCount)") ||
+    !page.includes("memorialEligibleTributeIds: [player.id]") ||
+    !page.includes('origin: "creative"') ||
+    !page.includes("recordEliminationInMemorial(memorial, nextSimulation")) {
+  errors.push("La génération Solo, le registre Créatif et les règles de Commémoration ne sont pas correctement isolés.");
+}
+
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("Contrôle réussi : menu d’accueil à cinq rubriques, guides joueurs reliés aux données du jeu et interface CRT conservée.");
+  console.log("Contrôle réussi : écrans CRT bleus, rubriques Solo, Créatif, réserve et Commémoration reliées, avec contrôles mobile portrait et paysage.");
 }
