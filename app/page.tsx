@@ -595,8 +595,16 @@ export default function Home() {
     setGameVolume(nextVolume);
   }
 
+  function resetComputerViewport() {
+    const viewport = document.querySelector<HTMLElement>(".panem-terminal-station .panem-computer-viewport");
+    if (!viewport) return;
+    viewport.scrollTop = 0;
+    viewport.scrollLeft = 0;
+  }
+
   function powerOnComputer() {
     if (computerPoweredOnRef.current) return;
+    resetComputerViewport();
     computerPoweredOnRef.current = true;
     setComputerPoweredOn(true);
     setIntroLeaving(false);
@@ -642,6 +650,7 @@ export default function Home() {
 
   function closeIntro() {
     if (introLeaving) return;
+    resetComputerViewport();
     if (introVideo.current) introVideo.current.pause();
     setIntroLeaving(true);
     window.setTimeout(() => {
