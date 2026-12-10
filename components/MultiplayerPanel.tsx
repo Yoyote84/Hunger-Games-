@@ -492,7 +492,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
         </section>
         {session.role === "joueur" && <div className="multiplayer-tribute-form">
           <h3>{ownActiveTribute ? "Personnage inscrit" : "Ton personnage"}</h3>
-          <p className="multiplayer-message">À l’élimination, la fiche est retirée définitivement de Solo et archivée dans Commémoration.</p>
+          <p className="multiplayer-message">À l’élimination, le tribut est retiré définitivement de Solo et archivé dans Commémoration.</p>
           {ownActiveTribute && <p className="multiplayer-message" role="status">Personnage actuellement inscrit : <strong>{ownActiveTribute.name}</strong>.</p>}
           {ownMemberTributeRetired && <p className="multiplayer-message" role="status">Tribut éliminé · conservé dans Commémoration.</p>}
           {game.simulation ? <p className="multiplayer-message" role="status">Les inscriptions sont fermées : les Jeux ont déjà commencé.</p> : <>
