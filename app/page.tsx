@@ -1799,7 +1799,7 @@ export default function Home() {
         siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
-        {activeTab !== "home" && (
+        {activeTab !== "home" && !isArenaFormatTerminal && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation de l’espace">
             <button type="button" onClick={navigateBack} disabled={navigationHistoryRef.current.length === 0}>← RETOUR</button>
             <button type="button" onClick={() => navigateTo("home")}>⌂ MENU</button>
@@ -2343,7 +2343,7 @@ export default function Home() {
               <>
               <div className={isArenaFormatTerminal ? "simulation-preflight arena-format-terminal-layout" : "simulation-preflight"}>
                 <section
-                  className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel arena-launch-selection-panel" : "panel-card simulation-launch-card"}
+                  className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel" : "panel-card simulation-launch-card"}
                   aria-label={gameMode === "solo" && !multiplayerSession ? "Menu du format de l’arène" : "Avant le lancement"}
                 >
                   {(gameMode !== "solo" || multiplayerSession) && <span className="eyebrow">AVANT LE LANCEMENT</span>}

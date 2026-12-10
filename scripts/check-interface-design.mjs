@@ -886,6 +886,14 @@ if (!page.includes('className="panem-os-command-line arena-terminal-message"') |
   errors.push("Le menu de départ Solo doit rester un terminal épuré, dans la même typographie que l’accueil.");
 }
 
+if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
+    !page.includes('className="panem-os-panel panem-home-panel"') ||
+    page.includes('panem-os-panel panem-home-panel arena-launch-selection-panel') ||
+    !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view {\n  display:contents !important;") ||
+    !arenaStyles.includes(".simulation-preflight {\n  display:contents !important;")) {
+  errors.push("Le menu 23/47 doit occuper directement la vitre, avec la structure et le positionnement du menu d’accueil.");
+}
+
 if (!page.includes("Math.ceil(50 - elapsed)") ||
     !page.includes("setArenaCountdownStatus(\"playing\")") ||
     !page.includes("setArenaCountdownStatus(\"error\")") ||
