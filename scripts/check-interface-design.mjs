@@ -6,9 +6,9 @@ const pcEntry = readFileSync("PC/Game.tsx", "utf8");
 const mobileEntry = readFileSync("Mobile/Game.tsx", "utf8");
 const pcStyles = readFileSync("PC/pc.module.css", "utf8");
 const mobileStyles = readFileSync("Mobile/mobile.module.css", "utf8");
-const mobileManifest = readFileSync("app/mobile/manifest.ts", "utf8");
+const mobileManifest = readFileSync("public/manifest-mobile.webmanifest", "utf8");
 const rootManifest = readFileSync("app/manifest.ts", "utf8");
-const pcManifest = readFileSync("app/pc/manifest.ts", "utf8");
+const pcManifest = readFileSync("public/manifest-pc.webmanifest", "utf8");
 const pcLayout = readFileSync("app/pc/layout.tsx", "utf8");
 const mobileLayout = readFileSync("app/mobile/layout.tsx", "utf8");
 const arenaLaunchTerminal = readFileSync("components/panem/ArenaLaunchTerminal.tsx", "utf8");
@@ -1425,9 +1425,9 @@ for (const token of ["aspect-ratio: 4 / 3", "--terminal-screen-height", ".panem-
 for (const token of ["aspect-ratio: 4 / 3", "@media (orientation: landscape)", "hg-mobile-orientation-lock", "min-height: 44px"]) {
   if (!mobileStyles.includes(token)) errors.push("Adaptation Mobile portrait / commandes tactiles incomplète : " + token + ".");
 }
-if (!mobileManifest.includes('orientation: "portrait"') ||
-    !mobileManifest.includes('start_url: "/mobile"') ||
-    !mobileLayout.includes('manifest: "/mobile/manifest.webmanifest"')) {
+if (!mobileManifest.includes('"orientation": "portrait"') ||
+    !mobileManifest.includes('"start_url": "/mobile"') ||
+    !mobileLayout.includes('manifest: "/manifest-mobile.webmanifest"')) {
   errors.push("Le manifeste installable Mobile doit démarrer en portrait sur /mobile.");
 }
 if (!page.includes('edition === "mobile"') || !page.includes("hg-mobile-orientation-lock")) {
@@ -1448,15 +1448,15 @@ if (!rootManifest.includes('orientation: "portrait"')) {
   errors.push("L'application installée depuis l'entrée principale doit annoncer le mode portrait.");
 }
 if (!mobileManifest.includes('start_url: "/mobile"') ||
-    !mobileManifest.includes('scope: "/mobile"') ||
+    !mobileManifest.includes('"scope": "/mobile"') ||
     !mobileManifest.includes('orientation: "portrait"') ||
     !mobileLayout.includes('manifest: "/mobile/manifest.webmanifest"')) {
   errors.push("Le manifeste Mobile doit rester limité à /mobile et imposer le portrait.");
 }
-if (!pcLayout.includes('manifest: "/pc/manifest.webmanifest"') ||
-    !pcManifest.includes('start_url: "/pc"') ||
-    !pcManifest.includes('scope: "/pc"') ||
-    !pcManifest.includes('orientation: "any"')) {
+if (!pcLayout.includes('manifest: "/manifest-pc.webmanifest"') ||
+    !pcManifest.includes('"start_url": "/pc"') ||
+    !pcManifest.includes('"scope": "/pc"') ||
+    !pcManifest.includes('"orientation": "any"')) {
   errors.push("L'édition PC doit posséder son propre manifeste sans verrouillage portrait.");
 }
 if (!pcStyles.includes("max(160px, min(") ||

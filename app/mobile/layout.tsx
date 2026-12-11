@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  manifest: "/mobile/manifest.webmanifest",
+  manifest: "/manifest-mobile.webmanifest",
   applicationName: "L’Expiation Mobile",
   appleWebApp: {
     capable: true,
