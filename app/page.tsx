@@ -38,6 +38,7 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
+import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
@@ -46,6 +47,9 @@ import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToH
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
+type ArenaCountdownLaunchTarget =
+  | { kind: "solo"; generatedTributes: 23 | 47 }
+  | { kind: "creative"; totalLimit: 24 | 48 | null };
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -107,6 +111,7 @@ export default function Home() {
   const [arenaCountdownAudioReady, setArenaCountdownAudioReady] = useState(false);
   const [arenaCountdownAudioLoading, setArenaCountdownAudioLoading] = useState(true);
   const arenaCountdownAudioRef = useRef<HTMLAudioElement>(null);
+  const arenaCountdownLaunchRef = useRef<ArenaCountdownLaunchTarget | null>(null);
 
   const navigationHistoryRef = useRef<Tab[]>([]);
   const navigationPathRef = useRef<Tab[]>(["home"]);
@@ -125,16 +130,20 @@ export default function Home() {
     setArenaAudioRemaining(55.2);
     setArenaCountdownAudioReady(false);
     setArenaCountdownAudioLoading(true);
+    arenaCountdownLaunchRef.current = null;
   }
 
   function navigateTo(nextTab: Tab) {
     const currentTab = activeTabRef.current;
     if (simulationNavigationLockedRef.current && currentTab === "simulation" && nextTab !== "simulation") return;
+    if (simulationNavigationLockedRef.current && currentTab === "creative-arena" && nextTab !== "creative-simulation") return;
+    if (simulationNavigationLockedRef.current && currentTab === "creative-simulation" && nextTab !== "creative-simulation") return;
     if (currentTab === nextTab) return;
     if (currentTab === "simulation" && nextTab !== "simulation") {
       stopArenaCountdown();
       setArenaPreflightOpen(false);
     }
+    if (currentTab === "creative-arena" && nextTab !== "creative-arena" && !simulationNavigationLockedRef.current) stopArenaCountdown();
     navigationHistoryRef.current.push(currentTab);
     const nextIndex = navigationIndexRef.current + 1;
     navigationPathRef.current = navigationPathRef.current.slice(0, nextIndex);
@@ -181,6 +190,7 @@ export default function Home() {
       stopArenaCountdown();
       setArenaPreflightOpen(false);
     }
+    if (activeTabRef.current === "creative-arena" && previousTab !== "creative-arena" && !simulationNavigationLockedRef.current) stopArenaCountdown();
     navigationIndexRef.current = Math.max(0, navigationIndexRef.current - 1);
     activeTabRef.current = previousTab;
     setActiveTab(previousTab);
@@ -198,8 +208,12 @@ export default function Home() {
         : 0;
       const validTabs: Tab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
       const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as Tab : "home";
-      if (simulationNavigationLockedRef.current && activeTabRef.current === "simulation" && nextTab !== "simulation") {
-        window.history.pushState({ ...(window.history.state ?? {}), panemTab: "simulation", panemIndex: navigationIndexRef.current }, "");
+      if (simulationNavigationLockedRef.current && (
+        (activeTabRef.current === "simulation" && nextTab !== "simulation") ||
+        (activeTabRef.current === "creative-arena" && nextTab !== "creative-simulation") ||
+        (activeTabRef.current === "creative-simulation" && nextTab !== "creative-simulation")
+      )) {
+        window.history.pushState({ ...(window.history.state ?? {}), panemTab: activeTabRef.current, panemIndex: navigationIndexRef.current }, "");
         return;
       }
       if (nextIndex < navigationIndexRef.current) {
@@ -226,7 +240,6 @@ export default function Home() {
   const [selectedDistrictTributeId, setSelectedDistrictTributeId] = useState<string | null>(null);
   const [districtSubTab, setDistrictSubTab] = useState<"dossier" | "reserve">("dossier");
   const [creativeRecordSubTab, setCreativeRecordSubTab] = useState<"register" | "reserve">("register");
-  const [creativeArenaLimit, setCreativeArenaLimit] = useState<24 | 48>(24);
   const [draftCollection, setDraftCollection] = useState<DraftCollection>("solo");
   const [selectedReserveDistrict, setSelectedReserveDistrict] = useState(12);
   const [selectedMemorialDistrict, setSelectedMemorialDistrict] = useState(1);
@@ -518,8 +531,6 @@ export default function Home() {
   const selectedCreativeTributes = getSelectedCreativeTributes(game.creativeTributes);
   const namedCreativeTributes = game.creativeTributes.filter((tribute) => tribute.name.trim().length > 0);
   const reservedCreativeTributes = namedCreativeTributes.filter((tribute) => !tribute.selectedForGame);
-  const creativeArenaEffectiveLimit: 24 | 48 = selectedCreativeTributes.length > 24 ? 48 : creativeArenaLimit;
-  const creativeArenaGeneratedCount = Math.max(0, creativeArenaEffectiveLimit - selectedCreativeTributes.length);
   const selectedCount = selectedTributes.length;
   const namedCount = selectedCount;
   const createdTributeCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
@@ -1193,12 +1204,28 @@ export default function Home() {
     setArenaAudioRemaining(Math.max(0, duration - elapsed));
   }
 
-  function startArenaCountdown(generatedTributes: 23 | 47) {
-    if (arenaCountdownStatus === "starting" || arenaCountdownStatus === "playing" || arenaCountdownStatus === "launching") return;
-    if (!hasPersonalSoloTribute) {
+  function beginArenaCountdown(target: ArenaCountdownLaunchTarget) {
+    if (["starting", "playing", "launching"].includes(arenaCountdownStatus)) return;
+    if (target.kind === "solo" && !hasPersonalSoloTribute) {
       setNotice("Crée d’abord ton personnage dans un district avant de lancer les Jeux.");
       return;
     }
+    if (target.kind === "creative") {
+      const createdCount = getSelectedCreativeTributes(game.creativeTributes).length;
+      if (createdCount < 2) {
+        setNotice("Sélectionne au moins deux personnages créés avant de lancer les Jeux.");
+        return;
+      }
+      if (target.totalLimit !== null && createdCount > target.totalLimit) {
+        setNotice("Le format choisi est trop petit pour le nombre de personnages créés retenus.");
+        return;
+      }
+      if (createdCount > 48) {
+        setNotice("L’arène ne peut pas accueillir plus de 48 tributs.");
+        return;
+      }
+    }
+
     const audio = arenaCountdownAudioRef.current;
     if (!audio) {
       setArenaCountdownStatus("error");
@@ -1210,7 +1237,8 @@ export default function Home() {
       return;
     }
 
-    setQuickGeneratedCount(generatedTributes);
+    arenaCountdownLaunchRef.current = target;
+    if (target.kind === "solo") setQuickGeneratedCount(target.generatedTributes);
     setArenaCountdownValue(50);
     setArenaAudioRemaining(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2);
     simulationNavigationLockedRef.current = true;
@@ -1229,11 +1257,38 @@ export default function Home() {
     });
   }
 
+  function startArenaCountdown(generatedTributes: 23 | 47) {
+    beginArenaCountdown({ kind: "solo", generatedTributes });
+  }
+
+  function startCreativeArenaCountdown(totalLimit: 24 | 48 | null) {
+    beginArenaCountdown({ kind: "creative", totalLimit });
+  }
+
   function finishArenaCountdown() {
     setArenaCountdownValue(0);
     setArenaAudioRemaining(0);
     setArenaCountdownStatus("launching");
-    launchSimulation(quickGeneratedCount);
+    const launchTarget = arenaCountdownLaunchRef.current;
+    if (!launchTarget) {
+      simulationNavigationLockedRef.current = false;
+      setArenaCountdownStatus("error");
+      setNotice("Le format de départ a été perdu. Sélectionne à nouveau une option.");
+      return;
+    }
+    if (launchTarget.kind === "creative") {
+      launchCreativeSimulation(launchTarget.totalLimit);
+      return;
+    }
+    launchSimulation(launchTarget.generatedTributes);
+  }
+
+  function handleArenaCountdownAudioError() {
+    simulationNavigationLockedRef.current = false;
+    setArenaCountdownAudioReady(false);
+    setArenaCountdownAudioLoading(false);
+    setArenaCountdownStatus("error");
+    setNotice("Impossible de lire le fichier audio du départ.");
   }
 
   function launchSimulation(generatedTributesOverride?: 23 | 47) {
@@ -1269,6 +1324,7 @@ export default function Home() {
       if (generatedTributesOverride !== undefined) {
         setArenaCountdownStatus("idle");
         setArenaPreflightOpen(false);
+        arenaCountdownLaunchRef.current = null;
       }
       navigateTo("simulation");
       setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
@@ -1281,9 +1337,11 @@ export default function Home() {
     }
   }
 
-  
-  function launchCreativeSimulation(totalLimit: 24 | 48 | null = creativeArenaEffectiveLimit) {
+  function launchCreativeSimulation(totalLimit: 24 | 48 | null) {
     try {
+      if (!simulationNavigationLockedRef.current || arenaCountdownStatus !== "launching") {
+        throw new Error("Le départ Créatif doit passer par le compte à rebours du terminal.");
+      }
       if (game.creativeSimulation?.status === "running") {
         throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
       }
@@ -1304,12 +1362,17 @@ export default function Home() {
       const next = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "creative" });
       setGame((current) => ({ ...current, creativeSimulation: next }));
       setCreativeAutoPaused(false);
+      setArenaCountdownStatus("idle");
+      setArenaCountdownValue(50);
+      arenaCountdownLaunchRef.current = null;
       navigateTo("creative-simulation");
       setNotice(totalLimit === null
         ? "Les Jeux Créatifs commencent uniquement avec tes " + createdParticipants.length + " personnages créés. Aucun tribut supplémentaire n'a été généré."
         : "Les Jeux Créatifs commencent avec " + createdParticipants.length + " personnage(s) créé(s) et " +
           generatedCount + " adversaire(s) généré(s), soit " + totalLimit + " tributs au total.");
     } catch (error) {
+      simulationNavigationLockedRef.current = false;
+      setArenaCountdownStatus("error");
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie Créative.");
     }
   }
@@ -2532,105 +2595,53 @@ export default function Home() {
               <>
               <div className={isArenaFormatTerminal ? "simulation-preflight arena-format-terminal-layout" : "simulation-preflight"}>
                 <section
-                  className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel" : "panel-card simulation-launch-card"}
+                  className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel arena-launch-selection-panel" : "panel-card simulation-launch-card"}
                   aria-label={gameMode === "solo" && !multiplayerSession ? "Menu du format de l’arène" : "Avant le lancement"}
                 >
                   {(gameMode !== "solo" || multiplayerSession) && <span className="eyebrow">AVANT LE LANCEMENT</span>}
                   {gameMode === "solo" && !multiplayerSession ? (
-                    <>
-                      <audio
-                        ref={arenaCountdownAudioRef}
-                        src="/audio/arena/hunger-games-countdown.mp3"
-                        preload="auto"
-                        onLoadStart={() => {
-                          setArenaCountdownAudioReady(false);
-                          setArenaCountdownAudioLoading(true);
-                        }}
-                        onCanPlay={() => {
-                          setArenaCountdownAudioReady(true);
-                          setArenaCountdownAudioLoading(false);
-                        }}
-                        onLoadedMetadata={(event) => {
-                          const duration = event.currentTarget.duration;
-                          if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
-                        }}
-                        onPlay={() => setArenaCountdownStatus("playing")}
-                        onTimeUpdate={updateArenaCountdownFromAudio}
-                        onEnded={finishArenaCountdown}
-                        onError={() => {
-                          simulationNavigationLockedRef.current = false;
-                          setArenaCountdownAudioReady(false);
-                          setArenaCountdownAudioLoading(false);
-                          setArenaCountdownStatus("error");
-                          setNotice("Impossible de lire le fichier audio du départ.");
-                        }}
-                      />
-                      {["starting", "playing", "launching"].includes(arenaCountdownStatus) ? (
-                        <div className="arena-countdown-fullscreen" aria-label="Compte à rebours avant le départ des Jeux">
-                          
-                          {arenaCountdownValue > 0 ? (
-                            <div className="arena-countdown-stage" key={arenaCountdownValue}>
-                              <div
-                                className="arena-countdown-dial"
-                                style={{ "--arena-countdown-angle": `${(arenaCountdownValue / 50) * 360}deg` } as CSSProperties}
-                                aria-hidden="true"
-                              />
-                              <div className="arena-countdown-reading" role="timer" aria-live="off">
-                                <span className="arena-countdown-title">DÉPART DES JEUX</span>
-                                <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
-                                <span className="arena-countdown-unit">SECONDES</span>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="arena-countdown-reveal" aria-label="Ouverture de l’arène">
-                              <video
-                                className="arena-countdown-reveal-video"
-                                src="/media/panem/arena-forest.mp4"
-                                autoPlay
-                                muted
-                                loop
-                                playsInline
-                                preload="auto"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="arena-format-return"
-                            onClick={navigateBack}
-                          >← RETOUR</button>
-                          <nav className="panem-os-menu" aria-label="Choisir le nombre de tributs">
-                            <div className="panem-os-menu-options panem-home-options arena-roster-options">
-                              <button
-                                type="button"
-                                className="panem-os-option arena-roster-choice"
-                                aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 23}
-                                onClick={() => startArenaCountdown(23)}
-                                disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
-                              >
-                                <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                                <span className="panem-os-option-number">1.</span>
-                                <span className="panem-os-option-copy"><strong>23 TRIBUTS</strong></span>
-                              </button>
-                              <button
-                                type="button"
-                                className="panem-os-option arena-roster-choice"
-                                aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 47}
-                                onClick={() => startArenaCountdown(47)}
-                                disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
-                              >
-                                <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                                <span className="panem-os-option-number">2.</span>
-                                <span className="panem-os-option-copy"><strong>47 TRIBUTS</strong></span>
-                              </button>
-                            </div>
-                          </nav>
-                        </>
-                      )}
-                    </>
+                    <ArenaLaunchTerminalContents
+                      audioRef={arenaCountdownAudioRef}
+                      status={arenaCountdownStatus}
+                      countdownValue={arenaCountdownValue}
+                      volume={gameVolume}
+                      audioReady={arenaCountdownAudioReady}
+                      onBack={navigateBack}
+                      onAudioLoadStart={() => {
+                        setArenaCountdownAudioReady(false);
+                        setArenaCountdownAudioLoading(true);
+                      }}
+                      onAudioCanPlay={() => {
+                        setArenaCountdownAudioReady(true);
+                        setArenaCountdownAudioLoading(false);
+                      }}
+                      onAudioLoadedMetadata={(duration) => {
+                        if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
+                      }}
+                      onAudioPlay={() => setArenaCountdownStatus("playing")}
+                      onAudioTimeUpdate={updateArenaCountdownFromAudio}
+                      onAudioEnded={finishArenaCountdown}
+                      onAudioError={handleArenaCountdownAudioError}
+                      options={[
+                        {
+                          id: "solo-24",
+                          number: "1.",
+                          label: "23 TRIBUTS",
+                          pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "solo" && arenaCountdownLaunchRef.current.generatedTributes === 23,
+                          disabled: !hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus),
+                          onSelect: () => startArenaCountdown(23)
+                        },
+                        {
+                          id: "solo-48",
+                          number: "2.",
+                          label: "47 TRIBUTS",
+                          pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "solo" && arenaCountdownLaunchRef.current.generatedTributes === 47,
+                          disabled: !hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus),
+                          onSelect: () => startArenaCountdown(47)
+                        }
+                      ]}
+                      optionsLabel="Choisir le nombre de tributs"
+                    />
                   ) : (
                     <>
                       <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
@@ -3058,70 +3069,72 @@ export default function Home() {
         )}
 
         {activeTab === "creative-arena" && (
-          <div className="content arena-live-studio arena-format-terminal-view creative-arena-solo-clone">
+          <div className="content arena-live-studio arena-format-terminal-view">
             <div className="simulation-preflight arena-format-terminal-layout">
-              <section className="panem-os-panel panem-home-panel arena-launch-selection-panel" aria-label="Menu du format de l’arène Créative">
-                <button type="button" className="arena-format-return" onClick={() => navigateTo("creative")}>← RETOUR</button>
-
-                <div className="arena-terminal-message">
-                  TRIBUTS CRÉÉS · {selectedCreativeTributes.length} RETENU(S) / {namedCreativeTributes.length} CRÉÉ(S)
-                </div>
-                <nav className="panem-os-menu" aria-label="Sélectionner les personnages créés">
-                  <div className="panem-os-menu-options panem-home-options arena-roster-options">
-                    {namedCreativeTributes.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute, index) => (
-                      <button
-                        key={tribute.id}
-                        type="button"
-                        className="panem-os-option arena-roster-choice"
-                        aria-pressed={tribute.selectedForGame}
-                        disabled={game.creativeSimulation?.status === "running"}
-                        onClick={() => setGame((current) => ({
-                          ...current,
-                          creativeTributes: current.creativeTributes.map((entry) =>
-                            entry.id === tribute.id ? { ...entry, selectedForGame: !entry.selectedForGame } : entry
-                          )
-                        }))}
-                      >
-                        <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                        <span className="panem-os-option-number">{index + 1}.</span>
-                        <span className="panem-os-option-copy">
-                          <strong>{tribute.name} — DISTRICT {String(tribute.district).padStart(2, "0")}</strong>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </nav>
-
-                <div className="arena-terminal-message">
-                  {selectedCreativeTributes.length} PERSONNAGE(S) CRÉÉ(S) RETENU(S) · CHOIX DU FORMAT
-                </div>
-                <nav className="panem-os-menu" aria-label="Choisir le format de l’arène">
-                  <div className="panem-os-menu-options panem-home-options arena-roster-options">
-                    <button type="button" className="panem-os-option arena-roster-choice"
-                      aria-pressed={creativeArenaEffectiveLimit === 24}
-                      disabled={selectedCreativeTributes.length > 24 || game.creativeSimulation?.status === "running"}
-                      onClick={() => setCreativeArenaLimit(24)}>
-                      <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                      <span className="panem-os-option-number">1.</span>
-                      <span className="panem-os-option-copy"><strong>{Math.max(0, 24 - selectedCreativeTributes.length)} TRIBUTS</strong></span>
-                    </button>
-                    <button type="button" className="panem-os-option arena-roster-choice"
-                      aria-pressed={creativeArenaEffectiveLimit === 48}
-                      disabled={game.creativeSimulation?.status === "running"}
-                      onClick={() => setCreativeArenaLimit(48)}>
-                      <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                      <span className="panem-os-option-number">2.</span>
-                      <span className="panem-os-option-copy"><strong>{Math.max(0, 48 - selectedCreativeTributes.length)} TRIBUTS</strong></span>
-                    </button>
-                    <button type="button" className="panem-os-option arena-roster-choice creative-arena-start-option"
-                      aria-pressed={false} disabled={selectedCreativeTributes.length < 2 || game.creativeSimulation?.status === "running"}
-                      onClick={() => launchCreativeSimulation(null)}>
-                      <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                      <span className="panem-os-option-number">3.</span>
-                      <span className="panem-os-option-copy"><strong>COMMENCER LES JEUX</strong></span>
-                    </button>
-                  </div>
-                </nav>
+              <section className="panem-os-panel panem-home-panel arena-launch-selection-panel" aria-label="Menu du format de l’arène">
+                <ArenaLaunchTerminalContents
+                  audioRef={arenaCountdownAudioRef}
+                  status={arenaCountdownStatus}
+                  countdownValue={arenaCountdownValue}
+                  volume={gameVolume}
+                  audioReady={arenaCountdownAudioReady}
+                  onBack={() => navigateTo("creative")}
+                  onAudioLoadStart={() => {
+                    setArenaCountdownAudioReady(false);
+                    setArenaCountdownAudioLoading(true);
+                  }}
+                  onAudioCanPlay={() => {
+                    setArenaCountdownAudioReady(true);
+                    setArenaCountdownAudioLoading(false);
+                  }}
+                  onAudioLoadedMetadata={(duration) => {
+                    if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
+                  }}
+                  onAudioPlay={() => setArenaCountdownStatus("playing")}
+                  onAudioTimeUpdate={updateArenaCountdownFromAudio}
+                  onAudioEnded={finishArenaCountdown}
+                  onAudioError={handleArenaCountdownAudioError}
+                  createdSummary={`TRIBUTS CRÉÉS · ${selectedCreativeTributes.length} RETENU(S) / ${namedCreativeTributes.length} CRÉÉ(S)`}
+                  createdTributes={namedCreativeTributes.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute, index) => ({
+                    id: tribute.id,
+                    number: (index + 1) + ".",
+                    label: tribute.name + " — DISTRICT " + String(tribute.district).padStart(2, "0"),
+                    selected: tribute.selectedForGame,
+                    disabled: game.creativeSimulation?.status === "running",
+                    onToggle: () => setGame((current) => ({
+                      ...current,
+                      creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: !entry.selectedForGame } : entry)
+                    }))
+                  }))}
+                  formatSummary={`${selectedCreativeTributes.length} PERSONNAGE(S) CRÉÉ(S) RETENU(S) · CHOIX DU FORMAT`}
+                  options={[
+                    {
+                      id: "creative-24",
+                      number: "1.",
+                      label: Math.max(0, 24 - selectedCreativeTributes.length) + " TRIBUTS",
+                      pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === 24,
+                      disabled: selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 24 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
+                      onSelect: () => startCreativeArenaCountdown(24)
+                    },
+                    {
+                      id: "creative-48",
+                      number: "2.",
+                      label: Math.max(0, 48 - selectedCreativeTributes.length) + " TRIBUTS",
+                      pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === 48,
+                      disabled: selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 48 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
+                      onSelect: () => startCreativeArenaCountdown(48)
+                    },
+                    {
+                      id: "creative-created-only",
+                      number: "3.",
+                      label: "COMMENCER LES JEUX",
+                      pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === null,
+                      disabled: selectedCreativeTributes.length < 2 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
+                      onSelect: () => startCreativeArenaCountdown(null)
+                    }
+                  ]}
+                  optionsLabel="Choisir le format de l’arène"
+                />
               </section>
             </div>
           </div>

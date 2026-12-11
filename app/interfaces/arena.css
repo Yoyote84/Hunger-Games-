@@ -2331,3 +2331,14 @@
 .panem-terminal-station:not(.is-game-interface) .panem-program-content > .arena-format-terminal-view > .simulation-preflight > .panem-os-panel.panem-home-panel {
   padding:clamp(12px,2.2vw,24px) !important;
 }
+
+
+/* Sélection des personnages Créatifs : même ligne de menu Solo, état retenu visible. */
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel .creative-tribute-menu .creative-tribute-menu-choice[aria-pressed="true"] {
+  outline:1px solid rgba(194,214,165,.62) !important;
+  outline-offset:-1px;
+  background:rgba(165,197,126,.11) !important;
+}
+.panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel .creative-tribute-menu .creative-tribute-menu-choice[aria-pressed="true"] .panem-os-option-cursor {
+  opacity:1;
+}
