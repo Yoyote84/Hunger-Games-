@@ -165,6 +165,8 @@ function HumanMentorChat({
   const [connection, setConnection] = useState<"connecting" | "connected" | "error" | "unavailable">("connecting");
   const [errorText, setErrorText] = useState("");
   const [sending, setSending] = useState(false);
+  const subscribed = useRef(false);
+  const initialLoadSucceeded = useRef(false);
   const canChat = Boolean(
     session &&
     (session.role === "joueur" || session.role === "organisateur") &&
@@ -181,6 +183,8 @@ function HumanMentorChat({
     let active = true;
     setConnection("connecting");
     setErrorText("");
+    subscribed.current = false;
+    initialLoadSucceeded.current = false;
 
     const loadMessages = async () => {
       const { data, error } = await session.client
@@ -197,6 +201,8 @@ function HumanMentorChat({
         return;
       }
       setMessages((data ?? []) as HumanChatMessage[]);
+      initialLoadSucceeded.current = true;
+      if (subscribed.current) setConnection("connected");
     };
 
     const realtime = session.client
@@ -216,9 +222,13 @@ function HumanMentorChat({
       .subscribe((status) => {
         if (!active) return;
         if (status === "SUBSCRIBED") {
-          setConnection("connected");
-          setErrorText("");
+          subscribed.current = true;
+          if (initialLoadSucceeded.current) {
+            setConnection("connected");
+            setErrorText("");
+          }
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          subscribed.current = false;
           setConnection("error");
           setErrorText("La liaison temps réel du salon est interrompue.");
         }
