@@ -1240,7 +1240,7 @@ for (const token of [
   "generateCreativeRoster(game.creativeTributes, generatedCount)",
   "startCreativeArenaCountdown(24)",
   "startCreativeArenaCountdown(48)",
-  'origin: "creative"',
+  'target: { kind: "creative", totalLimit }',
   "creativeSimulation: next"
 ]) {
   if (!page.includes(token)) errors.push("Lancement Créatif à partir de son registre indépendant incomplet : " + token + ".");
@@ -1279,7 +1279,7 @@ if (!hardwareStyles.includes(".panem-terminal-station.is-game-interface .solo-di
 /* Le registre et la réserve Créatifs gardent leurs propres fiches, dans les composants de dossier partagés. */
 for (const token of [
   "REGISTRE ↗",
-  "RÉSERVE (",
+  "RÉSERVE <span",
   'activeTab === "creative-records"',
   'creativeRecordSubTab === "register"',
   'creativeRecordSubTab === "reserve"',
@@ -1313,12 +1313,16 @@ for (const token of [
   'src="/audio/arena/hunger-games-countdown.mp3"',
   'className="arena-countdown-fullscreen"',
   'className="arena-countdown-stage"',
-  'className="arena-countdown-reveal"',
+  'className="arena-countdown-reveal"'
+]) {
+  if (!arenaLaunchTerminal.includes(token)) errors.push("Le terminal de départ partagé est incomplet : " + token + ".");
+}
+for (const token of [
   "sponsorPresentation={localArenaPreparation?.target.kind === \"solo\" ? localArenaPreparation.sponsorPresentation : null}",
   "sponsorPresentation={localArenaPreparation?.target.kind === \"creative\" ? localArenaPreparation.sponsorPresentation : null}",
   "onAudioEnded={finishArenaCountdown}"
 ]) {
-  if (!arenaLaunchTerminal.includes(token)) errors.push("Le terminal de départ partagé est incomplet : " + token + ".");
+  if (!page.includes(token)) errors.push("Le raccordement du terminal de départ partagé est incomplet : " + token + ".");
 }
 for (const token of [
   "startArenaCountdown(23)",
