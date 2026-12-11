@@ -4197,3 +4197,13 @@
     min-height: 44px;
   }
 }
+
+
+.panem-terminal-station .panem-live-chat-error {
+  margin: 0;
+  padding: 3px 5px;
+  border-left: 2px solid #b87558;
+  background: rgba(111,44,32,.16);
+  color: #e2a38d;
+  font: 6px/1.35 "Courier New",monospace;
+}
