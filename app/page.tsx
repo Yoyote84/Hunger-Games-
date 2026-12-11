@@ -1067,6 +1067,18 @@ export default function Home() {
     if (!computerPoweredOnRef.current) return;
     computerPoweredOnRef.current = false;
     setComputerPoweredOn(false);
+    if (gameRef.current.simulation?.origin === "solo" && gameRef.current.simulation.status === "running") {
+      activeTabRef.current = "home";
+      setActiveTab("home");
+      navigationHistoryRef.current = [];
+      navigationPathRef.current = ["home"];
+      navigationIndexRef.current = 0;
+      simulationNavigationLockedRef.current = false;
+      setArenaPreflightOpen(false);
+      if (typeof window !== "undefined") {
+        window.history.replaceState({ ...(window.history.state ?? {}), panemTab: "home", panemIndex: 0 }, "");
+      }
+    }
     introVideo.current?.pause();
     const audio = cannonAudio.current;
     if (audio) {
@@ -2436,6 +2448,7 @@ export default function Home() {
                         onTimeUpdate={updateArenaCountdownFromAudio}
                         onEnded={finishArenaCountdown}
                         onError={() => {
+                          simulationNavigationLockedRef.current = false;
                           setArenaCountdownAudioReady(false);
                           setArenaCountdownAudioLoading(false);
                           setArenaCountdownStatus("error");

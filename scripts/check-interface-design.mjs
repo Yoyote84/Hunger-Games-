@@ -869,7 +869,7 @@ if (!existsSync("public/audio/arena/hunger-games-countdown.mp3")) {
 if (!page.includes('const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;') ||
     !page.includes('arena-live-studio arena-format-terminal-view') ||
     !page.includes('simulation-preflight arena-format-terminal-layout') ||
-    !page.includes('{!isArenaFormatTerminal && (') ||
+    !page.includes('{!isArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
     !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view") ||
     !arenaStyles.includes(".arena-format-terminal-view .simulation-preflight") ||
     !arenaStyles.includes("background:transparent !important")) {
@@ -938,6 +938,12 @@ if (!page.includes("function openHungerGamesProgram() {") ||
     !page.includes("function openArenaEntry() {") ||
     page.includes("function openArenaEntry() {  function openHungerGamesProgram()")) {
   errors.push("Les commandes d’entrée et de reprise HUNGER GAMES doivent être deux fonctions distinctes.");
+}
+if (!page.includes('gameRef.current.simulation?.origin === "solo" && gameRef.current.simulation.status === "running"') ||
+    !page.includes('activeTabRef.current = "home"') ||
+    !page.includes('setActiveTab("home")') ||
+    !page.includes('catchUpSoloSimulationAfterShutdown(resumedGame)')) {
+  errors.push("Le bouton marche/arrêt doit revenir à l’accueil et conserver la partie Solo en cours.");
 }
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
