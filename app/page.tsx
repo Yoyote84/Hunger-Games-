@@ -3018,10 +3018,10 @@ export default function Home() {
               <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← RETOUR AUX DISTRICTS</button>
             </header>
             <nav className="district-module-tabs" aria-label="Registre et réserve Créatifs">
-              <button type="button" className={creativeRecordSubTab === "register" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "register"} onClick={() => setCreativeRecordSubTab("register")}>
+              <button type="button" className={creativeRecordSubTab === "register" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "register"} onClick={() => { setSelectedDistrictTributeId(null); setCreativeRecordSubTab("register"); }}>
                 REGISTRE <span>{namedCreativeTributes.length}</span>
               </button>
-              <button type="button" className={creativeRecordSubTab === "reserve" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "reserve"} onClick={() => setCreativeRecordSubTab("reserve")}>
+              <button type="button" className={creativeRecordSubTab === "reserve" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "reserve"} onClick={() => { setSelectedDistrictTributeId(null); setCreativeRecordSubTab("reserve"); }}>
                 RÉSERVE <span>{reservedCreativeTributes.length}</span>
               </button>
             </nav>
@@ -3033,13 +3033,56 @@ export default function Home() {
               )}
               <button className="button button-outline" type="button" onClick={() => navigateTo("creative-arena")}>ENTRÉE DANS L’ARÈNE →</button>
             </div>
-            {(() => {
+            {selectedCreativeDirectoryTribute ? (
+              <section className="district-tribute-directory" aria-label="Biographie du personnage Créatif">
+                <article className="district-tribute-biography">
+                  <button className="district-tribute-back" type="button" onClick={() => setSelectedDistrictTributeId(null)}>← RETOUR AU REGISTRE</button>
+                  <div className="district-tribute-biography-layout">
+                    <div className="district-tribute-biography-portrait">
+                      {selectedCreativeDirectoryTribute.portrait
+                        ? <img src={selectedCreativeDirectoryTribute.portrait} alt={"Portrait de " + selectedCreativeDirectoryTribute.name} />
+                        : <span aria-hidden="true">♙</span>}
+                    </div>
+                    <div className="district-tribute-biography-copy">
+                      <span className="eyebrow">PERSONNAGE CRÉATIF · HISTOIRE INDIVIDUELLE</span>
+                      <h2>{selectedCreativeDirectoryTribute.name}</h2>
+                      <p className="district-tribute-biography-meta">
+                        DISTRICT {String(selectedCreativeDirectoryTribute.district).padStart(2, "0")} · {selectedCreativeDirectoryTribute.age} ANS · PRONOMS {selectedCreativeDirectoryTribute.pronouns || "NON PRÉCISÉS"}
+                      </p>
+                      {selectedCreativeDirectoryTribute.traits.length > 0 && (
+                        <div className="district-tribute-traits">{selectedCreativeDirectoryTribute.traits.map((trait) => <span key={trait}>{trait}</span>)}</div>
+                      )}
+                      <div className="district-tribute-biography-text">
+                        {selectedCreativeDirectoryBiography.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                      </div>
+                      <div className="district-tribute-stats">
+                        {STAT_DEFINITIONS.map((stat) => (
+                          <div key={stat.key}><span>{stat.label}</span><strong>{selectedCreativeDirectoryTribute.stats[stat.key]}<small>/10</small></strong></div>
+                        ))}
+                      </div>
+                      <p className="district-tribute-biography-meta">
+                        {selectedCreativeDirectoryTribute.selectedForGame ? "PERSONNAGE RETENU POUR LES JEUX" : "PERSONNAGE CONSERVÉ EN RÉSERVE"}
+                      </p>
+                      <button className="button button-outline" type="button" onClick={() => openEditor(selectedCreativeDirectoryTribute)} disabled={game.creativeSimulation?.status === "running"}>
+                        MODIFIER CE PERSONNAGE
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </section>
+            ) : (() => {
               const records = creativeRecordSubTab === "register" ? namedCreativeTributes : reservedCreativeTributes;
               return records.length > 0 ? (
                 <div className="district-reserve-grid">
                   {records.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute) => (
                     <article className="district-reserve-card" key={tribute.id}>
-                      <button className="district-reserve-identity" type="button" onClick={() => openEditor(tribute)} disabled={game.creativeSimulation?.status === "running"}>
+                      <button
+                        className="district-reserve-identity"
+                        type="button"
+                        onClick={() => setSelectedDistrictTributeId(tribute.id)}
+                        aria-label={"Consulter la biographie de " + tribute.name}
+                        title="Consulter la biographie"
+                      >
                         <span className="district-tribute-directory-portrait">
                           {tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}
                         </span>
@@ -3047,6 +3090,7 @@ export default function Home() {
                       </button>
                       <div className="district-reserve-card-actions">
                         <span className={tribute.selectedForGame ? "is-selected" : "is-reserved"}>{tribute.selectedForGame ? "RETENU" : "EN RÉSERVE"}</span>
+                        <button type="button" className="button button-outline" onClick={() => openEditor(tribute)} disabled={game.creativeSimulation?.status === "running"}>MODIFIER</button>
                         {creativeRecordSubTab === "reserve" ? (
                           <button type="button" className="button button-primary" disabled={game.creativeSimulation?.status === "running"} onClick={() => setGame((current) => ({
                             ...current,
