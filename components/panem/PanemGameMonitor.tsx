@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
-import { buildMentorOpeningMessages, createMentorEventReaction, createMentorProfiles, createMentorReply } from "@/lib/mentor-dialogue";
-import type { MentorChatMessage } from "@/lib/mentor-dialogue";
 import { getPhaseLabel } from "@/lib/narrative";
 
 type Props = {
@@ -331,47 +329,12 @@ function LiveArenaView({
   mentorDistrict: number | null;
   multiplayerSession: MultiplayerSession | null;
 }) {
-  const simulatedChatAvailable = simulation.origin === "solo" || simulation.origin === "creative";
-  const mentorProfiles = useMemo(
-    () => createMentorProfiles(simulation, mentorDistrict),
-    [simulation.id, simulation.origin, mentorDistrict]
-  );
-  const [channel, setChannel] = useState<"global" | "district">("global");
-  const [chatDraft, setChatDraft] = useState("");
-  const [chatMessages, setChatMessages] = useState<MentorChatMessage[]>(() => buildMentorOpeningMessages(mentorProfiles, simulation));
-  const lastReactionSequence = useRef(simulation.sequence);
+  const isMultiplayer = simulation.origin === "multijoueur";
+  const [channel, setChannel] = useState<"global" | "district">(isMultiplayer ? "global" : "district");
 
   useEffect(() => {
-    if (!simulatedChatAvailable || mentorProfiles.length === 0) return;
-    const latest = simulation.events[simulation.events.length - 1];
-    if (!latest || latest.sequence <= lastReactionSequence.current) return;
-    lastReactionSequence.current = latest.sequence;
-    const reaction = createMentorEventReaction(
-      mentorProfiles,
-      simulation,
-      latest,
-      chatMessages.slice(-8).map((entry) => entry.text)
-    );
-    if (reaction) setChatMessages((current) => [...current, reaction].slice(-60));
-  }, [simulation.sequence, simulatedChatAvailable, mentorProfiles, chatMessages, simulation]);
-
-  function sendSimulatedGlobalMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = chatDraft.trim();
-    if (!text || mentorProfiles.length === 0) return;
-    const playerMessage: MentorChatMessage = {
-      id: "player:" + simulation.id + ":" + Date.now(),
-      author: "VOUS · MENTOR",
-      district: mentorDistrict,
-      kind: "player",
-      text,
-      sequence: simulation.sequence
-    };
-    const recentTexts = chatMessages.slice(-8).map((entry) => entry.text);
-    const reply = createMentorReply(mentorProfiles, text, simulation, chatMessages.length, recentTexts);
-    setChatMessages((current) => [...current, playerMessage, ...(reply ? [reply] : [])].slice(-60));
-    setChatDraft("");
-  }
+    setChannel(simulation.origin === "multijoueur" ? "global" : "district");
+  }, [simulation.id, simulation.origin]);
 
   return (
     <section className="panem-game-monitor-content panem-game-monitor-content--lin" aria-label="LIN · Messagerie des mentors">
@@ -381,51 +344,26 @@ function LiveArenaView({
           <strong>{channel === "global" ? "DISCUSSION GLOBALE" : "DISCUSSION DU DISTRICT " + (mentorDistrict === null ? "—" : String(mentorDistrict).padStart(2, "0"))}</strong>
         </div>
         <nav className="panem-lin-tabs" aria-label="Choisir le salon LIN">
-          <button type="button" className={channel === "global" ? "is-active" : ""} aria-pressed={channel === "global"} onClick={() => setChannel("global")}>GLOBAL</button>
+          {isMultiplayer && (
+            <button type="button" className={channel === "global" ? "is-active" : ""} aria-pressed={channel === "global"} onClick={() => setChannel("global")}>GLOBAL</button>
+          )}
           <button type="button" className={channel === "district" ? "is-active" : ""} aria-pressed={channel === "district"} onClick={() => setChannel("district")}>DISTRICT</button>
         </nav>
       </header>
 
       <section className="panem-lin-chat-window" aria-label={channel === "global" ? "Discussion globale entre mentors" : "Discussion entre mentors du district"}>
-        {channel === "global" && (
-          simulatedChatAvailable ? (
-            <div className="panem-live-chat">
-              <div className="panem-live-chat-disclaimer">GLOBAL · MENTORS DES AUTRES DISTRICTS · CONVERSATION LOCALE</div>
-              {mentorProfiles.length === 0 ? (
-                <p className="panem-live-chat-empty">Aucun autre mentor n’est représenté dans cette partie pour le moment.</p>
-              ) : (
-                <div className="panem-live-chat-messages" aria-live="polite">
-                  {chatMessages.map((entry) => (
-                    <article className={"panem-live-chat-message is-" + entry.kind} key={entry.id}>
-                      <span className="panem-live-chat-author">
-                        {entry.author}{entry.district === null ? "" : " · D" + String(entry.district).padStart(2, "0")}
-                      </span>
-                      <p>{entry.text}</p>
-                    </article>
-                  ))}
-                </div>
-              )}
-              <form className="panem-live-chat-compose" onSubmit={sendSimulatedGlobalMessage}>
-                <label className="panem-live-chat-compose-label" htmlFor="panem-global-chat-input">MESSAGE AU RÉSEAU DES MENTORS</label>
-                <div>
-                  <input id="panem-global-chat-input" value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={320} placeholder="Écrire un message…" disabled={mentorProfiles.length === 0} />
-                  <button type="submit" disabled={!chatDraft.trim() || mentorProfiles.length === 0}>ENVOYER</button>
-                </div>
-              </form>
-            </div>
-          ) : (
-            <HumanMentorChat session={multiplayerSession} channelName="global" simulationId={simulation.id} />
-          )
+        {isMultiplayer && channel === "global" && (
+          <HumanMentorChat session={multiplayerSession} channelName="global" simulationId={simulation.id} />
         )}
 
         {channel === "district" && (
-          simulation.origin === "multijoueur" ? (
+          isMultiplayer ? (
             <HumanMentorChat session={multiplayerSession} channelName="district" simulationId={simulation.id} />
           ) : (
             <div className="panem-lin-district-empty">
               <span>CANAL DISTRICT · D{mentorDistrict === null ? "—" : String(mentorDistrict).padStart(2, "0")}</span>
               <strong>DISCUSSION RÉSERVÉE AUX MENTORS DE CE DISTRICT</strong>
-              <p>Ce salon ne reçoit que les messages des mentors humains rattachés à ton district. Aucun autre mentor n’est connecté à ce district dans cette partie locale.</p>
+              <p>Le salon DISTRICT est réservé aux échanges entre mentors du même district lorsqu’une salle multijoueur est active. Le salon GLOBAL n’est disponible qu’en multijoueur.</p>
             </div>
           )
         )}
@@ -440,7 +378,7 @@ function PanemMonitorStandby({ view }: { view: "tributes" | "live" }) {
       <span className="panem-game-monitor-eyebrow">MONITEUR DE L’ARÈNE · PANEM</span>
       <h2>{view === "live" ? "LIN · MESSAGERIE DES MENTORS" : "TRIBUTS · DOSSIERS DE DISTRICT"}</h2>
       <div className="panem-monitor-standby-signal"><i /> SIGNAL EN ATTENTE</div>
-      <p>{view === "live" ? "Les salons GLOBAL et DISTRICT seront disponibles dès qu’une partie et un mentor seront connectés." : "Aucune arène active n'est reliée à ce moniteur. Lancez une partie pour afficher les dossiers des tributs de votre district."}</p>
+      <p>{view === "live" ? "Le salon GLOBAL est réservé au multijoueur. Le salon DISTRICT apparaît lorsqu’un mentor et une partie sont connectés." : "Aucune arène active n'est reliée à ce moniteur. Lancez une partie pour afficher les dossiers des tributs de votre district."}</p>
       <small>TERMINAL DISPONIBLE · SURVEILLANCE EN VEILLE</small>
     </section>
   );
