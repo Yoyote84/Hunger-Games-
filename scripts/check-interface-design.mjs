@@ -1228,6 +1228,23 @@ for (const token of [
 ]) {
   if (!page.includes(token)) errors.push("Le registre/réserve Créatif doit réutiliser l'interface Solo : " + token + ".");
 }
+const creativeRecordsStart = page.indexOf('{activeTab === "creative-records" && (');
+const creativeRecordsEnd = page.indexOf('{activeTab === "creative-arena" && (', creativeRecordsStart);
+const creativeRecordsMarkup = creativeRecordsStart >= 0 && creativeRecordsEnd > creativeRecordsStart
+  ? page.slice(creativeRecordsStart, creativeRecordsEnd)
+  : "";
+for (const token of [
+  "selectedCreativeDirectoryTribute",
+  "selectedCreativeDirectoryBiography.map",
+  "PERSONNAGE CRÉATIF · HISTOIRE INDIVIDUELLE",
+  "district-tribute-biography-layout",
+  "district-tribute-biography-text",
+  "district-tribute-stats",
+  "setSelectedDistrictTributeId(tribute.id)",
+  "openEditor(selectedCreativeDirectoryTribute)"
+]) {
+  if (!creativeRecordsMarkup.includes(token)) errors.push("Biographies Créatives : écran de consultation absent ou incomplet (" + token + ").");
+}
 if (page.includes("creativeArenaLimit") ||
     page.includes("creativeArenaEffectiveLimit") ||
     page.includes("creativeArenaGeneratedCount") ||
