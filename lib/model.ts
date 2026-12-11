@@ -206,6 +206,8 @@ export interface SimulationState {
   /** Instantané complet pour retrouver les participants même s'ils ne sont pas dans un registre. */
   participantTributes: Tribute[];
   origin: SimulationOrigin;
+  /** District contrôlé par le joueur mentor ; null en Multijoueur où chaque district a son mentor joueur. */
+  mentorDistrict?: number | null;
   memorialEligibleTributeIds: string[];
   arena: ArenaState;
   sponsorship: SponsorCampaignState;
