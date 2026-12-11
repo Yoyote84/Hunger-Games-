@@ -39,7 +39,7 @@ import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
-import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff } from "@/lib/computer-power";
+import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
@@ -1051,7 +1051,7 @@ export default function Home() {
     setComputerPoweredOn(true);
     setIntroLeaving(false);
     setPcLockVideoSrc(choosePcLockVideo());
-    if (!introEnabled) {
+    if (!shouldRunComputerStartupIntro(gameRef.current.simulation, introEnabled)) {
       setIntroVisible(false);
       return;
     }
