@@ -2708,14 +2708,46 @@ export default function Home() {
                     <>
                       <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
                       <div className="simulation-readiness">
-                        <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} inscrits</span></div>
+                        <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} tributs préparés</span></div>
                         <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
-                        <div className="readiness-note">{canLaunchSimulation ? "Tous les participants sont prêts." : selectedCount !== game.settings.tributeLimit ? `${selectedCount} participant(s) retenu(s) sur ${game.settings.tributeLimit}.` : `Il manque ${slotsToFill} nom(s) à renseigner.`}</div>
+                        <div className="readiness-note">{multiplayerSponsorsPrepared ? "Le jury a terminé. Les sponsors ont financé les portefeuilles des districts." : "En attente de la sélection des mentors et de la présentation aux sponsors."}</div>
                       </div>
+                      {multiplayerSponsorsPrepared ? (
+                        <ArenaLaunchTerminalContents
+                          audioRef={arenaCountdownAudioRef}
+                          status={arenaCountdownStatus}
+                          countdownValue={arenaCountdownValue}
+                          onBack={navigateBack}
+                          onAudioLoadStart={() => {
+                            setArenaCountdownAudioReady(false);
+                            setArenaCountdownAudioLoading(true);
+                          }}
+                          onAudioCanPlay={() => {
+                            setArenaCountdownAudioReady(true);
+                            setArenaCountdownAudioLoading(false);
+                          }}
+                          onAudioLoadedMetadata={(duration) => {
+                            if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
+                          }}
+                          onAudioPlay={() => setArenaCountdownStatus("playing")}
+                          onAudioTimeUpdate={updateArenaCountdownFromAudio}
+                          onAudioEnded={finishArenaCountdown}
+                          onAudioError={handleArenaCountdownAudioError}
+                          options={[{
+                            id: "multiplayer-start",
+                            number: "1.",
+                            label: "LANCER LE COMPTE À REBOURS",
+                            pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "multiplayer",
+                            disabled: !canLaunchSimulation || multiplayerSession?.role !== "organisateur" || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus),
+                            onSelect: startMultiplayerArenaCountdown
+                          }]}
+                          optionsLabel="Départ des Jeux"
+                        />
+                      ) : (
+                        <p className="multiplayer-message">Retourne dans Réseau national pour que le créateur présente les tributs au jury et aux sponsors. Le compte à rebours sera disponible ensuite.</p>
+                      )}
                     </>
                   )}
-                  {(gameMode !== "solo" || multiplayerSession) && <button className="button button-primary simulation-launch-button" onClick={() => launchSimulation()} disabled={!canLaunchSimulation || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>Lancer les Jeux <span>→</span></button>}
-                  
                 </section>
 {!isArenaFormatTerminal && (
                 <section className="panel-card simulation-rules-card">
@@ -2747,25 +2779,6 @@ export default function Home() {
                 </section>
                 )}
               </div>
-              {(gameMode !== "solo" || multiplayerSession) && <ArenaCommandConsole
-                status="idle"
-                canLaunch={canLaunchSimulation && (!multiplayerSession || multiplayerSession.role === "organisateur")}
-                canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
-                automaticProgression={game.settings.automaticProgression}
-                paused={false}
-                arenaName="Non initialisée"
-                biomeName="—"
-                climate="—"
-                weather="—"
-                day={0}
-                phase="Préparation"
-                alive={0}
-                total={gameMode === "solo" && !multiplayerSession ? 1 + quickGeneratedCount : game.settings.tributeLimit}
-                events={0}
-                onLaunch={launchSimulation}
-                onAdvance={() => undefined}
-                onTogglePause={() => undefined}
-              />}
               </>
             ) : (
               <>
