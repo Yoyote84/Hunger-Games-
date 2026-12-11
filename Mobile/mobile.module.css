@@ -36,20 +36,20 @@
   --terminal-display-height: calc(var(--terminal-screen-height) + 55px) !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: var(--terminal-display-height) auto var(--terminal-base-height) !important;
+  /* La base physique doit rester dans la fenêtre : seule la baie latérale défile. */
+  grid-template-rows: var(--terminal-display-height) minmax(0, 1fr) var(--terminal-base-height) !important;
   grid-template-areas: "display" "side" "controls" !important;
   width: min(100vw, 540px) !important;
-  height: auto !important;
+  height: 100dvh !important;
   min-height: 100dvh !important;
-  max-height: none !important;
+  max-height: 100dvh !important;
   margin-inline: auto !important;
   padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)) !important;
   border: 7px solid #33372d !important;
   box-sizing: border-box !important;
   row-gap: 0 !important;
-  overflow-x: hidden !important;
-  overflow-y: visible !important;
-  align-content: start;
+  overflow: hidden !important;
+  align-content: stretch;
 }
 
 .scope :global(.hg-edition--mobile .panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware > .panem-computer-display) {
@@ -76,19 +76,29 @@
   display: flex;
   flex-direction: column;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
   min-width: 0;
   min-height: 0;
-  max-height: none !important;
+  max-height: 100% !important;
   padding-top: 8px;
   overflow-x: hidden !important;
-  overflow-y: visible !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .scope :global(.hg-edition--mobile .panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware > .panem-computer-base) {
   grid-area: controls !important;
+  position: relative;
+  z-index: 30;
+  display: flex !important;
+  align-self: stretch;
+  width: 100%;
   min-width: 0;
-  min-height: var(--terminal-base-height);
+  height: var(--terminal-base-height) !important;
+  min-height: var(--terminal-base-height) !important;
+  max-height: var(--terminal-base-height) !important;
+  visibility: visible !important;
 }
 
 .scope :global(.hg-edition--mobile .panem-computer-bezel) {
@@ -425,6 +435,7 @@
     display: flex;
     width: 100%;
     min-width: 0;
+    flex-wrap: nowrap;
     justify-content: space-between;
     gap: 2px;
   }

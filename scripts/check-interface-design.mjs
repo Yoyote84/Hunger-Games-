@@ -1499,7 +1499,7 @@ if (!mobileStyles.includes("max(160px, min(") ||
 for (const token of [
   "calc((min(100vw, 540px) - 58px - env(safe-area-inset-left) - env(safe-area-inset-right)) * .75)",
   ".panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware",
-  "grid-template-rows: var(--terminal-display-height) auto var(--terminal-base-height)",
+  "grid-template-rows: var(--terminal-display-height) minmax(0, 1fr) var(--terminal-base-height)",
   "max-width: 100% !important",
   "--terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + 30px) !important",
   "--terminal-display-height: calc(var(--terminal-screen-height) + 55px) !important",
@@ -1512,6 +1512,10 @@ for (const token of [
   "touch-action: manipulation",
   ".panem-sponsor-mini-screen",
   ".panem-computer-sidecar",
+  "overflow-y: auto !important",
+  "height: 100dvh !important",
+  "max-height: 100dvh !important",
+  "z-index: 30",
   ".panem-computer-base",
   ".modal-backdrop",
   "input[type=\"checkbox\"]",
@@ -1529,7 +1533,8 @@ if (mobileStyles.includes("zoom: 0.85") ||
 }
 if (!mobileStyles.includes("font-size: 16px !important") ||
     !mobileStyles.includes("min-height: 48px !important") ||
-    !mobileStyles.includes("overflow-y: visible !important")) {
+    !mobileStyles.includes("overflow-y: auto !important") ||
+    !mobileStyles.includes("max-height: 100dvh !important")) {
   errors.push("Les champs, fenêtres, commandes et panneaux latéraux doivent rester accessibles sur téléphone.");
 }
 
