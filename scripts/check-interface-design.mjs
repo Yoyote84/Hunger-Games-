@@ -43,7 +43,7 @@ const gameMonitorChecks = [
   [gameMonitor.includes("eventInvolves") && gameMonitor.includes("simulation.events"), "Le dossier TRIBUT doit reprendre toutes les étapes réelles du journal."],
   [model.includes("mapX?: number") && model.includes("mapY?: number") && model.includes("tacticalMap: ArenaTacticalMap"), "Les coordonnées et la grille tactique doivent préserver les anciennes sauvegardes."],
   [arenaMap.includes("createArenaTacticalMap") && arenaMap.includes("moveArenaTribute") && narrative.includes("moveArenaTribute") && !narrative.includes("Math.sin(step) * 3.2"), "La génération et les déplacements doivent tenir compte des obstacles et du coût des terrains."],
-  [arenaCss.includes("arena-tactical-tribute") && arenaCss.includes("transition: transform 1.65s") && narrative.includes("Chaque survivant reçoit un déplacement tactique"), "Les marqueurs de l’arène doivent suivre des déplacements simulés et animés."],
+  [arenaCss.includes("arena-tactical-tribute") && arenaCss.includes("transition: transform 1.65s") && narrative.includes("chaque survivant reçoit un déplacement tactique"), "Les marqueurs de l’arène doivent suivre des déplacements simulés et animés."],
   [sponsorHardwareStyles.includes("grid-template-rows: 44px minmax(0, 1fr)") && sponsorHardwareStyles.includes("min-height: 40px"), "Le bouton de fermeture LIN doit rester accessible au toucher."],
   [gameMonitor.includes("PanemMonitorStandby") && gameMonitor.includes("MONITEUR DE L’ARÈNE"), "Le moniteur doit afficher une veille Panem lorsqu'aucune partie n'est active."],
   [gameMonitor.includes("GLOBAL") && gameMonitor.includes("DISTRICT") && gameMonitor.includes("panem-lin-tabs") && !gameMonitor.includes("JOURNAL"), "LIN doit proposer exclusivement les salons Global et District."],
