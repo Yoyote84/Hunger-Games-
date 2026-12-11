@@ -2126,6 +2126,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         view={gameMonitorView}
         simulation={gameMonitorAvailable ? gameMonitorSimulation : null}
         mentorDistrict={gameMonitorDistrict}
+        multiplayerSession={multiplayerSession}
         onClose={() => setGameMonitorView(null)}
       />
     )
