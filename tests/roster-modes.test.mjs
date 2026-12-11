@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateQuickSoloRoster } from "../lib/tribute-roster.ts";
-import { createInitialGame, emptyTribute, getSelectedCreativeTributes, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
+import { createInitialGame, emptyTribute, getCreativeTributesForDistrict, getSelectedCreativeTributes, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
 import { startSimulation } from "../lib/narrative.ts";
 import { recordEliminationInMemorial } from "../lib/memorial.ts";
 
@@ -359,4 +359,20 @@ test("Commencer les Jeux Créatifs utilise exactement la sélection du registre 
   assert.deepEqual(simulation.participantTributes.map((tribute) => tribute.id), [first.id, second.id]);
   assert.deepEqual(simulation.roster.map((entry) => entry.tributeId), [first.id, second.id]);
   assert.deepEqual(simulation.memorialEligibleTributeIds, []);
+});
+
+
+test("le registre Créatif répartit chaque personnage dans le district choisi et accepte plusieurs personnages par district", () => {
+  const districtTwoA = { ...playerTribute(), id: "creative-d2-a", name: "Création district deux A", district: 2 };
+  const districtTwoB = { ...playerTribute(), id: "creative-d2-b", name: "Création district deux B", district: 2 };
+  const districtSeven = { ...playerTribute(), id: "creative-d7", name: "Création district sept", district: 7 };
+  const creativeTributes = [districtTwoA, districtTwoB, districtSeven];
+
+  assert.deepEqual(getCreativeTributesForDistrict(creativeTributes, 2).map((tribute) => tribute.id), [
+    districtTwoA.id, districtTwoB.id
+  ]);
+  assert.deepEqual(getCreativeTributesForDistrict(creativeTributes, 7).map((tribute) => tribute.id), [
+    districtSeven.id
+  ]);
+  assert.deepEqual(getCreativeTributesForDistrict(creativeTributes, 1), []);
 });

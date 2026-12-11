@@ -1139,3 +1139,28 @@ if (!rosterModesTests.includes("ne retient que les tributs créés, nommés et c
     !rosterModesTests.includes("sans tributs générés")) {
   errors.push("Les tests doivent garantir que le mode Créatif lance exclusivement ses propres tributs enregistrés.");
 }
+
+
+/* Le registre Créatif reprend la grille des 12 districts du Solo, avec plusieurs personnages possibles par district. */
+for (const token of [
+  'className="content solo-district-roster creative-district-roster"',
+  'Choisis les <em>districts.</em>',
+  "DISTRICT ${String(profile.district).padStart(2, \"0\")}",
+  "getCreativeTributesForDistrict(game.creativeTributes, profile.district)",
+  "addCreativeTribute(profile.district)",
+  "className=\"solo-district-card-portraits\"",
+  "className=\"solo-district-portrait\"",
+  "ENTRER DANS L’ARÈNE",
+  "selectedCreativeTributes.length"
+]) {
+  if (!page.includes(token)) errors.push("Le registre Créatif doit reprendre le système de sélection par district du Solo : " + token + ".");
+}
+if (!rosterModesTests.includes("plusieurs personnages par district") ||
+    !model.includes("export function getCreativeTributesForDistrict")) {
+  errors.push("Le registre Créatif doit conserver les personnages dans le district choisi et accepter plusieurs personnages par district.");
+}
+if (!hardwareStyles.includes(".panem-terminal-station.is-game-interface .solo-district-roster-grid") ||
+    !hardwareStyles.includes("@media (max-width:760px)") ||
+    !hardwareStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
+  errors.push("La grille des districts Créatifs doit conserver la présentation et la responsivité du Solo.");
+}

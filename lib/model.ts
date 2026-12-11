@@ -228,6 +228,13 @@ export function getSelectedCreativeTributes(creativeTributes: readonly Tribute[]
   );
 }
 
+/** Retourne toutes les fiches Créatives nommées d'un district, sans limite à un seul personnage. */
+export function getCreativeTributesForDistrict(creativeTributes: readonly Tribute[], district: number): Tribute[] {
+  return creativeTributes.filter((tribute) =>
+    tribute.district === district && typeof tribute.name === "string" && tribute.name.trim().length > 0
+  );
+}
+
 export const DEFAULT_SETTINGS: GameSettings = {
   tributeLimit: 12,
   automaticProgression: true,

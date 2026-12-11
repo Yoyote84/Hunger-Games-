@@ -26,6 +26,7 @@ import {
   RelationType,
   registerPlayerTribute,
   getSelectedCreativeTributes,
+  getCreativeTributesForDistrict,
   STAT_DEFINITIONS,
   StatKey,
   Tribute,
@@ -752,7 +753,7 @@ export default function Home() {
     setFormError("");
   }
 
-  function addCreativeTribute() {
+  function addCreativeTribute(district?: number) {
     if (game.creativeSimulation?.status === "running") {
       setNotice("La collection Créative est verrouillée pendant ses Jeux.");
       return;
@@ -761,8 +762,11 @@ export default function Home() {
       setNotice("Le registre Créatif peut contenir jusqu'à 48 personnages.");
       return;
     }
+    const selectedDistrict = Number.isInteger(district) && Number(district) >= 1 && Number(district) <= DISTRICT_COUNT
+      ? Number(district)
+      : (game.creativeTributes.length % DISTRICT_COUNT) + 1;
     setDraftCollection("creative");
-    setDraft({ ...emptyTribute((game.creativeTributes.length % DISTRICT_COUNT) + 1), selectedForGame: true });
+    setDraft({ ...emptyTribute(selectedDistrict), selectedForGame: true });
     setTraitInput("");
     setRelationshipTarget("");
     setRelationshipType("alliance");
@@ -2878,47 +2882,85 @@ export default function Home() {
 
 
         {activeTab === "creative" && (
-          <section className="content creative-roster-station">
-            <header className="creative-station-heading">
-              <div><h1>Atelier <em>créatif.</em></h1>
-                <p></p></div>
-              <div className="creative-station-count"><strong>{String(game.creativeTributes.length).padStart(2, "0")}</strong><span> / 48 FICHES</span></div>
+          <section className="content solo-district-roster creative-district-roster">
+            <header className="solo-district-roster-heading">
+              <div>
+                <span className="eyebrow">ATELIER CRÉATIF // REGISTRE DES PERSONNAGES</span>
+                <h1>Choisis les <em>districts.</em></h1>
+              </div>
+              <div className="solo-district-roster-actions">
+                <button
+                  className="button button-primary arena-entry-action"
+                  type="button"
+                  onClick={() => navigateTo("creative-arena")}
+                  disabled={game.creativeSimulation?.status === "running"}
+                >
+                  ENTRER DANS L’ARÈNE →
+                </button>
+                {game.creativeSimulation && (
+                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative-simulation")}>
+                    REPRENDRE LE DIRECT ↗
+                  </button>
+                )}
+              </div>
             </header>
-            <div className="creative-roster-toolbar">
-              <div><strong>{game.creativeTributes.filter((tribute) => tribute.selectedForGame).length} sélectionné(s)</strong></div>
-              <div className="creative-roster-actions">
-                <button className="button button-outline" type="button" onClick={() => navigateTo("creative-simulation")} disabled={!game.creativeSimulation}>REPRENDRE LE DIRECT</button>
-                <button className="button button-primary" type="button" onClick={addCreativeTribute} disabled={game.creativeTributes.length >= 48 || game.creativeSimulation?.status === "running"}>＋ CRÉER UN PERSONNAGE</button>
-              </div>
+            <div className="solo-district-roster-summary">
+              <span>PERSONNAGES {String(namedCreativeTributes.length).padStart(2, "0")} / 48</span>
+              <span>{selectedCreativeTributes.length} RETENU(S) POUR LES JEUX</span>
             </div>
-            {game.creativeTributes.length > 0 ? (
-              <div className="creative-roster-grid">
-                {game.creativeTributes.map((tribute) => (
-                  <article className={tribute.selectedForGame ? "creative-tribute-card is-selected" : "creative-tribute-card"} key={tribute.id}>
-                    <button className="creative-tribute-identity" type="button" onClick={() => openEditor(tribute)} aria-label={"Modifier " + tribute.name}>
-                      <span className="creative-tribute-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}</span>
-                      <span className="creative-tribute-name">{tribute.name}</span>
-                      <small>DISTRICT {String(tribute.district).padStart(2, "0")} · {tribute.age} ANS</small>
-                    </button>
-                    <div className="creative-tribute-card-footer">
-                      <label className="creative-tribute-toggle">
-                        <input type="checkbox" checked={tribute.selectedForGame} disabled={game.creativeSimulation?.status === "running"}
-                          onChange={(event) => setGame((current) => ({ ...current, creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: event.target.checked } : entry) }))} />
-                        <span>EN JEU</span>
-                      </label>
+            <div className="solo-district-roster-grid" aria-label="Choisir le district de chaque personnage Créatif">
+              {DISTRICT_PROFILES.map((profile) => {
+                const residents = getCreativeTributesForDistrict(game.creativeTributes, profile.district);
+                return (
+                  <article className="solo-district-card" key={profile.district} style={{ "--district-accent": profile.accent, "--district-deep": profile.deep } as CSSProperties}>
+                    <header>
+                      <span>DISTRICT {String(profile.district).padStart(2, "0")}</span>
+                      <strong>{String(residents.length).padStart(2, "0")}</strong>
+                    </header>
+                    <div className="solo-district-card-portraits">
+                      {residents.length > 0 ? residents.map((tribute) => (
+                        <button
+                          className="solo-district-portrait"
+                          key={tribute.id}
+                          type="button"
+                          onClick={() => { setSelectedDistrict(profile.district); openEditor(tribute); }}
+                          aria-label={"Modifier " + tribute.name + ", District " + profile.district}
+                          title={tribute.name}
+                        >
+                          {tribute.portrait
+                            ? <img src={tribute.portrait} alt={tribute.name} />
+                            : <span className="solo-district-portrait-placeholder" aria-hidden="true">♙</span>}
+                        </button>
+                      )) : (
+                        <button
+                          className="solo-district-empty"
+                          type="button"
+                          onClick={() => addCreativeTribute(profile.district)}
+                          disabled={game.creativeTributes.length >= 48 || game.creativeSimulation?.status === "running"}
+                          aria-label={"Créer un personnage Créatif du District " + profile.district}
+                        >
+                          <span aria-hidden="true">＋</span>
+                        </button>
+                      )}
                     </div>
+                    {residents.length > 0 && (
+                      <button
+                        className="solo-district-add"
+                        type="button"
+                        onClick={() => addCreativeTribute(profile.district)}
+                        disabled={game.creativeTributes.length >= 48 || game.creativeSimulation?.status === "running"}
+                        aria-label={"Ajouter un personnage au District " + profile.district}
+                        title={"Ajouter un personnage au District " + profile.district}
+                      >
+                        ＋
+                      </button>
+                    )}
                   </article>
-                ))}
-              </div>
-            ) : (
-              <div className="creative-roster-empty"><span aria-hidden="true">♙</span><strong>Registre vide</strong><button className="button button-primary" type="button" onClick={addCreativeTribute}>＋ CRÉER</button></div>
-            )}
-            <footer className="creative-roster-footer">
-              <span>Prépare tes personnages, puis choisis les participants dans l’étape suivante.</span>
-              <button className="button button-primary" type="button" onClick={() => navigateTo("creative-arena")}
-                disabled={game.creativeSimulation?.status === "running"}>
-                ENTRÉE DANS L’ARÈNE <span>→</span>
-              </button>
+                );
+              })}
+            </div>
+            <footer className="solo-district-roster-footer">
+              Chaque portrait représente un personnage enregistré dans le registre Créatif. Sélectionne un district pour en créer un nouveau, ou touche un portrait pour modifier sa fiche.
             </footer>
           </section>
         )}
