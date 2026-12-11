@@ -26,15 +26,73 @@ export function createArenaTacticalMap(biomeId:ArenaBiomeId,seed:number,width=32
   const profile:Terrain[]=profiles[biomeId].map(([id,movementCost,passable])=>({id,movementCost,passable:passable!==false}));
   const ranked=Array.from({length:w*h},(_,i)=>{const x=i%w,y=Math.floor(i/w),b=noise(seed,x,y,5.2),m=noise(seed^0x6d2b79f5,x+17,y-11,2.4);return{x,y,score:b*.54+m*.31+hash(seed^0xa5a5a5a5,x,y)*.15,elevation:Math.round(noise(seed^0x51ed270b,x,y,6.4)*100)};}).sort((a,b)=>a.score-b.score||a.y-b.y||a.x-b.x);
   const cells:ArenaTerrainCell[]=Array(w*h);
-  ranked.forEach((p,i)=>{const t=profile[Math.min(profile.length-1,Math.floor(i/ranked.length*profile.length))];cells[p.y*w+p.x]={x:p.x,y:p.y,terrain:t.id,elevation:p.elevation,passable:t.passable||hash(seed^0xc2b2ae35,p.x,p.y)>.975,movementCost:t.movementCost};});
+  ranked.forEach((p,i)=>{const t=profile[Math.min(profile.length-1,Math.floor(i/ranked.length*profile.length))];cells[p.y*w+p.x]={x:p.x,y:p.y,terrain:t.id,elevation:p.elevation,passable:t.passable,movementCost:t.movementCost};});
   return{seed:seed>>>0,width:w,height:h,cells,terrainTypes:Array.from(new Set(cells.map(c=>c.terrain)))};
 }
 export function getArenaCell(map:ArenaTacticalMap,x:number,y:number):ArenaTerrainCell|undefined{return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<map.width&&y<map.height?map.cells[y*map.width+x]:undefined;}
 export function getNearestPassableCell(map:ArenaTacticalMap,x:number,y:number):ArenaPoint{const tx=Math.max(0,Math.min(map.width-1,Math.round(x))),ty=Math.max(0,Math.min(map.height-1,Math.round(y))),a=map.cells.filter(c=>c.passable);if(!a.length)return{x:Math.floor(map.width/2),y:Math.floor(map.height/2)};return a.reduce((best,c)=>Math.abs(c.x-tx)+Math.abs(c.y-ty)<Math.abs(best.x-tx)+Math.abs(best.y-ty)?c:best,a[0]);}
 export function getArenaSpawnPositions(map:ArenaTacticalMap,count:number):ArenaPoint[]{const total=Math.max(0,Math.min(48,Math.floor(count))),cx=(map.width-1)/2,cy=(map.height-1)/2,used=new Set<string>(),out:ArenaPoint[]=[];for(let i=0;i<total;i++){const angle=i/Math.max(1,total)*Math.PI*2,tx=cx+Math.cos(angle)*Math.min(7,map.width*.23),ty=cy+Math.sin(angle)*Math.min(4.5,map.height*.25),available=map.cells.filter(c=>c.passable&&!used.has(c.x+":"+c.y));if(!available.length)break;const p=available.reduce((best,c)=>Math.hypot(c.x-tx,c.y-ty)<Math.hypot(best.x-tx,best.y-ty)?c:best,available[0]);used.add(p.x+":"+p.y);out.push({x:p.x,y:p.y});}return out;}
-export function moveArenaTribute(map:ArenaTacticalMap,from:ArenaPoint,random:()=>number,occupied:readonly ArenaPoint[]=[],budget=5):ArenaPoint{
-  const origin=getNearestPassableCell(map,from.x,from.y),blocked=new Set(occupied.map(p=>p.x+":"+p.y)),dist=new Map<string,number>([[origin.x+":"+origin.y,0]]),frontier=[{...origin,cost:0}],candidates:Array<{x:number;y:number;cost:number}>=[];
-  while(frontier.length){frontier.sort((a,b)=>b.cost-a.cost);const cur=frontier.pop()!,key=cur.x+":"+cur.y;if(cur.cost!==dist.get(key))continue;if(cur.cost>0&&!blocked.has(key))candidates.push(cur);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const next=getArenaCell(map,cur.x+dx,cur.y+dy);if(!next?.passable)continue;const cost=cur.cost+next.movementCost+((dx!==0&&dy!==0)?0.45:0);if(cost>budget)continue;const k=next.x+":"+next.y;if(cost>=(dist.get(k)??Infinity))continue;dist.set(k,cost);frontier.push({x:next.x,y:next.y,cost});}}
-  if(!candidates.length)return origin;candidates.sort((a,b)=>b.cost-a.cost);const options=candidates.slice(0,Math.min(12,candidates.length)),roll=Math.max(0,Math.min(.999999,random()));return options[Math.floor(roll*options.length)]??origin;
+export function moveArenaTribute(
+  map: ArenaTacticalMap,
+  from: ArenaPoint,
+  random: () => number,
+  occupied: readonly ArenaPoint[] = [],
+  budget = 5
+): ArenaPoint {
+  const origin = getNearestPassableCell(map, from.x, from.y);
+  const blocked = new Set(occupied.map((point) => point.x + ":" + point.y));
+  const originKey = origin.x + ":" + origin.y;
+  const distances = new Map<string, number>([[originKey, 0]]);
+  const frontier: Array<ArenaPoint & { cost: number }> = [{ ...origin, cost: 0 }];
+  const candidates: Array<ArenaPoint & { cost: number; score: number }> = [];
+
+  while (frontier.length > 0) {
+    frontier.sort((a, b) => a.cost - b.cost);
+    const current = frontier.shift()!;
+    const currentKey = current.x + ":" + current.y;
+    if (current.cost !== distances.get(currentKey)) continue;
+
+    if (current.cost > 0 && !blocked.has(currentKey)) {
+      const distance = Math.hypot(current.x - origin.x, current.y - origin.y);
+      candidates.push({
+        x: current.x,
+        y: current.y,
+        cost: current.cost,
+        score: distance * 1.25 - current.cost * 0.18
+      });
+    }
+
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        if (dx === 0 && dy === 0) continue;
+        const next = getArenaCell(map, current.x + dx, current.y + dy);
+        if (!next?.passable) continue;
+
+        const nextKey = next.x + ":" + next.y;
+        if (blocked.has(nextKey)) continue;
+
+        // Une diagonale ne peut pas traverser l'angle de deux obstacles.
+        if (dx !== 0 && dy !== 0) {
+          const horizontal = getArenaCell(map, current.x + dx, current.y);
+          const vertical = getArenaCell(map, current.x, current.y + dy);
+          if (!horizontal?.passable || !vertical?.passable) continue;
+          if (blocked.has(horizontal.x + ":" + horizontal.y) || blocked.has(vertical.x + ":" + vertical.y)) continue;
+        }
+
+        const stepCost = next.movementCost * (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1);
+        const cost = current.cost + stepCost;
+        if (cost > budget || cost >= (distances.get(nextKey) ?? Infinity)) continue;
+        distances.set(nextKey, cost);
+        frontier.push({ x: next.x, y: next.y, cost });
+      }
+    }
+  }
+
+  if (candidates.length === 0) return origin;
+  candidates.sort((a, b) => b.score - a.score || a.cost - b.cost || a.y - b.y || a.x - b.x);
+  const options = candidates.slice(0, Math.min(12, candidates.length));
+  const roll = Math.max(0, Math.min(0.999999, random()));
+  const selected = options[Math.floor(roll * options.length)];
+  return selected ? { x: selected.x, y: selected.y } : origin;
 }
 export function getArenaTerrainColor(id:ArenaTerrainCell["terrain"]):string{return colors[id]??"#536353";}
