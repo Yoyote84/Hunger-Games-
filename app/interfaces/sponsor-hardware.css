@@ -4210,9 +4210,13 @@
 
 
 /* ── Panem UI contract: content readable before decorative density ── */
-.panem-terminal-station .panem-program-content :is(p, small, label, li, th, td, .eyebrow, .metric-caption, .metric-foot, .breadcrumb, .card-status, .caption, .form-help) {
+.panem-terminal-station .panem-program-content :is(p, label, li, th, td, .eyebrow, .metric-caption, .metric-foot, .breadcrumb, .card-status, .caption, .form-help) {
+  font-size: max(11px, 1em) !important;
+  line-height: 1.45;
+}
+.panem-terminal-station .panem-program-content small {
   font-size: max(10px, 1em) !important;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 .panem-terminal-station .panem-program-content button {
   font-size: max(11px, 1em);
