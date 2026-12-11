@@ -561,3 +561,230 @@
     transition: none !important;
   }
 }
+
+
+/* Placement directe des trois éléments physiques dans la grille principale.
+   Le sidecar ne dépend plus d'une grille imbriquée dans le moniteur. */
+.panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware {
+  --terminal-case-pad: clamp(5px, .8vw, 12px);
+  --terminal-display-pad-top: clamp(5px, .7vw, 10px);
+  --terminal-display-pad-x: clamp(5px, .75vw, 10px);
+  --terminal-bezel-pad: clamp(5px, .75vw, 10px);
+  --terminal-base-height: clamp(62px, 8vh, 82px);
+  --terminal-status-height: clamp(48px, 5.4vh, 60px);
+  --terminal-side-width: clamp(148px, 16vw, 238px);
+  --terminal-side-gap: clamp(8px, .9vw, 14px);
+  --terminal-screen-height: min(
+    calc(100dvh - (2 * var(--terminal-case-pad)) - 2px - var(--terminal-status-height) - var(--terminal-base-height) - var(--terminal-display-pad-top) - 23px - (2 * var(--terminal-bezel-pad)) - 10px),
+    calc((100vw - var(--terminal-side-width) - var(--terminal-side-gap) - (2 * var(--terminal-case-pad)) - 2px - (2 * var(--terminal-display-pad-x)) - (2 * var(--terminal-bezel-pad)) - 14px) * .75)
+  );
+  --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + (2 * var(--terminal-display-pad-x)) + (2 * var(--terminal-bezel-pad)) + 14px);
+  --terminal-display-height: calc(var(--terminal-screen-height) + var(--terminal-display-pad-top) + 23px + (2 * var(--terminal-bezel-pad)) + 10px);
+  display: grid !important;
+  grid-template-columns: var(--terminal-side-width) var(--terminal-display-width) !important;
+  grid-template-rows: var(--terminal-status-height) minmax(0, 1fr) var(--terminal-base-height) !important;
+  grid-template-areas:
+    "game-status game-status"
+    "side display"
+    "controls controls" !important;
+  column-gap: var(--terminal-side-gap) !important;
+  row-gap: 0 !important;
+  width: min(100vw, calc(var(--terminal-side-width) + var(--terminal-side-gap) + var(--terminal-display-width) + (2 * var(--terminal-case-pad)) + 2px));
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--terminal-case-pad);
+  overflow: hidden;
+}
+
+.panem-terminal-station.has-game-hardware > .panem-game-hardware-status {
+  grid-area: game-status !important;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 7px;
+}
+
+.panem-terminal-station.has-game-hardware > .panem-computer-sidecar {
+  grid-area: side !important;
+  display: block;
+  width: var(--terminal-side-width);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panem-terminal-station.has-game-hardware > .panem-computer-display {
+  grid-area: display !important;
+  display: flex;
+  flex: none;
+  align-self: center;
+  width: var(--terminal-display-width);
+  height: var(--terminal-display-height);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--terminal-display-pad-top) var(--terminal-display-pad-x) 0;
+}
+
+.panem-terminal-station.has-game-hardware > .panem-computer-base {
+  grid-area: controls !important;
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-bezel {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--terminal-bezel-pad);
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-glass {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-viewport {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Portrait : écran 4:3 d'abord, console 3 × 2 juste en dessous. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware {
+    --terminal-case-pad: 5px;
+    --terminal-display-pad-top: 5px;
+    --terminal-display-pad-x: 4px;
+    --terminal-bezel-pad: 5px;
+    --terminal-base-height: 72px;
+    --terminal-status-height: 48px;
+    --terminal-side-width: 100%;
+    --terminal-side-gap: 0px;
+    --terminal-screen-height: calc((100vw - 12px - 14px - (2 * var(--terminal-display-pad-x)) - (2 * var(--terminal-bezel-pad)) - 14px) * .75);
+    --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + (2 * var(--terminal-display-pad-x)) + (2 * var(--terminal-bezel-pad)) + 14px);
+    --terminal-display-height: calc(var(--terminal-screen-height) + var(--terminal-display-pad-top) + 23px + (2 * var(--terminal-bezel-pad)) + 10px);
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: var(--terminal-status-height) var(--terminal-display-height) auto var(--terminal-base-height) !important;
+    grid-template-areas:
+      "game-status"
+      "display"
+      "side"
+      "controls" !important;
+    width: 100vw;
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
+    padding: max(5px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom));
+    row-gap: 0 !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-content: start;
+  }
+
+  .panem-terminal-station.has-game-hardware > .panem-game-hardware-status {
+    padding: 0 0 7px;
+  }
+
+  .panem-terminal-station.has-game-hardware > .panem-computer-display {
+    justify-self: center;
+    width: min(100%, var(--terminal-display-width));
+    height: var(--terminal-display-height);
+  }
+
+  .panem-terminal-station.has-game-hardware > .panem-computer-sidecar {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding-top: 8px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail {
+    height: auto;
+    min-height: 0;
+    padding: 7px;
+    gap: 6px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid {
+    flex: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot {
+    grid-template-rows: 52px auto;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-computer-base {
+    min-height: var(--terminal-base-height);
+    padding: 5px 8px;
+  }
+}
+
+/* Paysage Android : sidecar fixe à gauche et moniteur 4:3 à droite. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware {
+    --terminal-case-pad: 4px;
+    --terminal-display-pad-top: 4px;
+    --terminal-display-pad-x: 4px;
+    --terminal-bezel-pad: 4px;
+    --terminal-base-height: 60px;
+    --terminal-status-height: 44px;
+    --terminal-side-width: clamp(128px, 16vw, 180px);
+    --terminal-side-gap: 7px;
+  }
+
+  .panem-terminal-station.has-game-hardware > .panem-game-hardware-status {
+    padding-bottom: 5px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail {
+    gap: 4px;
+    padding: 5px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading {
+    gap: 2px;
+    padding-bottom: 4px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid {
+    gap: 4px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot {
+    grid-template-rows: minmax(0, 1fr) 21px;
+    gap: 3px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen {
+    border-width: 3px !important;
+    padding: 3px 4px;
+  }
+
+  .panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select {
+    min-height: 20px;
+    padding: 1px 2px;
+    font-size: 6px;
+  }
+}
