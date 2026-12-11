@@ -992,17 +992,22 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !page.includes("SponsorHardwarePreparationRail") ||
     !page.includes("selectedSponsorGiftAvailable") ||
     !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))")) {
-  errors.push("La coque PC doit afficher les trois comptes et les huit écrans illustrés dans le même panneau latéral.");
+  errors.push("La coque PC doit afficher les trois comptes et huit écrans illustrés dans le même panneau latéral.");
 }
 for (const token of [
   "Préparation des huit colis sponsors",
   "SPONSOR_HARDWARE_SLOT_COUNT = 8",
   "SponsorGiftArtwork",
   "SPONSOR_SCREEN_PREVIEW_GIFTS",
+  "panem-sponsor-package-picker",
+  "CHOISIR UN COLIS",
+  "displayGift.name",
   '"water_bottle", "apple", "bread", "cheese"',
   "panem-sponsor-artwork",
   "slots.map",
   "panem-sponsor-mini-screen",
+  "panem-sponsor-package-picker",
+  "displayGift.name",
   "NOTRE CRÉDIT",
   "NOS DÉPENSES",
   "PROCHAIN SOUTIEN",
@@ -1015,6 +1020,9 @@ for (const token of [
   "aspect-ratio: 4 / 3",
   "panem-computer-sidecar-status",
   "aspect-ratio: 1 / 1",
+  "overflow: hidden !important",
+  "grid-template-rows: repeat(4, auto)",
+  "grid-template-rows: repeat(2, auto)",
   ".panem-computer-workbench.has-sponsor-hardware",
   ".panem-computer-sidecar",
   ".panem-game-status-strip",

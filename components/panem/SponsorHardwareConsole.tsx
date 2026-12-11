@@ -28,24 +28,24 @@ export function SponsorHardwareStatus({
   nextSponsorFunding
 }: SponsorHardwareStatusProps) {
   const formatCredits = (amount: number | null) =>
-    amount === null ? "—" : amount.toLocaleString("fr-FR") + " crédits";
+    amount === null ? "—" : amount.toLocaleString("fr-FR") + " cr";
 
   return (
     <section className="panem-game-status-strip" aria-label="Comptes des sponsors">
       <article className="panem-game-status-bar">
         <span>NOTRE CRÉDIT</span>
         <strong>{formatCredits(creditBalance)}</strong>
-        <small>{!gameActive ? "EN ATTENTE DE PARTIE" : mentorDistrict === null ? "MENTOR NON CHOISI" : "DISTRICT " + mentorDistrict}</small>
+        
       </article>
       <article className="panem-game-status-bar">
         <span>NOS DÉPENSES</span>
         <strong>{formatCredits(totalSpent)}</strong>
-        <small>{gameActive ? "COLIS ET PARRAINAGES" : "EN ATTENTE DE PARTIE"}</small>
+        
       </article>
       <article className="panem-game-status-bar">
         <span>PROCHAIN SOUTIEN</span>
         <strong>{!gameActive ? "—" : mentorDistrict === null ? "—" : mentorDistrictDead ? "TERMINÉ" : "+" + formatCredits(nextSponsorFunding)}</strong>
-        <small>{!gameActive ? "EN ATTENTE DE PARTIE" : mentorDistrictDead ? "DISTRICT ÉLIMINÉ" : "AU PROCHAIN JOUR"}</small>
+        
       </article>
     </section>
   );
@@ -159,70 +159,66 @@ export function SponsorHardwarePreparationRail({
   onActivateSlot,
   onChangeSlot
 }: SponsorHardwarePreparationRailProps) {
-  return (
-    <section className="panem-sponsor-hardware-rail" aria-label="Préparation des huit colis sponsors">
-      <header className="panem-sponsor-hardware-heading">
-        <span>CAPITOLE · SPONSORS</span>
-        <strong>PRÉPARATION DES 8 COLIS</strong>
-      </header>
+  const activeGiftId = slots[activeSlot] ?? "";
+  const activeGift = activeGiftId ? getSponsorGift(activeGiftId) : undefined;
 
+  return (
+    <section className="panem-sponsor-hardware-rail" aria-label="Huit écrans des colis sponsors">
       <div className="panem-sponsor-hardware-grid">
         {slots.map((giftId, index) => {
           const gift = giftId ? getSponsorGift(giftId) : undefined;
-          const previewGift = gift ?? getSponsorGift(SPONSOR_SCREEN_PREVIEW_GIFTS[index % SPONSOR_SCREEN_PREVIEW_GIFTS.length]) ?? SPONSOR_GIFTS[0];
-          const price = gift ? getSponsorGiftPrice(gift.id, day) : 0;
-          const affordable = Boolean(gift && availableGifts.some((entry) => entry.id === gift.id));
+          const previewGiftId = SPONSOR_SCREEN_PREVIEW_GIFTS[index % SPONSOR_SCREEN_PREVIEW_GIFTS.length];
+          const displayGift = gift ?? getSponsorGift(previewGiftId) ?? SPONSOR_GIFTS[0];
 
           return (
-            <article className={activeSlot === index ? "panem-sponsor-hardware-slot is-active" : "panem-sponsor-hardware-slot"} key={index}>
-              <button
-                className="panem-sponsor-mini-screen"
-                type="button"
-                aria-pressed={activeSlot === index}
-                aria-label={"Écran " + (index + 1) + " : " + (gift ? gift.name : "aperçu sponsor") + ". Sélectionner ce canal."}
-                onClick={() => onActivateSlot(index)}
-                disabled={disabled}
-              >
-                <span className="panem-sponsor-mini-screen-index">{String(index + 1).padStart(2, "0")}</span>
-                <span className="panem-sponsor-mini-screen-art">
-                  <SponsorGiftArtwork giftId={previewGift.id} />
+            <button
+              className={activeSlot === index ? "panem-sponsor-mini-screen is-active" : "panem-sponsor-mini-screen"}
+              key={index}
+              type="button"
+              aria-pressed={activeSlot === index}
+              aria-label={"Canal " + String(index + 1).padStart(2, "0") + " : " + displayGift.name + (gift ? ", colis sélectionné" : ", aperçu") + ". Activer ce canal."}
+              onClick={() => onActivateSlot(index)}
+              disabled={disabled}
+            >
+              <span className="panem-sponsor-mini-screen-index">{String(index + 1).padStart(2, "0")}</span>
+              <span className="panem-sponsor-mini-screen-art">
+                <SponsorGiftArtwork giftId={displayGift.id} />
+              </span>
+              <span className="panem-sponsor-mini-screen-caption">{displayGift.name}</span>
+              {gift && (
+                <span className="panem-sponsor-mini-screen-price">
+                  {getSponsorGiftPrice(gift.id, day).toLocaleString("fr-FR")} CR
                 </span>
-                <span className="panem-sponsor-mini-screen-caption">
-                  {gift ? price.toLocaleString("fr-FR") + " CR" : "APERÇU"}
-                </span>
-                <i className={gift ? affordable ? "is-ready" : "is-unfunded" : "is-idle"} aria-hidden="true" />
-              </button>
-
-              <label className="panem-sponsor-slot-select">
-                <span>COLIS</span>
-                <select
-                  aria-label={"Préparer le colis de l'écran " + (index + 1)}
-                  value={giftId ?? ""}
-                  disabled={disabled}
-                  onFocus={() => onActivateSlot(index)}
-                  onChange={(event) => onChangeSlot(index, event.target.value || null)}
-                >
-                  <option value="">ÉCRAN VIDE</option>
-                  {availableGifts.map((availableGift) => (
-                    <option value={availableGift.id} key={availableGift.id}>
-                      {availableGift.name} · {getSponsorGiftPrice(availableGift.id, day).toLocaleString("fr-FR")}
-                    </option>
-                  ))}
-                  {gift && !affordable && (
-                    <option value={gift.id} disabled>
-                      {gift.name} · FONDS INSUFFISANTS
-                    </option>
-                  )}
-                </select>
-              </label>
-            </article>
+              )}
+            </button>
           );
         })}
       </div>
 
-      <p className="panem-sponsor-hardware-instruction">
-        {gameActive ? "Choisis le colis de chaque écran, puis touche un tribut sur le moniteur pour l'envoyer." : "Aperçus des huit colis du catalogue sponsor. Les écrans seront activés dès le lancement d'une partie."}
-      </p>
+      <label className="panem-sponsor-package-picker">
+        <span>CANAL {String(activeSlot + 1).padStart(2, "0")}</span>
+        <select
+          aria-label={"Choisir le colis sponsor du canal " + (activeSlot + 1)}
+          value={activeGiftId}
+          disabled={disabled}
+          onChange={(event) => onChangeSlot(activeSlot, event.target.value || null)}
+        >
+          <option value="">CHOISIR UN COLIS</option>
+          {availableGifts.map((gift) => (
+            <option value={gift.id} key={gift.id}>
+              {gift.name} · {getSponsorGiftPrice(gift.id, day).toLocaleString("fr-FR")} CR
+            </option>
+          ))}
+          {activeGift && !availableGifts.some((gift) => gift.id === activeGift.id) && (
+            <option value={activeGift.id} disabled>
+              {activeGift.name} · CRÉDITS INSUFFISANTS
+            </option>
+          )}
+        </select>
+      </label>
+      <span className="panem-sponsor-hardware-state" aria-live="polite">
+        {!gameActive ? "VEILLE" : activeGift ? "COLIS PRÉPARÉ" : "CANAL LIBRE"}
+      </span>
     </section>
   );
 }
