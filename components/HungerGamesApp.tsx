@@ -1927,7 +1927,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       if (root instanceof HTMLMediaElement) mediaElements.unshift(root);
       for (const media of mediaElements) {
         media.volume = gameVolume / 100;
-        media.muted = !canPlaySound || media.classList.contains("national-switchboard-static");
+        media.muted = !canPlaySound;
         if (!computerPoweredOn) {
           media.pause();
         } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
