@@ -21,6 +21,21 @@ const layout = readFileSync("app/layout.tsx", "utf8");
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
 const sponsorHardware = readFileSync("components/panem/SponsorHardwareConsole.tsx", "utf8");
 const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css", "utf8");
+const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
+const narrative = readFileSync("lib/narrative.ts", "utf8");
+const model = readFileSync("lib/model.ts", "utf8");
+
+const gameMonitorChecks = [
+  [terminalShell.includes("panem-computer-control--monitor"), "Les deux commandes TRIBUT/LIVE doivent être intégrées à la façade Panem."],
+  [terminalShell.includes("gameMonitorOverlay") && terminalShell.includes("panem-game-monitor-layer"), "Le panneau de suivi doit s'ouvrir dans la vitre du terminal."],
+  [gameMonitor.includes("panem-live-map") && gameMonitor.includes("panem-live-feed-panel"), "Le direct doit séparer la carte en haut et le journal en bas."],
+  [gameMonitor.includes("mentorDistrict") && gameMonitor.includes("panem-tribute-dossiers"), "Le dossier TRIBUT doit être limité au district mentor."],
+  [gameMonitor.includes("eventInvolves") && gameMonitor.includes("simulation.events"), "Le dossier TRIBUT doit reprendre toutes les étapes réelles du journal."],
+  [model.includes("mapX?: number") && model.includes("mapY?: number"), "Les coordonnées de suivi doivent être compatibles avec les anciennes sauvegardes."],
+  [narrative.includes("mapX: 50 + Math.cos(angle)") && narrative.includes("entry.mapX ="), "Les positions de carte doivent être créées puis mises à jour par le moteur."],
+  [sponsorHardwareStyles.includes("transition-delay:280ms") && sponsorHardwareStyles.includes("panem-game-map-marker"), "Les marqueurs doivent se déplacer avec un léger décalage visuel."]
+];
+for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
 const screens = [
   { id: "foundation", name: "Archives nationales", wrapper: "archive-station", marker: ".archive-film-reel", file: "app/interfaces/archives.css" },

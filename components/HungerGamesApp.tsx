@@ -39,6 +39,7 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
+import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
@@ -313,6 +314,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [creativeAutoPaused, setCreativeAutoPaused] = useState(false);
+  const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | null>(null);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
@@ -336,6 +338,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   useEffect(() => {
     setPortraitFile(null);
   }, [draft?.id]);
+
+  useEffect(() => {
+    setGameMonitorView(null);
+  }, [activeTab]);
 
   useEffect(() => {
     if (!sponsorGiftPageOpen) return;
@@ -2101,6 +2107,28 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   );
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;
   const hasSponsorSimulation = sponsorSimulation !== null;
+  const gameMonitorSimulation = activeTab === "creative-simulation"
+    ? game.creativeSimulation
+    : activeTab === "simulation" ? game.simulation : null;
+  const gameMonitorAvailable = Boolean(gameMonitorSimulation && !arenaPreflightOpen &&
+    (activeTab === "simulation" || activeTab === "creative-simulation"));
+  const soloMentorTributeId = gameMonitorSimulation?.memorialEligibleTributeIds[0];
+  const soloMentorDistrict = gameMonitorSimulation?.origin === "solo"
+    ? gameMonitorSimulation.participantTributes.find((tribute) => tribute.id === soloMentorTributeId)?.district
+      ?? gameMonitorSimulation.participantTributes[0]?.district
+    : null;
+  const gameMonitorDistrict = multiplayerSession?.mentorDistrict ?? mentorDistrict ?? soloMentorDistrict ?? null;
+  const gameMonitorOverlay = gameMonitorView && gameMonitorAvailable && gameMonitorSimulation && computerPoweredOn && !introVisible
+    ? (
+      <PanemGameMonitor
+        key={gameMonitorSimulation.id + ":" + gameMonitorView}
+        view={gameMonitorView}
+        simulation={gameMonitorSimulation}
+        mentorDistrict={gameMonitorDistrict}
+        onClose={() => setGameMonitorView(null)}
+      />
+    )
+    : null;
 
   const introOverlay = introEnabled && introVisible ? (
         <section
@@ -2262,6 +2290,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         onVolumeUp={() => changeGameVolume(10)}
         computerPoweredOn={computerPoweredOn}
         onPowerToggle={toggleComputerPower}
+        gameToolsAvailable={gameMonitorAvailable}
+        gameMonitorView={gameMonitorView}
+        onToggleGameMonitor={setGameMonitorView}
+        gameMonitorOverlay={gameMonitorOverlay}
         gameHardwareStatus={(
           <SponsorHardwareStatus
             gameActive={hasSponsorSimulation}

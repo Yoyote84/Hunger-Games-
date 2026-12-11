@@ -22,6 +22,10 @@ type Props = {
   onVolumeUp: () => void;
   computerPoweredOn: boolean;
   onPowerToggle: () => void;
+  gameToolsAvailable: boolean;
+  gameMonitorView: "tributes" | "live" | null;
+  onToggleGameMonitor: (view: "tributes" | "live" | null) => void;
+  gameMonitorOverlay?: ReactNode;
   appearanceStyle: CSSProperties;
   siteTheme: "capitole" | "district" | "arena";
 };
@@ -29,7 +33,7 @@ type Props = {
 export default function PanemTerminalShell({
   children, screenOverlay, gameHardwareStatus, gameHardwareSide, activeChannel, gameExperience, gameHardwareEnabled, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
-  computerPoweredOn, onPowerToggle, appearanceStyle, siteTheme
+  computerPoweredOn, onPowerToggle, gameToolsAvailable, gameMonitorView, onToggleGameMonitor, gameMonitorOverlay, appearanceStyle, siteTheme
 }: Props) {
   return (
     <main
@@ -56,6 +60,11 @@ export default function PanemTerminalShell({
           <div className="panem-computer-glass">
             <div className="panem-computer-viewport">
               <div className="panem-program-content">{children}</div>
+              {gameMonitorOverlay && (
+                <div className="panem-game-monitor-layer">
+                  {gameMonitorOverlay}
+                </div>
+              )}
             </div>
             {screenOverlay && (
               <div className="panem-computer-screen-overlay">
@@ -87,6 +96,24 @@ export default function PanemTerminalShell({
             <button type="button" className="panem-computer-volume-step" onClick={onVolumeUp}
               disabled={volumePercent >= 100} aria-label="Augmenter le volume">+</button>
           </div>
+          {gameToolsAvailable && (
+            <>
+              <button type="button" className="panem-computer-control panem-computer-control--monitor"
+                onClick={() => onToggleGameMonitor(gameMonitorView === "tributes" ? null : "tributes")}
+                aria-pressed={gameMonitorView === "tributes"} disabled={!computerPoweredOn}
+                aria-label="Afficher le suivi complet des tributs de notre district">
+                <span className="panem-computer-control-lamp" aria-hidden="true" />
+                <strong>TRIBUT</strong>
+              </button>
+              <button type="button" className="panem-computer-control panem-computer-control--monitor"
+                onClick={() => onToggleGameMonitor(gameMonitorView === "live" ? null : "live")}
+                aria-pressed={gameMonitorView === "live"} disabled={!computerPoweredOn}
+                aria-label="Afficher la carte et le journal des Jeux en direct">
+                <span className="panem-computer-control-lamp" aria-hidden="true" />
+                <strong>LIVE</strong>
+              </button>
+            </>
+          )}
           <button type="button" className="panem-computer-control panem-computer-control--power"
             onClick={onPowerToggle} aria-pressed={computerPoweredOn}
             aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>

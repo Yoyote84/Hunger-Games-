@@ -3510,3 +3510,445 @@
     min-width:42px;
   }
 }
+
+
+/* Outils de suivi intégrés aux commandes physiques du terminal Panem. */
+.panem-terminal-station .panem-computer-control--monitor {
+  min-width: 56px;
+  min-height: 54px;
+  padding: 5px 5px;
+}
+.panem-terminal-station .panem-computer-control--monitor[aria-pressed="true"] {
+  border-color: #9c7d4c;
+  background: linear-gradient(145deg,#e1d2ad,#a99a78);
+  box-shadow: inset 0 0 0 1px rgba(255,244,208,.42), 0 0 8px rgba(181,143,80,.35);
+}
+.panem-terminal-station .panem-computer-control--monitor[aria-pressed="true"] .panem-computer-control-lamp {
+  background:#d2a34f;
+  box-shadow:0 0 7px rgba(210,163,79,.78);
+}
+.panem-terminal-station .panem-computer-control--monitor:disabled {
+  cursor:not-allowed;
+  opacity:.46;
+}
+.panem-terminal-station .panem-computer-controls { gap:6px; }
+
+.panem-terminal-station .panem-game-monitor-layer {
+  position:absolute;
+  z-index:8;
+  inset:0;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  background:#0b1710;
+}
+.panem-terminal-station .panem-game-monitor {
+  display:grid;
+  grid-template-rows:28px minmax(0,1fr);
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  color:#d5dfbd;
+  background:
+    repeating-linear-gradient(0deg,rgba(190,211,157,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(113,145,86,.18),transparent 65%),
+    #0c1710;
+  font:10px/1.35 "Courier New",Courier,monospace;
+}
+.panem-terminal-station .panem-game-monitor-topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+  padding:3px 8px;
+  border-bottom:1px solid rgba(187,199,151,.34);
+  background:linear-gradient(90deg,#1d3022,#293a29 52%,#17271b);
+}
+.panem-terminal-station .panem-game-monitor-brand {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  color:#c7d5a9;
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.12em;
+}
+.panem-terminal-station .panem-game-monitor-brand i {
+  width:6px;
+  height:6px;
+  flex:0 0 6px;
+  border-radius:50%;
+  background:#d2a34f;
+  box-shadow:0 0 7px rgba(210,163,79,.75);
+}
+.panem-terminal-station .panem-game-monitor-topbar button {
+  min-width:54px;
+  min-height:24px;
+  padding:2px 6px;
+  border:1px solid rgba(196,177,128,.5);
+  border-radius:0;
+  color:#e4d7b4;
+  background:#1b2b20;
+  font:700 7px "Courier New",monospace;
+  cursor:pointer;
+}
+.panem-terminal-station .panem-game-monitor-content {
+  display:grid;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+}
+.panem-terminal-station .panem-game-monitor-content--live {
+  grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr);
+  gap:5px;
+  padding:5px 7px 7px;
+}
+.panem-terminal-station .panem-live-map-panel,
+.panem-terminal-station .panem-live-feed-panel {
+  display:grid;
+  grid-template-rows:20px minmax(0,1fr) auto;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  border:1px solid rgba(167,190,135,.38);
+  background:rgba(7,18,11,.72);
+}
+.panem-terminal-station .panem-live-section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-width:0;
+  padding:2px 6px;
+  border-bottom:1px solid rgba(167,190,135,.25);
+  color:#d9dcb8;
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.12em;
+}
+.panem-terminal-station .panem-live-section-heading small {
+  color:#a4b18b;
+  font-size:6px;
+  letter-spacing:.06em;
+}
+.panem-terminal-station .panem-live-map {
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  background:#12271c;
+}
+.panem-terminal-station .panem-live-map svg {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+}
+.panem-terminal-station .panem-game-map-marker {
+  transform-box:fill-box;
+  transform-origin:center;
+  transition:transform 1.15s cubic-bezier(.18,.72,.24,1);
+  transition-delay:280ms;
+}
+.panem-terminal-station .panem-game-map-marker-halo {
+  fill:#9eb18a;
+  fill-opacity:.12;
+  stroke:#a8ba8d;
+  stroke-opacity:.35;
+  stroke-width:2;
+}
+.panem-terminal-station .panem-game-map-marker-dot {
+  fill:#91a77a;
+  stroke:#d4dfb6;
+  stroke-width:3;
+}
+.panem-terminal-station .panem-game-map-marker text {
+  fill:#07130c;
+  font:700 9px "Courier New",monospace;
+  pointer-events:none;
+}
+.panem-terminal-station .panem-game-map-marker.is-mentor-district .panem-game-map-marker-halo {
+  fill:#d6a64f;
+  fill-opacity:.2;
+  stroke:#edc879;
+  stroke-opacity:.95;
+}
+.panem-terminal-station .panem-game-map-marker.is-mentor-district .panem-game-map-marker-dot {
+  fill:#e1b45e;
+  stroke:#fff0c5;
+}
+.panem-terminal-station .panem-game-map-marker.is-eliminated { opacity:.34; }
+.panem-terminal-station .panem-game-map-marker.is-eliminated .panem-game-map-marker-dot {
+  fill:#73776b;
+  stroke:#b0b4a1;
+}
+.panem-terminal-station .panem-live-map-legend {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  min-width:0;
+  padding:3px 6px;
+  border-top:1px solid rgba(167,190,135,.2);
+  color:#aebd99;
+  font-size:6px;
+}
+.panem-terminal-station .panem-live-map-legend span {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.panem-terminal-station .panem-live-map-legend i {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#91a77a;
+}
+.panem-terminal-station .panem-live-map-legend i.is-mentor-district { background:#e1b45e; }
+.panem-terminal-station .panem-live-map-legend i.is-other-district { background:#91a77a; }
+.panem-terminal-station .panem-live-map-legend i.is-eliminated { background:#73776b; }
+.panem-terminal-station .panem-live-feed-panel { grid-template-rows:20px minmax(0,1fr); }
+.panem-terminal-station .panem-live-feed {
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#788b62 #101d14;
+}
+.panem-terminal-station .panem-live-feed-event {
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr) auto;
+  gap:6px;
+  align-items:start;
+  padding:5px 6px;
+  border-bottom:1px solid rgba(167,190,135,.17);
+}
+.panem-terminal-station .panem-live-feed-time {
+  color:#c9a66c;
+  font-size:6px;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-live-feed-event strong {
+  display:block;
+  color:#e1e4c9;
+  font-size:7px;
+}
+.panem-terminal-station .panem-live-feed-event small {
+  display:block;
+  margin-top:1px;
+  color:#d4bc87;
+  font-size:6px;
+}
+.panem-terminal-station .panem-live-feed-event p {
+  margin:2px 0 0;
+  color:#c1cdb0;
+  font-size:7px;
+  line-height:1.35;
+}
+.panem-terminal-station .panem-live-feed-tag {
+  padding:2px 3px;
+  border:1px solid rgba(167,190,135,.24);
+  color:#a8ba8d;
+  font-size:5px;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-live-feed-event.is-elimination .panem-live-feed-tag { color:#e28c78; border-color:rgba(226,140,120,.5); }
+.panem-terminal-station .panem-live-feed-event.is-alliance .panem-live-feed-tag { color:#e4cf8d; }
+.panem-terminal-station .panem-game-monitor-content--tributes {
+  grid-template-rows:38px minmax(0,1fr);
+  gap:5px;
+  padding:5px 7px 7px;
+}
+.panem-terminal-station .panem-game-monitor-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+  padding:2px 5px 5px;
+  border-bottom:1px solid rgba(167,190,135,.32);
+}
+.panem-terminal-station .panem-game-monitor-eyebrow {
+  display:block;
+  color:#b79c67;
+  font-size:6px;
+  font-weight:700;
+  letter-spacing:.15em;
+}
+.panem-terminal-station .panem-game-monitor-heading h2 {
+  margin:2px 0 0;
+  color:#e5e6ca;
+  font:700 10px "Courier New",monospace;
+  letter-spacing:.1em;
+}
+.panem-terminal-station .panem-game-monitor-count {
+  color:#b9c9a0;
+  font-size:7px;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-game-monitor-empty {
+  align-self:center;
+  margin:12px;
+  color:#d6c69d;
+  font-size:9px;
+  text-align:center;
+}
+.panem-terminal-station .panem-tribute-dossiers {
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#788b62 #101d14;
+}
+.panem-terminal-station .panem-tribute-dossier {
+  margin-bottom:6px;
+  padding:6px;
+  border:1px solid rgba(167,190,135,.3);
+  background:rgba(6,17,10,.72);
+}
+.panem-terminal-station .panem-tribute-dossier.is-eliminated { opacity:.76; border-color:rgba(182,108,90,.5); }
+.panem-terminal-station .panem-tribute-dossier-heading {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+.panem-terminal-station .panem-tribute-dossier-portrait {
+  display:grid;
+  place-items:center;
+  width:31px;
+  height:31px;
+  flex:0 0 31px;
+  overflow:hidden;
+  border:1px solid rgba(207,189,143,.55);
+  color:#e7d8b5;
+  background:#1b3022;
+  font-size:8px;
+}
+.panem-terminal-station .panem-tribute-dossier-portrait img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.panem-terminal-station .panem-tribute-dossier-name {
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+.panem-terminal-station .panem-tribute-dossier-name strong {
+  overflow:hidden;
+  color:#e0e5c7;
+  font-size:9px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-tribute-dossier-name small {
+  color:#a8b68e;
+  font-size:6px;
+  letter-spacing:.08em;
+}
+.panem-terminal-station .panem-tribute-dossier-status {
+  margin-left:auto;
+  padding:3px 5px;
+  border:1px solid rgba(140,173,114,.5);
+  color:#c1d69d;
+  font-size:6px;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-tribute-dossier-status.is-eliminated {
+  border-color:rgba(182,108,90,.55);
+  color:#e0a18e;
+}
+.panem-terminal-station .panem-tribute-dossier-stats {
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px 10px;
+  margin:5px 0;
+  padding:4px 0;
+  border-block:1px solid rgba(167,190,135,.16);
+  color:#9eaf89;
+  font-size:6px;
+}
+.panem-terminal-station .panem-tribute-dossier-stats strong {
+  color:#e1d0a6;
+}
+.panem-terminal-station .panem-tribute-dossier-inventory {
+  display:grid;
+  gap:2px;
+  margin:4px 0;
+  color:#b7c69e;
+  font-size:6px;
+}
+.panem-terminal-station .panem-tribute-history {
+  display:grid;
+  gap:3px;
+  margin:5px 0 0;
+  padding:0;
+  list-style:none;
+}
+.panem-terminal-station .panem-tribute-history li {
+  display:grid;
+  grid-template-columns:28px minmax(0,1fr);
+  gap:5px;
+  padding:4px 0;
+  border-top:1px solid rgba(167,190,135,.13);
+}
+.panem-terminal-station .panem-tribute-history-sequence {
+  color:#c6a36a;
+  font-size:7px;
+}
+.panem-terminal-station .panem-tribute-history-copy {
+  display:grid;
+  gap:2px;
+  min-width:0;
+}
+.panem-terminal-station .panem-tribute-history-copy strong {
+  color:#dce1c4;
+  font-size:7px;
+}
+.panem-terminal-station .panem-tribute-history-copy small {
+  color:#b79c67;
+  font-size:5px;
+  letter-spacing:.06em;
+}
+.panem-terminal-station .panem-tribute-history-copy>span {
+  color:#bac9a9;
+  font-size:7px;
+  line-height:1.35;
+}
+
+@media (max-width:760px) {
+  .panem-terminal-station .panem-computer-controls { gap:4px; }
+  .panem-terminal-station .panem-computer-control--monitor {
+    min-width:43px;
+    min-height:48px;
+    padding:3px 2px;
+  }
+  .panem-terminal-station .panem-computer-control--monitor strong { font-size:6px; letter-spacing:.04em; }
+  .panem-terminal-station .panem-game-monitor { grid-template-rows:26px minmax(0,1fr); font-size:9px; }
+  .panem-terminal-station .panem-game-monitor-content--live {
+    grid-template-rows:minmax(0,1.02fr) minmax(0,.98fr);
+    gap:4px;
+    padding:4px;
+  }
+  .panem-terminal-station .panem-live-section-heading { padding-inline:4px; font-size:6px; }
+  .panem-terminal-station .panem-live-section-heading small { font-size:5px; }
+  .panem-terminal-station .panem-live-feed-event {
+    grid-template-columns:44px minmax(0,1fr);
+    gap:4px;
+    padding:4px;
+  }
+  .panem-terminal-station .panem-live-feed-tag { display:none; }
+  .panem-terminal-station .panem-live-feed-event p { font-size:6px; }
+  .panem-terminal-station .panem-game-monitor-content--tributes { grid-template-rows:35px minmax(0,1fr); padding:4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panem-terminal-station .panem-game-map-marker { transition:none; }
+}

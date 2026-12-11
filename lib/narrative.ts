@@ -298,9 +298,19 @@ export function startSimulation(
     ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
     : [];
   const arena = generateArena(random, now, weatherEnabled);
-  const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
-    tributeId: tribute.id, alive: true, condition: "indemne", kills: 0, resources: [], sponsorItems: []
-  }));
+  const roster: SimulatedTribute[] = namedTributes.map((tribute, index) => {
+    const angle = index * 2.399963;
+    return {
+      tributeId: tribute.id,
+      alive: true,
+      condition: "indemne",
+      kills: 0,
+      resources: [],
+      sponsorItems: [],
+      mapX: 50 + Math.cos(angle) * 38,
+      mapY: 50 + Math.sin(angle) * 32
+    };
+  });
   const prologue: SimulationEventLog = {
     id: createId(),
     definitionId: "opening_signal",
@@ -406,6 +416,18 @@ export function advanceSimulation(
     actorEntry.resources = [...actorEntry.resources, acquiredResource.id];
     resourceId = acquiredResource.id;
     outcome = "ressource";
+  }
+
+  // Déplacement discret synchronisé sur chaque événement : aucun mouvement artificiel entre deux étapes.
+  // La carte interpole ensuite ces positions avec un léger retard pour conserver un effet de suivi.
+  for (const entry of roster) {
+    if (!entry.alive) continue;
+    const seed = entry.tributeId.split("").reduce((value, character) => value * 31 + character.charCodeAt(0), 7);
+    const step = (current.sequence + 1) * 0.63 + (Math.abs(seed) % 997) * 0.017;
+    const mapX = Number.isFinite(entry.mapX) ? Number(entry.mapX) : 50;
+    const mapY = Number.isFinite(entry.mapY) ? Number(entry.mapY) : 50;
+    entry.mapX = Math.min(95, Math.max(5, mapX + Math.sin(step) * 3.2 + Math.cos(step * 0.37) * 1.1));
+    entry.mapY = Math.min(92, Math.max(8, mapY + Math.cos(step * 0.83) * 2.8 + Math.sin(step * 0.41) * 1.3));
   }
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
