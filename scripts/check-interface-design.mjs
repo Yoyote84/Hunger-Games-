@@ -876,15 +876,18 @@ if (!page.includes('const isArenaFormatTerminal = activeTab === "simulation" && 
   errors.push("L’entrée Solo de l’arène doit afficher uniquement le terminal de choix 23/47, sans bandeau de régie ni panneau de déroulement.");
 }
 
-if (!page.includes('className="panem-os-command-line arena-terminal-message"') ||
-    !page.includes('className="panem-os-command-line arena-countdown-line"') ||
-    page.includes("POSTE DE CONTRÔLE · ÉDITION SOLO") ||
-    page.includes("CHOIX DU FORMAT") ||
-    page.includes("BANDE AUDIO DISPONIBLE") ||
-    !arenaStyles.includes(".arena-format-terminal-view .arena-terminal-message") ||
-    !arenaStyles.includes(".arena-format-terminal-view .arena-countdown-line") ||
-    !arenaStyles.includes("font:12px/1.45 \"Courier New\",Courier,monospace !important")) {
-  errors.push("Le menu de départ Solo doit rester un terminal épuré, dans la même typographie que l’accueil.");
+if (page.includes("PANEM&gt;") ||
+    page.includes("SÉLECTIONNE 23 OU 47 TRIBUTS") ||
+    !page.includes('className="arena-countdown-fullscreen"') ||
+    !page.includes('className="arena-countdown-dial"') ||
+    !page.includes('className="arena-countdown-reveal"') ||
+    !page.includes('className="arena-format-return arena-format-return--overlay"') ||
+    !arenaStyles.includes(".arena-countdown-fullscreen") ||
+    !arenaStyles.includes(".arena-countdown-reading strong") ||
+    !arenaStyles.includes(".arena-countdown-reveal-video") ||
+    !arenaStyles.includes("@keyframes arena-countdown-tick") ||
+    !arenaStyles.includes("@keyframes arena-image-reveal")) {
+  errors.push("Le choix Solo doit ouvrir un chronomètre plein écran lisible, puis révéler l'image de l'arène à zéro, avec un bouton retour.");
 }
 
 if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
@@ -893,6 +896,13 @@ if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
     !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view {\n  display:contents !important;") ||
     !arenaStyles.includes(".simulation-preflight {\n  display:contents !important;")) {
   errors.push("Le menu 23/47 doit occuper directement la vitre, avec la structure et le positionnement du menu d’accueil.");
+}
+
+if (!page.includes('className="arena-format-return"') ||
+    !page.includes('>← RETOUR</button>') ||
+    !arenaStyles.includes("font:700 clamp(15px,1.5vw,20px)/1.35 \"Courier New\",Courier,monospace !important") ||
+    !arenaStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
+  errors.push("Le menu de choix doit garder un retour visible et des libellés lisibles sur PC et Android.");
 }
 
 if (!page.includes("Math.ceil(50 - elapsed)") ||

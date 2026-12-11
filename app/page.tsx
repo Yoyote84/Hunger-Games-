@@ -2375,62 +2375,74 @@ export default function Home() {
                           setNotice("Impossible de lire le fichier audio du départ.");
                         }}
                       />
-                      <nav className="panem-os-menu" aria-label="Choisir le nombre de tributs">
-                        <div className="panem-os-menu-options panem-home-options arena-roster-options">
+                      {["starting", "playing", "launching"].includes(arenaCountdownStatus) ? (
+                        <div className="arena-countdown-fullscreen" aria-label="Compte à rebours avant le départ des Jeux">
                           <button
                             type="button"
-                            className="panem-os-option arena-roster-choice"
-                            aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 23}
-                            onClick={() => startArenaCountdown(23)}
-                            disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
-                          >
-                            <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                            <span className="panem-os-option-number">1.</span>
-                            <span className="panem-os-option-copy">
-                              <strong>23 TRIBUTS</strong>
-                            </span>
-                          </button>
+                            className="arena-format-return arena-format-return--overlay"
+                            onClick={navigateBack}
+                          >← RETOUR</button>
+                          {arenaCountdownValue > 0 ? (
+                            <div className="arena-countdown-stage" key={arenaCountdownValue}>
+                              <div
+                                className="arena-countdown-dial"
+                                style={{ "--arena-countdown-angle": `${(arenaCountdownValue / 50) * 360}deg` } as CSSProperties}
+                                aria-hidden="true"
+                              />
+                              <div className="arena-countdown-reading" role="timer" aria-live="off">
+                                <span className="arena-countdown-title">DÉPART DES JEUX</span>
+                                <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>
+                                <span className="arena-countdown-unit">SECONDES</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="arena-countdown-reveal" aria-label="Ouverture de l’arène">
+                              <video
+                                className="arena-countdown-reveal-video"
+                                src="/media/panem/arena-forest.mp4"
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                preload="auto"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <>
                           <button
                             type="button"
-                            className="panem-os-option arena-roster-choice"
-                            aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 47}
-                            onClick={() => startArenaCountdown(47)}
-                            disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
-                          >
-                            <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                            <span className="panem-os-option-number">2.</span>
-                            <span className="panem-os-option-copy">
-                              <strong>47 TRIBUTS</strong>
-                            </span>
-                          </button>
-                        </div>
-                      </nav>
-                      <div className="panem-os-command-line arena-terminal-message" role="status" aria-live="polite">
-                        <span className="panem-os-command-prompt">PANEM&gt;</span>{" "}
-                        {arenaCountdownStatus === "error"
-                          ? "LECTURE AUDIO IMPOSSIBLE."
-                          : !hasPersonalSoloTribute
-                            ? "CRÉE D’ABORD TON PERSONNAGE DANS UN DISTRICT."
-                            : arenaCountdownAudioLoading
-                              ? "INITIALISATION DU SIGNAL AUDIO…"
-                              : arenaCountdownStatus === "starting"
-                                ? "PRÉPARATION DU DÉPART…"
-                                : arenaCountdownStatus === "playing"
-                                  ? "SIGNAL ACTIF · COMPTE À REBOURS EN COURS."
-                                  : arenaCountdownStatus === "launching"
-                                    ? "DÉPART DES JEUX…"
-                                    : arenaCountdownAudioReady
-                                      ? "SÉLECTIONNE 23 OU 47 TRIBUTS."
-                                      : "SIGNAL AUDIO INDISPONIBLE."}
-                      </div>
-                      {["starting", "playing", "launching"].includes(arenaCountdownStatus) && (
-                        <div className="arena-menu-live" aria-label="Compte à rebours avant le départ">
-                          <div className="panem-os-command-line arena-countdown-line">
-                            <span className="panem-os-command-prompt">DÉPART DANS&gt;</span>{" "}
-                            <strong>{String(arenaCountdownValue).padStart(2, "0")}</strong>{" "}
-                            SECONDES
-                          </div>
-                        </div>
+                            className="arena-format-return"
+                            onClick={navigateBack}
+                          >← RETOUR</button>
+                          <nav className="panem-os-menu" aria-label="Choisir le nombre de tributs">
+                            <div className="panem-os-menu-options panem-home-options arena-roster-options">
+                              <button
+                                type="button"
+                                className="panem-os-option arena-roster-choice"
+                                aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 23}
+                                onClick={() => startArenaCountdown(23)}
+                                disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
+                              >
+                                <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                                <span className="panem-os-option-number">1.</span>
+                                <span className="panem-os-option-copy"><strong>23 TRIBUTS</strong></span>
+                              </button>
+                              <button
+                                type="button"
+                                className="panem-os-option arena-roster-choice"
+                                aria-pressed={arenaCountdownStatus !== "idle" && quickGeneratedCount === 47}
+                                onClick={() => startArenaCountdown(47)}
+                                disabled={!hasPersonalSoloTribute || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus)}
+                              >
+                                <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                                <span className="panem-os-option-number">2.</span>
+                                <span className="panem-os-option-copy"><strong>47 TRIBUTS</strong></span>
+                              </button>
+                            </div>
+                          </nav>
+                        </>
                       )}
                     </>
                   ) : (
