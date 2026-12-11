@@ -1406,7 +1406,6 @@ export default function Home() {
       return;
     }
     const preparedGift = selectedSponsorGift;
-    const preparedSlot = activeSponsorSlot;
     if (mentorDistrict === null || !preparedGift || !selectedSponsorGiftAvailable) {
       setNotice("Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
       return;
