@@ -97,6 +97,25 @@ export interface GameSettings {
 export type SimulationPhase = "bain_de_sang" | "jour" | "nuit" | "ravitaillement" | "finale" | "terminee";
 export type PlayableSimulationPhase = Exclude<SimulationPhase, "terminee">;
 export type SimulationCondition = "indemne" | "blesse";
+export type InventoryCategory = "eau" | "nourriture" | "medecine" | "outil" | "arme" | "protection" | "materiau" | "equipement" | "autre";
+export type InventorySource = "arena" | "sponsor" | "starter" | "custom" | "transfert";
+export interface InventoryStack { itemId: string; label: string; category: InventoryCategory; quantity: number; unitWeightKg: number; source: InventorySource; acquiredAtSequence: number; }
+export interface EquipmentLoadout { backpackItemId: string | null; weaponItemId: string | null; protectionItemId: string | null; toolItemIds: string[]; }
+export interface TributeNeeds { hunger: number; thirst: number; fatigue: number; health: number; morale: number; exposure: number; }
+export interface TributeWound { id: string; kind: string; location: string; severity: "legere" | "moderee" | "grave"; pain: number; recovery: number; }
+export interface CustomEventConditions {
+  minDay?: number; maxDay?: number; minLiving?: number; maxLiving?: number;
+  biomeIds?: ArenaBiomeId[]; weatherIds?: ArenaWeatherId[];
+  requiresWounded?: boolean; requiresAlliance?: boolean; requiresRivalry?: boolean;
+  minHunger?: number; minThirst?: number; minFatigue?: number; maxHealth?: number;
+  requiredTraits?: string[]; excludedTraits?: string[]; requiredItems?: string[];
+}
+export interface CustomSimulationEvent {
+  id: string; title: string; phase: PlayableSimulationPhase; weight: number;
+  effect: "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
+  template: string; actorStat?: StatKey; targetRequired?: boolean;
+  resourceId?: string; resourceLabel?: string; conditions?: CustomEventConditions;
+}
 export type SimulationOutcome = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau_sponsor";
 
 export interface SimulatedTribute {
@@ -106,6 +125,10 @@ export interface SimulatedTribute {
   kills: number;
   resources: string[];
   sponsorItems: string[];
+  inventory?: InventoryStack[];
+  equipment?: EquipmentLoadout;
+  needs?: TributeNeeds;
+  wounds?: TributeWound[];
 }
 
 export interface SponsorDeliveryRecord {
@@ -191,6 +214,7 @@ export interface SimulationEventLog {
   mentorName?: string;
   sponsorName?: string;
   createdAt: string;
+  consequences?: string[];
 }
 
 export interface SimulationState {
@@ -215,7 +239,11 @@ export interface SimulationState {
   alliances: SimulationAlliance[];
   events: SimulationEventLog[];
   winnerTributeId: string | null;
+  randomSeed?: number;
+  randomCursor?: number;
+  customEvents?: CustomSimulationEvent[];
 }
+export interface EditionArchiveRecord { id: string; archivedAt: string; simulation: SimulationState; }
 
 export type SimulationOrigin = "solo" | "creative" | "multijoueur";
 
@@ -246,6 +274,7 @@ export interface GameState {
   retiredMultiplayerTributeIds: string[];
   simulation: SimulationState | null;
   creativeSimulation: SimulationState | null;
+  completedEditions?: EditionArchiveRecord[];
 }
 
 /** Retourne uniquement les fiches nommées et cochées du registre Créatif transmis. */
@@ -307,6 +336,7 @@ export function createInitialGame(): GameState {
     settings: { ...DEFAULT_SETTINGS },
     simulation: null,
     creativeSimulation: null,
+    completedEditions: [],
     tributes: [],
     unassignedTributes: [],
     creativeTributes: [],
@@ -329,7 +359,8 @@ export function createMultiplayerRoomGame(): GameState {
     memorial: [],
     retiredMultiplayerTributeIds: [],
     simulation: null,
-    creativeSimulation: null
+    creativeSimulation: null,
+    completedEditions: []
   };
 }
 
@@ -521,8 +552,30 @@ export function parseGame(value: unknown): GameState {
     memorial,
     retiredMultiplayerTributeIds,
     simulation: parseSimulation(raw.simulation, allSavedTributes),
-    creativeSimulation: parseSimulation(raw.creativeSimulation, allSavedTributes)
+    creativeSimulation: parseSimulation(raw.creativeSimulation, allSavedTributes),
+    completedEditions: parseEditionArchives(raw.completedEditions, allSavedTributes)
   };
+}
+
+
+function clampNeedValue(value: unknown, fallback: number): number {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : fallback;
+}
+
+function parseEditionArchives(value: unknown, savedTributes: Tribute[]): EditionArchiveRecord[] {
+  if (!Array.isArray(value)) return [];
+  const records: EditionArchiveRecord[] = [];
+  const seen = new Set<string>();
+  for (const rawEntry of value) {
+    if (!rawEntry || typeof rawEntry !== "object") continue;
+    const entry = rawEntry as Partial<EditionArchiveRecord>;
+    const simulation = parseSimulation(entry.simulation, savedTributes);
+    if (!simulation || simulation.status !== "finished" || seen.has(simulation.id)) continue;
+    seen.add(simulation.id);
+    records.push({ id: simulation.id, archivedAt: typeof entry.archivedAt === "string" ? entry.archivedAt : simulation.updatedAt, simulation });
+  }
+  return records.slice(-500);
 }
 
 function clampInteger(value: unknown, fallback: number, min: number, max: number): number {
@@ -642,14 +695,89 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
   const knownIds = new Set(allTributes.map((tribute) => tribute.id));
   const roster = raw.roster.filter((entry) =>
     entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.alive === "boolean"
-  ).map((entry) => ({
-    tributeId: entry.tributeId,
-    alive: entry.alive,
-    condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
-    kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
-    resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : [],
-    sponsorItems: Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string").slice(0, 100) : []
-  }));
+  ).map((entry) => {
+    const resources = Array.isArray(entry.resources) ? entry.resources.filter((item): item is string => typeof item === "string") : [];
+    const sponsorItems = Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string") : [];
+    const rawInventory = Array.isArray(entry.inventory) ? entry.inventory : [];
+    const inventory: InventoryStack[] = rawInventory.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const stack = item as Partial<InventoryStack>;
+      if (typeof stack.itemId !== "string" || !stack.itemId.trim()) return [];
+      const categories: InventoryCategory[] = ["eau", "nourriture", "medecine", "outil", "arme", "protection", "materiau", "equipement", "autre"];
+      const sources: InventorySource[] = ["arena", "sponsor", "starter", "custom", "transfert"];
+      const quantity = Number(stack.quantity);
+      const weight = Number(stack.unitWeightKg);
+      return [{
+        itemId: stack.itemId.slice(0, 100),
+        label: typeof stack.label === "string" ? stack.label.slice(0, 120) : stack.itemId.slice(0, 100),
+        category: categories.includes(stack.category as InventoryCategory) ? stack.category as InventoryCategory : "autre",
+        quantity: Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 1,
+        unitWeightKg: Number.isFinite(weight) ? Math.min(10000, Math.max(0, weight)) : 0.4,
+        source: sources.includes(stack.source as InventorySource) ? stack.source as InventorySource : "arena",
+        acquiredAtSequence: Number.isFinite(stack.acquiredAtSequence) ? Math.max(0, Math.floor(Number(stack.acquiredAtSequence))) : 0
+      }];
+    });
+    const legacy = new Map<string, { quantity: number; source: InventorySource }>();
+    if (inventory.length === 0) {
+      for (const id of resources) {
+        const previous = legacy.get(id) ?? { quantity: 0, source: "arena" as InventorySource };
+        legacy.set(id, { quantity: previous.quantity + 1, source: previous.source });
+      }
+      for (const id of sponsorItems) {
+        const key = "sponsor:" + id;
+        const previous = legacy.get(key) ?? { quantity: 0, source: "sponsor" as InventorySource };
+        legacy.set(key, { quantity: previous.quantity + 1, source: previous.source });
+      }
+    }
+    const migratedInventory: InventoryStack[] = [...inventory];
+    for (const [key, value] of legacy) {
+      const sponsor = key.startsWith("sponsor:");
+      const itemId = sponsor ? key.slice(8) : key;
+      migratedInventory.push({
+        itemId, label: itemId, category: sponsor ? "autre" : "materiau",
+        quantity: value.quantity, unitWeightKg: 0.4, source: value.source, acquiredAtSequence: 0
+      });
+    }
+    const rawNeeds = entry.needs && typeof entry.needs === "object" ? entry.needs as Partial<TributeNeeds> : {};
+    const needs: TributeNeeds = {
+      hunger: clampNeedValue(rawNeeds.hunger, 8),
+      thirst: clampNeedValue(rawNeeds.thirst, 8),
+      fatigue: clampNeedValue(rawNeeds.fatigue, 5),
+      health: clampNeedValue(rawNeeds.health, entry.condition === "blesse" ? 60 : 100),
+      morale: clampNeedValue(rawNeeds.morale, 65),
+      exposure: clampNeedValue(rawNeeds.exposure, 0)
+    };
+    const equipmentRaw = entry.equipment && typeof entry.equipment === "object" ? entry.equipment as Partial<EquipmentLoadout> : {};
+    const equipment: EquipmentLoadout = {
+      backpackItemId: typeof equipmentRaw.backpackItemId === "string" ? equipmentRaw.backpackItemId : null,
+      weaponItemId: typeof equipmentRaw.weaponItemId === "string" ? equipmentRaw.weaponItemId : null,
+      protectionItemId: typeof equipmentRaw.protectionItemId === "string" ? equipmentRaw.protectionItemId : null,
+      toolItemIds: Array.isArray(equipmentRaw.toolItemIds) ? equipmentRaw.toolItemIds.filter((id): id is string => typeof id === "string") : []
+    };
+    const wounds: TributeWound[] = Array.isArray(entry.wounds) ? entry.wounds.flatMap((wound, index) => {
+      if (!wound || typeof wound !== "object") return [];
+      const item = wound as Partial<TributeWound>;
+      const severities: TributeWound["severity"][] = ["legere", "moderee", "grave"];
+      return [{
+        id: typeof item.id === "string" ? item.id : entry.tributeId + ":wound:" + index,
+        kind: typeof item.kind === "string" ? item.kind.slice(0, 80) : "traumatisme",
+        location: typeof item.location === "string" ? item.location.slice(0, 80) : "indeterminee",
+        severity: severities.includes(item.severity as TributeWound["severity"]) ? item.severity as TributeWound["severity"] : "moderee",
+        pain: clampNeedValue(item.pain, 25),
+        recovery: clampNeedValue(item.recovery, 0)
+      }];
+    }) : entry.condition === "blesse" ? [{
+      id: entry.tributeId + ":blessure-ancienne", kind: "blessure héritée", location: "indeterminee",
+      severity: "moderee", pain: 45, recovery: 0
+    }] : [];
+    return {
+      tributeId: entry.tributeId,
+      alive: entry.alive,
+      condition: entry.condition === "blesse" || wounds.length > 0 || needs.health < 70 ? "blesse" as const : "indemne" as const,
+      kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
+      resources, sponsorItems, inventory: migratedInventory, equipment, needs, wounds
+    };
+  });
   if (roster.length !== raw.roster.length || roster.length === 0) return null;
 
   const validPlayablePhases: PlayableSimulationPhase[] = ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale"];
@@ -833,6 +961,9 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     ...(sponsorPresentation ? { sponsorPresentation } : {}),
     alliances,
     events,
-    winnerTributeId
+    winnerTributeId,
+    randomSeed: Number.isFinite(raw.randomSeed) ? Number(raw.randomSeed) >>> 0 : 1,
+    randomCursor: Number.isFinite(raw.randomCursor) ? Math.max(0, Math.floor(Number(raw.randomCursor))) : 0,
+    customEvents: normalizeCustomEvents(raw.customEvents)
   };
 }
