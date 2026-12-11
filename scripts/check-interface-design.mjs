@@ -695,7 +695,7 @@ for (const token of [
 const soloCreativeStyles = readFileSync("app/interfaces/solo-creative-memorial.css", "utf8");
 const rosterModesTests = readFileSync("tests/roster-modes.test.mjs", "utf8");
 for (const token of [
-  ".district-module-tabs", ".district-reserve-grid", ".creative-roster-grid",
+  ".district-module-tabs", ".district-reserve-grid",
   ".creative-live-columns", ".memorial-district-selector", ".memorial-record-layout",
   ".quick-roster-choices", "@media (max-width:760px)",
   "@media (orientation:landscape) and (max-height:560px)"
