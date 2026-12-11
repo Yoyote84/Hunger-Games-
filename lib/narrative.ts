@@ -334,7 +334,9 @@ export function startSimulation(
     origin,
     memorialEligibleTributeIds,
     arena,
-    sponsorship: createSponsorshipState(namedTributes),
+    sponsorship: origin === "multijoueur"
+      ? { ...createSponsorshipState(namedTributes), fundsByDistrict: {}, legacyReserve: null }
+      : createSponsorshipState(namedTributes),
     alliances: initialAlliances,
     events: [prologue],
     winnerTributeId: null
@@ -432,7 +434,9 @@ export function advanceSimulation(
   };
   const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
   if (nextState.status === "running" && nextState.day > current.day) {
-    const fundedState = applyDailySponsorFunding(nextState, tributes, nextState.day);
+    const fundedState = nextState.origin === "multijoueur"
+      ? nextState
+      : applyDailySponsorFunding(nextState, tributes, nextState.day);
     return { ...fundedState, arena: advanceArenaWeather(fundedState.arena, fundedState.day, random) };
   }
   return nextState;
