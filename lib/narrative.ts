@@ -162,7 +162,13 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "arena_gamemaker_mutts", title: "Les créatures du Capitole", phase: "nuit", weight: 7, effect: "catastrophe", catastrophe: "mutts", minDay: 2, variations: ["Des créatures génétiquement modifiées surgissent dans la {{biome}}. {{affected}} sont pris pour cible dans la panique.", "Un grondement mécanique annonce l'arrivée des créatures du Capitole. {{affected}} n'ont que quelques secondes pour réagir."] , template: "Les créatures du Capitole attaquent {{affected}}." },
   { id: "arena_gamemaker_flash_flood", title: "La crue artificielle", phase: "jour", weight: 4, effect: "catastrophe", catastrophe: "crue", minDay: 2, template: "Les maîtres du jeu ouvrent les vannes. Une vague déferle dans la {{biome}} et emporte {{affected}}." },
   { id: "arena_gamemaker_quake", title: "Le sol se fracture", phase: "jour", weight: 4, effect: "catastrophe", catastrophe: "seisme", minDay: 3, template: "Un séisme artificiel secoue la {{biome}}. Les structures et les abris s'effondrent autour de {{affected}}." },
-  { id: "arena_gamemaker_storm", title: "La tempête des maîtres du jeu", phase: "nuit", weight: 4, effect: "catastrophe", catastrophe: "orage", minDay: 3, template: "Les maîtres du jeu déchaînent une tempête au-dessus de la {{biome}}. La foudre frappe près de {{affected}}." }
+  { id: "arena_gamemaker_storm", title: "La tempête des maîtres du jeu", phase: "nuit", weight: 4, effect: "catastrophe", catastrophe: "orage", minDay: 3, template: "Les maîtres du jeu déchaînent une tempête au-dessus de la {{biome}}. La foudre frappe près de {{affected}}." },
+  { id: "needs_find_water", title: "La quête d'une eau potable", phase: "jour", weight: 8, effect: "ressource", actorStat: "survie", resourceId: "water_forage", resourceLabel: "Eau recueillie", conditions: { minThirst: 38 }, template: "{{actor}} concentre ses efforts sur la recherche d'eau. Une réserve devient enfin accessible." },
+  { id: "needs_find_food", title: "La faim pousse à la recherche", phase: "jour", weight: 8, effect: "ressource", actorStat: "survie", resourceId: "food_forage", resourceLabel: "Nourriture récoltée", conditions: { minHunger: 38 }, template: "{{actor}} fouille les environs à la recherche de nourriture et parvient à constituer une petite réserve." },
+  { id: "needs_heat_exhaustion", title: "La chaleur fait vaciller les forces", phase: "jour", weight: 5, effect: "blessure", actorStat: "survie", weatherIds: ["canicule"], conditions: { minThirst: 78 }, template: "La chaleur devient insoutenable. {{target}} s'effondre et se blesse en cherchant un abri." },
+  { id: "needs_cold_exhaustion", title: "Le froid gagne du terrain", phase: "nuit", weight: 5, effect: "blessure", actorStat: "survie", weatherIds: ["neige", "gel"], conditions: { minFatigue: 72 }, template: "Le froid et l'épuisement ont raison de {{target}}. Une chute dans la nuit lui laisse une blessure." },
+  { id: "needs_night_recovery", title: "Un repos enfin réparateur", phase: "nuit", weight: 7, effect: "soin", conditions: { requiresWounded: true, minFatigue: 45 }, template: "{{actor}} trouve un abri et profite de quelques heures pour traiter ses blessures." },
+  { id: "needs_morale_pact", title: "Ne pas céder au désespoir", phase: "nuit", weight: 5, effect: "alliance", actorStat: "charisme", conditions: { minHunger: 55, minThirst: 45 }, template: "{{actor}} propose à {{target}} de s'entraider malgré l'épuisement. Une alliance se forme dans l'adversité." }
 ] as const;
 
 function safeRandom(random: RandomSource): number {
@@ -669,8 +675,6 @@ export function advanceSimulation(
     for (const victim of catastropheVictims) {
       const victimEntry = roster.find((entry) => entry.tributeId === victim.tributeId);
       if (!victimEntry || !victimEntry.alive) continue;
-      const protectedByFogOintment = selected.catastrophe === "brouillard" && victimEntry.sponsorItems.includes("fog_ointment");
-      if (protectedByFogOintment) continue;
       const tribute = tributes.find((entry) => entry.id === victim.tributeId);
       const survival = tribute?.stats.survie ?? 5;
       const fatalRisk = (victimEntry.condition === "blesse" ? 0.34 : 0.06) +
