@@ -424,3 +424,19 @@ export function sendSponsorGift(
 export function getSponsorStatBonus(giftIds: readonly string[], stat: StatKey): number {
   return Math.min(5, giftIds.reduce((total, giftId) => total + (getSponsorGift(giftId)?.statBonus?.[stat] ?? 0), 0));
 }
+
+/** Un colis n'améliore pas un tribut simplement parce qu'il l'a reçu : seuls les objets équipés comptent. */
+export function getEquippedSponsorStatBonus(
+  simulated: SimulationState["roster"][number],
+  stat: StatKey
+): number {
+  const equipment = simulated.equipment;
+  if (!equipment) return 0;
+  const equippedIds = [
+    equipment.backpackItemId,
+    equipment.weaponItemId,
+    equipment.protectionItemId,
+    ...equipment.toolItemIds
+  ].filter((value): value is string => Boolean(value));
+  return getSponsorStatBonus(equippedIds, stat);
+}
