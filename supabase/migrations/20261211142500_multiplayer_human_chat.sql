@@ -16,6 +16,7 @@ create index if not exists hg_room_messages_room_channel_time_idx
 
 alter table public.hg_room_messages enable row level security;
 
+revoke all on public.hg_room_messages from public, anon;
 grant select, insert on public.hg_room_messages to authenticated;
 
 drop policy if exists hg_room_messages_mentor_read on public.hg_room_messages;
