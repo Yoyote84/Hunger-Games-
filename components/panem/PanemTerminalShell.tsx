@@ -45,12 +45,11 @@ export default function PanemTerminalShell({
           {gameHardwareStatus}
         </div>
       )}
-      <div className={"panem-computer-workbench" + (gameHardwareSide ? " has-sponsor-hardware" : "")}>
-        {gameHardwareSide && (
-          <aside className="panem-computer-sidecar" aria-label="Console physique des sponsors">
-            {gameHardwareSide}
-          </aside>
-        )}
+      {gameHardwareSide && (
+        <aside className="panem-computer-sidecar" aria-label="Console physique des sponsors">
+          {gameHardwareSide}
+        </aside>
+      )}
       <section className="panem-computer-display" aria-label="Écran cathodique de l’ordinateur Panem">
         <div className="panem-computer-bezel">
           <div className="panem-computer-glass">
@@ -69,7 +68,6 @@ export default function PanemTerminalShell({
           <span>PANEM</span>
         </div>
       </section>
-      </div>
 
       <footer className="panem-computer-base" aria-label="Commandes physiques de l’ordinateur">
         <div className="panem-computer-drive-slot" aria-hidden="true"><i /></div>
