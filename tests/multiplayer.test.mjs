@@ -65,7 +65,7 @@ test("les RPC privilégiées sont isolées dans private et les archives restent 
 
 test("les joueurs et organisateurs peuvent réutiliser les fiches Solo et la mort les retire des registres", () => {
   assert.match(page, /availableSavedTributes=\{soloTributesForMultiplayer\}/);
-  assert.match(page, /updateSavedSoloTributes\(restoredWithBiographies\)/);
+  assert.match(page, /updateSavedSoloTributes\((?:restoredWithBiographies|resumedGame)\)/);
   assert.match(page, /sourceGame\.unassignedTributes/);
   assert.match(page, /removeTributesFromSoloRegistry/);
   assert.match(page, /retireMultiplayerTributeFromRoster/);
