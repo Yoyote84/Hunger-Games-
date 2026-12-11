@@ -2715,10 +2715,10 @@ export default function Home() {
                     />
                   ) : (
                     <>
-                      <h2>{game.settings.tributeLimit} tributs. Une seule victoire.</h2>
+                      <h2>{multiplayerSession ? selectedCount : game.settings.tributeLimit} tributs. Une seule victoire.</h2>
                       <div className="simulation-readiness">
-                        <div className="readiness-count"><strong>{namedCount}</strong><span>/ {game.settings.tributeLimit} tributs préparés</span></div>
-                        <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / game.settings.tributeLimit * 100) + "%" }} /></div>
+                        <div className="readiness-count"><strong>{namedCount}</strong><span>/ {multiplayerSession ? selectedCount : game.settings.tributeLimit} tributs préparés</span></div>
+                        <div className="readiness-track"><span style={{ width: Math.min(100, namedCount / Math.max(1, multiplayerSession ? selectedCount : game.settings.tributeLimit) * 100) + "%" }} /></div>
                         <div className="readiness-note">{multiplayerSponsorsPrepared ? "Le jury a terminé. Les sponsors ont financé les portefeuilles des districts." : "En attente de la sélection des mentors et de la présentation aux sponsors."}</div>
                       </div>
                       {multiplayerSponsorsPrepared ? (
