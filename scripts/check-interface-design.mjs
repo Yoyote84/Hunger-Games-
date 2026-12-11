@@ -1005,8 +1005,6 @@ for (const token of [
   "NOTRE CRÉDIT",
   "NOS DÉPENSES",
   "PROCHAIN SOUTIEN",
-  "panem-computer-sidecar-status",
-  "aspect-ratio: 1 / 1",
   "SponsorGiftArtwork",
   "availableGifts.map"
 ]) {
@@ -1014,6 +1012,8 @@ for (const token of [
 }
 for (const token of [
   "aspect-ratio: 4 / 3",
+  "panem-computer-sidecar-status",
+  "aspect-ratio: 1 / 1",
   ".panem-computer-workbench.has-sponsor-hardware",
   ".panem-computer-sidecar",
   ".panem-game-status-strip",
