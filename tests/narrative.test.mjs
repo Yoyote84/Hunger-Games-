@@ -3,6 +3,7 @@ import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createArenaTacticalMap, getArenaSpawnPositions, moveArenaTribute } from "../lib/arena-map.ts";
+import { buildMentorOpeningMessages, createMentorProfiles, createMentorReply } from "../lib/mentor-dialogue.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
@@ -668,4 +669,40 @@ test("un tribut ne coupe pas un angle entre deux obstacles en diagonale", () => 
   open(1, 1);
   const map = { seed: 1, width, height, cells, terrainTypes: ["path", "cliff"] };
   assert.deepEqual(moveArenaTribute(map, { x: 0, y: 0 }, () => 0), { x: 0, y: 0 });
+});
+
+
+test("les mentors simulés ont des profils variés et un âge compris entre 18 et 35 ans", () => {
+  const simulation = startSimulation(makeTributes(12), new Date("2026-12-11T12:00:00.000Z"), seededRandom(42), true, {
+    origin: "solo",
+    memorialEligibleTributeIds: ["tribute-1"]
+  });
+  const profiles = createMentorProfiles(simulation, 1);
+  assert.equal(profiles.length, 11);
+  assert.ok(profiles.every(profile => profile.age >= 18 && profile.age <= 35));
+  assert.equal(new Set(profiles.map(profile => profile.name)).size, profiles.length);
+  assert.ok(new Set(profiles.map(profile => profile.voice)).size >= 8);
+  assert.ok(profiles.every(profile => profile.district !== 1));
+  assert.ok(profiles.every(profile => profile.background && profile.temperament && profile.experienceYears >= 0));
+});
+
+test("le moteur de mentor ne crée aucun personnage simulé en multijoueur", () => {
+  const simulation = startSimulation(makeTributes(12), new Date("2026-12-11T12:00:00.000Z"), seededRandom(43), true, {
+    origin: "multijoueur"
+  });
+  assert.deepEqual(createMentorProfiles(simulation, 1), []);
+  assert.deepEqual(buildMentorOpeningMessages([], simulation), []);
+  assert.equal(createMentorReply([], "Bonjour", simulation, 1), null);
+});
+
+test("le chat local répond aux intentions à partir du biome et des événements courants", () => {
+  const simulation = startSimulation(makeTributes(12), new Date("2026-12-11T12:00:00.000Z"), seededRandom(44), true, {
+    origin: "creative"
+  });
+  const profiles = createMentorProfiles(simulation, 1);
+  const reply = createMentorReply(profiles, "Peux-tu regarder la carte et les terrains ?", simulation, 4);
+  assert.ok(reply);
+  assert.equal(reply.kind, "mentor");
+  assert.ok(profiles.some(profile => profile.name === reply.author));
+  assert.match(reply.text, /carte|grille|case|terrain/i);
 });
