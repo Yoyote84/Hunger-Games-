@@ -482,3 +482,12 @@
 - Aucun bandeau, cadre de carte, texte d'archive ou contrôle extérieur au téléviseur n'est ajouté.
 - Le fond `public/media/Images fond.jpg`, le portrait, les mains, le bouquet, les textes d'accueil et le moteur du jeu ne sont pas modifiés.
 - La source vidéo et le mécanisme de sélection restent ceux du projet.
+
+
+## 2026-12-11 — Suppression du pipeline Workers secondaire
+
+- Diagnostic du build Workers `8335187c-6cd2-4033-aba0-d9a1649e8ee4` : `npm run build` produit correctement l'export statique `out/`, puis `wrangler deploy` détectait Next.js, lançait l'assistant OpenNext et échouait car `.next/standalone/.next/server/pages-manifest.json` n'existe pas dans cette configuration `output: export`.
+- Suppression de la configuration Workers Builds liée au script `hunger-games` : aucun nouveau build Worker secondaire ne sera déclenché par les commits du dépôt.
+- Le script Worker historique reste distinct et sans route active ; il n'est pas utilisé pour servir le site.
+- Cloudflare Pages a publié avec succès le commit `76304ed907222aeab732c06845b4fc3b451cb195`, avec le build `npm run build`, le dossier `out/` et les assets statiques.
+- Le déploiement du site repose désormais uniquement sur Cloudflare Pages.
