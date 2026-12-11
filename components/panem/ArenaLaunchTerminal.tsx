@@ -131,7 +131,7 @@ export default function ArenaLaunchTerminalContents({
             {creativeMentorSelection && selectedCreativeMentorTribute && (
               <div className="arena-creative-mentor-summary">
                 <strong>TON DISTRICT MENTOR · {String(creativeMentorSelection.selectedDistrict).padStart(2, "0")}</strong>
-                <span>Tribut que tu souhaites accompagner : {selectedCreativeMentorTribute.name}</span>
+                <span>Tribut désigné pour représenter le district : {selectedCreativeMentorTribute.name}</span>
               </div>
             )}
           </header>
@@ -194,7 +194,7 @@ export default function ArenaLaunchTerminalContents({
           <header className="creative-mentor-selection-heading">
             <span className="eyebrow">ÉDITION CRÉATIVE · AVANT LA PRÉSENTATION</span>
             <h2 id="creative-mentor-selection-title">Choisis ton <em>district.</em></h2>
-            <p>Tu seras le mentor de ce district pendant toute la partie. Tu choisiras ensuite le tribut que tu souhaites accompagner auprès des sponsors.</p>
+            <p>Tu seras le mentor de ce district pendant toute la partie. Tu choisiras ensuite le tribut qui le représentera auprès des sponsors.</p>
           </header>
           <section className="creative-mentor-district-step" aria-label="Choisir le district à mentorer">
             <div className="creative-mentor-step-heading">
@@ -223,7 +223,7 @@ export default function ArenaLaunchTerminalContents({
           </section>
           <section className="creative-mentor-tribute-step" aria-label="Choisir le tribut représentant le district">
             <div className="creative-mentor-step-heading">
-              <strong>02 / TON TRIBUT À ACCOMPAGNER</strong>
+              <strong>02 / TRIBUT REPRÉSENTANT POUR LES SPONSORS</strong>
               <span>{creativeDistrictTributes.length} TRIBUT{creativeDistrictTributes.length > 1 ? "S" : ""}</span>
             </div>
             {creativeMentorSelection.selectedDistrict === null ? (
@@ -257,14 +257,14 @@ export default function ArenaLaunchTerminalContents({
             )}
           </section>
           <div className="creative-mentor-selection-actions">
-            <button type="button" className="button button-outline" onClick={onBack}>← RETOUR AUX FORMATS</button>
+            <button type="button" className="button button-outline" onClick={onChangeSelection} disabled={!onChangeSelection}>← RETOUR AUX FORMATS</button>
             <button
               type="button"
               className="button button-primary"
               disabled={!selectedCreativeMentorTribute || !onPrepareCreativeSponsors}
               onClick={onPrepareCreativeSponsors}
             >
-              CONFIRMER ET PRÉSENTER AUX SPONSORS →
+              PRÉSENTER CE TRIBUT AUX SPONSORS →
             </button>
           </div>
         </section>
