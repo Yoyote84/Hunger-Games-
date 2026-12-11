@@ -40,10 +40,10 @@ test("une partie Solo rattrape les échéances écoulées au redémarrage", () =
     tributes: [participants[0]],
     simulation
   };
-  const restored = catchUpSoloSimulationAfterShutdown(game, new Date(startedAt.getTime() + 30_000), () => 0.5);
+  const restored = catchUpSoloSimulationAfterShutdown(game, new Date(startedAt.getTime() + 33_000), () => 0.5);
   assert.equal(restored.ticksAdvanced, 2);
   assert.equal(restored.game.simulation.events.length, 3);
-  assert.equal(Date.parse(restored.game.simulation.updatedAt), startedAt.getTime() + 30_000);
+  assert.equal(Date.parse(restored.game.simulation.updatedAt), startedAt.getTime() + 33_000);
   assert.equal(game.simulation.events.length, 1, "la sauvegarde source ne doit pas être mutée");
 });
 
