@@ -4954,15 +4954,6 @@
 /* ── Palette unifiée des écrans secondaires : aucun écran papier clair ── */
 
 /* ARCHIVES — registre de stockage sur verre sombre. */
-.panem-terminal-station.scene-interface--foundation > .main-panel {
-  color: #dce5ca;
-  background: #101a13;
-}
-.panem-terminal-station.scene-interface--foundation > .main-panel > .capitol-lobby-header {
-  color: #e4dfc8;
-  background: linear-gradient(180deg,#223127,#141f17);
-  border-bottom: 1px solid rgba(188,174,128,.34);
-}
 .panem-terminal-station.scene-interface--foundation .capitol-identity strong,
 .panem-terminal-station.scene-interface--foundation .capitol-identity small,
 .panem-terminal-station.scene-interface--foundation .capitol-broadcast-status {
@@ -5045,15 +5036,6 @@
 }
 
 /* TRIBUTS — fiches de registre dans la même vitre verte, portraits préservés. */
-.panem-terminal-station.scene-interface--tributes > .main-panel {
-  color: #dce5ca;
-  background: #101a13;
-}
-.panem-terminal-station.scene-interface--tributes > .main-panel > .capitol-lobby-header {
-  color: #e4dfc8;
-  background: linear-gradient(180deg,#223127,#141f17);
-  border-bottom: 1px solid rgba(188,174,128,.34);
-}
 .panem-terminal-station.scene-interface--tributes .capitol-identity strong,
 .panem-terminal-station.scene-interface--tributes .capitol-identity small,
 .panem-terminal-station.scene-interface--tributes .capitol-broadcast-status {
@@ -5150,15 +5132,6 @@
 }
 
 /* PARAMÈTRES — conserver le pupitre, remplacer le papier par le verre CRT. */
-.panem-terminal-station.scene-interface--settings > .main-panel {
-  color: #dce5ca;
-  background: #101a13;
-}
-.panem-terminal-station.scene-interface--settings > .main-panel > .capitol-lobby-header {
-  color: #e4dfc8;
-  background: linear-gradient(180deg,#223127,#141f17);
-  border-bottom: 1px solid rgba(188,174,128,.34);
-}
 .panem-terminal-station.scene-interface--settings .capitol-identity strong,
 .panem-terminal-station.scene-interface--settings .capitol-identity small,
 .panem-terminal-station.scene-interface--settings .capitol-broadcast-status {
@@ -5276,4 +5249,31 @@
   .panem-terminal-station.scene-interface--settings .appearance-row {
     padding-inline: 4px;
   }
+}
+
+
+/* Les scènes sont des enfants de la vitre CRT, pas des panneaux de page classiques. */
+.panem-terminal-station.scene-interface--foundation {
+  background: #101a13;
+  color: #dce5ca;
+}
+.panem-terminal-station.scene-interface--foundation .panem-program-content,
+.panem-terminal-station.scene-interface--foundation .archive-station {
+  color: #dce5ca;
+}
+.panem-terminal-station.scene-interface--tributes {
+  background: #101a13;
+  color: #dce5ca;
+}
+.panem-terminal-station.scene-interface--tributes .panem-program-content,
+.panem-terminal-station.scene-interface--tributes .reaping-broadcast-studio {
+  color: #dce5ca;
+}
+.panem-terminal-station.scene-interface--settings {
+  background: #101a13;
+  color: #dce5ca;
+}
+.panem-terminal-station.scene-interface--settings .panem-program-content,
+.panem-terminal-station.scene-interface--settings .capitol-regie-studio {
+  color: #dce5ca;
 }
