@@ -347,8 +347,8 @@ if (!tributeMarkup.includes("tribute-terminal-district-number") ||
   errors.push("La liste des tributs doit afficher un numéro, pas un emblème de district.");
 }
 if (page.includes("sponsor-district-seal") ||
-    !page.includes("sponsor-district-number")) {
-  errors.push("La carte des sponsors doit utiliser le numéro du district à la place du sceau.");
+    page.includes("sponsor-district-number")) {
+  errors.push("Les marqueurs de carte de sponsoring ne doivent plus être intégrés à la retransmission principale.");
 }
 const editorPageIndex = page.indexOf("solo-tribute-editor-page");
 const editorOverlayIndex = page.indexOf("panem-terminal-editor-overlay");
@@ -670,7 +670,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
-    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
+    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && !isArenaBroadcastActive && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
@@ -787,17 +787,17 @@ if (!portraitAspectFiles.every((file) => readFileSync(file, "utf8").length > 0) 
 }
 
 
-/* Arène : console de commandes et station de supervision indépendantes. */
+/* La console de préparation reste disponible avant le départ ; le direct utilise la retransmission commune. */
 const arenaConsole = readFileSync("components/panem/ArenaCommandConsole.tsx", "utf8");
+const arenaBroadcast = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
 for (const token of [
   'import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";',
   '<ArenaCommandConsole',
   'status="idle"',
-  "status={simulation.status}",
   "onLaunch={launchSimulation}",
   "onAdvance={advanceGame}"
 ]) {
-  if (!page.includes(token)) errors.push("Console d’arène absente ou non reliée : " + token + ".");
+  if (!page.includes(token)) errors.push("Console de préparation de l’arène absente ou non reliée : " + token + ".");
 }
 for (const command of [
   'case "help"',
@@ -814,7 +814,7 @@ for (const command of [
   'event.key === "ArrowDown"',
   'event.key === "Tab"'
 ]) {
-  if (!arenaConsole.includes(command)) errors.push("Terminal d’arène : commande ou navigation clavier absente (" + command + ").");
+  if (!arenaConsole.includes(command)) errors.push("Console de préparation : commande ou navigation clavier absente (" + command + ").");
 }
 for (const token of [
   ".arena-terminal-topline",
@@ -824,7 +824,45 @@ for (const token of [
   "@media (max-width: 760px)",
   "@media (orientation: landscape) and (max-height: 560px)"
 ]) {
-  if (!arenaStyles.includes(token)) errors.push("Habillage IFSCL-inspiré de l’arène incomplet : " + token + ".");
+  if (!arenaStyles.includes(token)) errors.push("Habillage de préparation de l’arène incomplet : " + token + ".");
+}
+if (!page.includes('import ArenaBroadcast from "@/components/panem/ArenaBroadcast";') ||
+    (page.match(/<ArenaBroadcast/g) || []).length !== 2 ||
+    !page.includes('simulation={simulation}') ||
+    !page.includes('simulation={game.creativeSimulation}') ||
+    !page.includes('modeLabel="ÉDITION CRÉATIVE"') ||
+    !page.includes('simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"')) {
+  errors.push("Les trois modes doivent partager le même composant de retransmission en direct.");
+}
+for (const token of [
+  'aria-label="Retransmission officielle des Jeux de Panem"',
+  'arena-broadcast-masthead',
+  'arena-broadcast-stage',
+  'arena-broadcast-lower-third',
+  'arena-broadcast-scoreline',
+  'arena-broadcast-news',
+  'arena-broadcast-tributes'
+]) {
+  if (!arenaBroadcast.includes(token)) errors.push("Retransmission Panem incomplète : " + token + ".");
+}
+if (page.includes("sponsor-drop-panel") ||
+    page.includes("sponsor-map-marker") ||
+    !sponsorHardware.includes("panem-sponsor-dispatch-controls") ||
+    !sponsorHardware.includes("onRecipientChange") ||
+    !sponsorHardware.includes("onDispatch") ||
+    !sponsorHardware.includes("panem-credit-transfer-controls") ||
+    !page.includes("recipients={mentorEligibleTributes}") ||
+    !page.includes("onTransfer={transferMentorCredits}")) {
+  errors.push("Les colis, destinataires et crédits doivent être commandés depuis la coque extérieure, jamais depuis le direct.");
+}
+for (const token of [
+  ".arena-broadcast-stage",
+  ".arena-broadcast-lower-third",
+  ".arena-broadcast-programme",
+  "@media (max-width:760px)",
+  "@media (orientation:landscape) and (max-height:560px)"
+]) {
+  if (!terminalGameStyles.includes(token)) errors.push("Habillage TV de l’arène responsive incomplet : " + token + ".");
 }
 if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/panem-computer-hardware.css')) {
   errors.push("Les styles dédiés de l’arène doivent être chargés après les styles généraux du terminal.");

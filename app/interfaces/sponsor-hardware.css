@@ -2672,3 +2672,104 @@
     height: auto;
   }
 }
+
+
+/* Les huit moniteurs restent la régie physique des mentors : destinataire, envoi et transferts sont hors vitre principale. */
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls {
+  display:grid;
+  flex:0 0 auto;
+  grid-template-columns:minmax(0,1fr);
+  gap:5px;
+  padding-top:7px;
+  border-top:1px solid rgba(54,53,44,.35);
+  color:#343a31;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls label {
+  display:grid;
+  gap:3px;
+  min-width:0;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls label>span,
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary>span {
+  color:#665d4b;
+  font:700 6px "Courier New",monospace;
+  letter-spacing:.1em;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls select,
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls select,
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls input {
+  width:100%;
+  min-width:0;
+  min-height:27px;
+  padding:4px 6px;
+  border:1px solid #65604f;
+  border-radius:1px;
+  color:#e5dfc9;
+  background:#17251d;
+  font:700 7px "Courier New",monospace;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:2px 5px;
+  align-items:center;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary>span { grid-column:1/-1; }
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary strong {
+  overflow:hidden;
+  color:#28372b;
+  font:700 7px "Courier New",monospace;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary small {
+  color:#635c4b;
+  font:700 6px "Courier New",monospace;
+  white-space:nowrap;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-button,
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls button {
+  min-height:30px;
+  padding:5px 7px;
+  border:1px solid #7e6040 !important;
+  color:#f4e3c4 !important;
+  background:linear-gradient(110deg,#8b3b32,#602923) !important;
+  font:800 7px "Courier New",monospace;
+  letter-spacing:.05em;
+}
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-button:disabled,
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls button:disabled { opacity:.45; }
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls {
+  display:grid;
+  flex:0 0 auto;
+  gap:4px;
+  padding-top:6px;
+  border-top:1px solid rgba(54,53,44,.35);
+}
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls>strong {
+  color:#5f5746;
+  font:700 6px "Courier New",monospace;
+  letter-spacing:.1em;
+}
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls>div {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:4px;
+}
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls input { height:30px; }
+.panem-terminal-station.has-game-hardware .panem-credit-transfer-controls button { min-width:74px; }
+@media (orientation:portrait) and (max-width:900px) {
+  .panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    align-items:end;
+    gap:6px 9px;
+  }
+  .panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary { grid-column:1; }
+  .panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-button { grid-column:2; grid-row:2; }
+  .panem-terminal-station.has-game-hardware .panem-credit-transfer-controls {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+    align-items:end;
+    gap:6px;
+  }
+  .panem-terminal-station.has-game-hardware .panem-credit-transfer-controls>strong { align-self:center; }
+}
