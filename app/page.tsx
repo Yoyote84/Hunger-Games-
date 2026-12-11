@@ -2758,6 +2758,25 @@ export default function Home() {
                     </>
                   )}
                 </section>
+                <ArenaCommandConsole
+                  status="idle"
+                  canLaunch={false}
+                  canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
+                  automaticProgression={game.settings.automaticProgression}
+                  paused={autoPaused}
+                  arenaName="Arène en préparation"
+                  biomeName="Les douze biomes"
+                  climate="En attente"
+                  weather="En attente des tributs"
+                  day={0}
+                  phase="Préparation"
+                  alive={game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length}
+                  total={game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length}
+                  events={0}
+                  onLaunch={launchSimulation}
+                  onAdvance={advanceGame}
+                  onTogglePause={() => setAutoPaused((paused) => !paused)}
+                />
 {!isArenaFormatTerminal && (
                 <section className="panel-card simulation-rules-card">
                   <span className="eyebrow">DÉROULEMENT PRÉVU</span>
