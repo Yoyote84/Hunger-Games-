@@ -908,10 +908,13 @@ if (!page.includes("Math.ceil(50 - elapsed)") ||
     !page.includes("generatedTributesOverride ?? quickGeneratedCount") ||
     !page.includes("function beginArenaCountdown") ||
     !page.includes("function finishArenaCountdown") ||
+    !page.includes('const isCreativeCountdownLocked = activeTab === "creative-arena" &&') ||
+    !page.includes('["starting", "playing", "launching"].includes(arenaCountdownStatus);') ||
+    !page.includes(")) || isCreativeCountdownLocked") ||
     !page.includes("startCreativeArenaCountdown(24)") ||
     !page.includes("startCreativeArenaCountdown(48)") ||
     !page.includes("startCreativeArenaCountdown(null)") ||
-    !page.includes('label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER"')) {
+    !page.includes('label: "JOUER VOS " + selectedCreativeTributes.length + " TRIBUTS"')) {
   errors.push("Le compte à rebours audio doit synchroniser les formats 24/48 et le troisième départ avec les seuls personnages créés retenus.");
 }
 const offlineSimulation = readFileSync("lib/offline-simulation.ts", "utf8");
@@ -1206,7 +1209,7 @@ for (const token of [
   "startCreativeArenaCountdown(24)",
   "startCreativeArenaCountdown(48)",
   "startCreativeArenaCountdown(null)",
-  'label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER"',
+  'label: "JOUER VOS " + selectedCreativeTributes.length + " TRIBUTS"',
   "function beginArenaCountdown",
   "function finishArenaCountdown",
   'pendingLaunch.kind !== "creative"',
