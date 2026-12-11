@@ -865,6 +865,9 @@ if (!sponsorHardwareStyles.includes(".panem-game-monitor-content--live") ||
 }
 if (multiplayer.includes("network-station-heading") ||
     multiplayer.includes("national-switchboard-static") ||
+    globalStyles.includes("network-station-heading") ||
+    globalStyles.includes("network-station-seal") ||
+    networkStyles.includes("network-station-heading") ||
     !multiplayer.includes("Copier le code de session") ||
     !networkStyles.includes(".multiplayer-representative-vote")) {
   errors.push("Le multijoueur doit rester épuré, sans titre ou vidéo redondants, et garder les actions mentors.");
