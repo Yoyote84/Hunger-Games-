@@ -881,13 +881,13 @@ if (page.includes("PANEM&gt;") ||
     !page.includes('className="arena-countdown-fullscreen"') ||
     !page.includes('className="arena-countdown-dial"') ||
     !page.includes('className="arena-countdown-reveal"') ||
-    !page.includes('className="arena-format-return arena-format-return--overlay"') ||
+    page.includes('className="arena-format-return arena-format-return--overlay"') ||
     !arenaStyles.includes(".arena-countdown-fullscreen") ||
     !arenaStyles.includes(".arena-countdown-reading strong") ||
     !arenaStyles.includes(".arena-countdown-reveal-video") ||
     !arenaStyles.includes("@keyframes arena-countdown-tick") ||
     !arenaStyles.includes("@keyframes arena-image-reveal")) {
-  errors.push("Le choix Solo doit ouvrir un chronomètre plein écran lisible, puis révéler l'image de l'arène à zéro, avec un bouton retour.");
+  errors.push("Le choix Solo ouvre un chronomètre plein écran lisible, puis révèle l’image de l’arène à zéro, sans bouton retour.");
 }
 
 if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
@@ -900,9 +900,10 @@ if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
 
 if (!page.includes('className="arena-format-return"') ||
     !page.includes('>← RETOUR</button>') ||
-    !arenaStyles.includes("font:700 clamp(15px,1.5vw,20px)/1.35 \"Courier New\",Courier,monospace !important") ||
+    page.includes('className="arena-format-return arena-format-return--overlay"') ||
+    !terminalGameStyles.includes("font-size:clamp(14px,1.1vw,18px)") ||
     !arenaStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
-  errors.push("Le menu de choix doit garder un retour visible et des libellés lisibles sur PC et Android.");
+  errors.push("Le choix garde RETOUR avant le compte à rebours, le masque ensuite et partage une typographie lisible avec l’accueil.");
 }
 
 if (!page.includes("Math.ceil(50 - elapsed)") ||
@@ -912,6 +913,27 @@ if (!page.includes("Math.ceil(50 - elapsed)") ||
   errors.push("Le compte 50 → 0 doit suivre la lecture du MP3 et générer la taille de roster sélectionnée.");
 }
 
+const offlineSimulation = readFileSync("lib/offline-simulation.ts", "utf8");
+if (page.includes('className="arena-format-return arena-format-return--overlay"') || page.includes("arena-format-return--overlay")) {
+  errors.push("Le bouton Retour doit être absent du compte à rebours plein écran.");
+}
+if (!page.includes("function openHungerGamesProgram()") ||
+    !page.includes("simulationNavigationLockedRef.current = isSimulationNavigationLocked") ||
+    !page.includes("simulationNavigationLockedRef.current && activeTabRef.current === \"simulation\"") ||
+    !page.includes("function advanceGame(scheduledAt?: Date)") ||
+    !page.includes("keepSoloSimulation")) {
+  errors.push("Le direct Solo doit être verrouillé, sauvegardé et repris depuis HUNGER GAMES.");
+}
+if (!offlineSimulation.includes("catchUpSoloSimulationAfterShutdown") ||
+    !offlineSimulation.includes("advanceSimulation(current, current.participantTributes, random, eventAt)") ||
+    !existsSync("tests/offline-simulation.test.mjs")) {
+  errors.push("Le rattrapage horodaté du direct Solo ou ses tests sont absents.");
+}
+if (arenaStyles.includes(".arena-format-terminal-view .arena-roster-choice .panem-os-option-copy strong") ||
+    !arenaStyles.includes(".arena-format-terminal-view .simulation-preflight") ||
+    !terminalGameStyles.includes(".panem-home-options .panem-os-option-number")) {
+  errors.push("Le menu de l’Arène doit hériter des mêmes styles et tailles que le menu d’accueil.");
+}
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);

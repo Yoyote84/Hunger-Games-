@@ -11,7 +11,8 @@
     "test:finalization": "node --test tests/finalization.test.mjs",
     "test:districts": "node --experimental-strip-types --test tests/districts.test.mjs",
     "test:rosters": "node --experimental-strip-types --test tests/roster-modes.test.mjs",
-    "test:multiplayer": "node --test tests/multiplayer.test.mjs"
+    "test:multiplayer": "node --test tests/multiplayer.test.mjs",
+    "test:offline-progress": "node --experimental-strip-types --test tests/offline-simulation.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",

@@ -1517,7 +1517,7 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
   gap:2px;
 }
 .panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-copy strong {
-  font-size:clamp(10px,1vw,13px);
+  font-size:clamp(14px,1.1vw,18px);
 }
 .panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-copy small {
   font-size:clamp(7px,.72vw,10px);
@@ -2156,4 +2156,8 @@ body:has(.panem-terminal-station) .modal-backdrop button:not(:disabled):is(:hove
 body:has(.panem-terminal-station) .modal-backdrop button:not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed="true"],[aria-selected="true"],.selected,.is-active) * {
   color:#2c271f !important;
   -webkit-text-fill-color:#2c271f !important;
+}
+
+.panem-terminal-station .panem-program-content .panem-home-options .panem-os-option-number {
+  font-size:clamp(13px,1vw,15px);
 }

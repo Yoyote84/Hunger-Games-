@@ -28,6 +28,8 @@ jobs:
         run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
         run: npm run test:narrative
+      - name: Tester la reprise du direct Solo après extinction
+        run: npm run test:offline-progress
       - name: Tester les identités des douze districts
         run: npm run test:districts
       - name: Tester la génération rapide des rosters

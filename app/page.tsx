@@ -38,6 +38,7 @@ import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
+import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
@@ -47,6 +48,29 @@ type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
 
 const MULTIPLAYER_MEMORIAL_STORAGE_KEY = "hunger-games-multiplayer:personal-memorial:v1";
 const RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY = "hunger-games-multiplayer:retired-personal-tributes:v1";
+
+function mergeNormalizedGamePortraits(current: GameState, normalized: GameState): GameState {
+  const records = [
+    ...normalized.tributes, ...normalized.unassignedTributes, ...normalized.creativeTributes,
+    ...(normalized.simulation?.participantTributes ?? []),
+    ...(normalized.creativeSimulation?.participantTributes ?? []),
+    ...normalized.memorial.map((entry) => entry.tribute)
+  ];
+  const portraits = new Map<string, string>(records.map((tribute): [string, string] => [tribute.id, tribute.portrait]));
+  const mergePortrait = (tribute: Tribute): Tribute => {
+    const portrait = portraits.get(tribute.id);
+    return portrait === undefined ? tribute : { ...tribute, portrait };
+  };
+  return {
+    ...current,
+    tributes: current.tributes.map(mergePortrait),
+    unassignedTributes: current.unassignedTributes.map(mergePortrait),
+    creativeTributes: current.creativeTributes.map(mergePortrait),
+    memorial: current.memorial.map((entry) => ({ ...entry, tribute: mergePortrait(entry.tribute) })),
+    simulation: current.simulation ? { ...current.simulation, participantTributes: current.simulation.participantTributes.map(mergePortrait) } : null,
+    creativeSimulation: current.creativeSimulation ? { ...current.creativeSimulation, participantTributes: current.creativeSimulation.participantTributes.map(mergePortrait) } : null
+  };
+}
 
 function readRetiredPersonalTributeIds(): string[] {
   if (typeof window === "undefined") return [];
@@ -84,6 +108,7 @@ export default function Home() {
   const navigationPathRef = useRef<Tab[]>(["home"]);
   const navigationIndexRef = useRef(0);
   const activeTabRef = useRef<Tab>("home");
+  const simulationNavigationLockedRef = useRef(false);
 
   function stopArenaCountdown() {
     const audio = arenaCountdownAudioRef.current;
@@ -100,6 +125,7 @@ export default function Home() {
 
   function navigateTo(nextTab: Tab) {
     const currentTab = activeTabRef.current;
+    if (simulationNavigationLockedRef.current && currentTab === "simulation" && nextTab !== "simulation") return;
     if (currentTab === nextTab) return;
     if (currentTab === "simulation" && nextTab !== "simulation") {
       stopArenaCountdown();
@@ -117,7 +143,19 @@ export default function Home() {
     }
   }
 
-  function openArenaEntry() {
+  function openArenaEntry() {  function openHungerGamesProgram() {
+    const activeSoloSimulation = game.simulation?.origin === "solo" && game.simulation.status === "running";
+    if (activeSoloSimulation) {
+      setGameMode("solo");
+      setArenaPreflightOpen(false);
+      setAutoPaused(false);
+      navigateTo("simulation");
+      return;
+    }
+    navigateTo("dashboard");
+  }
+
+
     if (gameMode === "solo" && !multiplayerSession) {
       setArenaPreflightOpen(true);
       setArenaCountdownStatus("idle");
@@ -130,6 +168,7 @@ export default function Home() {
   }
 
   function navigateBack() {
+    if (simulationNavigationLockedRef.current) return;
     if (navigationHistoryRef.current.length === 0) return;
     if (typeof window !== "undefined" && navigationIndexRef.current > 0 && window.history.state?.panemIndex === navigationIndexRef.current) {
       window.history.back();
@@ -157,6 +196,10 @@ export default function Home() {
         : 0;
       const validTabs: Tab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "settings"];
       const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as Tab : "home";
+      if (simulationNavigationLockedRef.current && activeTabRef.current === "simulation" && nextTab !== "simulation") {
+        window.history.pushState({ ...(window.history.state ?? {}), panemTab: "simulation", panemIndex: navigationIndexRef.current }, "");
+        return;
+      }
       if (nextIndex < navigationIndexRef.current) {
         while (navigationHistoryRef.current.length > nextIndex) navigationHistoryRef.current.pop();
       } else if (nextIndex > navigationIndexRef.current) {
@@ -275,6 +318,7 @@ export default function Home() {
           unassignedTributes: addBiographies(restored.unassignedTributes),
           creativeTributes: addBiographies(restored.creativeTributes)
         };
+        const resumedGame = catchUpSoloSimulationAfterShutdown(restoredWithBiographies).game;
         const updateSavedSoloTributes = (sourceGame: GameState) => {
           const uniqueSoloTributes = new Map<string, Tribute>();
           [...sourceGame.tributes, ...sourceGame.unassignedTributes]
@@ -282,10 +326,10 @@ export default function Home() {
             .forEach((tribute) => uniqueSoloTributes.set(tribute.id, tribute));
           setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
         };
-        setGame(restoredWithBiographies);
-        updateSavedSoloTributes(restoredWithBiographies);
-        void normalizePortraitsToSquare(restoredWithBiographies).then((squareGame) => {
-          setGame(squareGame);
+        setGame(resumedGame);
+        updateSavedSoloTributes(resumedGame);
+        void normalizePortraitsToSquare(resumedGame).then((squareGame) => {
+          setGame((current) => mergeNormalizedGamePortraits(current, squareGame));
           updateSavedSoloTributes(squareGame);
         }).catch(() => {
           setNotice("Certains portraits sauvegardés n'ont pas pu être normalisés automatiquement.");
@@ -390,7 +434,8 @@ export default function Home() {
       // En multijoueur, aucune sauvegarde n'est écrite tant qu'aucun salon n'est rejoint.
       const storageKey = getGameStorageKey(gameMode, multiplayerSession?.roomId);
       if (!storageKey) return;
-      if (game.settings.autoSave) window.localStorage.setItem(storageKey, JSON.stringify(game));
+      const keepSoloSimulation = game.simulation?.origin === "solo";
+      if (game.settings.autoSave || keepSoloSimulation) window.localStorage.setItem(storageKey, JSON.stringify(game));
       else window.localStorage.removeItem(storageKey);
     } catch {
       setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
@@ -1128,6 +1173,7 @@ export default function Home() {
     setQuickGeneratedCount(generatedTributes);
     setArenaCountdownValue(50);
     setArenaAudioRemaining(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2);
+    simulationNavigationLockedRef.current = true;
     setArenaCountdownStatus("starting");
     audio.pause();
     audio.currentTime = 0;
@@ -1173,7 +1219,11 @@ export default function Home() {
         if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
         nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
       }
-      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      setGame((current) => ({
+        ...current,
+        ...(isSoloQuick ? { settings: { ...current.settings, automaticProgression: true } } : {}),
+        simulation: nextSimulation
+      }));
       setAutoPaused(false);
       if (generatedTributesOverride !== undefined) {
         setArenaCountdownStatus("idle");
@@ -1408,11 +1458,11 @@ export default function Home() {
     });
   }
 
-  function advanceGame() {
+  function advanceGame(scheduledAt?: Date) {
     if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
     if (!game.simulation || game.simulation.status !== "running") return;
     const previousEventCount = game.simulation.events.length;
-    const nextSimulation = advanceSimulation(game.simulation, game.simulation.participantTributes);
+    const nextSimulation = advanceSimulation(game.simulation, game.simulation.participantTributes, Math.random, scheduledAt ?? new Date());
     const newestEvent = nextSimulation.events.length > previousEventCount
       ? nextSimulation.events[nextSimulation.events.length - 1]
       : undefined;
@@ -1444,6 +1494,7 @@ export default function Home() {
 
   function resetSimulation() {
     if (!game.simulation) return;
+    if (game.simulation.origin === "solo" && game.simulation.status === "running") return;
     if (!window.confirm("Réinitialiser cette simulation ? Son historique local sera effacé.")) return;
     setGame((current) => ({ ...current, simulation: null }));
     setAutoPaused(false);
@@ -1451,8 +1502,15 @@ export default function Home() {
   }
 
   useEffect(() => {
-    if (!ready || (multiplayerSession && multiplayerSession.role !== "organisateur") || !game.settings.automaticProgression || autoPaused || !game.simulation || game.simulation.status !== "running") return;
-    const timer = window.setTimeout(advanceGame, game.settings.eventIntervalSeconds * 1000);
+    const activeSimulation = game.simulation;
+    const soloLive = activeSimulation?.origin === "solo";
+    if (!ready || (multiplayerSession && multiplayerSession.role !== "organisateur") ||
+      (!game.settings.automaticProgression && !soloLive) || (!soloLive && autoPaused) ||
+      !activeSimulation || activeSimulation.status !== "running") return;
+    const intervalMs = game.settings.eventIntervalSeconds * 1000;
+    const previousUpdate = Date.parse(activeSimulation.updatedAt);
+    const scheduledAt = Number.isFinite(previousUpdate) ? previousUpdate + intervalMs : Date.now() + intervalMs;
+    const timer = window.setTimeout(() => advanceGame(new Date(scheduledAt)), Math.max(0, scheduledAt - Date.now()));
     return () => window.clearTimeout(timer);
   }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
 
@@ -1634,6 +1692,11 @@ export default function Home() {
       : [...game.tributes, ...game.unassignedTributes];
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
   const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;
+  const isSoloLiveSimulation = simulation?.origin === "solo" && simulation.status === "running";
+  const isSimulationNavigationLocked = activeTab === "simulation" && (
+    ["starting", "playing", "launching"].includes(arenaCountdownStatus) || isSoloLiveSimulation
+  );
+  simulationNavigationLockedRef.current = isSimulationNavigationLocked;
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;
 
   const introOverlay = introEnabled && introVisible ? (
@@ -1799,7 +1862,7 @@ export default function Home() {
         siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
-        {activeTab !== "home" && !isArenaFormatTerminal && (
+        {activeTab !== "home" && !isArenaFormatTerminal && !isSimulationNavigationLocked && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation de l’espace">
             <button type="button" onClick={navigateBack} disabled={navigationHistoryRef.current.length === 0}>← RETOUR</button>
             <button type="button" onClick={() => navigateTo("home")}>⌂ MENU</button>
@@ -1854,7 +1917,7 @@ export default function Home() {
           <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
             <nav className="panem-os-menu" aria-label="Menu principal">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques">
-                <button className="panem-os-option" type="button" onClick={() => navigateTo("dashboard")}>
+                <button className="panem-os-option" type="button" onClick={openHungerGamesProgram}>
                   <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
                   <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong></span>
                 </button>
@@ -2329,7 +2392,7 @@ export default function Home() {
               <div className="arena-opening-stamp"><b>{simulation && !arenaPreflightOpen ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation && !arenaPreflightOpen ? "JOUR" : "BIOMES"}</span></div>
             </section>
             )}
-{!isArenaFormatTerminal && (
+{!isArenaFormatTerminal && !isSimulationNavigationLocked && (
             <div className="page-heading">
               <div>
                 <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
@@ -2377,11 +2440,7 @@ export default function Home() {
                       />
                       {["starting", "playing", "launching"].includes(arenaCountdownStatus) ? (
                         <div className="arena-countdown-fullscreen" aria-label="Compte à rebours avant le départ des Jeux">
-                          <button
-                            type="button"
-                            className="arena-format-return arena-format-return--overlay"
-                            onClick={navigateBack}
-                          >← RETOUR</button>
+                          
                           {arenaCountdownValue > 0 ? (
                             <div className="arena-countdown-stage" key={arenaCountdownValue}>
                               <div
@@ -2516,11 +2575,13 @@ export default function Home() {
                     <h2>{simulation.status === "finished" ? "Le vainqueur est connu." : getPhaseLabel(simulation.phase) + " : la partie continue."}</h2>
                     <p>{simulation.status === "finished" ? `La chronologie complète est conservée ${multiplayerSession ? "dans la partie partagée." : "dans l'historique local de cette partie."}` : game.settings.automaticProgression ? (autoPaused ? "La narration est en pause. Reprends le direct ou passe un événement." : `La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`) : "Le défilement automatique est désactivé : utilise le bouton pour révéler chaque événement."}</p>
                   </div>
-                  <div className="simulation-command-actions">
-                    <button className="button button-primary" onClick={advanceGame} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
+                  {!(simulation.origin === "solo" && simulation.status === "running") && (
+<div className="simulation-command-actions">
+                    <button className="button button-primary" onClick={() => advanceGame()} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
                     {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
                     {(!multiplayerSession || multiplayerSession.role === "organisateur") && <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>}
                   </div>
+                  )}
                 </section>
 
                 {simulation.status === "finished" && (
