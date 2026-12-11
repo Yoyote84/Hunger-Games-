@@ -54,7 +54,7 @@ const screens = [
   { id: "settings", name: "Régie", wrapper: "capitol-regie-studio", marker: ".regie-control-board", file: "app/interfaces/settings.css" }
 ];
 
-const errors = [];
+
 if (!terminalShell.includes("panem-computer-display") || !terminalShell.includes("panem-terminal-station") || !terminalShell.includes("panem-computer-base")) {
   errors.push("La structure du terminal Panem est absente.");
 }
