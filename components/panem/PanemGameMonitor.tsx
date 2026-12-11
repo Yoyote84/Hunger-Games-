@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
 import { buildMentorOpeningMessages, createMentorEventReaction, createMentorProfiles, createMentorReply } from "@/lib/mentor-dialogue";
 import type { MentorChatMessage } from "@/lib/mentor-dialogue";
@@ -11,6 +13,7 @@ type Props = {
   view: "tributes" | "live";
   simulation: SimulationState | null;
   mentorDistrict: number | null;
+  multiplayerSession: MultiplayerSession | null;
   onClose: () => void;
 };
 
@@ -139,12 +142,191 @@ function TributeDistrictView({
   );
 }
 
+type HumanChatMessage = {
+  id: string;
+  room_id: string;
+  sender_id: string;
+  sender_name: string;
+  channel: "global" | "district";
+  district: number;
+  body: string;
+  created_at: string;
+};
+
+function HumanMentorChat({
+  session,
+  channelName
+}: {
+  session: MultiplayerSession | null;
+  channelName: "global" | "district";
+}) {
+  const [messages, setMessages] = useState<HumanChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [connection, setConnection] = useState<"connecting" | "connected" | "error" | "unavailable">("connecting");
+  const [errorText, setErrorText] = useState("");
+  const [sending, setSending] = useState(false);
+  const canChat = Boolean(
+    session &&
+    (session.role === "joueur" || session.role === "organisateur") &&
+    session.mentorDistrict !== null
+  );
+
+  useEffect(() => {
+    if (!session || !canChat) {
+      setMessages([]);
+      setConnection("unavailable");
+      return;
+    }
+
+    let active = true;
+    setConnection("connecting");
+    setErrorText("");
+
+    const loadMessages = async () => {
+      const { data, error } = await session.client
+        .from("hg_room_messages")
+        .select("id,room_id,sender_id,sender_name,channel,district,body,created_at")
+        .eq("room_id", session.roomId)
+        .order("created_at", { ascending: true })
+        .limit(100);
+
+      if (!active) return;
+      if (error) {
+        setConnection("error");
+        setErrorText("Le canal de discussion n'est pas encore disponible. La migration de la base doit être appliquée.");
+        return;
+      }
+      setMessages((data ?? []) as HumanChatMessage[]);
+    };
+
+    const realtime = session.client
+      .channel("hg-room-chat-" + session.roomId + "-" + session.userId)
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "hg_room_messages",
+        filter: "room_id=eq." + session.roomId
+      }, (payload) => {
+        if (!active) return;
+        const incoming = payload.new as HumanChatMessage;
+        setMessages((current) => current.some((entry) => entry.id === incoming.id)
+          ? current
+          : [...current, incoming].slice(-100));
+      })
+      .subscribe((status) => {
+        if (!active) return;
+        if (status === "SUBSCRIBED") {
+          setConnection("connected");
+          setErrorText("");
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          setConnection("error");
+          setErrorText("La liaison temps réel du salon est interrompue.");
+        }
+      });
+
+    void loadMessages();
+    return () => {
+      active = false;
+      void session.client.removeChannel(realtime);
+    };
+  }, [
+    session?.client,
+    session?.roomId,
+    session?.userId,
+    session?.mentorDistrict,
+    session?.role,
+    canChat
+  ]);
+
+  const visibleMessages = messages.filter((entry) => channelName === "global"
+    ? entry.channel === "global"
+    : entry.channel === "district" && entry.district === session?.mentorDistrict);
+
+  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!session || !canChat || !body || sending) return;
+    setSending(true);
+    setErrorText("");
+    try {
+      const { data, error } = await session.client.rpc("send_hg_room_message", {
+        p_room_id: session.roomId,
+        p_channel: channelName,
+        p_message: body
+      });
+      if (error) throw error;
+      const saved = data as HumanChatMessage | null;
+      if (saved?.id) {
+        setMessages((current) => current.some((entry) => entry.id === saved.id)
+          ? current
+          : [...current, saved].slice(-100));
+      }
+      setDraft("");
+    } catch {
+      setErrorText("Message non envoyé. Vérifie la connexion du salon et le déploiement de la migration de discussion.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="panem-live-chat">
+      <div className="panem-live-chat-disclaimer">
+        {channelName === "global" ? "CANAL GLOBAL · MENTORS HUMAINS DE CETTE SALLE" : "CANAL DISTRICT · MENTORS DU DISTRICT " + (session?.mentorDistrict ?? "—")}
+        {" · "}
+        {connection === "connected" ? "LIAISON ACTIVE" : connection === "connecting" ? "CONNEXION…" : connection === "unavailable" ? "ACCÈS NON DISPONIBLE" : "LIAISON INDISPONIBLE"}
+      </div>
+      {!canChat ? (
+        <div className="panem-live-chat-unavailable">
+          <strong>ACCÈS RÉSERVÉ AUX MENTORS</strong>
+          <p>Un joueur ou organisateur doit avoir choisi son district dans cette salle pour participer. Les spectateurs ne peuvent pas écrire.</p>
+        </div>
+      ) : (
+        <>
+          <div className="panem-live-chat-messages" aria-live="polite">
+            {visibleMessages.length === 0 ? (
+              <p className="panem-live-chat-empty">Aucun message dans ce canal. Les messages des mentors réels apparaîtront ici.</p>
+            ) : visibleMessages.map((entry) => (
+              <article className={"panem-live-chat-message" + (entry.sender_id === session?.userId ? " is-player" : "")} key={entry.id}>
+                <span className="panem-live-chat-author">
+                  {entry.sender_name} · D{String(entry.district).padStart(2, "0")} · {new Date(entry.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                </span>
+                <p>{entry.body}</p>
+              </article>
+            ))}
+          </div>
+          {errorText && <p className="panem-live-chat-error" role="status">{errorText}</p>}
+          <form className="panem-live-chat-compose" onSubmit={sendMessage}>
+            <label className="panem-live-chat-compose-label" htmlFor={"panem-human-chat-" + channelName}>MESSAGE AU CANAL HUMAIN</label>
+            <div>
+              <input
+                id={"panem-human-chat-" + channelName}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                maxLength={400}
+                placeholder="Écrire un message…"
+                disabled={connection !== "connected" || sending}
+              />
+              <button type="submit" disabled={!draft.trim() || connection !== "connected" || sending}>
+                {sending ? "…" : "ENVOYER"}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
+      {errorText && !canChat && <p className="panem-live-chat-error" role="status">{errorText}</p>}
+    </div>
+  );
+}
+
 function LiveArenaView({
   simulation,
-  mentorDistrict
+  mentorDistrict,
+  multiplayerSession
 }: {
   simulation: SimulationState;
   mentorDistrict: number | null;
+  multiplayerSession: MultiplayerSession | null;
 }) {
   const peopleById = new Map(simulation.participantTributes.map((tribute) => [tribute.id, tribute]));
   const tacticalMap = simulation.arena.tacticalMap;
@@ -319,27 +501,19 @@ function LiveArenaView({
                 </form>
               </>
             ) : (
-              <div className="panem-live-chat-unavailable">
-                <strong>CANAL HUMAIN NON RELIÉ</strong>
-                <p>Le Multijoueur ne reçoit ici aucun message simulé. Le relais de discussion entre joueurs doit être connecté à la salle avant d'activer l'envoi.</p>
-              </div>
+              <HumanMentorChat session={multiplayerSession} channelName="global" />
             )}
           </div>
         )}
         {feedMode === "district" && (
-          <div className="panem-live-chat-unavailable">
-            {simulation.origin === "multijoueur" ? (
-              <>
-                <strong>CANAL DISTRICT · MENTORS HUMAINS UNIQUEMENT</strong>
-                <p>Ce canal est réservé aux mentors du District {mentorDistrict === null ? "—" : String(mentorDistrict).padStart(2, "0")} dans cette salle. Aucun personnage simulé n'y sera ajouté ; le relais humain de la salle reste à connecter.</p>
-              </>
-            ) : (
-              <>
-                <strong>CANAL DISTRICT NON OUVERT EN LOCAL</strong>
-                <p>En Solo et Créatif, les conversations simulées sont réunies dans le canal Global. Le canal District est réservé aux mentors humains d'une même salle multijoueur.</p>
-              </>
-            )}
-          </div>
+          simulation.origin === "multijoueur" ? (
+            <HumanMentorChat session={multiplayerSession} channelName="district" />
+          ) : (
+            <div className="panem-live-chat-unavailable">
+              <strong>CANAL DISTRICT NON OUVERT EN LOCAL</strong>
+              <p>En Solo et Créatif, les conversations simulées sont réunies dans le canal Global. Le canal District est réservé aux mentors humains d'une même salle multijoueur.</p>
+            </div>
+          )
         )}
       </section>
     </section>
@@ -358,7 +532,7 @@ function PanemMonitorStandby({ view }: { view: "tributes" | "live" }) {
   );
 }
 
-export default function PanemGameMonitor({ view, simulation, mentorDistrict, onClose }: Props) {
+export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, onClose }: Props) {
   return (
     <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "Liaison instantanée nationale" : "Dossiers des tributs du district"}>
       <header className="panem-game-monitor-topbar">
@@ -368,7 +542,7 @@ export default function PanemGameMonitor({ view, simulation, mentorDistrict, onC
       {!simulation
         ? <PanemMonitorStandby view={view} />
         : view === "live"
-          ? <LiveArenaView simulation={simulation} mentorDistrict={mentorDistrict} />
+          ? <LiveArenaView simulation={simulation} mentorDistrict={mentorDistrict} multiplayerSession={multiplayerSession} />
           : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
     </section>
   );
