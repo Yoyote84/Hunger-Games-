@@ -22,10 +22,10 @@
   --terminal-base-height: 72px !important;
   --terminal-side-width: 100% !important;
   --terminal-side-gap: 0px !important;
-  --terminal-screen-height: min(
+  --terminal-screen-height: max(160px, min(
     calc((100vw - 28px) * .75),
     calc(100dvh - 400px)
-  ) !important;
+  )) !important;
   --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + (2 * var(--terminal-display-pad-x)) + (2 * var(--terminal-bezel-pad)) + 14px) !important;
   --terminal-display-height: calc(var(--terminal-screen-height) + var(--terminal-display-pad-top) + 23px + (2 * var(--terminal-bezel-pad)) + 10px) !important;
   width: min(100vw, 540px) !important;

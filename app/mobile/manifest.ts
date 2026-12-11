@@ -9,7 +9,7 @@ export default function mobileManifest(): MetadataRoute.Manifest {
     short_name: "Expiation",
     description: "L’Expiation : les Jeux de Panem, en mode portrait.",
     start_url: "/mobile",
-    scope: "/mobile/",
+    scope: "/mobile",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
     orientation: "portrait",

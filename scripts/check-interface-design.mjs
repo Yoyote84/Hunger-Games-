@@ -7,6 +7,9 @@ const mobileEntry = readFileSync("Mobile/Game.tsx", "utf8");
 const pcStyles = readFileSync("PC/pc.module.css", "utf8");
 const mobileStyles = readFileSync("Mobile/mobile.module.css", "utf8");
 const mobileManifest = readFileSync("app/mobile/manifest.ts", "utf8");
+const rootManifest = readFileSync("app/manifest.ts", "utf8");
+const pcManifest = readFileSync("app/pc/manifest.ts", "utf8");
+const pcLayout = readFileSync("app/pc/layout.tsx", "utf8");
 const mobileLayout = readFileSync("app/mobile/layout.tsx", "utf8");
 const arenaLaunchTerminal = readFileSync("components/panem/ArenaLaunchTerminal.tsx", "utf8");
 const model = readFileSync("lib/model.ts", "utf8");
@@ -1432,6 +1435,56 @@ if (!page.includes('edition === "mobile"') || !page.includes("hg-mobile-orientat
 }
 if (!dispatcher.includes('router.replace(mobileDevice ? "/mobile" : "/pc")')) {
   errors.push("L'accès principal doit router vers la bonne édition selon l'appareil.");
+}
+
+
+/* Les deux éditions ont leur manifeste installable, leur route et leur orientation dédiés. */
+if (!dispatcher.includes("/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)") ||
+    !dispatcher.includes("navigator.maxTouchPoints > 1") ||
+    !dispatcher.includes('router.replace(mobileDevice ? "/mobile" : "/pc")')) {
+  errors.push("La détection doit envoyer Android et les appareils tactiles mobiles vers l'édition portrait.");
+}
+if (!rootManifest.includes('orientation: "portrait"')) {
+  errors.push("L'application installée depuis l'entrée principale doit annoncer le mode portrait.");
+}
+if (!mobileManifest.includes('start_url: "/mobile"') ||
+    !mobileManifest.includes('scope: "/mobile"') ||
+    !mobileManifest.includes('orientation: "portrait"') ||
+    !mobileLayout.includes('manifest: "/mobile/manifest.webmanifest"')) {
+  errors.push("Le manifeste Mobile doit rester limité à /mobile et imposer le portrait.");
+}
+if (!pcLayout.includes('manifest: "/pc/manifest.webmanifest"') ||
+    !pcManifest.includes('start_url: "/pc"') ||
+    !pcManifest.includes('scope: "/pc"') ||
+    !pcManifest.includes('orientation: "any"')) {
+  errors.push("L'édition PC doit posséder son propre manifeste sans verrouillage portrait.");
+}
+if (!pcStyles.includes("max(160px, min(") ||
+    !pcStyles.includes("aspect-ratio: 4 / 3")) {
+  errors.push("Le cadre PC doit garder son ratio 4:3 même lorsque la fenêtre est basse.");
+}
+if (!mobileStyles.includes("max(160px, min(") ||
+    !mobileStyles.includes('> :not(.hg-mobile-orientation-lock)') ||
+    !mobileStyles.includes("visibility: hidden !important") ||
+    !mobileStyles.includes("hg-mobile-orientation-lock")) {
+  errors.push("L'édition Mobile doit garder un écran dimensionné et bloquer toute interface de jeu en paysage.");
+}
+
+/* Toutes les rubriques passent par la même coque Panem, sans écran alternatif. */
+const requiredChannels = [
+  "home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide",
+  "foundation", "districts", "tributes", "simulation", "multiplayer", "creative",
+  "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"
+];
+for (const channel of requiredChannels) {
+  if (!terminalShell.includes('"' + channel + '"')) {
+    errors.push("La coque Panem ne déclare pas la rubrique " + channel + ".");
+  }
+}
+if ((page.match(/<PanemTerminalShell/g) || []).length !== 1 ||
+    !terminalShell.includes('data-interface={activeChannel}') ||
+    !terminalShell.includes('" scene-interface scene-interface--" + activeChannel')) {
+  errors.push("Chaque rubrique doit rester dans la même coque, sans retour à une ancienne interface.");
 }
 
 if (errors.length > 0) {

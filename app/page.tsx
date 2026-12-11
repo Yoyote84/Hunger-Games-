@@ -7,7 +7,9 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    const mobileDevice = window.matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
+    const isMobileOS = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const mobileDevice = isMobileOS || window.matchMedia("(pointer: coarse) and (max-width: 900px)").matches;
     router.replace(mobileDevice ? "/mobile" : "/pc");
   }, [router]);
 
