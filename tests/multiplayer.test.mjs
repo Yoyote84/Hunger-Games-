@@ -13,7 +13,7 @@ const sponsorship = await read("../supabase/migrations/20261211053715_multiplaye
 const model = await read("../lib/model.ts");
 const sponsorLogic = await read("../lib/sponsorship.ts");
 const narrative = await read("../lib/narrative.ts");
-const chatMigration = await read("../supabase/migrations/20261211142500_multiplayer_human_chat.sql");
+const chatMigration = await read("../supabase/migrations/20261211143948_multiplayer_human_chat.sql");
 
 test("les salons séparent membres, rôles, mentors, demandes et portefeuilles", () => {
   for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests"]) {
