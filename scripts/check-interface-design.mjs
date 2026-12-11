@@ -664,7 +664,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 
 /* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
    les écrans de jeu activent ensuite leur propre habillage bleu. */
-if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
+if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-arena", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
     !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
