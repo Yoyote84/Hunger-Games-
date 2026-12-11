@@ -2922,7 +2922,7 @@ export default function Home() {
           <section className="content solo-district-roster creative-district-roster">
             <header className="solo-district-roster-heading">
               <div>
-                <span className="eyebrow">ATELIER CRÉATIF // REGISTRE DES PERSONNAGES</span>
+                <span className="eyebrow">ATELIER CRÉATIF</span>
                 <h1>Choisis les <em>districts.</em></h1>
               </div>
               <div className="solo-district-roster-actions">
