@@ -623,6 +623,29 @@ test("les douze biomes génèrent une carte procédurale stable avec six terrain
   }
 });
 
+test("les tributs vivants se déplacent à chaque tour sur des cases praticables", () => {
+  const tributes = makeTributes(18);
+  const random = seededRandom(20261211);
+  const before = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin: "solo" });
+  const previous = new Map(before.roster.map((entry) => [entry.tributeId, [entry.mapCellX, entry.mapCellY]]));
+  const next = advanceSimulation(before, tributes, random, new Date("2026-12-11T12:00:15.000Z"));
+  const moved = next.roster.filter((entry) => {
+    if (!entry.alive) return false;
+    const position = previous.get(entry.tributeId);
+    return position && (position[0] !== entry.mapCellX || position[1] !== entry.mapCellY);
+  });
+  const stillAlive = next.roster.filter((entry) => entry.alive);
+  assert.ok(moved.length >= Math.ceil(stillAlive.length * 0.75), "la majorité des survivants doit changer de position à chaque tour");
+  const occupied = new Set();
+  for (const entry of stillAlive) {
+    const key = entry.mapCellX + ":" + entry.mapCellY;
+    assert.ok(!occupied.has(key), "deux tributs ne doivent pas occuper la même case");
+    occupied.add(key);
+    const cell = next.arena.tacticalMap.cells[Number(entry.mapCellY) * next.arena.tacticalMap.width + Number(entry.mapCellX)];
+    assert.equal(cell?.passable, true);
+  }
+});
+
 test("les départs et les déplacements restent sur des cases praticables et distinctes", () => {
   const map = createArenaTacticalMap("foret_boreale", 98123);
   const spawns = getArenaSpawnPositions(map, 24);
