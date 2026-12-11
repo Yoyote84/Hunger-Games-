@@ -977,9 +977,9 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !terminalShell.includes("gameHardwareSide?: ReactNode") ||
     !terminalShell.includes("gameHardwareEnabled: boolean") ||
     !terminalShell.includes('gameHardwareEnabled ? " has-game-hardware"') ||
-    !terminalShell.includes("> .panem-computer-sidecar") ||
-    !terminalShell.includes("> .panem-computer-display") ||
-    !terminalShell.includes("> .panem-computer-base") ||
+    !sponsorHardwareStyles.includes("> .panem-computer-sidecar") ||
+    !sponsorHardwareStyles.includes("> .panem-computer-display") ||
+    !sponsorHardwareStyles.includes("> .panem-computer-base") ||
     !page.includes("gameHardwareEnabled={isSponsorHardwareActive}") ||
     !page.includes("sponsorPackageSlots") ||
     !page.includes("SponsorHardwareStatus") ||
