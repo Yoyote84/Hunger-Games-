@@ -1,4 +1,5 @@
 import { normalizeCustomEvents } from "./custom-events.ts";
+import { getItemProfile } from "./tribute-state.ts";
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
 
@@ -734,9 +735,10 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     for (const [key, value] of legacy) {
       const sponsor = key.startsWith("sponsor:");
       const itemId = sponsor ? key.slice(8) : key;
+      const profile = getItemProfile(itemId);
       migratedInventory.push({
-        itemId, label: itemId, category: sponsor ? "autre" : "materiau",
-        quantity: value.quantity, unitWeightKg: 0.4, source: value.source, acquiredAtSequence: 0
+        itemId, label: itemId, category: profile.category,
+        quantity: value.quantity, unitWeightKg: profile.weightKg, source: value.source, acquiredAtSequence: 0
       });
     }
     const rawNeeds = entry.needs && typeof entry.needs === "object" ? entry.needs as Partial<TributeNeeds> : {};

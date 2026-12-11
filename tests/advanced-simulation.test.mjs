@@ -146,3 +146,26 @@ test("une édition terminée est archivée comme chronologie complète et se rel
   assert.equal(parsed.completedEditions.length, 1);
   assert.equal(buildEditionChronicle(parsed.completedEditions[0].simulation).winnerName, "Ariane");
 });
+test("les anciennes sauvegardes convertissent les objets en piles pondérées sans perdre les quantités", () => {
+  const tributes = makeTributes();
+  const started = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 777
+  });
+  const legacy = {
+    ...started,
+    roster: started.roster.map((entry) => ({
+      tributeId: entry.tributeId,
+      alive: entry.alive,
+      condition: entry.condition,
+      kills: entry.kills,
+      resources: entry.tributeId === tributes[0].id ? ["apple", "apple"] : [],
+      sponsorItems: entry.tributeId === tributes[0].id ? ["burn_ointment"] : []
+    }))
+  };
+  const migrated = parseGame({ ...createInitialGame(), tributes, simulation: legacy }).simulation;
+  const inventory = migrated.roster[0].inventory;
+  assert.equal(inventory.find((item) => item.itemId === "apple")?.quantity, 2);
+  assert.equal(inventory.find((item) => item.itemId === "apple")?.unitWeightKg, 0.18);
+  assert.equal(inventory.find((item) => item.itemId === "burn_ointment")?.quantity, 1);
+  assert.equal(inventory.find((item) => item.itemId === "burn_ointment")?.category, "medecine");
+});
