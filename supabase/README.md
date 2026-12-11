@@ -10,12 +10,12 @@ Les migrations créent les salons, les membres, les rôles, les inscriptions de 
 
 ## 2. Variables d'environnement
 
-Dans Vercel → projet `hunger-games-multiplayer` → **Settings → Environment Variables**, ajoute pour Production, Preview et Development :
+Dans Cloudflare Dashboard → **Workers & Pages → Pages → hunger-games-multiplayer → Settings → Environment variables**, renseigne les variables de build de Production :
 
-- `NEXT_PUBLIC_SUPABASE_URL` : URL du projet Supabase. **Configurée dans Vercel Production, Preview et Development.**
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` : clé publique publishable. **Configurée dans Vercel Production, Preview et Development.**
+- `NEXT_PUBLIC_SUPABASE_URL` : URL du projet Supabase. **Configurée dans les variables de build de production Cloudflare Pages.**
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` : clé publique publishable. **Configurée dans les variables de build de production Cloudflare Pages.**
 
-Ajoute les mêmes variables dans un fichier local `.env.local` pour lancer le projet sur ton ordinateur. Redéploie ensuite le site. Les deux variables ont été créées et leur présence vérifiée le 9 décembre 2026. Un nouveau déploiement est nécessaire pour les prendre en compte.
+Ajoute les mêmes variables dans un fichier local `.env.local` pour lancer le projet sur ton ordinateur. Redéploie ensuite le site. Les deux variables doivent aussi être présentes dans `.env.local` pour le développement local. Tout changement des variables de build nécessite un nouveau déploiement Pages.
 
 **Ne renseigne jamais la clé `service_role` dans le navigateur, dans GitHub ou dans une variable `NEXT_PUBLIC_*`.** Le code client utilise uniquement la clé publique et les fonctions SQL protégées par RLS.
 

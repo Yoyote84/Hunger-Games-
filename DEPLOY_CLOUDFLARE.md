@@ -77,7 +77,7 @@ La CI vérifie TypeScript, les tests narratifs, les tests de finalisation et le 
 - [ ] Archive complète de fin de partie vérifiée.
 - [ ] Le lien distribué aux joueurs n'est remplacé qu'après ces tests.
 
-Ne pas supprimer Vercel ni le Worker `hunger-games` avant la validation complète. L'étape 6/6 reste ouverte jusque-là.
+Cloudflare Pages est l'unique cible de publication du site. Le Worker `hunger-games` reste une ressource distincte, non utilisée pour servir le site Pages. L'étape 6/6 reste ouverte jusqu'aux validations réelles.
 
 
 ## État de publication au 9 décembre 2026
