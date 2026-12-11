@@ -713,9 +713,11 @@ if (!page.includes("generateQuickSoloRoster(player, generatedCount)") ||
     !page.includes('onClick={() => navigateTo("creative-arena")}') ||
     !page.includes('activeTab === "creative-arena"') ||
     !page.includes("getSelectedCreativeTributes(game.creativeTributes)") ||
-    !page.includes("COMMENCER LES JEUX") ||
+    !page.includes("generateCreativeRoster(game.creativeTributes, generatedCount)") ||
+    !page.includes("creativeSimulation: next") ||
     !terminalShell.includes('"creative-arena"') ||
-    !soloCreativeStyles.includes(".creative-arena-selection-grid") ||
+    !soloCreativeStyles.includes(".district-module-tabs") ||
+    !soloCreativeStyles.includes(".district-reserve-grid") ||
     !soloCreativeStyles.includes("@media (orientation:landscape) and (max-height:560px)") ||
     !page.includes("recordEliminationInMemorial(memorial, nextSimulation")) {
   errors.push("La génération Solo, le registre Créatif et les règles de Commémoration ne sont pas correctement isolés.");
@@ -828,13 +830,14 @@ if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/pane
   errors.push("Les styles dédiés de l’arène doivent être chargés après les styles généraux du terminal.");
 }
 
-/* Accès au poste de contrôle réservé au Solo, menus historiques préservés. */
+/* Pré-lancement : Solo et Créatif partagent le même terminal, la même présentation et les mêmes choix. */
 const homeStart = page.indexOf('{activeTab === "home" && (');
 const homeEnd = page.indexOf('{activeTab === "rules" && (', homeStart);
 const homeMarkup = page.slice(homeStart, homeEnd);
 const dashboardStart = page.indexOf('{activeTab === "dashboard" && (');
 const dashboardEnd = page.indexOf('{activeTab === "foundation" && (', dashboardStart);
 const dashboardMarkup = page.slice(dashboardStart, dashboardEnd);
+const countOccurrences = (source, token) => source.split(token).length - 1;
 if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !homeMarkup.includes('navigateTo("arena-guide")') ||
     homeMarkup.includes('navigateTo("simulation")') ||
@@ -843,29 +846,48 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     dashboardMarkup.includes('navigateTo("simulation")') ||
     dashboardMarkup.includes("ARÈNE") ||
     !page.includes('<button className="button button-primary arena-entry-action" type="button" onClick={openArenaEntry}>') ||
-    page.includes('{hasPersonalSoloTribute && <button className="button button-primary arena-entry-action"') ||
-    page.includes("arenaEntryTransition") ||
-    page.includes("arenaEntryOverlay") ||
-    page.includes("arena-entry-transition") ||
-    !page.includes('screenOverlay={introOverlay}') ||
     !page.includes('function startArenaCountdown(generatedTributes: 23 | 47)') ||
-    !page.includes('src="/audio/arena/hunger-games-countdown.mp3"') ||
-    !page.includes("onEnded={finishArenaCountdown}") ||
-    !page.includes("launchSimulation(quickGeneratedCount)") ||
     !page.includes("function openArenaEntry()") ||
     !page.includes("setArenaPreflightOpen(true)") ||
-    !page.includes("(!simulation || arenaPreflightOpen)") ||
-    !page.includes('"Menu du format de l’arène"') ||
-    !page.includes('className="panem-os-panel panem-home-panel"') ||
-    !page.includes('className="panem-os-panel panem-home-panel arena-launch-selection-panel"') ||
-    !page.includes('className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel" : "panel-card simulation-launch-card"}') ||
-    !page.includes("arena-roster-choice") ||
-    !page.includes("<strong>23 TRIBUTS</strong>") ||
-    !page.includes("<strong>47 TRIBUTS</strong>")) {
-  errors.push("Les menus d’origine doivent rester intacts et le lancement Solo doit passer par le terminal audio avec compte synchronisé.");
+    !page.includes('const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;')) {
+  errors.push("Les menus principaux et l'entrée Solo dans le terminal de départ doivent rester présents.");
 }
-if (page.includes("soloArenaBiomeId") || page.includes("arena-biome-select-grid") || page.includes("arenaBiomeId") || arenaStyles.includes(".arena-biome-select-grid")) {
-  errors.push("Le biome de l’arène doit rester tiré automatiquement parmi les douze environnements, sans sélection manuelle.");
+if (countOccurrences(page, "<ArenaLaunchTerminalContents") !== 2 ||
+    !page.includes('import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";') ||
+    countOccurrences(page, 'onBack={navigateBack}') !== 2 ||
+    countOccurrences(page, 'optionsLabel="Choisir le nombre de tributs"') !== 2 ||
+    countOccurrences(page, 'label: "24 TRIBUTS AU TOTAL"') !== 2 ||
+    countOccurrences(page, 'label: "48 TRIBUTS AU TOTAL"') !== 2 ||
+    !page.includes('id: "solo-24"') ||
+    !page.includes('id: "solo-48"') ||
+    !page.includes('id: "creative-24"') ||
+    !page.includes('id: "creative-48"')) {
+  errors.push("Solo et Créatif doivent afficher exactement les deux mêmes choix de départ, avec le même retour.");
+}
+for (const token of [
+  'src="/audio/arena/hunger-games-countdown.mp3"',
+  'className="arena-countdown-fullscreen"',
+  'className="arena-countdown-stage"',
+  'className="arena-countdown-dial"',
+  'className="arena-countdown-reveal"',
+  'className="arena-countdown-reveal-video"',
+  'className="arena-format-return"',
+  'onEnded={onAudioEnded}'
+]) {
+  if (!arenaLaunchTerminal.includes(token)) errors.push("Le terminal de lancement partagé est incomplet : " + token + ".");
+}
+if (arenaLaunchTerminal.includes("createdTributes") ||
+    arenaLaunchTerminal.includes("createdSummary") ||
+    arenaLaunchTerminal.includes("formatSummary") ||
+    arenaLaunchTerminal.includes("creative-tribute-menu")) {
+  errors.push("Le terminal commun ne doit pas ajouter de ligne ou de commande réservée au Créatif.");
+}
+if (!page.includes('className={isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio"}') ||
+    !page.includes('className="content arena-live-studio arena-format-terminal-view"') ||
+    !page.includes('className="simulation-preflight arena-format-terminal-layout"') ||
+    !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view") ||
+    !arenaStyles.includes(".arena-format-terminal-view .simulation-preflight")) {
+  errors.push("Les deux modes doivent occuper la même surface CRT pour la préparation de l'arène.");
 }
 for (const token of [
   ".arena-launch-selection-panel",
@@ -880,61 +902,24 @@ for (const token of [
 if (!existsSync("public/audio/arena/hunger-games-countdown.mp3")) {
   errors.push("Le fichier audio de départ des Jeux est absent du dépôt.");
 }
-if (!page.includes('const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;') ||
-    !page.includes('arena-live-studio arena-format-terminal-view') ||
-    !page.includes('simulation-preflight arena-format-terminal-layout') ||
-    !page.includes('{!isArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
-    !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view") ||
-    !arenaStyles.includes(".arena-format-terminal-view .simulation-preflight") ||
-    !arenaStyles.includes("background:transparent !important")) {
-  errors.push("L’entrée Solo de l’arène doit afficher uniquement le terminal de choix 23/47, sans bandeau de régie ni panneau de déroulement.");
-}
-
-if (page.includes("PANEM&gt;") ||
-    page.includes("SÉLECTIONNE 23 OU 47 TRIBUTS") ||
-    !page.includes('className="arena-countdown-fullscreen"') ||
-    !page.includes('className="arena-countdown-dial"') ||
-    !page.includes('className="arena-countdown-reveal"') ||
-    page.includes('className="arena-format-return arena-format-return--overlay"') ||
-    !arenaStyles.includes(".arena-countdown-fullscreen") ||
-    !arenaStyles.includes(".arena-countdown-reading strong") ||
-    !arenaStyles.includes(".arena-countdown-reveal-video") ||
-    !arenaStyles.includes("@keyframes arena-countdown-tick") ||
-    !arenaStyles.includes("@keyframes arena-image-reveal")) {
-  errors.push("Le choix Solo ouvre un chronomètre plein écran lisible, puis révèle l’image de l’arène à zéro, sans bouton retour.");
-}
-
-if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
-    !page.includes('className="panem-os-panel panem-home-panel"') ||
-    !page.includes('className="panem-os-panel panem-home-panel arena-launch-selection-panel"') ||
-    !page.includes('className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel" : "panel-card simulation-launch-card"}') ||
-    !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view {\n  display:contents !important;") ||
-    !arenaStyles.includes(".simulation-preflight {\n  display:contents !important;")) {
-  errors.push("Le menu 23/47 doit occuper directement la vitre, avec la structure et le positionnement du menu d’accueil.");
-}
-
-if (!page.includes('className="arena-format-return"') ||
-    !page.includes('>← RETOUR</button>') ||
-    page.includes('className="arena-format-return arena-format-return--overlay"') ||
-    !terminalGameStyles.includes("font-size:clamp(14px,1.1vw,18px)") ||
-    !arenaStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
-  errors.push("Le choix garde RETOUR avant le compte à rebours, le masque ensuite et partage une typographie lisible avec l’accueil.");
-}
-
 if (!page.includes("Math.ceil(50 - elapsed)") ||
-    !page.includes("setArenaCountdownStatus(\"playing\")") ||
-    !page.includes("setArenaCountdownStatus(\"error\")") ||
-    !page.includes("generatedTributesOverride ?? quickGeneratedCount")) {
-  errors.push("Le compte 50 → 0 doit suivre la lecture du MP3 et générer la taille de roster sélectionnée.");
+    !page.includes('setArenaCountdownStatus("playing")') ||
+    !page.includes('setArenaCountdownStatus("error")') ||
+    !page.includes("generatedTributesOverride ?? quickGeneratedCount") ||
+    !page.includes("function beginArenaCountdown") ||
+    !page.includes("function finishArenaCountdown") ||
+    !page.includes("startCreativeArenaCountdown(24)") ||
+    !page.includes("startCreativeArenaCountdown(48)") ||
+    page.includes("startCreativeArenaCountdown(null)")) {
+  errors.push("Le compte à rebours audio doit synchroniser les mêmes 50 secondes et les mêmes deux formats avant le lancement.");
 }
-
 const offlineSimulation = readFileSync("lib/offline-simulation.ts", "utf8");
 if (page.includes('className="arena-format-return arena-format-return--overlay"') || page.includes("arena-format-return--overlay")) {
   errors.push("Le bouton Retour doit être absent du compte à rebours plein écran.");
 }
 if (!page.includes("function openHungerGamesProgram()") ||
     !page.includes("simulationNavigationLockedRef.current = isSimulationNavigationLocked") ||
-    !page.includes("simulationNavigationLockedRef.current && activeTabRef.current === \"simulation\"") ||
+    !page.includes('simulationNavigationLockedRef.current && currentTab === "simulation" && nextTab !== "simulation"') ||
     !page.includes("function advanceGame(scheduledAt?: Date)") ||
     !page.includes("keepSoloSimulation")) {
   errors.push("Le direct Solo doit être verrouillé, sauvegardé et repris depuis HUNGER GAMES.");
@@ -1129,19 +1114,21 @@ if (!page.includes("getAvailableSponsorGifts(simulation, mentorDistrict)") ||
 }
 
 
-/* The Creative arena entry must use only the saved Creative roster, never a generated Solo roster. */
+/* Le départ Créatif utilise uniquement les fiches créées retenues et complète le format choisi. */
 for (const token of [
-  "ENTRÉE DANS L’ARÈNE",
-  "COMMENCER LES JEUX",
-  "Seuls les personnages créés et retenus",
+  'activeTab === "creative-arena"',
   "getSelectedCreativeTributes(game.creativeTributes)",
-  "creative-arena-selection-grid"
+  "generateCreativeRoster(game.creativeTributes, generatedCount)",
+  "startCreativeArenaCountdown(24)",
+  "startCreativeArenaCountdown(48)",
+  'origin: "creative"',
+  "creativeSimulation: next"
 ]) {
-  if (!page.includes(token)) errors.push("Parcours Créatif incomplet : " + token + ".");
+  if (!page.includes(token)) errors.push("Lancement Créatif à partir de son registre indépendant incomplet : " + token + ".");
 }
 if (!rosterModesTests.includes("ne retient que les tributs créés, nommés et cochés") ||
     !rosterModesTests.includes("sans tributs générés")) {
-  errors.push("Les tests doivent garantir que le mode Créatif lance exclusivement ses propres tributs enregistrés.");
+  errors.push("Les tests doivent garantir que le mode Créatif part exclusivement de ses propres personnages enregistrés.");
 }
 
 
@@ -1170,7 +1157,7 @@ if (!hardwareStyles.includes(".panem-terminal-station.is-game-interface .solo-di
 }
 
 
-/* Creative archives and 24/48 terminal sizing are isolated from Solo records. */
+/* Le registre et la réserve Créatifs gardent leurs propres fiches, dans les composants de dossier partagés. */
 for (const token of [
   "REGISTRE ↗",
   "RÉSERVE (",
@@ -1181,25 +1168,21 @@ for (const token of [
   "METTRE EN RÉSERVE",
   "RÉINTÉGRER",
   "generateCreativeRoster",
-  "creativeArenaGeneratedCount",
-  "24 PARTICIPANTS AU TOTAL",
-  "48 PARTICIPANTS AU TOTAL",
-  "COMMENCER LES JEUX",
-  "creative-arena-created-grid"
+  "creative-24",
+  "creative-48"
 ]) {
-  if (!page.includes(token)) errors.push("Parcours Créatif registre/réserve/terminal incomplet : " + token + ".");
+  if (!page.includes(token)) errors.push("Le parcours registre/réserve Créatif est incomplet : " + token + ".");
 }
 if (!rosterModesTests.includes("quatre tributs Créatifs retenus donnent 20 adversaires pour un total de 24") ||
     !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48") ||
     !rosterModesTests.includes("le générateur Créatif exclut la réserve")) {
-  errors.push("Le moteur doit garder les tailles d'arène Créatives à 24 ou 48, sans inclure la réserve.");
+  errors.push("Le moteur Créatif doit respecter les formats 24/48 et exclure les fiches en réserve.");
 }
-if (!soloCreativeStyles.includes(".creative-record-station") ||
-    !soloCreativeStyles.includes(".creative-arena-created-grid")) {
-  errors.push("Registre/Réserve et terminal de noms Créatifs doivent disposer d'une présentation dédiée.");
+if (!soloCreativeStyles.includes(".district-module-tabs") ||
+    !soloCreativeStyles.includes(".district-reserve-grid") ||
+    !page.includes('className="content district-broadcast-station district-tribute-dossier"')) {
+  errors.push("Le registre et la réserve Créatifs doivent réutiliser la présentation commune des dossiers.");
 }
-
-
 
 
 /* Solo et Créatif utilisent le même terminal de départ et le même compte à rebours audio. */
@@ -1221,7 +1204,6 @@ for (const token of [
   "startArenaCountdown(47)",
   "startCreativeArenaCountdown(24)",
   "startCreativeArenaCountdown(48)",
-  "startCreativeArenaCountdown(null)",
   "function beginArenaCountdown",
   "function finishArenaCountdown",
   'pendingLaunch.kind !== "creative"',
@@ -1230,9 +1212,8 @@ for (const token of [
 ]) {
   if (!page.includes(token)) errors.push("Le compte à rebours commun Solo/Créatif est incomplet : " + token + ".");
 }
-if (!page.includes("creative-tribute-menu-choice") ||
-    !arenaStyles.includes(".creative-tribute-menu .creative-tribute-menu-choice[aria-pressed=\"true\"]")) {
-  errors.push("La sélection des personnages Créatifs doit conserver un état retenu visible dans le terminal.");
+if (page.includes("createdSummary=") || page.includes("createdTributes=") || page.includes("formatSummary=")) {
+  errors.push("Le terminal Créatif ne doit pas ajouter de contenu qui n'existe pas dans le terminal Solo.");
 }
 for (const token of [
   'className="content district-broadcast-station district-tribute-dossier"',
@@ -1248,6 +1229,7 @@ if (page.includes("creativeArenaLimit") ||
     page.includes("creativeArenaEffectiveLimit") ||
     page.includes("creativeArenaGeneratedCount") ||
     page.includes("creative-arena-solo-clone") ||
+    page.includes("startCreativeArenaCountdown(null)") ||
     soloCreativeStyles.includes(".creative-record-station")) {
   errors.push("Le Créatif ne doit pas conserver de format de lancement ou d'interface d'archives distincts du Solo.");
 }
