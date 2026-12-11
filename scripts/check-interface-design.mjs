@@ -991,13 +991,13 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !page.includes("SponsorHardwareStatus") ||
     !page.includes("SponsorHardwarePreparationRail") ||
     !page.includes("selectedSponsorGiftAvailable") ||
-    !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))") ||
+    !page.includes("setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null))") ||
     !page.includes("function activateSponsorSlot(slot: number, giftId: string)") ||
     page.includes("updateSponsorPackageSlot")) {
   errors.push("La coque PC doit afficher les trois comptes et huit touches CRT qui sélectionnent directement leur colis.");
 }
 for (const token of [
-  "Huit écrans des colis sponsors",
+  "Colis sponsors actuellement finançables",
   "SPONSOR_HARDWARE_SLOT_COUNT = 8",
   "SponsorGiftArtwork",
   "affordableGifts.slice",
