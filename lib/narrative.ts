@@ -14,6 +14,7 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
+import { getArenaSpawnPositions, moveArenaTribute } from "./arena-map.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
@@ -297,19 +298,11 @@ export function startSimulation(
   const memorialEligibleTributeIds = origin === "solo"
     ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
     : [];
-  const arena = generateArena(random, now, weatherEnabled);
-  const roster: SimulatedTribute[] = namedTributes.map((tribute, index) => {
-    const angle = index * 2.399963;
-    return {
-      tributeId: tribute.id,
-      alive: true,
-      condition: "indemne",
-      kills: 0,
-      resources: [],
-      sponsorItems: [],
-      mapX: 50 + Math.cos(angle) * 38,
-      mapY: 50 + Math.sin(angle) * 32
-    };
+  const arena=generateArena(random,now,weatherEnabled);
+  const spawns=getArenaSpawnPositions(arena.tacticalMap,namedTributes.length);
+  const roster:SimulatedTribute[]=namedTributes.map((tribute,index)=>{
+    const pos=spawns[index]??{x:Math.floor(arena.tacticalMap.width/2),y:Math.floor(arena.tacticalMap.height/2)};
+    return{tributeId:tribute.id,alive:true,condition:"indemne",kills:0,resources:[],sponsorItems:[],mapCellX:pos.x,mapCellY:pos.y,mapX:pos.x/Math.max(1,arena.tacticalMap.width-1)*100,mapY:pos.y/Math.max(1,arena.tacticalMap.height-1)*100};
   });
   const prologue: SimulationEventLog = {
     id: createId(),
@@ -418,17 +411,17 @@ export function advanceSimulation(
     outcome = "ressource";
   }
 
-  // Déplacement discret synchronisé sur chaque événement : aucun mouvement artificiel entre deux étapes.
-  // La carte interpole ensuite ces positions avec un léger retard pour conserver un effet de suivi.
-  for (const entry of roster) {
-    if (!entry.alive) continue;
-    const seed = entry.tributeId.split("").reduce((value, character) => value * 31 + character.charCodeAt(0), 7);
-    const step = (current.sequence + 1) * 0.63 + (Math.abs(seed) % 997) * 0.017;
-    const mapX = Number.isFinite(entry.mapX) ? Number(entry.mapX) : 50;
-    const mapY = Number.isFinite(entry.mapY) ? Number(entry.mapY) : 50;
-    entry.mapX = Math.min(95, Math.max(5, mapX + Math.sin(step) * 3.2 + Math.cos(step * 0.37) * 1.1));
-    entry.mapY = Math.min(92, Math.max(8, mapY + Math.cos(step * 0.83) * 2.8 + Math.sin(step * 0.41) * 1.3));
-  }
+  // Les tributs concernés se déplacent sur les cases praticables et évitent les obstacles.
+  const moveEntry=(entry:SimulatedTribute|undefined)=>{
+    if(!entry?.alive)return;
+    const width=current.arena.tacticalMap.width,height=current.arena.tacticalMap.height;
+    const from={x:Number(entry.mapCellX??Math.round(Number(entry.mapX??50)/100*(width-1))),y:Number(entry.mapCellY??Math.round(Number(entry.mapY??50)/100*(height-1)))};
+    const occupied=roster.filter(other=>other.alive&&other.tributeId!==entry.tributeId).map(other=>({x:Number(other.mapCellX??Math.round(Number(other.mapX??50)/100*(width-1))),y:Number(other.mapCellY??Math.round(Number(other.mapY??50)/100*(height-1)))}));
+    const pos=moveArenaTribute(current.arena.tacticalMap,from,random,occupied);
+    entry.mapCellX=pos.x;entry.mapCellY=pos.y;entry.mapX=pos.x/Math.max(1,width-1)*100;entry.mapY=pos.y/Math.max(1,height-1)*100;
+  };
+  moveEntry(actorEntry);
+  if(targetEntry&&targetEntry.tributeId!==actorEntry?.tributeId)moveEntry(targetEntry);
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
   const targetName = target ? tributes.find((item) => item.id === target.tributeId)?.name ?? "un autre tribut" : undefined;

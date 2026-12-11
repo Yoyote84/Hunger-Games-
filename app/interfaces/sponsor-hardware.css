@@ -3971,3 +3971,239 @@
     padding: 3px 8px;
   }
 }
+
+/* Le moniteur rend maintenant chaque case de la carte tactique enregistrée. */
+.panem-terminal-station .panem-live-map { background:#18271d; }
+.panem-terminal-station .panem-live-map svg rect { shape-rendering:crispEdges; }
+
+
+/* LIN — conversation locale et état de veille du terminal Panem. */
+.panem-terminal-station .panem-live-feed-heading {
+  min-height: 28px;
+  height: auto;
+  align-items: center;
+}
+.panem-terminal-station .panem-live-feed-heading > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.panem-terminal-station .panem-live-feed-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+.panem-terminal-station .panem-live-feed-tabs button {
+  min-width: 0;
+  min-height: 24px;
+  padding: 3px 6px;
+  border: 1px solid rgba(167,190,135,.38);
+  background: rgba(26,42,28,.8);
+  color: #b7c69e;
+  font: 700 6px "Courier New",monospace;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.panem-terminal-station .panem-live-feed-tabs button.is-active {
+  border-color: #d6b36f;
+  background: rgba(130,100,49,.24);
+  color: #f0d99f;
+}
+.panem-terminal-station .panem-live-chat {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 6px 6px;
+  overflow: hidden;
+}
+.panem-terminal-station .panem-live-chat-disclaimer {
+  color: #d2b776;
+  font: 700 6px/1.35 "Courier New",monospace;
+  letter-spacing: .06em;
+}
+.panem-terminal-station .panem-live-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+}
+.panem-terminal-station .panem-live-chat-message {
+  display: grid;
+  gap: 2px;
+  max-width: 94%;
+  padding: 5px 7px;
+  border: 1px solid rgba(167,190,135,.2);
+  background: rgba(25,41,27,.7);
+}
+.panem-terminal-station .panem-live-chat-message.is-player {
+  align-self: end;
+  border-color: rgba(214,179,111,.42);
+  background: rgba(94,71,36,.2);
+}
+.panem-terminal-station .panem-live-chat-author {
+  color: #d6b978;
+  font: 700 6px/1.3 "Courier New",monospace;
+  letter-spacing: .06em;
+}
+.panem-terminal-station .panem-live-chat-message p {
+  margin: 0;
+  color: #d2ddc0;
+  font: 7px/1.4 "Courier New",monospace;
+  overflow-wrap: anywhere;
+}
+.panem-terminal-station .panem-live-chat-compose {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.panem-terminal-station .panem-live-chat-compose-label {
+  color: #93a47e;
+  font: 700 5px/1.2 "Courier New",monospace;
+  letter-spacing: .08em;
+}
+.panem-terminal-station .panem-live-chat-compose > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 4px;
+  min-width: 0;
+}
+.panem-terminal-station .panem-live-chat-compose input {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 1px solid rgba(167,190,135,.34);
+  border-radius: 0;
+  background: #0b130d;
+  color: #e4e6d3;
+  font: 7px "Courier New",monospace;
+}
+.panem-terminal-station .panem-live-chat-compose button {
+  min-width: 52px;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 1px solid #aa8b55;
+  background: #473b25;
+  color: #f0d99f;
+  font: 700 6px "Courier New",monospace;
+}
+.panem-terminal-station .panem-live-chat-compose button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.panem-terminal-station .panem-live-chat-empty,
+.panem-terminal-station .panem-live-chat-unavailable {
+  align-self: center;
+  justify-self: center;
+  max-width: 52em;
+  padding: 8px;
+  color: #bbc8a8;
+  font: 7px/1.5 "Courier New",monospace;
+  text-align: center;
+}
+.panem-terminal-station .panem-live-chat-unavailable strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #d8bd7d;
+  font-size: 7px;
+}
+.panem-terminal-station .panem-live-chat-unavailable p {
+  margin: 0;
+}
+.panem-terminal-station .panem-monitor-standby {
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: #bdc9a9;
+  text-align: center;
+  background:
+    linear-gradient(rgba(18,39,28,.88),rgba(8,18,12,.96)),
+    repeating-linear-gradient(0deg,transparent 0 3px,rgba(174,194,144,.06) 4px);
+}
+.panem-terminal-station .panem-monitor-standby h2 {
+  margin: 0;
+  color: #e1d0a6;
+  font: 700 13px/1.35 "Courier New",monospace;
+  letter-spacing: .1em;
+}
+.panem-terminal-station .panem-monitor-standby-signal {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c8b47b;
+  font: 700 8px "Courier New",monospace;
+  letter-spacing: .14em;
+}
+.panem-terminal-station .panem-monitor-standby-signal i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b18f54;
+  box-shadow: 0 0 8px rgba(209,171,96,.55);
+}
+.panem-terminal-station .panem-monitor-standby p {
+  max-width: 34em;
+  margin: 0;
+  color: #b7c69e;
+  font: 8px/1.55 "Courier New",monospace;
+}
+.panem-terminal-station .panem-monitor-standby small {
+  color: #788b68;
+  font: 6px "Courier New",monospace;
+  letter-spacing: .12em;
+}
+
+@media (max-width:760px) {
+  .panem-terminal-station .panem-live-feed-heading {
+    flex-wrap: wrap;
+    min-height: 34px;
+    padding-block: 3px;
+  }
+  .panem-terminal-station .panem-live-feed-tabs button {
+    min-height: 28px;
+    padding-inline: 5px;
+    font-size: 5px;
+  }
+  .panem-terminal-station .panem-live-chat {
+    padding: 3px;
+    gap: 3px;
+  }
+  .panem-terminal-station .panem-live-chat-message p,
+  .panem-terminal-station .panem-live-chat-unavailable {
+    font-size: 6px;
+  }
+  .panem-terminal-station .panem-monitor-standby {
+    gap: 7px;
+    padding: 10px;
+  }
+  .panem-terminal-station .panem-monitor-standby h2 { font-size: 9px; }
+}
+@media (pointer:coarse) {
+  .panem-terminal-station .panem-live-feed-tabs button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .panem-terminal-station .panem-live-chat-compose input,
+  .panem-terminal-station .panem-live-chat-compose button {
+    min-height: 44px;
+  }
+}
+
+
+.panem-terminal-station .panem-live-chat-error {
+  margin: 0;
+  padding: 3px 5px;
+  border-left: 2px solid #b87558;
+  background: rgba(111,44,32,.16);
+  color: #e2a38d;
+  font: 6px/1.35 "Courier New",monospace;
+}

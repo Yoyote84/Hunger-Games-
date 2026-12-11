@@ -1,3 +1,5 @@
+import { createArenaTacticalMap } from "./arena-map.ts";
+
 import type {
   ArenaBiomeId,
   ArenaHazard,
@@ -294,7 +296,7 @@ export function generateArena(random: RandomSource = Math.random, now = new Date
     weatherHistory: weatherEnabled ? [{ day: 1, weather }] : [],
     generatedAt: now.toISOString(),
     resources: createResources(biome, random),
-    hazards: createHazards(biome, random)
+    hazards: createHazards(biome, random), tacticalMap:createArenaTacticalMap(biome.id,Math.floor(safeRandom(random)*4294967295))
   };
 }
 

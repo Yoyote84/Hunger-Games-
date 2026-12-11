@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
+import { createArenaTacticalMap, getArenaSpawnPositions, moveArenaTribute } from "../lib/arena-map.ts";
+import { buildMentorOpeningMessages, createMentorProfiles, createMentorReply } from "../lib/mentor-dialogue.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
@@ -607,4 +609,133 @@ test("modifier un personnage joueur met à jour son slot sans créer de doublon"
   assert.equal(updated.tributes.length, initial.tributes.length);
   assert.equal(updated.tributes.filter((entry) => entry.id === "player-edit").length, 1);
   assert.equal(updated.tributes.find((entry) => entry.id === "player-edit")?.name, "Après");
+});
+
+test("les douze biomes génèrent une carte procédurale stable avec six terrains", () => {
+  for (const biome of BIOME_LIBRARY) {
+    const first = createArenaTacticalMap(biome.id, 123456);
+    const second = createArenaTacticalMap(biome.id, 123456);
+    assert.deepEqual(first, second, "une graine identique doit restituer la même arène");
+    assert.equal(first.cells.length, first.width * first.height);
+    assert.equal(first.terrainTypes.length, 6);
+    assert.ok(first.cells.some(cell => !cell.passable), "la carte doit comporter des obstacles");
+    assert.ok(first.cells.some(cell => cell.passable), "la carte doit comporter des passages");
+  }
+});
+
+test("les départs et les déplacements restent sur des cases praticables et distinctes", () => {
+  const map = createArenaTacticalMap("foret_boreale", 98123);
+  const spawns = getArenaSpawnPositions(map, 24);
+  assert.equal(spawns.length, 24);
+  assert.equal(new Set(spawns.map(point => point.x + ":" + point.y)).size, 24);
+  assert.ok(spawns.every(point => map.cells[point.y * map.width + point.x].passable));
+  const destination = moveArenaTribute(map, spawns[0], () => 0.7, spawns.slice(1));
+  assert.ok(map.cells[destination.y * map.width + destination.x].passable);
+});
+
+test("une nouvelle partie place chaque tribut sur une case de la carte sauvegardée", () => {
+  const simulation = startSimulation(makeTributes(18), new Date("2026-12-11T12:00:00.000Z"), seededRandom(702), true, { origin: "solo" });
+  assert.equal(simulation.arena.tacticalMap.cells.length, simulation.arena.tacticalMap.width * simulation.arena.tacticalMap.height);
+  assert.equal(simulation.arena.tacticalMap.terrainTypes.length, 6);
+  for (const entry of simulation.roster) {
+    assert.ok(Number.isInteger(entry.mapCellX) && Number.isInteger(entry.mapCellY));
+    const cell = simulation.arena.tacticalMap.cells[Number(entry.mapCellY) * simulation.arena.tacticalMap.width + Number(entry.mapCellX)];
+    assert.equal(cell?.passable, true);
+  }
+});
+
+
+test("les terrains déclarés infranchissables ne deviennent jamais des passages aléatoires", () => {
+  const obstacles = new Set(["cliff", "deep_water", "crevasse", "lava", "crack", "building", "wall", "pond", "sea", "brine"]);
+  for (const biome of BIOME_LIBRARY) {
+    const map = createArenaTacticalMap(biome.id, 67891);
+    assert.ok(map.cells.filter(cell => obstacles.has(cell.terrain)).every(cell => !cell.passable));
+  }
+});
+
+test("un tribut ne coupe pas un angle entre deux obstacles en diagonale", () => {
+  const width = 20;
+  const height = 12;
+  const cells = Array.from({ length: width * height }, (_, index) => ({
+    x: index % width,
+    y: Math.floor(index / width),
+    terrain: "cliff",
+    elevation: 50,
+    passable: false,
+    movementCost: 9
+  }));
+  const open = (x, y) => { cells[y * width + x] = { x, y, terrain: "path", elevation: 0, passable: true, movementCost: 1 }; };
+  open(0, 0);
+  open(1, 1);
+  const map = { seed: 1, width, height, cells, terrainTypes: ["path", "cliff"] };
+  const destination = moveArenaTribute(map, { x: 0, y: 0 }, () => 0);
+  assert.equal(destination.x, 0);
+  assert.equal(destination.y, 0);
+});
+
+
+test("les mentors simulés ont des profils variés et un âge compris entre 18 et 35 ans", () => {
+  const simulation = startSimulation(makeTributes(12), new Date("2026-12-11T12:00:00.000Z"), seededRandom(42), true, {
+    origin: "solo",
+    memorialEligibleTributeIds: ["tribute-1"]
+  });
+  const profiles = createMentorProfiles(simulation, 1);
+  assert.equal(profiles.length, 11);
+  assert.ok(profiles.every(profile => profile.age >= 18 && profile.age <= 35));
+  assert.equal(new Set(profiles.map(profile => profile.name)).size, profiles.length);
+  assert.ok(new Set(profiles.map(profile => profile.voice)).size >= 8);
+  assert.ok(profiles.every(profile => profile.district !== 1));
+  assert.ok(profiles.every(profile => profile.background && profile.temperament && profile.experienceYears >= 0));
+});
+
+test("le moteur de mentor ne crée aucun personnage simulé en multijoueur", () => {
+  const simulation = startSimulation(makeTributes(12), new Date("2026-12-11T12:00:00.000Z"), seededRandom(43), true, {
+    origin: "multijoueur"
+  });
+  assert.deepEqual(createMentorProfiles(simulation, 1), []);
+  assert.deepEqual(buildMentorOpeningMessages([], simulation), []);
+  assert.equal(createMentorReply([], "Bonjour", simulation, 1), null);
+});
+
+test("le chat local répond aux intentions à partir du biome et des événements courants", () => {
+  const simulation = startSimulation(makeTributes(12), new Date("2026-12-11T12:00:00.000Z"), seededRandom(44), true, {
+    origin: "creative"
+  });
+  const profiles = createMentorProfiles(simulation, 1);
+  const reply = createMentorReply(profiles, "Peux-tu regarder la carte et les terrains ?", simulation, 4);
+  assert.ok(reply);
+  assert.equal(reply.kind, "mentor");
+  assert.ok(profiles.some(profile => profile.name === reply.author));
+  assert.match(reply.text, /carte|grille|case|terrain/i);
+});
+
+
+test("les anciennes sauvegardes recalibrent leurs positions sur des cases praticables", () => {
+  const tributes = makeTributes(6);
+  const simulation = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), seededRandom(45), true, {
+    origin: "solo",
+    memorialEligibleTributeIds: [tributes[0].id]
+  });
+  const legacy = JSON.parse(JSON.stringify({ ...createInitialGame(), tributes, simulation }));
+  const obstacle = legacy.simulation.arena.tacticalMap.cells.find(cell => !cell.passable);
+  assert.ok(obstacle);
+  legacy.simulation.roster[0].mapX = obstacle.x / (legacy.simulation.arena.tacticalMap.width - 1) * 100;
+  legacy.simulation.roster[0].mapY = obstacle.y / (legacy.simulation.arena.tacticalMap.height - 1) * 100;
+  delete legacy.simulation.roster[0].mapCellX;
+  delete legacy.simulation.roster[0].mapCellY;
+  const restored = parseGame(legacy).simulation;
+  assert.ok(restored);
+  const entry = restored.roster[0];
+  const cell = restored.arena.tacticalMap.cells[entry.mapCellY * restored.arena.tacticalMap.width + entry.mapCellX];
+  assert.equal(cell.passable, true);
+});
+
+test("une carte sauvegardée entièrement bloquée est régénérée plutôt que de piéger les tributs", () => {
+  const tributes = makeTributes(4);
+  const simulation = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), seededRandom(46), true, { origin: "solo" });
+  const legacy = JSON.parse(JSON.stringify({ ...createInitialGame(), tributes, simulation }));
+  legacy.simulation.arena.tacticalMap.cells.forEach(cell => { cell.passable = false; });
+  const restored = parseGame(legacy).simulation;
+  assert.ok(restored);
+  assert.ok(restored.arena.tacticalMap.cells.some(cell => cell.passable));
 });

@@ -2112,19 +2112,21 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     : activeTab === "simulation" ? game.simulation : null;
   const gameMonitorAvailable = Boolean(gameMonitorSimulation && !arenaPreflightOpen &&
     (activeTab === "simulation" || activeTab === "creative-simulation"));
+  useEffect(() => { if (gameMonitorAvailable && gameMonitorView === null) setGameMonitorView("live"); }, [gameMonitorSimulation?.id, gameMonitorAvailable]);
   const soloMentorTributeId = gameMonitorSimulation?.memorialEligibleTributeIds[0];
   const soloMentorDistrict = gameMonitorSimulation?.origin === "solo"
     ? gameMonitorSimulation.participantTributes.find((tribute) => tribute.id === soloMentorTributeId)?.district
       ?? gameMonitorSimulation.participantTributes[0]?.district
     : null;
   const gameMonitorDistrict = multiplayerSession?.mentorDistrict ?? mentorDistrict ?? soloMentorDistrict ?? null;
-  const gameMonitorOverlay = gameMonitorView && gameMonitorAvailable && gameMonitorSimulation && computerPoweredOn && !introVisible
+  const gameMonitorOverlay = gameMonitorView && computerPoweredOn && !introVisible
     ? (
       <PanemGameMonitor
-        key={gameMonitorSimulation.id + ":" + gameMonitorView}
+        key={(gameMonitorAvailable ? gameMonitorSimulation?.id : "veille") + ":" + gameMonitorView}
         view={gameMonitorView}
-        simulation={gameMonitorSimulation}
+        simulation={gameMonitorAvailable ? gameMonitorSimulation : null}
         mentorDistrict={gameMonitorDistrict}
+        multiplayerSession={multiplayerSession}
         onClose={() => setGameMonitorView(null)}
       />
     )
@@ -2290,7 +2292,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         onVolumeUp={() => changeGameVolume(10)}
         computerPoweredOn={computerPoweredOn}
         onPowerToggle={toggleComputerPower}
-        gameToolsAvailable={gameMonitorAvailable}
         gameMonitorView={gameMonitorView}
         onToggleGameMonitor={setGameMonitorView}
         gameMonitorOverlay={gameMonitorOverlay}

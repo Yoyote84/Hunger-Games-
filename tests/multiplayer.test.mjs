@@ -4,6 +4,7 @@ import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 const client = await read("../components/MultiplayerPanel.tsx");
+const monitor = await read("../components/panem/PanemGameMonitor.tsx");
 const page = await read("../components/HungerGamesApp.tsx");
 const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
@@ -12,6 +13,7 @@ const sponsorship = await read("../supabase/migrations/20261211053715_multiplaye
 const model = await read("../lib/model.ts");
 const sponsorLogic = await read("../lib/sponsorship.ts");
 const narrative = await read("../lib/narrative.ts");
+const chatMigration = await read("../supabase/migrations/20261211143948_multiplayer_human_chat.sql");
 
 test("les salons séparent membres, rôles, mentors, demandes et portefeuilles", () => {
   for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests"]) {
@@ -142,4 +144,25 @@ test("les joueurs et le créateur peuvent réutiliser les fiches Solo et la mort
   assert.match(client, /registerSavedTributeAsPlayer/);
   assert.match(client, /retiredMultiplayerIds\.has\(tribute\.id\)/);
   assert.match(client, /Tribut éliminé · conservé dans Commémoration/i);
+});
+
+
+test("les canaux Global et District sont persistants, sécurisés et réservés aux mentors réels", () => {
+  assert.match(chatMigration, /create table if not exists public\.hg_room_messages/i);
+  assert.match(chatMigration, /alter table public\.hg_room_messages enable row level security/i);
+  assert.match(chatMigration, /channel in \('global', 'district'\)/i);
+  assert.match(chatMigration, /member\.role in \('joueur', 'organisateur'\)/i);
+  assert.match(chatMigration, /member\.mentor_district = hg_room_messages\.district/i);
+  assert.match(chatMigration, /sender_id = \(select auth\.uid\(\)\)/i);
+  assert.match(chatMigration, /revoke insert on public\.hg_room_messages from public, anon, authenticated/i);
+  assert.match(chatMigration, /grant insert \(room_id, simulation_id, sender_id, sender_name, channel, district, body\)/i);
+  assert.ok(chatMigration.includes("simulation_id text not null"));
+  assert.ok(chatMigration.includes("p_simulation_id text"));
+  assert.ok(chatMigration.includes("send_hg_room_message(uuid, text, text, text)"));
+  assert.match(chatMigration, /create or replace function public\.send_hg_room_message/i);
+  assert.match(chatMigration, /security invoker/i);
+  assert.match(chatMigration, /alter publication supabase_realtime add table public\.hg_room_messages/i);
+  assert.match(monitor, /table: "hg_room_messages"/);
+  assert.match(monitor, /rpc\("send_hg_room_message"/);
+  assert.match(page, /multiplayerSession=\{multiplayerSession\}/);
 });
