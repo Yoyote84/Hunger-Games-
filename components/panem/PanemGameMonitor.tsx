@@ -145,6 +145,7 @@ function TributeDistrictView({
 type HumanChatMessage = {
   id: string;
   room_id: string;
+  simulation_id: string;
   sender_id: string;
   sender_name: string;
   channel: "global" | "district";
@@ -155,10 +156,12 @@ type HumanChatMessage = {
 
 function HumanMentorChat({
   session,
-  channelName
+  channelName,
+  simulationId
 }: {
   session: MultiplayerSession | null;
   channelName: "global" | "district";
+  simulationId: string;
 }) {
   const [messages, setMessages] = useState<HumanChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -189,8 +192,9 @@ function HumanMentorChat({
     const loadMessages = async () => {
       const { data, error } = await session.client
         .from("hg_room_messages")
-        .select("id,room_id,sender_id,sender_name,channel,district,body,created_at")
+        .select("id,room_id,simulation_id,sender_id,sender_name,channel,district,body,created_at")
         .eq("room_id", session.roomId)
+        .eq("simulation_id", simulationId)
         .order("created_at", { ascending: true })
         .limit(100);
 
@@ -215,6 +219,7 @@ function HumanMentorChat({
       }, (payload) => {
         if (!active) return;
         const incoming = payload.new as HumanChatMessage;
+        if (incoming.simulation_id !== simulationId) return;
         setMessages((current) => current.some((entry) => entry.id === incoming.id)
           ? current
           : [...current, incoming].slice(-100));
@@ -242,6 +247,7 @@ function HumanMentorChat({
   }, [
     session?.client,
     session?.roomId,
+    simulationId,
     session?.userId,
     session?.mentorDistrict,
     session?.role,
@@ -261,6 +267,7 @@ function HumanMentorChat({
     try {
       const { data, error } = await session.client.rpc("send_hg_room_message", {
         p_room_id: session.roomId,
+        p_simulation_id: simulationId,
         p_channel: channelName,
         p_message: body
       });
@@ -511,13 +518,13 @@ function LiveArenaView({
                 </form>
               </>
             ) : (
-              <HumanMentorChat session={multiplayerSession} channelName="global" />
+              <HumanMentorChat session={multiplayerSession} channelName="global" simulationId={simulation.id} />
             )}
           </div>
         )}
         {feedMode === "district" && (
           simulation.origin === "multijoueur" ? (
-            <HumanMentorChat session={multiplayerSession} channelName="district" />
+            <HumanMentorChat session={multiplayerSession} channelName="district" simulationId={simulation.id} />
           ) : (
             <div className="panem-live-chat-unavailable">
               <strong>CANAL DISTRICT NON OUVERT EN LOCAL</strong>
