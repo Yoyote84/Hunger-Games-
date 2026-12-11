@@ -11,9 +11,14 @@ import type {
   SponsorPresentationState,
   SimulatedTribute,
   StatKey,
-  Tribute
+  Tribute,
+  CustomEventConditions,
+  CustomSimulationEvent
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
+import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
+import { normalizeCustomEvents } from "./custom-events.ts";
+import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "./tribute-state.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
 
 
@@ -37,6 +42,9 @@ interface EventDefinition {
   catastrophe?: "incendie" | "brouillard" | "mutts" | "crue" | "seisme" | "orage";
   minDay?: number;
   variations?: readonly string[];
+  conditions?: CustomEventConditions;
+  resourceId?: string;
+  resourceLabel?: string;
 }
 
 export type RandomSource = () => number;
@@ -238,7 +246,11 @@ function isEventAvailable(
   if (definition.biomeIds && !definition.biomeIds.includes(state.arena.biomeId)) return false;
   if (definition.weatherIds && (!state.arena.weatherEnabled || !definition.weatherIds.includes(state.arena.weather.id))) return false;
   if (definition.hazardId && !state.arena.hazards.some((hazard) => hazard.id === definition.hazardId)) return false;
-  if (definition.effect === "ressource" && !living.some((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)))) return false;
+  if (definition.effect === "ressource" && !definition.resourceId && state.arena.resources.length === 0) return false;
+  if (definition.conditions && !living.some((entry) => {
+    const tribute = tributes.find((item) => item.id === entry.tributeId);
+    return tribute ? matchesCustomConditions(definition.conditions, state, entry, tribute, living) : false;
+  })) return false;
   if (definition.effect === "cadeau" && (
     state.origin === "multijoueur" ||
     state.mentorDistrict == null ||
@@ -254,7 +266,7 @@ function actorCandidates(definition: EventDefinition, state: SimulationState, li
       return district !== undefined && district !== state.mentorDistrict && entry.sponsorItems.length < 8;
     });
   }
-  if (definition.effect === "ressource") return living.filter((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)));
+  if (definition.effect === "ressource") return [...living];
   if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
   if (definition.requiresAlliance) {
     return living.filter((entry) =>
@@ -275,6 +287,51 @@ function actorCandidates(definition: EventDefinition, state: SimulationState, li
     return living.filter((entry) => living.some((other) => other.tributeId !== entry.tributeId && other.condition === "indemne"));
   }
   return [...living];
+}
+
+function matchesCustomConditions(
+  conditions: CustomEventConditions | undefined,
+  state: SimulationState,
+  simulated: SimulationState["roster"][number],
+  tribute: Tribute,
+  living: readonly SimulationState["roster"][number][]
+): boolean {
+  if (!conditions) return true;
+  if (conditions.minDay !== undefined && state.day < conditions.minDay) return false;
+  if (conditions.maxDay !== undefined && state.day > conditions.maxDay) return false;
+  if (conditions.minLiving !== undefined && living.length < conditions.minLiving) return false;
+  if (conditions.maxLiving !== undefined && living.length > conditions.maxLiving) return false;
+  if (conditions.biomeIds?.length && !conditions.biomeIds.includes(state.arena.biomeId)) return false;
+  if (conditions.weatherIds?.length && (!state.arena.weatherEnabled || !conditions.weatherIds.includes(state.arena.weather.id))) return false;
+  if (conditions.requiresWounded !== undefined && (simulated.condition === "blesse") !== conditions.requiresWounded) return false;
+  if (conditions.minHunger !== undefined && (simulated.needs?.hunger ?? 0) < conditions.minHunger) return false;
+  if (conditions.minThirst !== undefined && (simulated.needs?.thirst ?? 0) < conditions.minThirst) return false;
+  if (conditions.minFatigue !== undefined && (simulated.needs?.fatigue ?? 0) < conditions.minFatigue) return false;
+  if (conditions.maxHealth !== undefined && (simulated.needs?.health ?? 100) > conditions.maxHealth) return false;
+  const traits = new Set(tribute.traits.map((trait) => trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")));
+  if (conditions.requiredTraits?.some((trait) => !traits.has(trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")))) return false;
+  if (conditions.excludedTraits?.some((trait) => traits.has(trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")))) return false;
+  const itemIds = new Set([...(simulated.inventory ?? []).map((item) => item.itemId), ...simulated.resources, ...simulated.sponsorItems]);
+  if (conditions.requiredItems?.some((item) => !itemIds.has(item))) return false;
+  if (conditions.requiresAlliance && !living.some((other) => other.tributeId !== simulated.tributeId && hasAlliance(state.alliances, simulated.tributeId, other.tributeId))) return false;
+  if (conditions.requiresRivalry && !living.some((other) => other.tributeId !== simulated.tributeId && hasRelationship(state.participantTributes, simulated.tributeId, other.tributeId, "rivalite"))) return false;
+  return true;
+}
+
+function customEventDefinition(event: CustomSimulationEvent): EventDefinition {
+  return {
+    id: event.id,
+    title: event.title,
+    phase: event.phase,
+    weight: event.weight,
+    effect: event.effect,
+    template: event.template,
+    ...(event.actorStat ? { actorStat: event.actorStat } : {}),
+    ...(event.targetRequired ? { targetRequired: true } : {}),
+    ...(event.resourceId ? { resourceId: event.resourceId } : {}),
+    ...(event.resourceLabel ? { resourceLabel: event.resourceLabel } : {}),
+    ...(event.conditions ? { conditions: event.conditions } : {})
+  };
 }
 
 function chooseTarget(
@@ -310,9 +367,9 @@ function chooseTarget(
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     if (!tribute) return 1;
     const defender = state.roster.find((item) => item.tributeId === entry.tributeId);
-    const defence = Math.min(10, tribute.stats.agilite + getSponsorStatBonus(defender?.sponsorItems ?? [], "agilite"))
-      + Math.min(10, tribute.stats.survie + getSponsorStatBonus(defender?.sponsorItems ?? [], "survie"))
-      + Math.min(10, tribute.stats.discretion + getSponsorStatBonus(defender?.sponsorItems ?? [], "discretion"));
+    const defence = Math.min(10, getEffectiveStat(tribute, defender ?? entry, "agilite") + getSponsorStatBonus(defender?.sponsorItems ?? [], "agilite"))
+      + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "survie") + getSponsorStatBonus(defender?.sponsorItems ?? [], "survie"))
+      + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "discretion") + getSponsorStatBonus(defender?.sponsorItems ?? [], "discretion"));
     const baseWeight = Math.max(1, 31 - defence + (entry.condition === "blesse" ? 4 : 0));
     const actorTribute = tributes.find((item) => item.id === actor.tributeId);
     const relationTypes = [
@@ -421,6 +478,8 @@ export function getPhaseLabel(phase: SimulationPhase): string {
 
 export interface StartSimulationOptions {
   origin?: SimulationOrigin;
+  seed?: number;
+  customEvents?: readonly CustomSimulationEvent[];
   mentorDistrict?: number | null;
   memorialEligibleTributeIds?: readonly string[];
   sponsorPresentation?: SponsorPresentationState;
@@ -439,7 +498,7 @@ function snapshotTribute(tribute: Tribute): Tribute {
 export function startSimulation(
   tributes: readonly Tribute[],
   now = new Date(),
-  random: RandomSource = Math.random,
+  random?: RandomSource,
   weatherEnabled = true,
   options: StartSimulationOptions = {}
 ): SimulationState {
@@ -449,6 +508,9 @@ export function startSimulation(
   if (new Set(namedTributes.map((tribute) => tribute.id)).size !== namedTributes.length) throw new Error("Chaque tribut doit posséder un identifiant unique.");
 
   const timestamp = now.toISOString();
+  const seed = normalizeSeed(options.seed, Math.floor(safeRandom(random ?? Math.random) * 4294967296));
+  const stream = random ? null : mulberry32(seed);
+  const rng = random ?? stream!.next;
   const origin = options.origin ?? "multijoueur";
   const memorialEligibleTributeIds = origin === "solo"
     ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
@@ -461,17 +523,11 @@ export function startSimulation(
       : origin === "solo"
         ? namedTributes.find((tribute) => memorialEligibleTributeIds.includes(tribute.id))?.district ?? null
         : null;
-  const arena = generateArena(random, now, weatherEnabled);
-  const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
-    tributeId: tribute.id,
-    alive: true,
-    condition: "indemne",
-    kills: 0,
-    resources: [],
-    sponsorItems: []
-  }));
+  const arena = generateArena(rng, now, weatherEnabled);
+  const roster: SimulatedTribute[] = namedTributes.map((tribute) => createInitialSimulatedTribute(tribute.id));
+  const simulationId = stableSimulationId(seed, timestamp + ":" + namedTributes.map((tribute) => tribute.id).join("|"));
   const prologue: SimulationEventLog = {
-    id: createId(),
+    id: stableSimulationId(seed, "event:1"),
     definitionId: "opening_signal",
     title: "Le signal du départ",
     text: `Les ${namedTributes.length} tributs se tiennent sur leurs plaques. Le compte à rebours s'achève ; au signal, les Jeux commencent dans « ${arena.arenaName} », une arène de ${arena.biomeName.toLocaleLowerCase("fr")}.`,
@@ -496,7 +552,7 @@ export function startSimulation(
   }
 
   return {
-    id: createId(), status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
+    id: simulationId, status: "running", phase: "bain_de_sang", day: 1, phaseEventCount: 0,
     sequence: 1,
     startedAt: timestamp,
     updatedAt: timestamp,
@@ -512,26 +568,32 @@ export function startSimulation(
     ...(options.sponsorPresentation && origin !== "multijoueur" ? { sponsorPresentation: options.sponsorPresentation } : {}),
     alliances: initialAlliances,
     events: [prologue],
-    winnerTributeId: null
+    winnerTributeId: null,
+    randomSeed: seed,
+    randomCursor: stream?.cursor ?? 0,
+    customEvents: normalizeCustomEvents(options.customEvents)
   };
 }
 
 export function advanceSimulation(
   current: SimulationState,
   tributes: readonly Tribute[],
-  random: RandomSource = Math.random,
+  random?: RandomSource,
   now = new Date()
 ): SimulationState {
   if (current.status !== "running" || current.phase === "terminee") return current;
+  const stream = random ? null : mulberry32(current.randomSeed ?? 1, current.randomCursor ?? 0);
+  const rng = random ?? stream!.next;
   const living = livingRoster(current);
   if (living.length <= 1) {
     const winner = living[0]?.tributeId ?? null;
     return { ...current, status: "finished", phase: "terminee", winnerTributeId: winner, updatedAt: now.toISOString() };
   }
 
-  const candidates = EVENT_LIBRARY.filter((definition) => isEventAvailable(definition, current, living, tributes));
+  const definitions = [...EVENT_LIBRARY, ...(current.customEvents ?? []).map(customEventDefinition)];
+  const candidates = definitions.filter((definition) => isEventAvailable(definition, current, living, tributes));
   const recentEventIds = new Set(current.events.slice(-3).map((event) => event.definitionId));
-  const selected = weightedPick(candidates, random, (definition) => {
+  const selected = weightedPick(candidates, rng, (definition) => {
     let weight = definition.weight;
     if (recentEventIds.has(definition.id)) weight *= 0.22;
     if (definition.effect === "elimination" && living.length <= 8) weight *= 1.45;
@@ -547,19 +609,23 @@ export function advanceSimulation(
     return Math.min(10, (tribute?.stats[selected.actorStat] ?? 5) + getSponsorStatBonus(entry.sponsorItems, selected.actorStat)) + 1;
   });
   const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
-    ? chooseTarget(selected, current, actor, living, tributes, random)
+    ? chooseTarget(selected, current, actor, living, tributes, rng)
     : undefined;
   const actorBefore = current.roster.find((entry) => entry.tributeId === actor.tributeId);
-  const availableResources = current.arena.resources.filter((resource) => !actorBefore?.resources.includes(resource.id));
-  const acquiredResource = selected.effect === "ressource" && availableResources.length
-    ? weightedPick(availableResources, random, (resource) => resource.abundance === "abondante" ? 3 : resource.abundance === "rare" ? 1 : 2)
+  const availableResources = current.arena.resources;
+  const acquiredResource = selected.effect === "ressource"
+    ? selected.resourceId
+      ? { id: selected.resourceId, label: selected.resourceLabel ?? selected.resourceId, description: "Ressource définie par l'événement.", abundance: "moderee" as const }
+      : availableResources.length
+        ? weightedPick(availableResources, rng, (resource) => resource.abundance === "abondante" ? 3 : resource.abundance === "rare" ? 1 : 2)
+        : undefined
     : undefined;
   const selectedHazard = selected.hazardId
     ? current.arena.hazards.find((hazard) => hazard.id === selected.hazardId)
     : undefined;
-  const acquiredGift = selected.effect === "cadeau" ? chooseAutomaticSponsorGift(actor, random) : undefined;
+  const acquiredGift = selected.effect === "cadeau" ? chooseAutomaticSponsorGift(actor, rng) : undefined;
   const catastropheVictims = selected.effect === "catastrophe"
-    ? chooseCatastropheVictims(actor, living, tributes, random)
+    ? chooseCatastropheVictims(actor, living, tributes, rng)
     : [];
 
   const roster = current.roster.map((entry) => ({
@@ -633,7 +699,7 @@ export function advanceSimulation(
     .join(", ");
   const narrativeVariants = selected.variations?.length ? selected.variations : [selected.template];
   const narrativeTemplate = weightedPick(narrativeVariants, random, () => 1);
-  const eventId = createId();
+  const eventId = stableSimulationId(current.randomSeed ?? 1, "event:" + (current.sequence + 1));
   const event: SimulationEventLog = {
     id: eventId,
     definitionId: selected.id,
