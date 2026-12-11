@@ -19,7 +19,7 @@ import { advanceArenaWeather, generateArena } from "./arena.ts";
 import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
 import { normalizeCustomEvents } from "./custom-events.ts";
 import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "./tribute-state.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
 
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
