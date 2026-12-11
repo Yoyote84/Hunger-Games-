@@ -26,7 +26,7 @@ const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css"
 const arenaCss = readFileSync("app/interfaces/arena.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
 const tacticalMapView = readFileSync("components/panem/TacticalArenaMap.tsx", "utf8");
-const arenaBroadcast = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
+const arenaBroadcastSource = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
 const narrative = readFileSync("lib/narrative.ts", "utf8");
 const arenaMap = readFileSync("lib/arena-map.ts", "utf8");
 const mentorDialogue = readFileSync("lib/mentor-dialogue.ts", "utf8");
@@ -38,7 +38,7 @@ const gameMonitorChecks = [
   [terminalShell.includes("<strong>TRIBUT</strong>") && terminalShell.includes("<strong>LIN</strong>") && !terminalShell.includes("gameToolsAvailable"), "Les commandes physiques du terminal doivent rester visibles hors partie."],
   [terminalShell.includes("gameMonitorOverlay") && terminalShell.includes("panem-game-monitor-layer"), "Le panneau de suivi doit s'ouvrir dans la vitre du terminal."],
   [gameMonitor.includes("panem-lin-chat-window") && gameMonitor.includes("GLOBAL") && gameMonitor.includes("DISTRICT") && !gameMonitor.includes("panem-live-map-panel") && !gameMonitor.includes("panem-live-feed-panel"), "LIN doit être exclusivement une messagerie avec deux salons : Global et District."],
-  [arenaBroadcast.includes("TacticalArenaMap") && tacticalMapView.includes("arena-broadcast-tactical-panel") && tacticalMapView.includes("arena-tactical-tribute") && tacticalMapView.includes("arena-tactical-landmark"), "La carte topographique et les marqueurs des tributs doivent appartenir à l’interface de l’arène."],
+  [arenaBroadcastSource.includes("TacticalArenaMap") && tacticalMapView.includes("arena-broadcast-tactical-panel") && tacticalMapView.includes("arena-tactical-tribute") && tacticalMapView.includes("arena-tactical-landmark"), "La carte topographique et les marqueurs des tributs doivent appartenir à l’interface de l’arène."],
   [gameMonitor.includes("mentorDistrict") && gameMonitor.includes("panem-tribute-dossiers"), "Le dossier TRIBUT doit être limité au district mentor."],
   [gameMonitor.includes("eventInvolves") && gameMonitor.includes("simulation.events"), "Le dossier TRIBUT doit reprendre toutes les étapes réelles du journal."],
   [model.includes("mapX?: number") && model.includes("mapY?: number") && model.includes("tacticalMap: ArenaTacticalMap"), "Les coordonnées et la grille tactique doivent préserver les anciennes sauvegardes."],
