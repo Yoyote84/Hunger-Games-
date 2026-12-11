@@ -6,7 +6,8 @@ import { catchUpSoloSimulationAfterShutdown } from "../lib/offline-simulation.ts
 import {
   getHungerGamesProgramDestination,
   isLiveSoloSimulation,
-  shouldReturnToHomeAfterPowerOff
+  shouldReturnToHomeAfterPowerOff,
+  shouldRunComputerStartupIntro
 } from "../lib/computer-power.ts";
 
 function makeTributes(count = 24) {
@@ -67,10 +68,14 @@ test("le bouton marche/arrêt applique le parcours spécial uniquement à une pa
   assert.equal(isLiveSoloSimulation(solo), true);
   assert.equal(shouldReturnToHomeAfterPowerOff(solo), true);
   assert.equal(getHungerGamesProgramDestination(solo), "simulation");
+  assert.equal(shouldRunComputerStartupIntro(solo, false), true, "une partie en direct impose l'introduction même si le réglage est désactivé");
+  assert.equal(shouldRunComputerStartupIntro(solo, true), true);
 
   for (const inactive of [null, finishedSolo, multiplayer]) {
     assert.equal(isLiveSoloSimulation(inactive), false);
     assert.equal(shouldReturnToHomeAfterPowerOff(inactive), false);
     assert.equal(getHungerGamesProgramDestination(inactive), "dashboard");
+    assert.equal(shouldRunComputerStartupIntro(inactive, false), false, "le démarrage de base reste inchangé sans partie Solo en cours");
+    assert.equal(shouldRunComputerStartupIntro(inactive, true), true, "le réglage d'introduction standard reste respecté");
   }
 });
