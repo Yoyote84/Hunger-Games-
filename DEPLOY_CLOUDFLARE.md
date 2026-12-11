@@ -29,7 +29,7 @@ Les variables de build de production `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_
 - Le dépôt ne contient pas de route API Next.js, de Server Action ni de dossier `functions/` nécessaire au rendu du jeu.
 - Ne pas utiliser OpenNext, `npx wrangler deploy` ou un preset Next.js SSR pour ce projet statique.
 
-Le Worker `hunger-games` créé lors du premier essai est conservé comme ressource de secours. Son ancien jeton Workers Builds est périmé ; il n'est pas utilisé par le projet Pages. Son branchement de build a été remis sur `main` et ses previews désactivées afin que les commits de la branche Pages ne lancent pas ce build secondaire.
+Le script Worker `hunger-games` créé lors du premier essai reste présent dans le compte, mais il n'est pas utilisé par Pages et ne possède aucune route active. Sa configuration Workers Builds a été supprimée le 11 décembre 2026 : elle lançait `wrangler deploy`, qui tentait de convertir automatiquement le projet Next.js statique en application OpenNext et échouait sur `.next/standalone/.../pages-manifest.json`. Aucun build Worker secondaire ne doit être lancé pour ce dépôt.
 
 ## Gratuité et limites vérifiées
 

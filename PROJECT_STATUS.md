@@ -570,7 +570,7 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 
 ## 2026-12-11 — Publication Cloudflare Pages et retrait de l'ancien hébergement
 
-- Cloudflare Pages est la seule cible de publication du dépôt ; le projet `hunger-games-multiplayer` suit `main` et la publication du commit `69774ac55293ce2764790b7c4fc5f3952b3a3729` a été confirmée en production.
-- Le dépôt ne contient plus de fichier de configuration, dossier de liaison, dépendance ou workflow de déploiement pour l'ancien hébergeur.
-- La suppression définitive du projet externe encore relié au dépôt doit être confirmée depuis son tableau de bord ; cette action n'est pas réalisable par les outils GitHub disponibles ici.
+- Cloudflare Pages est la seule cible de publication du dépôt ; le projet `hunger-games-multiplayer` suit `main`.
+- Après fusion du nettoyage dans `main`, Cloudflare Pages a publié avec succès le commit `76304ed907222aeab732c06845b4fc3b451cb195` ; commande `npm run build`, sortie `out/`, manifeste statique présent.
+- La configuration Workers Builds de l'ancien script `hunger-games` a été supprimée. Le script sans route reste présent mais n'est plus relié à un déclencheur de build.
 - Les tests physiques PC et Android portrait/paysage restent à faire ; le contrôle CI responsive ne les remplace pas.
