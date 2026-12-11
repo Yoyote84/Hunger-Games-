@@ -437,7 +437,7 @@ export default function Home() {
       const personalTribute = game.tributes.find((tribute) => tribute.id === personalTributeId)
         ?? game.simulation.participantTributes.find((tribute) => tribute.id === personalTributeId)
         ?? game.tributes[0];
-      const district = personalTribute?.district;
+      const district = personalTribute?.district ?? NaN;
       const represented = game.simulation.participantTributes.some((tribute) =>
         tribute.district === district && game.simulation?.roster.some((entry) => entry.tributeId === tribute.id)
       );
