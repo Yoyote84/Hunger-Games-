@@ -446,12 +446,14 @@ test("un mentor ne peut pas envoyer à un tribut éliminé ou après la fin des 
   assert.throws(() => sendSponsorGift(finished, tributes[0], "water_bottle", 1, tributes), /Jeux sont terminés/);
 });
 
-test("les soins sponsorisés remettent un tribut blessé en état", () => {
+test("les soins sponsorisés entrent dans l’inventaire sans être utilisés automatiquement", () => {
   const tributes = makeTributes(2);
   const initial = startSponsorTestSimulation(tributes);
   const injured = { ...initial, roster: initial.roster.map((entry, index) => index === 0 ? { ...entry, condition: "blesse" } : entry) };
   const sent = sendSponsorGift(injured, tributes[0], "burn_ointment", 1, tributes);
-  assert.equal(sent.roster[0].condition, "indemne");
+  assert.equal(sent.roster[0].condition, "blesse");
+  assert.ok(sent.roster[0].sponsorItems.includes("burn_ointment"));
+  assert.equal(sent.roster[0].inventory.find((item) => item.itemId === "burn_ointment")?.quantity, 1);
 });
 
 test("la réserve des anciennes sauvegardes survit au rechargement puis est affectée au district choisi", () => {
