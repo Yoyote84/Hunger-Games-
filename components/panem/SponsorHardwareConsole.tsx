@@ -145,8 +145,7 @@ type SponsorHardwarePreparationRailProps = {
   day: number;
   gameActive: boolean;
   disabled: boolean;
-  onActivateSlot: (slot: number) => void;
-  onChangeSlot: (slot: number, giftId: string | null) => void;
+  onActivateSlot: (slot: number, giftId: string) => void;
 };
 
 export function SponsorHardwarePreparationRail({
@@ -156,69 +155,50 @@ export function SponsorHardwarePreparationRail({
   day,
   gameActive,
   disabled,
-  onActivateSlot,
-  onChangeSlot
+  onActivateSlot
 }: SponsorHardwarePreparationRailProps) {
-  const activeGiftId = slots[activeSlot] ?? "";
-  const activeGift = activeGiftId ? getSponsorGift(activeGiftId) : undefined;
-
   return (
     <section className="panem-sponsor-hardware-rail" aria-label="Huit écrans des colis sponsors">
       <div className="panem-sponsor-hardware-grid">
         {slots.map((giftId, index) => {
-          const gift = giftId ? getSponsorGift(giftId) : undefined;
           const previewGiftId = SPONSOR_SCREEN_PREVIEW_GIFTS[index % SPONSOR_SCREEN_PREVIEW_GIFTS.length];
-          const displayGift = gift ?? getSponsorGift(previewGiftId) ?? SPONSOR_GIFTS[0];
+          const previewGift = getSponsorGift(previewGiftId) ?? SPONSOR_GIFTS[0];
+          const gift = giftId ? getSponsorGift(giftId) ?? previewGift : previewGift;
+          const price = getSponsorGiftPrice(gift.id, day);
+          const affordable = availableGifts.some((entry) => entry.id === gift.id);
+          const selected = activeSlot === index && giftId === gift.id;
 
           return (
             <button
-              className={activeSlot === index ? "panem-sponsor-mini-screen is-active" : "panem-sponsor-mini-screen"}
+              className={
+                "panem-sponsor-mini-screen" +
+                (selected ? " is-active" : "") +
+                (gameActive && !affordable ? " is-unfunded" : "")
+              }
               key={index}
               type="button"
-              aria-pressed={activeSlot === index}
-              aria-label={"Canal " + String(index + 1).padStart(2, "0") + " : " + displayGift.name + (gift ? ", colis sélectionné" : ", aperçu") + ". Activer ce canal."}
-              onClick={() => onActivateSlot(index)}
+              aria-pressed={selected}
+              aria-label={
+                "Sélectionner " + gift.name + ", " +
+                price.toLocaleString("fr-FR") + " crédits" +
+                (gameActive && !affordable ? ", fonds insuffisants" : "")
+              }
+              onClick={() => onActivateSlot(index, gift.id)}
               disabled={disabled}
             >
               <span className="panem-sponsor-mini-screen-index">{String(index + 1).padStart(2, "0")}</span>
               <span className="panem-sponsor-mini-screen-art">
-                <SponsorGiftArtwork giftId={displayGift.id} />
+                <SponsorGiftArtwork giftId={gift.id} />
               </span>
-              <span className="panem-sponsor-mini-screen-caption">{displayGift.name}</span>
-              {gift && (
-                <span className="panem-sponsor-mini-screen-price">
-                  {getSponsorGiftPrice(gift.id, day).toLocaleString("fr-FR")} CR
-                </span>
-              )}
+              <span className="panem-sponsor-mini-screen-caption">{gift.name}</span>
+              <span className="panem-sponsor-mini-screen-price">
+                {price.toLocaleString("fr-FR")} CR
+              </span>
+              <i className={selected ? "is-selected" : affordable ? "is-ready" : "is-unfunded"} aria-hidden="true" />
             </button>
           );
         })}
       </div>
-
-      <label className="panem-sponsor-package-picker">
-        <span>CANAL {String(activeSlot + 1).padStart(2, "0")}</span>
-        <select
-          aria-label={"Choisir le colis sponsor du canal " + (activeSlot + 1)}
-          value={activeGiftId}
-          disabled={disabled}
-          onChange={(event) => onChangeSlot(activeSlot, event.target.value || null)}
-        >
-          <option value="">CHOISIR UN COLIS</option>
-          {availableGifts.map((gift) => (
-            <option value={gift.id} key={gift.id}>
-              {gift.name} · {getSponsorGiftPrice(gift.id, day).toLocaleString("fr-FR")} CR
-            </option>
-          ))}
-          {activeGift && !availableGifts.some((gift) => gift.id === activeGift.id) && (
-            <option value={activeGift.id} disabled>
-              {activeGift.name} · CRÉDITS INSUFFISANTS
-            </option>
-          )}
-        </select>
-      </label>
-      <span className="panem-sponsor-hardware-state" aria-live="polite">
-        {!gameActive ? "VEILLE" : activeGift ? "COLIS PRÉPARÉ" : "CANAL LIBRE"}
-      </span>
     </section>
   );
 }

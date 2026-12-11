@@ -1334,14 +1334,23 @@ export default function Home() {
     }
   }
 
-  function activateSponsorSlot(slot: number) {
-    setActiveSponsorSlot(Math.max(0, Math.min(SPONSOR_HARDWARE_SLOT_COUNT - 1, slot)));
-  }
-
-  function updateSponsorPackageSlot(slot: number, giftId: string | null) {
+  function activateSponsorSlot(slot: number, giftId: string) {
     const safeSlot = Math.max(0, Math.min(SPONSOR_HARDWARE_SLOT_COUNT - 1, slot));
     setActiveSponsorSlot(safeSlot);
-    setSponsorPackageSlots((current) => current.map((existing, index) => index === safeSlot ? giftId : existing));
+    const gift = getSponsorGift(giftId);
+    if (!gift) {
+      setNotice("Ce colis n'existe pas dans le catalogue sponsor.");
+      return;
+    }
+    if (!availableSponsorGifts.some((availableGift) => availableGift.id === gift.id)) {
+      const price = simulation ? getSponsorGiftPrice(gift.id, simulation.day) : gift.basePrice;
+      setNotice(
+        gift.name + " coûte " + price.toLocaleString("fr-FR") +
+        " crédits. Le fonds du District " + (mentorDistrict ?? "choisi") + " est insuffisant."
+      );
+      return;
+    }
+    setSponsorPackageSlots((current) => current.map((existing, index) => index === safeSlot ? gift.id : existing));
   }
 
   async function chooseMentorDistrict(value: string) {
@@ -1378,7 +1387,7 @@ export default function Home() {
     const preparedGift = selectedSponsorGift;
     const preparedSlot = activeSponsorSlot;
     if (mentorDistrict === null || !preparedGift || !selectedSponsorGiftAvailable) {
-      setNotice("Choisis ton district mentor et prépare un colis finançable dans l'un des six écrans.");
+      setNotice("Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
       return;
     }
     const target = simulationParticipants.find((tribute) => tribute.id === tributeId);
@@ -1920,7 +1929,6 @@ export default function Home() {
               multiplayerSession?.role === "spectateur"
             }
             onActivateSlot={activateSponsorSlot}
-            onChangeSlot={updateSponsorPackageSlot}
           />
         )}
         appearanceStyle={appearanceStyle}

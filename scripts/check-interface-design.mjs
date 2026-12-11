@@ -991,23 +991,27 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !page.includes("SponsorHardwareStatus") ||
     !page.includes("SponsorHardwarePreparationRail") ||
     !page.includes("selectedSponsorGiftAvailable") ||
-    !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))")) {
-  errors.push("La coque PC doit afficher les trois comptes et huit écrans illustrés dans le même panneau latéral.");
+    !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))") ||
+    !page.includes("function activateSponsorSlot(slot: number, giftId: string)") ||
+    page.includes("updateSponsorPackageSlot")) {
+  errors.push("La coque PC doit afficher les trois comptes et huit touches CRT qui sélectionnent directement leur colis.");
 }
 for (const token of [
   "Huit écrans des colis sponsors",
   "SPONSOR_HARDWARE_SLOT_COUNT = 8",
   "SponsorGiftArtwork",
   "SPONSOR_SCREEN_PREVIEW_GIFTS",
-  "panem-sponsor-package-picker",
-  "CHOISIR UN COLIS",
-  "displayGift.name",
+  "onActivateSlot(index, gift.id)",
+  "gift.name",
+  "gift.id",
+  "getSponsorGiftPrice(gift.id, day)",
   '"water_bottle", "apple", "bread", "cheese"',
   "panem-sponsor-artwork",
   "slots.map",
   "panem-sponsor-mini-screen",
-  "panem-sponsor-package-picker",
-  "displayGift.name",
+  "onActivateSlot(index, gift.id)",
+  "gift.name",
+  "gift.id",
   "NOTRE CRÉDIT",
   "NOS DÉPENSES",
   "PROCHAIN SOUTIEN",
@@ -1021,6 +1025,8 @@ for (const token of [
   "panem-computer-sidecar-status",
   "aspect-ratio: 1 / 1",
   "overflow: hidden !important",
+  "radial-gradient(ellipse at 48% 42%, rgba(48,151,126,.25)",
+  "repeating-linear-gradient(0deg, rgba(167,235,202,.075)",
   "grid-template-rows: repeat(4, auto)",
   "grid-template-rows: repeat(2, auto)",
   ".panem-computer-workbench.has-sponsor-hardware",
