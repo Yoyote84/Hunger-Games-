@@ -29,7 +29,7 @@ begin
     raise exception 'Seuls les mentors de la partie peuvent voter.';
   end if;
   if v_member.mentor_district is null then
-    raise exception 'Ton tribut doit d'abord être inscrit et placé dans un district.';
+    raise exception 'Ton tribut doit d''abord être inscrit et placé dans un district.';
   end if;
 
   select state, sponsor_preview into v_state, v_preview
