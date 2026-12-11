@@ -1204,6 +1204,8 @@ for (const token of [
   "startArenaCountdown(47)",
   "startCreativeArenaCountdown(24)",
   "startCreativeArenaCountdown(48)",
+  "startCreativeArenaCountdown(null)",
+  'label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER"',
   "function beginArenaCountdown",
   "function finishArenaCountdown",
   'pendingLaunch.kind !== "creative"',
@@ -1229,12 +1231,12 @@ if (page.includes("creativeArenaLimit") ||
     page.includes("creativeArenaEffectiveLimit") ||
     page.includes("creativeArenaGeneratedCount") ||
     page.includes("creative-arena-solo-clone") ||
-    page.includes("startCreativeArenaCountdown(null)") ||
     soloCreativeStyles.includes(".creative-record-station")) {
   errors.push("Le Créatif ne doit pas conserver de format de lancement ou d'interface d'archives distincts du Solo.");
 }
 if (!rosterModesTests.includes("la partie Créative ne récupère ni le personnage ni la réserve du Solo") ||
     !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 20 adversaires pour un total de 24") ||
-    !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48")) {
+    !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48") ||
+    !rosterModesTests.includes("le troisième format Créatif lance exactement les tributs créés retenus affichés, sans génération")) {
   errors.push("Les limites de roster et la séparation Solo/Créatif doivent être couvertes par les tests.");
 }
