@@ -570,13 +570,14 @@ begin
   insert into public.hg_sponsor_requests(room_id, user_id, district, action, payload, reserved_credits)
   values(p_room_id, auth.uid(), v_member.mentor_district, 'cadeau',
     jsonb_build_object('tribute_id', p_payload ->> 'tribute_id', 'gift_id', v_gift_id, 'cost', v_cost),
-    v_cost);
+    v_cost)
+  returning id into v_id;
 
   update public.hg_district_wallets
   set balance = balance - v_cost,
       total_spent = total_spent + v_cost,
       inventory = inventory || jsonb_build_array(jsonb_build_object(
-        'request_id', (select id::text from public.hg_sponsor_requests where room_id=p_room_id and user_id=auth.uid() and district=v_member.mentor_district order by created_at desc limit 1),
+        'request_id', v_id::text,
         'tribute_id', p_payload ->> 'tribute_id',
         'gift_id', v_gift_id,
         'cost', v_cost,
@@ -585,11 +586,6 @@ begin
       updated_at = now()
   where room_id = p_room_id and district = v_member.mentor_district;
 
-  select id into v_id from public.hg_sponsor_requests
-  where room_id = p_room_id and user_id = auth.uid()
-    and district = v_member.mentor_district and action = 'cadeau'
-    and status = 'en_attente'
-  order by created_at desc limit 1;
   return v_id;
 end;
 $function$;
