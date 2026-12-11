@@ -1016,7 +1016,7 @@ for (const token of [
   "NOS DÉPENSES",
   "PROCHAIN SOUTIEN",
   "SponsorGiftArtwork",
-  "availableGifts.map"
+  "availableGifts.some((entry) => entry.id === gift.id)"
 ]) {
   if (!sponsorHardware.includes(token)) errors.push("Console sponsor incomplète : " + token + ".");
 }
