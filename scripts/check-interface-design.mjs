@@ -708,14 +708,14 @@ for (const tab of ["creative", "creative-records", "creative-arena", "creative-s
     errors.push("Le nouvel écran n'est pas relié au terminal : " + tab + ".");
   }
 }
-if (!page.includes("generateQuickSoloRoster(player, generatedCount)") ||
-    !page.includes("memorialEligibleTributeIds: [player.id]") ||
-    !page.includes('origin: "creative"') ||
+if (!page.includes("generateQuickSoloRoster(player, generatedTributes)") ||
+    !page.includes("memorialEligibleTributeIds: [game.tributes[0].id]") ||
+    !page.includes("origin: target.kind") ||
     !page.includes('onClick={() => navigateTo("creative-arena")}') ||
     !page.includes('activeTab === "creative-arena"') ||
     !page.includes("getSelectedCreativeTributes(game.creativeTributes)") ||
     !page.includes("generateCreativeRoster(game.creativeTributes, generatedCount)") ||
-    !page.includes("creativeSimulation: next") ||
+    !page.includes("creativeSimulation: nextSimulation") ||
     !terminalShell.includes('"creative-arena"') ||
     !soloCreativeStyles.includes(".district-module-tabs") ||
     !soloCreativeStyles.includes(".district-reserve-grid") ||
