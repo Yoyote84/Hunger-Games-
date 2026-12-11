@@ -729,7 +729,7 @@ export default function Home() {
       setNotice("Tu peux uniquement modifier le personnage que tu as inscrit avec ce compte.");
       return;
     }
-    if (gameMode === "multijoueur" && multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role) && game.simulation) {
+    if (gameMode === "multijoueur" && multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role) && (game.simulation || multiplayerSponsorsPrepared)) {
       setNotice("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
       return;
     }
@@ -907,8 +907,8 @@ export default function Home() {
       biography: generateTributeBiography(savedBase, getDistrictProfile(savedBase.district), Math.random, sourceList)
     };
     if (isPlayer) {
-      if (game.simulation) {
-        setFormError("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
+      if (game.simulation || multiplayerSponsorsPrepared) {
+        setFormError("Les inscriptions sont fermées après la présentation aux sponsors.");
         return;
       }
       try {
