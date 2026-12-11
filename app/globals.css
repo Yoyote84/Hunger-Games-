@@ -5041,10 +5041,6 @@ video {
 .app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .arena-opening-landscape {
   position:absolute; inset:0; overflow:hidden; opacity:1;
 }
-.app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .arena-opening-video {
-  width:100%; height:100%; display:block; object-fit:cover;
-  filter:saturate(.77) contrast(1.12) brightness(.78);
-}
 .app-shell:not(.is-capitol-lobby)[data-scene="simulation"] .arena-opening-landscape::before {
   content:""; position:absolute; z-index:2; inset:0;
   background:linear-gradient(90deg,rgba(7,11,7,.91) 0%,rgba(7,11,7,.52) 50%,rgba(7,11,7,.06) 100%),linear-gradient(0deg,rgba(5,8,5,.55),transparent 58%);
@@ -6875,7 +6871,6 @@ video {
 /* Arène : image panoramique et journal de retransmission. */
 .scene-interface--simulation .main-panel{background:#e4e2d7}
 .scene-interface--simulation .arena-broadcast-opening{min-height:clamp(330px,43vw,540px);margin:18px 0 24px;background:#1e211a}
-.scene-interface--simulation .arena-opening-video{filter:saturate(.75) contrast(1.12)}
 .scene-interface--simulation .simulation-preflight{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:24px}
 .scene-interface--simulation .simulation-launch-card{padding:24px 0;border-top:3px double #998b6b}
 .scene-interface--simulation .simulation-command-panel{display:grid;grid-template-columns:1fr 1fr;gap:22px}
