@@ -869,6 +869,9 @@ if (multiplayer.includes("network-station-heading") ||
     globalStyles.includes("network-station-seal") ||
     networkStyles.includes("network-station-heading") ||
     !multiplayer.includes("Copier le code de session") ||
+    !multiplayer.includes("network-session-code") ||
+    !multiplayer.includes("{session.code}") ||
+    !networkStyles.includes(".network-session-code") ||
     !networkStyles.includes(".multiplayer-representative-vote")) {
   errors.push("Le multijoueur doit rester épuré, sans titre ou vidéo redondants, et garder les actions mentors.");
 }
