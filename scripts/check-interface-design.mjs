@@ -971,15 +971,18 @@ if (!page.includes('setIntroPhase("blackout")') ||
     !page.includes("closeIntro();")) {
   errors.push("Le rallumage doit conserver toute la séquence d’introduction jusqu’à l’écran-titre et l’entrée dans le menu.");
 }
-/* Coque PC de jeu : moniteur 4:3, huit écrans sponsors et trois comptes visibles en permanence. */
+/* Coque PC de jeu : moniteur 4:3, trois comptes et huit écrans carrés illustrés dans le même panneau latéral. */
 if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !terminalShell.includes("gameHardwareStatus?: ReactNode") ||
     !terminalShell.includes("gameHardwareSide?: ReactNode") ||
+    !terminalShell.includes("panem-computer-sidecar-status") ||
     !terminalShell.includes("gameHardwareEnabled: boolean") ||
     !terminalShell.includes('gameHardwareEnabled ? " has-game-hardware"') ||
     !sponsorHardwareStyles.includes("> .panem-computer-sidecar") ||
     !sponsorHardwareStyles.includes("> .panem-computer-display") ||
     !sponsorHardwareStyles.includes("> .panem-computer-base") ||
+    !sponsorHardwareStyles.includes("aspect-ratio: 1 / 1") ||
+    !sponsorHardwareStyles.includes(".panem-computer-sidecar-status") ||
     !page.includes("gameHardwareEnabled={true}") ||
     !page.includes("gameHardwareStatus={(") ||
     !page.includes("gameHardwareSide={(") ||
@@ -989,16 +992,22 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !page.includes("SponsorHardwarePreparationRail") ||
     !page.includes("selectedSponsorGiftAvailable") ||
     !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))")) {
-  errors.push("La coque PC doit toujours afficher ses huit écrans latéraux et ses trois comptes, en attente ou reliés à la simulation.");
+  errors.push("La coque PC doit afficher les trois comptes et les huit écrans illustrés dans le même panneau latéral.");
 }
 for (const token of [
   "Préparation des huit colis sponsors",
   "SPONSOR_HARDWARE_SLOT_COUNT = 8",
+  "SponsorGiftArtwork",
+  "SPONSOR_GIFTS[index % SPONSOR_GIFTS.length]",
+  "panem-sponsor-artwork",
   "slots.map",
   "panem-sponsor-mini-screen",
   "NOTRE CRÉDIT",
   "NOS DÉPENSES",
   "PROCHAIN SOUTIEN",
+  "panem-computer-sidecar-status",
+  "aspect-ratio: 1 / 1",
+  "SponsorGiftArtwork",
   "availableGifts.map"
 ]) {
   if (!sponsorHardware.includes(token)) errors.push("Console sponsor incomplète : " + token + ".");
@@ -1018,7 +1027,7 @@ if (!sponsorHardwareStyles.includes("grid-template-columns: repeat(4, minmax(0, 
     !sponsorHardwareStyles.includes("grid-template-rows: repeat(2, minmax(0, 1fr))") ||
     !sponsorHardwareStyles.includes("grid-template-rows: repeat(4, minmax(0, 1fr))") ||
     !sponsorHardwareStyles.includes("grid-template-columns: var(--terminal-side-width) var(--terminal-display-width)")) {
-  errors.push("Les huit écrans sponsors doivent se placer à gauche en paysage et en grille 4 × 2 sous le moniteur en portrait.");
+  errors.push("Les huit écrans sponsors doivent rester carrés, à gauche en paysage et en grille 4 × 2 sous le moniteur en portrait.");
 }
 if (!sponsorHardwareStyles.includes('grid-template-areas:') ||
     !sponsorHardwareStyles.includes('"side display"') ||

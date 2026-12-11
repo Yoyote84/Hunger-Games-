@@ -41,13 +41,13 @@ export default function PanemTerminalShell({
       data-powered-on={computerPoweredOn ? "true" : "false"}
       style={appearanceStyle}
     >
-      {gameHardwareStatus && (
-        <div className="panem-game-hardware-status">
-          {gameHardwareStatus}
-        </div>
-      )}
-      {gameHardwareSide && (
+      {(gameHardwareStatus || gameHardwareSide) && (
         <aside className="panem-computer-sidecar" aria-label="Console physique des sponsors">
+          {gameHardwareStatus && (
+            <div className="panem-computer-sidecar-status">
+              {gameHardwareStatus}
+            </div>
+          )}
           {gameHardwareSide}
         </aside>
       )}
