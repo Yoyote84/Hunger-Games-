@@ -585,6 +585,12 @@ export default function Home() {
     : selectedDistrictTribute
       ? generateTributeBiography(selectedDistrictTribute, getDistrictProfile(selectedDistrictTribute.district), Math.random, game.tributes)
       : [];
+  const selectedCreativeDirectoryTribute = namedCreativeTributes.find((tribute) => tribute.id === selectedDistrictTributeId) ?? null;
+  const selectedCreativeDirectoryBiography = selectedCreativeDirectoryTribute?.biography?.length
+    ? selectedCreativeDirectoryTribute.biography
+    : selectedCreativeDirectoryTribute
+      ? generateTributeBiography(selectedCreativeDirectoryTribute, getDistrictProfile(selectedCreativeDirectoryTribute.district), Math.random, game.creativeTributes)
+      : [];
   function retirePersonalTributesFromMultiplayer(tributeIds: string[]) {
     const ids = Array.from(new Set(tributeIds.filter((id) => typeof id === "string" && id.trim().length > 0)));
     if (ids.length === 0) return;
@@ -769,7 +775,7 @@ export default function Home() {
     setFormError("");
   }
 
-  function addCreativeTribute(district?: number) {
+  function addCreativeTribute(district?: number, selectedForGame = true) {
     if (game.creativeSimulation?.status === "running") {
       setNotice("La collection Créative est verrouillée pendant ses Jeux.");
       return;
@@ -780,9 +786,9 @@ export default function Home() {
     }
     const selectedDistrict = Number.isInteger(district) && Number(district) >= 1 && Number(district) <= DISTRICT_COUNT
       ? Number(district)
-      : (game.creativeTributes.length % DISTRICT_COUNT) + 1;
+      : selectedForGame ? (game.creativeTributes.length % DISTRICT_COUNT) + 1 : selectedReserveDistrict;
     setDraftCollection("creative");
-    setDraft({ ...emptyTribute(selectedDistrict), selectedForGame: true });
+    setDraft({ ...emptyTribute(selectedDistrict), selectedForGame });
     setTraitInput("");
     setRelationshipTarget("");
     setRelationshipType("alliance");
@@ -1339,7 +1345,8 @@ export default function Home() {
 
   function launchCreativeSimulation(totalLimit: 24 | 48 | null) {
     try {
-      if (!simulationNavigationLockedRef.current || arenaCountdownStatus !== "launching") {
+      const pendingLaunch = arenaCountdownLaunchRef.current;
+      if (!simulationNavigationLockedRef.current || !pendingLaunch || pendingLaunch.kind !== "creative" || pendingLaunch.totalLimit !== totalLimit) {
         throw new Error("Le départ Créatif doit passer par le compte à rebours du terminal.");
       }
       if (game.creativeSimulation?.status === "running") {
