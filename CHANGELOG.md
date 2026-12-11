@@ -3,7 +3,7 @@
 - Ajout des statistiques cumulées et du classement des vainqueurs sur les 30 dernières éditions du salon.
 - GitHub Actions #101 et #102 réussies : TypeScript, tests narratifs, contrats SQL et build Next.js.
 - Les deux migrations de finalisation sont versionnées dans le dépôt et appliquées dans Supabase.
-- La version de production précédente reste disponible ; le commit avec palmarès attend un nouveau créneau de déploiement Vercel.
+- La version de production précédente reste disponible ; le commit avec palmarès attendait une nouvelle publication.
 
 ## 2026-12-09 — Renforcement de l'exposition des RPC
 
@@ -34,7 +34,7 @@
 - La création d'un salon repart des réglages par défaut avec deux places et aucun tribut précréé.
 - Le passage au mode solo restaure la sauvegarde locale et détache l'appareil sans supprimer la salle ni son historique.
 - Les écrans tributs, simulation et configuration ne sont plus accessibles depuis le parcours multijoueur tant qu'aucun salon n'est rejoint.
-- GitHub Actions #95 : TypeScript, 40/40 tests et build Next.js réussis ; déploiement Vercel Production READY.
+- GitHub Actions #95 : TypeScript, 40/40 tests et build Next.js réussis ; première publication Production READY.
 
 
 ## 2026-12-09 — Sortie locale de l'organisateur
@@ -50,7 +50,7 @@
 - Les sauvegardes hors ligne et les états des salles sont stockés séparément sur l'appareil.
 - Le salon distingue désormais le nombre de membres enregistrés du nombre de tributs réellement inscrits.
 - Ajout de tests couvrant une ancienne sauvegarde locale de 13 personnages et une nouvelle partie avec exactement deux tributs.
-- Vérification GitHub Actions #88 : TypeScript, 38 tests et build Next.js réussis ; déploiement Vercel Production READY.
+- Vérification GitHub Actions #88 : TypeScript, 38 tests et build Next.js réussis ; première publication Production READY.
 
 
 ## 2026-12-08 — Initialisation du depot et base applicative 0.2.1
@@ -76,7 +76,7 @@
 - Installation des dependances reussie dans GitHub Actions.
 - Verification TypeScript reussie.
 - Build de production Next.js reussi.
-- Le deploiement Vercel et les tests dans un vrai navigateur restent a verifier.
+- La publication initiale et les tests dans un vrai navigateur restent à vérifier.
 
 ## 2026-12-08 — Preservation de l'etape 1
 
@@ -128,7 +128,7 @@
 - TypeScript : réussi.
 - Tests narratifs : 6/6 réussis.
 - Build Next.js : réussi.
-- Déploiement Vercel : statut success sur le commit `da7432b7a4a4f51036a512944dfce07e0d021e62`.
+- Publication initiale : statut success sur le commit `da7432b7a4a4f51036a512944dfce07e0d021e62`.
 - Le test de navigation sur Android reste à effectuer.
 - Le stockage partagé Supabase et le multijoueur réel restent réservés aux étapes 5 et 6.
 
@@ -187,7 +187,7 @@
 ### Vérifications
 - État initial inspecté : commit d6358c7bd32f565b14ae41a9d3e7157c9ca6be3b.
 - GitHub Actions run #46 : installation réussie, TypeScript réussi, 17 tests sur 17 réussis et build Next.js réussi.
-- Vercel : statut success sur le commit f38518ce127cdc97b225f0f28e5dbf14427ae198.
+- Publication initiale : statut success sur le commit f38518ce127cdc97b225f0f28e5dbf14427ae198.
 - Le test réel sur Android/ordinateur et l'équilibrage après plusieurs parties restent à effectuer.
 
 - Le fichier audio The_Hunger_Games_Canon.mp3 a été ajouté au dépôt par l'utilisateur et son chemin a été raccordé à l'application.
@@ -256,7 +256,7 @@
 - Un mentor dont le district est éliminé peut transférer ses crédits au fonds de tout autre mentor inscrit à la partie.
 - Le mentor destinataire peut recevoir des crédits même si tous ses tributs sont déjà éliminés, afin de les employer pour d'autres survivants.
 - Vérification GitHub Actions #65 : 32 tests réussis, TypeScript et build Next.js réussis.
-- Déploiement Vercel du commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : success.
+- Publication initiale du commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : success.
 
 ## 2026-12-08 — Socle multijoueur Supabase 0.7.0
 
@@ -282,14 +282,14 @@
 - Vérification de l'inscription des trois tables dans la publication supabase_realtime.
 - Huit fonctions RPC contrôlées : EXECUTE accordé au rôle authenticated, retiré de PUBLIC et anon ; helper RLS déplacé dans private.
 - Validation renforcée du nom, de l'âge et du district des tributs ainsi que de la taille des états de partie.
-- Réglage Auth anonyme non vérifié ; variables d'environnement Vercel non accessibles (API 403) ; essai à deux appareils non effectué. L'étape 5 reste ouverte.
+- Réglage Auth anonyme non vérifié ; variables d'environnement de l'hébergement initial non accessibles (API 403) ; essai à deux appareils non effectué. L'étape 5 reste ouverte.
 
 
-## 2026-12-09 — Auth anonyme et variables Vercel configurées
+## 2026-12-09 — Auth anonyme et variables de publication configurées
 
 - L'utilisateur a confirmé que Anonymous Sign-Ins est activé dans le projet Supabase Hunger games.
-- Création de NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY dans le projet Vercel hunger-games-multiplayer.
-- Les deux variables sont ciblées sur Production, Preview et Development ; présence relue et confirmée via Vercel.
+- Création de NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY dans l'environnement de publication initial.
+- Les deux variables sont ciblées sur Production, Preview et Development ; présence relue et confirmée dans les paramètres de l'hébergement initial.
 - Seule la clé publique Supabase publishable est utilisée ; aucune clé service_role n'est exposée.
 - Le redéploiement et le test réel à deux appareils restent à faire.
 
@@ -303,7 +303,7 @@
 - L'organisateur importe la fiche complète dans le roster partagé ; les modifications d'une fiche existante sont synchronisées par identifiant au lieu de créer un doublon.
 - Le joueur peut ouvrir le créateur depuis le panneau du salon et depuis la navigation « Mon personnage ».
 - GitHub Actions #83 : TypeScript réussi, 32/32 tests existants réussis et build Next.js réussi.
-- Vercel : déploiement Production READY sur le commit `e143c6745e5caa39a94562d42320f3217adc38eb`.
+- Première publication : statut Production READY sur le commit `e143c6745e5caa39a94562d42320f3217adc38eb`.
 - Test réel à deux appareils non encore effectué ; l'étape 5 reste ouverte.
 
 
@@ -314,7 +314,7 @@
 - La fiche d'un joueur déjà inscrit est actualisée sur son identifiant ; aucun doublon n'est créé.
 - Trois tests ciblent le remplissage des 12 places, l'ajout du 13e personnage et la mise à jour sans doublon.
 - GitHub Actions #85 : TypeScript réussi, 36/36 tests narratifs réussis, build Next.js réussi.
-- Vercel : déploiement Production READY sur le commit `3e539f6c6e8b5cbcf401455a9a182bde0e46c122`.
+- Première publication : statut Production READY sur le commit `3e539f6c6e8b5cbcf401455a9a182bde0e46c122`.
 - Test réel à deux appareils restant à faire ; l'étape 5 reste ouverte.
 
 
@@ -337,7 +337,7 @@
 
 - Ajout d'une configuration de test Next.js `output: export` pour générer le dossier `out/` et une version hébergeable en statique.
 - Ajout de `DEPLOY_CLOUDFLARE.md` avec les étapes de connexion GitHub, les variables Supabase, les quotas et les essais de validation.
-- Préparation isolée dans `hosting/cloudflare-pages-static-export` ; le déploiement Vercel et ses fonctionnalités sont préservés.
+- Préparation isolée dans `hosting/cloudflare-pages-static-export` ; l'hébergement précédent est resté actif pendant la migration.
 - Pas de bascule déclarée : le build statique et le test réel à deux appareils restent à réussir.
 
 

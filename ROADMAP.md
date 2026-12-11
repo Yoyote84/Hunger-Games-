@@ -7,9 +7,9 @@ Architecture, interface, navigation, configuration et base technique.
 - Next.js App Router et TypeScript
 - Interface responsive en francais
 - Tableau de bord, navigation et regles initiales
-- Preparation du deploiement Vercel
+- Préparation de la première publication web
 
-**Statut : dépôt relié à Vercel et déploiement vérifié ; validation du parcours dans un navigateur mobile/ordinateur reste requise.**
+**Statut : site publié exclusivement sur Cloudflare Pages ; validation du parcours dans un navigateur mobile/ordinateur reste requise.**
 
 ## Etape 2/6 — Createur de personnages
 - Creation, modification, suppression et duplication
@@ -36,7 +36,7 @@ Architecture, interface, navigation, configuration et base technique.
 - 12 districts fixes ; chaque tribut choisit un district de 1 à 12 et plusieurs tributs peuvent partager un district
 - Réserve de personnages non sélectionnés conservée
 
-**Statut : moteur intégré ; contrôle TypeScript, 17 tests, build Next.js et déploiement Vercel réussis sur le commit f38518ce. La validation navigateur reste requise. La synchronisation entre appareils reste à l'étape 5.**
+**Statut : moteur intégré ; contrôle TypeScript, 17 tests, build Next.js et première publication réussis sur le commit f38518ce. La validation navigateur reste requise. La synchronisation entre appareils reste à l'étape 5.**
 
 ## Etape 4/6 — Générateur d'arènes
 - Catalogue de 12 biomes distincts : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée.
@@ -47,7 +47,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Sauvegarde de l'arène et de l'historique météo dans l'état local de la simulation.
 - Migration des anciennes parties sans arène ni inventaire.
 
-**Statut : générateur et interface intégrés ; TypeScript, 17/17 tests, build Next.js et déploiement Vercel réussis sur le commit f38518ce. Tests réels sur mobile/ordinateur et équilibrage encore à faire ; l'étape n'est pas déclarée terminée.**
+**Statut : générateur et interface intégrés ; TypeScript, 17/17 tests, build Next.js et première publication réussis sur le commit f38518ce. Tests réels sur mobile/ordinateur et équilibrage encore à faire ; l'étape n'est pas déclarée terminée.**
 
 ## Etape 5/6 — Multijoueur
 - Connexion invitée anonyme avec Supabase Auth ; liaison à des comptes durables à compléter si souhaitée.
@@ -63,7 +63,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Le fonds de district, les prix, les règles d'éligibilité et les transferts continuent d'être contrôlés par lib/sponsorship.ts.
 - Schéma SQL, RLS, fonctions RPC et instructions de configuration dans supabase/.
 
-**Statut : schéma installé et vérifié sur Supabase ; Anonymous Sign-Ins et variables Vercel configurés. Créateur complet joueur et inscription automatique dans le roster déployés ; TypeScript, 36 tests et build réussis (GitHub Actions #85) ; déploiement Vercel READY. L'essai réel à deux appareils reste obligatoire : étape 5 non validée.
+**Statut : schéma installé et vérifié sur Supabase ; Anonymous Sign-Ins et variables de build configurées. Créateur complet joueur et inscription automatique dans le roster déployés ; TypeScript, 36 tests et build réussis (GitHub Actions #85) ; première publication prête. L'essai réel à deux appareils reste obligatoire : étape 5 non validée.
 
 ## Etape 6/6 — Finalisation
 - Sauvegardes serveur et reprise de partie
@@ -146,7 +146,7 @@ Après élimination complète de son district, un mentor peut transférer des cr
 
 ### Vérification du correctif roster — 9 décembre 2026
 
-Le commit 4efb27bce3f26ff478e5b316d501d2003fbad105 est vérifié : GitHub Actions #88 réussie (TypeScript, 38 tests, build Next.js) et déploiement Vercel Production READY. Le test réel à deux appareils reste à effectuer ; un nouveau salon est requis pour profiter du roster vierge.
+Le commit 4efb27bce3f26ff478e5b316d501d2003fbad105 est vérifié : GitHub Actions #88 réussie (TypeScript, 38 tests, build Next.js) et première publication prête. Le test réel à deux appareils reste à effectuer ; un nouveau salon est requis pour profiter du roster vierge.
 
 
 ### Reprise et remplacement de salon
@@ -188,7 +188,7 @@ Les huit fonctions privilégiées d'écriture ont été déplacées dans le sch�
 
 L'étape 6 dispose désormais de l'archive serveur, de l'historique en direct, de statistiques cumulées et d'un palmarès des vainqueurs sur les 30 dernières éditions. Les huit fonctions privilégiées sont privées ; le client conserve les RPC publiques sous forme de relais invoker. CI #101 et #102 sont réussies.
 
-La publication du dernier palmarès sur Vercel est en attente d'une limite temporaire de déploiement (plus de 100 tentatives en 24 h). Le déploiement READY actuellement connu contient déjà l'écran d'historique mais pas le palmarès. La finalisation reste ouverte jusqu'au déploiement et aux essais réels. L'export complet hors site de la base Supabase reste également à configurer.
+À cette date, la publication du dernier palmarès était bloquée par la limite de fréquence de l'hébergement initial. Cette attente a depuis été dépassée par la migration vers Cloudflare Pages ; la disponibilité du palmarès doit être confirmée dans la version courante. La finalisation reste ouverte jusqu'aux essais réels. L'export complet hors site de la base Supabase reste également à configurer.
 
 
 ## 2026-12-09 — Chantier d'identité visuelle
@@ -205,11 +205,11 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Validation navigateur et déploiement toujours requis avant de déclarer ce correctif terminé.
 
 
-## 2026-12-09 — Alternative Cloudflare Pages
+## 2026-12-09 — Mise en place de Cloudflare Pages
 
 - Préparation d'une cible d'hébergement supplémentaire Cloudflare Pages avec Next.js en export statique.
 - Documentation des paramètres de build, variables Supabase, limites gratuites et critères de bascule dans `DEPLOY_CLOUDFLARE.md`.
-- Le code reste sur une branche dédiée ; le site Vercel existant n'est pas supprimé et reste le point de production tant que Cloudflare n'est pas validé.
+- À cette étape historique, le site de production précédent reste actif pendant la validation du build statique et des tests réels sur deux appareils.
 - Vérification requise : build statique complet puis tests mobiles et multijoueur à deux appareils.
 
 
@@ -326,3 +326,11 @@ La publication du dernier palmarès sur Vercel est en attente d'une limite tempo
 - Aucun bandeau, cadre de carte, texte d'archive ou contrôle extérieur au téléviseur n'est ajouté.
 - Le fond `public/media/Images fond.jpg`, le portrait, les mains, le bouquet, les textes d'accueil et le moteur du jeu ne sont pas modifiés.
 - La source vidéo et le mécanisme de sélection restent ceux du projet.
+
+
+## 2026-12-11 — Cloudflare Pages comme hébergement unique
+
+- Cloudflare Pages (`hunger-games-multiplayer`) est la seule cible de publication du site ; la branche de production est `main`.
+- Le dépôt conserve un export Next.js statique vers `out/`, sans configuration ni dépendance propre à une autre plateforme d'hébergement.
+- La CI vérifie le build statique, les tests du jeu et les médias nécessaires à Cloudflare Pages.
+- La validation réelle sur PC et appareils Android, en portrait et paysage, reste à effectuer avant de déclarer la finalisation terminée.

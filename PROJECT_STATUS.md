@@ -1,14 +1,14 @@
 # Etat du projet — Hunger Games Multiplayer
 
-Dernière mise à jour : 9 décembre 2026
+Dernière mise à jour : 11 décembre 2026
 
-Version applicative actuelle : 0.7.0. Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
+Version applicative actuelle : 0.7.2. Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
 
 ## 1. Etape actuelle
 
 **Étape actuelle : 6/6 — Finalisation.** Les étapes 1 à 5 sont implémentées à différents degrés, mais les validations réelles sur navigateur et à deux appareils restent à effectuer. L'étape 5 ne sera pas déclarée terminée avant ce test.
 
-La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit applicatif vérifié : 3e539f6c6e8b5cbcf401455a9a182bde0e46c122. GitHub Actions #85 : TypeScript réussi, 36/36 tests réussis, build Next.js réussi. Vercel : déploiement Production READY pour ce commit. Le test visuel et fonctionnel avec deux appareils reste à effectuer.
+La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier commit vérifié : `69774ac55293ce2764790b7c4fc5f3952b3a3729`. GitHub Actions de la PR et post-fusion : TypeScript, contrôles d'interface, tests narratifs, Solo, districts, rosters, multijoueur, finalisation/SQL, build Next.js et contrôle des assets Cloudflare réussis. Cloudflare Pages confirme la publication en production de ce commit. Les tests visuels et fonctionnels sur appareils réels restent à effectuer.
 
 ## 2. Étapes validées
 
@@ -25,7 +25,7 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] 12 districts fixes ; chaque tribut choisit librement un district et plusieurs tributs peuvent partager un district
 - [x] Personnages non sélectionnés conservés en réserve
 - [x] CI avec vérification TypeScript et build de production
-- [x] Déploiement Vercel relié au dépôt
+- [x] Site publié sur Cloudflare Pages ; aucune autre plateforme n'est utilisée pour les déploiements du dépôt.
 - [ ] Validation du parcours réel sur mobile et ordinateur
 
 ### Étape 2 — Créateur de personnages
@@ -76,7 +76,7 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 - [x] Trois tables ajoutées à la publication `supabase_realtime`.
 - [x] Huit fonctions RPC installées avec droits `authenticated` uniquement ; helper RLS déplacé dans le schéma privé.
 - [x] Anonymous Sign-Ins confirmé activé par l'utilisateur.
-- [x] `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` ajoutées et relues dans Vercel Production/Preview/Development.
+- [x] `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` configurées dans les variables de build de production Cloudflare Pages.
 - [ ] Vérifier une création de salon, deux connexions, l'inscription d'un tribut, la progression partagée et un parachutage réel sur deux appareils.
 - [ ] Afficher aux mentors le statut final de leur demande sponsor et renforcer les contrôles serveur à l'étape 6.
 - [ ] Tester les cas de déconnexion/reconnexion, départ d'un joueur et fermeture de l'organisateur.
@@ -96,16 +96,16 @@ La branche de travail est main du dépôt Yoyote84/Hunger-Games-. Dernier commit
 ## 4. Dernière vérification effectuée
 
 - Dépôt examiné avant modification ; branche main, puis mise à jour du créateur de personnage multijoueur.
-- Commit e143c6745e5caa39a94562d42320f3217adc38eb : GitHub Actions #83 avec TypeScript, 32/32 tests narratifs et build Next.js réussis ; Vercel READY.
+- Commit e143c6745e5caa39a94562d42320f3217adc38eb : GitHub Actions #83 avec TypeScript, 32/32 tests narratifs et build Next.js réussis ; première publication prête.
 - Commit 9b9f91ad2057dec9d15381938ba26fe79356aa4b : ajout du test de conservation des données du personnage ; GitHub Actions #84 réussie.
-- Commit 3e539f6c6e8b5cbcf401455a9a182bde0e46c122 : GitHub Actions #85 avec TypeScript, 36/36 tests narratifs et build Next.js réussis ; Vercel READY.
+- Commit 3e539f6c6e8b5cbcf401455a9a182bde0e46c122 : GitHub Actions #85 avec TypeScript, 36/36 tests narratifs et build Next.js réussis ; première publication prête.
 - Le joueur accède au créateur complet et enregistre son tribut via submit_hg_tribute ; le panneau multijoueur remonte sa fiche au propriétaire du salon.
 - L'organisateur synchronise les mises à jour du même tribut par identifiant, sans ajout en double.
 - Les emplacements vides des 12 tributs initiaux sont remplacés automatiquement ; en l'absence de place vide, la limite monte jusqu'à 48 pour inclure le nouvel inscrit.
 - L'extraction automatisée de la page publique a renvoyé login_required ; aucun test navigateur à deux appareils n'est revendiqué.
 - 9 décembre 2026 : projet Supabase `jdmfsognudrxdfwekfbr` ACTIVE_HEALTHY ; migration `hunger_games_multiplayer` appliquée et vérifiée ; 3 tables RLS actives, 3 tables dans Realtime, 8 RPC avec ACL authentifié, helper privé.
 - Anonymous Sign-Ins : activé, confirmé par l'utilisateur le 9 décembre 2026.
-- Vercel : les deux variables publiques ont été créées puis relues dans les trois environnements ; aucune clé service_role utilisée.
+- L'ancien hébergement disposait des deux variables publiques ; aucune clé `service_role` n'a été utilisée.
 - Aucun test multi-appareils n'est revendiqué.
 
 ## 5. Prochaine action concrète
@@ -144,11 +144,11 @@ La page Fondation de l'etape 1 est maintenant separee du createur de tributs. La
 ## Verification de la version avec introduction — 8 decembre 2026
 
 - GitHub Actions : installation, verification TypeScript et build Next.js reussis.
-- Vercel : dernier statut de commit reussi.
+- Ancien statut de publication : réussi.
 - L'ecran d'introduction est pret a lire `/media/Intro_HungerGames.mp4`.
 - Le fichier `Intro_HungerGames.mp4` est present dans `public/media` sur la branche `main`.
 - Le doublon `hunger-games-intro.mp4` a ete supprime du depot.
-- Prochaine action concrete : verifier la lecture, le son et le bouton d'entree sur Android apres le deploiement Vercel.
+- Prochaine action concrète : vérifier la lecture, le son et le bouton d'entrée sur Android après la publication Cloudflare Pages.
 
 
 ## Personnalisation de l'apparence — 8 decembre 2026
@@ -187,7 +187,7 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - TypeScript : réussi.
 - Tests narratifs : **7 réussis, 0 échec**.
 - Build Next.js de production : réussi.
-- Vercel : statut du commit de correction da7432b7a4a4f51036a512944dfce07e0d021e62 en **success**.
+- Publication initiale du commit de correction `da7432b7a4a4f51036a512944dfce07e0d021e62` : **success**.
 - Test réel dans un navigateur Android : **non effectué**.
 - Supabase et synchronisation multi-appareils : **non configurés**, prévus à l'étape 5.
 
@@ -304,7 +304,7 @@ Ces reglages ne changent pour l'instant que le navigateur de l'appareil utilise.
 - [x] Un mentor dont tous les tributs sont éliminés peut transférer ses crédits à tout autre mentor représenté dans la partie.
 - [x] Le mentor destinataire peut recevoir le transfert même si son propre district a déjà été éliminé ; il pourra employer cette réserve pour aider d'autres survivants.
 - [x] GitHub Actions #65 sur le commit c58f6a6464e859e43ba3f5bf865f53db2ef10b02 : TypeScript réussi, 32/32 tests réussis, build Next.js réussi.
-- [x] Vercel : statut success sur ce même commit.
+- [x] Publication initiale : statut success sur ce même commit.
 - [ ] Essai tactile réel sur Android et ordinateur ; le statut des tests navigateur reste en attente.
 
 
@@ -321,7 +321,7 @@ Deux tests ont été ajoutés : isolation d'une sauvegarde locale de 13 personna
 
 - Commit applicatif : 4efb27bce3f26ff478e5b316d501d2003fbad105.
 - GitHub Actions #88 : TypeScript réussi, 38 tests réussis, build Next.js réussi.
-- Vercel : déploiement Production READY sur ce même commit ; alias de production conservé.
+- Première publication : statut READY sur ce même commit.
 - Test réel à deux appareils : non encore effectué.
 - Pour cette correction, créer un nouveau salon. Les salons antérieurs conservent leur état stocké afin de préserver les parties et leur historique.
 
@@ -337,14 +337,14 @@ Deux parcours explicites sont ajoutés : **Partie solo** et **Multijoueur**. Le 
 
 Le passage du multijoueur au solo restaure immédiatement la sauvegarde solo et détache cet appareil du salon sans supprimer le membre, le code, la salle ou son historique. Le joueur pourra revenir dans le salon en entrant de nouveau son code. Les parcours existants de création, inscription et simulation sont conservés.
 
-Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage des personnages/réglages. TypeScript, tests, build Vercel et essai réel multi-appareils à vérifier.
+Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage des personnages/réglages. TypeScript, tests, build et essai réel multi-appareils à vérifier.
 
 
 ### Vérification des modes solo / multijoueur — 9 décembre 2026
 
 - Commit applicatif : a59c1af4be6e70c16d927c5c90fe143f7f28258c.
 - GitHub Actions #95 : TypeScript réussi, **40/40 tests réussis**, build Next.js réussi.
-- Vercel : déploiement Production READY pour ce commit ; alias de production conservé.
+- Première publication : statut READY pour ce commit.
 - Vérification navigateur Android et parcours réel à deux appareils : à effectuer ; aucune validation physique n'est revendiquée.
 
 
@@ -379,13 +379,13 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Audit Supabase : aucune fonction `SECURITY DEFINER` exécutable dans `public`. Restent deux avertissements : politiques adaptées aux sessions anonymes activées volontairement, et protection des mots de passe compromis désactivée tant que le projet ne propose pas de connexion par mot de passe.
 - Vérification ACL : RLS activée sur les quatre tables multijoueurs ; `anon SELECT = false` ; seules les lectures des membres authentifiés sont autorisées directement.
 - Vérification transactionnelle : archive de simulation unique testée, statistiques et vainqueur calculés ; création du salon et enregistrement des champs du personnage testés via les RPC relais ; les deux transactions ont été annulées après contrôle.
-- Vercel : dernier déploiement Production READY connu, commit `4ed648a`. La version de production contient l'archive et la liste d'historique ; le palmarès ajouté dans `51df6e6` attend encore sa publication.
-- Le déploiement manuel du commit `51df6e6` a été refusé par la limite Vercel de plus de 100 déploiements en 24 h. Le code est dans GitHub et la CI est verte, mais il n'est pas revendiqué comme publié.
+- Dernière publication initiale alors connue : commit `4ed648a`. La version publiée contenait l'archive et la liste d'historique ; le palmarès ajouté dans `51df6e6` attendait encore sa publication.
+- Le déploiement manuel du commit `51df6e6` avait été refusé par la limite de fréquence de la plateforme d'hébergement initiale. Le code était dans GitHub et la CI était verte, mais sa publication n'était pas confirmée à cette date.
 - La page de production a répondu HTTP 200 et affiche les choix Partie solo / Multijoueur. La création effective d'un salon, l'archive d'une vraie partie et le parcours à deux appareils restent à tester.
 
 ### Travail restant pour clore l'étape 6
 
-1. Déployer la version avec palmarès dès que Vercel accepte une nouvelle publication.
+1. Publier la version avec palmarès après validation du build et des tests sur la cible d'hébergement retenue.
 2. Configurer un export complet régulier hors site ; l'archive des simulations ne remplace pas le backup de la base.
 3. Effectuer un parcours réel mobile/ordinateur et deux appareils, puis vérifier une vraie partie terminée et son archive.
 4. Valider le rétablissement après déconnexion, les sponsors, le canon et les vidéos d'introduction.
@@ -407,17 +407,17 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Correction : les trois variantes réutilisent maintenant `/media/Images%20fond.jpg` avec leur teinte respective et un dégradé translucide.
 - L'image source reste `public/media/Images fond.jpg` ; aucun déplacement ni renommage du fichier.
 - Le code HTML/React de la vidéo et des commandes d'introduction n'est pas modifié.
-- Test visuel navigateur et publication Vercel restent à confirmer.
+- Test visuel navigateur et publication restent à confirmer à cette étape historique.
 
 
 ## Alternative d'hébergement — 9 décembre 2026
 
-- Vercel reste relié à GitHub, mais le quota de déploiements Hobby a bloqué la publication du correctif CSS.
+- L'hébergement initial était encore relié à GitHub, mais sa limite de déploiement avait bloqué la publication du correctif CSS.
 - Préparation d'une alternative sur Cloudflare Pages en export statique Next.js dans la branche `hosting/cloudflare-pages-static-export`.
 - Le projet utilise une page client et Supabase directement depuis le navigateur ; aucun dossier `app/api` ni route API Next.js n'a été trouvé lors de l'inspection.
 - Configuration `output: export` ajoutée sur la branche de test ; aucune modification du moteur, des données ou des migrations Supabase.
 - Le forfait Cloudflare Pages Free annonce des requêtes et une bande passante statiques gratuites et illimitées, mais limite les builds à 500/mois (un simultané), 20 000 fichiers/site et 25 MiB par fichier.
-- Le site Vercel demeure en place. Aucune bascule de production n'est effectuée avant la réussite du build statique et d'un test réel multijoueur à deux appareils.
+- À cette étape historique, le site de production précédent demeurait en place dans l'attente de la réussite du build statique et d'un test réel multijoueur à deux appareils.
 
 
 ## 2026-12-09 — Correction de l'hébergement Cloudflare (en cours)
@@ -566,3 +566,11 @@ Tests ajoutés pour les clés de stockage séparées et l'absence d'héritage de
 - Aucun bandeau, cadre de carte, texte d'archive ou contrôle extérieur au téléviseur n'est ajouté.
 - Le fond `public/media/Images fond.jpg`, le portrait, les mains, le bouquet, les textes d'accueil et le moteur du jeu ne sont pas modifiés.
 - La source vidéo et le mécanisme de sélection restent ceux du projet.
+
+
+## 2026-12-11 — Publication Cloudflare Pages et retrait de l'ancien hébergement
+
+- Cloudflare Pages est la seule cible de publication du dépôt ; le projet `hunger-games-multiplayer` suit `main` et la publication du commit `69774ac55293ce2764790b7c4fc5f3952b3a3729` a été confirmée en production.
+- Le dépôt ne contient plus de fichier de configuration, dossier de liaison, dépendance ou workflow de déploiement pour l'ancien hébergeur.
+- La suppression définitive du projet externe encore relié au dépôt doit être confirmée depuis son tableau de bord ; cette action n'est pas réalisable par les outils GitHub disponibles ici.
+- Les tests physiques PC et Android portrait/paysage restent à faire ; le contrôle CI responsive ne les remplace pas.
