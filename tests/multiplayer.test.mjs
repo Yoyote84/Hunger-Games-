@@ -8,72 +8,134 @@ const page = await read("../app/page.tsx");
 const schema = await read("../supabase/migrations/20261208000000_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
 const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
+const sponsorship = await read("../supabase/migrations/20261211070000_multiplayer_shared_district_sponsorship.sql");
+const model = await read("../lib/model.ts");
+const sponsorLogic = await read("../lib/sponsorship.ts");
+const narrative = await read("../lib/narrative.ts");
 
-test("les salons séparent membres, rôles, mentors et demandes de sponsors", () => {
+test("les salons séparent membres, rôles, mentors, demandes et portefeuilles", () => {
   for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests"]) {
     assert.match(schema, new RegExp("create table if not exists public\\." + table, "i"));
     assert.match(schema, new RegExp("alter table public\\." + table + " enable row level security", "i"));
   }
-  assert.match(schema, /role text not null check \(role in \('organisateur','joueur','spectateur'\)\)/i);
-  assert.match(schema, /mentor_district integer check \(mentor_district between 1 and 12\)/i);
-  assert.match(schema, /unique\(room_id,user_id\)/i);
+  assert.match(schema, /role text not null check \\(role in \\('organisateur','joueur','spectateur'\\)\\)/i);
+  assert.match(schema, /mentor_district integer check \\(mentor_district between 1 and 12\\)/i);
+  assert.match(schema, /unique\\(room_id,user_id\\)/i);
+  assert.match(sponsorship, /create table if not exists public\\.hg_district_wallets/i);
+  assert.match(sponsorship, /alter table public\\.hg_district_wallets enable row level security/i);
 });
 
 test("la création et la jonction d'un salon passent par les RPC prévues", () => {
-  assert.match(client, /rpc\("create_hg_room"/);
-  assert.match(client, /rpc\("join_hg_room"/);
-  assert.match(schema, /v_code := upper\(substr\(md5\(random\(\)::text \|\| clock_timestamp\(\)::text\),1,6\)\)/i);
+  assert.match(client, /rpc\\("create_hg_room"/);
+  assert.match(client, /rpc\\("join_hg_room"/);
+  assert.match(schema, /v_code := upper\\(substr\\(md5\\(random\\(\\)::text \\|\\| clock_timestamp\\(\\)::text\\),1,6\\)\\)/i);
   assert.match(schema, /v_role := case when p_role='spectateur' then 'spectateur' else 'joueur' end/i);
   assert.match(client, /p_role: joinRole/);
 });
 
-test("les changements du salon, des membres, des sponsors et des archives arrivent en temps réel", () => {
-  for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests", "hg_room_history"]) {
+test("les membres reçoivent le registre, le jury, les sponsors et leur portefeuille en temps réel", () => {
+  for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests", "hg_room_history", "hg_district_wallets"]) {
     assert.ok(client.includes('table: "' + table + '"'), "abonnement temps réel absent pour " + table);
   }
+  assert.match(client, /sponsor_preview/);
+  assert.match(client, /onSponsorsPrepared/);
+  assert.match(client, /onDistrictWallet/);
   assert.match(client, /\.subscribe\(\(status\) =>/);
   assert.match(client, /"SUBSCRIBED"/);
-  assert.match(client, /"CHANNEL_ERROR" \|\| status === "TIMED_OUT"/);
-  assert.match(client, /removeChannel\(channel\)/);
+  assert.match(client, /"CHANNEL_ERROR" \\|\\| status === "TIMED_OUT"/);
+  assert.match(client, /removeChannel\\(channel\\)/);
 });
 
-test("seul l'organisateur publie l'état partagé et le serveur contrôle le propriétaire", () => {
-  assert.match(client, /if \(!session \|\| session\.role !== "organisateur"\) return;/);
-  assert.match(client, /rpc\("update_hg_room_state"/);
-  assert.match(schema, /where id=p_room_id and owner_id=auth\.uid\(\)/i);
-  assert.match(schema, /Seul l’organisateur peut publier l’état de la partie/i);
+test("seul le créateur publie l'état de jeu, sans publier les soldes privés", () => {
+  assert.match(client, /if \\(!session \\|\\| session\\.role !== "organisateur"\\) return;/);
+  assert.match(client, /rpc\\("update_hg_room_state"/);
+  assert.match(schema, /where id=p_room_id and owner_id=auth\\.uid\\(\\)/i);
+  assert.match(sponsorship, /fundsByDistrict}', '\\{\\}'::jsonb, true/i);
+  assert.match(sponsorship, /legacyReserve}', 'null'::jsonb, true/i);
 });
 
-test("les permissions de mentor, les inscriptions et les sponsors sont vérifiées côté serveur", () => {
-  assert.match(schema, /v_member\.role not in \('joueur','organisateur'\)/i);
-  assert.match(schema, /v_member\.role<>'joueur'/i);
-  assert.match(schema, /request_hg_sponsor_action/i);
-  assert.match(schema, /resolve_hg_sponsor_request/i);
-  assert.match(client, /processedRequests\.current\.has\(request\.id\)/);
+test("le tribut détermine automatiquement le district du mentor, y compris pour le créateur", () => {
+  assert.match(sponsorship, /v_member\\.role not in \\('joueur', 'organisateur'\\)/i);
+  assert.match(sponsorship, /set tribute = v_tribute, mentor_district = v_district/i);
+  assert.match(sponsorship, /Ce personnage est déjà choisi par un autre joueur/i);
+  assert.match(sponsorship, /Le district de mentor est automatiquement celui du tribut sélectionné/i);
+  assert.match(client, /callbacks\\.current\\.onMentorDistrict\\(tribute\\.district\\)/);
+  assert.match(client, /member\\.tribute\\.district/);
+  assert.doesNotMatch(client, /addSavedTributeToRoster/);
+  assert.doesNotMatch(page, /set_hg_mentor_district/);
+});
+
+test("chaque mentor choisit une fiche et le jeu complète le format configuré", () => {
+  assert.match(client, /generateCreativeRoster\\(humanTributes, targetCount - humanTributes\\.length\\)/);
+  assert.match(client, /game\\.settings\\.tributeLimit/);
+  assert.match(client, /humanMembers\\.some\\(\\(member\\) => !member\\.tribute\\)/);
+  assert.match(model, /settings: \\{ \\.\\.\\.DEFAULT_SETTINGS \\}/);
+  assert.match(page, /multiplayerSponsorsPrepared/);
+  assert.match(page, /selectedCount === game\\.settings\\.tributeLimit/);
+});
+
+test("le jury donne des favoris différents selon les profils et un tirage aléatoire", () => {
+  assert.match(sponsorship, /private\\.prepare_hg_sponsors/);
+  assert.match(sponsorship, /total_votes', 100/i);
+  assert.match(sponsorship, /random\\(\\)/i);
+  assert.match(sponsorship, /biography/i);
+  assert.match(sponsorship, /'percentage'/i);
+  assert.match(client, /multiplayer-favorites-list/);
+  assert.match(client, /favorite\\.percentage/);
+  assert.match(page, /LANCER LE COMPTE À REBOURS/);
+  assert.match(page, /kind: "multiplayer"/);
+});
+
+test("les budgets et sponsors sont propres à chaque district et privés pour les autres", () => {
+  assert.match(sponsorship, /private\\.is_hg_district_mentor/);
+  assert.match(sponsorship, /using \\(private\\.is_hg_district_mentor\\(room_id, district\\)\\)/i);
+  assert.match(sponsorship, /sponsors jsonb not null default '\\[\\]'/i);
+  assert.match(sponsorship, /balance = balance \\+ v_budget/i);
+  assert.match(sponsorship, /allocated_credits/i);
+  assert.match(client, /PORTEFEUILLE PRIVÉ DU GROUPE/);
+  assert.match(client, /districtWallet\\.balance/);
+  assert.match(sponsorLogic, /fundsByDistrict: chargeWallet && mentorFund/);
+  assert.match(narrative, /origin === "multijoueur"\\s*\\? \\{ \\.\\.\\.createSponsorshipState/);
+  assert.match(narrative, /nextState\\.origin === "multijoueur"\\s*\\?\\s*nextState/);
+});
+
+test("un district ne peut sponsoriser que ses tributs et les transferts croisés sont bloqués", () => {
+  assert.match(sponsorship, /p_action <> 'cadeau'/);
+  assert.match(sponsorship, /v_target_district <> v_member\\.mentor_district/);
+  assert.match(sponsorship, /Tu peux envoyer des colis uniquement aux tributs de ton propre district/i);
+  assert.match(page, /Aucun transfert entre districts n'est possible/);
+  assert.match(page, /chargeWallet: false/);
+  assert.match(page, /request_hg_sponsor_action/);
+});
+
+test("les achats sont débités une seule fois sous verrou et les refus remboursent le groupe", () => {
+  assert.match(sponsorship, /from public\\.hg_district_wallets[\\s\\S]*?for update/i);
+  assert.match(sponsorship, /reserved_credits/);
+  assert.match(sponsorship, /balance = balance - v_cost/i);
+  assert.match(sponsorship, /balance = balance \\+ v_request\\.reserved_credits/i);
+  assert.match(sponsorship, /jsonb_build_object\\('request_id'/);
+  assert.match(client, /Partagé entre mentors/);
 });
 
 test("les RPC privilégiées sont isolées dans private et les archives restent membres seulement", () => {
   for (const name of ["create_hg_room", "join_hg_room", "update_hg_room_state", "set_hg_mentor_district", "submit_hg_tribute", "request_hg_sponsor_action", "leave_hg_room", "resolve_hg_sponsor_request"]) {
-    assert.match(privileged, new RegExp("alter function public\\." + name + "\\([^;]+\\) set schema private", "i"));
+    assert.match(privileged, new RegExp("alter function public\\." + name + "\\\\([^;]+\\\\) set schema private", "i"));
     assert.match(privileged, new RegExp("create or replace function public\\." + name, "i"));
   }
   assert.match(privileged, /security invoker/i);
-  assert.match(history, /create table if not exists public\.hg_room_history/i);
-  assert.match(history, /using \(private\.is_hg_room_member\(room_id\)\)/i);
+  assert.match(history, /create table if not exists public\\.hg_room_history/i);
+  assert.match(history, /using \\(private\\.is_hg_room_member\\(room_id\\)\\)/i);
 });
 
-
-test("les joueurs et organisateurs peuvent réutiliser les fiches Solo et la mort les retire des registres", () => {
-  assert.match(page, /availableSavedTributes=\{soloTributesForMultiplayer\}/);
-  assert.match(page, /updateSavedSoloTributes\((?:restoredWithBiographies|resumedGame)\)/);
-  assert.match(page, /sourceGame\.unassignedTributes/);
+test("les joueurs et le créateur peuvent réutiliser les fiches Solo et la mort les archive", () => {
+  assert.match(page, /availableSavedTributes=\\{soloTributesForMultiplayer\\}/);
+  assert.match(page, /updateSavedSoloTributes\\((?:restoredWithBiographies|resumedGame)\\)/);
+  assert.match(page, /sourceGame\\.unassignedTributes/);
   assert.match(page, /removeTributesFromSoloRegistry/);
   assert.match(page, /retireMultiplayerTributeFromRoster/);
   assert.match(page, /RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY/);
-  assert.match(client, /selectableSavedTributes\.map\(\(tribute\)/);
+  assert.match(client, /selectableSavedTributes\\.map\\(\\(tribute\\)/);
   assert.match(client, /registerSavedTributeAsPlayer/);
-  assert.match(client, /addSavedTributeToRoster/);
-  assert.match(client, /retiredMultiplayerIds\.has\(tribute\.id\)/);
-  assert.match(client, /registerPlayerTribute\(game, \{ \.\.\.selected, selectedForGame: true \}\)/);
+  assert.match(client, /retiredMultiplayerIds\\.has\\(tribute\\.id\\)/);
   assert.match(client, /retiré définitivement/i);
 });
