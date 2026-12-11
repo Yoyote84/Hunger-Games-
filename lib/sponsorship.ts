@@ -1,5 +1,5 @@
 import { createId } from "./model.ts";
-import type { SimulationEventLog, SimulationState, SponsorDistrictFund, StatKey, Tribute } from "./model.ts";
+import type { SimulationEventLog, SimulationState, SponsorDistrictFund, SponsorPresentationState, StatKey, Tribute } from "./model.ts";
 
 export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme";
 export type SponsorGiftEffect = "eau" | "vivres" | "soin" | "protection" | "outil" | "arme";
@@ -66,12 +66,140 @@ function createDistrictFund(balance = INITIAL_SPONSOR_CREDITS, day = 1): Sponsor
   return { balance, totalReceived: balance, totalSpent: 0, transferredIn: 0, transferredOut: 0, lastFundingDay: day };
 }
 
-export function createSponsorshipState(tributes: readonly Tribute[] = []): SimulationState["sponsorship"] {
+export function createSponsorshipState(
+  tributes: readonly Tribute[] = [],
+  presentation?: SponsorPresentationState
+): SimulationState["sponsorship"] {
   const districts = [...new Set(tributes.map((tribute) => tribute.district))];
   const fundsByDistrict: Record<string, SponsorDistrictFund> = {};
   for (const district of districts) fundsByDistrict[String(district)] = createDistrictFund();
+  if (presentation) {
+    for (const decision of presentation.decisions) {
+      if (!decision.district || decision.allocatedCredits <= 0) continue;
+      const fund = fundsByDistrict[String(decision.district)];
+      if (!fund) continue;
+      fundsByDistrict[String(decision.district)] = {
+        ...fund,
+        balance: fund.balance + decision.allocatedCredits,
+        totalReceived: fund.totalReceived + decision.allocatedCredits
+      };
+    }
+  }
   return { fundsByDistrict, legacyReserve: null, deliveries: [], transfers: [] };
 }
+
+
+interface SponsorProfile {
+  name: string;
+  focus: string;
+  min: number;
+  max: number;
+  weights: Record<StatKey, number>;
+  keywords: readonly string[];
+}
+
+const PRE_GAME_SPONSORS: readonly SponsorProfile[] = [
+  { name: "Maison Aurelius", focus: "Charisme et popularité", min: 450, max: 1550, weights: { force: 0.20, agilite: 0.35, intelligence: 0.40, survie: 0.35, charisme: 1.80, discretion: 0.15 }, keywords: ["courage", "charisme", "populaire", "scène", "public"] },
+  { name: "Fondation Solstice", focus: "Survie et entraide", min: 600, max: 1800, weights: { force: 0.30, agilite: 0.45, intelligence: 0.45, survie: 1.85, charisme: 0.35, discretion: 0.25 }, keywords: ["entraide", "généreux", "protéger", "survie", "famille"] },
+  { name: "Cercle des Inventeurs", focus: "Intelligence et ingéniosité", min: 350, max: 1450, weights: { force: 0.15, agilite: 0.40, intelligence: 1.95, survie: 0.45, charisme: 0.30, discretion: 0.60 }, keywords: ["inventif", "intelligent", "stratégie", "curieux", "mécanique"] },
+  { name: "Maison de Verre", focus: "Histoires et émotions", min: 500, max: 2100, weights: { force: 0.25, agilite: 0.20, intelligence: 0.45, survie: 0.40, charisme: 1.05, discretion: 0.30 }, keywords: ["histoire", "orphelin", "famille", "courage", "sacrifice", "espoir"] },
+  { name: "Les Veilleurs", focus: "Discrétion et sang-froid", min: 300, max: 1300, weights: { force: 0.20, agilite: 0.65, intelligence: 0.95, survie: 0.75, charisme: 0.10, discretion: 1.75 }, keywords: ["discret", "patient", "observateur", "silencieux", "prudent"] },
+  { name: "Maison du Trident", focus: "Force et audace", min: 700, max: 1900, weights: { force: 1.90, agilite: 1.15, intelligence: 0.20, survie: 0.45, charisme: 0.55, discretion: 0.10 }, keywords: ["brave", "combat", "audacieux", "force", "défi"] },
+  { name: "Mécènes du Capitole", focus: "Profils complets", min: 650, max: 1700, weights: { force: 0.75, agilite: 0.75, intelligence: 0.75, survie: 0.75, charisme: 0.75, discretion: 0.75 }, keywords: ["talent", "prometteur", "polyvalent", "déterminé"] },
+  { name: "Compagnie des Moissons", focus: "Détermination et travail", min: 250, max: 1150, weights: { force: 0.65, agilite: 0.65, intelligence: 0.55, survie: 1.10, charisme: 0.30, discretion: 0.45 }, keywords: ["travail", "famille", "déterminé", "courage", "persévérant"] },
+  { name: "Salon des Étoiles", focus: "Présence et spectacle", min: 400, max: 1750, weights: { force: 0.30, agilite: 0.45, intelligence: 0.55, survie: 0.30, charisme: 1.95, discretion: 0.10 }, keywords: ["spectacle", "danse", "musique", "artiste", "drôle"] },
+  { name: "Atelier des Stratèges", focus: "Anticipation et tactique", min: 500, max: 1650, weights: { force: 0.30, agilite: 0.60, intelligence: 1.85, survie: 0.75, charisme: 0.20, discretion: 0.65 }, keywords: ["stratégie", "calculateur", "plan", "analytique", "astucieux"] }
+];
+
+const SPONSOR_STAT_KEYS: readonly StatKey[] = ["force", "agilite", "intelligence", "survie", "charisme", "discretion"];
+
+function sponsorStory(tribute: Tribute): string {
+  return [tribute.description, ...(tribute.biography ?? []), ...tribute.traits].join(" ").toLocaleLowerCase("fr");
+}
+
+function weightedSponsorScore(
+  tribute: Tribute,
+  weights: Record<StatKey, number>,
+  random: () => number,
+  includeStory: readonly string[] = []
+): number {
+  const statScore = SPONSOR_STAT_KEYS.reduce((total, key) =>
+    total + (tribute.stats[key] ?? 5) * (weights[key] ?? 0), 0);
+  const story = sponsorStory(tribute);
+  const storyScore = includeStory.reduce((total, keyword) =>
+    total + (story.includes(keyword.toLocaleLowerCase("fr")) ? 2.5 + random() * 2 : 0), 0);
+  return statScore + storyScore + random() * 9;
+}
+
+/** Jury et dix mécènes évaluent le même roster avant le départ, avec des préférences différentes. */
+export function createSponsorPresentation(
+  tributes: readonly Tribute[],
+  random: () => number = Math.random,
+  now = new Date()
+): SponsorPresentationState {
+  const candidates = tributes.filter((tribute) => tribute.name.trim().length > 0);
+  if (candidates.length < 2 || candidates.length > 48) {
+    throw new Error("La présentation aux sponsors exige entre 2 et 48 tributs nommés.");
+  }
+  if (new Set(candidates.map((tribute) => tribute.id)).size !== candidates.length) {
+    throw new Error("Chaque tribut doit posséder une identité unique avant la présentation.");
+  }
+
+  const votesByTribute = new Map(candidates.map((tribute) => [tribute.id, 0]));
+  for (let vote = 1; vote <= 100; vote += 1) {
+    const preferredStat = SPONSOR_STAT_KEYS[(vote - 1) % SPONSOR_STAT_KEYS.length];
+    const storyKeywords = vote % 4 === 0
+      ? ["famille", "entraide", "sacrifice", "espoir", "orphelin"]
+      : vote % 4 === 1
+        ? ["courage", "brave", "défi", "audacieux"]
+        : vote % 4 === 2
+          ? ["inventif", "curieux", "intelligent", "stratégie"]
+          : [];
+    let favorite = candidates[0];
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (const tribute of candidates) {
+      const weights = Object.fromEntries(SPONSOR_STAT_KEYS.map((key) => [key, 0.35 + random() * 0.45])) as Record<StatKey, number>;
+      const story = sponsorStory(tribute);
+      const score = SPONSOR_STAT_KEYS.reduce((total, key) =>
+        total + (tribute.stats[key] ?? 5) * weights[key], 0) +
+        (tribute.stats[preferredStat] ?? 5) * 1.15 +
+        storyKeywords.reduce((total, keyword) =>
+          total + (story.includes(keyword) ? 6 + random() * 5 : 0), 0) +
+        random() * 12;
+      if (score > bestScore) { bestScore = score; favorite = tribute; }
+    }
+    votesByTribute.set(favorite.id, (votesByTribute.get(favorite.id) ?? 0) + 1);
+  }
+
+  const favorites = candidates.map((tribute) => ({
+    tributeId: tribute.id,
+    name: tribute.name,
+    district: tribute.district,
+    votes: votesByTribute.get(tribute.id) ?? 0,
+    percentage: votesByTribute.get(tribute.id) ?? 0
+  })).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, "fr"));
+
+  const decisions = PRE_GAME_SPONSORS.map((sponsor): SponsorPresentationState["decisions"][number] => {
+    if (random() < 0.30) return {
+      sponsorName: sponsor.name, focus: sponsor.focus, tributeId: null,
+      tributeName: null, district: null, allocatedCredits: 0
+    };
+    let favorite = candidates[0];
+    let bestScore = Number.NEGATIVE_INFINITY;
+    for (const tribute of candidates) {
+      const score = weightedSponsorScore(tribute, sponsor.weights, random, sponsor.keywords);
+      if (score > bestScore) { bestScore = score; favorite = tribute; }
+    }
+    return {
+      sponsorName: sponsor.name, focus: sponsor.focus, tributeId: favorite.id,
+      tributeName: favorite.name, district: favorite.district,
+      allocatedCredits: sponsor.min + Math.floor(random() * (sponsor.max - sponsor.min + 1))
+    };
+  });
+
+  return { preparedAt: now.toISOString(), totalVotes: 100, favorites, decisions };
+}
+
 
 export function getSponsorDistrictFund(current: SimulationState, district: number): SponsorDistrictFund | undefined {
   return current.sponsorship.fundsByDistrict[String(district)];
