@@ -37,7 +37,6 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
-import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
@@ -2870,8 +2869,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                 <span className="arena-terminal-reticle" />
               </div>
               <div className="arena-terminal-topline">
-                <span>PANEM / ARENA CONTROL</span>
-                <span>HG-04 · CORE TERMINAL</span>
+                <span>PANEM / CONTRÔLE DE L’ARÈNE</span>
+                <span>MONITEUR PANEM</span>
                 <span className="arena-terminal-link">{simulation && !arenaPreflightOpen ? "● SIGNAL ACTIF" : "● VEILLE"}</span>
               </div>
               <div className="arena-opening-copy">
@@ -2885,7 +2884,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 {(!simulation || arenaPreflightOpen) && !isArenaFormatTerminal && !isSimulationNavigationLocked && (
             <div className="page-heading">
               <div>
-                <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
+                <div className="eyebrow">POSTE DE CONTRÔLE PANEM</div>
                 <h1>Contrôle <em>tactique.</em></h1>
               </div>
               <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
@@ -2993,25 +2992,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                     </>
                   )}
                 </section>
-                <ArenaCommandConsole
-                  status="idle"
-                  canLaunch={false}
-                  canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
-                  automaticProgression={game.settings.automaticProgression}
-                  paused={autoPaused}
-                  arenaName="Arène en préparation"
-                  biomeName="Les douze biomes"
-                  climate="En attente"
-                  weather="En attente des tributs"
-                  day={0}
-                  phase="Préparation"
-                  alive={game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length}
-                  total={game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length}
-                  events={0}
-                  onLaunch={launchSimulation}
-                  onAdvance={advanceGame}
-                  onTogglePause={() => setAutoPaused((paused) => !paused)}
-                />
 {!isArenaFormatTerminal && (
                 <section className="panel-card simulation-rules-card">
                   <span className="eyebrow">DÉROULEMENT PRÉVU</span>
