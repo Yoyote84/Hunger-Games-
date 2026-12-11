@@ -4,7 +4,7 @@ import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrat
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
+import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -35,6 +35,57 @@ function seededRandom(seed) {
 function startSponsorTestSimulation(tributes) {
   return startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"), Math.random, true, { origin: "solo" });
 }
+
+test("le jury et les sponsors préparent leurs décisions avant le départ sans changer le roster", () => {
+  const tributes = makeTributes(12);
+  const fixedTime = new Date("2026-12-11T12:00:00.000Z");
+  const presentation = createSponsorPresentation(tributes, () => 0.5, fixedTime);
+  assert.equal(presentation.totalVotes, 100);
+  assert.equal(presentation.favorites.length, tributes.length);
+  assert.equal(presentation.favorites.reduce((total, favorite) => total + favorite.votes, 0), 100);
+  assert.deepEqual(presentation.favorites.map((favorite) => favorite.percentage), presentation.favorites.map((favorite) => favorite.votes));
+  assert.equal(presentation.decisions.length, 10);
+  assert.ok(presentation.decisions.every((decision) =>
+    decision.tributeId && decision.tributeName && decision.district &&
+    decision.allocatedCredits >= 250 && decision.allocatedCredits <= 2100
+  ));
+
+  const simulation = startSimulation(tributes, fixedTime, () => 0.5, true, {
+    origin: "solo",
+    memorialEligibleTributeIds: [tributes[0].id],
+    sponsorPresentation: presentation
+  });
+  assert.deepEqual(simulation.sponsorPresentation, presentation);
+  for (const district of new Set(tributes.map((tribute) => tribute.district))) {
+    const allocated = presentation.decisions
+      .filter((decision) => decision.district === district)
+      .reduce((total, decision) => total + decision.allocatedCredits, 0);
+    assert.equal(simulation.sponsorship.fundsByDistrict[String(district)].balance, 2000 + allocated);
+  }
+  assert.deepEqual(
+    parseGame({ ...createInitialGame(), simulation }).simulation?.sponsorPresentation,
+    presentation
+  );
+});
+
+test("un mécène peut refuser son soutien et le multijoueur conserve ses portefeuilles distants", () => {
+  const tributes = makeTributes(4);
+  const noDonations = createSponsorPresentation(tributes, () => 0);
+  assert.equal(noDonations.decisions.length, 10);
+  assert.ok(noDonations.decisions.every((decision) => decision.allocatedCredits === 0 && decision.tributeId === null));
+  const solo = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), () => 0.5, true, {
+    origin: "solo",
+    sponsorPresentation: noDonations
+  });
+  assert.ok(Object.values(solo.sponsorship.fundsByDistrict).every((fund) => fund.balance === 2000));
+
+  const multiplayer = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), () => 0.5, true, {
+    origin: "multijoueur",
+    sponsorPresentation: createSponsorPresentation(tributes, () => 0.5)
+  });
+  assert.deepEqual(multiplayer.sponsorship.fundsByDistrict, {});
+  assert.equal(multiplayer.sponsorPresentation, undefined);
+});
 
 test("le moteur accepte de 2 à 48 tributs et refuse les groupes hors limites", () => {
   assert.throws(() => startSimulation(makeTributes(1)), /entre 2 et 48/);
