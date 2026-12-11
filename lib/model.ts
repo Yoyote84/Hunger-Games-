@@ -144,6 +144,30 @@ export interface SponsorCampaignState {
   transfers: SponsorCreditTransfer[];
 }
 
+export interface SponsorPresentationFavorite {
+  tributeId: string;
+  name: string;
+  district: number;
+  votes: number;
+  percentage: number;
+}
+
+export interface SponsorPresentationDecision {
+  sponsorName: string;
+  focus: string;
+  tributeId: string | null;
+  tributeName: string | null;
+  district: number | null;
+  allocatedCredits: number;
+}
+
+export interface SponsorPresentationState {
+  preparedAt: string;
+  totalVotes: number;
+  favorites: SponsorPresentationFavorite[];
+  decisions: SponsorPresentationDecision[];
+}
+
 export interface SimulationAlliance {
   memberIds: [string, string];
   formedAtSequence: number;
@@ -185,6 +209,7 @@ export interface SimulationState {
   memorialEligibleTributeIds: string[];
   arena: ArenaState;
   sponsorship: SponsorCampaignState;
+  sponsorPresentation?: SponsorPresentationState;
   alliances: SimulationAlliance[];
   events: SimulationEventLog[];
   winnerTributeId: string | null;
@@ -735,6 +760,45 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
       }))
     : [];
   const sponsorship: SponsorCampaignState = { fundsByDistrict, legacyReserve, deliveries, transfers };
+  const rawPresentation = raw.sponsorPresentation && typeof raw.sponsorPresentation === "object"
+    ? raw.sponsorPresentation as Partial<SponsorPresentationState>
+    : null;
+  const sponsorPresentation: SponsorPresentationState | null = rawPresentation
+    ? {
+        preparedAt: typeof rawPresentation.preparedAt === "string" ? rawPresentation.preparedAt : new Date(0).toISOString(),
+        totalVotes: Number.isFinite(rawPresentation.totalVotes) ? Math.max(0, Math.floor(Number(rawPresentation.totalVotes))) : 0,
+        favorites: Array.isArray(rawPresentation.favorites)
+          ? rawPresentation.favorites.filter((entry) =>
+              entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) &&
+              typeof entry.name === "string" && Number.isInteger(entry.district) && entry.district >= 1 && entry.district <= 12
+            ).map((entry) => ({
+              tributeId: entry.tributeId,
+              name: entry.name.slice(0, 100),
+              district: entry.district,
+              votes: Number.isFinite(entry.votes) ? Math.max(0, Math.floor(Number(entry.votes))) : 0,
+              percentage: Number.isFinite(entry.percentage) ? Math.max(0, Math.min(100, Number(entry.percentage))) : 0
+            })).slice(0, 48)
+          : [],
+        decisions: Array.isArray(rawPresentation.decisions)
+          ? rawPresentation.decisions.filter((entry) =>
+              entry && typeof entry.sponsorName === "string" && typeof entry.focus === "string" &&
+              Number.isFinite(entry.allocatedCredits) && entry.allocatedCredits >= 0
+            ).map((entry) => {
+              const tribute = typeof entry.tributeId === "string"
+                ? allTributes.find((candidate) => candidate.id === entry.tributeId)
+                : undefined;
+              return {
+                sponsorName: entry.sponsorName.slice(0, 100),
+                focus: entry.focus.slice(0, 120),
+                tributeId: tribute?.id ?? null,
+                tributeName: tribute?.name ?? null,
+                district: tribute?.district ?? null,
+                allocatedCredits: Math.min(1_000_000_000, Math.floor(Number(entry.allocatedCredits)))
+              };
+            }).slice(0, 20)
+          : []
+      }
+    : null;
   return {
     id: typeof raw.id === "string" ? raw.id : createId(),
     status: raw.status,
@@ -752,6 +816,7 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
       : [],
     arena: parseArena(raw.arena),
     sponsorship,
+    ...(sponsorPresentation ? { sponsorPresentation } : {}),
     alliances,
     events,
     winnerTributeId
