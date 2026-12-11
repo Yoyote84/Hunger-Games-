@@ -153,6 +153,9 @@ test("les canaux Global et District sont persistants, sécurisés et réservés 
   assert.match(chatMigration, /member\.role in \('joueur', 'organisateur'\)/i);
   assert.match(chatMigration, /member\.mentor_district = hg_room_messages\.district/i);
   assert.match(chatMigration, /sender_id = \(select auth\.uid\(\)\)/i);
+  assert.ok(chatMigration.includes("simulation_id text not null"));
+  assert.ok(chatMigration.includes("p_simulation_id text"));
+  assert.ok(chatMigration.includes("send_hg_room_message(uuid, text, text, text)"));
   assert.match(chatMigration, /create or replace function public\.send_hg_room_message/i);
   assert.match(chatMigration, /security invoker/i);
   assert.match(chatMigration, /alter publication supabase_realtime add table public\.hg_room_messages/i);
