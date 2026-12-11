@@ -4902,3 +4902,50 @@
   scrollbar-width: thin;
   scrollbar-color: #8c8a75 #6c685b;
 }
+
+
+/* Navigation interne du terminal : actions immédiatement accessibles et alignées. */
+.panem-terminal-station .hunger-games-workspace-nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 8px clamp(8px, 1vw, 12px);
+  border-bottom: 1px solid rgba(188,174,128,.34);
+  background: linear-gradient(180deg,#1b2b20,#101a13);
+}
+.panem-terminal-station .hunger-games-workspace-nav button {
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid rgba(188,174,128,.46);
+  border-radius: 0;
+  color: #e2ddc2;
+  background: rgba(18,34,22,.86);
+  font: 700 10px/1.2 "Courier New",monospace;
+  letter-spacing: .06em;
+}
+.panem-terminal-station .hunger-games-workspace-nav button:hover:not(:disabled),
+.panem-terminal-station .hunger-games-workspace-nav button:focus-visible {
+  border-color: #dfc58e;
+  color: #f0dfb1;
+  background: rgba(94,77,43,.4);
+}
+.panem-terminal-station .hunger-games-workspace-nav button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+@media (max-width: 760px) {
+  .panem-terminal-station .hunger-games-workspace-nav {
+    gap: 5px;
+    padding: 6px 7px;
+  }
+  .panem-terminal-station .hunger-games-workspace-nav button {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+}
