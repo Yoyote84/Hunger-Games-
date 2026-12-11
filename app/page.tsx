@@ -60,7 +60,9 @@ type LocalArenaLaunchTarget = Extract<ArenaCountdownLaunchTarget, { kind: "solo"
 interface PreparedLocalArenaLaunch {
   target: LocalArenaLaunchTarget;
   participants: Tribute[];
-  sponsorPresentation: SponsorPresentationState;
+  sponsorPresentation: SponsorPresentationState | null;
+  mentorDistrict?: number | null;
+  mentorTributeId?: string | null;
 }
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
@@ -457,23 +459,26 @@ export default function Home() {
       setMentorDistrict(multiplayerSession.mentorDistrict);
       return;
     }
-    if (!game.simulation) {
+    const currentMentorSimulation = activeTab === "creative-simulation"
+      ? game.creativeSimulation
+      : game.simulation;
+    if (!currentMentorSimulation) {
       setMentorDistrict(null);
       setTransferTargetDistrict("");
       return;
     }
-    if (game.simulation.origin === "solo") {
-      const personalTributeId = game.simulation.memorialEligibleTributeIds[0];
+    if (currentMentorSimulation.origin === "solo") {
+      const personalTributeId = currentMentorSimulation.memorialEligibleTributeIds[0];
       const personalTribute = game.tributes.find((tribute) => tribute.id === personalTributeId)
-        ?? game.simulation.participantTributes.find((tribute) => tribute.id === personalTributeId)
+        ?? currentMentorSimulation.participantTributes.find((tribute) => tribute.id === personalTributeId)
         ?? game.tributes[0];
       const district = personalTribute?.district ?? NaN;
-      const represented = game.simulation.participantTributes.some((tribute) =>
-        tribute.district === district && game.simulation?.roster.some((entry) => entry.tributeId === tribute.id)
+      const represented = currentMentorSimulation.participantTributes.some((tribute) =>
+        tribute.district === district && currentMentorSimulation.roster.some((entry) => entry.tributeId === tribute.id)
       );
       const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented;
       setMentorDistrict(validDistrict ? district : null);
-      if (validDistrict && game.simulation.sponsorship.legacyReserve) {
+      if (validDistrict && currentMentorSimulation.sponsorship.legacyReserve) {
         setGame((current) => current.simulation
           ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
           : current);
@@ -481,20 +486,28 @@ export default function Home() {
       return;
     }
     try {
-      const stored = window.localStorage.getItem("hunger-games-mentor-district:" + game.simulation.id);
+      const stored = window.localStorage.getItem("hunger-games-mentor-district:" + currentMentorSimulation.id);
       const district = stored ? Number(stored) : NaN;
-      const represented = new Set(game.simulation.roster.map((entry) => game.simulation?.participantTributes.find((tribute) => tribute.id === entry.tributeId)?.district));
+      const represented = new Set(currentMentorSimulation.roster.map((entry) =>
+        currentMentorSimulation.participantTributes.find((tribute) => tribute.id === entry.tributeId)?.district
+      ));
       const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented.has(district);
       setMentorDistrict(validDistrict ? district : null);
-      if (validDistrict && game.simulation.sponsorship.legacyReserve) {
-        setGame((current) => current.simulation
-          ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
-          : current);
+      if (validDistrict && currentMentorSimulation.sponsorship.legacyReserve) {
+        const creativeSimulationActive = activeTab === "creative-simulation";
+        setGame((current) => {
+          const selectedSimulation = creativeSimulationActive ? current.creativeSimulation : current.simulation;
+          if (!selectedSimulation) return current;
+          const claimed = claimLegacySponsorReserve(selectedSimulation, district);
+          return creativeSimulationActive
+            ? { ...current, creativeSimulation: claimed }
+            : { ...current, simulation: claimed };
+        });
       }
     } catch {
       setMentorDistrict(null);
     }
-  }, [ready, game.simulation?.id, multiplayerSession]);
+  }, [ready, activeTab, game.simulation?.id, game.creativeSimulation?.id, multiplayerSession]);
 
   useEffect(() => {
     if (!ready) return;
@@ -591,6 +604,10 @@ export default function Home() {
   const reserveCount = Math.max(0, createdTributeCount - selectedCount);
   const simulation = game.simulation;
   const simulationParticipants = simulation?.participantTributes?.length ? simulation.participantTributes : game.tributes;
+  const sponsorSimulation = activeTab === "creative-simulation" ? game.creativeSimulation : simulation;
+  const sponsorSimulationParticipants = sponsorSimulation?.participantTributes?.length
+    ? sponsorSimulation.participantTributes
+    : activeTab === "creative-simulation" ? [] : simulationParticipants;
   const livingIds = new Set(simulation?.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId) ?? []);
   const livingTributes = simulation ? simulationParticipants.filter((tribute) => livingIds.has(tribute.id)) : [];
   const winnerTribute = simulation?.winnerTributeId ? simulationParticipants.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
@@ -598,11 +615,11 @@ export default function Home() {
   const canLaunchSimulation = multiplayerSession
     ? selectedCount >= 2 && selectedCount <= 48 && namedCount === selectedCount && multiplayerSponsorsPrepared
     : hasPersonalSoloTribute;
-  const mentorDistrictChoices = simulation
-    ? [...new Set(simulation.roster.map((entry) => simulationParticipants.find((tribute) => tribute.id === entry.tributeId)?.district)
+  const mentorDistrictChoices = sponsorSimulation
+    ? [...new Set(sponsorSimulation.roster.map((entry) => sponsorSimulationParticipants.find((tribute) => tribute.id === entry.tributeId)?.district)
       .filter((district): district is number => typeof district === "number" && Number.isInteger(district)))].sort((a, b) => a - b)
     : [];
-  const mentorFund = simulation && mentorDistrict !== null
+  const mentorFund = sponsorSimulation && mentorDistrict !== null
     ? multiplayerSession
       ? multiplayerDistrictWallet && multiplayerDistrictWallet.district === mentorDistrict
         ? {
@@ -614,23 +631,23 @@ export default function Home() {
             lastFundingDay: multiplayerDistrictWallet.last_funding_day
           }
         : undefined
-      : getSponsorDistrictFund(simulation, mentorDistrict)
+      : getSponsorDistrictFund(sponsorSimulation, mentorDistrict)
     : undefined;
-  const mentorLivingCount = simulation && mentorDistrict !== null ? getMentorDistrictLivingCount(simulation, simulationParticipants, mentorDistrict) : 0;
-  const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
-  const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
+  const mentorLivingCount = sponsorSimulation && mentorDistrict !== null ? getMentorDistrictLivingCount(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : 0;
+  const mentorDistrictDead = sponsorSimulation && mentorDistrict !== null ? isMentorDistrictEliminated(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : false;
+  const mentorEligibleTributes = sponsorSimulation && mentorDistrict !== null ? getEligibleSponsorTributes(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : [];
   const selectedSponsorRecipientIdForDispatch = mentorEligibleTributes.some((tribute) => tribute.id === selectedSponsorRecipientId)
     ? selectedSponsorRecipientId
     : mentorEligibleTributes[0]?.id ?? "";
-  const availableSponsorGifts = simulation && simulation.status === "running" && mentorDistrict !== null
+  const availableSponsorGifts = sponsorSimulation && sponsorSimulation.status === "running" && mentorDistrict !== null
     ? multiplayerSession
-      ? SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, simulation.day) <= (mentorFund?.balance ?? 0))
-      : getAvailableSponsorGifts(simulation, mentorDistrict)
+      ? SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, sponsorSimulation.day) <= (mentorFund?.balance ?? 0))
+      : getAvailableSponsorGifts(sponsorSimulation, mentorDistrict)
     : [];
   const sponsorCatalogPageCount = Math.max(1, Math.ceil(availableSponsorGifts.length / SPONSOR_HARDWARE_SLOT_COUNT));
   const sponsorAvailabilityKey = [
-    simulation?.id ?? "no-game",
-    simulation?.day ?? 0,
+    sponsorSimulation?.id ?? "no-game",
+    sponsorSimulation?.day ?? 0,
     mentorDistrict ?? "no-mentor",
     availableSponsorGifts.map((gift) => gift.id).join(",")
   ].join(":");
@@ -642,9 +659,9 @@ export default function Home() {
   const activeSponsorGiftId = sponsorPackageSlots[activeSponsorSlot] ?? null;
   const selectedSponsorGift = activeSponsorGiftId ? getSponsorGift(activeSponsorGiftId) : undefined;
   const selectedSponsorGiftAvailable = Boolean(selectedSponsorGift && availableSponsorGifts.some((gift) => gift.id === selectedSponsorGift.id));
-  const currentSponsorGiftPrice = simulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : 0;
-  const nextSponsorFunding = simulation && mentorDistrict !== null && !multiplayerSession ? getDailySponsorFunding(simulation, simulationParticipants, mentorDistrict) : 0;
-  const transferRecipientDistricts = simulation && mentorDistrict !== null && !multiplayerSession ? getTransferRecipientDistricts(simulation, simulationParticipants, mentorDistrict) : [];
+  const currentSponsorGiftPrice = sponsorSimulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, sponsorSimulation.day) : 0;
+  const nextSponsorFunding = sponsorSimulation && mentorDistrict !== null && !multiplayerSession ? getDailySponsorFunding(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : 0;
+  const transferRecipientDistricts = sponsorSimulation && mentorDistrict !== null && !multiplayerSession ? getTransferRecipientDistricts(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
   const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
   const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
@@ -1319,6 +1336,13 @@ export default function Home() {
         setNotice("L’arène ne peut pas accueillir plus de 48 tributs.");
         return;
       }
+      const prepared = localArenaPreparationRef.current;
+      if (!prepared || prepared.target.kind !== "creative" || !prepared.sponsorPresentation ||
+          prepared.mentorDistrict === null || prepared.mentorDistrict === undefined || !prepared.mentorTributeId ||
+          !prepared.participants.some((tribute) => tribute.id === prepared.mentorTributeId && tribute.district === prepared.mentorDistrict)) {
+        setNotice("Choisis ton district mentor et son tribut représentant, puis valide la présentation aux sponsors.");
+        return;
+      }
     }
 
     const audio = arenaCountdownAudioRef.current;
@@ -1391,17 +1415,62 @@ export default function Home() {
       if (participants.length !== expectedTotal || participants.length > 48) {
         throw new Error("Le total de participants ne respecte pas le format choisi.");
       }
-      const sponsorPresentation = createSponsorPresentation(participants);
       setPreparedLocalArenaLaunch({
         target: { kind: "creative", totalLimit },
         participants,
-        sponsorPresentation
+        sponsorPresentation: null,
+        mentorDistrict: null,
+        mentorTributeId: null
       });
       setArenaGameEntryFade(false);
-      setNotice("Les sponsors ont évalué ton roster Créatif. Le chrono est prêt à être lancé.");
+      setNotice("Choisis d’abord ton district mentor, puis le tribut que tu souhaites accompagner auprès des sponsors.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de préparer le roster Créatif.");
+    }
+  }
+
+  function updateCreativeMentorDistrict(district: number) {
+    const prepared = localArenaPreparationRef.current;
+    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation) return;
+    if (!prepared.participants.some((tribute) => tribute.district === district)) return;
+    setPreparedLocalArenaLaunch({ ...prepared, mentorDistrict: district, mentorTributeId: null });
+  }
+
+  function updateCreativeMentorTribute(tributeId: string) {
+    const prepared = localArenaPreparationRef.current;
+    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation || prepared.mentorDistrict === null || prepared.mentorDistrict === undefined) return;
+    if (!prepared.participants.some((tribute) => tribute.id === tributeId && tribute.district === prepared.mentorDistrict)) return;
+    setPreparedLocalArenaLaunch({ ...prepared, mentorTributeId: tributeId });
+  }
+
+  function prepareCreativeSponsorPresentation() {
+    const prepared = localArenaPreparationRef.current;
+    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation) return;
+    if (prepared.mentorDistrict === null || prepared.mentorDistrict === undefined || !prepared.mentorTributeId) {
+      setNotice("Choisis un district puis un tribut de ce district avant la présentation aux sponsors.");
+      return;
+    }
+    const selectedMentorTribute = prepared.participants.find((tribute) =>
+      tribute.id === prepared.mentorTributeId && tribute.district === prepared.mentorDistrict
+    );
+    if (!selectedMentorTribute) {
+      setNotice("Le tribut choisi ne fait pas partie du district mentor sélectionné.");
+      return;
+    }
+    try {
+      const sponsorPresentation = createSponsorPresentation(prepared.participants);
+      setPreparedLocalArenaLaunch({ ...prepared, sponsorPresentation });
+      setSelectedSponsorRecipientId(selectedMentorTribute.id);
+      setNotice("District " + prepared.mentorDistrict + " confirmé. " + selectedMentorTribute.name + " est ton tribut à accompagner auprès des sponsors.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
     }
+  }
+
+  function changeCreativeMentorSelection() {
+    const prepared = localArenaPreparationRef.current;
+    if (!prepared || prepared.target.kind !== "creative") return;
+    setPreparedLocalArenaLaunch({ ...prepared, sponsorPresentation: null });
   }
 
   function startMultiplayerArenaCountdown() {
@@ -1424,7 +1493,7 @@ export default function Home() {
       return;
     }
     const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== launchTarget.kind ||
+    if (!prepared || !prepared.sponsorPresentation || prepared.target.kind !== launchTarget.kind ||
         (launchTarget.kind === "solo" && prepared.target.kind === "solo" && prepared.target.generatedTributes !== launchTarget.generatedTributes) ||
         (launchTarget.kind === "creative" && prepared.target.kind === "creative" && prepared.target.totalLimit !== launchTarget.totalLimit)) {
       simulationNavigationLockedRef.current = false;
@@ -1449,6 +1518,14 @@ export default function Home() {
       if (target.kind === "creative" && game.creativeSimulation?.status === "running") {
         throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
       }
+      if (target.kind === "creative" && (
+        !sponsorPresentation || prepared.mentorDistrict === null || prepared.mentorDistrict === undefined ||
+        !prepared.mentorTributeId ||
+        !participants.some((tribute) => tribute.id === prepared.mentorTributeId && tribute.district === prepared.mentorDistrict)
+      )) {
+        throw new Error("Le district mentor et son tribut représentant doivent être confirmés avant le départ.");
+      }
+      if (!sponsorPresentation) throw new Error("La présentation aux sponsors n’est pas prête.");
       const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
         origin: target.kind,
         ...(target.kind === "solo" ? { memorialEligibleTributeIds: [game.tributes[0].id] } : {}),
@@ -1461,6 +1538,17 @@ export default function Home() {
             simulation: nextSimulation
           }
         : { ...current, creativeSimulation: nextSimulation });
+      if (target.kind === "creative") {
+        const mentorDistrict = prepared.mentorDistrict as number;
+        const mentorTributeId = prepared.mentorTributeId as string;
+        setMentorDistrict(mentorDistrict);
+        setSelectedSponsorRecipientId(mentorTributeId);
+        try {
+          window.localStorage.setItem("hunger-games-mentor-district:" + nextSimulation.id, String(mentorDistrict));
+        } catch {
+          setNotice("La partie est prête, mais le district mentor ne pourra pas être restauré automatiquement après fermeture du navigateur.");
+        }
+      }
       setArenaGameEntryFade(true);
       setAutoPaused(false);
       setCreativeAutoPaused(false);
@@ -1597,7 +1685,7 @@ export default function Home() {
       return;
     }
     if (!availableSponsorGifts.some((availableGift) => availableGift.id === gift.id)) {
-      const price = simulation ? getSponsorGiftPrice(gift.id, simulation.day) : gift.basePrice;
+      const price = sponsorSimulation ? getSponsorGiftPrice(gift.id, sponsorSimulation.day) : gift.basePrice;
       setNotice(
         gift.name + " coûte " + price.toLocaleString("fr-FR") +
         " crédits. Le fonds du District " + (mentorDistrict ?? "choisi") + " est insuffisant."
@@ -1616,7 +1704,7 @@ export default function Home() {
   }
 
   async function chooseMentorDistrict(value: string) {
-    if (mentorDistrict !== null || !simulation) return;
+    if (mentorDistrict !== null || !sponsorSimulation) return;
     const district = Number(value);
     if (!Number.isInteger(district) || !mentorDistrictChoices.includes(district)) {
       setNotice("Choisis un district représenté dans cette partie.");
@@ -1630,11 +1718,17 @@ export default function Home() {
     } else {
       setMentorDistrict(district);
     }
-    setGame((current) => current.simulation
-      ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
-      : current);
+    const creativeSimulationActive = activeTab === "creative-simulation";
+    setGame((current) => {
+      const currentSimulation = creativeSimulationActive ? current.creativeSimulation : current.simulation;
+      if (!currentSimulation) return current;
+      const claimed = claimLegacySponsorReserve(currentSimulation, district);
+      return creativeSimulationActive
+        ? { ...current, creativeSimulation: claimed }
+        : { ...current, simulation: claimed };
+    });
     try {
-      window.localStorage.setItem("hunger-games-mentor-district:" + simulation.id, String(district));
+      window.localStorage.setItem("hunger-games-mentor-district:" + sponsorSimulation.id, String(district));
     } catch {
       setNotice("Le district est choisi pour cette session, mais son verrouillage local ne peut pas être sauvegardé.");
     }
@@ -1642,20 +1736,20 @@ export default function Home() {
   }
 
   async function dispatchSponsorGift(tributeId: string) {
-    if (!simulation || simulation.status !== "running") {
+    if (!sponsorSimulation || sponsorSimulation.status !== "running") {
       setNotice("Les sponsors ne peuvent envoyer de colis qu'avant la fin des Jeux.");
       return;
     }
     const preparedGift = selectedSponsorGift;
     if (mentorDistrict === null || !preparedGift || !selectedSponsorGiftAvailable) {
-      setNotice(simulation.origin === "multijoueur"
+      setNotice(sponsorSimulation.origin === "multijoueur"
         ? "Le portefeuille partagé de ton district n'est pas encore chargé ou aucun colis n'est sélectionné."
-        : simulation.origin === "solo"
+        : sponsorSimulation.origin === "solo"
           ? "Le district de ton tribut n’est pas disponible ou le colis n’est pas prêt."
           : "Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
       return;
     }
-    const target = simulationParticipants.find((tribute) => tribute.id === tributeId);
+    const target = sponsorSimulationParticipants.find((tribute) => tribute.id === tributeId);
     if (!target) {
       setNotice("Ce tribut n'existe plus dans la partie.");
       return;
@@ -1672,8 +1766,11 @@ export default function Home() {
         setNotice("Colis commandé : le portefeuille partagé du District " + mentorDistrict + " est débité. La livraison est transmise à l'Arène.");
         return;
       }
-      const nextSimulation = sendSponsorGift(simulation, target, preparedGift.id, mentorDistrict, simulationParticipants);
-      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      const nextSimulation = sendSponsorGift(sponsorSimulation, target, preparedGift.id, mentorDistrict, sponsorSimulationParticipants);
+      const creativeSimulationActive = activeTab === "creative-simulation";
+      setGame((current) => creativeSimulationActive
+        ? { ...current, creativeSimulation: nextSimulation }
+        : { ...current, simulation: nextSimulation });
       setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
       playParachuteSound();
       setNotice("Parachute argenté envoyé à " + target.name + " : " + preparedGift.name + ".");
@@ -1683,12 +1780,15 @@ export default function Home() {
   }
 
   async function transferMentorCredits() {
-    if (!simulation || mentorDistrict === null || !mentorDistrictDead) return;
+    if (!sponsorSimulation || mentorDistrict === null || !mentorDistrictDead) return;
     const amount = Number(transferCredits);
     try {
       if (multiplayerSession) throw new Error("Les crédits du portefeuille restent réservés aux tributs de ton propre district. Aucun transfert entre districts n'est autorisé.");
-      const nextSimulation = transferSponsorCredits(simulation, simulationParticipants, mentorDistrict, selectedTransferDistrict, amount);
-      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      const nextSimulation = transferSponsorCredits(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict, selectedTransferDistrict, amount);
+      const creativeSimulationActive = activeTab === "creative-simulation";
+      setGame((current) => creativeSimulationActive
+        ? { ...current, creativeSimulation: nextSimulation }
+        : { ...current, simulation: nextSimulation });
       setNotice(amount.toLocaleString("fr-FR") + " crédits transférés au mentor du District " + selectedTransferDistrict + ".");
       setTransferCredits("250");
     } catch (error) {
@@ -2000,7 +2100,7 @@ export default function Home() {
     (activeTab === "creative-simulation" && game.creativeSimulation)
   );
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;
-  const hasSponsorSimulation = simulation !== null;
+  const hasSponsorSimulation = sponsorSimulation !== null;
 
   const introOverlay = introEnabled && introVisible ? (
         <section
@@ -2177,15 +2277,15 @@ export default function Home() {
             slots={sponsorPackageSlots}
             activeSlot={activeSponsorSlot}
             availableGifts={hasSponsorSimulation ? availableSponsorGifts : []}
-            day={simulation?.day ?? 1}
+            day={sponsorSimulation?.day ?? 1}
             catalogPage={sponsorCatalogPage}
             catalogPageCount={sponsorCatalogPageCount}
-            gameActive={hasSponsorSimulation && simulation?.status === "running" && mentorDistrict !== null}
+            gameActive={hasSponsorSimulation && sponsorSimulation?.status === "running" && mentorDistrict !== null}
             disabled={
               !hasSponsorSimulation ||
-              simulation?.status !== "running" ||
+              sponsorSimulation?.status !== "running" ||
               !computerPoweredOn ||
-              activeTab !== "simulation" ||
+              (activeTab !== "simulation" && activeTab !== "creative-simulation") ||
               arenaPreflightOpen ||
               mentorDistrict === null ||
               multiplayerSession?.role === "spectateur"
@@ -3141,6 +3241,16 @@ export default function Home() {
                   onAudioEnded={finishArenaCountdown}
                   onAudioError={handleArenaCountdownAudioError}
                   sponsorPresentation={localArenaPreparation?.target.kind === "creative" ? localArenaPreparation.sponsorPresentation : null}
+                  creativeMentorSelection={localArenaPreparation?.target.kind === "creative" ? {
+                    districts: [...new Set(localArenaPreparation.participants.map((tribute) => tribute.district))].sort((a, b) => a - b),
+                    selectedDistrict: localArenaPreparation.mentorDistrict ?? null,
+                    selectedTributeId: localArenaPreparation.mentorTributeId ?? "",
+                    tributes: localArenaPreparation.participants
+                  } : null}
+                  onCreativeMentorDistrictChange={updateCreativeMentorDistrict}
+                  onCreativeMentorTributeChange={updateCreativeMentorTribute}
+                  onPrepareCreativeSponsors={prepareCreativeSponsorPresentation}
+                  onChangeCreativeMentorSelection={changeCreativeMentorSelection}
                   canStartCountdown={arenaCountdownAudioReady && !["starting", "playing", "launching"].includes(arenaCountdownStatus)}
                   onStartCountdown={() => {
                     const prepared = localArenaPreparationRef.current;
