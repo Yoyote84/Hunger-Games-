@@ -1277,6 +1277,10 @@ export default function Home() {
     const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2;
     setArenaCountdownValue(Math.max(0, Math.ceil(50 - elapsed)));
     setArenaAudioRemaining(Math.max(0, duration - elapsed));
+    // Le signal du compte à rebours est la seule condition de départ : aucun écran vidéo ne s'intercale.
+    if (elapsed >= 50 && arenaCountdownLaunchRef.current && arenaCountdownStatus !== "launching") {
+      finishArenaCountdown();
+    }
   }
 
   function beginArenaCountdown(target: ArenaCountdownLaunchTarget) {
@@ -2699,11 +2703,7 @@ export default function Home() {
 {!isArenaFormatTerminal && (
             <section className="arena-broadcast-opening" data-biome={arenaPreflightOpen ? "unselected" : simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
-                <video
-                  className="arena-opening-video"
-                  src={!arenaPreflightOpen && simulation?.arena.biomeId === "cite_ruinee" ? "/media/panem/district-12-ruins.mp4" : "/media/panem/arena-forest.mp4"}
-                  autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata"
-                />
+                <span className="arena-opening-landscape-still" />
                 <span className="arena-opening-grid" />
                 <span className="arena-terminal-reticle" />
               </div>
