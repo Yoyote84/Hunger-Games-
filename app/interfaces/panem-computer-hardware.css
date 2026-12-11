@@ -1478,7 +1478,7 @@ body:has(.panem-terminal-station.is-powered-on) .modal-backdrop :is(input,select
   box-shadow:0 14px 28px rgba(0,0,0,.2) !important;
 }
 .panem-terminal-station.is-game-interface .panem-program-content :is(
-  .archive-film-video,.national-switchboard-static,.arena-opening-video
+  .archive-film-video,.national-switchboard-static
 ) {
   filter:saturate(1.08) contrast(1.04) !important;
 }
