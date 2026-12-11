@@ -4,6 +4,7 @@ import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 const client = await read("../components/MultiplayerPanel.tsx");
+const monitor = await read("../components/panem/PanemGameMonitor.tsx");
 const page = await read("../components/HungerGamesApp.tsx");
 const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
@@ -161,7 +162,7 @@ test("les canaux Global et District sont persistants, sécurisés et réservés 
   assert.match(chatMigration, /create or replace function public\.send_hg_room_message/i);
   assert.match(chatMigration, /security invoker/i);
   assert.match(chatMigration, /alter publication supabase_realtime add table public\.hg_room_messages/i);
-  assert.match(client, /table: "hg_room_messages"/);
-  assert.match(client, /rpc\("send_hg_room_message"/);
+  assert.match(monitor, /table: "hg_room_messages"/);
+  assert.match(monitor, /rpc\("send_hg_room_message"/);
   assert.match(page, /multiplayerSession=\{multiplayerSession\}/);
 });
