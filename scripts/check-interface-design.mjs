@@ -347,8 +347,8 @@ if (!tributeMarkup.includes("tribute-terminal-district-number") ||
   errors.push("La liste des tributs doit afficher un numéro, pas un emblème de district.");
 }
 if (page.includes("sponsor-district-seal") ||
-    !page.includes("sponsor-district-number")) {
-  errors.push("La carte des sponsors doit utiliser le numéro du district à la place du sceau.");
+    page.includes("sponsor-district-number")) {
+  errors.push("Les marqueurs de carte de sponsoring ne doivent plus être intégrés à la retransmission principale.");
 }
 const editorPageIndex = page.indexOf("solo-tribute-editor-page");
 const editorOverlayIndex = page.indexOf("panem-terminal-editor-overlay");
@@ -670,7 +670,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
-    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
+    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && !isArenaBroadcastActive && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
