@@ -3608,7 +3608,6 @@
   gap:5px;
   padding:5px 7px 7px;
 }
-.panem-terminal-station .panem-live-map-panel,
 .panem-terminal-station .panem-live-feed-panel {
   display:grid;
   grid-template-rows:20px minmax(0,1fr) auto;
@@ -3636,81 +3635,6 @@
   font-size:6px;
   letter-spacing:.06em;
 }
-.panem-terminal-station .panem-live-map {
-  min-width:0;
-  min-height:0;
-  overflow:hidden;
-  background:#12271c;
-}
-.panem-terminal-station .panem-live-map svg {
-  display:block;
-  width:100%;
-  height:100%;
-  min-height:0;
-}
-.panem-terminal-station .panem-game-map-marker {
-  transform-box:fill-box;
-  transform-origin:center;
-  transition:transform 1.15s cubic-bezier(.18,.72,.24,1);
-  transition-delay:280ms;
-}
-.panem-terminal-station .panem-game-map-marker-halo {
-  fill:#9eb18a;
-  fill-opacity:.12;
-  stroke:#a8ba8d;
-  stroke-opacity:.35;
-  stroke-width:2;
-}
-.panem-terminal-station .panem-game-map-marker-dot {
-  fill:#91a77a;
-  stroke:#d4dfb6;
-  stroke-width:3;
-}
-.panem-terminal-station .panem-game-map-marker text {
-  fill:#07130c;
-  font:700 9px "Courier New",monospace;
-  pointer-events:none;
-}
-.panem-terminal-station .panem-game-map-marker.is-mentor-district .panem-game-map-marker-halo {
-  fill:#d6a64f;
-  fill-opacity:.2;
-  stroke:#edc879;
-  stroke-opacity:.95;
-}
-.panem-terminal-station .panem-game-map-marker.is-mentor-district .panem-game-map-marker-dot {
-  fill:#e1b45e;
-  stroke:#fff0c5;
-}
-.panem-terminal-station .panem-game-map-marker.is-eliminated { opacity:.34; }
-.panem-terminal-station .panem-game-map-marker.is-eliminated .panem-game-map-marker-dot {
-  fill:#73776b;
-  stroke:#b0b4a1;
-}
-.panem-terminal-station .panem-live-map-legend {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:4px 12px;
-  min-width:0;
-  padding:3px 6px;
-  border-top:1px solid rgba(167,190,135,.2);
-  color:#aebd99;
-  font-size:6px;
-}
-.panem-terminal-station .panem-live-map-legend span {
-  display:flex;
-  align-items:center;
-  gap:4px;
-}
-.panem-terminal-station .panem-live-map-legend i {
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:#91a77a;
-}
-.panem-terminal-station .panem-live-map-legend i.is-mentor-district { background:#e1b45e; }
-.panem-terminal-station .panem-live-map-legend i.is-other-district { background:#91a77a; }
-.panem-terminal-station .panem-live-map-legend i.is-eliminated { background:#73776b; }
 .panem-terminal-station .panem-live-feed-panel { grid-template-rows:20px minmax(0,1fr); }
 .panem-terminal-station .panem-live-feed {
   min-width:0;
@@ -3949,9 +3873,7 @@
   .panem-terminal-station .panem-game-monitor-content--tributes { grid-template-rows:35px minmax(0,1fr); padding:4px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .panem-terminal-station .panem-game-map-marker { transition:none; }
-}
+
 
 
 /* Le bouton de fermeture du moniteur Live reste une vraie cible tactile. */
@@ -3972,9 +3894,6 @@
   }
 }
 
-/* Le moniteur rend maintenant chaque case de la carte tactique enregistrée. */
-.panem-terminal-station .panem-live-map { background:#18271d; }
-.panem-terminal-station .panem-live-map svg rect { shape-rendering:crispEdges; }
 
 
 /* LIN — conversation locale et état de veille du terminal Panem. */
@@ -4604,7 +4523,6 @@
   gap: 10px;
   padding: 10px;
 }
-.panem-terminal-station .panem-live-map-panel,
 .panem-terminal-station .panem-live-feed-panel {
   grid-template-rows: auto auto auto;
   min-height: 0;
@@ -4619,22 +4537,6 @@
 }
 .panem-terminal-station .panem-live-section-heading small {
   color: #c4cba9;
-  font-size: 10px;
-}
-.panem-terminal-station .panem-live-map {
-  min-height: 0;
-  height: auto;
-  aspect-ratio: 1000 / 560;
-}
-.panem-terminal-station .panem-live-map svg {
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 1000 / 560;
-}
-.panem-terminal-station .panem-live-map-legend {
-  gap: 7px 12px;
-  padding: 8px;
-  color: #c8d0b4;
   font-size: 10px;
 }
 .panem-terminal-station .panem-live-feed-panel {
