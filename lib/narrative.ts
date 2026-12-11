@@ -19,7 +19,7 @@ import { advanceArenaWeather, generateArena } from "./arena.ts";
 import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
 import { normalizeCustomEvents } from "./custom-events.ts";
 import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "./tribute-state.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
 
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
@@ -360,7 +360,7 @@ function chooseTarget(
   if (definition.effect === "alliance") {
     return weightedPick(candidates, random, (entry) => {
       const tribute = tributes.find((item) => item.id === entry.tributeId);
-      return Math.min(10, (tribute?.stats.charisme ?? 5) + getSponsorStatBonus(entry.sponsorItems, "charisme")) + 1;
+      return Math.min(10, getEffectiveStat(tribute ?? state.participantTributes[0], entry, "charisme") + getEquippedSponsorStatBonus(entry, "charisme")) + 1;
     });
   }
 
@@ -368,9 +368,9 @@ function chooseTarget(
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     if (!tribute) return 1;
     const defender = state.roster.find((item) => item.tributeId === entry.tributeId);
-    const defence = Math.min(10, getEffectiveStat(tribute, defender ?? entry, "agilite") + getSponsorStatBonus(defender?.sponsorItems ?? [], "agilite"))
-      + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "survie") + getSponsorStatBonus(defender?.sponsorItems ?? [], "survie"))
-      + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "discretion") + getSponsorStatBonus(defender?.sponsorItems ?? [], "discretion"));
+    const defence = Math.min(10, getEffectiveStat(tribute, defender ?? entry, "agilite") + getEquippedSponsorStatBonus(defender ?? entry, "agilite"))
+      + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "survie") + getEquippedSponsorStatBonus(defender ?? entry, "survie"))
+      + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "discretion") + getEquippedSponsorStatBonus(defender ?? entry, "discretion"));
     const baseWeight = Math.max(1, 31 - defence + (entry.condition === "blesse" ? 4 : 0));
     const actorTribute = tributes.find((item) => item.id === actor.tributeId);
     const relationTypes = [
@@ -420,9 +420,9 @@ function chooseCatastropheVictims(
   while (selected.length < wantedCount && remaining.length > 0) {
     const victim = weightedPick(remaining, random, (entry) => {
       const tribute = tributes.find((item) => item.id === entry.tributeId);
-      const survival = tribute?.stats.survie ?? 5;
-      const agility = tribute?.stats.agilite ?? 5;
-      const protection = getSponsorStatBonus(entry.sponsorItems, "survie");
+      const survival = tribute ? getEffectiveStat(tribute, entry, "survie") : 5;
+      const agility = tribute ? getEffectiveStat(tribute, entry, "agilite") : 5;
+      const protection = getEquippedSponsorStatBonus(entry, "survie");
       return Math.max(1, 17 - survival - agility * 0.35 - protection * 1.8 + (entry.condition === "blesse" ? 5 : 0));
     });
     selected.push(victim);
