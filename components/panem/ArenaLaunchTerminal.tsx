@@ -14,15 +14,6 @@ export interface ArenaLaunchOption {
   className?: string;
 }
 
-export interface ArenaCreatedTributeOption {
-  id: string;
-  number: string;
-  label: string;
-  selected: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}
-
 interface ArenaLaunchTerminalContentsProps {
   audioRef: RefObject<HTMLAudioElement | null>;
   status: ArenaCountdownStatus;
@@ -37,15 +28,12 @@ interface ArenaLaunchTerminalContentsProps {
   onAudioError: () => void;
   options: ArenaLaunchOption[];
   optionsLabel: string;
-  createdTributes?: ArenaCreatedTributeOption[];
-  createdSummary?: string;
-  formatSummary?: string;
 }
 
 /**
  * Terminal partagé Solo/Créatif.
- * Le balisage, le compte à rebours et les commandes de format sont communs aux deux modes.
- * Le Créatif ne fournit que ses lignes de personnages et sa troisième commande.
+ * Les deux modes utilisent exactement le même écran, les mêmes commandes
+ * et le même compte à rebours. Seules les actions de lancement changent.
  */
 export default function ArenaLaunchTerminalContents({
   audioRef,
@@ -60,10 +48,7 @@ export default function ArenaLaunchTerminalContents({
   onAudioEnded,
   onAudioError,
   options,
-  optionsLabel,
-  createdTributes,
-  createdSummary,
-  formatSummary
+  optionsLabel
 }: ArenaLaunchTerminalContentsProps) {
   const countdownActive = status === "starting" || status === "playing" || status === "launching";
 
@@ -114,33 +99,6 @@ export default function ArenaLaunchTerminalContents({
       ) : (
         <>
           <button type="button" className="arena-format-return" onClick={onBack}>← RETOUR</button>
-
-          {createdSummary && (
-            <div className="arena-terminal-message">{createdSummary}</div>
-          )}
-
-          {createdTributes && (
-            <nav className="panem-os-menu creative-tribute-menu" aria-label="Sélectionner les personnages créés">
-              <div className="panem-os-menu-options panem-home-options arena-roster-options">
-                {createdTributes.map((tribute) => (
-                  <button
-                    key={tribute.id}
-                    type="button"
-                    className="panem-os-option arena-roster-choice creative-tribute-menu-choice"
-                    aria-pressed={tribute.selected}
-                    disabled={tribute.disabled}
-                    onClick={tribute.onToggle}
-                  >
-                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
-                    <span className="panem-os-option-number">{tribute.number}</span>
-                    <span className="panem-os-option-copy"><strong>{tribute.label}</strong></span>
-                  </button>
-                ))}
-              </div>
-            </nav>
-          )}
-
-          {formatSummary && <div className="arena-terminal-message">{formatSummary}</div>}
 
           <nav className="panem-os-menu" aria-label={optionsLabel}>
             <div className="panem-os-menu-options panem-home-options arena-roster-options">
