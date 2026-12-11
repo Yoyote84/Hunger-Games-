@@ -995,7 +995,7 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
   errors.push("La coque PC doit afficher les trois comptes et huit écrans illustrés dans le même panneau latéral.");
 }
 for (const token of [
-  "Préparation des huit colis sponsors",
+  "Huit écrans des colis sponsors",
   "SPONSOR_HARDWARE_SLOT_COUNT = 8",
   "SponsorGiftArtwork",
   "SPONSOR_SCREEN_PREVIEW_GIFTS",
