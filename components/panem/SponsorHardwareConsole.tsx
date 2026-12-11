@@ -5,6 +5,10 @@ import type { SponsorGiftDefinition } from "@/lib/sponsorship";
 import { SPONSOR_GIFTS, getSponsorGift, getSponsorGiftPrice } from "@/lib/sponsorship";
 
 export const SPONSOR_HARDWARE_SLOT_COUNT = 8;
+const SPONSOR_SCREEN_PREVIEW_GIFTS = [
+  "water_bottle", "apple", "bread", "cheese",
+  "grape_juice", "broth", "provision_basket", "chocolate"
+] as const;
 
 type SponsorHardwareStatusProps = {
   gameActive: boolean;
@@ -165,7 +169,7 @@ export function SponsorHardwarePreparationRail({
       <div className="panem-sponsor-hardware-grid">
         {slots.map((giftId, index) => {
           const gift = giftId ? getSponsorGift(giftId) : undefined;
-          const previewGift = gift ?? SPONSOR_GIFTS[index % SPONSOR_GIFTS.length];
+          const previewGift = gift ?? getSponsorGift(SPONSOR_SCREEN_PREVIEW_GIFTS[index % SPONSOR_SCREEN_PREVIEW_GIFTS.length]) ?? SPONSOR_GIFTS[0];
           const price = gift ? getSponsorGiftPrice(gift.id, day) : 0;
           const affordable = Boolean(gift && availableGifts.some((entry) => entry.id === gift.id));
 
