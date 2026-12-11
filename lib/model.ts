@@ -1,3 +1,5 @@
+import { createArenaTacticalMap, seedFromText } from "./arena-map.ts";
+
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
 
@@ -36,6 +38,9 @@ export interface ArenaWeatherState {
   intensity: "faible" | "moderee" | "forte";
 }
 export interface ArenaWeatherHistoryEntry { day: number; weather: ArenaWeatherState; }
+export type ArenaTerrainId = "forest"|"clearing"|"stream"|"bog"|"rock"|"path"|"dune"|"sand"|"oasis"|"canyon"|"plateau"|"ice"|"snow"|"crevasse"|"tundra"|"marsh"|"reed"|"deep_water"|"island"|"lava"|"ash"|"basalt"|"crack"|"ruins"|"rubble"|"street"|"tunnel"|"building"|"wall"|"flower"|"tall_grass"|"pond"|"hedge"|"grove"|"slope"|"ridge"|"cliff"|"scree"|"valley"|"canopy"|"vines"|"coast"|"shallow_water"|"sea"|"canyon_floor"|"ledge"|"dry_river"|"cave"|"salt_crust"|"brine"|"salt_hill"|"mud"|"dry_island";
+export interface ArenaTerrainCell{x:number;y:number;terrain:ArenaTerrainId;elevation:number;passable:boolean;movementCost:number;}
+export interface ArenaTacticalMap{seed:number;width:number;height:number;cells:ArenaTerrainCell[];terrainTypes:ArenaTerrainId[];}
 export interface ArenaResource {
   id: string;
   label: string;
@@ -60,6 +65,7 @@ export interface ArenaState {
   generatedAt: string;
   resources: ArenaResource[];
   hazards: ArenaHazard[];
+  tacticalMap: ArenaTacticalMap;
 }
 
 export interface Relationship {
@@ -109,6 +115,8 @@ export interface SimulatedTribute {
   /** Position de suivi dans la carte tactique (coordonnées normalisées 0–100). */
   mapX?: number;
   mapY?: number;
+  mapCellX?: number;
+  mapCellY?: number;
 }
 
 export interface SponsorDeliveryRecord {
@@ -485,7 +493,7 @@ export function normalizeSoloGame(game: GameState): GameState {
 
 export function parseGame(value: unknown): GameState {
   const fallback = createInitialGame();
-  if (!value || typeof value !== "object") return fallback;
+  if (!value || typeof value !== "object") return { ...fallback, tacticalMap:createArenaTacticalMap(fallback.biomeId,seed) };
   const raw = value as Partial<GameState>;
   if (!Array.isArray(raw.tributes)) return fallback;
 
@@ -566,7 +574,9 @@ export function createLegacyArena(): ArenaState {
     hazards: [
       { id: "forest_roots", label: "Racines traîtresses", description: "Des racines cachées sous les feuilles.", severity: "moderee" },
       { id: "forest_predators", label: "Prédateurs", description: "Des animaux rôdent à la lisière.", severity: "elevee" }
-    ]
+    ],
+    tacticalMap: createArenaTacticalMap("foret_boreale", seedFromText("legacy-panem-arena"))
+
   };
 }
 
@@ -584,7 +594,16 @@ function parseArenaWeather(value: unknown, fallback: ArenaWeatherState): ArenaWe
   };
 }
 
-function parseArena(value: unknown): ArenaState {
+const ARENA_TERRAIN_IDS: ArenaTerrainId[]=["forest","clearing","stream","bog","rock","path","dune","sand","oasis","canyon","plateau","ice","snow","crevasse","tundra","marsh","reed","deep_water","island","lava","ash","basalt","crack","ruins","rubble","street","tunnel","building","wall","flower","tall_grass","pond","hedge","grove","slope","ridge","cliff","scree","valley","canopy","vines","coast","shallow_water","sea","canyon_floor","ledge","dry_river","cave","salt_crust","brine","salt_hill","mud","dry_island"];
+function parseArenaMap(value:unknown,biomeId:ArenaBiomeId,seed:number):ArenaTacticalMap{
+  if(!value||typeof value!=="object")return createArenaTacticalMap(biomeId,seed);
+  const raw=value as Partial<ArenaTacticalMap>,w=Number.isInteger(raw.width)?Math.max(20,Math.min(48,Number(raw.width))):0,h=Number.isInteger(raw.height)?Math.max(12,Math.min(32,Number(raw.height))):0;
+  if(!w||!h||!Array.isArray(raw.cells)||raw.cells.length!==w*h||raw.cells.length>1536)return createArenaTacticalMap(biomeId,seed);
+  const cells:ArenaTerrainCell[]=[];
+  for(let i=0;i<raw.cells.length;i++){const c=raw.cells[i];if(!c||!ARENA_TERRAIN_IDS.includes(c.terrain as ArenaTerrainId)||c.x!==i%w||c.y!==Math.floor(i/w))return createArenaTacticalMap(biomeId,seed);cells.push({x:c.x,y:c.y,terrain:c.terrain as ArenaTerrainId,elevation:Number.isFinite(c.elevation)?Math.max(0,Math.min(100,Math.round(Number(c.elevation)))):50,passable:Boolean(c.passable),movementCost:Number.isFinite(c.movementCost)?Math.max(1,Math.min(9,Number(c.movementCost))):2});}
+  return{seed:Number.isFinite(raw.seed)?Number(raw.seed)>>>0:seed>>>0,width:w,height:h,cells,terrainTypes:Array.from(new Set(cells.map(c=>c.terrain)))};
+}
+function parseArena(value: unknown, seed:number): ArenaState {
   const fallback = createLegacyArena();
   if (!value || typeof value !== "object") return fallback;
   const raw = value as Partial<ArenaState>;
@@ -620,7 +639,7 @@ function parseArena(value: unknown): ArenaState {
     weatherHistory: weatherHistory.length ? weatherHistory : [{ day: 1, weather }],
     generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : fallback.generatedAt,
     resources: resources.length ? resources : fallback.resources,
-    hazards: hazards.length ? hazards : fallback.hazards
+    hazards: hazards.length ? hazards : fallback.hazards, tacticalMap:parseArenaMap(raw.tacticalMap,ARENA_BIOME_IDS.includes(raw.biomeId as ArenaBiomeId)?raw.biomeId as ArenaBiomeId:fallback.biomeId,seed)
   };
 }
 
@@ -629,6 +648,8 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
   if (!value || typeof value !== "object") return null;
   const raw = value as Partial<SimulationState>;
   const phases: SimulationPhase[] = ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale", "terminee"];
+  const simulationId=typeof raw.id==="string"&&raw.id.trim()?raw.id:createId();
+  const arena=parseArena(raw.arena,seedFromText(simulationId));
   if ((raw.status !== "running" && raw.status !== "finished") || !phases.includes(raw.phase as SimulationPhase)) return null;
   if (!Array.isArray(raw.roster)) return null;
 
@@ -805,7 +826,7 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
       }
     : null;
   return {
-    id: typeof raw.id === "string" ? raw.id : createId(),
+    id: simulationId,
     status: raw.status,
     phase: raw.phase as SimulationPhase,
     day: simulationDay,
@@ -819,7 +840,7 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     memorialEligibleTributeIds: Array.isArray(raw.memorialEligibleTributeIds)
       ? raw.memorialEligibleTributeIds.filter((id): id is string => typeof id === "string" && participantTributes.some((tribute) => tribute.id === id)).slice(0, 1)
       : [],
-    arena: parseArena(raw.arena),
+    arena,
     sponsorship,
     ...(sponsorPresentation ? { sponsorPresentation } : {}),
     alliances,
