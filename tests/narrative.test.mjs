@@ -633,6 +633,24 @@ test("les départs et les déplacements restent sur des cases praticables et dis
   assert.ok(map.cells[destination.y * map.width + destination.x].passable);
 });
 
+test("chaque événement déplace les tributs encore en jeu sur la carte tactique", () => {
+  const tributes = makeTributes(18);
+  const started = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), seededRandom(702), true, { origin: "solo" });
+  const before = new Map(started.roster.map(entry => [entry.tributeId, { x: entry.mapCellX, y: entry.mapCellY }]));
+  const advanced = advanceSimulation(started, tributes, seededRandom(907), new Date("2026-12-11T12:00:15.000Z"));
+  const livingBefore = started.roster.filter(entry => entry.alive);
+  const moved = advanced.roster.filter(entry => {
+    if (!entry.alive) return false;
+    const position = before.get(entry.tributeId);
+    return position && (position.x !== entry.mapCellX || position.y !== entry.mapCellY);
+  });
+  assert.ok(moved.length >= Math.ceil(livingBefore.length * 0.9), "la majorité des tributs doit avoir changé de case à chaque événement");
+  for (const entry of advanced.roster.filter(entry => entry.alive)) {
+    const cell = advanced.arena.tacticalMap.cells[entry.mapCellY * advanced.arena.tacticalMap.width + entry.mapCellX];
+    assert.equal(cell?.passable, true, "un déplacement ne doit jamais finir sur un obstacle");
+  }
+});
+
 test("une nouvelle partie place chaque tribut sur une case de la carte sauvegardée", () => {
   const simulation = startSimulation(makeTributes(18), new Date("2026-12-11T12:00:00.000Z"), seededRandom(702), true, { origin: "solo" });
   assert.equal(simulation.arena.tacticalMap.cells.length, simulation.arena.tacticalMap.width * simulation.arena.tacticalMap.height);
