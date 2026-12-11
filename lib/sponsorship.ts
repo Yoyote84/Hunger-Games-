@@ -1,4 +1,5 @@
 import { createId } from "./model.ts";
+import { addInventoryItem } from "./tribute-state.ts";
 import type { SimulationEventLog, SimulationState, SponsorDistrictFund, SponsorPresentationState, StatKey, Tribute } from "./model.ts";
 
 export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme";
@@ -400,10 +401,9 @@ export function sendSponsorGift(
     ...current,
     sequence: event.sequence,
     updatedAt: timestamp,
-    roster: current.roster.map((entry) => entry.tributeId !== tribute.id ? entry : {
-      ...entry,
-      condition: gift.effect === "soin" ? "indemne" : entry.condition,
-      sponsorItems: [...entry.sponsorItems, gift.id].slice(-100)
+    roster: current.roster.map((entry) => {
+      if (entry.tributeId !== tribute.id) return entry;
+      return addInventoryItem(entry, gift.id, gift.name, 1, "sponsor", current.sequence + 1);
     }),
     sponsorship: {
       ...current.sponsorship,
