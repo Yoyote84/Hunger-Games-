@@ -950,6 +950,16 @@ if (!computerPower.includes('simulation?.origin === "solo" && simulation.status 
     !page.includes('catchUpSoloSimulationAfterShutdown(restoredWithBiographies).game')) {
   errors.push("Le bouton marche/arrêt doit revenir à l’accueil et reprendre uniquement une partie Solo en cours.");
 }
+
+const soloProgressionStart = page.indexOf("const activeSimulation = game.simulation;");
+const soloProgressionEnd = page.indexOf("}, [ready, multiplayerSession, game.settings.automaticProgression", soloProgressionStart);
+const soloProgressionEffect = soloProgressionStart >= 0 && soloProgressionEnd > soloProgressionStart
+  ? page.slice(soloProgressionStart, soloProgressionEnd)
+  : "";
+if (!soloProgressionEffect.includes("window.setTimeout(() => advanceGame(new Date(scheduledAt))") ||
+    soloProgressionEffect.includes("computerPoweredOn")) {
+  errors.push("Le minuteur du direct Solo doit continuer indépendamment de l’état marche/arrêt de l’ordinateur.");
+}
 if (!page.includes('setIntroPhase("blackout")') ||
     !page.includes('setTimeout(() => setIntroPhase("broadcast"), 3000)') ||
     !page.includes("onEnded={startChannelChange}") ||
