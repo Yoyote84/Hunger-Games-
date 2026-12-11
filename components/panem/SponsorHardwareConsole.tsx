@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { SponsorGiftDefinition } from "@/lib/sponsorship";
+import type { Tribute } from "@/lib/model";
 import { getSponsorGiftPrice } from "@/lib/sponsorship";
 
 export const SPONSOR_HARDWARE_SLOT_COUNT = 8;
@@ -142,8 +143,22 @@ type SponsorHardwarePreparationRailProps = {
   catalogPageCount: number;
   gameActive: boolean;
   disabled: boolean;
+  recipients: Tribute[];
+  selectedRecipientId: string;
+  selectedGiftName: string | null;
+  selectedGiftPrice: number | null;
+  canDispatch: boolean;
+  transferRecipientDistricts: number[];
+  selectedTransferDistrict: number;
+  transferAmount: string;
+  canTransfer: boolean;
   onActivateSlot: (slot: number, giftId: string) => void;
   onCatalogPageChange: (page: number) => void;
+  onRecipientChange: (tributeId: string) => void;
+  onDispatch: () => void;
+  onTransferTargetChange: (district: string) => void;
+  onTransferAmountChange: (amount: string) => void;
+  onTransfer: () => void;
 };
 
 export function SponsorHardwarePreparationRail({
@@ -155,8 +170,22 @@ export function SponsorHardwarePreparationRail({
   catalogPageCount,
   gameActive,
   disabled,
+  recipients,
+  selectedRecipientId,
+  selectedGiftName,
+  selectedGiftPrice,
+  canDispatch,
+  transferRecipientDistricts,
+  selectedTransferDistrict,
+  transferAmount,
+  canTransfer,
   onActivateSlot,
-  onCatalogPageChange
+  onCatalogPageChange,
+  onRecipientChange,
+  onDispatch,
+  onTransferTargetChange,
+  onTransferAmountChange,
+  onTransfer
 }: SponsorHardwarePreparationRailProps) {
   const affordableGifts = [...availableGifts].sort((a, b) =>
     getSponsorGiftPrice(a.id, day) - getSponsorGiftPrice(b.id, day)
@@ -256,6 +285,70 @@ export function SponsorHardwarePreparationRail({
           </button>
         </div>
       )}
+      <section className="panem-sponsor-dispatch-controls" aria-label="Commandes de livraison extérieure">
+        <label>
+          <span>DESTINATAIRE DU COLIS</span>
+          <select
+            value={selectedRecipientId}
+            onChange={(event) => onRecipientChange(event.target.value)}
+            disabled={disabled || recipients.length === 0}
+          >
+            {recipients.length === 0
+              ? <option value="">Aucun tribut éligible</option>
+              : recipients.map((tribute) => (
+                <option value={tribute.id} key={tribute.id}>
+                  D{String(tribute.district).padStart(2, "0")} · {tribute.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <div className="panem-sponsor-dispatch-summary">
+          <span>COLIS PRÉPARÉ</span>
+          <strong>{selectedGiftName ?? "AUCUN COLIS"}</strong>
+          <small>{selectedGiftPrice === null ? "Sélectionne un écran" : selectedGiftPrice.toLocaleString("fr-FR") + " CRÉDITS"}</small>
+        </div>
+        <button
+          type="button"
+          className="panem-sponsor-dispatch-button"
+          onClick={onDispatch}
+          disabled={!canDispatch || disabled || recipients.length === 0}
+        >
+          ENVOYER LE PARACHUTE →
+        </button>
+      </section>
+
+      {transferRecipientDistricts.length > 0 && (
+        <section className="panem-credit-transfer-controls" aria-label="Transfert extérieur de crédits">
+          <strong>TRANSFERT DE CRÉDITS</strong>
+          <select
+            aria-label="District mentor destinataire du transfert"
+            value={String(selectedTransferDistrict)}
+            onChange={(event) => onTransferTargetChange(event.target.value)}
+            disabled={disabled}
+          >
+            {transferRecipientDistricts.map((district) => (
+              <option value={district} key={district}>
+                MENTOR DISTRICT {String(district).padStart(2, "0")}
+              </option>
+            ))}
+          </select>
+          <div>
+            <input
+              aria-label="Montant des crédits à transférer"
+              type="number"
+              min="1"
+              step="1"
+              value={transferAmount}
+              onChange={(event) => onTransferAmountChange(event.target.value)}
+              disabled={disabled}
+            />
+            <button type="button" onClick={onTransfer} disabled={!canTransfer || disabled}>
+              TRANSFÉRER
+            </button>
+          </div>
+        </section>
+      )}
+
     </section>
   );
 }
