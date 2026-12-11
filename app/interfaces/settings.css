@@ -1,41 +1,59 @@
 /* CANAL 06 — régie : pupitre de commande éditorial et instruments lisibles. */
-.scene-interface--settings > .main-panel{
+.scene-interface--settings > .main-panel {
   color: #302a20;
   background: #e8e4d8;
-}.scene-interface--settings > .main-panel > .capitol-lobby-header{
+}
+.scene-interface--settings > .main-panel > .capitol-lobby-header {
   color: #302a20;
   background: #f1eee5;
   border-bottom: 1px solid #b9ad96;
-}.scene-interface--settings .capitol-identity strong,
+}
+.scene-interface--settings .capitol-identity strong,
 .scene-interface--settings .capitol-identity small,
-.scene-interface--settings .capitol-broadcast-status{ color: #302a20; }.scene-interface--settings .capitol-signal-light{ background: #8d4636; box-shadow: none; }.scene-interface--settings .capitol-regie-studio{
+.scene-interface--settings .capitol-broadcast-status { color: #302a20; }
+.scene-interface--settings .capitol-signal-light { background: #8d4636; box-shadow: none; }
+.scene-interface--settings .capitol-regie-studio {
   max-width: 1380px;
   padding-top: 7px;
   color: #302a20;
   background: transparent;
-}.scene-interface--settings .page-heading{
+}
+.scene-interface--settings .page-heading {
   margin: 0 0 19px;
   padding: 2px 0 15px;
   border-bottom: 3px double #a99a7c;
-}.scene-interface--settings .page-heading h1{ color: #302a20; font: 500 clamp(34px, 4.7vw, 60px)/.96 Georgia, serif; }.scene-interface--settings .page-heading h1 em{ color: #8a6c45; }.scene-interface--settings .page-heading p{ color: #766b58; font: italic 12px/1.6 Georgia, serif; }.scene-interface--settings .regie-console-hero{
+}
+.scene-interface--settings .page-heading h1 { color: #302a20; font: 500 clamp(34px, 4.7vw, 60px)/.96 Georgia, serif; }
+.scene-interface--settings .page-heading h1 em { color: #8a6c45; }
+.scene-interface--settings .page-heading p { color: #766b58; font: italic 12px/1.6 Georgia, serif; }
+.scene-interface--settings .regie-console-hero {
   min-height: 210px;
   padding: 20px clamp(16px, 3vw, 30px);
   border: 5px solid #2b261e;
   border-radius: 0;
   background-position: center 42%;
   box-shadow: none;
-}.scene-interface--settings .regie-console-title{ border-bottom: 1px solid rgba(231, 211, 176, .4); }.scene-interface--settings .regie-console-title strong{ font: 500 clamp(25px, 3.2vw, 42px) Georgia, serif; }.scene-interface--settings .regie-instruments{
+}
+.scene-interface--settings .regie-console-title { border-bottom: 1px solid rgba(231, 211, 176, .4); }
+.scene-interface--settings .regie-console-title strong { font: 500 clamp(25px, 3.2vw, 42px) Georgia, serif; }
+.scene-interface--settings .regie-instruments {
   display: grid;
   grid-template-columns: repeat(4, minmax(0,1fr));
   gap: 0;
   margin-top: 14px;
-}.scene-interface--settings .regie-instrument{
+}
+.scene-interface--settings .regie-instrument {
   min-width: 0;
   padding: 9px 15px;
   border-right: 1px solid rgba(231, 211, 176, .35);
-}.scene-interface--settings .regie-instrument:first-child{ padding-left: 0; }.scene-interface--settings .regie-instrument:last-child{ border-right: 0; }.scene-interface--settings .regie-instrument strong{ color: #f1e2c5; font: 500 32px Georgia, serif; }.scene-interface--settings .regie-instrument small,
-.scene-interface--settings .regie-instrument span{ color: #d7c6a5; }.scene-interface--settings .regie-control-board,
-.scene-interface--settings .regie-picture-board{
+}
+.scene-interface--settings .regie-instrument:first-child { padding-left: 0; }
+.scene-interface--settings .regie-instrument:last-child { border-right: 0; }
+.scene-interface--settings .regie-instrument strong { color: #f1e2c5; font: 500 32px Georgia, serif; }
+.scene-interface--settings .regie-instrument small,
+.scene-interface--settings .regie-instrument span { color: #d7c6a5; }
+.scene-interface--settings .regie-control-board,
+.scene-interface--settings .regie-picture-board {
   margin-top: 20px;
   padding: 17px 0;
   border: 0;
@@ -44,11 +62,13 @@
   background: transparent;
   color: #302a20;
   box-shadow: none;
-}.scene-interface--settings .regie-control-board::before,
-.scene-interface--settings .regie-picture-board::before{
+}
+.scene-interface--settings .regie-control-board::before,
+.scene-interface--settings .regie-picture-board::before {
   color: #806541;
   border-color: #bdb29b;
-}.scene-interface--settings .settings-row{
+}
+.scene-interface--settings .settings-row {
   min-height: 78px;
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(135px,235px);
@@ -56,16 +76,25 @@
   gap: 20px;
   padding: 13px 12px;
   border-bottom: 1px solid #ccc2ad;
-}.scene-interface--settings .settings-row strong{ color: #302a20; font: 500 20px Georgia, serif; }.scene-interface--settings .settings-row p{ color: #716651; font: 11px/1.6 Arial, sans-serif; }.scene-interface--settings .settings-row .filter-select,
+}
+.scene-interface--settings .settings-row strong { color: #302a20; font: 500 20px Georgia, serif; }
+.scene-interface--settings .settings-row p { color: #716651; font: 11px/1.6 Arial, sans-serif; }
+.scene-interface--settings .settings-row .filter-select,
 .scene-interface--settings .settings-row input,
-.scene-interface--settings .settings-row select{
+.scene-interface--settings .settings-row select {
   border: 1px solid #aa9b7f;
   border-radius: 0;
   background: #f5f1e8;
   color: #302a20;
   box-shadow: none;
-}.scene-interface--settings .setting-value{ color: #765d3c; font: 500 19px Georgia, serif; }
-@media (max-width: 850px) {.scene-interface--settings .regie-instruments{ grid-template-columns: repeat(2, minmax(0,1fr)); }.scene-interface--settings .regie-instrument:nth-child(2){ border-right: 0; }
 }
-@media (max-width: 760px) {.scene-interface--settings .regie-console-hero{ padding: 14px; border-width: 4px; }.scene-interface--settings .settings-row{ grid-template-columns: 1fr; gap: 7px; padding: 13px 4px; }.scene-interface--settings .regie-instrument strong{ font-size: 27px; }
+.scene-interface--settings .setting-value { color: #765d3c; font: 500 19px Georgia, serif; }
+@media (max-width: 850px) {
+  .scene-interface--settings .regie-instruments { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .scene-interface--settings .regie-instrument:nth-child(2) { border-right: 0; }
+}
+@media (max-width: 760px) {
+  .scene-interface--settings .regie-console-hero { padding: 14px; border-width: 4px; }
+  .scene-interface--settings .settings-row { grid-template-columns: 1fr; gap: 7px; padding: 13px 4px; }
+  .scene-interface--settings .regie-instrument strong { font-size: 27px; }
 }
