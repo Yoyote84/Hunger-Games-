@@ -30,7 +30,8 @@ test("la création et la jonction d'un salon passent par les RPC prévues", () =
   assert.match(client, /rpc\\("join_hg_room"/);
   assert.match(schema, /v_code := upper\\(substr\\(md5\\(random\\(\\)::text \\|\\| clock_timestamp\\(\\)::text\\),1,6\\)\\)/i);
   assert.match(schema, /v_role := case when p_role='spectateur' then 'spectateur' else 'joueur' end/i);
-  assert.match(client, /p_role: joinRole/);
+  assert.match(client, /p_role: "joueur"/);
+  assert.match(client, /Tu rejoins la partie en tant que mentor/);
 });
 
 test("les membres reçoivent le registre, le jury, les sponsors et leur portefeuille en temps réel", () => {
@@ -54,15 +55,23 @@ test("seul le créateur publie l'état de jeu, sans publier les soldes privés",
   assert.match(sponsorship, /legacyReserve}', 'null'::jsonb, true/i);
 });
 
-test("le tribut détermine automatiquement le district du mentor, y compris pour le créateur", () => {
-  assert.match(sponsorship, /v_member\\.role not in \\('joueur', 'organisateur'\\)/i);
+test("les joueurs apportent leur tribut puis votent pour un représentant de leur district", async () => {
+  const phase = await read("../supabase/migrations/20261211100000_multiplayer_district_representatives.sql");
   assert.match(sponsorship, /set tribute = v_tribute, mentor_district = v_district/i);
-  assert.match(sponsorship, /Ce personnage est déjà choisi par un autre joueur/i);
-  assert.match(sponsorship, /Le district de mentor est automatiquement celui du tribut sélectionné/i);
-  assert.match(client, /callbacks\\.current\\.onMentorDistrict\\(tribute\\.district\\)/);
-  assert.match(client, /member\\.tribute\\.district/);
-  assert.doesNotMatch(client, /addSavedTributeToRoster/);
-  assert.doesNotMatch(page, /set_hg_mentor_district/);
+  assert.match(client, /rpc\("submit_hg_tribute"/);
+  assert.match(client, /rpc\("select_hg_district_representative"/);
+  assert.match(client, /district_representative_vote/);
+  assert.match(phase, /candidate\.mentor_district = v_member\.mentor_district/i);
+  assert.match(phase, /row_number\(\) over \(partition by district order by votes desc, random\(\)\)/i);
+});
+
+test("le nombre de tributs multijoueur dépend des participants sans quota fixe ni tributs générés", () => {
+  assert.match(client, /const humanTributes = humanMembers\.map/);
+  assert.match(client, /tributes: humanTributes/);
+  assert.doesNotMatch(client, /generateCreativeRoster/);
+  assert.doesNotMatch(client, /game\.settings\.tributeLimit/);
+  assert.match(page, /selectedCount >= 2 && selectedCount <= 48/);
+  assert.match(page, /participants\.length < 2 \|\| participants\.length > 48/);
 });
 
 test("chaque mentor choisit une fiche et le jeu complète le format configuré", () => {
@@ -80,6 +89,10 @@ test("le jury donne des favoris différents selon les profils et un tirage aléa
   assert.match(sponsorship, /random\\(\\)/i);
   assert.match(sponsorship, /biography/i);
   assert.match(sponsorship, /'percentage'/i);
+  const phase = await read("../supabase/migrations/20261211100000_multiplayer_district_representatives.sql");
+  assert.match(phase, /random\(\) < 0\.30/);
+  assert.match(phase, /'representatives', coalesce\(v_representative_summary/);
+  assert.match(client, /sponsorPreview\.representatives/);
   assert.match(client, /multiplayer-favorites-list/);
   assert.match(client, /favorite\\.percentage/);
   assert.match(page, /LANCER LE COMPTE À REBOURS/);
