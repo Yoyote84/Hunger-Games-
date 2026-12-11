@@ -218,7 +218,7 @@ export function generateCreativeRoster(
     roster.push(generated);
   }
 
-  return roster.map((tribute, index) => index < selected.length ? tribute : ({
+  return roster.map((tribute) => tribute.biography?.length ? tribute : ({
     ...tribute,
     biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), random, roster)
   }));
