@@ -1177,10 +1177,52 @@ for (const token of [
 ]) {
   if (!sponsorHardwareStyles.includes(token)) errors.push("L'écriture des sponsors doit utiliser le phosphore CRT : " + token + ".");
 }
-if (!page.includes("getAvailableSponsorGifts(simulation, mentorDistrict)") ||
+if (!page.includes("getAvailableSponsorGifts(sponsorSimulation, mentorDistrict)") ||
     !page.includes("sponsorAvailabilityKey") ||
     !page.includes("sponsorCatalogPageCount")) {
-  errors.push("Les offres affichées doivent être recalculées depuis le crédit et le jour de simulation.");
+  errors.push("Les offres affichées doivent être recalculées depuis le crédit et le jour de la simulation active.");
+}
+
+/* Le parcours Créatif choisit un mentor et son tribut avant l’évaluation des sponsors. */
+for (const token of [
+  "sponsorPresentation: SponsorPresentationState | null",
+  "mentorDistrict?: number | null",
+  "mentorTributeId?: string | null",
+  "function updateCreativeMentorDistrict(district: number)",
+  "function updateCreativeMentorTribute(tributeId: string)",
+  "function prepareCreativeSponsorPresentation()",
+  "createSponsorPresentation(prepared.participants)",
+  "selectedMentorTribute.id",
+  "setSelectedSponsorRecipientId(mentorTributeId)",
+  'window.localStorage.setItem("hunger-games-mentor-district:" + nextSimulation.id, String(mentorDistrict))',
+  'sponsorSimulation = activeTab === "creative-simulation" ? game.creativeSimulation : simulation',
+  'activeTab !== "creative-simulation"'
+]) {
+  if (!page.includes(token)) errors.push("La sélection du district mentor et de son tribut Créatif est incomplète : " + token + ".");
+}
+for (const token of [
+  "creativeMentorSelection",
+  "onCreativeMentorDistrictChange",
+  "onCreativeMentorTributeChange",
+  "onPrepareCreativeSponsors",
+  "onChangeCreativeMentorSelection",
+  "creative-mentor-selection",
+  "creative-mentor-district-grid",
+  "creative-mentor-tribute-grid",
+  "MODIFIER LE DISTRICT / TRIBUT"
+]) {
+  if (!arenaLaunchTerminal.includes(token)) errors.push("L’écran de sélection du mentor Créatif est incomplet : " + token + ".");
+}
+for (const token of [
+  "container:panem-game-screen / size",
+  ".panem-computer-viewport:has(.arena-broadcast)",
+  ".arena-broadcast {",
+  "grid-template-rows:auto minmax(0,1.12fr) auto auto minmax(0,.94fr) auto",
+  "@container panem-game-screen (max-height:390px)",
+  ".panem-computer-viewport:has(.creative-mentor-selection)",
+  ".panem-computer-viewport:has(.arena-sponsor-presentation)"
+]) {
+  if (!sponsorHardwareStyles.includes(token)) errors.push("Le cadrage 4:3 des parties et de leurs écrans de préparation est incomplet : " + token + ".");
 }
 
 
