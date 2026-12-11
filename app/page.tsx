@@ -3113,8 +3113,8 @@ export default function Home() {
                       pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === 48,
                       disabled: selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 48 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
                       onSelect: () => startCreativeArenaCountdown(48)
-                    }
-                    ,{
+                    },
+                    {
                       id: "creative-created-only",
                       number: "3.",
                       label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER",
