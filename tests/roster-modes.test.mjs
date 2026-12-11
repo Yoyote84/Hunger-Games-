@@ -479,3 +479,26 @@ test("le troisième format Créatif lance exactement les tributs créés retenus
   assert.equal(new Set(roster.map((tribute) => tribute.id)).size, selected.length);
 });
 
+
+
+test("chaque personnage Créatif lancé possède une biographie et les biographies enregistrées sont conservées", () => {
+  const savedBiography = ["Histoire personnelle déjà enregistrée.", "Un second paragraphe conservé."];
+  const saved = {
+    ...playerTribute(),
+    id: "creative-biography-saved",
+    name: "Personnage avec histoire",
+    biography: savedBiography
+  };
+  const legacy = {
+    ...playerTribute(),
+    id: "creative-biography-legacy",
+    name: "Personnage sans ancienne biographie",
+    district: 4
+  };
+  const roster = generateCreativeRoster([saved, legacy], 0, sequenceRandom(79));
+
+  assert.deepEqual(roster.find((tribute) => tribute.id === saved.id)?.biography, savedBiography);
+  const completed = roster.find((tribute) => tribute.id === legacy.id);
+  assert.ok(Array.isArray(completed?.biography));
+  assert.ok((completed?.biography?.length ?? 0) >= 10);
+});
