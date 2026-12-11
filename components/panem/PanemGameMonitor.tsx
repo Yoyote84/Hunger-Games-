@@ -204,7 +204,10 @@ function HumanMentorChat({
         setErrorText("Le canal de discussion n'est pas encore disponible. La migration de la base doit être appliquée.");
         return;
       }
-      setMessages((data ?? []) as HumanChatMessage[]);
+      const loaded = (data ?? []) as HumanChatMessage[];
+      setMessages((current) => [...loaded, ...current.filter((entry) => !loaded.some((row) => row.id === entry.id))]
+        .sort((left, right) => Date.parse(left.created_at) - Date.parse(right.created_at))
+        .slice(-100));
       initialLoadSucceeded.current = true;
       if (subscribed.current) setConnection("connected");
     };
