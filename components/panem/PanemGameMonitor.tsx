@@ -32,13 +32,6 @@ function outcomeLabel(outcome: string): string {
   }
 }
 
-function timeLabel(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "--:--"
-    : new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(date);
-}
-
 function eventInvolves(event: SimulationEventLog, tributeId: string): boolean {
   return event.participantIds.includes(tributeId) || event.eliminatedTributeId === tributeId;
 }
