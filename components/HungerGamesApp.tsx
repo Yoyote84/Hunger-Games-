@@ -3541,6 +3541,16 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       )}
       </PanemTerminalShell>
 
+      {edition === "mobile" && (
+        <div className="hg-mobile-orientation-lock" role="status" aria-live="polite">
+          <div className="hg-mobile-orientation-lock__panel">
+            <span className="hg-mobile-orientation-lock__icon" aria-hidden="true">↻</span>
+            <strong>MODE PORTRAIT UNIQUEMENT</strong>
+            <p>Pour continuer les Jeux, remets ton téléphone à la verticale.</p>
+          </div>
+        </div>
+      )}
+
       <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
 
     </div>
