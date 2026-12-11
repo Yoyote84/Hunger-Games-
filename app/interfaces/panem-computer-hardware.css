@@ -1898,3 +1898,46 @@ body:has(.panem-terminal-station.is-game-interface) .modal-backdrop :is(input,se
   .panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-biography-layout { grid-template-columns:minmax(160px,.48fr) minmax(0,1.52fr); }
   .panem-terminal-station.is-game-interface .district-tribute-dossier .district-tribute-biography-portrait { max-height:330px; }
 }
+
+
+/* Marque du constructeur : logo et nom lisibles sur la façade, avec adaptation mobile. */
+.panem-terminal-station .panem-computer-display-brand {
+  flex: 0 0 38px;
+  min-height: 38px;
+  gap: 9px;
+  padding: 3px 0 2px;
+  font-size: 12px;
+  letter-spacing: .24em;
+}
+.panem-terminal-station .panem-computer-display-brand img {
+  width: 23px;
+  height: 23px;
+}
+.panem-terminal-station .panem-computer-display-brand span {
+  font-size: inherit;
+  line-height: 1;
+}
+@media (max-width: 760px) {
+  .panem-terminal-station .panem-computer-display-brand {
+    flex-basis: 31px;
+    min-height: 31px;
+    gap: 7px;
+    font-size: 10px;
+  }
+  .panem-terminal-station .panem-computer-display-brand img {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  .panem-terminal-station .panem-computer-display-brand {
+    flex-basis: 28px;
+    min-height: 28px;
+    gap: 6px;
+    font-size: 9px;
+  }
+  .panem-terminal-station .panem-computer-display-brand img {
+    width: 17px;
+    height: 17px;
+  }
+}
