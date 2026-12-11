@@ -14,7 +14,7 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { getArenaSpawnPositions, moveArenaTribute } from "./arena-map.ts";
+import { getArenaSpawnPositions, moveArenaTribute, seedFromText } from "./arena-map.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
@@ -411,17 +411,44 @@ export function advanceSimulation(
     outcome = "ressource";
   }
 
-  // Les tributs concernés se déplacent sur les cases praticables et évitent les obstacles.
-  const moveEntry=(entry:SimulatedTribute|undefined)=>{
-    if(!entry?.alive)return;
-    const width=current.arena.tacticalMap.width,height=current.arena.tacticalMap.height;
-    const from={x:Number(entry.mapCellX??Math.round(Number(entry.mapX??50)/100*(width-1))),y:Number(entry.mapCellY??Math.round(Number(entry.mapY??50)/100*(height-1)))};
-    const occupied=roster.filter(other=>other.alive&&other.tributeId!==entry.tributeId).map(other=>({x:Number(other.mapCellX??Math.round(Number(other.mapX??50)/100*(width-1))),y:Number(other.mapCellY??Math.round(Number(other.mapY??50)/100*(height-1)))}));
-    const pos=moveArenaTribute(current.arena.tacticalMap,from,random,occupied);
-    entry.mapCellX=pos.x;entry.mapCellY=pos.y;entry.mapX=pos.x/Math.max(1,width-1)*100;entry.mapY=pos.y/Math.max(1,height-1)*100;
+  // Chaque événement fait avancer toute l'arène : acteurs, cibles et tributs qui se déplacent hors champ.
+  // La graine propre à chaque tribut évite de consommer le hasard narratif pour animer la carte.
+  const moveEntry = (entry: SimulatedTribute, budget: number) => {
+    if (!entry.alive) return;
+    const map = current.arena.tacticalMap;
+    const width = map.width;
+    const height = map.height;
+    const from = {
+      x: Number(entry.mapCellX ?? Math.round(Number(entry.mapX ?? 50) / 100 * (width - 1))),
+      y: Number(entry.mapCellY ?? Math.round(Number(entry.mapY ?? 50) / 100 * (height - 1)))
+    };
+    const occupied = roster
+      .filter((other) => other.alive && other.tributeId !== entry.tributeId)
+      .map((other) => ({
+        x: Number(other.mapCellX ?? Math.round(Number(other.mapX ?? 50) / 100 * (width - 1))),
+        y: Number(other.mapCellY ?? Math.round(Number(other.mapY ?? 50) / 100 * (height - 1)))
+      }));
+    const rollSeed = seedFromText(current.id + ":" + (current.sequence + 1) + ":" + entry.tributeId + ":movement");
+    const roll = rollSeed / 4294967295;
+    let position = moveArenaTribute(map, from, () => roll, occupied, budget);
+    if (position.x === from.x && position.y === from.y) {
+      const retrySeed = seedFromText(entry.tributeId + ":" + (current.sequence + 1) + ":long-route");
+      position = moveArenaTribute(map, from, () => retrySeed / 4294967295, occupied, Math.max(8, budget * 1.8));
+    }
+    entry.mapCellX = position.x;
+    entry.mapCellY = position.y;
+    entry.mapX = position.x / Math.max(1, width - 1) * 100;
+    entry.mapY = position.y / Math.max(1, height - 1) * 100;
   };
-  moveEntry(actorEntry);
-  if(targetEntry&&targetEntry.tributeId!==actorEntry?.tributeId)moveEntry(targetEntry);
+  const movementOrder = [
+    ...(actorEntry?.alive ? [actorEntry] : []),
+    ...(targetEntry?.alive && targetEntry !== actorEntry ? [targetEntry] : []),
+    ...roster.filter((entry) => entry.alive && entry !== actorEntry && entry !== targetEntry)
+  ];
+  for (const entry of movementOrder) {
+    const isInTheEvent = entry === actorEntry || entry === targetEntry;
+    moveEntry(entry, isInTheEvent ? 6.2 : 4.8);
+  }
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
   const targetName = target ? tributes.find((item) => item.id === target.tributeId)?.name ?? "un autre tribut" : undefined;
