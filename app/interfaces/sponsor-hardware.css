@@ -5277,3 +5277,48 @@
 .panem-terminal-station.scene-interface--settings .capitol-regie-studio {
   color: #dce5ca;
 }
+
+
+/* Métadonnées de rubrique : visibles à l’écran, pas réduites à du microtexte. */
+.panem-terminal-station.scene-interface--foundation .archive-ledger-heading,
+.panem-terminal-station.scene-interface--foundation .archive-ledger-numbers span,
+.panem-terminal-station.scene-interface--foundation .archive-ledger-rule,
+.panem-terminal-station.scene-interface--foundation .archive-program-index,
+.panem-terminal-station.scene-interface--foundation .archive-program b,
+.panem-terminal-station.scene-interface--foundation .archive-station-footer,
+.panem-terminal-station.scene-interface--foundation .archive-film-caption {
+  font-size: 10px !important;
+  line-height: 1.4;
+}
+.panem-terminal-station.scene-interface--tributes .reaping-frame-status,
+.panem-terminal-station.scene-interface--tributes .reaping-frame-district,
+.panem-terminal-station.scene-interface--tributes .reaping-frame-aptitudes i,
+.panem-terminal-station.scene-interface--tributes .reaping-frame-open {
+  font-size: 10px !important;
+  line-height: 1.35;
+}
+.panem-terminal-station.scene-interface--tributes .reaping-frame-status {
+  padding: 5px 7px;
+}
+.panem-terminal-station.scene-interface--tributes .reaping-frame-aptitudes i {
+  width: 34px;
+  min-height: 21px;
+}
+.panem-terminal-station.scene-interface--multiplayer .national-switchboard-brand small,
+.panem-terminal-station.scene-interface--multiplayer .national-switchboard-lights span {
+  font-size: 10px !important;
+  line-height: 1.35;
+}
+.panem-terminal-station.scene-interface--simulation .arena-terminal-topline,
+.panem-terminal-station.scene-interface--simulation .arena-opening-kicker,
+.panem-terminal-station.scene-interface--simulation .arena-terminal-link,
+.panem-terminal-station.scene-interface--simulation .arena-opening-stamp span,
+.panem-terminal-station.scene-interface--simulation .arena-countdown-reveal-kicker,
+.panem-terminal-station.scene-interface--simulation .arena-countdown-reveal>span:last-child {
+  font-size: 10px !important;
+  line-height: 1.35;
+}
+.panem-terminal-station.scene-interface--simulation .arena-terminal-topline {
+  gap: 8px;
+  letter-spacing: .06em;
+}
