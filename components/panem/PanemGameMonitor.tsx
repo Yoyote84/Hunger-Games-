@@ -11,7 +11,7 @@ type Props = {
 };
 
 function initials(name: string): string {
-  return name.trim().split(/\\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
 }
 
 function fallbackPosition(id: string, index: number, entry: SimulatedTribute) {
