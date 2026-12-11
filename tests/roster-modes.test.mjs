@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateCreativeRoster, generateQuickSoloRoster } from "../lib/tribute-roster.ts";
-import { createInitialGame, emptyTribute, getCreativeTributesForDistrict, getSelectedCreativeTributes, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
+import { createInitialGame, emptyTribute, getCreativeTributesForDistrict, getSelectedCreativeTributes, getReservedCreativeTributes, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
 import { startSimulation } from "../lib/narrative.ts";
 import { recordEliminationInMemorial } from "../lib/memorial.ts";
 
