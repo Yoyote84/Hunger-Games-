@@ -1398,7 +1398,7 @@ export default function Home() {
       navigateTo("simulation");
       setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
     } catch (error) {
-      if (generatedTributesOverride !== undefined) {
+      if (generatedTributesOverride !== undefined || multiplayerSession) {
         simulationNavigationLockedRef.current = false;
         setArenaCountdownStatus("error");
       }
@@ -1569,9 +1569,11 @@ export default function Home() {
     }
     const preparedGift = selectedSponsorGift;
     if (mentorDistrict === null || !preparedGift || !selectedSponsorGiftAvailable) {
-      setNotice(simulation.origin === "solo"
-        ? "Le district de ton tribut n’est pas disponible ou le colis n’est pas prêt."
-        : "Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
+      setNotice(simulation.origin === "multijoueur"
+        ? "Le portefeuille partagé de ton district n'est pas encore chargé ou aucun colis n'est sélectionné."
+        : simulation.origin === "solo"
+          ? "Le district de ton tribut n’est pas disponible ou le colis n’est pas prêt."
+          : "Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
       return;
     }
     const target = simulationParticipants.find((tribute) => tribute.id === tributeId);
