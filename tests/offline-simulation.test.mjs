@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { createInitialGame } from "../lib/model.ts";
 import { startSimulation } from "../lib/narrative.ts";
 import { catchUpSoloSimulationAfterShutdown } from "../lib/offline-simulation.ts";
+import {
+  getHungerGamesProgramDestination,
+  isLiveSoloSimulation,
+  shouldReturnToHomeAfterPowerOff
+} from "../lib/computer-power.ts";
 
 function makeTributes(count = 24) {
   return Array.from({ length: count }, (_, index) => ({
@@ -51,12 +56,6 @@ test("une simulation non Solo n’est pas modifiée par le rattrapage hors ligne
   assert.equal(restored.ticksAdvanced, 0);
   assert.equal(restored.game, game);
 });
-
-import {
-  getHungerGamesProgramDestination,
-  isLiveSoloSimulation,
-  shouldReturnToHomeAfterPowerOff
-} from "../lib/computer-power.ts";
 
 test("le bouton marche/arrêt applique le parcours spécial uniquement à une partie Solo en cours", () => {
   const startedAt = new Date("2026-12-10T12:00:00.000Z");
