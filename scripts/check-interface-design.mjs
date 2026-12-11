@@ -910,8 +910,9 @@ if (!page.includes("Math.ceil(50 - elapsed)") ||
     !page.includes("function finishArenaCountdown") ||
     !page.includes("startCreativeArenaCountdown(24)") ||
     !page.includes("startCreativeArenaCountdown(48)") ||
-    page.includes("startCreativeArenaCountdown(null)")) {
-  errors.push("Le compte à rebours audio doit synchroniser les mêmes 50 secondes et les mêmes deux formats avant le lancement.");
+    !page.includes("startCreativeArenaCountdown(null)") ||
+    !page.includes('label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER"')) {
+  errors.push("Le compte à rebours audio doit synchroniser les formats 24/48 et le troisième départ avec les seuls personnages créés retenus.");
 }
 const offlineSimulation = readFileSync("lib/offline-simulation.ts", "utf8");
 if (page.includes('className="arena-format-return arena-format-return--overlay"') || page.includes("arena-format-return--overlay")) {
