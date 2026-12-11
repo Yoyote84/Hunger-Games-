@@ -8,6 +8,7 @@ import type {
   SimulationPhase,
   SimulationState,
   SimulationOrigin,
+  SponsorPresentationState,
   SimulatedTribute,
   StatKey,
   Tribute
@@ -266,6 +267,7 @@ export function getPhaseLabel(phase: SimulationPhase): string {
 export interface StartSimulationOptions {
   origin?: SimulationOrigin;
   memorialEligibleTributeIds?: readonly string[];
+  sponsorPresentation?: SponsorPresentationState;
 }
 
 function snapshotTribute(tribute: Tribute): Tribute {
@@ -336,7 +338,8 @@ export function startSimulation(
     arena,
     sponsorship: origin === "multijoueur"
       ? { ...createSponsorshipState(namedTributes), fundsByDistrict: {}, legacyReserve: null }
-      : createSponsorshipState(namedTributes),
+      : createSponsorshipState(namedTributes, options.sponsorPresentation),
+    ...(options.sponsorPresentation && origin !== "multijoueur" ? { sponsorPresentation: options.sponsorPresentation } : {}),
     alliances: initialAlliances,
     events: [prologue],
     winnerTributeId: null
