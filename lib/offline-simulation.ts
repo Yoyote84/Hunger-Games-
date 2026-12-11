@@ -1,5 +1,5 @@
 import type { GameState } from "./model.ts";
-import { advanceSimulation } from "./narrative.ts";
+import { advanceSimulation, getNextEventIntervalSeconds } from "./narrative.ts";
 import { recordEliminationInMemorial } from "./memorial.ts";
 
 export interface OfflineCatchUpResult {
@@ -23,20 +23,19 @@ export function catchUpSoloSimulationAfterShutdown(
   if (!initial || initial.status !== "running" || initial.origin !== "solo") {
     return { game, ticksAdvanced: 0 };
   }
-  const intervalSeconds = Math.max(8, Math.min(60, Math.round(game.settings.eventIntervalSeconds)));
-  const intervalMs = intervalSeconds * 1000;
+  const baseIntervalSeconds = Math.max(8, Math.min(60, Math.round(game.settings.eventIntervalSeconds)));
   let lastUpdate = Date.parse(initial.updatedAt);
   if (!Number.isFinite(lastUpdate) || now.getTime() <= lastUpdate || maxTicks <= 0) {
     return { game, ticksAdvanced: 0 };
   }
-  const dueTicks = Math.min(maxTicks, Math.floor((now.getTime() - lastUpdate) / intervalMs));
-  if (dueTicks <= 0) return { game, ticksAdvanced: 0 };
 
   let restored = game;
   let ticksAdvanced = 0;
-  for (let index = 0; index < dueTicks; index += 1) {
+  while (ticksAdvanced < maxTicks) {
     const current = restored.simulation;
     if (!current || current.status !== "running" || current.origin !== "solo") break;
+    const intervalMs = getNextEventIntervalSeconds(baseIntervalSeconds, current) * 1000;
+    if (now.getTime() < lastUpdate + intervalMs) break;
     const previousEventCount = current.events.length;
     const eventAt = new Date(lastUpdate + intervalMs);
     const nextSimulation = advanceSimulation(current, current.participantTributes, random, eventAt);
