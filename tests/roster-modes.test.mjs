@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { generateQuickSoloRoster } from "../lib/tribute-roster.ts";
+import { generateCreativeRoster, generateQuickSoloRoster } from "../lib/tribute-roster.ts";
 import { createInitialGame, emptyTribute, getCreativeTributesForDistrict, getSelectedCreativeTributes, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
 import { startSimulation } from "../lib/narrative.ts";
 import { recordEliminationInMemorial } from "../lib/memorial.ts";
@@ -375,4 +375,55 @@ test("le registre Créatif répartit chaque personnage dans le district choisi e
     districtSeven.id
   ]);
   assert.deepEqual(getCreativeTributesForDistrict(creativeTributes, 1), []);
+});
+
+
+test("quatre tributs Créatifs retenus donnent 20 adversaires pour un total de 24", () => {
+  const created = [1, 2, 3, 4].map((district, index) => ({
+    ...playerTribute(), id: "creative-four-" + index,
+    name: "Personnage Créé " + index, district, selectedForGame: true
+  }));
+  const roster = generateCreativeRoster(created, 20, sequenceRandom(33));
+  assert.equal(roster.length, 24);
+  assert.equal(roster.filter((tribute) => created.some((entry) => entry.id === tribute.id)).length, 4);
+  assert.equal(roster.length - created.length, 20);
+  assert.equal(new Set(roster.map((tribute) => tribute.id)).size, 24);
+  assert.equal(new Set(roster.map((tribute) => tribute.name)).size, 24);
+});
+
+test("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48", () => {
+  const created = [1, 2, 3, 4].map((district, index) => ({
+    ...playerTribute(), id: "creative-four-large-" + index,
+    name: "Création Grande Arène " + index, district, selectedForGame: true
+  }));
+  const roster = generateCreativeRoster(created, 44, sequenceRandom(37));
+  assert.equal(roster.length, 48);
+  assert.equal(roster.filter((tribute) => created.some((entry) => entry.id === tribute.id)).length, 4);
+  assert.equal(new Set(roster.map((tribute) => tribute.name)).size, 48);
+});
+
+test("le générateur Créatif exclut la réserve et refuse de dépasser 48", () => {
+  const selected = { ...playerTribute(), id: "creative-selected-a", name: "Création retenue A", selectedForGame: true };
+  const selectedTwo = { ...playerTribute(), id: "creative-selected-b", name: "Création retenue B", district: 8, selectedForGame: true };
+  const reserve = { ...playerTribute(), id: "creative-reserved", name: "Création en réserve", selectedForGame: false };
+  const registry = [selected, selectedTwo, reserve];
+  const roster = generateCreativeRoster(registry, 22, sequenceRandom(41));
+  assert.equal(roster.length, 24);
+  assert.equal(roster.some((tribute) => tribute.id === reserve.id), false);
+  assert.equal(registry.length, 3);
+  assert.throws(() => generateCreativeRoster(registry, 47, sequenceRandom(42)), /48/);
+  assert.throws(() => generateCreativeRoster(registry, -1, sequenceRandom(43)), /48/);
+});
+
+test("les adversaires générés complètent les districts les moins peuplés sans déplacer les créations", () => {
+  const created = [
+    { ...playerTribute(), id: "creative-d1-a", name: "Création A", district: 1, selectedForGame: true },
+    { ...playerTribute(), id: "creative-d1-b", name: "Création B", district: 1, selectedForGame: true },
+    { ...playerTribute(), id: "creative-d7", name: "Création C", district: 7, selectedForGame: true }
+  ];
+  const roster = generateCreativeRoster(created, 21, sequenceRandom(47));
+  assert.equal(roster.length, 24);
+  for (const tribute of created) assert.equal(roster.find((entry) => entry.id === tribute.id)?.district, tribute.district);
+  const counts = Array.from({ length: 12 }, (_, index) => roster.filter((entry) => entry.district === index + 1).length);
+  assert.ok(Math.max(...counts) - Math.min(...counts) <= 1);
 });

@@ -162,3 +162,64 @@ export function generateQuickSoloRoster(
     };
   });
 }
+
+
+/** Complète une sélection Créative avec exactement le nombre d'adversaires demandé. */
+export function generateCreativeRoster(
+  createdTributes: readonly Tribute[],
+  generatedCount: number,
+  random: RandomSource = Math.random
+): Tribute[] {
+  const selected = createdTributes.filter((tribute) =>
+    tribute.selectedForGame && typeof tribute.name === "string" && tribute.name.trim().length > 0
+  );
+  if (selected.length < 2) throw new Error("Sélectionne au moins deux tributs créés avant de compléter l'arène.");
+  if (!Number.isInteger(generatedCount) || generatedCount < 0 || selected.length + generatedCount > 48) {
+    throw new Error("Le nombre total de tributs Créatifs doit rester compris entre 2 et 48.");
+  }
+  if (new Set(selected.map((tribute) => tribute.id)).size !== selected.length) {
+    throw new Error("Chaque tribut Créatif doit posséder un identifiant unique.");
+  }
+  if (selected.some((tribute) => !Number.isInteger(tribute.district) || tribute.district < 1 || tribute.district > 12)) {
+    throw new Error("Chaque tribut Créatif retenu doit appartenir à un district valide.");
+  }
+
+  const usedNames = new Set(selected.map((tribute) => tribute.name.trim()));
+  const usedIds = new Set(selected.map((tribute) => tribute.id));
+  const roster: Tribute[] = selected.map((tribute) => ({
+    ...tribute,
+    name: tribute.name.trim(),
+    selectedForGame: true,
+    stats: { ...tribute.stats },
+    traits: [...tribute.traits],
+    relations: tribute.relations.map((relation) => ({ ...relation })),
+    ...(tribute.biography ? { biography: [...tribute.biography] } : {})
+  }));
+  const districtCounts = Array.from({ length: 12 }, (_, index) =>
+    selected.filter((tribute) => tribute.district === index + 1).length
+  );
+
+  for (let index = 0; index < generatedCount; index += 1) {
+    const minimum = Math.min(...districtCounts);
+    const leastPopulated = districtCounts
+      .map((count, districtIndex) => ({ count, district: districtIndex + 1 }))
+      .filter((entry) => entry.count === minimum)
+      .map((entry) => entry.district);
+    const district = pick(leastPopulated, random);
+    let generated = createGeneratedTribute(district, index, random, usedNames);
+    let attempts = 0;
+    while (usedIds.has(generated.id) && attempts < 20) {
+      generated = { ...generated, id: createId() };
+      attempts += 1;
+    }
+    if (usedIds.has(generated.id)) throw new Error("Impossible de créer un identifiant unique pour un tribut généré.");
+    usedIds.add(generated.id);
+    districtCounts[district - 1] += 1;
+    roster.push(generated);
+  }
+
+  return roster.map((tribute, index) => index < selected.length ? tribute : ({
+    ...tribute,
+    biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), random, roster)
+  }));
+}

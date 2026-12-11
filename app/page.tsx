@@ -6,7 +6,7 @@ import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
-import { generateQuickSoloRoster } from "@/lib/tribute-roster";
+import { generateCreativeRoster, generateQuickSoloRoster } from "@/lib/tribute-roster";
 import { recordEliminationInMemorial } from "@/lib/memorial";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
@@ -44,7 +44,7 @@ import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
 
-type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
+type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
@@ -196,7 +196,7 @@ export default function Home() {
       const nextIndex = typeof event.state?.panemIndex === "number" && Number.isInteger(event.state.panemIndex)
         ? Math.max(0, event.state.panemIndex)
         : 0;
-      const validTabs: Tab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-arena", "creative-simulation", "memorial", "settings"];
+      const validTabs: Tab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
       const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as Tab : "home";
       if (simulationNavigationLockedRef.current && activeTabRef.current === "simulation" && nextTab !== "simulation") {
         window.history.pushState({ ...(window.history.state ?? {}), panemTab: "simulation", panemIndex: navigationIndexRef.current }, "");
@@ -225,6 +225,8 @@ export default function Home() {
   const [selectedDistrict, setSelectedDistrict] = useState(12);
   const [selectedDistrictTributeId, setSelectedDistrictTributeId] = useState<string | null>(null);
   const [districtSubTab, setDistrictSubTab] = useState<"dossier" | "reserve">("dossier");
+  const [creativeRecordSubTab, setCreativeRecordSubTab] = useState<"register" | "reserve">("register");
+  const [creativeArenaLimit, setCreativeArenaLimit] = useState<24 | 48>(24);
   const [draftCollection, setDraftCollection] = useState<DraftCollection>("solo");
   const [selectedReserveDistrict, setSelectedReserveDistrict] = useState(12);
   const [selectedMemorialDistrict, setSelectedMemorialDistrict] = useState(1);
@@ -515,6 +517,9 @@ export default function Home() {
   const selectedTributes = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim().length > 0);
   const selectedCreativeTributes = getSelectedCreativeTributes(game.creativeTributes);
   const namedCreativeTributes = game.creativeTributes.filter((tribute) => tribute.name.trim().length > 0);
+  const reservedCreativeTributes = namedCreativeTributes.filter((tribute) => !tribute.selectedForGame);
+  const creativeArenaEffectiveLimit: 24 | 48 = selectedCreativeTributes.length > 24 ? 48 : creativeArenaLimit;
+  const creativeArenaGeneratedCount = Math.max(0, creativeArenaEffectiveLimit - selectedCreativeTributes.length);
   const selectedCount = selectedTributes.length;
   const namedCount = selectedCount;
   const createdTributeCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
@@ -656,7 +661,7 @@ export default function Home() {
   function openEditor(tribute: Tribute) {
     const collection: DraftCollection = gameMode === "multijoueur"
       ? "multiplayer"
-      : activeTab === "creative"
+      : activeTab === "creative" || activeTab === "creative-records"
         ? "creative"
         : activeTab === "districts" && districtSubTab === "reserve" ? "reserve" : "solo";
     if (gameMode === "multijoueur" && multiplayerSession?.role === "joueur" && playerTribute?.id !== tribute.id) {
@@ -1277,19 +1282,30 @@ export default function Home() {
   }
 
   
-  function launchCreativeSimulation() {
+  function launchCreativeSimulation(totalLimit: 24 | 48 = creativeArenaEffectiveLimit) {
     try {
       if (game.creativeSimulation?.status === "running") {
         throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
       }
-      const participants = getSelectedCreativeTributes(game.creativeTributes);
-      if (participants.length < 2 || participants.length > 48) throw new Error("Le mode Créatif demande entre 2 et 48 personnages créés et sélectionnés.");
-      if (new Set(participants.map((tribute) => tribute.id)).size !== participants.length) throw new Error("Chaque personnage doit avoir une identité unique.");
+      const createdParticipants = getSelectedCreativeTributes(game.creativeTributes);
+      if (createdParticipants.length < 2) throw new Error("Sélectionne au moins deux personnages créés dans le terminal d’entrée.");
+      if (createdParticipants.length > totalLimit) throw new Error("Le format choisi est trop petit pour le nombre de tributs créés retenus.");
+      if (createdParticipants.length > 48 || new Set(createdParticipants.map((tribute) => tribute.id)).size !== createdParticipants.length) {
+        throw new Error("Chaque personnage doit avoir une identité unique et le total ne peut pas dépasser 48.");
+      }
+      const generatedCount = totalLimit - createdParticipants.length;
+      const participants = generateCreativeRoster(game.creativeTributes, generatedCount);
+      if (participants.length !== totalLimit || participants.length > 48) {
+        throw new Error("Le total de participants ne respecte pas le format choisi (24 ou 48).");
+      }
       const next = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "creative" });
       setGame((current) => ({ ...current, creativeSimulation: next }));
       setCreativeAutoPaused(false);
       navigateTo("creative-simulation");
-      setNotice("La partie Créative démarre. Les personnages restent dans le registre Créatif, même après leur élimination.");
+      setNotice(
+        "Les Jeux Créatifs commencent avec " + createdParticipants.length + " personnage(s) créé(s) et " +
+        generatedCount + " adversaire(s) généré(s), soit " + totalLimit + " tributs au total."
+      );
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie Créative.");
     }
@@ -1769,7 +1785,7 @@ export default function Home() {
     ["starting", "playing", "launching"].includes(arenaCountdownStatus) || isSoloLiveSimulation
   );
   simulationNavigationLockedRef.current = isSimulationNavigationLocked;
-  const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-arena", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;
+  const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;
   const hasSponsorSimulation = simulation !== null;
 
   const introOverlay = introEnabled && introVisible ? (
@@ -2897,6 +2913,12 @@ export default function Home() {
                 >
                   ENTRER DANS L’ARÈNE →
                 </button>
+                <button className="button button-outline" type="button" onClick={() => { setCreativeRecordSubTab("register"); navigateTo("creative-records"); }}>
+                  REGISTRE ↗
+                </button>
+                <button className="button button-soft" type="button" onClick={() => { setCreativeRecordSubTab("reserve"); navigateTo("creative-records"); }}>
+                  RÉSERVE ({reservedCreativeTributes.length}) ↗
+                </button>
                 {game.creativeSimulation && (
                   <button className="button button-outline" type="button" onClick={() => navigateTo("creative-simulation")}>
                     REPRENDRE LE DIRECT ↗
@@ -2965,78 +2987,158 @@ export default function Home() {
           </section>
         )}
 
-        {activeTab === "creative-arena" && (
-          <section className="content creative-arena-entry">
-            <header className="creative-station-heading">
+        {activeTab === "creative-records" && (
+          <section className="content creative-record-station">
+            <header className="creative-record-heading">
               <div>
-                <span className="eyebrow">ATELIER CRÉATIF // PRÉPARATION</span>
-                <h1>Entrée dans <em>l’arène.</em></h1>
-                <p>Retrouve tes personnages créés et choisis ceux qui participeront à cette édition.</p>
+                <span className="eyebrow">ATELIER CRÉATIF // ARCHIVES DES PERSONNAGES</span>
+                <h1>{creativeRecordSubTab === "register" ? "Registre des" : "Réserve des"} <em>tributs.</em></h1>
+                <p>{namedCreativeTributes.length} personnage(s) créé(s) · {selectedCreativeTributes.length} retenu(s) pour les Jeux.</p>
               </div>
-              <div className="creative-station-count">
-                <strong>{String(selectedCreativeTributes.length).padStart(2, "0")}</strong>
-                <span> / {namedCreativeTributes.length} RETENUS</span>
-              </div>
+              <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← RETOUR AUX DISTRICTS</button>
             </header>
-
-            <div className="creative-arena-entry-toolbar">
-              <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← RETOUR À L’ATELIER</button>
-              <span>{namedCreativeTributes.length} PERSONNAGE(S) CRÉÉ(S) DISPONIBLE(S)</span>
+            <nav className="creative-record-tabs" aria-label="Registre et réserve Créatifs">
+              <button type="button" className={creativeRecordSubTab === "register" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "register"} onClick={() => setCreativeRecordSubTab("register")}>
+                REGISTRE <span>{namedCreativeTributes.length}</span>
+              </button>
+              <button type="button" className={creativeRecordSubTab === "reserve" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "reserve"} onClick={() => setCreativeRecordSubTab("reserve")}>
+                RÉSERVE <span>{reservedCreativeTributes.length}</span>
+              </button>
+            </nav>
+            <div className="creative-record-tools">
+              {creativeRecordSubTab === "register" ? (
+                <button className="button button-primary" type="button" onClick={() => addCreativeTribute()} disabled={game.creativeSimulation?.status === "running" || game.creativeTributes.length >= 48}>＋ CRÉER UN PERSONNAGE</button>
+              ) : (
+                <span>Personnages conservés, mais non retenus pour la prochaine édition.</span>
+              )}
+              <button className="button button-outline" type="button" onClick={() => navigateTo("creative-arena")}>ENTRÉE DANS L’ARÈNE →</button>
             </div>
+            {(() => {
+              const records = creativeRecordSubTab === "register" ? namedCreativeTributes : reservedCreativeTributes;
+              return records.length > 0 ? (
+                <div className="creative-record-grid">
+                  {records.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute) => (
+                    <article className="creative-record-card" key={tribute.id}>
+                      <button className="creative-record-identity" type="button" onClick={() => openEditor(tribute)} disabled={game.creativeSimulation?.status === "running"}>
+                        <span className="creative-record-portrait">
+                          {tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}
+                        </span>
+                        <span><strong>{tribute.name}</strong><small>DISTRICT {String(tribute.district).padStart(2, "0")} · {tribute.age} ANS</small></span>
+                      </button>
+                      <div className="creative-record-card-actions">
+                        <span className={tribute.selectedForGame ? "is-selected" : "is-reserved"}>{tribute.selectedForGame ? "RETENU" : "EN RÉSERVE"}</span>
+                        {creativeRecordSubTab === "reserve" ? (
+                          <button type="button" className="button button-primary" disabled={game.creativeSimulation?.status === "running"} onClick={() => setGame((current) => ({
+                            ...current,
+                            creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: true } : entry)
+                          }))}>RÉINTÉGRER</button>
+                        ) : (
+                          <button type="button" className="button button-soft" disabled={game.creativeSimulation?.status === "running"} onClick={() => setGame((current) => ({
+                            ...current,
+                            creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: !entry.selectedForGame } : entry)
+                          }))}>{tribute.selectedForGame ? "METTRE EN RÉSERVE" : "RETENIR"}</button>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="creative-record-empty">
+                  <strong>{creativeRecordSubTab === "register" ? "AUCUN PERSONNAGE CRÉÉ" : "RÉSERVE VIDE"}</strong>
+                  <p>{creativeRecordSubTab === "register" ? "Crée un personnage dans le district de ton choix." : "Les personnages écartés des prochains Jeux apparaîtront ici."}</p>
+                  {creativeRecordSubTab === "register" && <button className="button button-primary" type="button" onClick={() => addCreativeTribute()}>＋ CRÉER</button>}
+                </div>
+              );
+            })()}
+          </section>
+        )}
 
-            {namedCreativeTributes.length > 0 ? (
-              <div className="creative-arena-selection-grid" aria-label="Sélectionner les tributs créés qui participeront aux Jeux">
-                {namedCreativeTributes.map((tribute) => (
-                  <article className={tribute.selectedForGame ? "creative-arena-selection-card is-selected" : "creative-arena-selection-card"} key={tribute.id}>
-                    <div className="creative-arena-selection-identity">
-                      <span className="creative-arena-selection-portrait">
-                        {tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span aria-hidden="true">♙</span>}
-                      </span>
-                      <span className="creative-arena-selection-copy">
-                        <strong>{tribute.name}</strong>
-                        <small>DISTRICT {String(tribute.district).padStart(2, "0")} · {tribute.age} ANS</small>
-                      </span>
-                    </div>
-                    <label className="creative-tribute-toggle">
+        {activeTab === "creative-arena" && (
+          <section className="content creative-arena-terminal">
+            <header className="creative-arena-terminal-heading">
+              <span className="eyebrow">PANEM / ARENA CONTROL · CRÉATIF</span>
+              <h1>Entrée dans <em>l’arène.</em></h1>
+              <p>Les personnages créés sont conservés. Le terminal complète uniquement les places restantes.</p>
+            </header>
+            <button type="button" className="arena-format-return" onClick={() => navigateTo("creative")}>← RETOUR</button>
+
+            <section className="creative-arena-created-panel" aria-label="Tributs créés dans les districts">
+              <header>
+                <strong>TRIBUTS CRÉÉS DANS LES DISTRICTS</strong>
+                <span>{selectedCreativeTributes.length} RETENU(S) / {namedCreativeTributes.length} CRÉÉ(S)</span>
+              </header>
+              {namedCreativeTributes.length > 0 ? (
+                <div className="creative-arena-selection-grid creative-arena-created-grid">
+                  {namedCreativeTributes.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute) => (
+                    <label className={tribute.selectedForGame ? "creative-arena-created-person is-selected" : "creative-arena-created-person"} key={tribute.id}>
                       <input
                         type="checkbox"
                         checked={tribute.selectedForGame}
                         disabled={game.creativeSimulation?.status === "running"}
-                        onChange={(event) => setGame((current) => ({
-                          ...current,
-                          creativeTributes: current.creativeTributes.map((entry) =>
-                            entry.id === tribute.id ? { ...entry, selectedForGame: event.target.checked } : entry
-                          )
-                        }))}
+                        onChange={(event) => {
+                          const nextSelected = event.target.checked;
+                          setGame((current) => ({
+                            ...current,
+                            creativeTributes: current.creativeTributes.map((entry) =>
+                              entry.id === tribute.id ? { ...entry, selectedForGame: nextSelected } : entry
+                            )
+                          }));
+                          if (nextSelected && selectedCreativeTributes.length + 1 > 24) setCreativeArenaLimit(48);
+                        }}
                       />
-                      <span>{tribute.selectedForGame ? "RETENU POUR LES JEUX" : "NE PARTICIPE PAS"}</span>
+                      <span className="creative-arena-created-name">{tribute.name}</span>
+                      <small>D{String(tribute.district).padStart(2, "0")}</small>
                     </label>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="creative-arena-empty">
-                <span aria-hidden="true">♙</span>
-                <strong>Aucun tribut créé</strong>
-                <p>Crée au moins deux personnages dans l’Atelier Créatif pour entrer dans l’arène.</p>
-                <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>CRÉER DES PERSONNAGES</button>
-              </div>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <p className="creative-arena-created-empty">AUCUN PERSONNAGE CRÉÉ — RETOURNE AUX DISTRICTS POUR EN AJOUTER.</p>
+              )}
+            </section>
 
-            <footer className="creative-arena-entry-footer">
-              <div>
-                <strong>{selectedCreativeTributes.length} / 48 PARTICIPANTS</strong>
-                <p>Seuls les personnages créés et retenus dans ton registre participeront. Aucun tribut ne sera généré ni ajouté automatiquement.</p>
+            <section className="panem-os-panel panem-home-panel creative-arena-format-panel" aria-label="Format de l’arène Créative">
+              <h2>CHOISIS LE FORMAT DES JEUX</h2>
+              <div className="creative-arena-format-summary">
+                {selectedCreativeTributes.length} PERSONNAGE(S) CRÉÉ(S) RETENU(S) · {creativeArenaEffectiveLimit} PARTICIPANTS AU TOTAL
               </div>
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={launchCreativeSimulation}
-                disabled={selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 48 || game.creativeSimulation?.status === "running"}
-              >
-                COMMENCER LES JEUX <span>→</span>
-              </button>
-            </footer>
+              <nav className="panem-os-menu" aria-label="Choisir le nombre d'adversaires générés">
+                <div className="panem-os-menu-options panem-home-options arena-roster-options">
+                  <button type="button" className="panem-os-option arena-roster-choice" aria-pressed={creativeArenaEffectiveLimit === 24}
+                    disabled={selectedCreativeTributes.length > 24 || game.creativeSimulation?.status === "running"}
+                    onClick={() => setCreativeArenaLimit(24)}>
+                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                    <span className="panem-os-option-number">1.</span>
+                    <span className="panem-os-option-copy">
+                      <strong>{Math.max(0, 24 - selectedCreativeTributes.length)} TRIBUTS À GÉNÉRER</strong>
+                      <small>24 PARTICIPANTS AU TOTAL</small>
+                    </span>
+                  </button>
+                  <button type="button" className="panem-os-option arena-roster-choice" aria-pressed={creativeArenaEffectiveLimit === 48}
+                    disabled={game.creativeSimulation?.status === "running"}
+                    onClick={() => setCreativeArenaLimit(48)}>
+                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                    <span className="panem-os-option-number">2.</span>
+                    <span className="panem-os-option-copy">
+                      <strong>{Math.max(0, 48 - selectedCreativeTributes.length)} TRIBUTS À GÉNÉRER</strong>
+                      <small>48 PARTICIPANTS AU TOTAL</small>
+                    </span>
+                  </button>
+                  <button type="button" className="panem-os-option arena-roster-choice creative-arena-start-option" aria-pressed={false}
+                    disabled={selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > creativeArenaEffectiveLimit || game.creativeSimulation?.status === "running"}
+                    onClick={() => launchCreativeSimulation(creativeArenaEffectiveLimit)}>
+                    <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                    <span className="panem-os-option-number">3.</span>
+                    <span className="panem-os-option-copy">
+                      <strong>COMMENCER LES JEUX</strong>
+                      <small>{selectedCreativeTributes.length + creativeArenaGeneratedCount} TRIBUTS AU TOTAL</small>
+                    </span>
+                  </button>
+                </div>
+              </nav>
+              <p className="creative-arena-format-footnote">
+                Seuls les personnages créés et retenus apparaissent dans le registre participant. Le nombre généré complète le format : quatre créations donnent 20 adversaires pour 24 participants, ou 44 pour 48.
+              </p>
+            </section>
           </section>
         )}
 

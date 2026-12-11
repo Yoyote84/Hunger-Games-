@@ -532,7 +532,7 @@ if (terminalGameStyles.includes('content:"[F1]"') ||
 /* Cohérence complète : accueil noir, toutes les autres rubriques sur tube bleu. */
 const terminalScreenTabs = [
   "home", "dashboard", "foundation", "districts", "tributes",
-  "simulation", "multiplayer", "creative", "creative-arena", "creative-simulation", "memorial", "settings", "rules",
+  "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings", "rules",
   "district-guide", "arena-guide", "sponsors-guide"
 ];
 for (const tab of terminalScreenTabs) {
@@ -665,7 +665,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 
 /* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
    les écrans de jeu activent ensuite leur propre habillage bleu. */
-if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-arena", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
+if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
     !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
@@ -701,7 +701,7 @@ for (const token of [
 ]) {
   if (!soloCreativeStyles.includes(token)) errors.push("Écran Solo/Créatif/Commémoration incomplet ou non responsive : " + token + ".");
 }
-for (const tab of ["creative", "creative-arena", "creative-simulation", "memorial"]) {
+for (const tab of ["creative", "creative-records", "creative-arena", "creative-simulation", "memorial"]) {
   if (!page.includes(`activeTab === "${tab}"`) || !terminalShell.includes(`"${tab}"`)) {
     errors.push("Le nouvel écran n'est pas relié au terminal : " + tab + ".");
   }
@@ -1164,4 +1164,34 @@ if (!hardwareStyles.includes(".panem-terminal-station.is-game-interface .solo-di
     !hardwareStyles.includes("@media (max-width:760px)") ||
     !hardwareStyles.includes("@media (orientation:landscape) and (max-height:560px)")) {
   errors.push("La grille des districts Créatifs doit conserver la présentation et la responsivité du Solo.");
+}
+
+
+/* Creative archives and 24/48 terminal sizing are isolated from Solo records. */
+for (const token of [
+  "REGISTRE ↗",
+  "RÉSERVE (",
+  'activeTab === "creative-records"',
+  'creativeRecordSubTab === "register"',
+  'creativeRecordSubTab === "reserve"',
+  "reservedCreativeTributes",
+  "METTRE EN RÉSERVE",
+  "RÉINTÉGRER",
+  "generateCreativeRoster",
+  "creativeArenaGeneratedCount",
+  "24 PARTICIPANTS AU TOTAL",
+  "48 PARTICIPANTS AU TOTAL",
+  "COMMENCER LES JEUX",
+  "creative-arena-created-grid"
+]) {
+  if (!page.includes(token)) errors.push("Parcours Créatif registre/réserve/terminal incomplet : " + token + ".");
+}
+if (!rosterModesTests.includes("quatre tributs Créatifs retenus donnent 20 adversaires pour un total de 24") ||
+    !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48") ||
+    !rosterModesTests.includes("le générateur Créatif exclut la réserve")) {
+  errors.push("Le moteur doit garder les tailles d'arène Créatives à 24 ou 48, sans inclure la réserve.");
+}
+if (!soloCreativeStyles.includes(".creative-record-station") ||
+    !soloCreativeStyles.includes(".creative-arena-created-grid")) {
+  errors.push("Registre/Réserve et terminal de noms Créatifs doivent disposer d'une présentation dédiée.");
 }
