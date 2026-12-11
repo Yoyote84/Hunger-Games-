@@ -49,7 +49,7 @@ type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
 type ArenaCountdownLaunchTarget =
   | { kind: "solo"; generatedTributes: 23 | 47 }
-  | { kind: "creative"; totalLimit: 24 | 48 };
+  | { kind: "creative"; totalLimit: 24 | 48 | null };
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -1222,7 +1222,7 @@ export default function Home() {
         setNotice("Sélectionne au moins deux personnages créés avant de lancer les Jeux.");
         return;
       }
-      if (createdCount > target.totalLimit) {
+      if (target.totalLimit !== null && createdCount > target.totalLimit) {
         setNotice("Le format choisi est trop petit pour le nombre de personnages créés retenus.");
         return;
       }
@@ -1267,7 +1267,7 @@ export default function Home() {
     beginArenaCountdown({ kind: "solo", generatedTributes });
   }
 
-  function startCreativeArenaCountdown(totalLimit: 24 | 48) {
+  function startCreativeArenaCountdown(totalLimit: 24 | 48 | null) {
     beginArenaCountdown({ kind: "creative", totalLimit });
   }
 
@@ -1343,7 +1343,7 @@ export default function Home() {
     }
   }
 
-  function launchCreativeSimulation(totalLimit: 24 | 48) {
+  function launchCreativeSimulation(totalLimit: 24 | 48 | null) {
     try {
       const pendingLaunch = arenaCountdownLaunchRef.current;
       if (!simulationNavigationLockedRef.current || !pendingLaunch || pendingLaunch.kind !== "creative" || pendingLaunch.totalLimit !== totalLimit) {
@@ -1354,15 +1354,15 @@ export default function Home() {
       }
       const createdParticipants = getSelectedCreativeTributes(game.creativeTributes);
       if (createdParticipants.length < 2) throw new Error("Sélectionne au moins deux personnages créés dans le registre Créatif.");
-      if (createdParticipants.length > totalLimit) {
+      if (totalLimit !== null && createdParticipants.length > totalLimit) {
         throw new Error("Le format choisi ne peut pas dépasser 48 participants ni exclure les tributs créés retenus.");
       }
       if (new Set(createdParticipants.map((tribute) => tribute.id)).size !== createdParticipants.length) {
         throw new Error("Chaque personnage doit avoir une identité unique.");
       }
-      const generatedCount = totalLimit - createdParticipants.length;
+      const generatedCount = totalLimit === null ? 0 : totalLimit - createdParticipants.length;
       const participants = generateCreativeRoster(game.creativeTributes, generatedCount);
-      const expectedTotal = totalLimit;
+      const expectedTotal = totalLimit ?? createdParticipants.length;
       if (participants.length !== expectedTotal || participants.length > 48) {
         throw new Error("Le total de participants ne respecte pas le format choisi.");
       }
@@ -1373,8 +1373,10 @@ export default function Home() {
       setArenaCountdownValue(50);
       arenaCountdownLaunchRef.current = null;
       navigateTo("creative-simulation");
-      setNotice("Les Jeux Créatifs commencent avec " + createdParticipants.length + " personnage(s) créé(s) et " +
-        generatedCount + " adversaire(s) généré(s), soit " + totalLimit + " tributs au total.");
+      setNotice(totalLimit === null
+        ? "Les Jeux Créatifs commencent avec tes " + createdParticipants.length + " personnages créés, sans adversaires générés."
+        : "Les Jeux Créatifs commencent avec " + createdParticipants.length + " personnage(s) créé(s) et " +
+          generatedCount + " adversaire(s) généré(s), soit " + totalLimit + " tributs au total.");
     } catch (error) {
       simulationNavigationLockedRef.current = false;
       setArenaCountdownStatus("error");
@@ -3111,6 +3113,14 @@ export default function Home() {
                       pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === 48,
                       disabled: selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 48 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
                       onSelect: () => startCreativeArenaCountdown(48)
+                    }
+                    ,{
+                      id: "creative-created-only",
+                      number: "3.",
+                      label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER",
+                      pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === null,
+                      disabled: selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 48 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
+                      onSelect: () => startCreativeArenaCountdown(null)
                     }
                   ]}
                   optionsLabel="Choisir le nombre de tributs"
