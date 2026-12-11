@@ -864,9 +864,6 @@
 }
 .scene-interface--simulation .event-elimination .event-index { border-color: #d66d65; color: #ffaba2; }
 .scene-interface--simulation .event-blessure .event-index { border-color: #d19b61; color: #edc18a; }
-
-
-
 .scene-interface--simulation .arena-live-studio button:focus-visible,
 .scene-interface--simulation .arena-live-studio input:focus-visible,
 .scene-interface--simulation .arena-live-studio select:focus-visible {
@@ -927,12 +924,6 @@
   .scene-interface--simulation .simulation-survivors,
   .scene-interface--simulation .simulation-alliances,
   .scene-interface--simulation .simulation-timeline { padding: 10px; }
-  
-  
-  
-  
-  
-  
   .scene-interface--simulation .survivor-item { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px; }
   .scene-interface--simulation .survivor-portrait { width: 34px; height: 34px; }
 }
@@ -949,7 +940,6 @@
   .scene-interface--simulation .simulation-command-panel { grid-template-columns: minmax(0, 1fr) auto; }
   .scene-interface--simulation .simulation-arena-layout,
   .scene-interface--simulation .simulation-columns { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
-  
   .scene-interface--simulation .simulation-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1186,8 +1176,7 @@
   .simulation-arena-card,
   .sponsor-drop-panel,
   .simulation-columns,
-  .simulation-timeline,
-
+  .simulation-timeline
 ) {
   grid-column: 1 / -1;
   min-width: 0;
@@ -1304,9 +1293,6 @@
 
 
 
-
-
-
 .scene-interface--simulation .event-entry {
   border-bottom-color: rgba(88, 188, 208, .23);
 }
@@ -1364,7 +1350,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  
 
   .scene-interface--simulation .simulation-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -1417,13 +1402,9 @@
     padding: 8px;
   }
 
-  
 
-  
 
-  
 
-  
 }
 
 /* Android paysage : on conserve la disposition en deux zones, sans compresser la vue. */
