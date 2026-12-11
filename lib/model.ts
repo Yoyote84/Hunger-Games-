@@ -1,5 +1,3 @@
-import { createArenaTacticalMap, getNearestPassableCell, seedFromText } from "./arena-map.ts";
-
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
 
@@ -38,9 +36,6 @@ export interface ArenaWeatherState {
   intensity: "faible" | "moderee" | "forte";
 }
 export interface ArenaWeatherHistoryEntry { day: number; weather: ArenaWeatherState; }
-export type ArenaTerrainId = "forest"|"clearing"|"stream"|"bog"|"rock"|"path"|"dune"|"sand"|"oasis"|"canyon"|"plateau"|"ice"|"snow"|"crevasse"|"tundra"|"marsh"|"reed"|"deep_water"|"island"|"lava"|"ash"|"basalt"|"crack"|"ruins"|"rubble"|"street"|"tunnel"|"building"|"wall"|"flower"|"tall_grass"|"pond"|"hedge"|"grove"|"slope"|"ridge"|"cliff"|"scree"|"valley"|"canopy"|"vines"|"coast"|"shallow_water"|"sea"|"canyon_floor"|"ledge"|"dry_river"|"cave"|"salt_crust"|"brine"|"salt_hill"|"mud"|"dry_island";
-export interface ArenaTerrainCell{x:number;y:number;terrain:ArenaTerrainId;elevation:number;passable:boolean;movementCost:number;}
-export interface ArenaTacticalMap{seed:number;width:number;height:number;cells:ArenaTerrainCell[];terrainTypes:ArenaTerrainId[];}
 export interface ArenaResource {
   id: string;
   label: string;
@@ -65,7 +60,6 @@ export interface ArenaState {
   generatedAt: string;
   resources: ArenaResource[];
   hazards: ArenaHazard[];
-  tacticalMap: ArenaTacticalMap;
 }
 
 export interface Relationship {
@@ -112,11 +106,6 @@ export interface SimulatedTribute {
   kills: number;
   resources: string[];
   sponsorItems: string[];
-  /** Position de suivi dans la carte tactique (coordonnées normalisées 0–100). */
-  mapX?: number;
-  mapY?: number;
-  mapCellX?: number;
-  mapCellY?: number;
 }
 
 export interface SponsorDeliveryRecord {
@@ -575,7 +564,6 @@ export function createLegacyArena(): ArenaState {
       { id: "forest_roots", label: "Racines traîtresses", description: "Des racines cachées sous les feuilles.", severity: "moderee" },
       { id: "forest_predators", label: "Prédateurs", description: "Des animaux rôdent à la lisière.", severity: "elevee" }
     ],
-    tacticalMap: createArenaTacticalMap("foret_boreale", seedFromText("legacy-panem-arena"))
 
   };
 }
@@ -594,17 +582,7 @@ function parseArenaWeather(value: unknown, fallback: ArenaWeatherState): ArenaWe
   };
 }
 
-const ARENA_TERRAIN_IDS: ArenaTerrainId[]=["forest","clearing","stream","bog","rock","path","dune","sand","oasis","canyon","plateau","ice","snow","crevasse","tundra","marsh","reed","deep_water","island","lava","ash","basalt","crack","ruins","rubble","street","tunnel","building","wall","flower","tall_grass","pond","hedge","grove","slope","ridge","cliff","scree","valley","canopy","vines","coast","shallow_water","sea","canyon_floor","ledge","dry_river","cave","salt_crust","brine","salt_hill","mud","dry_island"];
-function parseArenaMap(value:unknown,biomeId:ArenaBiomeId,seed:number):ArenaTacticalMap{
-  if(!value||typeof value!=="object")return createArenaTacticalMap(biomeId,seed);
-  const raw=value as Partial<ArenaTacticalMap>,w=Number.isInteger(raw.width)?Math.max(20,Math.min(48,Number(raw.width))):0,h=Number.isInteger(raw.height)?Math.max(12,Math.min(32,Number(raw.height))):0;
-  if(!w||!h||!Array.isArray(raw.cells)||raw.cells.length!==w*h||raw.cells.length>1536)return createArenaTacticalMap(biomeId,seed);
-  const cells:ArenaTerrainCell[]=[];
-  for(let i=0;i<raw.cells.length;i++){const c=raw.cells[i];if(!c||!ARENA_TERRAIN_IDS.includes(c.terrain as ArenaTerrainId)||c.x!==i%w||c.y!==Math.floor(i/w))return createArenaTacticalMap(biomeId,seed);cells.push({x:c.x,y:c.y,terrain:c.terrain as ArenaTerrainId,elevation:Number.isFinite(c.elevation)?Math.max(0,Math.min(100,Math.round(Number(c.elevation)))):50,passable:Boolean(c.passable),movementCost:Number.isFinite(c.movementCost)?Math.max(1,Math.min(9,Number(c.movementCost))):2});}
-  if (!cells.some((cell) => cell.passable)) return createArenaTacticalMap(biomeId, seed);
-  return{seed:Number.isFinite(raw.seed)?Number(raw.seed)>>>0:seed>>>0,width:w,height:h,cells,terrainTypes:Array.from(new Set(cells.map(c=>c.terrain)))};
-}
-function parseArena(value: unknown, seed:number): ArenaState {
+function parseArena(value: unknown): ArenaState {
   const fallback = createLegacyArena();
   if (!value || typeof value !== "object") return fallback;
   const raw = value as Partial<ArenaState>;
@@ -640,7 +618,7 @@ function parseArena(value: unknown, seed:number): ArenaState {
     weatherHistory: weatherHistory.length ? weatherHistory : [{ day: 1, weather }],
     generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : fallback.generatedAt,
     resources: resources.length ? resources : fallback.resources,
-    hazards: hazards.length ? hazards : fallback.hazards, tacticalMap:parseArenaMap(raw.tacticalMap,ARENA_BIOME_IDS.includes(raw.biomeId as ArenaBiomeId)?raw.biomeId as ArenaBiomeId:fallback.biomeId,seed)
+    hazards: hazards.length ? hazards : fallback.hazards
   };
 }
 
@@ -650,7 +628,7 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
   const raw = value as Partial<SimulationState>;
   const phases: SimulationPhase[] = ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale", "terminee"];
   const simulationId=typeof raw.id==="string"&&raw.id.trim()?raw.id:createId();
-  const arena=parseArena(raw.arena,seedFromText(simulationId));
+  const arena=parseArena(raw.arena);
   if ((raw.status !== "running" && raw.status !== "finished") || !phases.includes(raw.phase as SimulationPhase)) return null;
   if (!Array.isArray(raw.roster)) return null;
 
@@ -662,27 +640,14 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
   const knownIds = new Set(allTributes.map((tribute) => tribute.id));
   const roster = raw.roster.filter((entry) =>
     entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.alive === "boolean"
-  ).map((entry, index) => {
-    const legacyX = Number.isFinite(entry.mapCellX)
-      ? Number(entry.mapCellX)
-      : (Number.isFinite(entry.mapX) ? Number(entry.mapX) : 50 + Math.cos(index * 2.399963) * 38) / 100 * (arena.tacticalMap.width - 1);
-    const legacyY = Number.isFinite(entry.mapCellY)
-      ? Number(entry.mapCellY)
-      : (Number.isFinite(entry.mapY) ? Number(entry.mapY) : 50 + Math.sin(index * 2.399963) * 32) / 100 * (arena.tacticalMap.height - 1);
-    const position = getNearestPassableCell(arena.tacticalMap, legacyX, legacyY);
-    return {
-      tributeId: entry.tributeId,
-      alive: entry.alive,
-      condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
-      kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
-      resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : [],
-      sponsorItems: Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string").slice(0, 100) : [],
-      mapCellX: position.x,
-      mapCellY: position.y,
-      mapX: position.x / Math.max(1, arena.tacticalMap.width - 1) * 100,
-      mapY: position.y / Math.max(1, arena.tacticalMap.height - 1) * 100
-    };
-  });
+  ).map((entry) => ({
+    tributeId: entry.tributeId,
+    alive: entry.alive,
+    condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
+    kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
+    resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : [],
+    sponsorItems: Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string").slice(0, 100) : []
+  }));
   if (roster.length !== raw.roster.length || roster.length === 0) return null;
 
   const validPlayablePhases: PlayableSimulationPhase[] = ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale"];
