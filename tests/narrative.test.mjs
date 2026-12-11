@@ -668,7 +668,7 @@ test("un tribut ne coupe pas un angle entre deux obstacles en diagonale", () => 
   open(0, 0);
   open(1, 1);
   const map = { seed: 1, width, height, cells, terrainTypes: ["path", "cliff"] };
-  assert.deepEqual(moveArenaTribute(map, { x: 0, y: 0 }, () => 0), { x: 0, y: 0 });
+  const destination = moveArenaTribute(map, { x: 0, y: 0 }, () => 0);\n  assert.equal(destination.x, 0);\n  assert.equal(destination.y, 0);
 });
 
 
