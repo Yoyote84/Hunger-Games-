@@ -308,14 +308,14 @@ export function createMultiplayerRoomGame(): GameState {
 
 /**
  * Inscrit un tribut venant d'un compte joueur dans le roster commun.
- * Les emplacements vides du roster sont remplis en priorité. Si tous les
- * emplacements sont occupés, le nombre de participants augmente jusqu'à 48.
+ * Le tribut du mentor rejoint le registre commun. La capacité augmente avec
+ * les participants inscrits, sans créer de tributs artificiels.
  */
 export function registerPlayerTribute(game: GameState, tribute: Tribute): GameState {
   if (game.retiredMultiplayerTributeIds.includes(tribute.id)) {
     throw new Error("Ce tribut a déjà été éliminé dans cette édition et ne peut plus être inscrit.");
   }
-  if (!tribute.name.trim()) throw new Error("Le personnage doit avoir un nom avant son inscription.");
+  if (!tribute.name.trim()) throw new Error("Le tribut doit avoir un nom avant son inscription.");
   const tributes = [...game.tributes];
   const existingIndex = tributes.findIndex((entry) => entry.id === tribute.id);
 
@@ -330,7 +330,7 @@ export function registerPlayerTribute(game: GameState, tribute: Tribute): GameSt
     } else if (tributes.length < 48) {
       tributes.push({ ...tribute, selectedForGame: true });
     } else {
-      throw new Error("La partie contient déjà 48 personnages. L'organisateur doit libérer une place avant une nouvelle inscription.");
+      throw new Error("La partie contient déjà 48 tributs. Il faut libérer une place avant une nouvelle inscription.");
     }
   }
 
