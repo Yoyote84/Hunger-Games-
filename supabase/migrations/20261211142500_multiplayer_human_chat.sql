@@ -46,6 +46,7 @@ create policy hg_room_messages_mentor_insert
     and exists (
       select 1
       from public.hg_room_members member
+      join public.hg_rooms room on room.id = member.room_id
       where member.room_id = hg_room_messages.room_id
         and member.user_id = (select auth.uid())
         and member.role in ('joueur', 'organisateur')
@@ -123,7 +124,7 @@ end;
 $function$;
 
 revoke all on function public.send_hg_room_message(uuid, text, text, text) from public, anon;
-grant execute on function public.send_hg_room_message(uuid, text, text) to authenticated;
+grant execute on function public.send_hg_room_message(uuid, text, text, text) to authenticated;
 
 do $$
 begin
