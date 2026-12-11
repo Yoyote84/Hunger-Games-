@@ -315,7 +315,8 @@ export default function Home() {
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
   const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>(() => Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
-  const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);\n  const [selectedSponsorRecipientId, setSelectedSponsorRecipientId] = useState("");
+  const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
+  const [selectedSponsorRecipientId, setSelectedSponsorRecipientId] = useState("");
   const [sponsorCatalogPage, setSponsorCatalogPage] = useState(0);
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
