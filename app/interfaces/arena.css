@@ -79,13 +79,6 @@
   overflow: hidden;
   background: radial-gradient(ellipse at 52% 52%, #174358, #061725 68%);
 }
-.scene-interface--simulation .arena-opening-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: .43;
-  filter: saturate(.62) contrast(1.2) hue-rotate(7deg);
-}
 .scene-interface--simulation .arena-opening-landscape::after {
   position: absolute;
   inset: 0;
@@ -1183,10 +1176,6 @@
   animation: panem-arena-scan 7s linear infinite;
 }
 
-.scene-interface--simulation .arena-opening-video {
-  opacity: .78;
-  filter: saturate(.9) contrast(1.12) brightness(1.07) hue-rotate(2deg);
-}
 
 .scene-interface--simulation .arena-opening-landscape::after {
   background:
@@ -2277,23 +2266,13 @@
 .panem-terminal-station:not(.is-game-interface) .arena-countdown-reveal {
   position:absolute;
   inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
   overflow:hidden;
-  background:#061b36;
-  animation:arena-image-reveal 1.15s ease-out both;
-}
-.panem-terminal-station:not(.is-game-interface) .arena-countdown-reveal-video {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  filter:saturate(.88) contrast(1.05);
-}
-.panem-terminal-station:not(.is-game-interface) .arena-countdown-reveal::after {
-  position:absolute;
-  inset:0;
-  background:linear-gradient(180deg,rgba(6,23,48,.08),rgba(6,23,48,.24));
-  content:"";
-  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,rgba(73,132,220,.2),transparent 68%),#061b36;
 }
 @keyframes arena-countdown-tick {
   from { opacity:.4; transform:scale(.92); }
@@ -2341,4 +2320,103 @@
 }
 .panem-terminal-station:not(.is-game-interface) .panem-program-content .arena-format-terminal-view .arena-launch-selection-panel .creative-tribute-menu .creative-tribute-menu-choice[aria-pressed="true"] .panem-os-option-cursor {
   opacity:1;
+}
+
+
+/* PRÉ-DÉPART — même présentation sponsorisée pour Solo et Créatif. */
+.arena-sponsor-presentation {
+  width:100%;
+  min-width:0;
+  padding:clamp(16px,2.4vw,28px);
+  border:1px solid rgba(198,166,121,.58);
+  background:linear-gradient(145deg,rgba(39,31,20,.96),rgba(13,17,14,.98));
+  color:#e7d8bd;
+  box-shadow:inset 0 0 0 4px rgba(0,0,0,.2),0 12px 28px rgba(0,0,0,.24);
+}
+.arena-sponsor-presentation-heading { max-width:860px; margin:0 auto 22px; text-align:center; }
+.arena-sponsor-presentation-heading h2 { margin:8px 0; color:#f0d7a4; font:500 clamp(26px,3.8vw,42px)/1.05 Georgia,"Times New Roman",serif; }
+.arena-sponsor-presentation-heading h2 em { color:#b5c18e; }
+.arena-sponsor-presentation-heading p { max-width:690px; margin:0 auto; color:#c3b292; font:italic 12px/1.6 Georgia,serif; }
+.arena-sponsor-presentation-columns { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(12px,2vw,22px); align-items:start; }
+.arena-sponsor-jury,.arena-sponsor-decisions { min-width:0; padding:13px; border:1px solid rgba(188,157,111,.35); background:rgba(5,9,7,.42); }
+.arena-sponsor-section-heading { display:flex; justify-content:space-between; align-items:center; gap:9px; margin-bottom:12px; padding-bottom:9px; border-bottom:1px solid rgba(198,166,121,.28); color:#d5bd90; font:800 8px ui-monospace,monospace; letter-spacing:.12em; }
+.arena-sponsor-section-heading strong { color:#b5c18e; white-space:nowrap; }
+.arena-sponsor-favorite { padding:8px 0; border-bottom:1px solid rgba(198,166,121,.14); }
+.arena-sponsor-favorite:last-child { border-bottom:0; }
+.arena-sponsor-favorite-top { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:9px; align-items:baseline; }
+.arena-sponsor-favorite-top strong { overflow:hidden; color:#f0e2c7; font:500 14px Georgia,serif; text-overflow:ellipsis; white-space:nowrap; }
+.arena-sponsor-favorite-top span,.arena-sponsor-favorite small { color:#a99a7e; font:700 7px ui-monospace,monospace; letter-spacing:.08em; }
+.arena-sponsor-favorite-top b { color:#b7c58d; font:700 13px ui-monospace,monospace; }
+.arena-sponsor-favorite-track { height:4px; margin:6px 0 4px; overflow:hidden; background:rgba(216,196,154,.12); }
+.arena-sponsor-favorite-track span { display:block; height:100%; background:linear-gradient(90deg,#9b8b5f,#c2cd9b); }
+.arena-sponsor-decision { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid rgba(198,166,121,.14); }
+.arena-sponsor-decision:last-of-type { border-bottom:0; }
+.arena-sponsor-decision>div:first-child { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.arena-sponsor-decision>div:first-child strong { color:#ead9b9; font:500 13px Georgia,serif; }
+.arena-sponsor-decision>div:first-child small { color:#aa9b80; font:italic 9px Georgia,serif; }
+.arena-sponsor-decision-result { min-width:105px; display:flex; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
+.arena-sponsor-decision-result b { color:#bad194; font:800 10px ui-monospace,monospace; }
+.arena-sponsor-decision-result span { color:#b8ab90; font:700 7px ui-monospace,monospace; }
+.arena-sponsor-decision-declined { flex:0 0 auto; padding:4px 6px; border:1px solid rgba(164,132,97,.3); color:#b7a88d; font:700 7px ui-monospace,monospace; letter-spacing:.08em; }
+.arena-sponsor-presentation-note { margin:10px 0 0; color:#aa9d82; font:italic 10px/1.5 Georgia,serif; }
+.arena-sponsor-presentation-actions { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:20px; padding-top:14px; border-top:1px solid rgba(198,166,121,.28); }
+.arena-countdown-reveal { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:12px; width:100%; min-height:100%; padding:28px; color:#dbe9c3; text-align:center; }
+.arena-countdown-reveal-kicker,.arena-countdown-reveal>span:last-child { color:#a4b18b; font:800 8px ui-monospace,monospace; letter-spacing:.22em; }
+.arena-countdown-reveal strong { color:#f3e7c8; font:500 clamp(24px,5vw,54px)/1 Georgia,"Times New Roman",serif; letter-spacing:.04em; text-shadow:0 0 24px rgba(174,209,148,.22); }
+
+/* L'écran des Jeux apparaît directement après la bande audio, avec un fondu uniforme de 3 secondes. */
+@keyframes hg-arena-game-screen-fade {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+.arena-game-entry-fade { animation:hg-arena-game-screen-fade 3s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .arena-game-entry-fade { animation-duration:.01ms; }
+}
+@media (max-width:760px) {
+  .arena-sponsor-presentation { padding:14px; }
+  .arena-sponsor-presentation-columns { grid-template-columns:minmax(0,1fr); }
+  .arena-sponsor-favorite-top { grid-template-columns:minmax(0,1fr) auto; }
+  .arena-sponsor-favorite-top span { grid-column:1; grid-row:2; }
+  .arena-sponsor-favorite-top b { grid-column:2; grid-row:1 / span 2; }
+  .arena-sponsor-presentation-actions { flex-direction:column; }
+  .arena-sponsor-presentation-actions button { width:100%; }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px) {
+  .arena-sponsor-presentation { padding:10px; }
+  .arena-sponsor-presentation-heading { margin-bottom:10px; }
+  .arena-sponsor-presentation-heading h2 { font-size:26px; }
+  .arena-sponsor-presentation-heading p { font-size:10px; }
+  .arena-sponsor-presentation-columns { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+  .arena-sponsor-jury,.arena-sponsor-decisions { padding:8px; }
+  .arena-sponsor-favorite { padding:5px 0; }
+  .arena-sponsor-decision { padding:5px 0; }
+  .arena-sponsor-presentation-actions { margin-top:9px; padding-top:8px; }
+}
+
+
+.scene-interface--simulation .arena-opening-landscape-still {
+  position:absolute;
+  inset:0;
+  display:block;
+  background:
+    radial-gradient(ellipse at 66% 38%,rgba(174,184,121,.3),transparent 13%),
+    linear-gradient(160deg,transparent 0 42%,rgba(13,25,17,.4) 43% 46%,transparent 47%),
+    linear-gradient(180deg,#52614a 0%,#283e31 56%,#101b15 100%);
+}
+.scene-interface--simulation .arena-opening-landscape-still::before,
+.scene-interface--simulation .arena-opening-landscape-still::after {
+  position:absolute;
+  content:"";
+  inset:0;
+  pointer-events:none;
+}
+.scene-interface--simulation .arena-opening-landscape-still::before {
+  background:
+    linear-gradient(0deg,rgba(2,12,22,.86),rgba(2,12,22,.08) 80%),
+    linear-gradient(90deg,rgba(2,12,22,.68),transparent 74%);
+}
+.scene-interface--simulation .arena-opening-landscape-still::after {
+  background:repeating-linear-gradient(0deg,rgba(240,245,222,.055) 0 1px,transparent 1px 4px);
+  opacity:.22;
 }

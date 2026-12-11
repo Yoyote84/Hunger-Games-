@@ -23,7 +23,8 @@ Les variables de build de production `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_
 ## Architecture et multijoueur
 
 - Next.js utilise `output: "export"` et génère le site dans `out/`.
-- Cloudflare Pages sert les fichiers HTML, JavaScript, CSS, images, vidéos et audio.
+- `pages-manifest.json` décrit les routes statiques réellement exportées ; la commande de build le copie dans `out/pages-manifest.json` pour accompagner le déploiement.
+- Cloudflare Pages sert les fichiers HTML, JavaScript, CSS, images, vidéos, audio et le manifeste statique.
 - Supabase Auth, PostgreSQL et Realtime sont appelés directement depuis le navigateur.
 - Le dépôt ne contient pas de route API Next.js, de Server Action ni de dossier `functions/` nécessaire au rendu du jeu.
 - Ne pas utiliser OpenNext, `npx wrangler deploy` ou un preset Next.js SSR pour ce projet statique.

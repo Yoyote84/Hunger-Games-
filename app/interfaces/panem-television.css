@@ -316,7 +316,6 @@
 /* Arena: broadcast window, event log and live telemetry. */
 .panem-program-content .arena-live-studio { padding-top:14px; }
 .panem-program-content .arena-broadcast-opening { position:relative; min-height:clamp(260px,34vw,420px); border:7px solid #252b2a; border-radius:0; background:#111c21; box-shadow:0 0 0 1px #9a8056; }
-.panem-program-content .arena-opening-video { filter:saturate(.79) contrast(1.1); }
 .panem-program-content .arena-opening-grid { opacity:.13; }
 .panem-program-content .arena-opening-copy { max-width:700px; padding:30px; }
 .panem-program-content .arena-opening-copy h1 { color:#f0e2c8; font:500 clamp(35px,5vw,66px)/.98 Georgia,serif; }

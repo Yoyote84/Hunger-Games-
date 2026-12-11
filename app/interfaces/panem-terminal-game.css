@@ -835,12 +835,6 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   inset:0;
   opacity:.33;
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-video {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  filter:grayscale(.9) sepia(.1) contrast(1.1) !important;
-}
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-grid { opacity:.2; }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .arena-opening-copy {
   position:relative;
@@ -1152,7 +1146,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-radius:0 !important;
   filter:grayscale(.76) sepia(.12) contrast(1.1);
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-film-video,.district-receiver-screen video,.arena-opening-video,.national-switchboard-static) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-film-video,.district-receiver-screen video,.national-switchboard-static) {
   object-fit:cover;
   object-position:center;
 }
@@ -1378,7 +1372,6 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
 .intro-screen.crt-intro .crt-broadcast-video,
 .intro-screen.crt-intro .crt-title-video,
 .panem-terminal-station .archive-film-video,
-.panem-terminal-station .arena-opening-video,
 .panem-terminal-station .national-switchboard-static {
   position: absolute;
   inset: 0;

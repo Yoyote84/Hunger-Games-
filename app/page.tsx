@@ -11,7 +11,7 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
-import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -43,6 +43,7 @@ import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal"
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
+import type { SponsorPresentationState } from "@/lib/model";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
 
@@ -52,6 +53,14 @@ type ArenaCountdownLaunchTarget =
   | { kind: "solo"; generatedTributes: 23 | 47 }
   | { kind: "creative"; totalLimit: 24 | 48 | null }
   | { kind: "multiplayer" };
+
+type LocalArenaLaunchTarget = Extract<ArenaCountdownLaunchTarget, { kind: "solo" | "creative" }>;
+
+interface PreparedLocalArenaLaunch {
+  target: LocalArenaLaunchTarget;
+  participants: Tribute[];
+  sponsorPresentation: SponsorPresentationState;
+}
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -114,6 +123,21 @@ export default function Home() {
   const [arenaCountdownAudioLoading, setArenaCountdownAudioLoading] = useState(true);
   const arenaCountdownAudioRef = useRef<HTMLAudioElement>(null);
   const arenaCountdownLaunchRef = useRef<ArenaCountdownLaunchTarget | null>(null);
+  const [localArenaPreparation, setLocalArenaPreparationState] = useState<PreparedLocalArenaLaunch | null>(null);
+  const localArenaPreparationRef = useRef<PreparedLocalArenaLaunch | null>(null);
+  const [arenaGameEntryFade, setArenaGameEntryFade] = useState(false);
+
+  function setPreparedLocalArenaLaunch(prepared: PreparedLocalArenaLaunch | null) {
+    localArenaPreparationRef.current = prepared;
+    setLocalArenaPreparationState(prepared);
+  }
+
+  function clearLocalArenaPreparation() {
+    setPreparedLocalArenaLaunch(null);
+    arenaCountdownLaunchRef.current = null;
+    setArenaCountdownStatus("idle");
+    setArenaCountdownValue(50);
+  }
 
   const navigationHistoryRef = useRef<Tab[]>([]);
   const navigationPathRef = useRef<Tab[]>(["home"]);
@@ -133,6 +157,7 @@ export default function Home() {
     setArenaCountdownAudioReady(false);
     setArenaCountdownAudioLoading(true);
     arenaCountdownLaunchRef.current = null;
+    setPreparedLocalArenaLaunch(null);
   }
 
   function navigateTo(nextTab: Tab) {
@@ -1252,6 +1277,10 @@ export default function Home() {
     const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2;
     setArenaCountdownValue(Math.max(0, Math.ceil(50 - elapsed)));
     setArenaAudioRemaining(Math.max(0, duration - elapsed));
+    // Le signal du compte à rebours est la seule condition de départ : aucun écran vidéo ne s'intercale.
+    if (elapsed >= 50 && arenaCountdownLaunchRef.current && arenaCountdownStatus !== "launching") {
+      finishArenaCountdown();
+    }
   }
 
   function beginArenaCountdown(target: ArenaCountdownLaunchTarget) {
@@ -1259,6 +1288,13 @@ export default function Home() {
     if (target.kind === "solo" && !hasPersonalSoloTribute) {
       setNotice("Crée d’abord ton personnage dans un district avant de lancer les Jeux.");
       return;
+    }
+    if (target.kind !== "multiplayer") {
+      const prepared = localArenaPreparationRef.current;
+      if (!prepared || prepared.target.kind !== target.kind) {
+        setNotice("La présentation des sponsors doit être terminée avant le compte à rebours.");
+        return;
+      }
     }
     if (target.kind === "multiplayer" && (!multiplayerSession || multiplayerSession.role !== "organisateur" || !multiplayerSponsorsPrepared || !canLaunchSimulation)) {
       setNotice("La présentation aux sponsors doit être terminée et tous les tributs doivent être prêts avant le compte à rebours.");
@@ -1292,6 +1328,7 @@ export default function Home() {
     }
 
     arenaCountdownLaunchRef.current = target;
+    setArenaGameEntryFade(false);
     if (target.kind === "solo") setQuickGeneratedCount(target.generatedTributes);
     setArenaCountdownValue(50);
     setArenaAudioRemaining(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2);
@@ -1312,11 +1349,54 @@ export default function Home() {
   }
 
   function startArenaCountdown(generatedTributes: 23 | 47) {
-    beginArenaCountdown({ kind: "solo", generatedTributes });
+    try {
+      const player = game.tributes[0];
+      if (!player?.name.trim()) throw new Error("Crée d’abord ton personnage dans un district avant de lancer les Jeux.");
+      const participants = generateQuickSoloRoster(player, generatedTributes);
+      const sponsorPresentation = createSponsorPresentation(participants);
+      setPreparedLocalArenaLaunch({
+        target: { kind: "solo", generatedTributes },
+        participants,
+        sponsorPresentation
+      });
+      setQuickGeneratedCount(generatedTributes);
+      setArenaGameEntryFade(false);
+      setNotice("La présentation aux sponsors est prête. Le chrono ne commencera qu’après ta validation.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
+    }
   }
 
   function startCreativeArenaCountdown(totalLimit: 24 | 48 | null) {
-    beginArenaCountdown({ kind: "creative", totalLimit });
+    try {
+      if (game.creativeSimulation?.status === "running") {
+        throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
+      }
+      const createdParticipants = getSelectedCreativeTributes(game.creativeTributes);
+      if (createdParticipants.length < 2) throw new Error("Sélectionne au moins deux personnages créés dans le registre Créatif.");
+      if (createdParticipants.length > 48 || (totalLimit !== null && createdParticipants.length > totalLimit)) {
+        throw new Error("Le format choisi est trop petit pour les personnages créés retenus.");
+      }
+      if (new Set(createdParticipants.map((tribute) => tribute.id)).size !== createdParticipants.length) {
+        throw new Error("Chaque personnage doit avoir une identité unique.");
+      }
+      const generatedCount = totalLimit === null ? 0 : totalLimit - createdParticipants.length;
+      const participants = generateCreativeRoster(game.creativeTributes, generatedCount);
+      const expectedTotal = totalLimit ?? createdParticipants.length;
+      if (participants.length !== expectedTotal || participants.length > 48) {
+        throw new Error("Le total de participants ne respecte pas le format choisi.");
+      }
+      const sponsorPresentation = createSponsorPresentation(participants);
+      setPreparedLocalArenaLaunch({
+        target: { kind: "creative", totalLimit },
+        participants,
+        sponsorPresentation
+      });
+      setArenaGameEntryFade(false);
+      setNotice("Les sponsors ont évalué ton roster Créatif. Le chrono est prêt à être lancé.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
+    }
   }
 
   function startMultiplayerArenaCountdown() {
@@ -1334,15 +1414,20 @@ export default function Home() {
       setNotice("Le format de départ a été perdu. Sélectionne à nouveau une option.");
       return;
     }
-    if (launchTarget.kind === "creative") {
-      launchCreativeSimulation(launchTarget.totalLimit);
-      return;
-    }
     if (launchTarget.kind === "multiplayer") {
       launchSimulation();
       return;
     }
-    launchSimulation(launchTarget.generatedTributes);
+    const prepared = localArenaPreparationRef.current;
+    if (!prepared || prepared.target.kind !== launchTarget.kind ||
+        (launchTarget.kind === "solo" && prepared.target.kind === "solo" && prepared.target.generatedTributes !== launchTarget.generatedTributes) ||
+        (launchTarget.kind === "creative" && prepared.target.kind === "creative" && prepared.target.totalLimit !== launchTarget.totalLimit)) {
+      simulationNavigationLockedRef.current = false;
+      setArenaCountdownStatus("error");
+      setNotice("La présentation des sponsors ne correspond plus au format préparé. Recommence la préparation.");
+      return;
+    }
+    launchPreparedLocalSimulation(prepared);
   }
 
   function handleArenaCountdownAudioError() {
@@ -1353,104 +1438,86 @@ export default function Home() {
     setNotice("Impossible de lire le fichier audio du départ.");
   }
 
-  function launchSimulation(generatedTributesOverride?: 23 | 47) {
-    if (multiplayerSession && multiplayerSession.role !== "organisateur") {
+  function launchPreparedLocalSimulation(prepared: PreparedLocalArenaLaunch) {
+    try {
+      const { target, participants, sponsorPresentation } = prepared;
+      if (target.kind === "creative" && game.creativeSimulation?.status === "running") {
+        throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
+      }
+      const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
+        origin: target.kind,
+        ...(target.kind === "solo" ? { memorialEligibleTributeIds: [game.tributes[0].id] } : {}),
+        sponsorPresentation
+      });
+      setGame((current) => target.kind === "solo"
+        ? {
+            ...current,
+            settings: { ...current.settings, automaticProgression: true },
+            simulation: nextSimulation
+          }
+        : { ...current, creativeSimulation: nextSimulation });
+      setArenaGameEntryFade(true);
+      setAutoPaused(false);
+      setCreativeAutoPaused(false);
+      setArenaCountdownStatus("idle");
+      setArenaCountdownValue(50);
+      setArenaPreflightOpen(false);
+      arenaCountdownLaunchRef.current = null;
+      setPreparedLocalArenaLaunch(null);
+      if (target.kind === "solo") {
+        navigateTo("simulation");
+        setNotice("Les Jeux commencent avec " + participants.length + " tributs. Les dons annoncés sont intégrés aux portefeuilles de leurs districts.");
+      } else {
+        navigateTo("creative-simulation");
+        const createdCount = getSelectedCreativeTributes(game.creativeTributes).length;
+        const generatedCount = participants.length - createdCount;
+        setNotice(target.totalLimit === null
+          ? "Les Jeux Créatifs commencent avec tes " + participants.length + " personnages créés, sans adversaires générés."
+          : "Les Jeux Créatifs commencent avec " + createdCount + " personnage(s) créé(s) et " +
+            generatedCount + " adversaire(s) généré(s), soit " + participants.length + " tributs au total.");
+      }
+    } catch (error) {
+      simulationNavigationLockedRef.current = false;
+      setArenaCountdownStatus("error");
+      setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie préparée.");
+    }
+  }
+
+  function launchSimulation() {
+    if (!multiplayerSession) {
+      setNotice("Le départ doit passer par la présentation aux sponsors et le compte à rebours.");
+      return;
+    }
+    if (multiplayerSession.role !== "organisateur") {
       setNotice("Le créateur de la partie déclenche le départ ; il participe ensuite comme mentor de son district.");
       return;
     }
-    if (multiplayerSession && !multiplayerSponsorsPrepared) {
+    if (!multiplayerSponsorsPrepared) {
       setNotice("La présentation aux sponsors doit être terminée avant le départ.");
       return;
     }
-    if (multiplayerSession && !canLaunchSimulation) {
+    if (!canLaunchSimulation) {
       setNotice("Les tributs apportés par les participants ne sont pas prêts pour le départ.");
       return;
     }
     try {
-      const isSoloQuick = gameMode === "solo" && !multiplayerSession;
-      let participants: Tribute[];
-      let nextSimulation;
-      if (isSoloQuick) {
-        const player = game.tributes[0];
-        if (!player?.name.trim()) throw new Error("Crée ou affecte d'abord ton personnage dans un district.");
-        const generatedCount = generatedTributesOverride ?? quickGeneratedCount;
-        participants = generateQuickSoloRoster(player, generatedCount);
-        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
-          origin: "solo",
-          memorialEligibleTributeIds: [player.id]
-        });
-      } else if (multiplayerSession) {
-        participants = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
-        if (participants.length < 2 || participants.length > 48) {
-          throw new Error("La partie doit contenir entre 2 et 48 tributs apportés par les joueurs.");
-        }
-        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
-      } else {
-        participants = game.tributes.filter((tribute) => tribute.selectedForGame);
-        if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
-        if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
-        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather);
+      const participants = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
+      if (participants.length < 2 || participants.length > 48) {
+        throw new Error("La partie doit contenir entre 2 et 48 tributs apportés par les joueurs.");
       }
-      setGame((current) => ({
-        ...current,
-        ...(isSoloQuick ? { settings: { ...current.settings, automaticProgression: true } } : {}),
-        simulation: nextSimulation
-      }));
+      const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
+      setGame((current) => ({ ...current, simulation: nextSimulation }));
+      setArenaGameEntryFade(true);
       setAutoPaused(false);
-      if (generatedTributesOverride !== undefined || multiplayerSession) {
-        setArenaCountdownStatus("idle");
-        setArenaPreflightOpen(false);
-        arenaCountdownLaunchRef.current = null;
-      }
-      navigateTo("simulation");
-      setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
-    } catch (error) {
-      if (generatedTributesOverride !== undefined || multiplayerSession) {
-        simulationNavigationLockedRef.current = false;
-        setArenaCountdownStatus("error");
-      }
-      setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation.");
-    }
-  }
-
-  function launchCreativeSimulation(totalLimit: 24 | 48 | null) {
-    try {
-      const pendingLaunch = arenaCountdownLaunchRef.current;
-      if (!simulationNavigationLockedRef.current || !pendingLaunch || pendingLaunch.kind !== "creative" || pendingLaunch.totalLimit !== totalLimit) {
-        throw new Error("Le départ Créatif doit passer par le compte à rebours du terminal.");
-      }
-      if (game.creativeSimulation?.status === "running") {
-        throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
-      }
-      const createdParticipants = getSelectedCreativeTributes(game.creativeTributes);
-      if (createdParticipants.length < 2) throw new Error("Sélectionne au moins deux personnages créés dans le registre Créatif.");
-      if (totalLimit !== null && createdParticipants.length > totalLimit) {
-        throw new Error("Le format choisi ne peut pas dépasser 48 participants ni exclure les tributs créés retenus.");
-      }
-      if (new Set(createdParticipants.map((tribute) => tribute.id)).size !== createdParticipants.length) {
-        throw new Error("Chaque personnage doit avoir une identité unique.");
-      }
-      const generatedCount = totalLimit === null ? 0 : totalLimit - createdParticipants.length;
-      const participants = generateCreativeRoster(game.creativeTributes, generatedCount);
-      const expectedTotal = totalLimit ?? createdParticipants.length;
-      if (participants.length !== expectedTotal || participants.length > 48) {
-        throw new Error("Le total de participants ne respecte pas le format choisi.");
-      }
-      const next = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "creative" });
-      setGame((current) => ({ ...current, creativeSimulation: next }));
-      setCreativeAutoPaused(false);
       setArenaCountdownStatus("idle");
-      setArenaCountdownValue(50);
+      setArenaPreflightOpen(false);
       arenaCountdownLaunchRef.current = null;
-      navigateTo("creative-simulation");
-      setNotice(totalLimit === null
-        ? "Les Jeux Créatifs commencent avec tes " + createdParticipants.length + " personnages créés, sans adversaires générés."
-        : "Les Jeux Créatifs commencent avec " + createdParticipants.length + " personnage(s) créé(s) et " +
-          generatedCount + " adversaire(s) généré(s), soit " + totalLimit + " tributs au total.");
+      navigateTo("simulation");
+      setNotice("Les Jeux commencent avec " + participants.length + " tributs apportés par les mentors.");
     } catch (error) {
       simulationNavigationLockedRef.current = false;
       setArenaCountdownStatus("error");
-      setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie Créative.");
+      setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation multijoueur.");
     }
   }
 
@@ -2629,15 +2696,14 @@ export default function Home() {
         )}
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
-          <div className={isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio"}>
+          <div className={[
+            isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio",
+            !arenaPreflightOpen && simulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""
+          ].filter(Boolean).join(" ")}>
 {!isArenaFormatTerminal && (
             <section className="arena-broadcast-opening" data-biome={arenaPreflightOpen ? "unselected" : simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
-                <video
-                  className="arena-opening-video"
-                  src={!arenaPreflightOpen && simulation?.arena.biomeId === "cite_ruinee" ? "/media/panem/district-12-ruins.mp4" : "/media/panem/arena-forest.mp4"}
-                  autoPlay loop muted={!gameSoundEnabled} playsInline preload="metadata"
-                />
+                <span className="arena-opening-landscape-still" />
                 <span className="arena-opening-grid" />
                 <span className="arena-terminal-reticle" />
               </div>
@@ -2693,6 +2759,13 @@ export default function Home() {
                       onAudioTimeUpdate={updateArenaCountdownFromAudio}
                       onAudioEnded={finishArenaCountdown}
                       onAudioError={handleArenaCountdownAudioError}
+                      sponsorPresentation={localArenaPreparation?.target.kind === "solo" ? localArenaPreparation.sponsorPresentation : null}
+                      canStartCountdown={arenaCountdownAudioReady && !["starting", "playing", "launching"].includes(arenaCountdownStatus)}
+                      onStartCountdown={() => {
+                        const prepared = localArenaPreparationRef.current;
+                        if (prepared?.target.kind === "solo") beginArenaCountdown(prepared.target);
+                      }}
+                      onChangeSelection={clearLocalArenaPreparation}
                       options={[
                         {
                           id: "solo-24",
@@ -3225,6 +3298,13 @@ export default function Home() {
                   onAudioTimeUpdate={updateArenaCountdownFromAudio}
                   onAudioEnded={finishArenaCountdown}
                   onAudioError={handleArenaCountdownAudioError}
+                  sponsorPresentation={localArenaPreparation?.target.kind === "creative" ? localArenaPreparation.sponsorPresentation : null}
+                  canStartCountdown={arenaCountdownAudioReady && !["starting", "playing", "launching"].includes(arenaCountdownStatus)}
+                  onStartCountdown={() => {
+                    const prepared = localArenaPreparationRef.current;
+                    if (prepared?.target.kind === "creative") beginArenaCountdown(prepared.target);
+                  }}
+                  onChangeSelection={clearLocalArenaPreparation}
                   options={[
                     {
                       id: "creative-24",
@@ -3259,7 +3339,7 @@ export default function Home() {
         )}
 
         {activeTab === "creative-simulation" && (
-          <section className="content creative-live-studio">
+          <section className={["content creative-live-studio", game.creativeSimulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""].filter(Boolean).join(" ")}>
             {!game.creativeSimulation ? (
               <div className="creative-live-empty">
                 <h1>Aucun direct <em>créatif.</em></h1>
