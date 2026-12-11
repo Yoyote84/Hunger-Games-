@@ -221,6 +221,13 @@ export interface GameState {
   creativeSimulation: SimulationState | null;
 }
 
+/** Retourne uniquement les fiches nommées et cochées du registre Créatif transmis. */
+export function getSelectedCreativeTributes(creativeTributes: readonly Tribute[]): Tribute[] {
+  return creativeTributes.filter((tribute) =>
+    tribute.selectedForGame && typeof tribute.name === "string" && tribute.name.trim().length > 0
+  );
+}
+
 export const DEFAULT_SETTINGS: GameSettings = {
   tributeLimit: 12,
   automaticProgression: true,

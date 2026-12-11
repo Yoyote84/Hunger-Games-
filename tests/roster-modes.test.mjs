@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateQuickSoloRoster } from "../lib/tribute-roster.ts";
-import { createInitialGame, emptyTribute, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
+import { createInitialGame, emptyTribute, getSelectedCreativeTributes, normalizeSoloGame, parseGame, removeTributesFromSoloRegistry, retireMultiplayerTributeFromRoster, registerPlayerTribute } from "../lib/model.ts";
 import { startSimulation } from "../lib/narrative.ts";
 import { recordEliminationInMemorial } from "../lib/memorial.ts";
 
@@ -312,4 +312,51 @@ test("même avec un identifiant éligible explicite, une simulation Créative ne
     createdAt: new Date().toISOString()
   };
   assert.deepEqual(recordEliminationInMemorial([], { ...simulation, events: [...simulation.events, event] }, player.id), []);
+});
+
+
+test("l'entrée dans l'arène Créative ne retient que les tributs créés, nommés et cochés", () => {
+  const created = {
+    ...playerTribute(),
+    id: "creative-created-selected",
+    name: "Tribut créé retenu",
+    selectedForGame: true
+  };
+  const createdButNotSelected = {
+    ...playerTribute(),
+    id: "creative-created-unselected",
+    name: "Tribut créé écarté",
+    selectedForGame: false
+  };
+  const incomplete = {
+    ...playerTribute(),
+    id: "creative-created-incomplete",
+    name: "   ",
+    selectedForGame: true
+  };
+  const creativeRegistry = [created, createdButNotSelected, incomplete];
+  const participants = getSelectedCreativeTributes(creativeRegistry);
+
+  assert.deepEqual(participants.map((tribute) => tribute.id), [created.id]);
+  assert.equal(participants.some((tribute) => tribute.id === createdButNotSelected.id), false);
+  assert.equal(participants.some((tribute) => tribute.id === incomplete.id), false);
+});
+
+test("Commencer les Jeux Créatifs utilise exactement la sélection du registre créé, sans tributs générés", () => {
+  const first = { ...playerTribute(), id: "creative-only-one", name: "Création une", selectedForGame: true };
+  const second = { ...playerTribute(), id: "creative-only-two", name: "Création deux", district: 9, selectedForGame: true };
+  const excluded = { ...playerTribute(), id: "creative-only-excluded", name: "Non retenu", selectedForGame: false };
+  const participants = getSelectedCreativeTributes([first, second, excluded]);
+  const simulation = startSimulation(
+    participants,
+    new Date("2026-12-11T12:00:00.000Z"),
+    sequenceRandom(23),
+    false,
+    { origin: "creative" }
+  );
+
+  assert.equal(simulation.origin, "creative");
+  assert.deepEqual(simulation.participantTributes.map((tribute) => tribute.id), [first.id, second.id]);
+  assert.deepEqual(simulation.roster.map((entry) => entry.tributeId), [first.id, second.id]);
+  assert.deepEqual(simulation.memorialEligibleTributeIds, []);
 });

@@ -531,7 +531,7 @@ if (terminalGameStyles.includes('content:"[F1]"') ||
 /* Cohérence complète : accueil noir, toutes les autres rubriques sur tube bleu. */
 const terminalScreenTabs = [
   "home", "dashboard", "foundation", "districts", "tributes",
-  "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "settings", "rules",
+  "simulation", "multiplayer", "creative", "creative-arena", "creative-simulation", "memorial", "settings", "rules",
   "district-guide", "arena-guide", "sponsors-guide"
 ];
 for (const tab of terminalScreenTabs) {
@@ -691,6 +691,7 @@ for (const token of [
 }
 
 const soloCreativeStyles = readFileSync("app/interfaces/solo-creative-memorial.css", "utf8");
+const rosterModesTests = readFileSync("tests/roster-modes.test.mjs", "utf8");
 for (const token of [
   ".district-module-tabs", ".district-reserve-grid", ".creative-roster-grid",
   ".creative-live-columns", ".memorial-district-selector", ".memorial-record-layout",
@@ -699,7 +700,7 @@ for (const token of [
 ]) {
   if (!soloCreativeStyles.includes(token)) errors.push("Écran Solo/Créatif/Commémoration incomplet ou non responsive : " + token + ".");
 }
-for (const tab of ["creative", "creative-simulation", "memorial"]) {
+for (const tab of ["creative", "creative-arena", "creative-simulation", "memorial"]) {
   if (!page.includes(`activeTab === "${tab}"`) || !terminalShell.includes(`"${tab}"`)) {
     errors.push("Le nouvel écran n'est pas relié au terminal : " + tab + ".");
   }
@@ -707,6 +708,13 @@ for (const tab of ["creative", "creative-simulation", "memorial"]) {
 if (!page.includes("generateQuickSoloRoster(player, generatedCount)") ||
     !page.includes("memorialEligibleTributeIds: [player.id]") ||
     !page.includes('origin: "creative"') ||
+    !page.includes('onClick={() => navigateTo("creative-arena")}') ||
+    !page.includes('activeTab === "creative-arena"') ||
+    !page.includes("getSelectedCreativeTributes(game.creativeTributes)") ||
+    !page.includes("COMMENCER LES JEUX") ||
+    !terminalShell.includes('"creative-arena"') ||
+    !soloCreativeStyles.includes(".creative-arena-selection-grid") ||
+    !soloCreativeStyles.includes("@media (orientation:landscape) and (max-height:560px)") ||
     !page.includes("recordEliminationInMemorial(memorial, nextSimulation")) {
   errors.push("La génération Solo, le registre Créatif et les règles de Commémoration ne sont pas correctement isolés.");
 }
@@ -1114,4 +1122,20 @@ if (!page.includes("getAvailableSponsorGifts(simulation, mentorDistrict)") ||
     !page.includes("sponsorAvailabilityKey") ||
     !page.includes("sponsorCatalogPageCount")) {
   errors.push("Les offres affichées doivent être recalculées depuis le crédit et le jour de simulation.");
+}
+
+
+/* The Creative arena entry must use only the saved Creative roster, never a generated Solo roster. */
+for (const token of [
+  "ENTRÉE DANS L’ARÈNE",
+  "COMMENCER LES JEUX",
+  "Seuls les personnages créés et retenus",
+  "getSelectedCreativeTributes(game.creativeTributes)",
+  "creative-arena-selection-grid"
+]) {
+  if (!page.includes(token)) errors.push("Parcours Créatif incomplet : " + token + ".");
+}
+if (!rosterModesTests.includes("ne retient que les tributs créés, nommés et cochés") ||
+    !rosterModesTests.includes("sans tributs générés")) {
+  errors.push("Les tests doivent garantir que le mode Créatif lance exclusivement ses propres tributs enregistrés.");
 }
