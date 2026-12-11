@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
+import { buildMentorOpeningMessages, createMentorEventReaction, createMentorProfiles, createMentorReply } from "@/lib/mentor-dialogue";
+import type { MentorChatMessage } from "@/lib/mentor-dialogue";
 import { getPhaseLabel } from "@/lib/narrative";
 import { getArenaTerrainColor } from "@/lib/arena-map";
 
@@ -155,6 +158,30 @@ function LiveArenaView({
   }).filter((item): item is { entry: SimulatedTribute; tribute: Tribute; x: number; y: number; cellX:number; cellY:number } => item !== null);
   const recentEvents = [...simulation.events].slice(-10).reverse();
   const livingCount = simulation.roster.filter((entry) => entry.alive).length;
+  const simulatedChatAvailable = simulation.origin === "solo" || simulation.origin === "creative";
+  const mentorProfiles = useMemo(
+    () => createMentorProfiles(simulation, mentorDistrict),
+    [simulation.id, simulation.origin, mentorDistrict]
+  );
+  const [feedMode, setFeedMode] = useState<"journal" | "global" | "district">("journal");
+  const [chatDraft, setChatDraft] = useState("");
+  const [chatMessages, setChatMessages] = useState<MentorChatMessage[]>(() => buildMentorOpeningMessages(mentorProfiles, simulation));
+  const lastReactionSequence = useRef(simulation.sequence);
+
+  useEffect(() => {
+    if (!simulatedChatAvailable || mentorProfiles.length === 0) return;
+    const latest = simulation.events[simulation.events.length - 1];
+    if (!latest || latest.sequence <= lastReactionSequence.current) return;
+    lastReactionSequence.current = latest.sequence;
+    const reaction = createMentorEventReaction(
+      mentorProfiles,
+      simulation,
+      latest,
+      chatMessages.slice(-8).map((entry) => entry.text)
+    );
+    if (reaction) setChatMessages((current) => [...current, reaction].slice(-60));
+  }, [simulation.sequence, simulatedChatAvailable, mentorProfiles, chatMessages, simulation]);
+
   const tileWidth = 1000 / tacticalMap.width;
   const tileHeight = 560 / tacticalMap.height;
 
@@ -216,44 +243,133 @@ function LiveArenaView({
           <span><i className="is-eliminated" /> ÉLIMINÉ</span>
         </div>
       </section>
-      <section className="panem-live-feed-panel" aria-label="Journal des Jeux en direct">
-        <header className="panem-live-section-heading">
-          <span>JOURNAL DU DIRECT</span>
-          <small>TRANSMISSION #{String(simulation.sequence).padStart(3, "0")}</small>
+      <section className="panem-live-feed-panel" aria-label="Journal et communications des Jeux">
+        <header className="panem-live-section-heading panem-live-feed-heading">
+          <div>
+            <span>{feedMode === "journal" ? "JOURNAL DU DIRECT" : feedMode === "global" ? "CANAL GLOBAL" : "CANAL DISTRICT"}</span>
+            <small>TRANSMISSION #{String(simulation.sequence).padStart(3, "0")}</small>
+          </div>
+          <nav className="panem-live-feed-tabs" aria-label="Choisir le canal">
+            <button type="button" className={feedMode === "journal" ? "is-active" : ""} aria-pressed={feedMode === "journal"} onClick={() => setFeedMode("journal")}>JOURNAL</button>
+            <button type="button" className={feedMode === "global" ? "is-active" : ""} aria-pressed={feedMode === "global"} onClick={() => setFeedMode("global")}>GLOBAL</button>
+            <button type="button" className={feedMode === "district" ? "is-active" : ""} aria-pressed={feedMode === "district"} onClick={() => setFeedMode("district")}>DISTRICT</button>
+          </nav>
         </header>
-        <div className="panem-live-feed">
-          {recentEvents.map((event) => {
-            const names = event.participantIds
-              .map((id) => peopleById.get(id))
-              .filter((tribute): tribute is Tribute => Boolean(tribute));
-            return (
-              <article className={"panem-live-feed-event is-" + event.outcome} key={event.id}>
-                <span className="panem-live-feed-time">J{String(event.day).padStart(2, "0")} · {timeLabel(event.createdAt)}</span>
-                <div>
-                  <strong>{event.title}</strong>
-                  {names.length > 0 && <small>{names.map((tribute) => tribute.name + " · D" + tribute.district).join(" / ")}</small>}
-                  <p>{event.text}</p>
-                </div>
-                <span className="panem-live-feed-tag">{outcomeLabel(event.outcome)}</span>
-              </article>
-            );
-          })}
-        </div>
+        {feedMode === "journal" && (
+          <div className="panem-live-feed">
+            {recentEvents.map((event) => {
+              const names = event.participantIds
+                .map((id) => peopleById.get(id))
+                .filter((tribute): tribute is Tribute => Boolean(tribute));
+              return (
+                <article className={"panem-live-feed-event is-" + event.outcome} key={event.id}>
+                  <span className="panem-live-feed-time">J{String(event.day).padStart(2, "0")} · {timeLabel(event.createdAt)}</span>
+                  <div>
+                    <strong>{event.title}</strong>
+                    {names.length > 0 && <small>{names.map((tribute) => tribute.name + " · D" + tribute.district).join(" / ")}</small>}
+                    <p>{event.text}</p>
+                  </div>
+                  <span className="panem-live-feed-tag">{outcomeLabel(event.outcome)}</span>
+                </article>
+              );
+            })}
+          </div>
+        )}
+        {feedMode === "global" && (
+          <div className="panem-live-chat">
+            {simulatedChatAvailable ? (
+              <>
+                <div className="panem-live-chat-disclaimer">MENTORS SIMULÉS · DIALOGUES LOCAUX · AUCUN JOUEUR HUMAIN</div>
+                {mentorProfiles.length === 0 ? (
+                  <p className="panem-live-chat-empty">Aucun autre district représenté dans cette arène pour le moment.</p>
+                ) : (
+                  <div className="panem-live-chat-messages" aria-live="polite">
+                    {chatMessages.map((entry) => (
+                      <article className={"panem-live-chat-message is-" + entry.kind} key={entry.id}>
+                        <span className="panem-live-chat-author">
+                          {entry.author}{entry.district === null ? "" : " · D" + String(entry.district).padStart(2, "0")}
+                        </span>
+                        <p>{entry.text}</p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                <form className="panem-live-chat-compose" onSubmit={(event) => {
+                  event.preventDefault();
+                  const text = chatDraft.trim();
+                  if (!text || mentorProfiles.length === 0) return;
+                  const playerMessage: MentorChatMessage = {
+                    id: "player:" + simulation.id + ":" + Date.now(),
+                    author: "VOUS · MENTOR",
+                    district: mentorDistrict,
+                    kind: "player",
+                    text,
+                    sequence: simulation.sequence
+                  };
+                  const recentTexts = chatMessages.slice(-8).map((entry) => entry.text);
+                  const reply = createMentorReply(mentorProfiles, text, simulation, chatMessages.length, recentTexts);
+                  setChatMessages((current) => [...current, playerMessage, ...(reply ? [reply] : [])].slice(-60));
+                  setChatDraft("");
+                }}>
+                  <label className="panem-live-chat-compose-label" htmlFor="panem-global-chat-input">MESSAGE AU RÉSEAU DES MENTORS</label>
+                  <div>
+                    <input id="panem-global-chat-input" value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} maxLength={320} placeholder="Écrire un message…" disabled={mentorProfiles.length === 0} />
+                    <button type="submit" disabled={!chatDraft.trim() || mentorProfiles.length === 0}>ENVOYER</button>
+                  </div>
+                </form>
+              </>
+            ) : (
+              <div className="panem-live-chat-unavailable">
+                <strong>CANAL HUMAIN NON RELIÉ</strong>
+                <p>Le Multijoueur ne reçoit ici aucun message simulé. Le relais de discussion entre joueurs doit être connecté à la salle avant d'activer l'envoi.</p>
+              </div>
+            )}
+          </div>
+        )}
+        {feedMode === "district" && (
+          <div className="panem-live-chat-unavailable">
+            {simulation.origin === "multijoueur" ? (
+              <>
+                <strong>CANAL DISTRICT · MENTORS HUMAINS UNIQUEMENT</strong>
+                <p>Ce canal est réservé aux mentors du District {mentorDistrict === null ? "—" : String(mentorDistrict).padStart(2, "0")} dans cette salle. Aucun personnage simulé n'y sera ajouté ; le relais humain de la salle reste à connecter.</p>
+              </>
+            ) : (
+              <>
+                <strong>CANAL DISTRICT NON OUVERT EN LOCAL</strong>
+                <p>En Solo et Créatif, les conversations simulées sont réunies dans le canal Global. Le canal District est réservé aux mentors humains d'une même salle multijoueur.</p>
+              </>
+            )}
+          </div>
+        )}
       </section>
+    </section>
+  );
+}
+
+function PanemMonitorStandby({ view }: { view: "tributes" | "live" }) {
+  return (
+    <section className="panem-game-monitor-content panem-monitor-standby">
+      <span className="panem-game-monitor-eyebrow">MONITEUR DE L’ARÈNE · PANEM</span>
+      <h2>{view === "live" ? "LIN · LIAISON INSTANTANÉE NATIONALE" : "TRIBUTS · DOSSIERS DE DISTRICT"}</h2>
+      <div className="panem-monitor-standby-signal"><i /> SIGNAL EN ATTENTE</div>
+      <p>Aucune arène active n'est reliée à ce moniteur. Lancez une partie pour afficher les positions, les événements et les dossiers de tributs.</p>
+      <small>TERMINAL DISPONIBLE · SURVEILLANCE EN VEILLE</small>
     </section>
   );
 }
 
 export default function PanemGameMonitor({ view, simulation, mentorDistrict, onClose }: Props) {
   return (
-    <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "Suivi en direct des Jeux" : "Dossiers des tributs du district"}>
+    <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "Liaison instantanée nationale" : "Dossiers des tributs du district"}>
       <header className="panem-game-monitor-topbar">
         <span className="panem-game-monitor-brand"><i /> TERMINAL DE SURVEILLANCE · PANEM</span>
         <button type="button" onClick={onClose} aria-label="Fermer le panneau de suivi">FERMER ×</button>
       </header>
-      {view === "live"
-        ? <LiveArenaView simulation={simulation} mentorDistrict={mentorDistrict} />
-        : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
+      {!simulation
+        ? <PanemMonitorStandby view={view} />
+        : view === "live"
+          ? <LiveArenaView simulation={simulation} mentorDistrict={mentorDistrict} />
+          : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
     </section>
   );
 }
