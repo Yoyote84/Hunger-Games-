@@ -3293,7 +3293,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             {game.creativeSimulation ? (
               <ArenaBroadcast
                 simulation={game.creativeSimulation}
-                mentorDistrict={gameMonitorDistrict}
                 modeLabel="ÉDITION CRÉATIVE"
                 phaseLabel={getPhaseLabel(game.creativeSimulation.phase)}
                 automaticProgression={game.settings.automaticProgression}
