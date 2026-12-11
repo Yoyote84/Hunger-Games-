@@ -305,7 +305,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [formError, setFormError] = useState("");
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
-  const siteTheme = "capitole" as const;
   const appearanceStyle = { "--user-accent": "#b9a16f" } as CSSProperties;
   const [introVisible, setIntroVisible] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
@@ -2122,7 +2121,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const introOverlay = introEnabled && introVisible ? (
         <section
           className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
-          data-theme={siteTheme}
           role="dialog"
           aria-modal="true"
           aria-label="Introduction de L’Expiation"
@@ -2335,7 +2333,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           />
         )}
         appearanceStyle={appearanceStyle}
-        siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
         {activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && !isArenaBroadcastActive && (
