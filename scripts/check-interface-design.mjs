@@ -406,8 +406,9 @@ if (!terminalGameStyles.includes("object-fit: cover !important") ||
     !terminalGameStyles.includes(".intro-screen.crt-intro .crt-broadcast-video") ||
     !terminalGameStyles.includes(".panem-terminal-station .archive-film-video") ||
     !arenaStyles.includes(".arena-opening-landscape-still") ||
-    !terminalGameStyles.includes(".panem-terminal-station .national-switchboard-static")) {
-  errors.push("Toutes les vidéos doivent tenir dans leur fenêtre sans recadrage.");
+    !networkStyles.includes(".national-switchboard") ||
+    terminalGameStyles.includes("national-switchboard-static")) {
+  errors.push("Les médias existants doivent rester cadrés ; le réseau ne doit pas dépendre d'une vidéo décorative ajoutée.");
 }
 if (!page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
     page.includes("crt-remove-green-emblem-background") ||
