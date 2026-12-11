@@ -1000,14 +1000,14 @@ for (const token of [
   "Huit écrans des colis sponsors",
   "SPONSOR_HARDWARE_SLOT_COUNT = 8",
   "SponsorGiftArtwork",
-  "SPONSOR_SCREEN_PREVIEW_GIFTS",
+  "affordableGifts.slice",
   "onActivateSlot(index, gift.id)",
   "gift.name",
   "gift.id",
   "getSponsorGiftPrice(gift.id, day)",
-  '"water_bottle", "apple", "bread", "cheese"',
+  "catalogPageCount > 1",
   "panem-sponsor-artwork",
-  "slots.map",
+  "Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }",
   "panem-sponsor-mini-screen",
   "onActivateSlot(index, gift.id)",
   "gift.name",
@@ -1016,7 +1016,7 @@ for (const token of [
   "NOS DÉPENSES",
   "PROCHAIN SOUTIEN",
   "SponsorGiftArtwork",
-  "availableGifts.some((entry) => entry.id === gift.id)"
+  "affordableGifts.slice"
 ]) {
   if (!sponsorHardware.includes(token)) errors.push("Console sponsor incomplète : " + token + ".");
 }
@@ -1083,4 +1083,35 @@ for (const token of [
   "panem-sponsor-mini-screen-controls"
 ]) {
   if (!sponsorHardware.includes(token)) errors.push("Chaque écran sponsor doit être un module CRT matériel distinct.");
+}
+
+
+/* Sponsor CRT labels and contents must remain dynamic and affordable. */
+if (sponsorHardware.includes("SPONSOR_SCREEN_PREVIEW_GIFTS")) {
+  errors.push("Les écrans sponsors ne doivent plus afficher un assortiment fixe d'aperçu.");
+}
+for (const token of [
+  "affordableGifts.slice",
+  "getSponsorGiftPrice(a.id, day)",
+  "catalogPageCount > 1",
+  "AUCUNE OFFRE",
+  "panem-sponsor-catalog-bank",
+  "onCatalogPageChange"
+]) {
+  if (!sponsorHardware.includes(token)) errors.push("Banque CRT des sponsors incomplète : " + token + ".");
+}
+for (const token of [
+  "text-transform: uppercase",
+  "Courier New",
+  "rgba(185,223,158,.78)",
+  "panem-sponsor-mini-screen-caption",
+  "panem-sponsor-mini-screen-price",
+  ".panem-sponsor-catalog-bank"
+]) {
+  if (!sponsorHardwareStyles.includes(token)) errors.push("L'écriture des sponsors doit utiliser le phosphore CRT : " + token + ".");
+}
+if (!page.includes("getAvailableSponsorGifts(simulation, mentorDistrict)") ||
+    !page.includes("sponsorAvailabilityKey") ||
+    !page.includes("sponsorCatalogPageCount")) {
+  errors.push("Les offres affichées doivent être recalculées depuis le crédit et le jour de simulation.");
 }

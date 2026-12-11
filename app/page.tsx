@@ -271,6 +271,7 @@ export default function Home() {
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
   const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>(() => Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
   const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
+  const [sponsorCatalogPage, setSponsorCatalogPage] = useState(0);
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
@@ -533,6 +534,18 @@ export default function Home() {
   const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
   const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
   const availableSponsorGifts = simulation && mentorDistrict !== null ? getAvailableSponsorGifts(simulation, mentorDistrict) : [];
+  const sponsorCatalogPageCount = Math.max(1, Math.ceil(availableSponsorGifts.length / SPONSOR_HARDWARE_SLOT_COUNT));
+  const sponsorAvailabilityKey = [
+    simulation?.id ?? "no-game",
+    simulation?.day ?? 0,
+    mentorDistrict ?? "no-mentor",
+    availableSponsorGifts.map((gift) => gift.id).join(",")
+  ].join(":");
+  useEffect(() => {
+    setSponsorCatalogPage(0);
+    setActiveSponsorSlot(0);
+    setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
+  }, [sponsorAvailabilityKey]);
   const activeSponsorGiftId = sponsorPackageSlots[activeSponsorSlot] ?? null;
   const selectedSponsorGift = activeSponsorGiftId ? getSponsorGift(activeSponsorGiftId) : undefined;
   const selectedSponsorGiftAvailable = Boolean(selectedSponsorGift && availableSponsorGifts.some((gift) => gift.id === selectedSponsorGift.id));
@@ -1350,7 +1363,15 @@ export default function Home() {
       );
       return;
     }
-    setSponsorPackageSlots((current) => current.map((existing, index) => index === safeSlot ? gift.id : existing));
+    setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, (_, index) => index === safeSlot ? gift.id : null));
+  }
+
+  function changeSponsorCatalogPage(nextPage: number) {
+    const safePage = Math.max(0, Math.min(sponsorCatalogPageCount - 1, nextPage));
+    if (safePage === sponsorCatalogPage) return;
+    setSponsorCatalogPage(safePage);
+    setActiveSponsorSlot(0);
+    setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
   }
 
   async function chooseMentorDistrict(value: string) {
@@ -1402,14 +1423,14 @@ export default function Home() {
           p_payload: { tribute_id: tributeId, gift_id: preparedGift.id }
         });
         if (error) throw error;
-        setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId));
+        setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
         setNotice("Demande de parachute transmise à l'organisateur. Livraison après validation des fonds.");
         return;
       }
       if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas envoyer de sponsors.");
       const nextSimulation = sendSponsorGift(simulation, target, preparedGift.id, mentorDistrict, simulationParticipants);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
-      setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId));
+      setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
       playParachuteSound();
       setNotice("Parachute argenté envoyé à " + target.name + " : " + preparedGift.name + ".");
     } catch (error) {
@@ -1918,6 +1939,8 @@ export default function Home() {
             activeSlot={activeSponsorSlot}
             availableGifts={hasSponsorSimulation ? availableSponsorGifts : []}
             day={simulation?.day ?? 1}
+            catalogPage={sponsorCatalogPage}
+            catalogPageCount={sponsorCatalogPageCount}
             gameActive={hasSponsorSimulation && simulation?.status === "running" && mentorDistrict !== null}
             disabled={
               !hasSponsorSimulation ||
@@ -1929,6 +1952,7 @@ export default function Home() {
               multiplayerSession?.role === "spectateur"
             }
             onActivateSlot={activateSponsorSlot}
+            onCatalogPageChange={changeSponsorCatalogPage}
           />
         )}
         appearanceStyle={appearanceStyle}
