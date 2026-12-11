@@ -1,3 +1,4 @@
+import { normalizeCustomEvents } from "./custom-events.ts";
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
 

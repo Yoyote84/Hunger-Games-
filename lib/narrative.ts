@@ -19,7 +19,7 @@ import { advanceArenaWeather, generateArena } from "./arena.ts";
 import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
 import { normalizeCustomEvents } from "./custom-events.ts";
 import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "./tribute-state.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
 
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
@@ -603,16 +603,20 @@ export function advanceSimulation(
     if (definition.effect === "alliance" && living.length <= 5) weight *= 0.55;
     return weight;
   });
-  const actors = actorCandidates(selected, current, living, tributes);
-  const actor = weightedPick(actors, random, (entry) => {
+  const actors = actorCandidates(selected, current, living, tributes).filter((entry) => {
+    if (!selected.conditions) return true;
+    const person = tributes.find((item) => item.id === entry.tributeId);
+    return person ? matchesCustomConditions(selected.conditions, current, entry, person, living) : false;
+  });
+  const actor = weightedPick(actors, rng, (entry) => {
     if (!selected.actorStat) return 1;
-    const tribute = tributes.find((item) => item.id === entry.tributeId);
-    return Math.min(10, (tribute?.stats[selected.actorStat] ?? 5) + getSponsorStatBonus(entry.sponsorItems, selected.actorStat)) + 1;
+    const person = tributes.find((item) => item.id === entry.tributeId) ?? current.participantTributes[0];
+    return Math.min(10, getEffectiveStat(person, entry, selected.actorStat) +
+      getEquippedSponsorStatBonus(entry, selected.actorStat)) + 1;
   });
   const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, rng)
     : undefined;
-  const actorBefore = current.roster.find((entry) => entry.tributeId === actor.tributeId);
   const availableResources = current.arena.resources;
   const acquiredResource = selected.effect === "ressource"
     ? selected.resourceId
@@ -657,18 +661,24 @@ export function advanceSimulation(
     alliances = [...alliances, { memberIds: pair, formedAtSequence: current.sequence + 1 }];
     outcome = "alliance";
   } else if (selected.effect === "blessure" && targetEntry) {
-    targetEntry.condition = "blesse";
+    Object.assign(targetEntry, addWound(
+      targetEntry,
+      stableSimulationId(current.randomSeed ?? 1, "wound:" + (current.sequence + 1)),
+      rng
+    ));
     outcome = "blessure";
   } else if (selected.effect === "soin" && actorEntry) {
-    actorEntry.condition = "indemne";
+    Object.assign(actorEntry, healWounds(actorEntry, 1, 10));
     outcome = "soin";
   } else if (selected.effect === "ressource" && actorEntry && acquiredResource) {
-    actorEntry.resources = [...actorEntry.resources, acquiredResource.id];
+    Object.assign(actorEntry, addInventoryItem(
+      actorEntry, acquiredResource.id, acquiredResource.label, 1,
+      selected.resourceId ? "custom" : "arena", current.sequence + 1
+    ));
     resourceId = acquiredResource.id;
     outcome = "ressource";
   } else if (selected.effect === "cadeau" && actorEntry && acquiredGift) {
-    actorEntry.sponsorItems = [...actorEntry.sponsorItems, acquiredGift.id].slice(-100);
-    if (acquiredGift.effect === "soin") actorEntry.condition = "indemne";
+    Object.assign(actorEntry, addInventoryItem(actorEntry, acquiredGift.id, acquiredGift.name, 1, "sponsor", current.sequence + 1));
     outcome = "cadeau_sponsor";
   } else if (selected.effect === "catastrophe" && catastropheVictims.length > 0) {
     let causedInjury = false;
@@ -676,14 +686,18 @@ export function advanceSimulation(
       const victimEntry = roster.find((entry) => entry.tributeId === victim.tributeId);
       if (!victimEntry || !victimEntry.alive) continue;
       const tribute = tributes.find((entry) => entry.id === victim.tributeId);
-      const survival = tribute?.stats.survie ?? 5;
+      const survival = tribute ? getEffectiveStat(tribute, victimEntry, "survie") : 5;
       const fatalRisk = (victimEntry.condition === "blesse" ? 0.34 : 0.06) +
         Math.max(0, 4 - survival) * 0.035 + (selected.catastrophe === "mutts" ? 0.12 : 0);
-      if (!eliminatedTributeId && safeRandom(random) < fatalRisk) {
+      if (!eliminatedTributeId && safeRandom(rng) < fatalRisk) {
         victimEntry.alive = false;
         eliminatedTributeId = victim.tributeId;
       } else {
-        victimEntry.condition = "blesse";
+        Object.assign(victimEntry, addWound(
+          victimEntry,
+          stableSimulationId(current.randomSeed ?? 1, "catastrophe-wound:" + (current.sequence + 1) + ":" + victim.tributeId),
+          rng
+        ));
         causedInjury = true;
       }
     }
@@ -718,7 +732,12 @@ export function advanceSimulation(
     ...(resourceId ? { resourceId } : {}),
     ...(selectedHazard ? { hazardId: selectedHazard.id } : {}),
     ...(acquiredGift ? { giftId: acquiredGift.id, giftCost: 0, sponsorName: "Mécènes du Capitole" } : {}),
-    createdAt: now.toISOString()
+    createdAt: now.toISOString(),
+    consequences: [
+      ...(outcome === "blessure" ? ["Une blessure et ses effets durables sont enregistrés."] : []),
+      ...(resourceId ? ["Inventaire : +" + (acquiredResource?.label ?? resourceId) + " (poids pris en compte)."] : []),
+      ...(acquiredGift ? ["Colis reçu et conservé ; aucune utilisation automatique."] : [])
+    ]
   };
 
   const afterEvent: SimulationState = {
@@ -726,7 +745,10 @@ export function advanceSimulation(
     sequence: current.sequence + 1,
     phaseEventCount: current.phaseEventCount + 1,
     updatedAt: now.toISOString(),
-    roster,
+    roster: roster.map((entry) => {
+      const tribute = tributes.find((person) => person.id === entry.tributeId);
+      return tribute ? advanceTributeNeeds(entry, tribute, current.phase, current.arena.weather) : entry;
+    }),
     alliances,
     sponsorship: acquiredGift
       ? {
@@ -743,14 +765,15 @@ export function advanceSimulation(
           }]
         }
       : current.sponsorship,
-    events: [...current.events, event]
+    events: [...current.events, event],
+    randomCursor: stream?.cursor ?? current.randomCursor ?? 0
   };
   const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
   if (nextState.status === "running" && nextState.day > current.day) {
     const fundedState = nextState.origin === "multijoueur"
       ? nextState
       : applyDailySponsorFunding(nextState, tributes, nextState.day);
-    return { ...fundedState, arena: advanceArenaWeather(fundedState.arena, fundedState.day, random) };
+    return { ...fundedState, arena: advanceArenaWeather(fundedState.arena, fundedState.day, rng) };
   }
   return nextState;
 }

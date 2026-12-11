@@ -1,4 +1,4 @@
-import type { SimulationState, SimulatedTribute, Tribute } from "./model.ts";
+import type { EquipmentLoadout, SimulationState, SimulatedTribute, Tribute } from "./model.ts";
 import { getItemProfile, healWounds } from "./tribute-state.ts";
 
 function assertMentorAuthority(
@@ -96,7 +96,12 @@ export function equipMentorInventoryItem(
   if (!stack || stack.quantity < 1) throw new Error("Cet objet n'est pas présent dans l'inventaire.");
   const slot = getItemProfile(itemId, stack.label).equipmentSlot;
   if (!slot) throw new Error("Cet objet ne peut pas être équipé.");
-  const equipment = { ...(simulated.equipment ?? {}), toolItemIds: [...(simulated.equipment?.toolItemIds ?? [])] };
+  const equipment: EquipmentLoadout = {
+    backpackItemId: simulated.equipment?.backpackItemId ?? null,
+    weaponItemId: simulated.equipment?.weaponItemId ?? null,
+    protectionItemId: simulated.equipment?.protectionItemId ?? null,
+    toolItemIds: [...(simulated.equipment?.toolItemIds ?? [])]
+  };
   if (slot === "toolItemIds") {
     if (!equipment.toolItemIds.includes(itemId)) equipment.toolItemIds.push(itemId);
   } else {
