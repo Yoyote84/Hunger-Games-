@@ -28,6 +28,8 @@ jobs:
         run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
         run: npm run test:narrative
+      - name: Tester les systèmes avancés du moteur (graine, inventaire, besoins, événements, archives)
+        run: npm run test:advanced
       - name: Tester la reprise du direct Solo après extinction
         run: npm run test:offline-progress
       - name: Tester les identités des douze districts

@@ -264,7 +264,7 @@ function actorCandidates(definition: EventDefinition, state: SimulationState, li
   if (definition.effect === "cadeau") {
     return living.filter((entry) => {
       const district = tributes.find((tribute) => tribute.id === entry.tributeId)?.district;
-      return district !== undefined && district !== state.mentorDistrict && entry.sponsorItems.length < 8;
+      return district !== undefined && district !== state.mentorDistrict;
     });
   }
   if (definition.effect === "ressource") return [...living];

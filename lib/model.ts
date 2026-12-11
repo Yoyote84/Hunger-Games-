@@ -795,6 +795,7 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     sequence: Number.isFinite(entry.sequence) ? Math.max(1, Math.floor(Number(entry.sequence))) : 1,
     participantIds: Array.isArray(entry.participantIds) ? entry.participantIds.filter((id): id is string => typeof id === "string" && knownIds.has(id)) : [],
     outcome: (["neutre", "elimination", "alliance", "blessure", "soin", "ressource", "cadeau_sponsor"] as const).includes(entry.outcome) ? entry.outcome : "neutre",
+    ...(Array.isArray(entry.consequences) ? { consequences: entry.consequences.filter((item): item is string => typeof item === "string").slice(0, 20).map((item) => item.slice(0, 240)) } : {}),
     ...(typeof entry.eliminatedTributeId === "string" && knownIds.has(entry.eliminatedTributeId) ? { eliminatedTributeId: entry.eliminatedTributeId } : {}),
     ...(typeof entry.resourceId === "string" ? { resourceId: entry.resourceId.slice(0, 80) } : {}),
     ...(typeof entry.hazardId === "string" ? { hazardId: entry.hazardId.slice(0, 80) } : {}),
