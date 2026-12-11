@@ -1470,28 +1470,37 @@ if (!mobileStyles.includes("max(160px, min(") ||
   errors.push("L'édition Mobile doit garder un écran dimensionné et bloquer toute interface de jeu en paysage.");
 }
 
-/* Android : tube 4:3 à largeur plafonnée, densité PC et commandes tactiles. */
+/* Android : tube 4:3 dans le boîtier, sans agrandissement horizontal, toutes les sélections tactiles. */
 for (const token of [
-  "calc((min(100vw, 540px) - 28px) * .75)",
-  "aspect-ratio: 4 / 3",
-  "font-size: 12px",
-  "zoom: 0.85",
-  "width: 117.647%",
-  "font-size: 15px !important",
+  "calc((min(100vw, 540px) - 58px - env(safe-area-inset-left) - env(safe-area-inset-right)) * .75)",
+  ".panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware",
+  "grid-template-rows: var(--terminal-display-height) auto var(--terminal-base-height)",
+  "max-width: 100% !important",
+  "width: 100% !important",
+  "font-size: 12px !important",
   "min-height: 54px !important",
   "touch-action: manipulation",
-  ".hunger-games-workspace-nav",
+  ".panem-sponsor-mini-screen",
   ".panem-computer-sidecar",
-  ".panem-computer-base"
+  ".panem-computer-base",
+  ".modal-backdrop",
+  "input[type=\"checkbox\"]",
+  "input[type=\"range\"]",
+  ".switch input"
 ]) {
   if (!mobileStyles.includes(token)) {
-    errors.push("Le terminal Android doit reprendre le format 4:3 du PC, une typographie compacte et une navigation tactile complète : " + token + ".");
+    errors.push("Le terminal Android doit conserver sa vitre 4:3 dans le boîtier et rendre ses sélections tactiles : " + token + ".");
   }
 }
+if (mobileStyles.includes("zoom: 0.85") ||
+    mobileStyles.includes("width: 117.647%") ||
+    mobileStyles.includes("button:not(.panem-sponsor-mini-screen)")) {
+  errors.push("Aucun zoom ou élargissement artificiel ne doit sortir le contenu du tube, et les mini-écrans sponsors ne doivent pas être exclus du tactile.");
+}
 if (!mobileStyles.includes("font-size: 16px !important") ||
-    !mobileStyles.includes(".modal-backdrop") ||
-    !mobileStyles.includes(".panem-computer-controls button")) {
-  errors.push("Les champs, fenêtres et commandes physiques doivent rester directement utilisables au toucher.");
+    !mobileStyles.includes("min-height: 48px !important") ||
+    !mobileStyles.includes("overflow-y: visible !important")) {
+  errors.push("Les champs, fenêtres, commandes et panneaux latéraux doivent rester accessibles sur téléphone.");
 }
 
 /* Toutes les rubriques passent par la même coque Panem, sans écran alternatif. */
