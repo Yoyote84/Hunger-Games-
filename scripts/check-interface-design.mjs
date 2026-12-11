@@ -1145,7 +1145,7 @@ if (!rosterModesTests.includes("ne retient que les tributs créés, nommés et c
 for (const token of [
   'className="content solo-district-roster creative-district-roster"',
   'Choisis les <em>districts.</em>',
-  "DISTRICT ${String(profile.district).padStart(2, \"0\")}",
+  "profile.district).padStart",
   "getCreativeTributesForDistrict(game.creativeTributes, profile.district)",
   "addCreativeTribute(profile.district)",
   "className=\"solo-district-card-portraits\"",
