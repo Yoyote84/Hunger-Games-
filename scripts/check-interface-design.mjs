@@ -943,12 +943,14 @@ if (!page.includes("function openHungerGamesProgram() {") ||
 const computerPower = readFileSync("lib/computer-power.ts", "utf8");
 if (!computerPower.includes('simulation?.origin === "solo" && simulation.status === "running"') ||
     !computerPower.includes("return isLiveSoloSimulation(simulation)") ||
+    !computerPower.includes("return isLiveSoloSimulation(simulation) || introEnabled") ||
     !page.includes("shouldReturnToHomeAfterPowerOff(gameRef.current.simulation)") ||
     !page.includes("getHungerGamesProgramDestination(gameRef.current.simulation)") ||
+    !page.includes("shouldRunComputerStartupIntro(gameRef.current.simulation, introEnabled)") ||
     !page.includes('activeTabRef.current = "home"') ||
     !page.includes('setActiveTab("home")') ||
     !page.includes('catchUpSoloSimulationAfterShutdown(restoredWithBiographies).game')) {
-  errors.push("Le bouton marche/arrêt doit revenir à l’accueil et reprendre uniquement une partie Solo en cours.");
+  errors.push("Le bouton marche/arrêt doit reprendre uniquement une partie Solo en cours et relancer son introduction complète.");
 }
 
 const soloProgressionStart = page.indexOf("const activeSimulation = game.simulation;");
