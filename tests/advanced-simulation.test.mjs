@@ -169,3 +169,19 @@ test("les anciennes sauvegardes convertissent les objets en piles pondérées sa
   assert.equal(inventory.find((item) => item.itemId === "burn_ointment")?.quantity, 1);
   assert.equal(inventory.find((item) => item.itemId === "burn_ointment")?.category, "medecine");
 });
+test("les 29 traits du registre ont tous un effet réel sur au moins une aptitude", () => {
+  const traitNames = [
+    "Observateur", "Prudent", "Loyal", "Méfiant", "Inventif", "Patient", "Impulsif",
+    "Solidaire", "Discret", "Déterminé", "Rêveur", "Méthodique", "Protecteur", "Curieux",
+    "Rusé", "Courageux", "Réservé", "Persévérant", "Charismatique", "Indépendant",
+    "Empathique", "Stratège", "Farouche", "Ingénieux", "Calme", "Fier", "Adaptable",
+    "Obstiné", "Diplomate"
+  ];
+  const stats = ["force", "agilite", "intelligence", "survie", "charisme", "discretion"];
+  const template = makeTributes()[0];
+  for (const trait of traitNames) {
+    const tribute = { ...template, traits: [trait] };
+    assert.ok(stats.some((stat) => getEffectiveStat(tribute, createInitialSimulatedTribute(tribute.id), stat) !== tribute.stats[stat]),
+      `Le trait ${trait} n'influence aucune aptitude.`);
+  }
+});

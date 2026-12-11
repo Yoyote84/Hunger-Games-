@@ -89,14 +89,14 @@ const ITEM_PROFILES: Record<string, ItemProfile> = {
   pudding: { category: "nourriture", weightKg: 0.2 },
   chocolate: { category: "nourriture", weightKg: 0.08 },
   milk_carafe: { category: "nourriture", weightKg: 1.2 },
-  glass_goblet: { category: "outil", weightKg: 0.35 },
+  glass_goblet: { category: "outil", weightKg: 0.35, equipmentSlot: "toolItemIds" },
   burn_ointment: { category: "medecine", weightKg: 0.15 },
   fog_ointment: { category: "protection", weightKg: 0.18 },
   sleep_syrup: { category: "medecine", weightKg: 0.25 },
-  spile: { category: "outil", weightKg: 0.15 },
-  wire_coil: { category: "outil", weightKg: 0.45 },
-  matches: { category: "outil", weightKg: 0.08 },
-  binoculars: { category: "outil", weightKg: 0.65 },
+  spile: { category: "outil", weightKg: 0.15, equipmentSlot: "toolItemIds" },
+  wire_coil: { category: "outil", weightKg: 0.45, equipmentSlot: "toolItemIds" },
+  matches: { category: "outil", weightKg: 0.08, equipmentSlot: "toolItemIds" },
+  binoculars: { category: "outil", weightKg: 0.65, equipmentSlot: "toolItemIds" },
   knife: { category: "arme", weightKg: 0.35, equipmentSlot: "weaponItemId" },
   golden_trident: { category: "arme", weightKg: 1.4, equipmentSlot: "weaponItemId" },
   backpack: { category: "equipement", weightKg: 0.9, equipmentSlot: "backpackItemId", capacityBonusKg: 5 }
@@ -238,12 +238,19 @@ const TRAIT_STAT_BONUSES: Record<string, Partial<Record<StatKey, number>>> = {
   ingenieux: { intelligence: 1, survie: 1 },
   calme: { discretion: 1, survie: 1 },
   adaptable: { survie: 1, agilite: 1 },
-  diplomate: { charisme: 2 }
+  diplomate: { charisme: 2 },
+  mefiant: { intelligence: 1, discretion: 2, charisme: -1 },
+  reveur: { intelligence: 1, charisme: 1, discretion: -1 },
+  reserve: { discretion: 2, charisme: -1 },
+  independant: { survie: 1, force: 1 },
+  farouche: { force: 1, agilite: 1, charisme: -1 },
+  fier: { charisme: 1, force: 1, discretion: -1 },
+  obstine: { force: 1, survie: 2, agilite: -1 }
 };
 
 export function getTraitStatBonus(tribute: Tribute, stat: StatKey): number {
-  return Math.min(3, tribute.traits.reduce((total, trait) =>
-    total + (TRAIT_STAT_BONUSES[normalized(trait)]?.[stat] ?? 0), 0));
+  return Math.max(-3, Math.min(3, tribute.traits.reduce((total, trait) =>
+    total + (TRAIT_STAT_BONUSES[normalized(trait)]?.[stat] ?? 0), 0)));
 }
 
 export function getEffectiveStat(tribute: Tribute, simulated: SimulatedTribute, stat: StatKey): number {

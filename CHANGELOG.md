@@ -12,7 +12,7 @@
 - Migration des anciennes sauvegardes vers les nouveaux états sans supprimer les objets historiques.
 - Ajout d'une suite de tests avancés et intégration dans GitHub Actions.
 - PC Panem préservé : aucun fichier de son interface, de ses composants ni de ses styles n'est modifié.
-- Statut : PR #17 en validation CI ; les essais navigateur et la publication de production sont encore à confirmer.
+- Statut : PR #17 fusionnée dans main ; CI #48854225367 intégralement verte ; Cloudflare Pages déploiement 8fb5c248 réussi. Les essais navigateur et appareils réels restent à effectuer.
 
 ## 2026-12-09 — Palmarès et vérifications finales de l'étape 6
 

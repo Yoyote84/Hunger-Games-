@@ -61,6 +61,10 @@ export function useMentorInventoryItem(
   if (profile.category === "eau") {
     needs.thirst = Math.max(0, needs.thirst - 42);
     used = true;
+  } else if (itemId === "sleep_syrup") {
+    needs.fatigue = Math.max(0, needs.fatigue - 38);
+    needs.morale = Math.min(100, needs.morale + 3);
+    used = true;
   } else if (profile.category === "nourriture") {
     needs.hunger = Math.max(0, needs.hunger - 34);
     needs.morale = Math.min(100, needs.morale + 4);

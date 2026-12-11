@@ -43,7 +43,7 @@ Architecture, interface, navigation, configuration et base technique.
 - 12 districts fixes ; chaque tribut choisit un district de 1 à 12 et plusieurs tributs peuvent partager un district
 - Réserve de personnages non sélectionnés conservée
 
-**Statut : moteur étendu dans la branche `refonte/moteur-expiation-deterministe` ; validation CI complète de la PR #17 en cours. Les essais navigateur et l'équilibrage restent requis. La synchronisation entre appareils reste couverte par l'étape 5.**
+**Statut : moteur étendu et publié en version 0.8.0 ; TypeScript, suite de tests complète, contrôle Panem et build de production réussis. Les essais navigateur et l'équilibrage restent requis.**
 
 ## Etape 4/6 — Générateur d'arènes
 - Catalogue de 12 biomes distincts : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée.
@@ -95,7 +95,7 @@ Cette mise à jour conserve entièrement l'interface, le boîtier, l'écran CRT 
 - Archives locales des parties complètes, en complément des archives serveur du multijoueur.
 - Code adapté sous licence MIT pour Mulberry32/FNV-1a, avec attribution dans THIRD_PARTY_NOTICES.md.
 
-**Statut : PR #17 en validation CI ; aucune publication de production n'est déclarée avant fusion et vérification Cloudflare.**
+**Statut : PR #17 fusionnée ; version 0.8.0 publiée sur Cloudflare Pages. PC Panem n'a subi aucune modification visuelle ou de style.**
 
 ## Direction artistique — interface globale
 

@@ -2,13 +2,13 @@
 
 Dernière mise à jour : 11 décembre 2026
 
-Version applicative proposée : 0.8.0 (PR #17, en attente de validation CI et déploiement). Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
+Version applicative actuelle : 0.8.0, publiée en production sur Cloudflare Pages. Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
 
 ## 1. Etape actuelle
 
 **Étape actuelle : 6/6 — Finalisation.** Les étapes 1 à 5 sont implémentées à différents degrés, mais les validations réelles sur navigateur et à deux appareils restent à effectuer. L'étape 5 ne sera pas déclarée terminée avant ce test.
 
-La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier commit vérifié : `69774ac55293ce2764790b7c4fc5f3952b3a3729`. GitHub Actions de la PR et post-fusion : TypeScript, contrôles d'interface, tests narratifs, Solo, districts, rosters, multijoueur, finalisation/SQL, build Next.js et contrôle des assets Cloudflare réussis. Cloudflare Pages confirme la publication en production de ce commit. Les tests visuels et fonctionnels sur appareils réels restent à effectuer.
+La branche principale est `main` du dépôt `Yoyote84/Hunger-Games-`. Commit de la grande mise à jour : `590fedf8efed9ae3463a8c29d24cc63c2b23c97a`. GitHub Actions #48854225367 : TypeScript, contrôle de l'interface Panem, tests narratifs et avancés, Solo, districts, rosters, multijoueur, contrats SQL, build Next.js et contrôle des assets réussis. Cloudflare Pages déploiement `8fb5c248-2a6f-4098-a348-b90144108224` : build et publication réussis. Les essais visuels sur appareils réels restent à effectuer.
 
 ## 2. Étapes validées
 
@@ -104,7 +104,7 @@ La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier co
 
 ## 4. Dernière vérification effectuée
 
-- PR #17 : `refonte/moteur-expiation-deterministe`, dernière révision en cours de validation CI.
+- PR #17 fusionnée dans `main` ; version 0.8.0 publiée en production.
 - Fichiers modifiés : `.github/workflows/ci.yml`, `components/HungerGamesApp.tsx` (raccordements de données uniquement), six modules moteur et modèles, documentation/package et tests.
 - La liste GitHub des fichiers modifiés confirme qu'aucun fichier `PC/`, `app/pc/`, `components/panem/` ou `app/interfaces/` n'est touché.
 - Les premiers contrôles TypeScript ont révélé des erreurs ; elles ont été corrigées dans les commits suivants. La validation finale de la dernière révision reste attendue.
@@ -125,7 +125,7 @@ La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier co
 
 ## 5. Prochaine action concrète
 
-Terminer la CI de la PR #17, fusionner uniquement si tous les tests sont verts, vérifier la publication de la branche main sur Cloudflare Pages, puis effectuer les essais navigateur sur mobile/ordinateur. Vérifier aussi l'intégration visuelle de l'inventaire et des commandes du mentor dans les interfaces de jeu sans altérer l'ordinateur Panem.
+Effectuer les essais navigateur sur mobile/ordinateur et à deux appareils. Vérifier l'intégration visuelle de l'inventaire et des commandes du mentor dans les interfaces de jeu sans altérer l'ordinateur Panem.
 
 ## Principes non negociables
 
