@@ -816,6 +816,15 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     roster,
     participantTributes,
     origin: raw.origin === "solo" || raw.origin === "creative" || raw.origin === "multijoueur" ? raw.origin : "multijoueur",
+    mentorDistrict: raw.origin === "multijoueur"
+      ? null
+      : Number.isInteger(raw.mentorDistrict) && Number(raw.mentorDistrict) >= 1 && Number(raw.mentorDistrict) <= 12
+        ? Number(raw.mentorDistrict)
+        : raw.origin === "solo"
+          ? participantTributes.find((tribute) =>
+              Array.isArray(raw.memorialEligibleTributeIds) && raw.memorialEligibleTributeIds.includes(tribute.id)
+            )?.district ?? null
+          : null,
     memorialEligibleTributeIds: Array.isArray(raw.memorialEligibleTributeIds)
       ? raw.memorialEligibleTributeIds.filter((id): id is string => typeof id === "string" && participantTributes.some((tribute) => tribute.id === id)).slice(0, 1)
       : [],
