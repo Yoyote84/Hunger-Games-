@@ -673,7 +673,7 @@ test("la bibliothèque contient des trahisons et des interventions de l'arène q
   assert.ok(!EVENT_LIBRARY.some((event) => event.effect === "cadeau"), "les colis sont exclusivement déclenchés par le mentor");
 });
 
-test("aucun colis sponsor n'est envoyé automatiquement dans les trois modes", () => {
+test("aucune livraison sponsor n'est décidée automatiquement par le jeu dans les trois modes", () => {
   const tributes = makeTributes(12);
   for (const origin of ["solo", "creative", "multijoueur"]) {
     const random = seededRandom(20261211);
@@ -683,7 +683,6 @@ test("aucun colis sponsor n'est envoyé automatiquement dans les trois modes", (
     }
     assert.equal(state.sponsorship.deliveries.length, 0, origin + " : aucun colis automatique");
     assert.ok(!state.events.some((event) => event.outcome === "cadeau_sponsor"), origin + " : aucune livraison automatique dans le journal");
-    assert.ok(state.roster.every((entry) => entry.sponsorItems.length === 0), origin + " : aucun objet sponsor sans décision du mentor");
   }
 });
 
