@@ -642,3 +642,30 @@ test("une nouvelle partie place chaque tribut sur une case de la carte sauvegard
     assert.equal(cell?.passable, true);
   }
 });
+
+
+test("les terrains déclarés infranchissables ne deviennent jamais des passages aléatoires", () => {
+  const obstacles = new Set(["cliff", "deep_water", "crevasse", "lava", "crack", "building", "wall", "pond", "sea", "brine"]);
+  for (const biome of BIOME_LIBRARY) {
+    const map = createArenaTacticalMap(biome.id, 67891);
+    assert.ok(map.cells.filter(cell => obstacles.has(cell.terrain)).every(cell => !cell.passable));
+  }
+});
+
+test("un tribut ne coupe pas un angle entre deux obstacles en diagonale", () => {
+  const width = 20;
+  const height = 12;
+  const cells = Array.from({ length: width * height }, (_, index) => ({
+    x: index % width,
+    y: Math.floor(index / width),
+    terrain: "cliff",
+    elevation: 50,
+    passable: false,
+    movementCost: 9
+  }));
+  const open = (x, y) => { cells[y * width + x] = { x, y, terrain: "path", elevation: 0, passable: true, movementCost: 1 }; };
+  open(0, 0);
+  open(1, 1);
+  const map = { seed: 1, width, height, cells, terrainTypes: ["path", "cliff"] };
+  assert.deepEqual(moveArenaTribute(map, { x: 0, y: 0 }, () => 0), { x: 0, y: 0 });
+});
