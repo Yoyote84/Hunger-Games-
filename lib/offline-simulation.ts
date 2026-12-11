@@ -1,6 +1,7 @@
 import type { GameState } from "./model.ts";
 import { advanceSimulation, getNextEventIntervalSeconds } from "./narrative.ts";
 import { recordEliminationInMemorial } from "./memorial.ts";
+import { archiveCompletedEdition } from "./edition-archive.ts";
 
 export interface OfflineCatchUpResult {
   game: GameState;
@@ -16,7 +17,7 @@ export interface OfflineCatchUpResult {
 export function catchUpSoloSimulationAfterShutdown(
   game: GameState,
   now = new Date(),
-  random: () => number = Math.random,
+  random?: () => number,
   maxTicks = 300
 ): OfflineCatchUpResult {
   const initial = game.simulation;
@@ -54,7 +55,10 @@ export function catchUpSoloSimulationAfterShutdown(
     const nextUpdatedAt = Date.parse(nextSimulation.updatedAt);
     if (!Number.isFinite(nextUpdatedAt) || nextUpdatedAt <= lastUpdate) break;
     lastUpdate = nextUpdatedAt;
-    restored = { ...restored, simulation: nextSimulation, memorial, tributes };
+    const completedEditions = nextSimulation.status === "finished"
+      ? archiveCompletedEdition(restored.completedEditions ?? [], nextSimulation, eventAt)
+      : restored.completedEditions ?? [];
+    restored = { ...restored, simulation: nextSimulation, memorial, tributes, completedEditions };
     ticksAdvanced += 1;
     if (nextSimulation.status !== "running") break;
   }

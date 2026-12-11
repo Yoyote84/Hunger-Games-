@@ -28,7 +28,14 @@ Architecture, interface, navigation, configuration et base technique.
 - Probabilites, eliminations et alliances
 - Jour, nuit, bain de sang, ravitaillement, finale
 - Aucune generation de texte par IA
-- 43 événements préécrits (25 événements initiaux et 18 événements environnementaux), tirés par poids selon phase, aptitudes, biome et météo
+- 69 définitions d'événements préécrits, tirés par poids selon phase, aptitudes effectives, biome, météo, conditions et état des tributs
+- Graine et curseur aléatoires persistés pour un déroulement déterministe et reproductible
+- Besoins individuels persistants : faim, soif, fatigue, santé, moral et exposition
+- Blessures localisées, gravité, douleur, effets statistiques et récupération nocturne
+- Inventaire par tribut sans plafond arbitraire de collecte, quantités empilées, poids par objet, charge et capacité individuelle, surcharge pénalisante mais sans perte d'objets
+- Traits et équipements appliqués aux aptitudes effectives ; objets sponsorisés sans bonus avant équipement et sans utilisation automatique
+- Événements personnalisés conditionnels importables/exportables au format JSON (aucun script arbitraire exécuté)
+- Archives locales d'éditions complètes avec chronologie jour par jour, participants, classements, alliances et sponsors
 - Éliminations, blessures, soins, alliances et chronologie conservée
 - Progression automatique configurable, 15 secondes par défaut (8 à 60), pause/reprise et passage manuel immédiat
 - Son de canon configurable, lu à chaque événement d'élimination via `public/audio/canon/The_Hunger_Games_Canon.mp3`
@@ -36,7 +43,7 @@ Architecture, interface, navigation, configuration et base technique.
 - 12 districts fixes ; chaque tribut choisit un district de 1 à 12 et plusieurs tributs peuvent partager un district
 - Réserve de personnages non sélectionnés conservée
 
-**Statut : moteur intégré ; contrôle TypeScript, 17 tests, build Next.js et première publication réussis sur le commit f38518ce. La validation navigateur reste requise. La synchronisation entre appareils reste à l'étape 5.**
+**Statut : moteur étendu dans la branche `refonte/moteur-expiation-deterministe` ; validation CI complète de la PR #17 en cours. Les essais navigateur et l'équilibrage restent requis. La synchronisation entre appareils reste couverte par l'étape 5.**
 
 ## Etape 4/6 — Générateur d'arènes
 - Catalogue de 12 biomes distincts : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée.
@@ -47,7 +54,7 @@ Architecture, interface, navigation, configuration et base technique.
 - Sauvegarde de l'arène et de l'historique météo dans l'état local de la simulation.
 - Migration des anciennes parties sans arène ni inventaire.
 
-**Statut : générateur et interface intégrés ; TypeScript, 17/17 tests, build Next.js et première publication réussis sur le commit f38518ce. Tests réels sur mobile/ordinateur et équilibrage encore à faire ; l'étape n'est pas déclarée terminée.**
+**Statut : générateur intégré ; le moteur tient désormais compte des besoins, du poids des ressources et des conséquences durables. La validation CI de la refonte est en cours ; essais réels mobile/ordinateur et équilibrage restent à faire.**
 
 ## Etape 5/6 — Multijoueur
 - Connexion invitée anonyme avec Supabase Auth ; liaison à des comptes durables à compléter si souhaitée.
@@ -73,6 +80,22 @@ Architecture, interface, navigation, configuration et base technique.
 
 **Statut : en cours — sauvegarde serveur de la partie active, archive automatique des simulations terminées, historique du salon, validation complète des fiches joueurs et resserrement des droits SQL intégrés. Les tests de navigateur, multi-appareils et l'export hors site restent à effectuer.**
 
+
+## Version 0.8.0 — moteur persistant de L’Expiation
+
+Cette mise à jour conserve entièrement l'interface, le boîtier, l'écran CRT et les styles de l'ordinateur Panem. Seul le moteur et sa structure de données évoluent. Elle ne modifie aucun fichier du PC Panem.
+
+- Générateur pseudo-aléatoire à graine et curseur sauvegardés.
+- Inventaire personnel structuré par objet, provenance, poids et quantité, sans plafond artificiel de collecte ; surcharge conservant tous les objets.
+- Besoins, blessures, gravité, douleur, récupération et effets sur les statistiques.
+- Traits et relations pris en compte dans les choix et les risques.
+- Événements conditionnels et définitions personnalisables en JSON.
+- Commandes moteur de mentor qui contrôlent les objets consommés ou équipés ; chaque action vérifie le district autorisé.
+- Cadeaux automatiques uniquement pour les autres districts en Solo/Créatif, aucun en Multijoueur ; réception sans soin ou bonus automatiques.
+- Archives locales des parties complètes, en complément des archives serveur du multijoueur.
+- Code adapté sous licence MIT pour Mulberry32/FNV-1a, avec attribution dans THIRD_PARTY_NOTICES.md.
+
+**Statut : PR #17 en validation CI ; aucune publication de production n'est déclarée avant fusion et vérification Cloudflare.**
 
 ## Direction artistique — interface globale
 

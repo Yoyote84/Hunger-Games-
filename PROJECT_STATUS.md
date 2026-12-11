@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 11 décembre 2026
 
-Version applicative actuelle : 0.7.2. Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
+Version applicative proposée : 0.8.0 (PR #17, en attente de validation CI et déploiement). Étape actuelle : **6/6 — Finalisation en cours**. Le socle multijoueur est déployé et le projet Supabase est actif. La migration de finalisation `step6_finalization_full_tribute_history_security` a été appliquée : archive serveur des simulations terminées, conservation complète des fiches joueurs, validation des données, droits RLS resserrés et indexation des clés étrangères. L'historique est intégré à l'interface du salon dans le commit applicatif `4ed648a`. Les validations navigateur et multi-appareils restent obligatoires ; aucune étape n'est encore officiellement déclarée terminée.
 
 ## 1. Etape actuelle
 
@@ -37,11 +37,20 @@ La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier co
 - [ ] Validation navigateur complète et tests dédiés des imports/règles
 
 ### Étape 3 — Moteur narratif
-- [x] Bibliothèque d'événements et prologue préécrits, sélection pondérée
-- [x] Éliminations, blessures, soins, alliances et phases de jeu
+- [x] Bibliothèque de 69 définitions d'événements et prologue préécrits, sélection pondérée par phase et état des tributs
+- [x] Graine et curseur pseudo-aléatoires sauvegardés pour reprendre/reproduire une édition
+- [x] Besoins persistants : faim, soif, fatigue, santé, moral et exposition
+- [x] Blessures localisées, gravité, douleur, pénalités sur les aptitudes et récupération
+- [x] Traits appliqués aux statistiques et relations utilisées dans les choix d'événements/cibles
+- [x] Inventaire individuel structuré (quantité, poids, provenance), capacité de portage individualisée et surcharge sans suppression d'objets
+- [x] Cadeaux sponsors reçus dans l'inventaire sans utilisation automatique ; bonus seulement si équipement actif
+- [x] Événements personnalisés importables/exportables en JSON avec conditions validées
+- [x] Commandes moteur du mentor pour utiliser/équiper volontairement un objet, avec contrôle du district
+- [x] Archives locales de simulations terminées, snapshot complet et chronique par jour
 - [x] Progression automatique (15 secondes par défaut, réglable de 8 à 60), pause, reprise et avance manuelle
 - [x] Historique, survivants, vainqueur et état local sauvegardés
 - [x] Son du canon configuré avec le fichier présent dans le dépôt
+- [ ] Intégration de l'inventaire et des actions d'utilisation dans l'interface de jeu existante (à faire sans modifier le PC Panem)
 - [ ] Validation d'une partie complète dans un navigateur et équilibrage après essais
 
 ### Étape 4 — Générateur d'arènes
@@ -95,6 +104,12 @@ La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier co
 
 ## 4. Dernière vérification effectuée
 
+- PR #17 : `refonte/moteur-expiation-deterministe`, dernière révision en cours de validation CI.
+- Fichiers modifiés : `.github/workflows/ci.yml`, `components/HungerGamesApp.tsx` (raccordements de données uniquement), six modules moteur et modèles, documentation/package et tests.
+- La liste GitHub des fichiers modifiés confirme qu'aucun fichier `PC/`, `app/pc/`, `components/panem/` ou `app/interfaces/` n'est touché.
+- Les premiers contrôles TypeScript ont révélé des erreurs ; elles ont été corrigées dans les commits suivants. La validation finale de la dernière révision reste attendue.
+
+
 - Dépôt examiné avant modification ; branche main, puis mise à jour du créateur de personnage multijoueur.
 - Commit e143c6745e5caa39a94562d42320f3217adc38eb : GitHub Actions #83 avec TypeScript, 32/32 tests narratifs et build Next.js réussis ; première publication prête.
 - Commit 9b9f91ad2057dec9d15381938ba26fe79356aa4b : ajout du test de conservation des données du personnage ; GitHub Actions #84 réussie.
@@ -110,7 +125,7 @@ La branche de travail est `main` du dépôt `Yoyote84/Hunger-Games-`. Dernier co
 
 ## 5. Prochaine action concrète
 
-Terminer la CI et le déploiement de l'historique, puis tester le salon sur deux appareils : création d'une fiche complète, synchronisation, fin d'une simulation, apparition de l'archive et restauration après reconnexion.
+Terminer la CI de la PR #17, fusionner uniquement si tous les tests sont verts, vérifier la publication de la branche main sur Cloudflare Pages, puis effectuer les essais navigateur sur mobile/ordinateur. Vérifier aussi l'intégration visuelle de l'inventaire et des commandes du mentor dans les interfaces de jeu sans altérer l'ordinateur Panem.
 
 ## Principes non negociables
 

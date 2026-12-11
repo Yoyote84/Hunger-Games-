@@ -13,6 +13,15 @@ Site web francophone de simulation multijoueur : **L’Expiation**, une édition
 - Plusieurs tributs peuvent provenir du même district.
 - Personnages non sélectionnés conservés en réserve.
 - Arènes aléatoires et météo activée.
+- Moteur pseudo-aléatoire déterministe avec graine et curseur sauvegardés : une édition peut être reprise et reproduite.
+- Besoins persistants par tribut : faim, soif, fatigue, santé, moral et exposition.
+- Blessures localisées, gravité, douleur, effets sur les aptitudes et récupération progressive.
+- Inventaire individuel illimité en quantité, avec objets empilés, poids unitaire, charge totale, capacité propre au tribut et surcharge sans suppression d'objets.
+- Traits, statistiques, relations, alliances, météo et équipement influencent réellement les décisions et risques.
+- Cadeaux reçus conservés dans le sac ; aucun consommable n'est utilisé automatiquement. Les bonus d'équipement sont actifs une fois l'objet équipé.
+- Mentor : décisions explicites pour son propre district ; les cadeaux automatiques restent réservés aux autres districts en solo/créatif et sont absents en multijoueur.
+- Événements conditionnels et événements personnalisés au format JSON, validés avant leur ajout au moteur.
+- Archives d'éditions complètes avec chronologie par jour, participants, résultats, classement, alliances et livraisons sponsors.
 - Mortalite normale et progression controlee par l'organisateur.
 - Narration entierement preecrite.
 - Aucune IA narrative et aucun appel a une API d'IA.
@@ -38,7 +47,7 @@ https://hunger-games-multiplayer.pages.dev
 Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
 ## État réel
-Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.2 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
+Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.8.0 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
 ## Guide de modification manuelle
 
@@ -53,7 +62,7 @@ L’interface utilise une identité fixe : l’ordinateur cathodique de Panem, a
 
 ## Étape 3 — Moteur narratif
 
-La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (15 secondes par défaut, réglables de 8 à 60), avec commandes de pause, reprise et passage manuel immédiat. Le fichier `public/audio/canon/The_Hunger_Games_Canon.mp3` est présent dans le dépôt ; le lecteur le relance à chaque élimination après activation dans la console. La bibliothèque contient 43 textes préécrits ; le moteur tire les événements selon leur phase, leur poids et les statistiques des personnages. Les effets possibles comprennent les éliminations, blessures, soins et alliances. Les rivalités, amitiés, liens familiaux et alliances déclarées dans les fiches influencent les cibles possibles. La chronologie et les états de partie sont sauvegardés localement sur l'appareil utilisé.
+La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (15 secondes par défaut, réglables de 8 à 60), avec commandes de pause, reprise et passage manuel immédiat. Le fichier `public/audio/canon/The_Hunger_Games_Canon.mp3` est présent dans le dépôt ; le lecteur le relance à chaque élimination après activation dans la console. La bibliothèque contient désormais 69 définitions d'événements préécrits. Le moteur tire les événements selon leur phase, leur poids, les aptitudes effectives, les relations, la météo, le biome, les besoins et les blessures. La graine et le curseur du générateur sont sauvegardés : reprendre une édition ne relance pas une nouvelle séquence aléatoire. Les objets trouvés et reçus sont conservés dans l'inventaire personnel du tribut avec quantité, provenance et poids ; une surcharge pénalise ses aptitudes et sa fatigue, mais ne supprime jamais les objets. Les besoins et blessures évoluent à chaque événement et la récupération peut se produire au repos. Les colis sponsors sont reçus, journalisés et ne sont pas utilisés automatiquement. Les éditions locales terminées sont archivées sous forme d'instantanés complets ; les salons multijoueurs disposent en plus de leurs archives serveur. Les événements personnalisés sont validés, importables et exportables dans le format JSON du moteur.
 
 Pour lancer une partie :
 1. Dans **Configuration**, choisir le nombre de tributs (2 à 48). Les 12 districts de Panem restent fixes.
@@ -71,7 +80,7 @@ Le fichier `The_Hunger_Games_Canon.mp3` est déjà présent dans `public/audio/c
 
 Chaque nouvelle partie tire au sort un biome parmi douze : forêt boréale, désert rouge, toundra, marais, champ volcanique, cité en ruines, prairie florale, haute montagne, jungle, littoral rocheux, canyon aride et plaine salée. Chaque biome définit un climat, un nom d'arène, des ressources, des dangers et une météo possible. La météo peut changer au fil des jours si elle est activée dans Configuration.
 
-Des événements préécrits tiennent compte du biome, de la météo et des dangers. Les tributs peuvent découvrir des ressources qui rejoignent leur inventaire, visible dans la console. L'arène et son historique sont enregistrés avec la simulation locale. Cette sauvegarde reste propre à l'appareil actuel jusqu'à l'implémentation du multijoueur à l'étape 5.
+Des événements préécrits tiennent compte du biome, de la météo et des dangers. Les tributs peuvent découvrir des ressources qui rejoignent leur inventaire personnel, avec poids et quantités empilées. L'état de l'arène, les besoins, les blessures et l'historique sont enregistrés avec la simulation locale. Cette sauvegarde reste propre à l'appareil actuel jusqu'à l'implémentation du multijoueur à l'étape 5.
 
 ## Sauvegarde et historique multijoueur
 

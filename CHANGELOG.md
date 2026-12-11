@@ -1,3 +1,19 @@
+## 2026-12-11 — Version 0.8.0 en préparation : moteur persistant de L’Expiation
+
+- Ajout d'un générateur pseudo-aléatoire à graine/cursor persistés (Mulberry32/FNV-1a adapté d'un projet MIT, attribution conservée dans `THIRD_PARTY_NOTICES.md`).
+- Remplacement des listes de ressources simples par un inventaire individuel structuré : objet, quantité, provenance, poids unitaire et capacité de portage calculée pour chaque tribut.
+- La collecte n'est pas bloquée par un plafond arbitraire et la surcharge ne supprime jamais les objets ; elle pénalise la fatigue, l'agilité et la discrétion.
+- Ajout de besoins persistants (faim, soif, fatigue, santé, moral, exposition), blessures localisées, gravité, douleur et récupération nocturne.
+- Traits et état physique influencent les statistiques effectives ; relations et alliances modifient les probabilités et les cibles.
+- Les colis sponsors sont réellement reçus dans l'inventaire, mais ne sont pas utilisés à la livraison ; seuls les objets équipés apportent leurs bonus. La politique de contrôle des districts reste inchangée.
+- Ajout de six événements conditionnels supplémentaires et d'un format d'événements personnalisés JSON validé, importable et exportable sans code exécutable ni IA.
+- Ajout de commandes moteur permettant au mentor de consommer ou équiper volontairement un objet, avec vérification de district.
+- Ajout d'archives locales immuables par édition et de chroniques jour par jour ; les archives serveur multijoueurs existantes restent en place.
+- Migration des anciennes sauvegardes vers les nouveaux états sans supprimer les objets historiques.
+- Ajout d'une suite de tests avancés et intégration dans GitHub Actions.
+- PC Panem préservé : aucun fichier de son interface, de ses composants ni de ses styles n'est modifié.
+- Statut : PR #17 en validation CI ; les essais navigateur et la publication de production sont encore à confirmer.
+
 ## 2026-12-09 — Palmarès et vérifications finales de l'étape 6
 
 - Ajout des statistiques cumulées et du classement des vainqueurs sur les 30 dernières éditions du salon.

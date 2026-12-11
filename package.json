@@ -1,6 +1,6 @@
 {
   "name": "hunger-games-multiplayer",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,7 +12,8 @@
     "test:districts": "node --experimental-strip-types --test tests/districts.test.mjs",
     "test:rosters": "node --experimental-strip-types --test tests/roster-modes.test.mjs",
     "test:multiplayer": "node --test tests/multiplayer.test.mjs",
-    "test:offline-progress": "node --experimental-strip-types --test tests/offline-simulation.test.mjs"
+    "test:offline-progress": "node --experimental-strip-types --test tests/offline-simulation.test.mjs",
+    "test:advanced": "node --experimental-strip-types --test tests/advanced-simulation.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",

@@ -1,4 +1,5 @@
 import { createId } from "./model.ts";
+import { addInventoryItem } from "./tribute-state.ts";
 import type { SimulationEventLog, SimulationState, SponsorDistrictFund, SponsorPresentationState, StatKey, Tribute } from "./model.ts";
 
 export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme";
@@ -400,10 +401,9 @@ export function sendSponsorGift(
     ...current,
     sequence: event.sequence,
     updatedAt: timestamp,
-    roster: current.roster.map((entry) => entry.tributeId !== tribute.id ? entry : {
-      ...entry,
-      condition: gift.effect === "soin" ? "indemne" : entry.condition,
-      sponsorItems: [...entry.sponsorItems, gift.id].slice(-100)
+    roster: current.roster.map((entry) => {
+      if (entry.tributeId !== tribute.id) return entry;
+      return addInventoryItem(entry, gift.id, gift.name, 1, "sponsor", current.sequence + 1);
     }),
     sponsorship: {
       ...current.sponsorship,
@@ -423,4 +423,20 @@ export function sendSponsorGift(
 
 export function getSponsorStatBonus(giftIds: readonly string[], stat: StatKey): number {
   return Math.min(5, giftIds.reduce((total, giftId) => total + (getSponsorGift(giftId)?.statBonus?.[stat] ?? 0), 0));
+}
+
+/** Un colis n'améliore pas un tribut simplement parce qu'il l'a reçu : seuls les objets équipés comptent. */
+export function getEquippedSponsorStatBonus(
+  simulated: SimulationState["roster"][number],
+  stat: StatKey
+): number {
+  const equipment = simulated.equipment;
+  if (!equipment) return 0;
+  const equippedIds = [
+    equipment.backpackItemId,
+    equipment.weaponItemId,
+    equipment.protectionItemId,
+    ...equipment.toolItemIds
+  ].filter((value): value is string => Boolean(value));
+  return getSponsorStatBonus(equippedIds, stat);
 }

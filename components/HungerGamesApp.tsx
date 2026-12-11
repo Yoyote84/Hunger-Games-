@@ -8,6 +8,7 @@ import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
 import { generateCreativeRoster, generateQuickSoloRoster } from "@/lib/tribute-roster";
 import { recordEliminationInMemorial } from "@/lib/memorial";
+import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
@@ -1518,7 +1519,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         throw new Error("Le district mentor et son tribut représentant doivent être confirmés avant le départ.");
       }
       if (!sponsorPresentation) throw new Error("La présentation aux sponsors n’est pas prête.");
-      const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
+      const nextSimulation = startSimulation(participants, new Date(), undefined, game.settings.weather, {
         origin: target.kind,
         mentorDistrict: target.kind === "solo" ? game.tributes[0].district : prepared.mentorDistrict,
         ...(target.kind === "solo" ? { memorialEligibleTributeIds: [game.tributes[0].id] } : {}),
@@ -1591,7 +1592,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       if (participants.length < 2 || participants.length > 48) {
         throw new Error("La partie doit contenir entre 2 et 48 tributs apportés par les joueurs.");
       }
-      const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
+      const nextSimulation = startSimulation(participants, new Date(), undefined, game.settings.weather, { origin: "multijoueur" });
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setArenaGameEntryFade(true);
       setAutoPaused(false);
@@ -1620,7 +1621,13 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   function resetCreativeSimulation() {
     if (!game.creativeSimulation) return;
     if (!window.confirm("Réinitialiser la simulation Créative ? Les personnages enregistrés dans Créatif seront conservés.")) return;
-    setGame((current) => ({ ...current, creativeSimulation: null }));
+    setGame((current) => ({
+      ...current,
+      creativeSimulation: null,
+      completedEditions: current.creativeSimulation?.status === "finished"
+        ? archiveCompletedEdition(current.completedEditions ?? [], current.creativeSimulation)
+        : current.completedEditions ?? []
+    }));
     setCreativeAutoPaused(false);
     navigateTo("creative");
     setNotice("La simulation Créative a été effacée. Le registre Créatif est conservé.");
@@ -1850,7 +1857,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
     if (!game.simulation || game.simulation.status !== "running") return;
     const previousEventCount = game.simulation.events.length;
-    const nextSimulation = advanceSimulation(game.simulation, game.simulation.participantTributes, Math.random, scheduledAt ?? new Date());
+    const nextSimulation = advanceSimulation(game.simulation, game.simulation.participantTributes, undefined, scheduledAt ?? new Date());
     const newestEvent = nextSimulation.events.length > previousEventCount
       ? nextSimulation.events[nextSimulation.events.length - 1]
       : undefined;
@@ -1871,7 +1878,16 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           }
         }
       }
-      return { ...current, simulation: nextSimulation, memorial, tributes, retiredMultiplayerTributeIds };
+      return {
+        ...current,
+        simulation: nextSimulation,
+        memorial,
+        tributes,
+        retiredMultiplayerTributeIds,
+        completedEditions: nextSimulation.status === "finished"
+          ? archiveCompletedEdition(current.completedEditions ?? [], nextSimulation)
+          : current.completedEditions ?? []
+      };
     });
     if (newestEvent?.outcome === "elimination" && newestEvent.eliminatedTributeId) playCannonSound();
     if (nextSimulation.status === "finished") {
@@ -1884,7 +1900,13 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     if (!game.simulation) return;
     if (game.simulation.origin === "solo" && game.simulation.status === "running") return;
     if (!window.confirm("Réinitialiser cette simulation ? Son historique local sera effacé.")) return;
-    setGame((current) => ({ ...current, simulation: null }));
+    setGame((current) => ({
+      ...current,
+      simulation: null,
+      completedEditions: current.simulation?.status === "finished"
+        ? archiveCompletedEdition(current.completedEditions ?? [], current.simulation)
+        : current.completedEditions ?? []
+    }));
     setAutoPaused(false);
     setNotice("La simulation a été réinitialisée. Les fiches de tributs sont conservées.");
   }
