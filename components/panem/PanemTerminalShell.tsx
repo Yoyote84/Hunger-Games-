@@ -105,9 +105,9 @@ export default function PanemTerminalShell({
           <button type="button" className="panem-computer-control panem-computer-control--monitor"
             onClick={() => onToggleGameMonitor(gameMonitorView === "live" ? null : "live")}
             aria-pressed={gameMonitorView === "live"} disabled={!computerPoweredOn}
-            aria-label="Afficher la carte et le journal des Jeux en direct">
+            aria-label="Afficher la Liaison Instantanée Nationale : carte, journal et conversations">
             <span className="panem-computer-control-lamp" aria-hidden="true" />
-            <strong>LIVE</strong>
+            <strong>LIN</strong>
           </button>
           <button type="button" className="panem-computer-control panem-computer-control--power"
             onClick={onPowerToggle} aria-pressed={computerPoweredOn}
