@@ -432,6 +432,24 @@ export default function Home() {
       setTransferTargetDistrict("");
       return;
     }
+    if (game.simulation.origin === "solo") {
+      const personalTributeId = game.simulation.memorialEligibleTributeIds[0];
+      const personalTribute = game.tributes.find((tribute) => tribute.id === personalTributeId)
+        ?? game.simulation.participantTributes.find((tribute) => tribute.id === personalTributeId)
+        ?? game.tributes[0];
+      const district = personalTribute?.district;
+      const represented = game.simulation.participantTributes.some((tribute) =>
+        tribute.district === district && game.simulation?.roster.some((entry) => entry.tributeId === tribute.id)
+      );
+      const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented;
+      setMentorDistrict(validDistrict ? district : null);
+      if (validDistrict && game.simulation.sponsorship.legacyReserve) {
+        setGame((current) => current.simulation
+          ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
+          : current);
+      }
+      return;
+    }
     try {
       const stored = window.localStorage.getItem("hunger-games-mentor-district:" + game.simulation.id);
       const district = stored ? Number(stored) : NaN;
@@ -1507,7 +1525,9 @@ export default function Home() {
     }
     const preparedGift = selectedSponsorGift;
     if (mentorDistrict === null || !preparedGift || !selectedSponsorGiftAvailable) {
-      setNotice("Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
+      setNotice(simulation.origin === "solo"
+        ? "Le district de ton tribut n’est pas disponible ou le colis n’est pas prêt."
+        : "Choisis ton district mentor puis touche l’un des huit écrans pour sélectionner son colis.");
       return;
     }
     const target = simulationParticipants.find((tribute) => tribute.id === tributeId);
@@ -2786,8 +2806,8 @@ export default function Home() {
                     <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
                     <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
                   </div>
-                  <p className="sponsor-drop-instructions">Un seul district de mentor par partie.</p>
-                  {mentorDistrict === null ? (
+                  <p className="sponsor-drop-instructions">{simulation.origin === "solo" ? "Le district mentor suit automatiquement le district de ton tribut." : "Un seul district de mentor par partie."}</p>
+                  {mentorDistrict === null && simulation.origin !== "solo" ? (
                     <div className="sponsor-district-choice">
                       <label htmlFor="mentor-district-choice">DISTRICT MENTOR</label>
                       <select id="mentor-district-choice" value="" onChange={(event) => void chooseMentorDistrict(event.target.value)}>
@@ -2796,8 +2816,10 @@ export default function Home() {
                       </select>
                       <small>Choix définitif.</small>
                     </div>
-                  ) : (
+                  ) : mentorDistrict !== null ? (
                     <div className="sponsor-mentor-lock"><span>DISTRICT</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Éliminé" : mentorLivingCount + " vivant(s)"}</small></div>
+                  ) : (
+                    <div className="sponsor-district-choice"><small>Le district du tribut personnel n’est pas disponible dans cette simulation.</small></div>
                   )}
 
                   {mentorDistrict !== null && (
