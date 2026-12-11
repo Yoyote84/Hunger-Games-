@@ -367,7 +367,7 @@ if (!terminalGameStyles.includes("object-fit: cover !important") ||
     terminalGameStyles.includes("object-fit: contain !important") ||
     !terminalGameStyles.includes(".intro-screen.crt-intro .crt-broadcast-video") ||
     !terminalGameStyles.includes(".panem-terminal-station .archive-film-video") ||
-    !terminalGameStyles.includes(".panem-terminal-station .arena-opening-video") ||
+    !arenaStyles.includes(".arena-opening-landscape-still") ||
     !terminalGameStyles.includes(".panem-terminal-station .national-switchboard-static")) {
   errors.push("Toutes les vidéos doivent tenir dans leur fenêtre sans recadrage.");
 }
