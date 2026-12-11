@@ -2280,3 +2280,226 @@
   background:repeating-linear-gradient(0deg,rgba(240,245,222,.055) 0 1px,transparent 1px 4px);
   opacity:.22;
 }
+
+
+/* Carte tactique de l'arène : lecture topographique, points de terrain et marqueurs mobiles. */
+.arena-broadcast-tactical-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid rgba(183, 151, 100, .55);
+  background: linear-gradient(145deg, rgba(14, 30, 32, .98), rgba(7, 18, 19, .98));
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .28), 0 12px 32px rgba(0, 0, 0, .2);
+}
+.arena-tactical-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 15px;
+  border-bottom: 1px solid rgba(183, 151, 100, .35);
+  background: rgba(5, 15, 17, .72);
+  color: #e2d4b8;
+  font: 700 10px/1.45 "Courier New", monospace;
+  letter-spacing: .12em;
+}
+.arena-tactical-heading > div:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.arena-tactical-heading > div:first-child span {
+  color: #b7c8a2;
+  font-size: 8px;
+}
+.arena-tactical-heading > div:first-child strong {
+  overflow: hidden;
+  color: #f0dfbd;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arena-tactical-live-count {
+  display: grid;
+  grid-template-columns: 7px auto;
+  align-items: center;
+  gap: 2px 7px;
+  flex: 0 0 auto;
+}
+.arena-tactical-live-count i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d3b56c;
+  box-shadow: 0 0 9px rgba(211, 181, 108, .8);
+}
+.arena-tactical-live-count b {
+  color: #f0d7a2;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.arena-tactical-live-count small {
+  grid-column: 2;
+  color: #b7c8a2;
+  font-size: 7px;
+  white-space: nowrap;
+}
+.arena-tactical-surface {
+  min-width: 0;
+  min-height: 220px;
+  overflow: hidden;
+  background: #172b24;
+}
+.arena-tactical-surface svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+}
+.arena-tactical-landmark circle {
+  fill: rgba(12, 24, 21, .86);
+  stroke: #e0d0a6;
+  stroke-width: 2;
+}
+.arena-tactical-landmark path {
+  stroke: #e0d0a6;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+.arena-tactical-landmark-symbol {
+  fill: #f0d9a5;
+  font: 700 14px "Courier New", monospace;
+}
+.arena-tactical-landmark-label {
+  fill: #eee2c3;
+  paint-order: stroke;
+  stroke: rgba(9, 20, 17, .9);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  font: 700 10px "Courier New", monospace;
+  letter-spacing: 1px;
+}
+.arena-tactical-landmark.is-danger circle {
+  stroke: #d77b61;
+  fill: rgba(55, 24, 19, .9);
+}
+.arena-tactical-landmark.is-danger .arena-tactical-landmark-symbol,
+.arena-tactical-landmark.is-danger .arena-tactical-landmark-label {
+  fill: #f0a089;
+}
+.arena-tactical-cornucopia circle {
+  fill: rgba(11, 18, 16, .5);
+  stroke: #d7bd80;
+  stroke-width: 2.2;
+  stroke-dasharray: 7 6;
+}
+.arena-tactical-cornucopia circle + circle {
+  stroke-dasharray: none;
+  stroke-opacity: .55;
+}
+.arena-tactical-cornucopia path {
+  fill: none;
+  stroke: #f0d29a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arena-tactical-cornucopia text {
+  fill: #f3dfb2;
+  paint-order: stroke;
+  stroke: rgba(7, 16, 15, .95);
+  stroke-width: 5px;
+  font: 700 12px "Courier New", monospace;
+  letter-spacing: 3px;
+}
+.arena-tactical-tribute {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 1.65s cubic-bezier(.18, .72, .24, 1), opacity .25s ease;
+}
+.arena-tactical-tribute-halo {
+  fill: rgba(190, 210, 165, .16);
+  stroke: rgba(205, 220, 178, .78);
+  stroke-width: 1.4;
+}
+.arena-tactical-tribute-shape {
+  fill: #7f9b72;
+  stroke: #d9e3bd;
+  stroke-width: 2;
+}
+.arena-tactical-tribute text {
+  fill: #08130e;
+  font: 700 8px "Courier New", monospace;
+  pointer-events: none;
+}
+.arena-tactical-tribute.is-mentor-district .arena-tactical-tribute-halo {
+  fill: rgba(230, 187, 98, .28);
+  stroke: #f3d48f;
+  stroke-width: 3;
+}
+.arena-tactical-tribute.is-mentor-district .arena-tactical-tribute-shape {
+  fill: #dfb15d;
+  stroke: #fff0c1;
+}
+.arena-tactical-tribute.is-eliminated { opacity: .3; }
+.arena-tactical-tribute.is-eliminated .arena-tactical-tribute-shape {
+  fill: #6d746b;
+  stroke: #b0b4a1;
+}
+.arena-tactical-compass circle {
+  fill: rgba(8, 20, 17, .65);
+  stroke: rgba(225, 214, 180, .65);
+  stroke-width: 1.5;
+}
+.arena-tactical-compass path {
+  fill: #dfc58e;
+  stroke: #f7e6bd;
+  stroke-width: 1;
+}
+.arena-tactical-compass text {
+  fill: #f2e4c6;
+  font: 700 13px "Courier New", monospace;
+}
+.arena-tactical-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 17px;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(183, 151, 100, .3);
+  color: #c9c4a8;
+  font: 700 8px "Courier New", monospace;
+  letter-spacing: .06em;
+}
+.arena-tactical-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.arena-tactical-legend i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(240, 228, 193, .8);
+  border-radius: 50%;
+  background: #8ca57a;
+}
+.arena-tactical-legend i.is-player { background: #dfb15d; }
+.arena-tactical-legend i.is-others { background: #8ca57a; }
+.arena-tactical-legend i.is-landmark { background: #d8c99a; }
+.arena-tactical-legend i.is-eliminated { background: #6d746b; }
+.arena-tactical-legend small {
+  margin-left: auto;
+  color: #aab79a;
+  font-size: 7px;
+}
+@media (max-width: 680px) {
+  .arena-tactical-heading { padding: 8px 9px; }
+  .arena-tactical-heading > div:first-child span { font-size: 7px; }
+  .arena-tactical-heading > div:first-child strong { font-size: 10px; }
+  .arena-tactical-surface, .arena-tactical-surface svg { min-height: 190px; }
+  .arena-tactical-legend { gap: 6px 10px; padding: 7px 8px; font-size: 7px; }
+  .arena-tactical-legend small { width: 100%; margin-left: 0; }
+}
