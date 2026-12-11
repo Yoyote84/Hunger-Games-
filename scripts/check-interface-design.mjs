@@ -857,6 +857,8 @@ if (!sponsorHardwareStyles.includes(".creative-mentor-district-grid button stron
 }
 if (!sponsorHardwareStyles.includes(".panem-game-monitor-content--live") ||
     !sponsorHardwareStyles.includes("font: 11px/1.5") ||
+    !sponsorHardwareStyles.includes("font-size: max(11px, 1em)") ||
+    !sponsorHardwareStyles.includes("font-size: max(10px, 1em)") ||
     !sponsorHardwareStyles.includes(".panem-tribute-dossiers") ||
     !sponsorHardwareStyles.includes(".panem-live-chat-message p")) {
   errors.push("TRIBUT et LIN doivent avoir des vues scrollables avec une typographie lisible.");
