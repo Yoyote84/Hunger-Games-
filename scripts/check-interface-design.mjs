@@ -971,7 +971,7 @@ if (!page.includes('setIntroPhase("blackout")') ||
     !page.includes("closeIntro();")) {
   errors.push("Le rallumage doit conserver toute la séquence d’introduction jusqu’à l’écran-titre et l’entrée dans le menu.");
 }
-/* Coque PC de jeu : moniteur 4:3, six écrans sponsors et trois comptes. */
+/* Coque PC de jeu : moniteur 4:3, huit écrans sponsors et trois comptes visibles en permanence. */
 if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !terminalShell.includes("gameHardwareStatus?: ReactNode") ||
     !terminalShell.includes("gameHardwareSide?: ReactNode") ||
@@ -980,16 +980,20 @@ if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !sponsorHardwareStyles.includes("> .panem-computer-sidecar") ||
     !sponsorHardwareStyles.includes("> .panem-computer-display") ||
     !sponsorHardwareStyles.includes("> .panem-computer-base") ||
-    !page.includes("gameHardwareEnabled={isSponsorHardwareActive}") ||
+    !page.includes("gameHardwareEnabled={true}") ||
+    !page.includes("gameHardwareStatus={(") ||
+    !page.includes("gameHardwareSide={(") ||
+    !page.includes("SPONSOR_HARDWARE_SLOT_COUNT") ||
     !page.includes("sponsorPackageSlots") ||
     !page.includes("SponsorHardwareStatus") ||
     !page.includes("SponsorHardwarePreparationRail") ||
     !page.includes("selectedSponsorGiftAvailable") ||
     !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))")) {
-  errors.push("La coque de jeu doit relier directement le sidecar de six écrans et les comptes sponsor aux données réelles de la simulation.");
+  errors.push("La coque PC doit toujours afficher ses huit écrans latéraux et ses trois comptes, en attente ou reliés à la simulation.");
 }
 for (const token of [
-  "Préparation des six colis sponsors",
+  "Préparation des huit colis sponsors",
+  "SPONSOR_HARDWARE_SLOT_COUNT = 8",
   "slots.map",
   "panem-sponsor-mini-screen",
   "NOTRE CRÉDIT",
@@ -1010,10 +1014,11 @@ for (const token of [
 ]) {
   if (!sponsorHardwareStyles.includes(token)) errors.push("Coque de jeu responsive incomplète : " + token + ".");
 }
-if (!sponsorHardwareStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr))") ||
+if (!sponsorHardwareStyles.includes("grid-template-columns: repeat(4, minmax(0, 1fr))") ||
     !sponsorHardwareStyles.includes("grid-template-rows: repeat(2, minmax(0, 1fr))") ||
+    !sponsorHardwareStyles.includes("grid-template-rows: repeat(4, minmax(0, 1fr))") ||
     !sponsorHardwareStyles.includes("grid-template-columns: var(--terminal-side-width) var(--terminal-display-width)")) {
-  errors.push("Les six écrans sponsors doivent se placer à gauche en paysage et en grille 3 × 2 sous le moniteur en portrait.");
+  errors.push("Les huit écrans sponsors doivent se placer à gauche en paysage et en grille 4 × 2 sous le moniteur en portrait.");
 }
 if (!sponsorHardwareStyles.includes('grid-template-areas:') ||
     !sponsorHardwareStyles.includes('"side display"') ||

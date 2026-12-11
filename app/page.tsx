@@ -36,7 +36,7 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
-import { SponsorHardwarePreparationRail, SponsorHardwareStatus } from "@/components/panem/SponsorHardwareConsole";
+import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
@@ -269,7 +269,7 @@ export default function Home() {
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
-  const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>([null, null, null, null, null, null]);
+  const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>(() => Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
   const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
@@ -1335,11 +1335,11 @@ export default function Home() {
   }
 
   function activateSponsorSlot(slot: number) {
-    setActiveSponsorSlot(Math.max(0, Math.min(5, slot)));
+    setActiveSponsorSlot(Math.max(0, Math.min(SPONSOR_HARDWARE_SLOT_COUNT - 1, slot)));
   }
 
   function updateSponsorPackageSlot(slot: number, giftId: string | null) {
-    const safeSlot = Math.max(0, Math.min(5, slot));
+    const safeSlot = Math.max(0, Math.min(SPONSOR_HARDWARE_SLOT_COUNT - 1, slot));
     setActiveSponsorSlot(safeSlot);
     setSponsorPackageSlots((current) => current.map((existing, index) => index === safeSlot ? giftId : existing));
   }
@@ -1731,7 +1731,7 @@ export default function Home() {
   );
   simulationNavigationLockedRef.current = isSimulationNavigationLocked;
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;
-  const isSponsorHardwareActive = activeTab === "simulation" && simulation !== null && !arenaPreflightOpen;
+  const hasSponsorSimulation = simulation !== null;
 
   const introOverlay = introEnabled && introVisible ? (
         <section
@@ -1885,7 +1885,7 @@ export default function Home() {
       <PanemTerminalShell
         activeChannel={activeTab}
         gameExperience={isGameExperience}
-        gameHardwareEnabled={isSponsorHardwareActive}
+        gameHardwareEnabled={true}
         soundEnabled={gameSoundEnabled}
         onToggleSound={toggleGameSound}
         volumePercent={gameVolume}
@@ -1893,26 +1893,36 @@ export default function Home() {
         onVolumeUp={() => changeGameVolume(10)}
         computerPoweredOn={computerPoweredOn}
         onPowerToggle={toggleComputerPower}
-        gameHardwareStatus={isSponsorHardwareActive ? (
+        gameHardwareStatus={(
           <SponsorHardwareStatus
-            mentorDistrict={mentorDistrict}
-            mentorDistrictDead={mentorDistrictDead}
-            creditBalance={mentorFund?.balance ?? null}
-            totalSpent={mentorFund?.totalSpent ?? null}
-            nextSponsorFunding={mentorDistrict === null ? null : nextSponsorFunding}
+            gameActive={hasSponsorSimulation}
+            mentorDistrict={hasSponsorSimulation ? mentorDistrict : null}
+            mentorDistrictDead={hasSponsorSimulation ? mentorDistrictDead : false}
+            creditBalance={hasSponsorSimulation ? mentorFund?.balance ?? null : null}
+            totalSpent={hasSponsorSimulation ? mentorFund?.totalSpent ?? null : null}
+            nextSponsorFunding={hasSponsorSimulation && mentorDistrict !== null ? nextSponsorFunding : null}
           />
-        ) : null}
-        gameHardwareSide={isSponsorHardwareActive && simulation ? (
+        )}
+        gameHardwareSide={(
           <SponsorHardwarePreparationRail
             slots={sponsorPackageSlots}
             activeSlot={activeSponsorSlot}
-            availableGifts={availableSponsorGifts}
-            day={simulation.day}
-            disabled={simulation.status !== "running" || mentorDistrict === null || multiplayerSession?.role === "spectateur"}
+            availableGifts={hasSponsorSimulation ? availableSponsorGifts : []}
+            day={simulation?.day ?? 1}
+            gameActive={hasSponsorSimulation}
+            disabled={
+              !hasSponsorSimulation ||
+              simulation?.status !== "running" ||
+              !computerPoweredOn ||
+              activeTab !== "simulation" ||
+              arenaPreflightOpen ||
+              mentorDistrict === null ||
+              multiplayerSession?.role === "spectateur"
+            }
             onActivateSlot={activateSponsorSlot}
             onChangeSlot={updateSponsorPackageSlot}
           />
-        ) : null}
+        )}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
         screenOverlay={introOverlay}

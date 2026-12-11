@@ -3,7 +3,10 @@
 import type { SponsorGiftDefinition } from "@/lib/sponsorship";
 import { getSponsorGift, getSponsorGiftPrice } from "@/lib/sponsorship";
 
+export const SPONSOR_HARDWARE_SLOT_COUNT = 8;
+
 type SponsorHardwareStatusProps = {
+  gameActive: boolean;
   mentorDistrict: number | null;
   mentorDistrictDead: boolean;
   creditBalance: number | null;
@@ -12,6 +15,7 @@ type SponsorHardwareStatusProps = {
 };
 
 export function SponsorHardwareStatus({
+  gameActive,
   mentorDistrict,
   mentorDistrictDead,
   creditBalance,
@@ -26,17 +30,17 @@ export function SponsorHardwareStatus({
       <article className="panem-game-status-bar">
         <span>NOTRE CRÉDIT</span>
         <strong>{formatCredits(creditBalance)}</strong>
-        <small>{mentorDistrict === null ? "MENTOR NON CHOISI" : "DISTRICT " + mentorDistrict}</small>
+        <small>{!gameActive ? "EN ATTENTE DE PARTIE" : mentorDistrict === null ? "MENTOR NON CHOISI" : "DISTRICT " + mentorDistrict}</small>
       </article>
       <article className="panem-game-status-bar">
         <span>NOS DÉPENSES</span>
         <strong>{formatCredits(totalSpent)}</strong>
-        <small>COLIS ET PARRAINAGES</small>
+        <small>{gameActive ? "COLIS ET PARRAINAGES" : "EN ATTENTE DE PARTIE"}</small>
       </article>
       <article className="panem-game-status-bar">
         <span>PROCHAIN SOUTIEN</span>
-        <strong>{mentorDistrict === null ? "—" : mentorDistrictDead ? "TERMINÉ" : "+" + formatCredits(nextSponsorFunding)}</strong>
-        <small>{mentorDistrictDead ? "DISTRICT ÉLIMINÉ" : "AU PROCHAIN JOUR"}</small>
+        <strong>{!gameActive ? "—" : mentorDistrict === null ? "—" : mentorDistrictDead ? "TERMINÉ" : "+" + formatCredits(nextSponsorFunding)}</strong>
+        <small>{!gameActive ? "EN ATTENTE DE PARTIE" : mentorDistrictDead ? "DISTRICT ÉLIMINÉ" : "AU PROCHAIN JOUR"}</small>
       </article>
     </section>
   );
@@ -47,6 +51,7 @@ type SponsorHardwarePreparationRailProps = {
   activeSlot: number;
   availableGifts: SponsorGiftDefinition[];
   day: number;
+  gameActive: boolean;
   disabled: boolean;
   onActivateSlot: (slot: number) => void;
   onChangeSlot: (slot: number, giftId: string | null) => void;
@@ -57,15 +62,16 @@ export function SponsorHardwarePreparationRail({
   activeSlot,
   availableGifts,
   day,
+  gameActive,
   disabled,
   onActivateSlot,
   onChangeSlot
 }: SponsorHardwarePreparationRailProps) {
   return (
-    <section className="panem-sponsor-hardware-rail" aria-label="Préparation des six colis sponsors">
+    <section className="panem-sponsor-hardware-rail" aria-label="Préparation des huit colis sponsors">
       <header className="panem-sponsor-hardware-heading">
         <span>CAPITOLE · SPONSORS</span>
-        <strong>PRÉPARATION DES COLIS</strong>
+        <strong>PRÉPARATION DES 8 COLIS</strong>
       </header>
 
       <div className="panem-sponsor-hardware-grid">
@@ -85,8 +91,8 @@ export function SponsorHardwarePreparationRail({
                 disabled={disabled}
               >
                 <span className="panem-sponsor-mini-screen-index">ÉCRAN {String(index + 1).padStart(2, "0")}</span>
-                <strong>{gift?.name ?? "CANAL LIBRE"}</strong>
-                <small>{gift ? price.toLocaleString("fr-FR") + " CRÉDITS" : "AUCUN COLIS PRÉPARÉ"}</small>
+                <strong>{gameActive ? gift?.name ?? "CANAL LIBRE" : "EN ATTENTE"}</strong>
+                <small>{!gameActive ? "EN ATTENTE DE PARTIE" : gift ? price.toLocaleString("fr-FR") + " CRÉDITS" : "AUCUN COLIS PRÉPARÉ"}</small>
                 <i className={gift ? affordable ? "is-ready" : "is-unfunded" : ""} aria-hidden="true" />
               </button>
 
@@ -118,7 +124,7 @@ export function SponsorHardwarePreparationRail({
       </div>
 
       <p className="panem-sponsor-hardware-instruction">
-        Sélectionne un écran, prépare son colis, puis touche un tribut sur le moniteur pour l'envoyer.
+        {gameActive ? "Sélectionne un écran, prépare son colis, puis touche un tribut sur le moniteur pour effectuer l’envoi." : "Les huit écrans sont en veille. La préparation des colis sera disponible dès qu’une partie sera lancée."}
       </p>
     </section>
   );

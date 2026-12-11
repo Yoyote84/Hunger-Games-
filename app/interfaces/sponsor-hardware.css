@@ -1,5 +1,5 @@
 /* Coque de jeu évolutive : la vitre principale reste un moniteur 4:3.
-   En paysage, les six écrans sponsors prennent place à gauche.
+   En paysage, les huit écrans sponsors prennent place à gauche.
    En portrait, ils passent sous le moniteur afin de ne jamais déformer la vitre. */
 
 .panem-terminal-station .panem-computer-workbench {
@@ -238,7 +238,7 @@
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
   gap: clamp(5px, .65vw, 8px);
   min-width: 0;
   min-height: 0;
@@ -457,7 +457,7 @@
 
   .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid {
     flex: none;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
@@ -661,7 +661,7 @@
   overflow-y: auto;
 }
 
-/* Portrait : écran 4:3 d'abord, console 3 × 2 juste en dessous. */
+/* Portrait : écran 4:3 d'abord, console 4 × 2 juste en dessous. */
 @media (orientation: portrait) and (max-width: 900px) {
   .panem-capitol-station.panem-computer-station.panem-terminal-station.has-game-hardware {
     --terminal-case-pad: 5px;
@@ -726,7 +726,7 @@
 
   .panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid {
     flex: none;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
