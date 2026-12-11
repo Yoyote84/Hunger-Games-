@@ -411,17 +411,32 @@ export function advanceSimulation(
     outcome = "ressource";
   }
 
-  // Les tributs concernés se déplacent sur les cases praticables et évitent les obstacles.
-  const moveEntry=(entry:SimulatedTribute|undefined)=>{
-    if(!entry?.alive)return;
-    const width=current.arena.tacticalMap.width,height=current.arena.tacticalMap.height;
-    const from={x:Number(entry.mapCellX??Math.round(Number(entry.mapX??50)/100*(width-1))),y:Number(entry.mapCellY??Math.round(Number(entry.mapY??50)/100*(height-1)))};
-    const occupied=roster.filter(other=>other.alive&&other.tributeId!==entry.tributeId).map(other=>({x:Number(other.mapCellX??Math.round(Number(other.mapX??50)/100*(width-1))),y:Number(other.mapCellY??Math.round(Number(other.mapY??50)/100*(height-1)))}));
-    const pos=moveArenaTribute(current.arena.tacticalMap,from,random,occupied);
-    entry.mapCellX=pos.x;entry.mapCellY=pos.y;entry.mapX=pos.x/Math.max(1,width-1)*100;entry.mapY=pos.y/Math.max(1,height-1)*100;
-  };
-  moveEntry(actorEntry);
-  if(targetEntry&&targetEntry.tributeId!==actorEntry?.tributeId)moveEntry(targetEntry);
+  // À chaque tour, chaque survivant reçoit un déplacement tactique.
+  // Les protagonistes de l'événement se déplacent davantage ; les blessés privilégient les trajets plus courts.
+  const eventParticipants = new Set([actor.tributeId, ...(target ? [target.tributeId] : [])]);
+  const mapWidth = current.arena.tacticalMap.width;
+  const mapHeight = current.arena.tacticalMap.height;
+  for (const entry of roster) {
+    if (!entry.alive) continue;
+    const from = {
+      x: Number(entry.mapCellX ?? Math.round(Number(entry.mapX ?? 50) / 100 * (mapWidth - 1))),
+      y: Number(entry.mapCellY ?? Math.round(Number(entry.mapY ?? 50) / 100 * (mapHeight - 1)))
+    };
+    const occupied = roster
+      .filter((other) => other.alive && other.tributeId !== entry.tributeId)
+      .map((other) => ({
+        x: Number(other.mapCellX ?? Math.round(Number(other.mapX ?? 50) / 100 * (mapWidth - 1))),
+        y: Number(other.mapCellY ?? Math.round(Number(other.mapY ?? 50) / 100 * (mapHeight - 1)))
+      }));
+    const budget = eventParticipants.has(entry.tributeId)
+      ? 5.4
+      : entry.condition === "blesse" ? 2.8 : 3.8;
+    const position = moveArenaTribute(current.arena.tacticalMap, from, random, occupied, budget);
+    entry.mapCellX = position.x;
+    entry.mapCellY = position.y;
+    entry.mapX = position.x / Math.max(1, mapWidth - 1) * 100;
+    entry.mapY = position.y / Math.max(1, mapHeight - 1) * 100;
+  }
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
   const targetName = target ? tributes.find((item) => item.id === target.tributeId)?.name ?? "un autre tribut" : undefined;
