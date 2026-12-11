@@ -1,6 +1,7 @@
 "use client";
 
 import type { SimulationState, Tribute } from "@/lib/model";
+import TacticalArenaMap from "@/components/panem/TacticalArenaMap";
 
 type Props = {
   simulation: SimulationState;
@@ -12,6 +13,7 @@ type Props = {
   onAdvance: () => void;
   onTogglePause: () => void;
   onBack?: () => void;
+  mentorDistrict: number | null;
 };
 
 function labelForOutcome(outcome: string): string {
@@ -39,7 +41,8 @@ export default function ArenaBroadcast({
   canControl,
   onAdvance,
   onTogglePause,
-  onBack
+  onBack,
+  mentorDistrict
 }: Props) {
   const participants = simulation.participantTributes;
   const participantById = new Map(participants.map((tribute) => [tribute.id, tribute]));
@@ -161,6 +164,8 @@ export default function ArenaBroadcast({
         <div><strong>{String(simulation.alliances.length).padStart(2, "0")}</strong><span>ALLIANCES</span></div>
         <div><strong>{String(Math.max(0, simulation.events.length - 1)).padStart(2, "0")}</strong><span>ÉVÉNEMENTS</span></div>
       </div>
+
+      <TacticalArenaMap simulation={simulation} mentorDistrict={mentorDistrict} />
 
       <div className="arena-broadcast-programme">
         <section className="arena-broadcast-news" aria-label="Journal du direct">
