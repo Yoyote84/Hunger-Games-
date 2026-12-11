@@ -2773,3 +2773,719 @@
   }
   .panem-terminal-station.has-game-hardware .panem-credit-transfer-controls>strong { align-self:center; }
 }
+
+
+/* Écrans de partie : tout le direct reste dans la vitre 4:3, quel que soit le mode. */
+.panem-terminal-station .panem-computer-viewport:has(.arena-broadcast),
+.panem-terminal-station .panem-computer-viewport:has(.arena-countdown-fullscreen),
+.panem-terminal-station .panem-computer-viewport:has(.arena-sponsor-presentation),
+.panem-terminal-station .panem-computer-viewport:has(.creative-mentor-selection) {
+  position:relative !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+  container:panem-game-screen / size;
+}
+.panem-terminal-station .panem-computer-viewport:has(.arena-broadcast) > .panem-program-content,
+.panem-terminal-station .panem-computer-viewport:has(.arena-countdown-fullscreen) > .panem-program-content,
+.panem-terminal-station .panem-computer-viewport:has(.arena-sponsor-presentation) > .panem-program-content,
+.panem-terminal-station .panem-computer-viewport:has(.creative-mentor-selection) > .panem-program-content {
+  position:relative !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:5px !important;
+  overflow:hidden !important;
+}
+
+/* Le même plateau télévisé est utilisé par Solo, Créatif et Multijoueur. */
+.panem-terminal-station .panem-program-content .arena-live-studio:has(.arena-broadcast) {
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast {
+  display:grid !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  grid-template-rows:auto minmax(0,1.12fr) auto auto minmax(0,.94fr) auto !important;
+  gap:0 !important;
+  padding:5px !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-masthead {
+  min-height:0;
+  gap:5px;
+  padding:0 0 5px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-seal {
+  width:25px;
+  height:25px;
+  flex-basis:25px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-stage {
+  width:100%;
+  height:100%;
+  min-height:0 !important;
+  max-height:none !important;
+  margin-top:5px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-stage-topline {
+  padding:5px 6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scene-copy {
+  width:calc(100% - 58px);
+  padding:7px 8px 8px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scene-copy h1 {
+  font-size:clamp(15px,2.4vw,27px);
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scene-copy p {
+  margin-top:4px;
+  font-size:8px;
+  line-height:1.28;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-featured {
+  gap:4px 7px;
+  margin-top:5px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-featured-portrait {
+  width:20px;
+  height:20px;
+  flex-basis:20px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scorebug {
+  right:5px;
+  width:52px;
+  padding:5px 3px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scorebug>strong {
+  font-size:21px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scorebug-divider {
+  margin:4px 0;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-lower-third {
+  min-height:0;
+  gap:5px;
+  padding:4px 6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-lower-third-brand span {
+  width:18px;
+  height:18px;
+  flex-basis:18px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-lower-third>p {
+  font-size:8px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scoreline>div {
+  min-width:0;
+  gap:1px;
+  padding:4px 5px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scoreline strong {
+  font-size:clamp(13px,1.8vw,20px);
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-scoreline span {
+  font-size:5px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-programme {
+  min-height:0;
+  grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr) !important;
+  gap:7px;
+  padding:5px 0;
+  overflow:hidden;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-news,
+.panem-terminal-station .panem-program-content .arena-broadcast-tributes {
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-section-heading {
+  gap:4px;
+  padding-bottom:4px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-section-heading>span {
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-news-item {
+  grid-template-columns:17px minmax(0,1fr);
+  gap:4px;
+  padding:3px 0;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-news-index {
+  width:17px;
+  height:17px;
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-news-item>div>strong {
+  margin-top:1px;
+  font-size:9px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-news-item p {
+  margin:2px 0 0;
+  font-size:7px;
+  line-height:1.2;
+  -webkit-line-clamp:1;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-tribute-strip {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  padding:4px 0;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-tribute {
+  gap:2px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-tribute-portrait {
+  width:clamp(20px,3vw,31px);
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-tribute strong {
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-tribute small {
+  font-size:5px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-weather-report {
+  display:none !important;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-control {
+  min-height:0;
+  flex-wrap:nowrap;
+  gap:5px;
+  padding:5px 0 0;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-control button {
+  min-height:25px;
+  padding:4px 6px;
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-control-status strong {
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-broadcast-control-actions {
+  flex-wrap:nowrap;
+  gap:3px;
+}
+
+/* Sur les moniteurs 4:3 compacts, priorité à la scène et aux informations essentielles. */
+@container panem-game-screen (max-height:390px) {
+  .panem-terminal-station .panem-program-content .arena-broadcast {
+    grid-template-rows:auto minmax(64px,1.08fr) auto auto minmax(0,.88fr) auto !important;
+    padding:3px !important;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-masthead {
+    padding-bottom:3px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-network small,
+  .panem-terminal-station .panem-program-content .arena-broadcast-edition,
+  .panem-terminal-station .panem-program-content .arena-broadcast-signal {
+    display:none !important;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-stage {
+    margin-top:3px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-scene-copy {
+    padding:5px 6px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-scene-copy h1 {
+    font-size:clamp(14px,2.1vw,21px);
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-lower-third {
+    padding:3px 4px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-scoreline>div {
+    padding:3px 4px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-programme {
+    gap:5px;
+    padding:3px 0;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-news-item:nth-of-type(n+4) {
+    display:none !important;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-tribute-strip {
+    gap:2px;
+    padding:2px 0;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-control {
+    padding-top:3px;
+  }
+}
+@container panem-game-screen (max-height:325px) {
+  .panem-terminal-station .panem-program-content .arena-broadcast {
+    grid-template-rows:auto minmax(54px,1fr) auto auto minmax(0,.75fr) auto !important;
+    padding:2px !important;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-lower-third>p,
+  .panem-terminal-station .panem-program-content .arena-broadcast-control-label,
+  .panem-terminal-station .panem-program-content .arena-broadcast-control-status strong {
+    display:none !important;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-tribute-portrait {
+    width:19px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-tribute small {
+    display:none;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-control button {
+    min-height:22px;
+  }
+}
+@container panem-game-screen (max-width:390px) {
+  .panem-terminal-station .panem-program-content .arena-broadcast-masthead {
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-network strong {
+    font-size:8px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-programme {
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) !important;
+    gap:4px;
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-tribute-strip {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .panem-terminal-station .panem-program-content .arena-broadcast-lower-third-brand strong {
+    max-width:72px;
+    font-size:6px;
+  }
+}
+
+/* Sélection du district mentor et de son tribut : écran complet, sans sortie du 4:3. */
+.panem-terminal-station .panem-computer-viewport:has(.creative-mentor-selection) > .panem-program-content {
+  display:block !important;
+}
+.panem-terminal-station .panem-program-content .arena-format-terminal-view:has(.creative-mentor-selection) {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  padding:0 !important;
+}
+.panem-terminal-station .panem-program-content .arena-format-terminal-view:has(.creative-mentor-selection) .simulation-preflight {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+}
+.panem-terminal-station .panem-program-content .arena-launch-selection-panel:has(.creative-mentor-selection) {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-width:none !important;
+  padding:5px !important;
+  overflow:hidden !important;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection {
+  display:grid;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  gap:5px;
+  overflow:hidden;
+  color:#e7d8bd;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-heading {
+  margin:0;
+  text-align:left;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-heading .eyebrow {
+  display:block;
+  color:#cdb98f;
+  font-size:7px;
+  letter-spacing:.12em;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-heading h2 {
+  margin:3px 0;
+  color:#f0d7a4;
+  font:500 clamp(17px,2.2vw,24px)/1.05 Georgia,serif;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-heading p {
+  margin:3px 0 0;
+  color:#c3b292;
+  font:8px/1.3 Georgia,serif;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-district-step,
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-step {
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-step-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  margin-bottom:4px;
+  padding-bottom:3px;
+  border-bottom:1px solid rgba(198,166,121,.32);
+  color:#d5bd90;
+  font:800 7px/1.2 ui-monospace,monospace;
+  letter-spacing:.08em;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-step-heading span {
+  color:#b5c18e;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-district-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-district-grid button {
+  display:flex;
+  min-width:0;
+  min-height:25px;
+  flex-direction:column;
+  justify-content:center;
+  gap:1px;
+  padding:3px;
+  border:1px solid rgba(188,157,111,.4);
+  border-radius:0;
+  color:#e7d8bd;
+  background:rgba(18,34,32,.9);
+  text-align:center;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-district-grid button strong {
+  overflow:hidden;
+  color:#f0e2c7;
+  font:800 6px/1.1 ui-monospace,monospace;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-district-grid button span {
+  color:#b8c59d;
+  font:700 5px/1.1 ui-monospace,monospace;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-district-grid button.is-selected,
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-grid button.is-selected {
+  border-color:#e0c58f;
+  background:rgba(159,132,82,.24);
+  box-shadow:inset 0 0 0 1px rgba(224,197,143,.2);
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3px;
+  max-height:100%;
+  overflow:auto;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-grid button {
+  display:grid;
+  min-width:0;
+  min-height:31px;
+  grid-template-columns:26px minmax(0,1fr) 12px;
+  align-items:center;
+  gap:5px;
+  padding:3px 5px;
+  border:1px solid rgba(188,157,111,.3);
+  border-radius:0;
+  color:#e7d8bd;
+  background:rgba(5,9,7,.35);
+  text-align:left;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-portrait {
+  display:grid;
+  width:26px;
+  height:26px;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid rgba(188,157,111,.45);
+  color:#d4be94;
+  background:#13231d;
+  font-size:12px;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-portrait img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-copy {
+  display:grid;
+  min-width:0;
+  gap:2px;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-copy strong {
+  overflow:hidden;
+  color:#f0e2c7;
+  font:700 8px/1.1 Georgia,serif;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-copy small {
+  color:#b8ab90;
+  font:700 5px/1.1 ui-monospace,monospace;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-tribute-check {
+  color:#dfc58e;
+  font-size:11px;
+  text-align:center;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-empty {
+  margin:0;
+  padding:7px;
+  color:#b8ab90;
+  font:italic 8px/1.3 Georgia,serif;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-actions {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:5px;
+  padding-top:4px;
+  border-top:1px solid rgba(198,166,121,.3);
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-actions .button {
+  min-height:28px;
+  padding:4px 7px;
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .creative-mentor-selection-actions .button-primary {
+  flex:1 1 auto;
+}
+
+/* La fiche du mentor reste visible lors du vote et la présentation sponsor tient dans la vitre. */
+.panem-terminal-station .panem-computer-viewport:has(.arena-sponsor-presentation) > .panem-program-content {
+  position:absolute !important;
+  inset:0 !important;
+}
+.panem-terminal-station .panem-program-content .arena-format-terminal-view:has(.arena-sponsor-presentation) {
+  width:100%;
+  height:100%;
+  min-height:0;
+  padding:0 !important;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation {
+  display:grid;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  max-height:100%;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:5px;
+  padding:6px;
+  overflow:hidden;
+  border:1px solid rgba(198,166,121,.5);
+  box-shadow:none;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading {
+  max-width:none;
+  margin:0;
+  text-align:left;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading .eyebrow {
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading h2 {
+  margin:3px 0;
+  font-size:clamp(16px,2.2vw,23px);
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading p {
+  margin:0;
+  font-size:7px;
+  line-height:1.3;
+}
+.panem-terminal-station .panem-program-content .arena-creative-mentor-summary {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:3px 8px;
+  margin-top:4px;
+  padding:4px 6px;
+  border:1px solid rgba(181,193,142,.35);
+  background:rgba(181,193,142,.08);
+  font:700 6px/1.2 ui-monospace,monospace;
+}
+.panem-terminal-station .panem-program-content .arena-creative-mentor-summary strong {
+  color:#d7c08f;
+}
+.panem-terminal-station .panem-program-content .arena-creative-mentor-summary span {
+  color:#e4d7bd;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-columns {
+  display:grid;
+  min-width:0;
+  min-height:0;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+  gap:5px;
+  align-items:stretch;
+  overflow:hidden;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-jury,
+.panem-terminal-station .panem-program-content .arena-sponsor-decisions {
+  display:grid;
+  min-width:0;
+  min-height:0;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:2px;
+  padding:5px;
+  overflow:hidden;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-section-heading {
+  min-height:0;
+  gap:3px;
+  margin:0;
+  padding-bottom:3px;
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite {
+  padding:3px 0;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite:nth-of-type(n+5) {
+  display:none !important;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite-top {
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:3px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite-top strong {
+  font-size:8px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite-top span,
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite small {
+  font-size:5px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite-top b {
+  font-size:7px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-favorite-track {
+  height:3px;
+  margin:3px 0 2px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision {
+  min-height:0;
+  gap:3px;
+  padding:2px 0;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision>div:first-child {
+  gap:1px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision>div:first-child strong {
+  font-size:7px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision>div:first-child small {
+  font-size:5px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision-result {
+  min-width:50px;
+  gap:1px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision-result b {
+  font-size:7px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision-result span {
+  max-width:85px;
+  overflow:hidden;
+  font-size:5px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-decision-declined {
+  padding:2px 3px;
+  font-size:5px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-note {
+  display:none;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-actions {
+  justify-content:space-between;
+  gap:5px;
+  margin:0;
+  padding-top:5px;
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-actions .button {
+  min-height:28px;
+  padding:4px 6px;
+  font-size:6px;
+}
+.panem-terminal-station .panem-program-content .arena-countdown-fullscreen {
+  position:absolute;
+  z-index:60;
+  inset:0;
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+}
+
+@container panem-game-screen (max-height:340px) {
+  .panem-terminal-station .panem-program-content .creative-mentor-selection {
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:3px;
+  }
+  .panem-terminal-station .panem-program-content .creative-mentor-selection-heading p {
+    display:none;
+  }
+  .panem-terminal-station .panem-program-content .creative-mentor-district-grid button {
+    min-height:22px;
+    padding:2px;
+  }
+  .panem-terminal-station .panem-program-content .creative-mentor-tribute-grid button {
+    min-height:26px;
+    grid-template-columns:22px minmax(0,1fr) 10px;
+    gap:3px;
+    padding:2px 3px;
+  }
+  .panem-terminal-station .panem-program-content .creative-mentor-tribute-portrait {
+    width:22px;
+    height:22px;
+  }
+  .panem-terminal-station .panem-program-content .creative-mentor-selection-actions .button {
+    min-height:25px;
+    font-size:5px;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-presentation {
+    gap:3px;
+    padding:4px;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading p {
+    display:none;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-presentation-columns {
+    gap:3px;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-jury,
+  .panem-terminal-station .panem-program-content .arena-sponsor-decisions {
+    padding:3px;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-presentation-actions .button {
+    min-height:24px;
+    font-size:5px;
+  }
+}
+@container panem-game-screen (max-width:380px) {
+  .panem-terminal-station .panem-program-content .creative-mentor-district-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .panem-terminal-station .panem-program-content .creative-mentor-tribute-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-presentation-columns {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-favorite-top {
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-favorite-top span {
+    display:none;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-decision>div:first-child small {
+    display:none;
+  }
+  .panem-terminal-station .panem-program-content .arena-sponsor-decision-result {
+    min-width:42px;
+  }
+}
