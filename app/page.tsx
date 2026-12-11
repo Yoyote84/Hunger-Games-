@@ -3063,32 +3063,36 @@ export default function Home() {
               <section className="panem-os-panel panem-home-panel arena-launch-selection-panel" aria-label="Menu du format de l’arène Créative">
                 <button type="button" className="arena-format-return" onClick={() => navigateTo("creative")}>← RETOUR</button>
 
-                <div className="arena-terminal-message creative-arena-created-count">
+                <div className="arena-terminal-message">
                   TRIBUTS CRÉÉS · {selectedCreativeTributes.length} RETENU(S) / {namedCreativeTributes.length} CRÉÉ(S)
                 </div>
-                <nav className="panem-os-menu creative-arena-created-menu" aria-label="Sélectionner les personnages créés">
-                  <div className="panem-os-menu-options panem-home-options arena-roster-options creative-arena-created-menu-options">
+                <nav className="panem-os-menu" aria-label="Sélectionner les personnages créés">
+                  <div className="panem-os-menu-options panem-home-options arena-roster-options">
                     {namedCreativeTributes.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute, index) => (
-                      <button key={tribute.id} type="button" className="panem-os-option arena-roster-choice"
-                        aria-pressed={tribute.selectedForGame} disabled={game.creativeSimulation?.status === "running"}
+                      <button
+                        key={tribute.id}
+                        type="button"
+                        className="panem-os-option arena-roster-choice"
+                        aria-pressed={tribute.selectedForGame}
+                        disabled={game.creativeSimulation?.status === "running"}
                         onClick={() => setGame((current) => ({
                           ...current,
                           creativeTributes: current.creativeTributes.map((entry) =>
                             entry.id === tribute.id ? { ...entry, selectedForGame: !entry.selectedForGame } : entry
                           )
-                        }))}>
-                        <span className="panem-os-option-cursor" aria-hidden="true">{tribute.selectedForGame ? ">" : ""}</span>
-                        <span className="panem-os-option-number">{String(index + 1).padStart(2, "0")}.</span>
+                        }))}
+                      >
+                        <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
+                        <span className="panem-os-option-number">{index + 1}.</span>
                         <span className="panem-os-option-copy">
-                          <strong>{tribute.name}</strong>
-                          <small>DISTRICT {String(tribute.district).padStart(2, "0")}</small>
+                          <strong>{tribute.name} — DISTRICT {String(tribute.district).padStart(2, "0")}</strong>
                         </span>
                       </button>
                     ))}
                   </div>
                 </nav>
 
-                <div className="arena-terminal-message creative-arena-format-count">
+                <div className="arena-terminal-message">
                   {selectedCreativeTributes.length} PERSONNAGE(S) CRÉÉ(S) RETENU(S) · CHOIX DU FORMAT
                 </div>
                 <nav className="panem-os-menu" aria-label="Choisir le format de l’arène">
@@ -3099,10 +3103,7 @@ export default function Home() {
                       onClick={() => setCreativeArenaLimit(24)}>
                       <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
                       <span className="panem-os-option-number">1.</span>
-                      <span className="panem-os-option-copy">
-                        <strong>{Math.max(0, 24 - selectedCreativeTributes.length)} TRIBUTS À GÉNÉRER</strong>
-                        <small>24 PARTICIPANTS AU TOTAL</small>
-                      </span>
+                      <span className="panem-os-option-copy"><strong>{Math.max(0, 24 - selectedCreativeTributes.length)} TRIBUTS</strong></span>
                     </button>
                     <button type="button" className="panem-os-option arena-roster-choice"
                       aria-pressed={creativeArenaEffectiveLimit === 48}
@@ -3110,20 +3111,14 @@ export default function Home() {
                       onClick={() => setCreativeArenaLimit(48)}>
                       <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
                       <span className="panem-os-option-number">2.</span>
-                      <span className="panem-os-option-copy">
-                        <strong>{Math.max(0, 48 - selectedCreativeTributes.length)} TRIBUTS À GÉNÉRER</strong>
-                        <small>48 PARTICIPANTS AU TOTAL</small>
-                      </span>
+                      <span className="panem-os-option-copy"><strong>{Math.max(0, 48 - selectedCreativeTributes.length)} TRIBUTS</strong></span>
                     </button>
                     <button type="button" className="panem-os-option arena-roster-choice creative-arena-start-option"
                       aria-pressed={false} disabled={selectedCreativeTributes.length < 2 || game.creativeSimulation?.status === "running"}
                       onClick={() => launchCreativeSimulation(null)}>
                       <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span>
                       <span className="panem-os-option-number">3.</span>
-                      <span className="panem-os-option-copy">
-                        <strong>COMMENCER LES JEUX</strong>
-                        <small>{selectedCreativeTributes.length} TRIBUT(S) CRÉÉ(S) · SANS GÉNÉRATION</small>
-                      </span>
+                      <span className="panem-os-option-copy"><strong>COMMENCER LES JEUX</strong></span>
                     </button>
                   </div>
                 </nav>

@@ -1230,3 +1230,17 @@ if (!page.includes('const isCreativeArenaFormatTerminal = activeTab === "creativ
 if (!rosterModesTests.includes("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus")) {
   errors.push("Le départ Créatif sans génération doit être couvert par un test de roster.");
 }
+
+
+/* Le menu des tributs Créatifs doit utiliser exactement les lignes Solo, une par rangée. */
+if (!page.includes('className="panem-os-menu" aria-label="Sélectionner les personnages créés"') ||
+    !page.includes('className="panem-os-menu-options panem-home-options arena-roster-options"') ||
+    !page.includes('<strong>{tribute.name} — DISTRICT {String(tribute.district).padStart(2, "0")}</strong>') ||
+    !page.includes('<strong>{Math.max(0, 24 - selectedCreativeTributes.length)} TRIBUTS</strong>') ||
+    !page.includes('<strong>{Math.max(0, 48 - selectedCreativeTributes.length)} TRIBUTS</strong>')) {
+  errors.push("Les tributs et les formats Créatifs doivent reprendre les libellés et la structure de ligne du menu Solo.");
+}
+if (soloCreativeStyles.includes("grid-template-columns:repeat(3,minmax(0,1fr))") ||
+    soloCreativeStyles.includes(".creative-arena-created-menu-options")) {
+  errors.push("Le terminal Créatif ne doit pas introduire une grille personnalisée différente du menu Solo.");
+}
