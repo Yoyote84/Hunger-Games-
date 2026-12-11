@@ -5,10 +5,10 @@ import test from "node:test";
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 const client = await read("../components/MultiplayerPanel.tsx");
 const page = await read("../app/page.tsx");
-const schema = await read("../supabase/migrations/20261208000000_multiplayer.sql");
+const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
 const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
-const sponsorship = await read("../supabase/migrations/20261211070000_multiplayer_shared_district_sponsorship.sql");
+const sponsorship = await read("../supabase/migrations/20261211053715_multiplayer_shared_district_sponsorship.sql");
 const model = await read("../lib/model.ts");
 const sponsorLogic = await read("../lib/sponsorship.ts");
 const narrative = await read("../lib/narrative.ts");
@@ -56,7 +56,7 @@ test("seul le créateur publie l'état de jeu, sans publier les soldes privés",
 });
 
 test("les joueurs apportent leur tribut puis votent pour un représentant de leur district", async () => {
-  const phase = await read("../supabase/migrations/20261211100000_multiplayer_district_representatives.sql");
+  const phase = await read("../supabase/migrations/20261211061300_multiplayer_district_representatives.sql");
   assert.match(sponsorship, /set tribute = v_tribute, mentor_district = v_district/i);
   assert.match(client, /rpc\("submit_hg_tribute"/);
   assert.match(client, /rpc\("select_hg_district_representative"/);
@@ -80,7 +80,7 @@ test("le jury donne des favoris différents selon les profils et un tirage aléa
   assert.match(sponsorship, /random\\(\\)/i);
   assert.match(sponsorship, /biography/i);
   assert.match(sponsorship, /'percentage'/i);
-  const phase = await read("../supabase/migrations/20261211100000_multiplayer_district_representatives.sql");
+  const phase = await read("../supabase/migrations/20261211061300_multiplayer_district_representatives.sql");
   assert.match(phase, /random\(\) < 0\.30/);
   assert.match(phase, /'representatives', coalesce\(v_representative_summary/);
   assert.match(client, /sponsorPreview\.representatives/);
