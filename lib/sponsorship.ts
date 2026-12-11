@@ -178,8 +178,7 @@ export function transferSponsorCredits(
   fromDistrict: number,
   toDistrict: number,
   amount: number,
-  now = new Date(),
-  options: { chargeWallet?: boolean } = {}
+  now = new Date()
 ): SimulationState {
   if (current.status !== "running") throw new Error("Les crédits ne peuvent être transférés qu'avant la fin des Jeux.");
   if (!isMentorDistrictEliminated(current, tributes, fromDistrict)) {
@@ -216,7 +215,8 @@ export function sendSponsorGift(
   giftId: string,
   mentorDistrict: number,
   allTributes: readonly Tribute[],
-  now = new Date()
+  now = new Date(),
+  options: { chargeWallet?: boolean } = {}
 ): SimulationState {
   if (current.status !== "running" || current.phase === "terminee") {
     throw new Error("Les Jeux sont terminés : aucun nouveau colis ne peut être envoyé.");
