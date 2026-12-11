@@ -166,3 +166,11 @@ test("les canaux Global et District sont persistants, sécurisés et réservés 
   assert.match(monitor, /rpc\("send_hg_room_message"/);
   assert.match(page, /multiplayerSession=\{multiplayerSession\}/);
 });
+
+test("LIN GLOBAL est réservé au multijoueur et ne simule aucun mentor en Solo ou Créatif", () => {
+  assert.ok(monitor.includes('{isMultiplayer && ('));
+  assert.ok(monitor.includes('channelName="global"'));
+  assert.ok(monitor.includes('simulation.origin === "multijoueur"'));
+  assert.doesNotMatch(monitor, /createMentorProfiles|createMentorReply|buildMentorOpeningMessages|MENTORS SIMULÉS/);
+  assert.ok(monitor.includes('channelName="district"'));
+});

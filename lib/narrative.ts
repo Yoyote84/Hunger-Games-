@@ -14,7 +14,6 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { getArenaSpawnPositions, moveArenaTribute } from "./arena-map.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
@@ -298,12 +297,15 @@ export function startSimulation(
   const memorialEligibleTributeIds = origin === "solo"
     ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
     : [];
-  const arena=generateArena(random,now,weatherEnabled);
-  const spawns=getArenaSpawnPositions(arena.tacticalMap,namedTributes.length);
-  const roster:SimulatedTribute[]=namedTributes.map((tribute,index)=>{
-    const pos=spawns[index]??{x:Math.floor(arena.tacticalMap.width/2),y:Math.floor(arena.tacticalMap.height/2)};
-    return{tributeId:tribute.id,alive:true,condition:"indemne",kills:0,resources:[],sponsorItems:[],mapCellX:pos.x,mapCellY:pos.y,mapX:pos.x/Math.max(1,arena.tacticalMap.width-1)*100,mapY:pos.y/Math.max(1,arena.tacticalMap.height-1)*100};
-  });
+  const arena = generateArena(random, now, weatherEnabled);
+  const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
+    tributeId: tribute.id,
+    alive: true,
+    condition: "indemne",
+    kills: 0,
+    resources: [],
+    sponsorItems: []
+  }));
   const prologue: SimulationEventLog = {
     id: createId(),
     definitionId: "opening_signal",
@@ -409,33 +411,6 @@ export function advanceSimulation(
     actorEntry.resources = [...actorEntry.resources, acquiredResource.id];
     resourceId = acquiredResource.id;
     outcome = "ressource";
-  }
-
-  // À chaque tour, chaque survivant reçoit un déplacement tactique.
-  // Les protagonistes de l'événement se déplacent davantage ; les blessés privilégient les trajets plus courts.
-  const eventParticipants = new Set([actor.tributeId, ...(target ? [target.tributeId] : [])]);
-  const mapWidth = current.arena.tacticalMap.width;
-  const mapHeight = current.arena.tacticalMap.height;
-  for (const entry of roster) {
-    if (!entry.alive) continue;
-    const from = {
-      x: Number(entry.mapCellX ?? Math.round(Number(entry.mapX ?? 50) / 100 * (mapWidth - 1))),
-      y: Number(entry.mapCellY ?? Math.round(Number(entry.mapY ?? 50) / 100 * (mapHeight - 1)))
-    };
-    const occupied = roster
-      .filter((other) => other.alive && other.tributeId !== entry.tributeId)
-      .map((other) => ({
-        x: Number(other.mapCellX ?? Math.round(Number(other.mapX ?? 50) / 100 * (mapWidth - 1))),
-        y: Number(other.mapCellY ?? Math.round(Number(other.mapY ?? 50) / 100 * (mapHeight - 1)))
-      }));
-    const budget = eventParticipants.has(entry.tributeId)
-      ? 5.4
-      : entry.condition === "blesse" ? 2.8 : 3.8;
-    const position = moveArenaTribute(current.arena.tacticalMap, from, random, occupied, budget);
-    entry.mapCellX = position.x;
-    entry.mapCellY = position.y;
-    entry.mapX = position.x / Math.max(1, mapWidth - 1) * 100;
-    entry.mapY = position.y / Math.max(1, mapHeight - 1) * 100;
   }
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
