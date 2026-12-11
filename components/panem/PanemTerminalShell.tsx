@@ -26,20 +26,18 @@ type Props = {
   onToggleGameMonitor: (view: "tributes" | "live" | null) => void;
   gameMonitorOverlay?: ReactNode;
   appearanceStyle: CSSProperties;
-  siteTheme: "capitole" | "district" | "arena";
 };
 
 export default function PanemTerminalShell({
   children, screenOverlay, gameHardwareStatus, gameHardwareSide, activeChannel, gameExperience, gameHardwareEnabled, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
-  computerPoweredOn, onPowerToggle, gameMonitorView, onToggleGameMonitor, gameMonitorOverlay, appearanceStyle, siteTheme
+  computerPoweredOn, onPowerToggle, gameMonitorView, onToggleGameMonitor, gameMonitorOverlay, appearanceStyle
 }: Props) {
   return (
     <main
       className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareEnabled ? " has-game-hardware" : "") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-interface-mode={gameExperience ? "game" : "terminal"}
-      data-theme={siteTheme}
       data-scene={activeChannel}
       data-powered-on={computerPoweredOn ? "true" : "false"}
       style={appearanceStyle}
