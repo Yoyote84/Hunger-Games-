@@ -105,8 +105,11 @@ export function isMentorDistrictEliminated(current: SimulationState, tributes: r
 
 /** Tant qu'un tribut du district du mentor vit, les colis sont réservés à ce district. */
 export function getEligibleSponsorTributes(current: SimulationState, tributes: readonly Tribute[], mentorDistrict: number): Tribute[] {
-  const outsideDistrictUnlocked = isMentorDistrictEliminated(current, tributes, mentorDistrict);
   const livingIds = new Set(current.roster.filter((entry) => entry.alive).map((entry) => entry.tributeId));
+  if (current.origin === "multijoueur") {
+    return tributes.filter((tribute) => livingIds.has(tribute.id) && tribute.district === mentorDistrict);
+  }
+  const outsideDistrictUnlocked = isMentorDistrictEliminated(current, tributes, mentorDistrict);
   return tributes.filter((tribute) =>
     livingIds.has(tribute.id) &&
     (outsideDistrictUnlocked ? tribute.district !== mentorDistrict : tribute.district === mentorDistrict)
@@ -175,7 +178,8 @@ export function transferSponsorCredits(
   fromDistrict: number,
   toDistrict: number,
   amount: number,
-  now = new Date()
+  now = new Date(),
+  options: { chargeWallet?: boolean } = {}
 ): SimulationState {
   if (current.status !== "running") throw new Error("Les crédits ne peuvent être transférés qu'avant la fin des Jeux.");
   if (!isMentorDistrictEliminated(current, tributes, fromDistrict)) {
@@ -233,9 +237,10 @@ export function sendSponsorGift(
   const gift = getSponsorGift(giftId);
   if (!gift) throw new Error("Choisis un cadeau du catalogue.");
   const cost = getSponsorGiftPrice(giftId, current.day);
+  const chargeWallet = options.chargeWallet !== false;
   const mentorFund = getSponsorDistrictFund(current, mentorDistrict);
-  if (!mentorFund) throw new Error("Le fonds du district choisi n'existe pas.");
-  if (cost > mentorFund.balance) {
+  if (chargeWallet && !mentorFund) throw new Error("Le fonds du district choisi n'existe pas.");
+  if (chargeWallet && mentorFund && cost > mentorFund.balance) {
     throw new Error(
       "Fonds du District " + mentorDistrict + " insuffisants : il reste " +
       mentorFund.balance.toLocaleString("fr-FR") + " crédits, alors que ce colis coûte " +
@@ -274,14 +279,14 @@ export function sendSponsorGift(
     }),
     sponsorship: {
       ...current.sponsorship,
-      fundsByDistrict: {
+      fundsByDistrict: chargeWallet && mentorFund ? {
         ...current.sponsorship.fundsByDistrict,
         [String(mentorDistrict)]: {
           ...mentorFund,
           balance: mentorFund.balance - cost,
           totalSpent: mentorFund.totalSpent + cost
         }
-      },
+      } : current.sponsorship.fundsByDistrict,
       deliveries
     },
     events: [...current.events, event]
