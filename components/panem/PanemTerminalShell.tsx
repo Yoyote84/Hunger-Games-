@@ -10,6 +10,8 @@ export type ComputerWorkspace =
 type Props = {
   children: ReactNode;
   screenOverlay?: ReactNode;
+  gameHardwareStatus?: ReactNode;
+  gameHardwareSide?: ReactNode;
   activeChannel: ComputerWorkspace;
   gameExperience: boolean;
   soundEnabled: boolean;
@@ -24,13 +26,13 @@ type Props = {
 };
 
 export default function PanemTerminalShell({
-  children, screenOverlay, activeChannel, gameExperience, soundEnabled, onToggleSound,
+  children, screenOverlay, gameHardwareStatus, gameHardwareSide, activeChannel, gameExperience, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
   computerPoweredOn, onPowerToggle, appearanceStyle, siteTheme
 }: Props) {
   return (
     <main
-      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + " scene-interface scene-interface--" + activeChannel}
+      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareStatus && gameHardwareSide ? " has-game-hardware" : "") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-interface-mode={gameExperience ? "game" : "terminal"}
       data-theme={siteTheme}
@@ -38,6 +40,17 @@ export default function PanemTerminalShell({
       data-powered-on={computerPoweredOn ? "true" : "false"}
       style={appearanceStyle}
     >
+      {gameHardwareStatus && (
+        <div className="panem-game-hardware-status">
+          {gameHardwareStatus}
+        </div>
+      )}
+      <div className={"panem-computer-workbench" + (gameHardwareSide ? " has-sponsor-hardware" : "")}>
+        {gameHardwareSide && (
+          <aside className="panem-computer-sidecar" aria-label="Console physique des sponsors">
+            {gameHardwareSide}
+          </aside>
+        )}
       <section className="panem-computer-display" aria-label="Écran cathodique de l’ordinateur Panem">
         <div className="panem-computer-bezel">
           <div className="panem-computer-glass">
@@ -56,6 +69,7 @@ export default function PanemTerminalShell({
           <span>PANEM</span>
         </div>
       </section>
+      </div>
 
       <footer className="panem-computer-base" aria-label="Commandes physiques de l’ordinateur">
         <div className="panem-computer-drive-slot" aria-hidden="true"><i /></div>
