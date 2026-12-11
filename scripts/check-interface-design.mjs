@@ -1195,3 +1195,24 @@ if (!soloCreativeStyles.includes(".creative-record-station") ||
     !soloCreativeStyles.includes(".creative-arena-created-grid")) {
   errors.push("Registre/Réserve et terminal de noms Créatifs doivent disposer d'une présentation dédiée.");
 }
+
+
+/* Le terminal Créatif reprend le shell Solo et la commande trois est réservée aux personnages créés. */
+for (const token of [
+  'className="content arena-live-studio arena-format-terminal-view creative-arena-solo-clone"',
+  'className="simulation-preflight arena-format-terminal-layout"',
+  'className="panem-os-panel panem-home-panel arena-launch-selection-panel"',
+  'className="panem-os-menu" aria-label="Choisir le format de l’arène"',
+  "creative-arena-created-menu-options",
+  "launchCreativeSimulation(null)",
+  "SANS GÉNÉRATION"
+]) {
+  if (!page.includes(token)) errors.push("Le terminal Créatif doit reprendre le menu Solo : " + token + ".");
+}
+if (!page.includes('const isCreativeArenaFormatTerminal = activeTab === "creative-arena";') ||
+    !page.includes("!isCreativeArenaFormatTerminal")) {
+  errors.push("Le terminal Créatif doit utiliser la même surface CRT autonome que l'entrée Solo.");
+}
+if (!rosterModesTests.includes("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus")) {
+  errors.push("Le lancement Créatif sans génération doit être couvert par un test.");
+}

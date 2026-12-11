@@ -427,3 +427,14 @@ test("les adversaires générés complètent les districts les moins peuplés sa
   const counts = Array.from({ length: 12 }, (_, index) => roster.filter((entry) => entry.district === index + 1).length);
   assert.ok(Math.max(...counts) - Math.min(...counts) <= 1);
 });
+
+
+test("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus, sans générer d'adversaires", () => {
+  const created = [1, 2, 3].map((district, index) => ({
+    ...playerTribute(), id: "creative-only-" + index,
+    name: "Création seule " + index, district, selectedForGame: true
+  }));
+  const participants = generateCreativeRoster(created, 0, sequenceRandom(55));
+  assert.equal(participants.length, 3);
+  assert.deepEqual(participants.map((tribute) => tribute.id), created.map((tribute) => tribute.id));
+});
