@@ -25,7 +25,7 @@ const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8"
 const narrative = readFileSync("lib/narrative.ts", "utf8");
 const arenaMap = readFileSync("lib/arena-map.ts", "utf8");
 const mentorDialogue = readFileSync("lib/mentor-dialogue.ts", "utf8");
-const multiplayerChatMigration = readFileSync("supabase/migrations/20261211142500_multiplayer_human_chat.sql", "utf8");
+const multiplayerChatMigration = readFileSync("supabase/migrations/20261211143948_multiplayer_human_chat.sql", "utf8");
 
 const errors = [];
 
