@@ -1,0 +1,173 @@
+.scope {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+  background: #080b08;
+}
+
+.scope :global(.hg-edition--mobile) {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: #080b08;
+}
+
+/* Android : écran vertical, vitre CRT 4:3 et commandes tactiles. */
+.scope :global(.hg-edition--mobile .panem-terminal-station.has-game-hardware) {
+  --terminal-case-pad: 5px !important;
+  --terminal-display-pad-top: 5px !important;
+  --terminal-display-pad-x: 4px !important;
+  --terminal-bezel-pad: 5px !important;
+  --terminal-base-height: 72px !important;
+  --terminal-side-width: 100% !important;
+  --terminal-side-gap: 0px !important;
+  --terminal-screen-height: min(
+    calc((100vw - 28px) * .75),
+    calc(100dvh - 400px)
+  ) !important;
+  --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + (2 * var(--terminal-display-pad-x)) + (2 * var(--terminal-bezel-pad)) + 14px) !important;
+  --terminal-display-height: calc(var(--terminal-screen-height) + var(--terminal-display-pad-top) + 23px + (2 * var(--terminal-bezel-pad)) + 10px) !important;
+  width: min(100vw, 540px) !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  margin-inline: auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: var(--terminal-display-height) minmax(0, 1fr) var(--terminal-base-height) !important;
+  grid-template-areas: "display" "side" "controls" !important;
+  row-gap: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  align-content: stretch;
+}
+
+.scope :global(.hg-edition--mobile .panem-computer-display) {
+  align-self: center;
+  width: min(100%, var(--terminal-display-width)) !important;
+  height: var(--terminal-display-height) !important;
+  min-width: 0;
+  min-height: 0;
+}
+
+.scope :global(.hg-edition--mobile .panem-computer-glass) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3 !important;
+  min-width: 0;
+  min-height: 0;
+}
+
+.scope :global(.hg-edition--mobile .panem-computer-sidecar) {
+  width: 100% !important;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.scope :global(.hg-edition--mobile .panem-game-status-strip) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content) {
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(p, li, label, small, output, input, select, textarea, button)) {
+  font-size: max(11px, 1em);
+  line-height: 1.35;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content button:not(.panem-sponsor-mini-screen)) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea)) {
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 16px;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content .content),
+.scope :global(.hg-edition--mobile .panem-program-content .multiplayer-content) {
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: 10px;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(.stats-grid, .dashboard-columns, .foundation-grid, .district-atlas-grid, .reaping-contact-sheet, .multiplayer-form-grid)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scope :global(.hg-mobile-orientation-lock) {
+  display: none;
+}
+
+@media (orientation: landscape) {
+  .scope :global(.hg-edition--mobile > :not(.hg-mobile-orientation-lock)) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .scope :global(.hg-edition--mobile .hg-mobile-orientation-lock) {
+    position: fixed;
+    z-index: 99999;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100vw;
+    min-height: 100dvh;
+    padding: 28px;
+    color: #e8dfc8;
+    background:
+      radial-gradient(ellipse at 50% 35%, rgba(114, 139, 93, .2), transparent 58%),
+      #080b08;
+    text-align: center;
+  }
+
+  .scope :global(.hg-mobile-orientation-lock__panel) {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    width: min(100%, 420px);
+    padding: 28px;
+    border: 1px solid #87936e;
+    background: #111c14;
+    box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .35), 0 18px 50px rgba(0, 0, 0, .5);
+  }
+
+  .scope :global(.hg-mobile-orientation-lock__icon) {
+    display: block;
+    font: 48px/1 Georgia, serif;
+    color: #d6bd80;
+    transform: rotate(90deg);
+  }
+
+  .scope :global(.hg-mobile-orientation-lock__panel strong) {
+    color: #d6bd80;
+    font: 700 14px/1.4 "Courier New", monospace;
+    letter-spacing: .12em;
+  }
+
+  .scope :global(.hg-mobile-orientation-lock__panel p) {
+    max-width: 30em;
+    margin: 0;
+    color: #e8dfc8;
+    font: 13px/1.6 "Courier New", monospace;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 430px) {
+  .scope :global(.hg-edition--mobile .panem-program-content .creative-mentor-district-grid),
+  .scope :global(.hg-edition--mobile .panem-program-content .creative-mentor-tribute-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
