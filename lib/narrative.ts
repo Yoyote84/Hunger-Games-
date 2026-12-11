@@ -165,11 +165,6 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "arena_gamemaker_storm", title: "La tempête des maîtres du jeu", phase: "nuit", weight: 4, effect: "catastrophe", catastrophe: "orage", minDay: 3, template: "Les maîtres du jeu déchaînent une tempête au-dessus de la {{biome}}. La foudre frappe près de {{affected}}." }
 ] as const;
 
-function createId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  return "simulation-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-}
-
 function safeRandom(random: RandomSource): number {
   const value = random();
   if (!Number.isFinite(value)) return 0;
@@ -247,7 +242,7 @@ function isEventAvailable(
   if (definition.weatherIds && (!state.arena.weatherEnabled || !definition.weatherIds.includes(state.arena.weather.id))) return false;
   if (definition.hazardId && !state.arena.hazards.some((hazard) => hazard.id === definition.hazardId)) return false;
   if (definition.effect === "ressource" && !definition.resourceId && state.arena.resources.length === 0) return false;
-  if (definition.conditions && !living.some((entry) => {
+  if (definition.conditions && !actorCandidates(definition, state, living, tributes).some((entry) => {
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     return tribute ? matchesCustomConditions(definition.conditions, state, entry, tribute, living) : false;
   })) return false;
@@ -698,7 +693,7 @@ export function advanceSimulation(
     .map((id) => tributes.find((item) => item.id === id)?.name ?? "un tribut")
     .join(", ");
   const narrativeVariants = selected.variations?.length ? selected.variations : [selected.template];
-  const narrativeTemplate = weightedPick(narrativeVariants, random, () => 1);
+  const narrativeTemplate = weightedPick(narrativeVariants, rng, () => 1);
   const eventId = stableSimulationId(current.randomSeed ?? 1, "event:" + (current.sequence + 1));
   const event: SimulationEventLog = {
     id: eventId,
