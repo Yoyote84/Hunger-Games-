@@ -726,7 +726,7 @@ export default function Home() {
         ? "creative"
         : activeTab === "districts" && districtSubTab === "reserve" ? "reserve" : "solo";
     if (gameMode === "multijoueur" && multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role) && playerTribute?.id !== tribute.id) {
-      setNotice("Tu peux uniquement modifier le personnage que tu as inscrit avec ce compte.");
+      setNotice("Tu peux uniquement modifier le tribut que tu as inscrit avec ce compte.");
       return;
     }
     if (gameMode === "multijoueur" && multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role) && (game.simulation || multiplayerSponsorsPrepared)) {
@@ -919,9 +919,9 @@ export default function Home() {
         if (error) throw error;
         setPlayerTribute(saved);
         setDraft(null);
-        setNotice("Ton personnage complet a été enregistré et transmis à l'organisateur.");
+        setNotice("Ton tribut complet a été enregistré et transmis à l'organisateur.");
       } catch (error) {
-        setFormError(error instanceof Error ? error.message : "Impossible d'enregistrer ton personnage dans la partie.");
+        setFormError(error instanceof Error ? error.message : "Impossible d'enregistrer ton tribut dans la partie.");
       }
       return;
     }
@@ -1636,10 +1636,10 @@ export default function Home() {
       gameRef.current = next;
       setGame(next);
       setNotice(wasAlreadyRegistered
-        ? "Le personnage modifié par son joueur a été synchronisé."
-        : "Le personnage du joueur est inscrit dans les participants de l'arène.");
+        ? "Le tribut modifié par son mentor a été synchronisé."
+        : "Le tribut du mentor est inscrit dans les participants de l'arène.");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible d'ajouter ce personnage au roster.");
+      setNotice(error instanceof Error ? error.message : "Impossible d'ajouter ce tribut au roster.");
     }
   }
 
@@ -2213,7 +2213,7 @@ export default function Home() {
               {([["modes","Modes de jeu"],["tributes","Les tributs"],["phases","Déroulement"],["simulation","Simulation"],["victory","Victoire"]] as const).map(([id,label]) => <button key={id} type="button" className={rulesGuideSection===id?"is-active":""} aria-pressed={rulesGuideSection===id} onClick={()=>setRulesGuideSection(id)}>{label}</button>)}
             </nav>
             {rulesGuideSection==="modes" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 01 · ORGANISATION</span><h2>Choisir son mode de jeu</h2><p><strong>Solo :</strong> une partie est organisée sur cet appareil. Le registre démarre avec 12 emplacements ; le nombre de participants peut être modifié dans les paramètres.</p><p><strong>Multijoueur :</strong> un organisateur ouvre une salle et les joueurs y inscrivent leur propre tribut. Une salle commence avec deux places et peut accueillir jusqu'à 48 participants.</p><p>Les sauvegardes Solo et Multijoueur restent séparées.</p></section>}
-            {rulesGuideSection==="tributes" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 02 · PERSONNAGES</span><h2>Créer un tribut</h2><p>Chaque fiche comporte un nom, un âge, un district, un portrait, une description et six caractéristiques : force, agilité, intelligence, survie, charisme et discrétion.</p><p>Trois traits au maximum peuvent compléter le profil. Les relations disponibles sont l'alliance, l'amitié, la rivalité et la famille ; elles influencent les rencontres possibles pendant la simulation.</p><p>En multijoueur, chaque participant inscrit son propre personnage dans la salle de l'organisateur.</p></section>}
+            {rulesGuideSection==="tributes" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 02 · PERSONNAGES</span><h2>Créer un tribut</h2><p>Chaque fiche comporte un nom, un âge, un district, un portrait, une description et six caractéristiques : force, agilité, intelligence, survie, charisme et discrétion.</p><p>Trois traits au maximum peuvent compléter le profil. Les relations disponibles sont l'alliance, l'amitié, la rivalité et la famille ; elles influencent les rencontres possibles pendant la simulation.</p><p>En multijoueur, chaque mentor inscrit son propre tribut dans la partie.</p></section>}
             {rulesGuideSection==="phases" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 03 · CHRONOLOGIE</span><h2>Les phases d'une édition</h2><ol className="panem-reference-steps"><li><strong>Bain de sang</strong><span>La ruée initiale autour de la Cornucopia et les premiers choix des tributs.</span></li><li><strong>Journée</strong><span>Déplacements, rencontres, ressources, alliances et dangers.</span></li><li><strong>Nuit</strong><span>Repos, vigilance, blessures et rencontres dans l'obscurité.</span></li><li><strong>Ravitaillement</strong><span>Arrivée possible de colis et compétition autour des provisions.</span></li><li><strong>Finale</strong><span>Les derniers affrontements déterminent l'issue de l'édition.</span></li></ol></section>}
             {rulesGuideSection==="simulation" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 04 · MOTEUR DE JEU</span><h2>Une histoire qui évolue</h2><p>Les événements sont sélectionnés dans une bibliothèque de récits préécrits. Ils peuvent entraîner une élimination, une blessure, un soin, une alliance, la découverte d'une ressource ou la livraison d'un cadeau sponsor.</p><p>La progression automatique est activée par défaut : un événement est révélé toutes les 15 secondes. L'organisateur peut aussi mettre la narration en pause ou avancer manuellement.</p><p>Le terrain est choisi parmi douze biomes. Lorsque la météo dynamique est activée, les conditions possibles dépendent de l'environnement sélectionné.</p></section>}
             {rulesGuideSection==="victory" && <section className="panem-reference-section"><span className="panem-reference-index">CHAPITRE 05 · FIN DE PARTIE</span><h2>Le dernier tribut</h2><p>La simulation se poursuit jusqu'à ce qu'un seul tribut soit déclaré vainqueur. Son identité et la chronologie complète des événements sont conservées dans la partie.</p><p>L'organisateur peut consulter l'historique ou réinitialiser une simulation terminée.</p></section>}
