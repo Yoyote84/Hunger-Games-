@@ -168,19 +168,16 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     const ownTribute = isMentor && mine?.tribute
       ? await normalizePortraitsToSquare(mine.tribute)
       : null;
-    const ownDistrict = isMentor && mine?.tribute
-      ? Number(mine.tribute.district)
+    const districtCandidate = isMentor && mine?.tribute ? Number(mine.tribute.district) : null;
+    const ownDistrict = districtCandidate !== null && Number.isInteger(districtCandidate) && districtCandidate >= 1 && districtCandidate <= 12
+      ? districtCandidate
       : null;
     callbacks.current.onOwnTribute(ownTribute);
-    callbacks.current.onMentorDistrict(Number.isInteger(ownDistrict) && ownDistrict >= 1 && ownDistrict <= 12 ? ownDistrict : null);
+    callbacks.current.onMentorDistrict(ownDistrict);
     setSession((current) => current && current.roomId === roomId
-      ? { ...current, mentorDistrict: Number.isInteger(ownDistrict) && ownDistrict >= 1 && ownDistrict <= 12 ? ownDistrict : null }
+      ? { ...current, mentorDistrict: ownDistrict }
       : current);
-    await refreshDistrictWallet(
-      supabase,
-      roomId,
-      Number.isInteger(ownDistrict) && ownDistrict >= 1 && ownDistrict <= 12 ? ownDistrict : null
-    );
+    await refreshDistrictWallet(supabase, roomId, ownDistrict);
 
     const { data: requests } = await supabase.from("hg_sponsor_requests")
       .select("id,user_id,district,action,payload,status,result,created_at,reserved_credits")
@@ -564,7 +561,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       </section>
     </> : <>
       <section className="network-session-board">
-        <div className="network-session-heading"><div><span className="eyebrow">{session.role === "organisateur" && ownActiveTribute ? "MENTOR" : session.role.toUpperCase()}</span><h2>{session.code}</h2> </div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
+        <div className="network-session-heading"><div><span className="eyebrow">{session.role === "organisateur" && ownMember?.tribute ? "MENTOR" : session.role.toUpperCase()}</span><h2>{session.code}</h2> </div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le signal</button></div>
         <div className="multiplayer-room-meta"><span>{members.length} membre(s)</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s)</span></div>
         <div className="network-member-frequency-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="spectateur"?"S":member.tribute?"M":"O"}</span><div><strong>{member.display_name}</strong><small>{member.role==="spectateur"?"Observateur":member.tribute?"Mentor du District "+member.tribute.district:(member.role==="organisateur"?"Créateur de la partie":"Mentor en attente de tribut")}</small></div>{member.tribute&&<b>{member.tribute.name}{retiredMultiplayerIds.has(member.tribute.id)?" · ÉLIMINÉ":""}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>session.role==="organisateur"||request.district===ownMentorDistrict).length>0 && <div className="multiplayer-requests"><h3>Commandes de colis du district</h3>{sponsorRequests.filter((request)=>session.role==="organisateur"||request.district===ownMentorDistrict).slice(0,8).map((request)=><div className="multiplayer-request" key={request.id}><strong>{request.action==="cadeau"?"Parachute":"Transfert historique"} · District {request.district}</strong><small>{request.status==="accepte"?"Livré":request.status==="refuse"?"Refusé":"En attente de livraison"}{request.result?" · "+request.result:""}</small></div>)}</div>}
