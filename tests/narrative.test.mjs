@@ -706,3 +706,34 @@ test("le chat local répond aux intentions à partir du biome et des événement
   assert.ok(profiles.some(profile => profile.name === reply.author));
   assert.match(reply.text, /carte|grille|case|terrain/i);
 });
+
+
+test("les anciennes sauvegardes recalibrent leurs positions sur des cases praticables", () => {
+  const tributes = makeTributes(6);
+  const simulation = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), seededRandom(45), true, {
+    origin: "solo",
+    memorialEligibleTributeIds: [tributes[0].id]
+  });
+  const legacy = JSON.parse(JSON.stringify({ ...createInitialGame(), tributes, simulation }));
+  const obstacle = legacy.simulation.arena.tacticalMap.cells.find(cell => !cell.passable);
+  assert.ok(obstacle);
+  legacy.simulation.roster[0].mapX = obstacle.x / (legacy.simulation.arena.tacticalMap.width - 1) * 100;
+  legacy.simulation.roster[0].mapY = obstacle.y / (legacy.simulation.arena.tacticalMap.height - 1) * 100;
+  delete legacy.simulation.roster[0].mapCellX;
+  delete legacy.simulation.roster[0].mapCellY;
+  const restored = parseGame(legacy).simulation;
+  assert.ok(restored);
+  const entry = restored.roster[0];
+  const cell = restored.arena.tacticalMap.cells[entry.mapCellY * restored.arena.tacticalMap.width + entry.mapCellX];
+  assert.equal(cell.passable, true);
+});
+
+test("une carte sauvegardée entièrement bloquée est régénérée plutôt que de piéger les tributs", () => {
+  const tributes = makeTributes(4);
+  const simulation = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), seededRandom(46), true, { origin: "solo" });
+  const legacy = JSON.parse(JSON.stringify({ ...createInitialGame(), tributes, simulation }));
+  legacy.simulation.arena.tacticalMap.cells.forEach(cell => { cell.passable = false; });
+  const restored = parseGame(legacy).simulation;
+  assert.ok(restored);
+  assert.ok(restored.arena.tacticalMap.cells.some(cell => cell.passable));
+});
