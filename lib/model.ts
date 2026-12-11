@@ -601,6 +601,7 @@ function parseArenaMap(value:unknown,biomeId:ArenaBiomeId,seed:number):ArenaTact
   if(!w||!h||!Array.isArray(raw.cells)||raw.cells.length!==w*h||raw.cells.length>1536)return createArenaTacticalMap(biomeId,seed);
   const cells:ArenaTerrainCell[]=[];
   for(let i=0;i<raw.cells.length;i++){const c=raw.cells[i];if(!c||!ARENA_TERRAIN_IDS.includes(c.terrain as ArenaTerrainId)||c.x!==i%w||c.y!==Math.floor(i/w))return createArenaTacticalMap(biomeId,seed);cells.push({x:c.x,y:c.y,terrain:c.terrain as ArenaTerrainId,elevation:Number.isFinite(c.elevation)?Math.max(0,Math.min(100,Math.round(Number(c.elevation)))):50,passable:Boolean(c.passable),movementCost:Number.isFinite(c.movementCost)?Math.max(1,Math.min(9,Number(c.movementCost))):2});}
+  if (!cells.some((cell) => cell.passable)) return createArenaTacticalMap(biomeId, seed);
   return{seed:Number.isFinite(raw.seed)?Number(raw.seed)>>>0:seed>>>0,width:w,height:h,cells,terrainTypes:Array.from(new Set(cells.map(c=>c.terrain)))};
 }
 function parseArena(value: unknown, seed:number): ArenaState {
