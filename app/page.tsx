@@ -906,7 +906,7 @@ export default function Home() {
       ...savedBase,
       biography: generateTributeBiography(savedBase, getDistrictProfile(savedBase.district), Math.random, sourceList)
     };
-    if (isPlayer) {
+    if (isPlayer && multiplayerSession) {
       if (game.simulation || multiplayerSponsorsPrepared) {
         setFormError("Les inscriptions sont fermées après la présentation aux sponsors.");
         return;
