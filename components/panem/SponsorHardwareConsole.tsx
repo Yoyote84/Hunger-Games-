@@ -129,9 +129,9 @@ function SponsorGiftArtwork({ giftId }: { giftId: string }): ReactNode {
 
   return (
     <svg className="panem-sponsor-artwork" viewBox="0 0 100 100" role="img" aria-label="Illustration du colis sponsor">
-      <circle cx="50" cy="50" r="44" fill="#0c3150" />
-      <circle cx="50" cy="50" r="38" fill="none" stroke="#7394a0" strokeWidth="1.2" strokeDasharray="2 4" />
-      <g fill="#cda968" stroke="#f2dfb6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="50" cy="50" r="44" fill="#061916" />
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#5b9b7a" strokeWidth="1.2" strokeDasharray="2 4" />
+      <g fill="#b9df9e" stroke="#dcf0bd" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
         {drawing}
       </g>
     </svg>
@@ -186,15 +186,24 @@ export function SponsorHardwarePreparationRail({
               onClick={() => onActivateSlot(index, gift.id)}
               disabled={disabled}
             >
-              <span className="panem-sponsor-mini-screen-index">{String(index + 1).padStart(2, "0")}</span>
-              <span className="panem-sponsor-mini-screen-art">
-                <SponsorGiftArtwork giftId={gift.id} />
+              <span className="panem-sponsor-mini-monitor">
+                <span className="panem-sponsor-mini-screen-glass">
+                  <span className="panem-sponsor-mini-screen-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="panem-sponsor-mini-screen-art">
+                    <SponsorGiftArtwork giftId={gift.id} />
+                  </span>
+                  <span className="panem-sponsor-mini-screen-glass-reflection" aria-hidden="true" />
+                </span>
+                <span className="panem-sponsor-mini-screen-front">
+                  <span className="panem-sponsor-mini-screen-caption">{gift.name}</span>
+                  <span className="panem-sponsor-mini-screen-price">{price.toLocaleString("fr-FR")} CR</span>
+                  <span className="panem-sponsor-mini-screen-controls" aria-hidden="true">
+                    <i className={!gameActive ? "is-idle" : selected ? "is-selected" : affordable ? "is-ready" : "is-unfunded"} />
+                    <b />
+                    <em />
+                  </span>
+                </span>
               </span>
-              <span className="panem-sponsor-mini-screen-caption">{gift.name}</span>
-              <span className="panem-sponsor-mini-screen-price">
-                {price.toLocaleString("fr-FR")} CR
-              </span>
-              <i className={!gameActive ? "is-idle" : selected ? "is-selected" : affordable ? "is-ready" : "is-unfunded"} aria-hidden="true" />
             </button>
           );
         })}

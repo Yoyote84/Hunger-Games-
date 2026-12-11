@@ -1058,3 +1058,29 @@ if (errors.length) {
 } else {
   console.log("Contrôle réussi : interfaces cohérentes, arène avec audio de 55,2 s et compte 50 → 0, modes préservés et responsive portrait/paysage.");
 }
+
+
+/* Authentic CRT hardware: full-height recessed side bay, eight individual tubes and a curved main glass. */
+for (const token of [
+  "panem-sponsor-mini-monitor",
+  "panem-sponsor-mini-screen-glass",
+  "panem-sponsor-mini-screen-front",
+  "panem-sponsor-mini-screen-controls",
+  "border-radius: 15% / 12%",
+  "repeat(4, minmax(0, 1fr))",
+  "repeat(2, minmax(0, 1fr))",
+  "height: 100% !important",
+  "panem-computer-glass::before",
+  "panem-computer-glass::after",
+  "border-radius: 4.5% / 5%"
+]) {
+  if (!sponsorHardwareStyles.includes(token)) errors.push("Le châssis CRT doit inclure des tubes bombés, un panneau latéral pleine hauteur et une vraie façade pour chaque moniteur.");
+}
+for (const token of [
+  "panem-sponsor-mini-monitor",
+  "panem-sponsor-mini-screen-glass",
+  "panem-sponsor-mini-screen-front",
+  "panem-sponsor-mini-screen-controls"
+]) {
+  if (!sponsorHardware.includes(token)) errors.push("Chaque écran sponsor doit être un module CRT matériel distinct.");
+}
