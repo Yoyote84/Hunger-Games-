@@ -405,7 +405,9 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       });
       if (error) throw error;
       callbacks.current.onOwnTribute(tribute);
-      setMessage("« " + tribute.name + " » est inscrit dans cette édition. La fiche d'origine reste intacte dans ton registre Solo.");
+      callbacks.current.onMentorDistrict(tribute.district);
+      setSession((current) => current && current.roomId === session.roomId ? { ...current, mentorDistrict: tribute.district } : current);
+      setMessage("« " + tribute.name + " » est inscrit dans cette édition. Ton district de mentor est automatiquement le District " + tribute.district + ". La fiche d'origine reste intacte dans ton registre Solo.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Impossible d'inscrire ce personnage Solo dans l'édition.");
     } finally {
