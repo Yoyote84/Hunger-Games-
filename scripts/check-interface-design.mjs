@@ -665,7 +665,7 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
-    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && (') ||
+    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
@@ -752,7 +752,8 @@ if (!generatedRosterSource.includes('viewBox="0 0 300 300"')) {
   errors.push("Les portraits générés automatiquement doivent être carrés.");
 }
 if (!page.includes("await normalizePortraitsToSquare(imported)") ||
-    !page.includes("normalizePortraitsToSquare(restoredWithBiographies)") ||
+    !page.includes("normalizePortraitsToSquare(resumedGame)") ||
+    !page.includes("mergeNormalizedGamePortraits(current, squareGame)") ||
     !page.includes("normalizePortraitsToSquare(normalized.memorial)")) {
   errors.push("Les sauvegardes locales, les archives et les imports JSON doivent normaliser les anciens portraits.");
 }
@@ -942,7 +943,7 @@ if (!page.includes("function openHungerGamesProgram() {") ||
 if (!page.includes('gameRef.current.simulation?.origin === "solo" && gameRef.current.simulation.status === "running"') ||
     !page.includes('activeTabRef.current = "home"') ||
     !page.includes('setActiveTab("home")') ||
-    !page.includes('catchUpSoloSimulationAfterShutdown(resumedGame)')) {
+    !page.includes('catchUpSoloSimulationAfterShutdown(restoredWithBiographies).game')) {
   errors.push("Le bouton marche/arrêt doit revenir à l’accueil et conserver la partie Solo en cours.");
 }
 if (errors.length) {
