@@ -537,7 +537,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
   const allMentorsReady = humanMembers.length >= 2 && readyMentorCount === humanMembers.length;
   const mentorsWithVote = humanMembers.filter((member) => Boolean(member.district_representative_vote)).length;
   const allMentorsVoted = allMentorsReady && mentorsWithVote === humanMembers.length;
-  const districtCandidates = humanMembers.filter((member) => member.mentor_district === ownMentorDistrict && Boolean(member.tribute));
+  const districtCandidates = humanMembers.filter((member) => member.mentor_district === ownMentorDistrict && Boolean(member.tribute) && !retiredMultiplayerIds.has(member.tribute!.id));
   const archiveStats = roomHistory.reduce((totals, record) => ({
     tributeCount: totals.tributeCount + record.tribute_count,
     eventCount: totals.eventCount + record.event_count,
