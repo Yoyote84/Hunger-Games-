@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "project": "Hunger Games",
+  "framework": "Next.js App Router",
+  "hosting": {
+    "platform": "Cloudflare Pages",
+    "buildCommand": "npm run build",
+    "outputDirectory": "out",
+    "rendering": "static-export"
+  },
+  "routes": [
+    {
+      "path": "/",
+      "source": "app/page.tsx",
+      "output": "index.html",
+      "rendering": "static"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "source": "app/manifest.ts",
+      "output": "manifest.webmanifest",
+      "rendering": "generated"
+    }
+  ],
+  "applicationShell": "app/layout.tsx"
+}
