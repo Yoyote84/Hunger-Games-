@@ -852,17 +852,19 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !page.includes('const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;')) {
   errors.push("Les menus principaux et l'entrée Solo dans le terminal de départ doivent rester présents.");
 }
-if (countOccurrences(page, "<ArenaLaunchTerminalContents") !== 2 ||
+if (countOccurrences(page, "<ArenaLaunchTerminalContents") !== 3 ||
     !page.includes('import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";') ||
-    countOccurrences(page, 'onBack={navigateBack}') !== 2 ||
+    countOccurrences(page, 'onBack={navigateBack}') !== 3 ||
     countOccurrences(page, 'optionsLabel="Choisir le nombre de tributs"') !== 2 ||
     countOccurrences(page, 'label: "24 TRIBUTS AU TOTAL"') !== 2 ||
     countOccurrences(page, 'label: "48 TRIBUTS AU TOTAL"') !== 2 ||
     !page.includes('id: "solo-24"') ||
     !page.includes('id: "solo-48"') ||
     !page.includes('id: "creative-24"') ||
-    !page.includes('id: "creative-48"')) {
-  errors.push("Solo et Créatif doivent afficher exactement les deux mêmes choix de départ, avec le même retour.");
+    !page.includes('id: "creative-48"') ||
+    !page.includes('id: "creative-created-only"') ||
+    !page.includes('label: "JOUER VOS " + selectedCreativeTributes.length + " TRIBUTS"')) {
+  errors.push("Solo et Créatif doivent partager les choix 24/48 ; Créatif conserve aussi l’option de jouer uniquement les tributs créés.");
 }
 for (const token of [
   'src="/audio/arena/hunger-games-countdown.mp3"',
