@@ -855,6 +855,14 @@ if (!sponsorHardwareStyles.includes(".creative-mentor-district-grid button stron
     !sponsorHardwareStyles.includes("overflow-y: auto !important")) {
   errors.push("Le choix du district Créatif et la présentation sponsor doivent rester dans le cadre Panem, scrollables et lisibles.");
 }
+if (!sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--foundation .archive-station") ||
+    !sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--tributes .reaping-broadcast-studio") ||
+    !sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--settings .capitol-regie-studio") ||
+    sponsorHardwareStyles.includes(".scene-interface--foundation > .main-panel") ||
+    sponsorHardwareStyles.includes(".scene-interface--tributes > .main-panel") ||
+    sponsorHardwareStyles.includes(".scene-interface--settings > .main-panel")) {
+  errors.push("Archives, Tributs et Paramètres doivent appliquer la palette sombre directement dans la vitre Panem, sans sélecteur de panneau inexistant.");
+}
 if (!sponsorHardwareStyles.includes(".panem-game-monitor-content--live") ||
     !sponsorHardwareStyles.includes("font: 11px/1.5") ||
     !sponsorHardwareStyles.includes("font-size: max(11px, 1em)") ||
