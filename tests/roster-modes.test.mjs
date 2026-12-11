@@ -455,3 +455,27 @@ test("la partie Créative ne récupère ni le personnage ni la réserve du Solo"
   assert.equal(creativeRoster.some((tribute) => tribute.id === personal.id), false);
   assert.equal(creativeRoster.some((tribute) => tribute.id === "creative-reserve-only"), false);
 });
+
+test("le troisième format Créatif lance exactement les tributs créés retenus affichés, sans génération", () => {
+  const selected = [1, 2, 3].map((district, index) => ({
+    ...playerTribute(),
+    id: "creative-created-only-" + index,
+    name: "Personnage créé " + index,
+    district,
+    selectedForGame: true
+  }));
+  const reserved = {
+    ...playerTribute(),
+    id: "creative-created-only-reserve",
+    name: "Personnage gardé en réserve",
+    selectedForGame: false
+  };
+  const registry = [...selected, reserved];
+  const roster = generateCreativeRoster(registry, 0, sequenceRandom(73));
+
+  assert.equal(roster.length, selected.length);
+  assert.deepEqual(roster.map((tribute) => tribute.id), selected.map((tribute) => tribute.id));
+  assert.equal(roster.some((tribute) => tribute.id === reserved.id), false);
+  assert.equal(new Set(roster.map((tribute) => tribute.id)).size, selected.length);
+});
+
