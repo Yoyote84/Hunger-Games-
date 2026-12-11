@@ -24,9 +24,12 @@ const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css"
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
 const narrative = readFileSync("lib/narrative.ts", "utf8");
 const arenaMap = readFileSync("lib/arena-map.ts", "utf8");
+const mentorDialogue = readFileSync("lib/mentor-dialogue.ts", "utf8");
+
+const errors = [];
 
 const gameMonitorChecks = [
-  [terminalShell.includes("<strong>TRIBUT</strong>") && terminalShell.includes("<strong>LIVE</strong>") && !terminalShell.includes("gameToolsAvailable"), "Les commandes physiques du terminal doivent rester visibles hors partie."],
+  [terminalShell.includes("<strong>TRIBUT</strong>") && terminalShell.includes("<strong>LIN</strong>") && !terminalShell.includes("gameToolsAvailable"), "Les commandes physiques du terminal doivent rester visibles hors partie."],
   [terminalShell.includes("gameMonitorOverlay") && terminalShell.includes("panem-game-monitor-layer"), "Le panneau de suivi doit s'ouvrir dans la vitre du terminal."],
   [gameMonitor.includes("panem-live-map") && gameMonitor.includes("panem-live-feed-panel") && gameMonitor.includes("tacticalMap.cells.map") && gameMonitor.includes("getArenaTerrainColor"), "La carte doit afficher le terrain procédural sauvegardé au-dessus du journal."],
   [gameMonitor.includes("mentorDistrict") && gameMonitor.includes("panem-tribute-dossiers"), "Le dossier TRIBUT doit être limité au district mentor."],
@@ -34,8 +37,11 @@ const gameMonitorChecks = [
   [model.includes("mapX?: number") && model.includes("mapY?: number") && model.includes("tacticalMap: ArenaTacticalMap"), "Les coordonnées et la grille tactique doivent préserver les anciennes sauvegardes."],
   [arenaMap.includes("createArenaTacticalMap") && arenaMap.includes("moveArenaTribute") && narrative.includes("moveArenaTribute") && !narrative.includes("Math.sin(step) * 3.2"), "La génération et les déplacements doivent tenir compte des obstacles et du coût des terrains."],
   [sponsorHardwareStyles.includes("transition-delay:280ms") && sponsorHardwareStyles.includes("panem-game-map-marker"), "Les marqueurs doivent se déplacer avec un léger décalage visuel."],
-  [sponsorHardwareStyles.includes("grid-template-rows: 44px minmax(0, 1fr)") && sponsorHardwareStyles.includes("min-height: 40px"), "Le bouton de fermeture LIVE doit rester accessible au toucher."],
-  [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout"), "La façade mobile doit tenir sur les petits écrans portrait sans perdre ses commandes."]
+  [sponsorHardwareStyles.includes("grid-template-rows: 44px minmax(0, 1fr)") && sponsorHardwareStyles.includes("min-height: 40px"), "Le bouton de fermeture LIN doit rester accessible au toucher."],
+  [gameMonitor.includes("PanemMonitorStandby") && gameMonitor.includes("MONITEUR DE L’ARÈNE"), "Le moniteur doit afficher une veille Panem lorsqu'aucune partie n'est active."],
+  [gameMonitor.includes("MENTORS SIMULÉS") && gameMonitor.includes("GLOBAL") && gameMonitor.includes("DISTRICT"), "LIN doit proposer les canaux Global et District avec une identification claire des simulations."],
+  [mentorDialogue.includes('simulation.origin === "multijoueur"') && mentorDialogue.includes("age: 18") && mentorDialogue.includes("age: 35"), "Les mentors simulés doivent être locaux, variés et absents du Multijoueur."],
+  [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout") && mobileStyles.includes("@media (orientation: landscape)") && mobileStyles.includes("MODE PORTRAIT"), "La façade Android doit rester tactile en portrait et bloquer l'interface en paysage."]
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
