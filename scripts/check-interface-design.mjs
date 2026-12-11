@@ -975,14 +975,18 @@ if (!page.includes('setIntroPhase("blackout")') ||
 if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !terminalShell.includes("gameHardwareStatus?: ReactNode") ||
     !terminalShell.includes("gameHardwareSide?: ReactNode") ||
-    !terminalShell.includes("panem-computer-workbench") ||
-    !terminalShell.includes("panem-computer-sidecar") ||
+    !terminalShell.includes("gameHardwareEnabled: boolean") ||
+    !terminalShell.includes('gameHardwareEnabled ? " has-game-hardware"') ||
+    !terminalShell.includes("> .panem-computer-sidecar") ||
+    !terminalShell.includes("> .panem-computer-display") ||
+    !terminalShell.includes("> .panem-computer-base") ||
+    !page.includes("gameHardwareEnabled={isSponsorHardwareActive}") ||
     !page.includes("sponsorPackageSlots") ||
     !page.includes("SponsorHardwareStatus") ||
     !page.includes("SponsorHardwarePreparationRail") ||
     !page.includes("selectedSponsorGiftAvailable") ||
     !page.includes("setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId))")) {
-  errors.push("La coque de jeu doit relier les six colis préparés et les comptes sponsor aux données réelles de la simulation.");
+  errors.push("La coque de jeu doit relier directement le sidecar de six écrans et les comptes sponsor aux données réelles de la simulation.");
 }
 for (const token of [
   "Préparation des six colis sponsors",
@@ -1010,6 +1014,12 @@ if (!sponsorHardwareStyles.includes("grid-template-columns: repeat(3, minmax(0, 
     !sponsorHardwareStyles.includes("grid-template-rows: repeat(2, minmax(0, 1fr))") ||
     !sponsorHardwareStyles.includes("grid-template-columns: var(--terminal-side-width) var(--terminal-display-width)")) {
   errors.push("Les six écrans sponsors doivent se placer à gauche en paysage et en grille 3 × 2 sous le moniteur en portrait.");
+}
+if (!sponsorHardwareStyles.includes('grid-template-areas:') ||
+    !sponsorHardwareStyles.includes('"side display"') ||
+    !sponsorHardwareStyles.includes('"> .panem-computer-sidecar"') &&
+      !sponsorHardwareStyles.includes('> .panem-computer-sidecar')) {
+  errors.push("Le sidecar doit occuper une vraie colonne de la coque, directement à gauche du moniteur.");
 }
 
 if (errors.length) {
