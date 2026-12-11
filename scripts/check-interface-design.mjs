@@ -177,9 +177,9 @@ if (!page.includes("function navigateTo(nextTab: Tab)") ||
   errors.push("Chaque rubrique doit proposer le retour à l’écran précédent, le raccourci Menu et la prise en charge du bouton Retour du navigateur.");
 }
 const internalNavigationStyleStart = sponsorHardwareStyles.indexOf(".panem-terminal-station .hunger-games-workspace-nav {");
-const internalNavigationStyleEnd = globalStyles.indexOf("}", internalNavigationStyleStart);
+const internalNavigationStyleEnd = sponsorHardwareStyles.indexOf("}", internalNavigationStyleStart);
 const internalNavigationStyles = internalNavigationStyleStart >= 0 && internalNavigationStyleEnd >= 0
-  ? globalStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
+  ? sponsorHardwareStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
   : "";
 if (!internalNavigationStyles.includes("justify-content: flex-start")) {
   errors.push("Les commandes de navigation interne doivent rester alignées à gauche.");
