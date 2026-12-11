@@ -39,6 +39,7 @@ import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
+import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff } from "@/lib/computer-power";
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
@@ -144,15 +145,13 @@ export default function Home() {
   }
 
   function openHungerGamesProgram() {
-    const activeSoloSimulation = game.simulation?.origin === "solo" && game.simulation.status === "running";
-    if (activeSoloSimulation) {
+    const destination = getHungerGamesProgramDestination(gameRef.current.simulation);
+    if (destination === "simulation") {
       setGameMode("solo");
       setArenaPreflightOpen(false);
       setAutoPaused(false);
-      navigateTo("simulation");
-      return;
     }
-    navigateTo("dashboard");
+    navigateTo(destination);
   }
 
   function openArenaEntry() {
@@ -1067,7 +1066,7 @@ export default function Home() {
     if (!computerPoweredOnRef.current) return;
     computerPoweredOnRef.current = false;
     setComputerPoweredOn(false);
-    if (gameRef.current.simulation?.origin === "solo" && gameRef.current.simulation.status === "running") {
+    if (shouldReturnToHomeAfterPowerOff(gameRef.current.simulation)) {
       activeTabRef.current = "home";
       setActiveTab("home");
       navigationHistoryRef.current = [];
@@ -1708,7 +1707,7 @@ export default function Home() {
       : [...game.tributes, ...game.unassignedTributes];
   const editorIsExisting = draft ? (isPlayer ? playerTribute?.id === draft.id : editorSource.some((tribute) => tribute.id === draft.id)) : false;
   const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;
-  const isSoloLiveSimulation = simulation?.origin === "solo" && simulation.status === "running";
+  const isSoloLiveSimulation = isLiveSoloSimulation(simulation);
   const isSimulationNavigationLocked = activeTab === "simulation" && (
     ["starting", "playing", "launching"].includes(arenaCountdownStatus) || isSoloLiveSimulation
   );
