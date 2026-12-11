@@ -16,7 +16,7 @@ import type {
 import { advanceArenaWeather, generateArena } from "./arena.ts";
 
 
-type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
+type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "catastrophe";
 
 interface EventDefinition {
   id: string;
@@ -225,7 +225,6 @@ function isEventAvailable(
   if (definition.requiresRivalry && !living.some((first) =>
     living.some((second) => second.tributeId !== first.tributeId && hasRelationship(tributes, first.tributeId, second.tributeId, "rivalite"))
   )) return false;
-  if (definition.effect === "cadeau" && state.origin === "multijoueur") return false;
   if (definition.effect === "catastrophe") {
     const previousCatastrophe = [...state.events].reverse().find((event) => event.definitionId.startsWith("arena_gamemaker_"));
     if (previousCatastrophe && state.sequence - previousCatastrophe.sequence < 6) return false;
@@ -322,7 +321,6 @@ function interpolate(
   resource?: { label: string },
   hazard?: { label: string },
   affected?: string,
-  gift?: string
 ): string {
   return template
     .replaceAll("{{actor}}", actor)
@@ -332,7 +330,6 @@ function interpolate(
     .replaceAll("{{resource}}", resource?.label.toLocaleLowerCase("fr") ?? "des provisions")
     .replaceAll("{{hazard}}", hazard?.label.toLocaleLowerCase("fr") ?? "un danger du terrain")
     .replaceAll("{{affected}}", affected ?? actor)
-    .replaceAll("{{gift}}", gift ?? "un colis de ravitaillement");
 }
 
 
@@ -596,7 +593,6 @@ export function advanceSimulation(
   const narrativeVariants = selected.variations?.length ? selected.variations : [selected.template];
   const narrativeTemplate = weightedPick(narrativeVariants, random, () => 1);
   const eventId = createId();
-  const automaticSponsorName = acquiredGift ? "Mécènes du Capitole" : undefined;
   const event: SimulationEventLog = {
     id: eventId,
     definitionId: selected.id,
@@ -615,7 +611,6 @@ export function advanceSimulation(
     ...(eliminatedTributeId ? { eliminatedTributeId } : {}),
     ...(resourceId ? { resourceId } : {}),
     ...(selectedHazard ? { hazardId: selectedHazard.id } : {}),
-    ...(acquiredGift ? { giftId: acquiredGift.id, giftCost: 0, mentorName: automaticSponsorName, sponsorName: automaticSponsorName } : {}),
     createdAt: now.toISOString()
   };
 
@@ -626,21 +621,6 @@ export function advanceSimulation(
     updatedAt: now.toISOString(),
     roster,
     alliances,
-    sponsorship: acquiredGift
-      ? {
-          ...current.sponsorship,
-          deliveries: [...current.sponsorship.deliveries, {
-            id: event.id,
-            tributeId: actor.tributeId,
-            giftId: acquiredGift.id,
-            giftName: acquiredGift.name,
-            mentorName: automaticSponsorName ?? "Mécènes du Capitole",
-            cost: 0,
-            day: current.day,
-            createdAt: now.toISOString()
-          }]
-        }
-      : current.sponsorship,
     events: [...current.events, event]
   };
   const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
