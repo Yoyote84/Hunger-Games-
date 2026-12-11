@@ -121,3 +121,117 @@
   .scene-interface--multiplayer .network-station-heading { align-items: flex-start; }
   .scene-interface--multiplayer .network-session-heading { align-items: flex-start; flex-direction: column; }
 }
+
+/* Pré-jeu : sélection commune, jury et portefeuille privé du district. */
+.scene-interface--multiplayer .multiplayer-preparation-board,
+.scene-interface--multiplayer .multiplayer-district-wallet {
+  margin-top: 24px;
+  padding: 18px 0;
+  border-top: 1px solid #806544;
+  border-bottom: 1px solid #493e2c;
+  background: transparent;
+  color: #e9e0cf;
+}
+.scene-interface--multiplayer .multiplayer-preparation-board h3,
+.scene-interface--multiplayer .multiplayer-district-wallet h3 {
+  margin: 4px 0 0;
+  color: #eee3d0;
+  font: 500 clamp(22px, 3vw, 30px) Georgia, serif;
+}
+.scene-interface--multiplayer .multiplayer-preparation-board .button,
+.scene-interface--multiplayer .multiplayer-tribute-form .button {
+  border-radius: 0;
+}
+.scene-interface--multiplayer .multiplayer-favorites-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin-top: 16px;
+}
+.scene-interface--multiplayer .multiplayer-favorite {
+  min-width: 0;
+  padding: 9px 0 11px;
+  border-bottom: 1px solid #4f432f;
+}
+.scene-interface--multiplayer .multiplayer-favorite-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 10px;
+}
+.scene-interface--multiplayer .multiplayer-favorite-heading strong {
+  overflow: hidden;
+  color: #eee3d0;
+  font: 600 12px/1.4 Arial, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scene-interface--multiplayer .multiplayer-favorite-heading span {
+  color: #b9ac94;
+  font: 700 9px Arial, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.scene-interface--multiplayer .multiplayer-favorite-heading b {
+  color: #d7b87d;
+  font: 700 13px "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.scene-interface--multiplayer .multiplayer-favorite-track {
+  height: 5px;
+  margin-top: 7px;
+  overflow: hidden;
+  background: #30291e;
+}
+.scene-interface--multiplayer .multiplayer-favorite-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #806544, #d7b87d);
+}
+.scene-interface--multiplayer .multiplayer-wallet-balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin: 15px 0 8px;
+}
+.scene-interface--multiplayer .multiplayer-wallet-balance strong {
+  color: #dfc58e;
+  font: 500 clamp(30px, 5vw, 44px)/1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.scene-interface--multiplayer .multiplayer-wallet-balance span {
+  color: #b9ac94;
+  font: 800 8px Arial, sans-serif;
+  letter-spacing: .16em;
+}
+.scene-interface--multiplayer .multiplayer-wallet-sponsors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 20px;
+  margin-top: 15px;
+}
+.scene-interface--multiplayer .multiplayer-wallet-sponsors h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #d7c6a5;
+  font: 700 9px Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.scene-interface--multiplayer .multiplayer-wallet-sponsors .multiplayer-request {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #4f432f;
+  border-radius: 0;
+  background: transparent;
+}
+.scene-interface--multiplayer .multiplayer-district-wallet .multiplayer-history-count {
+  color: #d2bd8f;
+}
+@media (max-width: 760px) {
+  .scene-interface--multiplayer .multiplayer-favorites-list,
+  .scene-interface--multiplayer .multiplayer-wallet-sponsors {
+    grid-template-columns: 1fr;
+  }
+}
