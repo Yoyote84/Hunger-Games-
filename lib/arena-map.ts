@@ -30,8 +30,10 @@ export function createArenaTacticalMap(biomeId:ArenaBiomeId,seed:number,width=32
   return{seed:seed>>>0,width:w,height:h,cells,terrainTypes:Array.from(new Set(cells.map(c=>c.terrain)))};
 }
 export function getArenaCell(map:ArenaTacticalMap,x:number,y:number):ArenaTerrainCell|undefined{return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<map.width&&y<map.height?map.cells[y*map.width+x]:undefined;}
-export function getNearestPassableCell(map:ArenaTacticalMap,x:number,y:number):ArenaPoint{const tx=Math.max(0,Math.min(map.width-1,Math.round(x))),ty=Math.max(0,Math.min(map.height-1,Math.round(y))),a=map.cells.filter(c=>c.passable);if(!a.length)return{x:Math.floor(map.width/2),y:Math.floor(map.height/2)};return a.reduce((best,c)=>Math.abs(c.x-tx)+Math.abs(c.y-ty)<Math.abs(best.x-tx)+Math.abs(best.y-ty)?c:best,a[0]);}
-export function getArenaSpawnPositions(map:ArenaTacticalMap,count:number):ArenaPoint[]{const total=Math.max(0,Math.min(48,Math.floor(count))),cx=(map.width-1)/2,cy=(map.height-1)/2,used=new Set<string>(),out:ArenaPoint[]=[];for(let i=0;i<total;i++){const angle=i/Math.max(1,total)*Math.PI*2,tx=cx+Math.cos(angle)*Math.min(7,map.width*.23),ty=cy+Math.sin(angle)*Math.min(4.5,map.height*.25),available=map.cells.filter(c=>c.passable&&!used.has(c.x+":"+c.y));if(!available.length)break;const p=available.reduce((best,c)=>Math.hypot(c.x-tx,c.y-ty)<Math.hypot(best.x-tx,best.y-ty)?c:best,available[0]);used.add(p.x+":"+p.y);out.push({x:p.x,y:p.y});}return out;}
+function toAxial(point:ArenaPoint):{q:number;r:number}{return{q:point.x-Math.floor(point.y/2),r:point.y};}
+export function hexDistance(a:ArenaPoint,b:ArenaPoint):number{const aa=toAxial(a),bb=toAxial(b),dq=aa.q-bb.q,dr=aa.r-bb.r;return Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr));}
+export function getNearestPassableCell(map:ArenaTacticalMap,x:number,y:number):ArenaPoint{const tx=Math.max(0,Math.min(map.width-1,Math.round(x))),ty=Math.max(0,Math.min(map.height-1,Math.round(y))),target={x:tx,y:ty},available=map.cells.filter(c=>c.passable);if(!available.length)return{x:Math.floor(map.width/2),y:Math.floor(map.height/2)};return available.reduce((best,c)=>hexDistance(c,target)<hexDistance(best,target)?c:best,available[0]);}
+export function getArenaSpawnPositions(map:ArenaTacticalMap,count:number):ArenaPoint[]{const total=Math.max(0,Math.min(48,Math.floor(count))),cx=(map.width-1)/2,cy=(map.height-1)/2,used=new Set<string>(),out:ArenaPoint[]=[];for(let i=0;i<total;i++){const angle=i/Math.max(1,total)*Math.PI*2,tx=cx+Math.cos(angle)*Math.min(7,map.width*.23),ty=cy+Math.sin(angle)*Math.min(4.5,map.height*.25),available=map.cells.filter(c=>c.passable&&!used.has(c.x+":"+c.y));if(!available.length)break;const p=available.reduce((best,c)=>hexDistance(c,{x:Math.round(tx),y:Math.round(ty)})<hexDistance(best,{x:Math.round(tx),y:Math.round(ty)})?c:best,available[0]);used.add(p.x+":"+p.y);out.push({x:p.x,y:p.y});}return out;}
 export function moveArenaTribute(
   map: ArenaTacticalMap,
   from: ArenaPoint,
@@ -53,7 +55,7 @@ export function moveArenaTribute(
     if (current.cost !== distances.get(currentKey)) continue;
 
     if (current.cost > 0 && !blocked.has(currentKey)) {
-      const distance = Math.hypot(current.x - origin.x, current.y - origin.y);
+      const distance = hexDistance(current, origin);
       candidates.push({
         x: current.x,
         y: current.y,
@@ -62,29 +64,22 @@ export function moveArenaTribute(
       });
     }
 
-    for (let dy = -1; dy <= 1; dy += 1) {
-      for (let dx = -1; dx <= 1; dx += 1) {
-        if (dx === 0 && dy === 0) continue;
-        const next = getArenaCell(map, current.x + dx, current.y + dy);
-        if (!next?.passable) continue;
+    // Grille hexagonale odd-r : six voisins, sans diagonale qui coupe un obstacle.
+    const neighbors = current.y % 2 === 0
+      ? [[-1, 0], [1, 0], [-1, -1], [0, -1], [-1, 1], [0, 1]]
+      : [[-1, 0], [1, 0], [0, -1], [1, -1], [0, 1], [1, 1]];
+    for (const [dx, dy] of neighbors) {
+      const next = getArenaCell(map, current.x + dx, current.y + dy);
+      if (!next?.passable) continue;
 
-        const nextKey = next.x + ":" + next.y;
-        if (blocked.has(nextKey)) continue;
+      const nextKey = next.x + ":" + next.y;
+      if (blocked.has(nextKey)) continue;
 
-        // Une diagonale ne peut pas traverser l'angle de deux obstacles.
-        if (dx !== 0 && dy !== 0) {
-          const horizontal = getArenaCell(map, current.x + dx, current.y);
-          const vertical = getArenaCell(map, current.x, current.y + dy);
-          if (!horizontal?.passable || !vertical?.passable) continue;
-          if (blocked.has(horizontal.x + ":" + horizontal.y) || blocked.has(vertical.x + ":" + vertical.y)) continue;
-        }
-
-        const stepCost = next.movementCost * (dx !== 0 && dy !== 0 ? Math.SQRT2 : 1);
-        const cost = current.cost + stepCost;
-        if (cost > budget || cost >= (distances.get(nextKey) ?? Infinity)) continue;
-        distances.set(nextKey, cost);
-        frontier.push({ x: next.x, y: next.y, cost });
-      }
+      const stepCost = next.movementCost * (dy === 0 ? 1 : 1.15);
+      const cost = current.cost + stepCost;
+      if (cost > budget || cost >= (distances.get(nextKey) ?? Infinity)) continue;
+      distances.set(nextKey, cost);
+      frontier.push({ x: next.x, y: next.y, cost });
     }
   }
 
