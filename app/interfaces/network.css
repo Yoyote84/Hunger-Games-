@@ -105,7 +105,6 @@
   .scene-interface--multiplayer .national-switchboard-lights { grid-column: auto; }
   .scene-interface--multiplayer .network-control-bank { grid-template-columns: 1fr; gap: 10px; }
   .scene-interface--multiplayer .network-control-module { padding: 13px 0; border-right: 0; border-bottom: 1px solid #55462f; }
-  .scene-interface--multiplayer .network-station-heading { align-items: flex-start; }
   .scene-interface--multiplayer .network-session-heading { align-items: flex-start; flex-direction: column; }
 }
 
