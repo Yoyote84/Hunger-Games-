@@ -143,7 +143,7 @@ export default function Home() {
     }
   }
 
-  function openArenaEntry() {  function openHungerGamesProgram() {
+  function openHungerGamesProgram() {
     const activeSoloSimulation = game.simulation?.origin === "solo" && game.simulation.status === "running";
     if (activeSoloSimulation) {
       setGameMode("solo");
@@ -155,7 +155,7 @@ export default function Home() {
     navigateTo("dashboard");
   }
 
-
+  function openArenaEntry() {
     if (gameMode === "solo" && !multiplayerSession) {
       setArenaPreflightOpen(true);
       setArenaCountdownStatus("idle");
@@ -1183,6 +1183,7 @@ export default function Home() {
       setArenaCountdownStatus("playing");
       updateArenaCountdownFromAudio();
     }).catch(() => {
+      simulationNavigationLockedRef.current = false;
       setArenaCountdownStatus("error");
       setNotice("La lecture du compte à rebours a été bloquée. Appuie à nouveau sur le format choisi pour réessayer.");
     });
@@ -1232,7 +1233,10 @@ export default function Home() {
       navigateTo("simulation");
       setNotice(`Les Jeux commencent avec ${participants.length} tributs. La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`);
     } catch (error) {
-      if (generatedTributesOverride !== undefined) setArenaCountdownStatus("error");
+      if (generatedTributesOverride !== undefined) {
+        simulationNavigationLockedRef.current = false;
+        setArenaCountdownStatus("error");
+      }
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation.");
     }
   }

@@ -934,6 +934,11 @@ if (arenaStyles.includes(".arena-format-terminal-view .arena-roster-choice .pane
     !terminalGameStyles.includes(".panem-home-options .panem-os-option-number")) {
   errors.push("Le menu de l’Arène doit hériter des mêmes styles et tailles que le menu d’accueil.");
 }
+if (!page.includes("function openHungerGamesProgram() {") ||
+    !page.includes("function openArenaEntry() {") ||
+    page.includes("function openArenaEntry() {  function openHungerGamesProgram()")) {
+  errors.push("Les commandes d’entrée et de reprise HUNGER GAMES doivent être deux fonctions distinctes.");
+}
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
   for (const error of errors) console.error(`- ${error}`);
