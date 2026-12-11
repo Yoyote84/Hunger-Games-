@@ -206,6 +206,8 @@ export interface SimulationState {
   /** Instantané complet pour retrouver les participants même s'ils ne sont pas dans un registre. */
   participantTributes: Tribute[];
   origin: SimulationOrigin;
+  /** District contrôlé par le joueur mentor ; null en Multijoueur où chaque district a son mentor joueur. */
+  mentorDistrict?: number | null;
   memorialEligibleTributeIds: string[];
   arena: ArenaState;
   sponsorship: SponsorCampaignState;
@@ -814,6 +816,15 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     roster,
     participantTributes,
     origin: raw.origin === "solo" || raw.origin === "creative" || raw.origin === "multijoueur" ? raw.origin : "multijoueur",
+    mentorDistrict: raw.origin === "multijoueur"
+      ? null
+      : Number.isInteger(raw.mentorDistrict) && Number(raw.mentorDistrict) >= 1 && Number(raw.mentorDistrict) <= 12
+        ? Number(raw.mentorDistrict)
+        : raw.origin === "solo"
+          ? participantTributes.find((tribute) =>
+              Array.isArray(raw.memorialEligibleTributeIds) && raw.memorialEligibleTributeIds.includes(tribute.id)
+            )?.district ?? null
+          : null,
     memorialEligibleTributeIds: Array.isArray(raw.memorialEligibleTributeIds)
       ? raw.memorialEligibleTributeIds.filter((id): id is string => typeof id === "string" && participantTributes.some((tribute) => tribute.id === id)).slice(0, 1)
       : [],

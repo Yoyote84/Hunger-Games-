@@ -14,10 +14,10 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
 
 
-type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "catastrophe";
+type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
 
 interface EventDefinition {
   id: string;
@@ -112,6 +112,9 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "night_recovery", title: "Un peu de répit", phase: "nuit", weight: 12, effect: "soin", template: "{{actor}} profite d'un moment de calme pour nettoyer et protéger ses blessures." },
   { id: "night_watch", title: "Une veille interminable", phase: "nuit", weight: 20, effect: "neutre", actorStat: "survie", template: "{{actor}} passe la nuit à surveiller les alentours. Le moindre bruit pourrait annoncer une menace." },
   { id: "supply_loot", title: "Un colis convoité", phase: "ravitaillement", weight: 36, effect: "neutre", actorStat: "agilite", template: "{{actor}} récupère un colis de ravitaillement juste avant qu'un autre tribut ne puisse s'en emparer." },
+  { id: "supply_drop", title: "Le parachute des mécènes", phase: "ravitaillement", weight: 38, effect: "cadeau", template: "Un parachute argenté descend près de {{actor}}. Les mécènes du Capitole lui font parvenir {{gift}} : un soutien inattendu pour les jours à venir." },
+  { id: "day_sponsor_parachute", title: "Un cadeau inattendu", phase: "jour", weight: 3, effect: "cadeau", minDay: 2, template: "Un petit parachute argenté s'ouvre au-dessus de {{actor}}. Les mécènes ont choisi de lui envoyer {{gift}}. Le Capitole observe sa réaction." },
+  { id: "night_sponsor_parachute", title: "Une lumière dans la nuit", phase: "nuit", weight: 4, effect: "cadeau", minDay: 2, template: "Une lueur traverse le ciel noir : un parachute argenté se pose près de {{actor}}. À l'intérieur, {{gift}}, offert par les mécènes du Capitole." },
   { id: "supply_attack", title: "La lutte pour les vivres", phase: "ravitaillement", weight: 12, effect: "elimination", actorStat: "force", template: "{{actor}} et {{target}} se disputent un colis. {{actor}} l'emporte et {{target}} est éliminé." },
   { id: "supply_injury", title: "Un colis piégé", phase: "ravitaillement", weight: 14, effect: "blessure", actorStat: "intelligence", template: "{{target}} se blesse en tentant d'ouvrir un colis. {{actor}} observe la scène et poursuit sa route." },
   { id: "finale_duel", title: "Le dernier affrontement", phase: "finale", weight: 72, effect: "elimination", actorStat: "force", template: "{{actor}} affronte {{target}} dans un ultime combat. Après un échange décisif, {{target}} est éliminé." },
@@ -236,10 +239,21 @@ function isEventAvailable(
   if (definition.weatherIds && (!state.arena.weatherEnabled || !definition.weatherIds.includes(state.arena.weather.id))) return false;
   if (definition.hazardId && !state.arena.hazards.some((hazard) => hazard.id === definition.hazardId)) return false;
   if (definition.effect === "ressource" && !living.some((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)))) return false;
+  if (definition.effect === "cadeau" && (
+    state.origin === "multijoueur" ||
+    state.mentorDistrict == null ||
+    !living.some((entry) => tributes.find((tribute) => tribute.id === entry.tributeId)?.district !== state.mentorDistrict)
+  )) return false;
   return true;
 }
 
 function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[], tributes: readonly Tribute[]): SimulatedTribute[] {
+  if (definition.effect === "cadeau") {
+    return living.filter((entry) => {
+      const district = tributes.find((tribute) => tribute.id === entry.tributeId)?.district;
+      return district !== undefined && district !== state.mentorDistrict && entry.sponsorItems.length < 8;
+    });
+  }
   if (definition.effect === "ressource") return living.filter((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)));
   if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
   if (definition.requiresAlliance) {
@@ -322,6 +336,7 @@ function interpolate(
   resource?: { label: string },
   hazard?: { label: string },
   affected?: string,
+  gift?: string
 ): string {
   return template
     .replaceAll("{{actor}}", actor)
@@ -331,6 +346,7 @@ function interpolate(
     .replaceAll("{{resource}}", resource?.label.toLocaleLowerCase("fr") ?? "des provisions")
     .replaceAll("{{hazard}}", hazard?.label.toLocaleLowerCase("fr") ?? "un danger du terrain")
     .replaceAll("{{affected}}", affected ?? actor)
+    .replaceAll("{{gift}}", gift ?? "un colis de ravitaillement");
 }
 
 
@@ -355,6 +371,15 @@ function chooseCatastropheVictims(
     remaining.splice(remaining.findIndex((entry) => entry.tributeId === victim.tributeId), 1);
   }
   return selected;
+}
+
+function chooseAutomaticSponsorGift(recipient: SimulatedTribute, random: RandomSource) {
+  return weightedPick(SPONSOR_GIFTS, random, (gift) => {
+    if (recipient.condition === "blesse" && gift.effect === "soin") return 10;
+    if (gift.effect === "eau" || gift.effect === "vivres") return 3;
+    if (gift.effect === "outil" || gift.effect === "protection") return 2;
+    return 1;
+  });
 }
 
 function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationState, "phase" | "day" | "phaseEventCount" | "status" | "winnerTributeId"> {
@@ -396,6 +421,7 @@ export function getPhaseLabel(phase: SimulationPhase): string {
 
 export interface StartSimulationOptions {
   origin?: SimulationOrigin;
+  mentorDistrict?: number | null;
   memorialEligibleTributeIds?: readonly string[];
   sponsorPresentation?: SponsorPresentationState;
 }
@@ -427,6 +453,14 @@ export function startSimulation(
   const memorialEligibleTributeIds = origin === "solo"
     ? (options.memorialEligibleTributeIds ?? []).filter((id) => tributes.some((tribute) => tribute.id === id)).slice(0, 1)
     : [];
+  const requestedMentorDistrict = options.mentorDistrict;
+  const mentorDistrict = origin === "multijoueur"
+    ? null
+    : Number.isInteger(requestedMentorDistrict) && Number(requestedMentorDistrict) >= 1 && Number(requestedMentorDistrict) <= 12
+      ? Number(requestedMentorDistrict)
+      : origin === "solo"
+        ? namedTributes.find((tribute) => memorialEligibleTributeIds.includes(tribute.id))?.district ?? null
+        : null;
   const arena = generateArena(random, now, weatherEnabled);
   const roster: SimulatedTribute[] = namedTributes.map((tribute) => ({
     tributeId: tribute.id,
@@ -469,6 +503,7 @@ export function startSimulation(
     roster,
     participantTributes: namedTributes.map(snapshotTribute),
     origin,
+    mentorDistrict,
     memorialEligibleTributeIds,
     arena,
     sponsorship: origin === "multijoueur"
@@ -522,6 +557,7 @@ export function advanceSimulation(
   const selectedHazard = selected.hazardId
     ? current.arena.hazards.find((hazard) => hazard.id === selected.hazardId)
     : undefined;
+  const acquiredGift = selected.effect === "cadeau" ? chooseAutomaticSponsorGift(actor, random) : undefined;
   const catastropheVictims = selected.effect === "catastrophe"
     ? chooseCatastropheVictims(actor, living, tributes, random)
     : [];
@@ -563,6 +599,10 @@ export function advanceSimulation(
     actorEntry.resources = [...actorEntry.resources, acquiredResource.id];
     resourceId = acquiredResource.id;
     outcome = "ressource";
+  } else if (selected.effect === "cadeau" && actorEntry && acquiredGift) {
+    actorEntry.sponsorItems = [...actorEntry.sponsorItems, acquiredGift.id].slice(-100);
+    if (acquiredGift.effect === "soin") actorEntry.condition = "indemne";
+    outcome = "cadeau_sponsor";
   } else if (selected.effect === "catastrophe" && catastropheVictims.length > 0) {
     let causedInjury = false;
     for (const victim of catastropheVictims) {
@@ -600,7 +640,7 @@ export function advanceSimulation(
     title: selected.title,
     text: interpolate(
       narrativeTemplate, actorName, targetName, current, acquiredResource, selectedHazard,
-      affectedNames
+      affectedNames, acquiredGift?.name
     ),
     day: current.day,
     phase: current.phase as PlayableSimulationPhase,
@@ -612,6 +652,7 @@ export function advanceSimulation(
     ...(eliminatedTributeId ? { eliminatedTributeId } : {}),
     ...(resourceId ? { resourceId } : {}),
     ...(selectedHazard ? { hazardId: selectedHazard.id } : {}),
+    ...(acquiredGift ? { giftId: acquiredGift.id, giftCost: 0, sponsorName: "Mécènes du Capitole" } : {}),
     createdAt: now.toISOString()
   };
 
@@ -622,6 +663,21 @@ export function advanceSimulation(
     updatedAt: now.toISOString(),
     roster,
     alliances,
+    sponsorship: acquiredGift
+      ? {
+          ...current.sponsorship,
+          deliveries: [...current.sponsorship.deliveries, {
+            id: event.id,
+            tributeId: actor.tributeId,
+            giftId: acquiredGift.id,
+            giftName: acquiredGift.name,
+            mentorName: "Mécènes du Capitole",
+            cost: 0,
+            day: current.day,
+            createdAt: now.toISOString()
+          }]
+        }
+      : current.sponsorship,
     events: [...current.events, event]
   };
   const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };

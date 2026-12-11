@@ -1520,6 +1520,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       if (!sponsorPresentation) throw new Error("La présentation aux sponsors n’est pas prête.");
       const nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, {
         origin: target.kind,
+        mentorDistrict: target.kind === "solo" ? game.tributes[0].district : prepared.mentorDistrict,
         ...(target.kind === "solo" ? { memorialEligibleTributeIds: [game.tributes[0].id] } : {}),
         sponsorPresentation
       });

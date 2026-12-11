@@ -670,20 +670,55 @@ test("la bibliothèque contient des trahisons et des interventions de l'arène q
   assert.ok(EVENT_LIBRARY.some((event) => event.requiresAlliance && event.breakAlliance));
   assert.ok(EVENT_LIBRARY.some((event) => event.effect === "catastrophe" && event.catastrophe === "mutts"));
   assert.ok(EVENT_LIBRARY.some((event) => event.effect === "catastrophe" && event.catastrophe === "brouillard"));
-  assert.ok(!EVENT_LIBRARY.some((event) => event.effect === "cadeau"), "les colis sont exclusivement déclenchés par le mentor");
+  assert.ok(EVENT_LIBRARY.some((event) => event.effect === "cadeau" && event.phase === "ravitaillement"), "les sponsors peuvent soutenir les districts sans mentor joueur");
 });
 
-test("aucune livraison sponsor n'est décidée automatiquement par le jeu dans les trois modes", () => {
+test("les sponsors peuvent envoyer automatiquement des cadeaux aux autres districts en Solo et Créatif, jamais au district du mentor", () => {
   const tributes = makeTributes(12);
-  for (const origin of ["solo", "creative", "multijoueur"]) {
-    const random = seededRandom(20261211);
-    let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin });
-    for (let tick = 0; tick < 140 && state.status === "running"; tick += 1) {
-      state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
+  for (const origin of ["solo", "creative"]) {
+    let foundDelivery = false;
+    for (let seed = 1; seed <= 45 && !foundDelivery; seed += 1) {
+      const random = seededRandom(seed * 917);
+      let state = startSimulation(
+        tributes,
+        new Date("2026-12-11T12:00:00.000Z"),
+        random,
+        true,
+        {
+          origin,
+          mentorDistrict: 1,
+          ...(origin === "solo" ? { memorialEligibleTributeIds: [tributes[0].id] } : {})
+        }
+      );
+      for (let tick = 0; tick < 160 && state.status === "running" && !foundDelivery; tick += 1) {
+        const before = state.sponsorship.deliveries.length;
+        state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
+        if (state.sponsorship.deliveries.length > before) {
+          foundDelivery = true;
+          const delivery = state.sponsorship.deliveries.at(-1);
+          const recipient = tributes.find((tribute) => tribute.id === delivery.tributeId);
+          assert.ok(recipient);
+          assert.notEqual(recipient.district, 1, origin + " : le mentor ne reçoit jamais de colis automatique");
+          assert.equal(delivery.mentorName, "Mécènes du Capitole");
+          assert.equal(delivery.cost, 0);
+          assert.ok(state.roster.find((entry) => entry.tributeId === delivery.tributeId)?.sponsorItems.includes(delivery.giftId));
+          assert.ok(state.events.some((event) => event.id === delivery.id && event.outcome === "cadeau_sponsor"));
+        }
+      }
     }
-    assert.equal(state.sponsorship.deliveries.length, 0, origin + " : aucun colis automatique");
-    assert.ok(!state.events.some((event) => event.outcome === "cadeau_sponsor"), origin + " : aucune livraison automatique dans le journal");
+    assert.ok(foundDelivery, origin + " : un cadeau automatique devrait arriver à un autre district pendant les simulations testées");
   }
+});
+
+test("en multijoueur, aucun cadeau sponsor automatique ne remplace les décisions des autres mentors joueurs", () => {
+  const tributes = makeTributes(12);
+  const random = seededRandom(20261211);
+  let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin: "multijoueur" });
+  for (let tick = 0; tick < 140 && state.status === "running"; tick += 1) {
+    state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
+  }
+  assert.equal(state.sponsorship.deliveries.length, 0);
+  assert.ok(!state.events.some((event) => event.outcome === "cadeau_sponsor"));
 });
 
 test("les interventions des maîtres du jeu touchent plusieurs tributs sans créer de carte de positions", () => {
