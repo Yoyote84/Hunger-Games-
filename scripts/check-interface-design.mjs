@@ -23,7 +23,6 @@ const sponsorHardware = readFileSync("components/panem/SponsorHardwareConsole.ts
 const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
 const narrative = readFileSync("lib/narrative.ts", "utf8");
-const model = readFileSync("lib/model.ts", "utf8");
 
 const gameMonitorChecks = [
   [terminalShell.includes("panem-computer-control--monitor"), "Les deux commandes TRIBUT/LIVE doivent être intégrées à la façade Panem."],
