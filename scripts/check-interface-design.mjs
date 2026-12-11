@@ -855,6 +855,12 @@ if (!sponsorHardwareStyles.includes(".creative-mentor-district-grid button stron
     !sponsorHardwareStyles.includes("overflow-y: auto !important")) {
   errors.push("Le choix du district Créatif et la présentation sponsor doivent rester dans le cadre Panem, scrollables et lisibles.");
 }
+if (!sponsorHardwareStyles.includes(".archive-film-caption") ||
+    !sponsorHardwareStyles.includes(".reaping-frame-status") ||
+    !sponsorHardwareStyles.includes(".arena-terminal-topline") ||
+    !sponsorHardwareStyles.includes("font-size: 10px !important")) {
+  errors.push("Les légendes, statuts et repères des rubriques doivent conserver une taille lisible.");
+}
 if (!sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--foundation .archive-station") ||
     !sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--tributes .reaping-broadcast-studio") ||
     !sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--settings .capitol-regie-studio") ||
