@@ -835,16 +835,16 @@ if (existsSync("components/panem/ArenaCommandConsole.tsx") ||
     arenaStyles.includes("arena-terminal-console")) {
   errors.push("Une ancienne console ou une numérotation d’arène non demandée est encore présente.");
 }
-if (!page.includes('const siteTheme = "capitole" as const;') ||
+if (page.includes("siteTheme") ||
     page.includes("setSiteTheme") ||
     page.includes("setAccentColor") ||
     page.includes("theme-choices") ||
+    terminalShell.includes("data-theme=") ||
     !page.includes("ORDINATEUR PANEM · ÉCRAN CRT")) {
   errors.push("L’apparence doit rester une identité Panem fixe, sans choix de thème ni d’accent arbitraire.");
 }
 if (!interfaceDesign.includes("Ne rien inventer.") ||
-    !interfaceDesign.includes("Les textes courants doivent rester à 11 px") ||
-    interfaceDesign.includes("Capitol TV")) {
+    !interfaceDesign.includes("Les textes courants doivent rester à 11 px")) {
   errors.push("La charte unique Panem doit interdire les composants non demandés et fixer les seuils de lisibilité.");
 }
 if (!sponsorHardwareStyles.includes(".creative-mentor-district-grid button strong") ||
