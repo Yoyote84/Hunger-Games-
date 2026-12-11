@@ -665,10 +665,10 @@ if (hardwareImportIndex < 0 || gameImportIndex < 0 || hardwareImportIndex < game
 
 /* Le sélecteur Hunger Games reprend exactement le menu du terminal ;
    les écrans de jeu activent ensuite leur propre habillage bleu. */
-if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;') ||
+if (!page.includes('const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;') ||
     !page.includes("gameExperience={isGameExperience}") ||
     !page.includes('className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu"') ||
-    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
+    !page.includes('activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && (') ||
     !page.includes('onClick={() => navigateTo("home")}>') ||
     !terminalShell.includes("gameExperience: boolean") ||
     !terminalShell.includes('gameExperience ? " is-game-interface" : ""')) {
@@ -856,7 +856,8 @@ if (!homeMarkup.includes('aria-label="Menu du terminal"') ||
     !page.includes("(!simulation || arenaPreflightOpen)") ||
     !page.includes('"Menu du format de l’arène"') ||
     !page.includes('className="panem-os-panel panem-home-panel"') ||
-    page.includes("panem-os-panel panem-home-panel arena-launch-selection-panel") ||
+    !page.includes('className="panem-os-panel panem-home-panel arena-launch-selection-panel"') ||
+    !page.includes('className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel" : "panel-card simulation-launch-card"}') ||
     !page.includes("arena-roster-choice") ||
     !page.includes("<strong>23 TRIBUTS</strong>") ||
     !page.includes("<strong>47 TRIBUTS</strong>")) {
@@ -904,7 +905,8 @@ if (page.includes("PANEM&gt;") ||
 
 if (!page.includes('activeTab !== "home" && !isArenaFormatTerminal') ||
     !page.includes('className="panem-os-panel panem-home-panel"') ||
-    page.includes('panem-os-panel panem-home-panel arena-launch-selection-panel') ||
+    !page.includes('className="panem-os-panel panem-home-panel arena-launch-selection-panel"') ||
+    !page.includes('className={gameMode === "solo" && !multiplayerSession ? "panem-os-panel panem-home-panel" : "panel-card simulation-launch-card"}') ||
     !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view {\n  display:contents !important;") ||
     !arenaStyles.includes(".simulation-preflight {\n  display:contents !important;")) {
   errors.push("Le menu 23/47 doit occuper directement la vitre, avec la structure et le positionnement du menu d’accueil.");
@@ -1215,4 +1217,16 @@ if (!page.includes('const isCreativeArenaFormatTerminal = activeTab === "creativ
 }
 if (!rosterModesTests.includes("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus")) {
   errors.push("Le lancement Créatif sans génération doit être couvert par un test.");
+}
+
+
+/* Le mode Solo garde sa structure d'origine ; le Créatif reprend le même menu sans toucher au parcours Solo. */
+if (!page.includes('const isCreativeArenaFormatTerminal = activeTab === "creative-arena";') ||
+    !page.includes('className="content arena-live-studio arena-format-terminal-view creative-arena-solo-clone"') ||
+    !page.includes('className="panem-os-panel panem-home-panel arena-launch-selection-panel"') ||
+    !page.includes('onClick={() => launchCreativeSimulation(null)}')) {
+  errors.push("Le terminal Créatif doit reprendre le menu d'entrée Solo et proposer le départ avec les seuls personnages créés.");
+}
+if (!rosterModesTests.includes("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus")) {
+  errors.push("Le départ Créatif sans génération doit être couvert par un test de roster.");
 }
