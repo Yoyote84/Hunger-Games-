@@ -940,11 +940,22 @@ if (!page.includes("function openHungerGamesProgram() {") ||
     page.includes("function openArenaEntry() {  function openHungerGamesProgram()")) {
   errors.push("Les commandes d’entrée et de reprise HUNGER GAMES doivent être deux fonctions distinctes.");
 }
-if (!page.includes('gameRef.current.simulation?.origin === "solo" && gameRef.current.simulation.status === "running"') ||
+const computerPower = readFileSync("lib/computer-power.ts", "utf8");
+if (!computerPower.includes('simulation?.origin === "solo" && simulation.status === "running"') ||
+    !computerPower.includes("return isLiveSoloSimulation(simulation)") ||
+    !page.includes("shouldReturnToHomeAfterPowerOff(gameRef.current.simulation)") ||
+    !page.includes("getHungerGamesProgramDestination(gameRef.current.simulation)") ||
     !page.includes('activeTabRef.current = "home"') ||
     !page.includes('setActiveTab("home")') ||
     !page.includes('catchUpSoloSimulationAfterShutdown(restoredWithBiographies).game')) {
-  errors.push("Le bouton marche/arrêt doit revenir à l’accueil et conserver la partie Solo en cours.");
+  errors.push("Le bouton marche/arrêt doit revenir à l’accueil et reprendre uniquement une partie Solo en cours.");
+}
+if (!page.includes('setIntroPhase("blackout")') ||
+    !page.includes('setTimeout(() => setIntroPhase("broadcast"), 3000)') ||
+    !page.includes("onEnded={startChannelChange}") ||
+    !page.includes('setTimeout(() => setIntroPhase("title"), 5200)') ||
+    !page.includes("closeIntro();")) {
+  errors.push("Le rallumage doit conserver toute la séquence d’introduction jusqu’à l’écran-titre et l’entrée dans le menu.");
 }
 if (errors.length) {
   console.error("Échec du contrôle des interfaces indépendantes :");
