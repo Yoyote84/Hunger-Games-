@@ -32,7 +32,9 @@ const gameMonitorChecks = [
   [gameMonitor.includes("eventInvolves") && gameMonitor.includes("simulation.events"), "Le dossier TRIBUT doit reprendre toutes les étapes réelles du journal."],
   [model.includes("mapX?: number") && model.includes("mapY?: number"), "Les coordonnées de suivi doivent être compatibles avec les anciennes sauvegardes."],
   [narrative.includes("mapX: 50 + Math.cos(angle)") && narrative.includes("entry.mapX ="), "Les positions de carte doivent être créées puis mises à jour par le moteur."],
-  [sponsorHardwareStyles.includes("transition-delay:280ms") && sponsorHardwareStyles.includes("panem-game-map-marker"), "Les marqueurs doivent se déplacer avec un léger décalage visuel."]
+  [sponsorHardwareStyles.includes("transition-delay:280ms") && sponsorHardwareStyles.includes("panem-game-map-marker"), "Les marqueurs doivent se déplacer avec un léger décalage visuel."],
+  [sponsorHardwareStyles.includes("grid-template-rows: 44px minmax(0, 1fr)") && sponsorHardwareStyles.includes("min-height: 40px"), "Le bouton de fermeture LIVE doit rester accessible au toucher."],
+  [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout"), "La façade mobile doit tenir sur les petits écrans portrait sans perdre ses commandes."]
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 

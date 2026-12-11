@@ -3952,3 +3952,22 @@
 @media (prefers-reduced-motion: reduce) {
   .panem-terminal-station .panem-game-map-marker { transition:none; }
 }
+
+
+/* Le bouton de fermeture du moniteur Live reste une vraie cible tactile. */
+@media (pointer: coarse) {
+  .panem-terminal-station .panem-game-monitor {
+    grid-template-rows: 44px minmax(0, 1fr);
+  }
+
+  .panem-terminal-station .panem-game-monitor-topbar {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+
+  .panem-terminal-station .panem-game-monitor-topbar button {
+    min-width: 44px;
+    min-height: 40px;
+    padding: 3px 8px;
+  }
+}
