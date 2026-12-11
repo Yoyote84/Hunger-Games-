@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
+import { createArenaTacticalMap, getArenaSpawnPositions, moveArenaTribute } from "../lib/arena-map.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
@@ -607,4 +608,37 @@ test("modifier un personnage joueur met à jour son slot sans créer de doublon"
   assert.equal(updated.tributes.length, initial.tributes.length);
   assert.equal(updated.tributes.filter((entry) => entry.id === "player-edit").length, 1);
   assert.equal(updated.tributes.find((entry) => entry.id === "player-edit")?.name, "Après");
+});
+
+test("les douze biomes génèrent une carte procédurale stable avec six terrains", () => {
+  for (const biome of BIOME_LIBRARY) {
+    const first = createArenaTacticalMap(biome.id, 123456);
+    const second = createArenaTacticalMap(biome.id, 123456);
+    assert.deepEqual(first, second, "une graine identique doit restituer la même arène");
+    assert.equal(first.cells.length, first.width * first.height);
+    assert.equal(first.terrainTypes.length, 6);
+    assert.ok(first.cells.some(cell => !cell.passable), "la carte doit comporter des obstacles");
+    assert.ok(first.cells.some(cell => cell.passable), "la carte doit comporter des passages");
+  }
+});
+
+test("les départs et les déplacements restent sur des cases praticables et distinctes", () => {
+  const map = createArenaTacticalMap("foret_boreale", 98123);
+  const spawns = getArenaSpawnPositions(map, 24);
+  assert.equal(spawns.length, 24);
+  assert.equal(new Set(spawns.map(point => point.x + ":" + point.y)).size, 24);
+  assert.ok(spawns.every(point => map.cells[point.y * map.width + point.x].passable));
+  const destination = moveArenaTribute(map, spawns[0], () => 0.7, spawns.slice(1));
+  assert.ok(map.cells[destination.y * map.width + destination.x].passable);
+});
+
+test("une nouvelle partie place chaque tribut sur une case de la carte sauvegardée", () => {
+  const simulation = startSimulation(makeTributes(18), new Date("2026-12-11T12:00:00.000Z"), seededRandom(702), true, { origin: "solo" });
+  assert.equal(simulation.arena.tacticalMap.cells.length, simulation.arena.tacticalMap.width * simulation.arena.tacticalMap.height);
+  assert.equal(simulation.arena.tacticalMap.terrainTypes.length, 6);
+  for (const entry of simulation.roster) {
+    assert.ok(Number.isInteger(entry.mapCellX) && Number.isInteger(entry.mapCellY));
+    const cell = simulation.arena.tacticalMap.cells[Number(entry.mapCellY) * simulation.arena.tacticalMap.width + Number(entry.mapCellX)];
+    assert.equal(cell?.passable, true);
+  }
 });

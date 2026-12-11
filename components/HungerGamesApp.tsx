@@ -2112,6 +2112,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     : activeTab === "simulation" ? game.simulation : null;
   const gameMonitorAvailable = Boolean(gameMonitorSimulation && !arenaPreflightOpen &&
     (activeTab === "simulation" || activeTab === "creative-simulation"));
+  useEffect(() => { if (gameMonitorAvailable && gameMonitorView === null) setGameMonitorView("live"); }, [gameMonitorSimulation?.id, gameMonitorAvailable]);
   const soloMentorTributeId = gameMonitorSimulation?.memorialEligibleTributeIds[0];
   const soloMentorDistrict = gameMonitorSimulation?.origin === "solo"
     ? gameMonitorSimulation.participantTributes.find((tribute) => tribute.id === soloMentorTributeId)?.district
@@ -2290,7 +2291,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         onVolumeUp={() => changeGameVolume(10)}
         computerPoweredOn={computerPoweredOn}
         onPowerToggle={toggleComputerPower}
-        gameToolsAvailable={gameMonitorAvailable}
         gameMonitorView={gameMonitorView}
         onToggleGameMonitor={setGameMonitorView}
         gameMonitorOverlay={gameMonitorOverlay}

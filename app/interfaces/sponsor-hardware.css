@@ -3971,3 +3971,7 @@
     padding: 3px 8px;
   }
 }
+
+/* Le moniteur rend maintenant chaque case de la carte tactique enregistrée. */
+.panem-terminal-station .panem-live-map { background:#18271d; }
+.panem-terminal-station .panem-live-map svg rect { shape-rendering:crispEdges; }

@@ -2,6 +2,7 @@
 
 import type { SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
 import { getPhaseLabel } from "@/lib/narrative";
+import { getArenaTerrainColor } from "@/lib/arena-map";
 
 type Props = {
   view: "tributes" | "live";
@@ -143,18 +144,25 @@ function LiveArenaView({
   mentorDistrict: number | null;
 }) {
   const peopleById = new Map(simulation.participantTributes.map((tribute) => [tribute.id, tribute]));
+  const tacticalMap = simulation.arena.tacticalMap;
   const markers = simulation.roster.map((entry, index) => {
     const tribute = peopleById.get(entry.tributeId);
-    return tribute ? { entry, tribute, ...fallbackPosition(tribute.id, index, entry) } : null;
-  }).filter((item): item is { entry: SimulatedTribute; tribute: Tribute; x: number; y: number } => item !== null);
+    return tribute ? {
+      entry, tribute, ...fallbackPosition(tribute.id, index, entry),
+      cellX: Number.isFinite(entry.mapCellX) ? Number(entry.mapCellX) : Math.round((Number(entry.mapX ?? 50) / 100) * (tacticalMap.width - 1)),
+      cellY: Number.isFinite(entry.mapCellY) ? Number(entry.mapCellY) : Math.round((Number(entry.mapY ?? 50) / 100) * (tacticalMap.height - 1))
+    } : null;
+  }).filter((item): item is { entry: SimulatedTribute; tribute: Tribute; x: number; y: number; cellX:number; cellY:number } => item !== null);
   const recentEvents = [...simulation.events].slice(-10).reverse();
   const livingCount = simulation.roster.filter((entry) => entry.alive).length;
+  const tileWidth = 1000 / tacticalMap.width;
+  const tileHeight = 560 / tacticalMap.height;
 
   return (
     <section className="panem-game-monitor-content panem-game-monitor-content--live">
       <section className="panem-live-map-panel" aria-label="Carte tactique de l’arène">
         <header className="panem-live-section-heading">
-          <span>CARTE DE L’ARÈNE</span>
+          <span>CARTE TACTIQUE · {simulation.arena.biomeName.toLocaleUpperCase("fr")}</span>
           <small>{livingCount}/{simulation.roster.length} EN JEU · J{String(simulation.day).padStart(2, "0")}</small>
         </header>
         <div className="panem-live-map">
@@ -171,18 +179,25 @@ function LiveArenaView({
             <rect width="1000" height="560" fill="#12271c" />
             <rect width="1000" height="560" fill="url(#panem-live-map-glow)" />
             <rect width="1000" height="560" fill="url(#panem-live-map-grid)" />
-            <path d="M0 130C130 65 205 180 335 128S545 70 660 145 845 190 1000 112V0H0Z" fill="#38523b" opacity=".58" />
-            <path d="M0 430C135 385 210 480 340 426S575 360 700 444 885 470 1000 405V560H0Z" fill="#263f2e" opacity=".9" />
-            <path d="M-20 305C100 245 170 355 280 300S470 245 565 310 765 360 1020 275" fill="none" stroke="#71865a" strokeWidth="22" opacity=".18" />
-            <path d="M80 0C165 110 190 160 145 260S165 430 245 560M790 0C720 110 760 185 835 260S810 440 910 560" fill="none" stroke="#c1b27b" strokeWidth="4" strokeDasharray="12 15" opacity=".25" />
+            {tacticalMap.cells.map((cell) => (
+              <rect key={cell.x + ":" + cell.y}
+                x={cell.x * tileWidth} y={cell.y * tileHeight}
+                width={tileWidth + 0.35} height={tileHeight + 0.35}
+                fill={getArenaTerrainColor(cell.terrain)}
+                opacity={0.78 + cell.elevation / 450}
+                stroke="rgba(9,20,13,.34)" strokeWidth="1.2">
+                <title>{cell.terrain.replace(/_/g, " ")} · altitude {cell.elevation} · {cell.passable ? "terrain franchissable" : "obstacle infranchissable"}</title>
+              </rect>
+            ))}
+            <rect width="1000" height="560" fill="url(#panem-live-map-grid)" opacity=".38" />
             <circle cx="500" cy="280" r="82" fill="#0a1710" stroke="#b79b64" strokeWidth="3" strokeDasharray="8 8" opacity=".74" />
             <circle cx="500" cy="280" r="12" fill="#d2bd84" opacity=".65" />
             <text x="500" y="252" textAnchor="middle" fill="#d7c89f" fontSize="16" letterSpacing="4">CORNUCOPIA</text>
-            {markers.map(({ entry, tribute, x, y }, index) => (
+            {markers.map(({ entry, tribute, x, y, cellX, cellY }, index) => (
               <g
                 className={"panem-game-map-marker" + (mentorDistrict !== null && tribute.district === mentorDistrict ? " is-mentor-district" : "") + (!entry.alive ? " is-eliminated" : "")}
                 key={tribute.id}
-                transform={"translate(" + (x * 10) + " " + (y * 5.6) + ")"}
+                transform={"translate(" + ((cellX + 0.5) * tileWidth) + " " + ((cellY + 0.5) * tileHeight) + ")"}
                 style={{ transitionDelay: ((index % 7) * 90) + "ms" }}
               >
                 <title>{tribute.name} · District {tribute.district} · {entry.alive ? "En jeu" : "Éliminé"}</title>
