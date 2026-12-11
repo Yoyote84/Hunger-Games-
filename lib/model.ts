@@ -228,6 +228,13 @@ export function getSelectedCreativeTributes(creativeTributes: readonly Tribute[]
   );
 }
 
+/** Retourne uniquement les fiches nommées conservées en réserve dans le registre Créatif. */
+export function getReservedCreativeTributes(creativeTributes: readonly Tribute[]): Tribute[] {
+  return creativeTributes.filter((tribute) =>
+    !tribute.selectedForGame && typeof tribute.name === "string" && tribute.name.trim().length > 0
+  );
+}
+
 /** Retourne toutes les fiches Créatives nommées d'un district, sans limite à un seul personnage. */
 export function getCreativeTributesForDistrict(creativeTributes: readonly Tribute[], district: number): Tribute[] {
   return creativeTributes.filter((tribute) =>
