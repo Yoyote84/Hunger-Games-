@@ -14,7 +14,7 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, getSponsorGift, SPONSOR_GIFTS } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, getSponsorGift } from "./sponsorship.ts";
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
 
@@ -110,7 +110,7 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "night_injury", title: "Le danger rôde", phase: "nuit", weight: 8, effect: "blessure", actorStat: "force", template: "{{actor}} tombe sur {{target}} dans l'obscurité. Dans la confusion, {{target}} est blessé et parvient à s'enfuir." },
   { id: "night_recovery", title: "Un peu de répit", phase: "nuit", weight: 12, effect: "soin", template: "{{actor}} profite d'un moment de calme pour nettoyer et protéger ses blessures." },
   { id: "night_watch", title: "Une veille interminable", phase: "nuit", weight: 20, effect: "neutre", actorStat: "survie", template: "{{actor}} passe la nuit à surveiller les alentours. Le moindre bruit pourrait annoncer une menace." },
-  { id: "supply_drop", title: "Le parachute argenté", phase: "ravitaillement", weight: 38, effect: "soin", template: "Un parachute argenté descend près de {{actor}}. Le colis contient de quoi reprendre des forces et soigner ses blessures." },
+  { id: "supply_drop", title: "Le parachute argenté", phase: "ravitaillement", weight: 38, effect: "cadeau", template: "Un parachute argenté descend près de {{actor}}. À l’intérieur, les mécènes du Capitole ont fait parvenir {{gift}}. Le tribut a désormais une chance supplémentaire de survivre." },
   { id: "supply_loot", title: "Un colis convoité", phase: "ravitaillement", weight: 36, effect: "neutre", actorStat: "agilite", template: "{{actor}} récupère un colis de ravitaillement juste avant qu'un autre tribut ne puisse s'en emparer." },
   { id: "supply_attack", title: "La lutte pour les vivres", phase: "ravitaillement", weight: 12, effect: "elimination", actorStat: "force", template: "{{actor}} et {{target}} se disputent un colis. {{actor}} l'emporte et {{target}} est éliminé." },
   { id: "supply_injury", title: "Un colis piégé", phase: "ravitaillement", weight: 14, effect: "blessure", actorStat: "intelligence", template: "{{target}} se blesse en tentant d'ouvrir un colis. {{actor}} observe la scène et poursuit sa route." },
@@ -247,6 +247,16 @@ function actorCandidates(definition: EventDefinition, state: SimulationState, li
     return eligible.length > 0 ? eligible : [...living];
   }
   if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
+  if (definition.requiresAlliance) {
+    return living.filter((entry) =>
+      living.some((other) => other.tributeId !== entry.tributeId && hasAlliance(state.alliances, entry.tributeId, other.tributeId))
+    );
+  }
+  if (definition.requiresRivalry) {
+    return living.filter((entry) =>
+      living.some((other) => other.tributeId !== entry.tributeId && hasRelationship(tributes, entry.tributeId, other.tributeId, "rivalite"))
+    );
+  }
   if (definition.effect === "alliance") {
     return living.filter((entry) =>
       living.some((other) => other.tributeId !== entry.tributeId && !hasAlliance(state.alliances, entry.tributeId, other.tributeId))
@@ -332,7 +342,6 @@ function interpolate(
 
 
 function chooseCatastropheVictims(
-  definition: EventDefinition,
   actor: SimulatedTribute,
   living: readonly SimulatedTribute[],
   tributes: readonly Tribute[],
@@ -534,7 +543,7 @@ export function advanceSimulation(
     : undefined;
   const acquiredGift = selected.effect === "cadeau" ? chooseAutomaticSponsorGift(actor, random) : undefined;
   const catastropheVictims = selected.effect === "catastrophe"
-    ? chooseCatastropheVictims(selected, actor, living, tributes, random)
+    ? chooseCatastropheVictims(actor, living, tributes, random)
     : [];
 
   const roster = current.roster.map((entry) => ({
