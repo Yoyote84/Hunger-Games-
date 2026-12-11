@@ -9,7 +9,7 @@ import { getArenaTerrainColor } from "@/lib/arena-map";
 
 type Props = {
   view: "tributes" | "live";
-  simulation: SimulationState;
+  simulation: SimulationState | null;
   mentorDistrict: number | null;
   onClose: () => void;
 };
