@@ -37,7 +37,6 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
-import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
@@ -304,10 +303,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [districtFilter, setDistrictFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
-  const [siteTheme, setSiteTheme] = useState<"capitole" | "district" | "arena">("capitole");
-  const [accentColor, setAccentColor] = useState("#d5a35e");
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
+  const appearanceStyle = { "--user-accent": "#b9a16f" } as CSSProperties;
   const [introVisible, setIntroVisible] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
   const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "boot" | "title">("blackout");
@@ -415,12 +413,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       const savedAppearance = window.localStorage.getItem("hunger-games-appearance:v1");
       if (savedAppearance) {
         const appearance = JSON.parse(savedAppearance) as {
-          theme?: "capitole" | "district" | "arena";
-          accentColor?: string;
           introEnabled?: boolean;
         };
-        if (appearance.theme === "capitole" || appearance.theme === "district" || appearance.theme === "arena") setSiteTheme(appearance.theme);
-        if (typeof appearance.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(appearance.accentColor)) setAccentColor(appearance.accentColor);
         if (typeof appearance.introEnabled === "boolean") {
           setIntroEnabled(appearance.introEnabled);
         }
@@ -532,17 +526,11 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   useEffect(() => {
     if (!appearanceReady) return;
     try {
-      window.localStorage.setItem("hunger-games-appearance:v1", JSON.stringify({
-        theme: siteTheme,
-        accentColor,
-        introEnabled
-      }));
+      window.localStorage.setItem("hunger-games-appearance:v1", JSON.stringify({ introEnabled }));
     } catch {
       setNotice("Impossible de sauvegarder les preferences d'apparence sur cet appareil.");
     }
-  }, [appearanceReady, siteTheme, accentColor, introEnabled]);
-
-  const appearanceStyle = { "--user-accent": accentColor } as CSSProperties;
+  }, [appearanceReady, introEnabled]);
 
   function switchGameMode(nextMode: GameMode, destination?: Tab) {
     if (nextMode === "solo") {
@@ -593,10 +581,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   }
 
   function resetAppearance() {
-    setSiteTheme("capitole");
-    setAccentColor("#d5a35e");
     setIntroEnabled(true);
-    setNotice("L'apparence du site a ete restauree.");
+    setNotice("Les préférences du terminal Panem ont été réinitialisées.");
   }
 
   const selectedTributes = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim().length > 0);
@@ -1940,7 +1926,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       if (root instanceof HTMLMediaElement) mediaElements.unshift(root);
       for (const media of mediaElements) {
         media.volume = gameVolume / 100;
-        media.muted = !canPlaySound || media.classList.contains("national-switchboard-static");
+        media.muted = !canPlaySound;
         if (!computerPoweredOn) {
           media.pause();
         } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
@@ -2135,7 +2121,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const introOverlay = introEnabled && introVisible ? (
         <section
           className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
-          data-theme={siteTheme}
           role="dialog"
           aria-modal="true"
           aria-label="Introduction de L’Expiation"
@@ -2348,7 +2333,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           />
         )}
         appearanceStyle={appearanceStyle}
-        siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
         {activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && !isArenaBroadcastActive && (
@@ -2870,12 +2854,12 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                 <span className="arena-terminal-reticle" />
               </div>
               <div className="arena-terminal-topline">
-                <span>PANEM / ARENA CONTROL</span>
-                <span>HG-04 · CORE TERMINAL</span>
+                <span>PANEM / CONTRÔLE DE L’ARÈNE</span>
+                <span>MONITEUR PANEM</span>
                 <span className="arena-terminal-link">{simulation && !arenaPreflightOpen ? "● SIGNAL ACTIF" : "● VEILLE"}</span>
               </div>
               <div className="arena-opening-copy">
-                <span className="arena-opening-kicker">UNITÉ DE CONTRÔLE 04</span>
+                <span className="arena-opening-kicker">SURVEILLANCE DE L’ARÈNE</span>
                 <h2>{simulation && !arenaPreflightOpen ? simulation.arena.arenaName : "ARÈNE / EN ATTENTE"}</h2>
                 {simulation && !arenaPreflightOpen && <p>{simulation.arena.biomeName} · {simulation.arena.climate}</p>}
               </div>
@@ -2885,7 +2869,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 {(!simulation || arenaPreflightOpen) && !isArenaFormatTerminal && !isSimulationNavigationLocked && (
             <div className="page-heading">
               <div>
-                <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
+                <div className="eyebrow">POSTE DE CONTRÔLE PANEM</div>
                 <h1>Contrôle <em>tactique.</em></h1>
               </div>
               <button className="button button-outline" onClick={() => navigateTo("dashboard")}>Retour au menu</button>
@@ -2993,25 +2977,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                     </>
                   )}
                 </section>
-                <ArenaCommandConsole
-                  status="idle"
-                  canLaunch={false}
-                  canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
-                  automaticProgression={game.settings.automaticProgression}
-                  paused={autoPaused}
-                  arenaName="Arène en préparation"
-                  biomeName="Les douze biomes"
-                  climate="En attente"
-                  weather="En attente des tributs"
-                  day={0}
-                  phase="Préparation"
-                  alive={game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length}
-                  total={game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length}
-                  events={0}
-                  onLaunch={launchSimulation}
-                  onAdvance={advanceGame}
-                  onTogglePause={() => setAutoPaused((paused) => !paused)}
-                />
 {!isArenaFormatTerminal && (
                 <section className="panel-card simulation-rules-card">
                   <span className="eyebrow">DÉROULEMENT PRÉVU</span>
@@ -3438,37 +3403,15 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
             <section className="regie-picture-board">
               <div className="section-heading">
-                <div><h2>Apparence</h2></div>
+                <div><h2>Identité du terminal</h2></div>
                 <button className="text-button" type="button" onClick={resetAppearance}>Réinitialiser</button>
-              </div>
-
-              <div className="appearance-block">
-                 
-                <div className="theme-choices">
-                  <button type="button" className={siteTheme === "capitole" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("capitole")}>
-                    <span className="theme-preview theme-preview-capitole"><i /><i /><i /></span>
-                    <b>Capitol TV</b>
-                  </button>
-                  <button type="button" className={siteTheme === "district" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("district")}>
-                    <span className="theme-preview theme-preview-district"><i /><i /><i /></span>
-                    <b>District 12</b>
-                  </button>
-                  <button type="button" className={siteTheme === "arena" ? "theme-choice selected" : "theme-choice"} onClick={() => setSiteTheme("arena")}>
-                    <span className="theme-preview theme-preview-arena"><i /><i /><i /></span>
-                    <b>Arène botanique</b>
-                  </button>
-                </div>
               </div>
 
               <div className="appearance-form">
                 <div className="appearance-field appearance-field--fixed-identity">
-                  <span>Identité de l’écran de verrouillage</span>
-                  <strong>L’EXPIATION</strong>
+                  <span>Habillage fixe</span>
+                  <strong>ORDINATEUR PANEM · ÉCRAN CRT</strong>
                 </div>
-                <label className="appearance-field color-field">
-                  <span>Accent</span>
-                  <input type="color" value={accentColor} onChange={(event) => setAccentColor(event.target.value)} />
-                </label>
               </div>
 
               <div className="appearance-row">

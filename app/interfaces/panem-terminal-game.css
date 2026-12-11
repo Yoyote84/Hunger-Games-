@@ -975,10 +975,6 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   background:var(--hg-screen-raised) !important;
   box-shadow:none !important;
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-static {
-  opacity:.16;
-  filter:grayscale(1) sepia(.15);
-}
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-brand,
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-core,
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .national-switchboard-lights {
@@ -1124,17 +1120,6 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .settings-row strong { color:var(--hg-green-bright) !important; font-size:10px; }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .settings-row p { margin:3px 0; color:var(--hg-green-dim) !important; font-size:8px !important; }
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .setting-value { color:var(--hg-amber) !important; font:700 10px "Courier New",monospace !important; }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .theme-choice,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .theme-choice.selected,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .theme-preview,
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content .appearance-block {
-  border:1px solid var(--hg-border) !important;
-  border-radius:0 !important;
-  color:var(--hg-green) !important;
-  background:var(--hg-screen-raised) !important;
-  box-shadow:none !important;
-}
-
 /* Portraits et vidéos gardent leur fonction illustrative, en monochrome de terminal. */
 .panem-terminal-station:not(:has(.crt-intro)) .panem-program-content img {
   border-radius:0 !important;
@@ -1146,7 +1131,7 @@ body:has(.panem-terminal-station) .modal-backdrop input[type="radio"] {
   border-radius:0 !important;
   filter:grayscale(.76) sepia(.12) contrast(1.1);
 }
-.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-film-video,.district-receiver-screen video,.national-switchboard-static) {
+.panem-terminal-station:not(:has(.crt-intro)) .panem-program-content :is(.archive-film-video,.district-receiver-screen video) {
   object-fit:cover;
   object-position:center;
 }
@@ -1371,8 +1356,8 @@ body:has(.panem-terminal-station) .modal-backdrop .close-button {
    Les sources 4:3 remplissent la surface 4:3 du tube, sans bandes noires. */
 .intro-screen.crt-intro .crt-broadcast-video,
 .intro-screen.crt-intro .crt-title-video,
-.panem-terminal-station .archive-film-video,
-.panem-terminal-station .national-switchboard-static {
+.panem-terminal-station .archive-film-video
+{
   position: absolute;
   inset: 0;
   display: block;

@@ -31,7 +31,6 @@
   background: #0e100d;
   box-shadow: inset 0 0 0 2px rgba(210, 181, 133, .12);
 }
-.scene-interface--multiplayer .national-switchboard-static { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16; }
 .scene-interface--multiplayer .national-switchboard-brand,
 .scene-interface--multiplayer .national-switchboard-core,
 .scene-interface--multiplayer .national-switchboard-lights { position: relative; z-index: 2; }
@@ -47,18 +46,6 @@
 .scene-interface--multiplayer .national-switchboard-lights i { width: 7px; height: 7px; border-radius: 50%; background: #7c9a69; box-shadow: none; }
 .scene-interface--multiplayer .national-switchboard-lights span,
 .scene-interface--multiplayer .national-switchboard-lights b { grid-column: 1 / -1; color: #d8c7a6; font: 800 7px Arial, sans-serif; letter-spacing: .13em; }
-.scene-interface--multiplayer .network-station-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 20px;
-  margin: 0 0 20px;
-  padding: 0 0 16px;
-  border-bottom: 1px solid #645339;
-}
-.scene-interface--multiplayer .network-station-heading h1 { margin: 7px 0; color: #eee3d0; font: 500 clamp(32px, 4vw, 52px) Georgia, serif; }
-.scene-interface--multiplayer .network-station-heading h1 em { color: #c5a36d; }
-.scene-interface--multiplayer .network-station-heading p { color: #b9ac94; font: italic 12px/1.6 Georgia, serif; }
 .scene-interface--multiplayer .network-access-board,
 .scene-interface--multiplayer .network-session-board {
   margin: 0;
@@ -118,7 +105,6 @@
   .scene-interface--multiplayer .national-switchboard-lights { grid-column: auto; }
   .scene-interface--multiplayer .network-control-bank { grid-template-columns: 1fr; gap: 10px; }
   .scene-interface--multiplayer .network-control-module { padding: 13px 0; border-right: 0; border-bottom: 1px solid #55462f; }
-  .scene-interface--multiplayer .network-station-heading { align-items: flex-start; }
   .scene-interface--multiplayer .network-session-heading { align-items: flex-start; flex-direction: column; }
 }
 
@@ -270,3 +256,184 @@
   }
 }
 
+
+
+/* Cohérence Panem : une seule signalétique compacte et lisible. */
+.scene-interface--multiplayer .multiplayer-content {
+  max-width: 1120px;
+  padding-inline: clamp(12px, 2vw, 26px);
+}
+.scene-interface--multiplayer .national-switchboard {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr) auto;
+  min-height: 104px;
+  margin-bottom: 16px;
+  padding: 12px clamp(12px, 2vw, 22px);
+  border: 2px solid #766b50;
+  background:
+    repeating-linear-gradient(0deg, rgba(184,198,150,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #1d2b20, #101a13 68%, #171a13);
+  box-shadow: inset 0 0 0 2px rgba(205,190,143,.08);
+}
+.scene-interface--multiplayer .national-switchboard-brand strong {
+  font-size: 17px;
+  letter-spacing: .08em;
+}
+.scene-interface--multiplayer .national-switchboard-core {
+  padding: 8px 16px;
+}
+.scene-interface--multiplayer .national-switchboard-core > span,
+.scene-interface--multiplayer .national-switchboard-core > small {
+  color: #b6c49c;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: .1em;
+}
+.scene-interface--multiplayer .national-switchboard-core strong {
+  margin: 3px 0;
+  color: #d7d9b2;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1;
+}
+.scene-interface--multiplayer .national-switchboard-lights {
+  grid-template-columns: repeat(3, 8px) 1fr;
+  gap: 7px;
+  padding-left: 12px;
+}
+.scene-interface--multiplayer .national-switchboard-lights b {
+  color: #c9cda9;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: .1em;
+}
+.scene-interface--multiplayer .network-session-heading {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #554b37;
+}
+.scene-interface--multiplayer .network-session-heading .eyebrow {
+  color: #c6b88f;
+  font-size: 10px;
+}
+.scene-interface--multiplayer .network-session-heading .button,
+.scene-interface--multiplayer .network-control-module .button,
+.scene-interface--multiplayer .multiplayer-preparation-board .button,
+.scene-interface--multiplayer .multiplayer-tribute-form .button {
+  min-height: 42px;
+  font-size: 11px;
+}
+.scene-interface--multiplayer .multiplayer-representative-vote {
+  border: 1px solid rgba(167,190,135,.4);
+  border-radius: 0;
+  background: rgba(15,29,18,.72);
+}
+.scene-interface--multiplayer .multiplayer-field {
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.scene-interface--multiplayer .multiplayer-field input,
+.scene-interface--multiplayer .multiplayer-field select {
+  min-height: 42px;
+  font-size: 12px;
+}
+.scene-interface--multiplayer .multiplayer-message,
+.scene-interface--multiplayer .multiplayer-member small,
+.scene-interface--multiplayer .multiplayer-request small,
+.scene-interface--multiplayer .multiplayer-history-item p,
+.scene-interface--multiplayer .multiplayer-history-item small,
+.scene-interface--multiplayer .multiplayer-history-empty {
+  color: #c3c6a9;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.scene-interface--multiplayer .multiplayer-member strong,
+.scene-interface--multiplayer .multiplayer-request strong,
+.scene-interface--multiplayer .multiplayer-favorite-heading strong {
+  color: #ede6cd;
+}
+.scene-interface--multiplayer .multiplayer-favorite-heading span,
+.scene-interface--multiplayer .multiplayer-wallet-sponsors h4 {
+  color: #c2b38b;
+  font-size: 10px;
+}
+.scene-interface--multiplayer .multiplayer-wallet-balance span {
+  font-size: 10px;
+}
+.scene-interface--multiplayer .multiplayer-history-heading .eyebrow {
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+  .scene-interface--multiplayer .national-switchboard {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 8px;
+    min-height: 0;
+    padding: 10px;
+  }
+  .scene-interface--multiplayer .national-switchboard-core {
+    min-width: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-left: 1px solid #705b3d;
+    text-align: left;
+  }
+  .scene-interface--multiplayer .national-switchboard-core strong {
+    font-size: clamp(24px, 7vw, 36px);
+  }
+  .scene-interface--multiplayer .national-switchboard-lights {
+    grid-column: 1 / -1;
+    display: flex;
+    min-height: 30px;
+    align-items: center;
+    padding: 7px 0 0;
+    border-top: 1px solid #594832;
+  }
+  .scene-interface--multiplayer .multiplayer-message,
+  .scene-interface--multiplayer .multiplayer-member small,
+  .scene-interface--multiplayer .multiplayer-request small,
+  .scene-interface--multiplayer .multiplayer-history-item p,
+  .scene-interface--multiplayer .multiplayer-history-item small,
+  .scene-interface--multiplayer .multiplayer-history-empty {
+    font-size: 12px;
+  }
+  .scene-interface--multiplayer .multiplayer-field,
+  .scene-interface--multiplayer .multiplayer-field input,
+  .scene-interface--multiplayer .multiplayer-field select {
+    font-size: 12px;
+  }
+}
+
+
+/* Code de session : visible à l'écran, copiable sans ouvrir un sous-menu. */
+.scene-interface--multiplayer .network-session-identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.scene-interface--multiplayer .network-session-code {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #eee5c8;
+  font: 600 clamp(21px, 3vw, 30px)/1.1 "Courier New",monospace;
+  letter-spacing: .12em;
+  font-variant-numeric: tabular-nums;
+}
+.scene-interface--multiplayer .network-session-heading .button {
+  min-height: 42px;
+  padding-inline: 12px;
+}
+@media (max-width: 760px) {
+  .scene-interface--multiplayer .network-session-code {
+    font-size: clamp(20px, 6vw, 26px);
+  }
+  .scene-interface--multiplayer .network-session-heading {
+    align-items: flex-start;
+  }
+}

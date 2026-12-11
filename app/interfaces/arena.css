@@ -864,105 +864,6 @@
 }
 .scene-interface--simulation .event-elimination .event-index { border-color: #d66d65; color: #ffaba2; }
 .scene-interface--simulation .event-blessure .event-index { border-color: #d19b61; color: #edc18a; }
-.scene-interface--simulation .arena-terminal-console {
-  margin: 12px 0 0;
-  border: 1px solid rgba(83, 199, 219, .65);
-  border-radius: 2px;
-  background: #020d18;
-  box-shadow: inset 0 0 30px rgba(28, 136, 167, .11), 0 5px 16px rgba(0, 0, 0, .22);
-}
-.scene-interface--simulation .arena-terminal-console__header {
-  display: flex;
-  min-height: 29px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 10px;
-  border-bottom: 1px solid rgba(82, 197, 218, .42);
-  background: linear-gradient(90deg, #0b3850, #082337);
-  color: #b7e5e9;
-  font: 700 8px "Courier New", Courier, monospace;
-  letter-spacing: .14em;
-}
-.scene-interface--simulation .arena-terminal-console__header i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: #7ee8b7;
-  box-shadow: 0 0 8px #7ee8b7;
-}
-.scene-interface--simulation .arena-terminal-console__logs {
-  display: flex;
-  min-height: 92px;
-  max-height: 150px;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 4px;
-  overflow: auto;
-  padding: 10px 12px;
-  background:
-    linear-gradient(rgba(65, 163, 187, .045) 1px, transparent 1px),
-    #020d18;
-  background-size: 100% 17px;
-}
-.scene-interface--simulation .arena-terminal-console__line {
-  margin: 0;
-  overflow-wrap: anywhere;
-  color: #8dcbd4;
-  font: 9px/1.35 "Courier New", Courier, monospace;
-}
-.scene-interface--simulation .arena-terminal-console__line.is-input { color: #f0d08a; }
-.scene-interface--simulation .arena-terminal-console__line.is-success { color: #8ee3b8; }
-.scene-interface--simulation .arena-terminal-console__line.is-error { color: #ff9186; }
-.scene-interface--simulation .arena-terminal-console__prompt {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 45px;
-  padding: 5px 8px;
-  border-top: 1px solid rgba(82, 197, 218, .3);
-  background: #061b2b;
-}
-.scene-interface--simulation .arena-terminal-console__prompt label {
-  color: #f0d08a;
-  font: 700 9px "Courier New", Courier, monospace;
-}
-.scene-interface--simulation .arena-terminal-console__prompt label span { padding-left: 4px; color: #75d0df; }
-.scene-interface--simulation .arena-terminal-console__prompt input {
-  width: 100%;
-  min-width: 0;
-  min-height: 34px;
-  padding: 6px 8px;
-  border: 1px solid rgba(76, 184, 207, .4);
-  border-radius: 1px;
-  outline: none;
-  background: #020e19;
-  color: #e3f8f6;
-  font: 11px "Courier New", Courier, monospace;
-}
-.scene-interface--simulation .arena-terminal-console__prompt input::placeholder { color: #6496a3; }
-.scene-interface--simulation .arena-terminal-console__prompt input:focus { border-color: #8ce2eb; box-shadow: 0 0 0 1px rgba(82, 206, 225, .16); }
-.scene-interface--simulation .arena-terminal-console__prompt button {
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid #62c6d8;
-  border-radius: 1px;
-  background: #15516a;
-  color: #e1f6f5;
-  font: 700 8px "Courier New", Courier, monospace;
-  letter-spacing: .08em;
-}
-.scene-interface--simulation .arena-terminal-console__prompt button:disabled { opacity: .35; }
-.scene-interface--simulation .arena-terminal-console__footer {
-  padding: 6px 10px;
-  border-top: 1px solid rgba(82, 197, 218, .18);
-  color: #639ba8;
-  font: 7px "Courier New", Courier, monospace;
-  letter-spacing: .14em;
-}
 .scene-interface--simulation .arena-live-studio button:focus-visible,
 .scene-interface--simulation .arena-live-studio input:focus-visible,
 .scene-interface--simulation .arena-live-studio select:focus-visible {
@@ -1023,15 +924,6 @@
   .scene-interface--simulation .simulation-survivors,
   .scene-interface--simulation .simulation-alliances,
   .scene-interface--simulation .simulation-timeline { padding: 10px; }
-  .scene-interface--simulation .arena-terminal-console__logs { min-height: 82px; max-height: 118px; padding: 8px; }
-  .scene-interface--simulation .arena-terminal-console__prompt {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-  }
-  .scene-interface--simulation .arena-terminal-console__prompt label { grid-column: 1 / -1; }
-  .scene-interface--simulation .arena-terminal-console__prompt input { min-height: 40px; }
-  .scene-interface--simulation .arena-terminal-console__prompt button { min-height: 40px; padding: 0 9px; }
-  .scene-interface--simulation .arena-terminal-console__footer { font-size: 6px; letter-spacing: .08em; }
   .scene-interface--simulation .survivor-item { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px; }
   .scene-interface--simulation .survivor-portrait { width: 34px; height: 34px; }
 }
@@ -1048,7 +940,6 @@
   .scene-interface--simulation .simulation-command-panel { grid-template-columns: minmax(0, 1fr) auto; }
   .scene-interface--simulation .simulation-arena-layout,
   .scene-interface--simulation .simulation-columns { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
-  .scene-interface--simulation .arena-terminal-console__logs { min-height: 62px; max-height: 78px; }
   .scene-interface--simulation .simulation-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1285,8 +1176,7 @@
   .simulation-arena-card,
   .sponsor-drop-panel,
   .simulation-columns,
-  .simulation-timeline,
-  .arena-terminal-console
+  .simulation-timeline
 ) {
   grid-column: 1 / -1;
   min-width: 0;
@@ -1400,22 +1290,8 @@
   margin: 0;
 }
 
-.scene-interface--simulation .arena-terminal-console {
-  margin: 0;
-  border: 1px solid rgba(78, 193, 214, .68);
-  border-radius: 0;
-  background: #020d18;
-  box-shadow: inset 0 0 30px rgba(28, 136, 167, .13), 0 5px 18px rgba(0, 0, 0, .24);
-}
 
-.scene-interface--simulation .arena-terminal-console__header {
-  background: linear-gradient(90deg, #116080, #082b43);
-}
 
-.scene-interface--simulation .arena-terminal-console__prompt button {
-  border-radius: 0;
-  background: linear-gradient(180deg, #176b89, #0b425d);
-}
 
 .scene-interface--simulation .event-entry {
   border-bottom-color: rgba(88, 188, 208, .23);
@@ -1474,10 +1350,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .scene-interface--simulation .arena-live-studio > .arena-terminal-console {
-    grid-column: 1;
-    grid-row: auto;
-  }
 
   .scene-interface--simulation .simulation-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -1530,21 +1402,9 @@
     padding: 8px;
   }
 
-  .scene-interface--simulation .arena-terminal-console__prompt {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
 
-  .scene-interface--simulation .arena-terminal-console__prompt label {
-    grid-column: 1 / -1;
-  }
 
-  .scene-interface--simulation .arena-terminal-console__prompt input {
-    grid-column: 1;
-  }
 
-  .scene-interface--simulation .arena-terminal-console__prompt button {
-    grid-column: 2;
-  }
 }
 
 /* Android paysage : on conserve la disposition en deux zones, sans compresser la vue. */

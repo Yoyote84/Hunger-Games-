@@ -89,13 +89,6 @@
   box-shadow: none;
 }
 .scene-interface--settings .setting-value { color: #765d3c; font: 500 19px Georgia, serif; }
-.scene-interface--settings .theme-choice {
-  border: 1px solid #b4a58c;
-  border-radius: 0;
-  background: #f2eee4;
-  box-shadow: none;
-}
-.scene-interface--settings .theme-choice.selected { border-color: #886b46; box-shadow: inset 0 -3px #886b46; }
 @media (max-width: 850px) {
   .scene-interface--settings .regie-instruments { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .scene-interface--settings .regie-instrument:nth-child(2) { border-right: 0; }

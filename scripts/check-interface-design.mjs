@@ -17,8 +17,10 @@ const globalStyles = readFileSync("app/globals.css", "utf8");
 const terminalShell = readFileSync("components/panem/PanemTerminalShell.tsx", "utf8");
 const terminalStyles = readFileSync("app/interfaces/panem-terminal.css", "utf8");
 const multiplayer = readFileSync("components/MultiplayerPanel.tsx", "utf8");
+const networkStyles = readFileSync("app/interfaces/network.css", "utf8");
 const layout = readFileSync("app/layout.tsx", "utf8");
 const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+const interfaceDesign = readFileSync("INTERFACE_DESIGN.md", "utf8");
 const sponsorHardware = readFileSync("components/panem/SponsorHardwareConsole.tsx", "utf8");
 const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
@@ -174,10 +176,10 @@ if (!page.includes("function navigateTo(nextTab: Tab)") ||
     internalNavigationButtons !== 2) {
   errors.push("Chaque rubrique doit proposer le retour à l’écran précédent, le raccourci Menu et la prise en charge du bouton Retour du navigateur.");
 }
-const internalNavigationStyleStart = globalStyles.indexOf(".hunger-games-workspace-nav {");
-const internalNavigationStyleEnd = globalStyles.indexOf("}", internalNavigationStyleStart);
+const internalNavigationStyleStart = sponsorHardwareStyles.indexOf(".panem-terminal-station .hunger-games-workspace-nav {");
+const internalNavigationStyleEnd = sponsorHardwareStyles.indexOf("}", internalNavigationStyleStart);
 const internalNavigationStyles = internalNavigationStyleStart >= 0 && internalNavigationStyleEnd >= 0
-  ? globalStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
+  ? sponsorHardwareStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
   : "";
 if (!internalNavigationStyles.includes("justify-content: flex-start")) {
   errors.push("Les commandes de navigation interne doivent rester alignées à gauche.");
@@ -404,8 +406,9 @@ if (!terminalGameStyles.includes("object-fit: cover !important") ||
     !terminalGameStyles.includes(".intro-screen.crt-intro .crt-broadcast-video") ||
     !terminalGameStyles.includes(".panem-terminal-station .archive-film-video") ||
     !arenaStyles.includes(".arena-opening-landscape-still") ||
-    !terminalGameStyles.includes(".panem-terminal-station .national-switchboard-static")) {
-  errors.push("Toutes les vidéos doivent tenir dans leur fenêtre sans recadrage.");
+    !networkStyles.includes(".national-switchboard") ||
+    terminalGameStyles.includes("national-switchboard-static")) {
+  errors.push("Les médias existants doivent rester cadrés ; le réseau ne doit pas dépendre d'une vidéo décorative ajoutée.");
 }
 if (!page.includes('src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"') ||
     page.includes("crt-remove-green-emblem-background") ||
@@ -822,44 +825,77 @@ if (!portraitAspectFiles.every((file) => readFileSync(file, "utf8").length > 0) 
 }
 
 
-/* La console de préparation reste disponible avant le départ ; le direct utilise la retransmission commune. */
-const arenaConsole = readFileSync("components/panem/ArenaCommandConsole.tsx", "utf8");
+/* Les commandes et la charte doivent venir du propriétaire du jeu, pas d'ajouts fantômes. */
 const arenaBroadcast = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
-for (const token of [
-  'import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";',
-  '<ArenaCommandConsole',
-  'status="idle"',
-  "onLaunch={launchSimulation}",
-  "onAdvance={advanceGame}"
-]) {
-  if (!page.includes(token)) errors.push("Console de préparation de l’arène absente ou non reliée : " + token + ".");
+if (existsSync("components/panem/ArenaCommandConsole.tsx") ||
+    page.includes("ArenaCommandConsole") ||
+    page.includes("HG-04") ||
+    page.includes("CANAL 04") ||
+    page.includes("UNITÉ DE CONTRÔLE 04") ||
+    arenaStyles.includes("arena-terminal-console")) {
+  errors.push("Une ancienne console ou une numérotation d’arène non demandée est encore présente.");
 }
-for (const command of [
-  'case "help"',
-  'case "status"',
-  'case "scan"',
-  'case "roster"',
-  'case "events"',
-  'case "launch"',
-  'case "next"',
-  'case "pause"',
-  'case "clear"',
-  "setHistoryIndex",
-  'event.key === "ArrowUp"',
-  'event.key === "ArrowDown"',
-  'event.key === "Tab"'
-]) {
-  if (!arenaConsole.includes(command)) errors.push("Console de préparation : commande ou navigation clavier absente (" + command + ").");
+if (page.includes("siteTheme") ||
+    page.includes("setSiteTheme") ||
+    page.includes("setAccentColor") ||
+    page.includes("theme-choices") ||
+    terminalShell.includes("data-theme=") ||
+    !page.includes("ORDINATEUR PANEM · ÉCRAN CRT")) {
+  errors.push("L’apparence doit rester une identité Panem fixe, sans choix de thème ni d’accent arbitraire.");
+}
+if (!interfaceDesign.includes("Ne rien inventer.") ||
+    !interfaceDesign.includes("Les textes courants doivent rester à 11 px")) {
+  errors.push("La charte unique Panem doit interdire les composants non demandés et fixer les seuils de lisibilité.");
+}
+if (!sponsorHardwareStyles.includes(".creative-mentor-district-grid button strong") ||
+    !sponsorHardwareStyles.includes("font: 700 11px/1.2") ||
+    !sponsorHardwareStyles.includes(".arena-sponsor-favorite:nth-of-type(n+5)") ||
+    !sponsorHardwareStyles.includes("display: block !important") ||
+    !sponsorHardwareStyles.includes(".arena-sponsor-presentation-columns") ||
+    !sponsorHardwareStyles.includes("overflow-y: auto !important")) {
+  errors.push("Le choix du district Créatif et la présentation sponsor doivent rester dans le cadre Panem, scrollables et lisibles.");
+}
+if (!sponsorHardwareStyles.includes(".archive-film-caption") ||
+    !sponsorHardwareStyles.includes(".reaping-frame-status") ||
+    !sponsorHardwareStyles.includes(".arena-terminal-topline") ||
+    !sponsorHardwareStyles.includes("font-size: 10px !important")) {
+  errors.push("Les légendes, statuts et repères des rubriques doivent conserver une taille lisible.");
+}
+if (!sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--foundation .archive-station") ||
+    !sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--tributes .reaping-broadcast-studio") ||
+    !sponsorHardwareStyles.includes(".panem-terminal-station.scene-interface--settings .capitol-regie-studio") ||
+    sponsorHardwareStyles.includes(".scene-interface--foundation > .main-panel") ||
+    sponsorHardwareStyles.includes(".scene-interface--tributes > .main-panel") ||
+    sponsorHardwareStyles.includes(".scene-interface--settings > .main-panel")) {
+  errors.push("Archives, Tributs et Paramètres doivent appliquer la palette sombre directement dans la vitre Panem, sans sélecteur de panneau inexistant.");
+}
+if (!sponsorHardwareStyles.includes(".panem-game-monitor-content--live") ||
+    !sponsorHardwareStyles.includes("font: 11px/1.5") ||
+    !sponsorHardwareStyles.includes("font-size: max(11px, 1em)") ||
+    !sponsorHardwareStyles.includes("font-size: max(10px, 1em)") ||
+    !sponsorHardwareStyles.includes(".panem-tribute-dossiers") ||
+    !sponsorHardwareStyles.includes(".panem-live-chat-message p")) {
+  errors.push("TRIBUT et LIN doivent avoir des vues scrollables avec une typographie lisible.");
+}
+if (multiplayer.includes("network-station-heading") ||
+    multiplayer.includes("national-switchboard-static") ||
+    globalStyles.includes("network-station-heading") ||
+    globalStyles.includes("network-station-seal") ||
+    networkStyles.includes("network-station-heading") ||
+    !multiplayer.includes("Copier le code de session") ||
+    !multiplayer.includes("network-session-code") ||
+    !multiplayer.includes("{session.code}") ||
+    !networkStyles.includes(".network-session-code") ||
+    !networkStyles.includes(".multiplayer-representative-vote")) {
+  errors.push("Le multijoueur doit rester épuré, sans titre ou vidéo redondants, et garder les actions mentors.");
 }
 for (const token of [
   ".arena-terminal-topline",
   ".arena-terminal-reticle",
-  ".arena-terminal-console",
-  ".arena-terminal-console__prompt",
   "@media (max-width: 760px)",
   "@media (orientation: landscape) and (max-height: 560px)"
 ]) {
-  if (!arenaStyles.includes(token)) errors.push("Habillage de préparation de l’arène incomplet : " + token + ".");
+  if (!arenaStyles.includes(token)) errors.push("Habillage de l’arène incomplet : " + token + ".");
 }
 if (!page.includes('import ArenaBroadcast from "@/components/panem/ArenaBroadcast";') ||
     (page.match(/<ArenaBroadcast/g) || []).length !== 2 ||

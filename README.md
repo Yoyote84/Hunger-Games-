@@ -38,7 +38,7 @@ https://hunger-games-multiplayer.pages.dev
 Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
 ## État réel
-Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.1 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
+Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.7.2 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations terminées sont archivées côté serveur. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
 ## Guide de modification manuelle
 
@@ -46,9 +46,10 @@ Un dossier dédié explique comment personnaliser ou ajouter manuellement des é
 
 [Ouvrir le guide des modifications manuelles en français](./MODIFICATIONS_MANUELLES_FR/README.md)
 
-## Personnaliser l'apparence
+## Apparence
 
-Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance (Capitole, District 12 ou Arene florale), changer la couleur d'accent, le nom et le sous-titre, ou masquer la video d'ouverture. Pour le moment, ces preferences sont conservees uniquement dans le navigateur utilise. Une configuration centrale pour tous les visiteurs sera ajoutee avec le systeme de comptes et de droits organisateur.
+L’interface utilise une identité fixe : l’ordinateur cathodique de Panem, avec boîtier beige-gris, écran sombre vert phosphore et accents bronze. Toutes les rubriques (archives, districts, tributs, arène, réseau et paramètres) conservent cette palette dans la même vitre CRT. La rubrique **Configuration** permet de régler les paramètres de partie et d’activer ou désactiver la vidéo d’ouverture. Les thèmes alternatifs et les couleurs personnalisées ne sont pas proposés afin de garder une direction artistique unique. La charte complète est définie dans [INTERFACE_DESIGN.md](./INTERFACE_DESIGN.md).
+
 
 ## Étape 3 — Moteur narratif
 
@@ -82,7 +83,3 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 
 Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
 
-
-## Écran d'accueil — salle de contrôle
-
-L'introduction de **L’Expiation** utilise une salle de contrôle immersive inspirée des décors de diffusion du Capitole : moniteur cathodique central, banques de petits écrans, console de commande et présentation responsive pour ordinateur et téléphone. Les vidéos restent des archives locales du dépôt et sont sélectionnées aléatoirement.

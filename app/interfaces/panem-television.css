@@ -342,7 +342,6 @@
 /* Network: physical switchboard and national-line patching rather than app cards. */
 .panem-program-content .multiplayer-content { padding-top:16px; }
 .panem-program-content .national-switchboard { border:1px solid #806b4b; border-radius:0; background:linear-gradient(145deg,#21343d,#111c23); box-shadow:none; }
-.panem-program-content .national-switchboard-static { opacity:.07; }
 .panem-program-content .national-switchboard-brand { border-bottom:1px solid #8b724d; }
 .panem-program-content .national-switchboard-brand h2 { color:#ecddc1; font:500 27px Georgia,serif; letter-spacing:.08em; }
 .panem-program-content .national-switchboard-core { border:0; border-radius:0; background:transparent; }
@@ -374,11 +373,6 @@
 .panem-program-content .switch span { width:15px; height:17px; border-radius:0; background:#c5aa79; }
 .panem-program-content .switch input:checked+span { transform:translateX(20px); }
 .panem-program-content .regie-picture-board { padding:14px 0; }
-.panem-program-content .theme-choices { display:flex; gap:0; border:1px solid rgba(180,151,105,.36); }
-.panem-program-content .theme-choice { flex:1; border:0; border-right:1px solid rgba(180,151,105,.3); border-radius:0; background:transparent; color:#e5d5b8; }
-.panem-program-content .theme-choice:last-child { border:0; }
-.panem-program-content .theme-choice.selected { background:rgba(199,164,108,.12); }
-
 /* Remove app-like rounded panel language from the broadcast. */
 .panem-program-content .panel-card,.panem-program-content .metric-card,.panem-program-content .tribute-card,.panem-program-content .editor-modal,.panem-program-content .sponsor-selected-gift { border-radius:0; box-shadow:none; }
 .panem-program-content .button,.panem-program-content .filter-select,.panem-program-content input,.panem-program-content select,.panem-program-content textarea { border-radius:0; }
