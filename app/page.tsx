@@ -569,7 +569,7 @@ export default function Home() {
   const winnerTribute = simulation?.winnerTributeId ? simulationParticipants.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
   const hasPersonalSoloTribute = gameMode === "solo" && !multiplayerSession && game.tributes.length === 1 && Boolean(game.tributes[0]?.name.trim());
   const canLaunchSimulation = multiplayerSession
-    ? selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit && multiplayerSponsorsPrepared
+    ? selectedCount >= 2 && selectedCount <= 48 && namedCount === selectedCount && multiplayerSponsorsPrepared
     : hasPersonalSoloTribute;
   const mentorDistrictChoices = simulation
     ? [...new Set(simulation.roster.map((entry) => simulationParticipants.find((tribute) => tribute.id === entry.tributeId)?.district)
@@ -665,6 +665,7 @@ export default function Home() {
     if (multiplayerSession.role === "joueur") return playerTribute ? [playerTribute] : [];
     if (multiplayerSession.role === "organisateur") {
       const ownedIds = new Set(soloTributesForMultiplayer.map((tribute) => tribute.id));
+      if (playerTribute) ownedIds.add(playerTribute.id);
       return currentSimulation.participantTributes.filter((tribute) => ownedIds.has(tribute.id));
     }
     return [];
@@ -724,11 +725,11 @@ export default function Home() {
       : activeTab === "creative" || activeTab === "creative-records"
         ? "creative"
         : activeTab === "districts" && districtSubTab === "reserve" ? "reserve" : "solo";
-    if (gameMode === "multijoueur" && multiplayerSession?.role === "joueur" && playerTribute?.id !== tribute.id) {
+    if (gameMode === "multijoueur" && multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role) && playerTribute?.id !== tribute.id) {
       setNotice("Tu peux uniquement modifier le personnage que tu as inscrit avec ce compte.");
       return;
     }
-    if (gameMode === "multijoueur" && multiplayerSession?.role === "joueur" && game.simulation) {
+    if (gameMode === "multijoueur" && multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role) && game.simulation) {
       setNotice("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
       return;
     }
@@ -746,8 +747,8 @@ export default function Home() {
   }
 
   function addTribute() {
-    if (multiplayerSession?.role === "joueur") {
-      if (game.simulation) {
+    if (multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role)) {
+      if (game.simulation || multiplayerSponsorsPrepared) {
         setNotice("Les inscriptions sont fermées : les Jeux ont déjà commencé.");
         return;
       }
@@ -896,7 +897,7 @@ export default function Home() {
       setFormError("Donne un nom a ce tribut avant de l'enregistrer.");
       return;
     }
-    const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
+    const isPlayer = gameMode === "multijoueur" && Boolean(multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role));
     const targetCollection: DraftCollection = isPlayer ? "multiplayer" : draftCollection;
     const selectedForGame = targetCollection === "reserve" ? false : targetCollection === "solo" ? true : isPlayer ? true : draft.selectedForGame;
     const savedBase = { ...draft, name: draft.name.trim(), selectedForGame };
@@ -1362,7 +1363,7 @@ export default function Home() {
       return;
     }
     if (multiplayerSession && !canLaunchSimulation) {
-      setNotice("Le nombre de tributs préparé ne correspond pas au format de la partie.");
+      setNotice("Les tributs apportés par les participants ne sont pas prêts pour le départ.");
       return;
     }
     try {
@@ -1378,11 +1379,17 @@ export default function Home() {
           origin: "solo",
           memorialEligibleTributeIds: [player.id]
         });
+      } else if (multiplayerSession) {
+        participants = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim());
+        if (participants.length < 2 || participants.length > 48) {
+          throw new Error("La partie doit contenir entre 2 et 48 tributs apportés par les joueurs.");
+        }
+        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
       } else {
         participants = game.tributes.filter((tribute) => tribute.selectedForGame);
         if (participants.length !== game.settings.tributeLimit) throw new Error(`Sélectionne exactement ${game.settings.tributeLimit} tributs pour cette partie.`);
         if (participants.some((tribute) => !tribute.name.trim())) throw new Error("Chaque participant sélectionné doit avoir un nom.");
-        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather, { origin: "multijoueur" });
+        nextSimulation = startSimulation(participants, new Date(), Math.random, game.settings.weather);
       }
       setGame((current) => ({
         ...current,
@@ -1899,7 +1906,7 @@ export default function Home() {
     };
   }, [draft, activeTab, gameMode]);
 
-  const isPlayer = gameMode === "multijoueur" && multiplayerSession?.role === "joueur";
+  const isPlayer = gameMode === "multijoueur" && Boolean(multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role));
   const editorSource = draftCollection === "creative" ? game.creativeTributes : draftCollection === "reserve" ? game.unassignedTributes : game.tributes;
   const editorRelationshipTributes = draftCollection === "creative"
     ? game.creativeTributes
