@@ -107,7 +107,7 @@ test("un district ne peut sponsoriser que ses tributs et les transferts croisés
   assert.match(sponsorship, /p_action <> 'cadeau'/);
   assert.match(sponsorship, /v_target_district <> v_member\.mentor_district/);
   assert.match(sponsorship, /Tu peux envoyer des colis uniquement aux tributs de ton propre district/i);
-  assert.match(page, /Aucun transfert entre districts n'est possible/);
+  assert.match(page, /Aucun transfert entre districts n'est autorisé/);
   assert.match(page, /chargeWallet: false/);
   assert.match(page, /request_hg_sponsor_action/);
 });
@@ -117,7 +117,7 @@ test("les achats sont débités une seule fois sous verrou et les refus rembours
   assert.match(sponsorship, /reserved_credits/);
   assert.match(sponsorship, /balance = balance - v_cost/i);
   assert.match(sponsorship, /balance = balance \+ v_request\.reserved_credits/i);
-  assert.match(sponsorship, /jsonb_build_object\('request_id'/);
+  assert.match(sponsorship, /jsonb_build_array\(jsonb_build_object\(\s*'request_id'/);
   assert.match(client, /Partagé entre mentors/);
 });
 
@@ -141,5 +141,5 @@ test("les joueurs et le créateur peuvent réutiliser les fiches Solo et la mort
   assert.match(client, /selectableSavedTributes\.map\(\(tribute\)/);
   assert.match(client, /registerSavedTributeAsPlayer/);
   assert.match(client, /retiredMultiplayerIds\.has\(tribute\.id\)/);
-  assert.match(client, /retiré définitivement/i);
+  assert.match(client, /Tribut éliminé · conservé dans Commémoration/i);
 });
