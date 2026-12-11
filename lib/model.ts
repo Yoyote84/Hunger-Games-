@@ -290,12 +290,12 @@ export function createInitialGame(): GameState {
 
 /**
  * Une nouvelle salle en ligne ne récupère jamais le roster local de l'organisateur.
- * Elle reprend le format par défaut (12 tributs), que le créateur peut modifier
- * dans les réglages ; les autres tributs seront générés après les choix humains.
+ * Elle démarre sans tribut, avec deux participants minimum ; le nombre total
+ * grandit uniquement lorsque des mentors inscrivent leurs propres tributs.
  */
 export function createMultiplayerRoomGame(): GameState {
   return {
-    settings: { ...DEFAULT_SETTINGS },
+    settings: { ...DEFAULT_SETTINGS, tributeLimit: 2 },
     tributes: [],
     unassignedTributes: [],
     creativeTributes: [],
