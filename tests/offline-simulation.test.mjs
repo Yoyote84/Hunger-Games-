@@ -51,3 +51,27 @@ test("une simulation non Solo n’est pas modifiée par le rattrapage hors ligne
   assert.equal(restored.ticksAdvanced, 0);
   assert.equal(restored.game, game);
 });
+
+import {
+  getHungerGamesProgramDestination,
+  isLiveSoloSimulation,
+  shouldReturnToHomeAfterPowerOff
+} from "../lib/computer-power.ts";
+
+test("le bouton marche/arrêt applique le parcours spécial uniquement à une partie Solo en cours", () => {
+  const startedAt = new Date("2026-12-10T12:00:00.000Z");
+  const participants = makeTributes(24);
+  const solo = startSimulation(participants, startedAt, () => 0.5, true, { origin: "solo" });
+  const multiplayer = startSimulation(participants.slice(0, 12), startedAt, () => 0.5, true, { origin: "multijoueur" });
+  const finishedSolo = { ...solo, status: "finished" };
+
+  assert.equal(isLiveSoloSimulation(solo), true);
+  assert.equal(shouldReturnToHomeAfterPowerOff(solo), true);
+  assert.equal(getHungerGamesProgramDestination(solo), "simulation");
+
+  for (const inactive of [null, finishedSolo, multiplayer]) {
+    assert.equal(isLiveSoloSimulation(inactive), false);
+    assert.equal(shouldReturnToHomeAfterPowerOff(inactive), false);
+    assert.equal(getHungerGamesProgramDestination(inactive), "dashboard");
+  }
+});
