@@ -1245,6 +1245,27 @@ for (const token of [
 ]) {
   if (!creativeRecordsMarkup.includes(token)) errors.push("Biographies Créatives : écran de consultation absent ou incomplet (" + token + ").");
 }
+const creativeLandingStart = page.indexOf('{activeTab === "creative" && (');
+const creativeLandingEnd = page.indexOf('{activeTab === "creative-records" && (', creativeLandingStart);
+const creativeLandingMarkup = creativeLandingStart >= 0 && creativeLandingEnd > creativeLandingStart
+  ? page.slice(creativeLandingStart, creativeLandingEnd)
+  : "";
+if (!creativeLandingMarkup.includes("GÉRER LES PERSONNAGES") ||
+    !creativeLandingMarkup.includes("ENTRER DANS L’ARÈNE") ||
+    (creativeLandingMarkup.match(/navigateTo\("creative-records"\)/g) || []).length !== 1 ||
+    creativeLandingMarkup.includes("RÉSERVE (") ||
+    creativeLandingMarkup.includes("solo-district-roster-footer")) {
+  errors.push("L'accueil Créatif doit proposer un seul accès à la gestion, sans raccourci de réserve en double.");
+}
+if (!page.includes("const reservedCreativeTributes = getReservedCreativeTributes(game.creativeTributes);") ||
+    !creativeRecordsMarkup.includes('const records = creativeRecordSubTab === "register" ? selectedCreativeTributes : reservedCreativeTributes;') ||
+    creativeRecordsMarkup.includes('navigateTo("creative-arena")') ||
+    creativeRecordsMarkup.includes('>MODIFIER</button>')) {
+  errors.push("Le registre et la réserve Créatifs doivent être exclusifs, sans actions ni lancement dupliqués.");
+}
+for (const obsolete of ["creative-roster", "creative-tribute-card", "creative-station-heading", "creative-live-footer"]) {
+  if (soloCreativeStyles.includes(obsolete)) errors.push("Anciennes règles CSS Créatives inutilisées encore présentes : " + obsolete + ".");
+}
 if (page.includes("creativeArenaLimit") ||
     page.includes("creativeArenaEffectiveLimit") ||
     page.includes("creativeArenaGeneratedCount") ||
