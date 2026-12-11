@@ -1447,10 +1447,10 @@ if (!dispatcher.includes("/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)"
 if (!rootManifest.includes('orientation: "portrait"')) {
   errors.push("L'application installée depuis l'entrée principale doit annoncer le mode portrait.");
 }
-if (!mobileManifest.includes('start_url: "/mobile"') ||
+if (!mobileManifest.includes('"start_url": "/mobile"') ||
     !mobileManifest.includes('"scope": "/mobile"') ||
-    !mobileManifest.includes('orientation: "portrait"') ||
-    !mobileLayout.includes('manifest: "/mobile/manifest.webmanifest"')) {
+    !mobileManifest.includes('"orientation": "portrait"') ||
+    !mobileLayout.includes('manifest: "/manifest-mobile.webmanifest"')) {
   errors.push("Le manifeste Mobile doit rester limité à /mobile et imposer le portrait.");
 }
 if (!pcLayout.includes('manifest: "/manifest-pc.webmanifest"') ||
