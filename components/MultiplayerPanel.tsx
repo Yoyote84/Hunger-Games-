@@ -508,7 +508,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
   const selectableSavedTributes = availableSavedTributes.filter((tribute) => !retiredMultiplayerIds.has(tribute.id));
   const ownMemberTributeRetired = Boolean(ownMember?.tribute && retiredMultiplayerIds.has(ownMember.tribute.id));
   const ownActiveTribute = ownMember?.tribute && !ownMemberTributeRetired ? ownMember.tribute : null;
-  const ownMentorDistrict = ownActiveTribute?.district ?? null;
+  const ownMentorDistrict = ownMember?.tribute?.district ?? null;
   const humanMembers = members.filter((member) => member.role === "joueur" || member.role === "organisateur");
   const readyMentorCount = humanMembers.filter((member) => Boolean(member.tribute)).length;
   const allMentorsReady = humanMembers.length >= 2 && readyMentorCount === humanMembers.length;
