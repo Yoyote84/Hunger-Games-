@@ -111,6 +111,8 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "night_recovery", title: "Un peu de répit", phase: "nuit", weight: 12, effect: "soin", template: "{{actor}} profite d'un moment de calme pour nettoyer et protéger ses blessures." },
   { id: "night_watch", title: "Une veille interminable", phase: "nuit", weight: 20, effect: "neutre", actorStat: "survie", template: "{{actor}} passe la nuit à surveiller les alentours. Le moindre bruit pourrait annoncer une menace." },
   { id: "supply_drop", title: "Le parachute argenté", phase: "ravitaillement", weight: 38, effect: "cadeau", template: "Un parachute argenté descend près de {{actor}}. À l’intérieur, les mécènes du Capitole ont fait parvenir {{gift}}. Le tribut a désormais une chance supplémentaire de survivre." },
+  { id: "day_sponsor_parachute", title: "Un cadeau inattendu", phase: "jour", weight: 3, effect: "cadeau", minDay: 2, template: "Un petit parachute argenté s'ouvre au-dessus de {{actor}}. Les sponsors ont choisi de lui envoyer {{gift}}. Le Capitole observe sa réaction." },
+  { id: "night_sponsor_parachute", title: "Une lumière dans la nuit", phase: "nuit", weight: 4, effect: "cadeau", minDay: 2, template: "Une lueur traverse le ciel noir : un parachute argenté se pose près de {{actor}}. À l'intérieur, {{gift}}. Même dans l'obscurité, le Capitole n'oublie pas ses favoris." },
   { id: "supply_loot", title: "Un colis convoité", phase: "ravitaillement", weight: 36, effect: "neutre", actorStat: "agilite", template: "{{actor}} récupère un colis de ravitaillement juste avant qu'un autre tribut ne puisse s'en emparer." },
   { id: "supply_attack", title: "La lutte pour les vivres", phase: "ravitaillement", weight: 12, effect: "elimination", actorStat: "force", template: "{{actor}} et {{target}} se disputent un colis. {{actor}} l'emporte et {{target}} est éliminé." },
   { id: "supply_injury", title: "Un colis piégé", phase: "ravitaillement", weight: 14, effect: "blessure", actorStat: "intelligence", template: "{{target}} se blesse en tentant d'ouvrir un colis. {{actor}} observe la scène et poursuit sa route." },
@@ -244,7 +246,8 @@ function actorCandidates(definition: EventDefinition, state: SimulationState, li
   if (definition.effect === "ressource") return living.filter((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)));
   if (definition.effect === "cadeau") {
     const eligible = living.filter((entry) => entry.sponsorItems.length < 8);
-    return eligible.length > 0 ? eligible : [...living];
+    const injured = eligible.filter((entry) => entry.condition === "blesse");
+    return injured.length > 0 ? injured : eligible.length > 0 ? eligible : [...living];
   }
   if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
   if (definition.requiresAlliance) {
