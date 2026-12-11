@@ -3011,7 +3011,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             ) : (
               <ArenaBroadcast
                 simulation={simulation}
-                mentorDistrict={gameMonitorDistrict}
                 modeLabel={simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"}
                 phaseLabel={getPhaseLabel(simulation.phase)}
                 automaticProgression={game.settings.automaticProgression}
