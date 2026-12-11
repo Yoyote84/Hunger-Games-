@@ -41,7 +41,7 @@ import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
-import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
+import type { MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
@@ -50,7 +50,8 @@ type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
 type ArenaCountdownLaunchTarget =
   | { kind: "solo"; generatedTributes: 23 | 47 }
-  | { kind: "creative"; totalLimit: 24 | 48 | null };
+  | { kind: "creative"; totalLimit: 24 | 48 | null }
+  | { kind: "multiplayer" };
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -168,7 +169,7 @@ export default function Home() {
   }
 
   function openArenaEntry() {
-    if (gameMode === "solo" && !multiplayerSession) {
+    if ((gameMode === "solo" && !multiplayerSession) || multiplayerSession) {
       setArenaPreflightOpen(true);
       setArenaCountdownStatus("idle");
       setArenaCountdownValue(50);
@@ -292,6 +293,8 @@ export default function Home() {
   const [sponsorCatalogPage, setSponsorCatalogPage] = useState(0);
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
+  const [multiplayerSponsorsPrepared, setMultiplayerSponsorsPrepared] = useState(false);
+  const [multiplayerDistrictWallet, setMultiplayerDistrictWallet] = useState<SponsorDistrictWallet | null>(null);
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
   const [soloTributesForMultiplayer, setSoloTributesForMultiplayer] = useState<Tribute[]>([]);
   const [multiplayerMemorial, setMultiplayerMemorial] = useState<MemorialRecord[]>([]);
@@ -533,10 +536,14 @@ export default function Home() {
 
   function handleMultiplayerSessionChange(nextSession: MultiplayerSession | null) {
     setMultiplayerSession(nextSession);
-    if (nextSession) {
-      setGameMode("multijoueur");
-      navigateTo("multiplayer");
+    if (!nextSession) {
+      setMentorDistrict(null);
+      setMultiplayerSponsorsPrepared(false);
+      setMultiplayerDistrictWallet(null);
+      return;
     }
+    setGameMode("multijoueur");
+    navigateTo("multiplayer");
   }
 
   function resetAppearance() {
@@ -562,17 +569,34 @@ export default function Home() {
   const winnerTribute = simulation?.winnerTributeId ? simulationParticipants.find((tribute) => tribute.id === simulation.winnerTributeId) : undefined;
   const hasPersonalSoloTribute = gameMode === "solo" && !multiplayerSession && game.tributes.length === 1 && Boolean(game.tributes[0]?.name.trim());
   const canLaunchSimulation = multiplayerSession
-    ? selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit
+    ? selectedCount === game.settings.tributeLimit && namedCount === game.settings.tributeLimit && multiplayerSponsorsPrepared
     : hasPersonalSoloTribute;
   const mentorDistrictChoices = simulation
     ? [...new Set(simulation.roster.map((entry) => simulationParticipants.find((tribute) => tribute.id === entry.tributeId)?.district)
       .filter((district): district is number => typeof district === "number" && Number.isInteger(district)))].sort((a, b) => a - b)
     : [];
-  const mentorFund = simulation && mentorDistrict !== null ? getSponsorDistrictFund(simulation, mentorDistrict) : undefined;
+  const mentorFund = simulation && mentorDistrict !== null
+    ? multiplayerSession
+      ? multiplayerDistrictWallet && multiplayerDistrictWallet.district === mentorDistrict
+        ? {
+            balance: multiplayerDistrictWallet.balance,
+            totalReceived: multiplayerDistrictWallet.total_received,
+            totalSpent: multiplayerDistrictWallet.total_spent,
+            transferredIn: 0,
+            transferredOut: 0,
+            lastFundingDay: multiplayerDistrictWallet.last_funding_day
+          }
+        : undefined
+      : getSponsorDistrictFund(simulation, mentorDistrict)
+    : undefined;
   const mentorLivingCount = simulation && mentorDistrict !== null ? getMentorDistrictLivingCount(simulation, simulationParticipants, mentorDistrict) : 0;
   const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
   const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
-  const availableSponsorGifts = simulation && simulation.status === "running" && mentorDistrict !== null ? getAvailableSponsorGifts(simulation, mentorDistrict) : [];
+  const availableSponsorGifts = simulation && simulation.status === "running" && mentorDistrict !== null
+    ? multiplayerSession
+      ? SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, simulation.day) <= (mentorFund?.balance ?? 0))
+      : getAvailableSponsorGifts(simulation, mentorDistrict)
+    : [];
   const sponsorCatalogPageCount = Math.max(1, Math.ceil(availableSponsorGifts.length / SPONSOR_HARDWARE_SLOT_COUNT));
   const sponsorAvailabilityKey = [
     simulation?.id ?? "no-game",
@@ -589,8 +613,8 @@ export default function Home() {
   const selectedSponsorGift = activeSponsorGiftId ? getSponsorGift(activeSponsorGiftId) : undefined;
   const selectedSponsorGiftAvailable = Boolean(selectedSponsorGift && availableSponsorGifts.some((gift) => gift.id === selectedSponsorGift.id));
   const currentSponsorGiftPrice = simulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : 0;
-  const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, simulationParticipants, mentorDistrict) : 0;
-  const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, simulationParticipants, mentorDistrict) : [];
+  const nextSponsorFunding = simulation && mentorDistrict !== null && !multiplayerSession ? getDailySponsorFunding(simulation, simulationParticipants, mentorDistrict) : 0;
+  const transferRecipientDistricts = simulation && mentorDistrict !== null && !multiplayerSession ? getTransferRecipientDistricts(simulation, simulationParticipants, mentorDistrict) : [];
   const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
   const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
   const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
@@ -1235,6 +1259,10 @@ export default function Home() {
       setNotice("Crée d’abord ton personnage dans un district avant de lancer les Jeux.");
       return;
     }
+    if (target.kind === "multiplayer" && (!multiplayerSession || multiplayerSession.role !== "organisateur" || !multiplayerSponsorsPrepared || !canLaunchSimulation)) {
+      setNotice("La présentation aux sponsors doit être terminée et tous les tributs doivent être prêts avant le compte à rebours.");
+      return;
+    }
     if (target.kind === "creative") {
       const createdCount = getSelectedCreativeTributes(game.creativeTributes).length;
       if (createdCount < 2) {
@@ -1290,6 +1318,10 @@ export default function Home() {
     beginArenaCountdown({ kind: "creative", totalLimit });
   }
 
+  function startMultiplayerArenaCountdown() {
+    beginArenaCountdown({ kind: "multiplayer" });
+  }
+
   function finishArenaCountdown() {
     setArenaCountdownValue(0);
     setArenaAudioRemaining(0);
@@ -1305,6 +1337,10 @@ export default function Home() {
       launchCreativeSimulation(launchTarget.totalLimit);
       return;
     }
+    if (launchTarget.kind === "multiplayer") {
+      launchSimulation();
+      return;
+    }
     launchSimulation(launchTarget.generatedTributes);
   }
 
@@ -1318,7 +1354,15 @@ export default function Home() {
 
   function launchSimulation(generatedTributesOverride?: 23 | 47) {
     if (multiplayerSession && multiplayerSession.role !== "organisateur") {
-      setNotice("Seul l'organisateur peut lancer les Jeux.");
+      setNotice("Le créateur de la partie déclenche le départ ; il participe ensuite comme mentor de son district.");
+      return;
+    }
+    if (multiplayerSession && !multiplayerSponsorsPrepared) {
+      setNotice("La présentation aux sponsors doit être terminée avant le départ.");
+      return;
+    }
+    if (multiplayerSession && !canLaunchSimulation) {
+      setNotice("Le nombre de tributs préparé ne correspond pas au format de la partie.");
       return;
     }
     try {
@@ -1346,7 +1390,7 @@ export default function Home() {
         simulation: nextSimulation
       }));
       setAutoPaused(false);
-      if (generatedTributesOverride !== undefined) {
+      if (generatedTributesOverride !== undefined || multiplayerSession) {
         setArenaCountdownStatus("idle");
         setArenaPreflightOpen(false);
         arenaCountdownLaunchRef.current = null;
@@ -1536,17 +1580,17 @@ export default function Home() {
       return;
     }
     try {
-      if (multiplayerSession?.role === "joueur") {
+      if (multiplayerSession) {
+        if (multiplayerSession.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas envoyer de sponsors.");
         const { error } = await multiplayerSession.client.rpc("request_hg_sponsor_action", {
           p_room_id: multiplayerSession.roomId, p_action: "cadeau",
           p_payload: { tribute_id: tributeId, gift_id: preparedGift.id }
         });
         if (error) throw error;
         setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
-        setNotice("Demande de parachute transmise à l'organisateur. Livraison après validation des fonds.");
+        setNotice("Colis commandé : le portefeuille partagé du District " + mentorDistrict + " est débité. La livraison est transmise à l'Arène.");
         return;
       }
-      if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas envoyer de sponsors.");
       const nextSimulation = sendSponsorGift(simulation, target, preparedGift.id, mentorDistrict, simulationParticipants);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setSponsorPackageSlots(Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
@@ -1561,16 +1605,7 @@ export default function Home() {
     if (!simulation || mentorDistrict === null || !mentorDistrictDead) return;
     const amount = Number(transferCredits);
     try {
-      if (multiplayerSession?.role === "joueur") {
-        const { error } = await multiplayerSession.client.rpc("request_hg_sponsor_action", {
-          p_room_id: multiplayerSession.roomId, p_action: "transfert",
-          p_payload: { to_district: selectedTransferDistrict, amount }
-        });
-        if (error) throw error;
-        setNotice("Demande de transfert transmise à l'organisateur.");
-        return;
-      }
-      if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas transférer de crédits.");
+      if (multiplayerSession) throw new Error("Les crédits du portefeuille restent réservés aux tributs de ton propre district. Aucun transfert entre districts n'est autorisé.");
       const nextSimulation = transferSponsorCredits(simulation, simulationParticipants, mentorDistrict, selectedTransferDistrict, amount);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setNotice(amount.toLocaleString("fr-FR") + " crédits transférés au mentor du District " + selectedTransferDistrict + ".");
@@ -1612,13 +1647,10 @@ export default function Home() {
         const giftId = String(request.payload.gift_id ?? "");
         const target = current.tributes.find((entry) => entry.id === tributeId);
         if (!target) throw new Error("Tribut cible introuvable.");
-        nextSimulation = sendSponsorGift(current.simulation, target, giftId, request.district, current.tributes);
-        result = "Parachute envoyé à " + target.name + ".";
+        nextSimulation = sendSponsorGift(current.simulation, target, giftId, request.district, current.tributes, new Date(), { chargeWallet: false });
+        result = "Parachute envoyé à " + target.name + ". Le portefeuille commun du District " + request.district + " a déjà été débité.";
       } else {
-        const toDistrict = Number(request.payload.to_district);
-        const amount = Number(request.payload.amount);
-        nextSimulation = transferSponsorCredits(current.simulation, current.tributes, request.district, toDistrict, amount);
-        result = amount.toLocaleString("fr-FR") + " crédits transférés au District " + toDistrict + ".";
+        throw new Error("Les crédits d'un district ne peuvent pas être transférés vers un autre district.");
       }
       const nextGame = { ...current, simulation: nextSimulation };
       gameRef.current = nextGame;
@@ -2096,6 +2128,8 @@ export default function Home() {
           onSessionChange={handleMultiplayerSessionChange}
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
+          onDistrictWallet={setMultiplayerDistrictWallet}
+          onSponsorsPrepared={setMultiplayerSponsorsPrepared}
           onPlayerTribute={(tribute) => {
             if (game.retiredMultiplayerTributeIds.includes(tribute.id)) return;
             importPlayerTribute(tribute);
@@ -2806,20 +2840,13 @@ export default function Home() {
                     <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
                     <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
                   </div>
-                  <p className="sponsor-drop-instructions">{simulation.origin === "solo" ? "Le district mentor suit automatiquement le district de ton tribut." : "Un seul district de mentor par partie."}</p>
-                  {mentorDistrict === null && simulation.origin !== "solo" ? (
-                    <div className="sponsor-district-choice">
-                      <label htmlFor="mentor-district-choice">DISTRICT MENTOR</label>
-                      <select id="mentor-district-choice" value="" onChange={(event) => void chooseMentorDistrict(event.target.value)}>
-                        <option value="">Choisir…</option>
-                        {mentorDistrictChoices.map((district) => <option value={district} key={district}>District {district}</option>)}
-                      </select>
-                      <small>Choix définitif.</small>
-                    </div>
-                  ) : mentorDistrict !== null ? (
+                  <p className="sponsor-drop-instructions">{simulation.origin === "multijoueur"
+                    ? "Ton tribut détermine automatiquement ton district. Tous les mentors de ce district partagent le même portefeuille."
+                    : "Le district mentor suit automatiquement le district de ton tribut."}</p>
+                  {mentorDistrict !== null ? (
                     <div className="sponsor-mentor-lock"><span>DISTRICT</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Éliminé" : mentorLivingCount + " vivant(s)"}</small></div>
                   ) : (
-                    <div className="sponsor-district-choice"><small>Le district du tribut personnel n’est pas disponible dans cette simulation.</small></div>
+                    <div className="sponsor-district-choice"><small>Le district est chargé depuis la fiche du tribut sélectionné.</small></div>
                   )}
 
                   {mentorDistrict !== null && (
@@ -2829,7 +2856,7 @@ export default function Home() {
                           ? "Canal " + String(activeSponsorSlot + 1).padStart(2, "0") + " prêt : " + selectedSponsorGift.name + (selectedSponsorGiftAvailable ? "." : " · Fonds insuffisants, modifie le colis dans la coque.")
                           : "Prépare un colis dans l'un des six écrans de la coque, puis sélectionne un tribut sur la carte."}
                       </div>
-                      {mentorDistrictDead && transferRecipientDistricts.length > 0 && (
+                      {simulation.origin !== "multijoueur" && mentorDistrictDead && transferRecipientDistricts.length > 0 && (
                         <div className="sponsor-transfer-panel">
                           <div><strong>Transférer des crédits</strong><small>District éliminé : solde transférable.</small></div>
                           <div className="sponsor-transfer-controls">
@@ -2844,7 +2871,7 @@ export default function Home() {
                     </>
                   )}
                   <div className="sponsor-map-heading">
-                    <div><span className="eyebrow">CARTE INTERACTIVE DE L'ARÈNE</span><h3>{mentorDistrictDead ? "Choisis un survivant d'un autre district" : "Touche un tribut de ton district"}</h3></div>
+                    <div><span className="eyebrow">CARTE INTERACTIVE DE L'ARÈNE</span><h3>Touche un tribut de ton district</h3></div>
                     <div className="sponsor-selected-gift"><span>CANAL {String(activeSponsorSlot + 1).padStart(2, "0")} · COLIS SÉLECTIONNÉ</span>{selectedSponsorGift ? <><strong>{selectedSponsorGift.name}</strong><small>Coût : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits · {selectedSponsorGiftAvailable ? "PRÊT À ENVOYER" : "FONDS INSUFFISANTS"}</small></> : <strong>Aucun colis préparé</strong>}</div>
                   </div>
                   <div className="sponsor-drop-map">
@@ -2860,11 +2887,13 @@ export default function Home() {
                         </button>
                       );
                     })}
-                    {mentorDistrict === null && <p className="sponsor-map-empty">Choisis d'abord ton district de mentor.</p>}
+                    {mentorDistrict === null && <p className="sponsor-map-empty">En attente du district associé à ton tribut.</p>}
                     {mentorDistrict !== null && mentorEligibleTributes.length === 0 && <p className="sponsor-map-empty">Aucun tribut éligible ne peut recevoir de colis.</p>}
                   </div>
-                  <p className="sponsor-drop-footnote">Les fonds sont séparés par district. Tant que ton district a des survivants, aucun autre district n'apparaît sur ta carte. Après son élimination complète, tu peux aider un autre survivant avec ton solde ou transférer des crédits à son mentor. Chaque parachute débite ton fonds et les autres districts gardent leur propre réserve.</p>
-                  {mentorDistrict !== null && simulation.sponsorship.transfers.filter((entry) => entry.fromDistrict === mentorDistrict || entry.toDistrict === mentorDistrict).slice(-3).map((entry) => (
+                  <p className="sponsor-drop-footnote">{simulation.origin === "multijoueur"
+                    ? "Tu peux envoyer des colis uniquement aux tributs de ton district. Tous ses mentors partagent le même solde, les mêmes sponsors et le même inventaire. Les onze autres portefeuilles restent confidentiels et aucun transfert entre districts n'est possible."
+                    : "Les fonds sont séparés par district. Tant que ton district a des survivants, aucun autre district n'apparaît sur ta carte. Après son élimination complète, tu peux aider un autre survivant avec ton solde ou transférer des crédits à son mentor. Chaque parachute débite ton fonds et les autres districts gardent leur propre réserve."}</p>
+                  {simulation.origin !== "multijoueur" && mentorDistrict !== null && simulation.sponsorship.transfers.filter((entry) => entry.fromDistrict === mentorDistrict || entry.toDistrict === mentorDistrict).slice(-3).map((entry) => (
                     <div className="sponsor-transfer-history" key={entry.id}>
                       {entry.fromDistrict === mentorDistrict ? "Transfert vers le District " + entry.toDistrict : "Transfert reçu du District " + entry.fromDistrict}
                       {" · " + entry.amount.toLocaleString("fr-FR") + " crédits · Jour " + entry.day}
