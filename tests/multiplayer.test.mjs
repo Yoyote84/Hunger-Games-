@@ -12,6 +12,7 @@ const sponsorship = await read("../supabase/migrations/20261211053715_multiplaye
 const model = await read("../lib/model.ts");
 const sponsorLogic = await read("../lib/sponsorship.ts");
 const narrative = await read("../lib/narrative.ts");
+const chatMigration = await read("../supabase/migrations/20261211142500_multiplayer_human_chat.sql");
 
 test("les salons séparent membres, rôles, mentors, demandes et portefeuilles", () => {
   for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests"]) {
@@ -142,4 +143,20 @@ test("les joueurs et le créateur peuvent réutiliser les fiches Solo et la mort
   assert.match(client, /registerSavedTributeAsPlayer/);
   assert.match(client, /retiredMultiplayerIds\.has\(tribute\.id\)/);
   assert.match(client, /Tribut éliminé · conservé dans Commémoration/i);
+});
+
+
+test("les canaux Global et District sont persistants, sécurisés et réservés aux mentors réels", () => {
+  assert.match(chatMigration, /create table if not exists public\.hg_room_messages/i);
+  assert.match(chatMigration, /alter table public\.hg_room_messages enable row level security/i);
+  assert.match(chatMigration, /channel in \('global', 'district'\)/i);
+  assert.match(chatMigration, /member\.role in \('joueur', 'organisateur'\)/i);
+  assert.match(chatMigration, /member\.mentor_district = hg_room_messages\.district/i);
+  assert.match(chatMigration, /sender_id = \(select auth\.uid\(\)\)/i);
+  assert.match(chatMigration, /create or replace function public\.send_hg_room_message/i);
+  assert.match(chatMigration, /security invoker/i);
+  assert.match(chatMigration, /alter publication supabase_realtime add table public\.hg_room_messages/i);
+  assert.match(client, /table: "hg_room_messages"/);
+  assert.match(client, /rpc\("send_hg_room_message"/);
+  assert.match(page, /multiplayerSession=\{multiplayerSession\}/);
 });
