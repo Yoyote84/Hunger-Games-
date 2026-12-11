@@ -1856,9 +1856,11 @@ export default function Home() {
   const isArenaFormatTerminal = activeTab === "simulation" && gameMode === "solo" && !multiplayerSession && arenaPreflightOpen;
   const isCreativeArenaFormatTerminal = activeTab === "creative-arena";
   const isSoloLiveSimulation = isLiveSoloSimulation(simulation);
-  const isSimulationNavigationLocked = activeTab === "simulation" && (
+  const isCreativeCountdownLocked = activeTab === "creative-arena" &&
+    ["starting", "playing", "launching"].includes(arenaCountdownStatus);
+  const isSimulationNavigationLocked = (activeTab === "simulation" && (
     ["starting", "playing", "launching"].includes(arenaCountdownStatus) || isSoloLiveSimulation
-  );
+  )) || isCreativeCountdownLocked;
   simulationNavigationLockedRef.current = isSimulationNavigationLocked;
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;
   const hasSponsorSimulation = simulation !== null;
@@ -3151,7 +3153,7 @@ export default function Home() {
                     {
                       id: "creative-created-only",
                       number: "3.",
-                      label: selectedCreativeTributes.length + " TRIBUTS CRÉÉS POUR JOUER",
+                      label: "JOUER VOS " + selectedCreativeTributes.length + " TRIBUTS",
                       pressed: arenaCountdownStatus !== "idle" && arenaCountdownLaunchRef.current?.kind === "creative" && arenaCountdownLaunchRef.current.totalLimit === null,
                       disabled: selectedCreativeTributes.length < 2 || selectedCreativeTributes.length > 48 || !arenaCountdownAudioReady || ["starting", "playing", "launching"].includes(arenaCountdownStatus) || game.creativeSimulation?.status === "running",
                       onSelect: () => startCreativeArenaCountdown(null)
