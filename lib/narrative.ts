@@ -240,7 +240,7 @@ function isEventAvailable(
   return true;
 }
 
-function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[]): SimulatedTribute[] {
+function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[], tributes: readonly Tribute[]): SimulatedTribute[] {
   if (definition.effect === "ressource") return living.filter((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)));
   if (definition.effect === "cadeau") {
     const eligible = living.filter((entry) => entry.sponsorItems.length < 8);
@@ -524,7 +524,7 @@ export function advanceSimulation(
     if (definition.effect === "alliance" && living.length <= 5) weight *= 0.55;
     return weight;
   });
-  const actors = actorCandidates(selected, current, living);
+  const actors = actorCandidates(selected, current, living, tributes);
   const actor = weightedPick(actors, random, (entry) => {
     if (!selected.actorStat) return 1;
     const tribute = tributes.find((item) => item.id === entry.tributeId);
