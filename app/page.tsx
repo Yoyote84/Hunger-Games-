@@ -533,7 +533,7 @@ export default function Home() {
   const mentorLivingCount = simulation && mentorDistrict !== null ? getMentorDistrictLivingCount(simulation, simulationParticipants, mentorDistrict) : 0;
   const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
   const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
-  const availableSponsorGifts = simulation && mentorDistrict !== null ? getAvailableSponsorGifts(simulation, mentorDistrict) : [];
+  const availableSponsorGifts = simulation && simulation.status === "running" && mentorDistrict !== null ? getAvailableSponsorGifts(simulation, mentorDistrict) : [];
   const sponsorCatalogPageCount = Math.max(1, Math.ceil(availableSponsorGifts.length / SPONSOR_HARDWARE_SLOT_COUNT));
   const sponsorAvailabilityKey = [
     simulation?.id ?? "no-game",
