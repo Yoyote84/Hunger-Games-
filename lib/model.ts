@@ -493,7 +493,7 @@ export function normalizeSoloGame(game: GameState): GameState {
 
 export function parseGame(value: unknown): GameState {
   const fallback = createInitialGame();
-  if (!value || typeof value !== "object") return { ...fallback, tacticalMap:createArenaTacticalMap(fallback.biomeId,seed) };
+  if (!value || typeof value !== "object") return fallback;
   const raw = value as Partial<GameState>;
   if (!Array.isArray(raw.tributes)) return fallback;
 
