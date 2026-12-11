@@ -37,7 +37,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
-import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
+import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
@@ -314,7 +314,7 @@ export default function Home() {
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
   const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>(() => Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
-  const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
+  const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);\n  const [selectedSponsorRecipientId, setSelectedSponsorRecipientId] = useState("");
   const [sponsorCatalogPage, setSponsorCatalogPage] = useState(0);
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
@@ -617,6 +617,9 @@ export default function Home() {
   const mentorLivingCount = simulation && mentorDistrict !== null ? getMentorDistrictLivingCount(simulation, simulationParticipants, mentorDistrict) : 0;
   const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
   const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
+  const selectedSponsorRecipientIdForDispatch = mentorEligibleTributes.some((tribute) => tribute.id === selectedSponsorRecipientId)
+    ? selectedSponsorRecipientId
+    : mentorEligibleTributes[0]?.id ?? "";
   const availableSponsorGifts = simulation && simulation.status === "running" && mentorDistrict !== null
     ? multiplayerSession
       ? SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, simulation.day) <= (mentorFund?.balance ?? 0))
@@ -1990,6 +1993,10 @@ export default function Home() {
     ["starting", "playing", "launching"].includes(arenaCountdownStatus) || isSoloLiveSimulation
   )) || isCreativeCountdownLocked;
   simulationNavigationLockedRef.current = isSimulationNavigationLocked;
+  const isArenaBroadcastActive = Boolean(
+    (activeTab === "simulation" && simulation && !arenaPreflightOpen) ||
+    (activeTab === "creative-simulation" && game.creativeSimulation)
+  );
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal;
   const hasSponsorSimulation = simulation !== null;
 
@@ -2181,15 +2188,35 @@ export default function Home() {
               mentorDistrict === null ||
               multiplayerSession?.role === "spectateur"
             }
+            recipients={mentorEligibleTributes}
+            selectedRecipientId={selectedSponsorRecipientIdForDispatch}
+            selectedGiftName={selectedSponsorGift?.name ?? null}
+            selectedGiftPrice={selectedSponsorGift ? currentSponsorGiftPrice : null}
+            canDispatch={Boolean(selectedSponsorGift && selectedSponsorGiftAvailable && selectedSponsorRecipientIdForDispatch)}
+            transferRecipientDistricts={transferRecipientDistricts}
+            selectedTransferDistrict={selectedTransferDistrict}
+            transferAmount={transferCredits}
+            canTransfer={
+              !multiplayerSession &&
+              mentorDistrictDead &&
+              Number.isSafeInteger(Number(transferCredits)) &&
+              Number(transferCredits) > 0 &&
+              Number(transferCredits) <= (mentorFund?.balance ?? 0)
+            }
             onActivateSlot={activateSponsorSlot}
             onCatalogPageChange={changeSponsorCatalogPage}
+            onRecipientChange={setSelectedSponsorRecipientId}
+            onDispatch={() => { if (selectedSponsorRecipientIdForDispatch) void dispatchSponsorGift(selectedSponsorRecipientIdForDispatch); }}
+            onTransferTargetChange={setTransferTargetDistrict}
+            onTransferAmountChange={setTransferCredits}
+            onTransfer={transferMentorCredits}
           />
         )}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
         screenOverlay={introOverlay}
       >
-        {activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && (
+        {activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && !isArenaBroadcastActive && (
           <nav className="hunger-games-workspace-nav" aria-label="Navigation de l’espace">
             <button type="button" onClick={navigateBack} disabled={navigationHistoryRef.current.length === 0}>← RETOUR</button>
             <button type="button" onClick={() => navigateTo("home")}>⌂ MENU</button>
@@ -2700,7 +2727,7 @@ export default function Home() {
             isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio",
             !arenaPreflightOpen && simulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""
           ].filter(Boolean).join(" ")}>
-{!isArenaFormatTerminal && (
+{(!simulation || arenaPreflightOpen) && !isArenaFormatTerminal && (
             <section className="arena-broadcast-opening" data-biome={arenaPreflightOpen ? "unselected" : simulation?.arena.biomeId ?? "unselected"}>
               <div className="arena-opening-landscape" aria-hidden="true">
                 <span className="arena-opening-landscape-still" />
@@ -2720,7 +2747,7 @@ export default function Home() {
               <div className="arena-opening-stamp"><b>{simulation && !arenaPreflightOpen ? String(simulation.day).padStart(2, "0") : "12"}</b><span>{simulation && !arenaPreflightOpen ? "JOUR" : "BIOMES"}</span></div>
             </section>
             )}
-{!isArenaFormatTerminal && !isSimulationNavigationLocked && (
+{(!simulation || arenaPreflightOpen) && !isArenaFormatTerminal && !isSimulationNavigationLocked && (
             <div className="page-heading">
               <div>
                 <div className="eyebrow">CANAL 04 // SYSTÈME D’ARÈNE</div>
@@ -2882,204 +2909,17 @@ export default function Home() {
               </div>
               </>
             ) : (
-              <>
-                <section className="simulation-command-panel panel-card">
-                  <div className="simulation-command-copy">
-                    <span className="eyebrow">{simulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + String(simulation.day).padStart(2, "0") + " · " + getPhaseLabel(simulation.phase).toUpperCase()}</span>
-                    <h2>{simulation.status === "finished" ? "Le vainqueur est connu." : getPhaseLabel(simulation.phase) + " : la partie continue."}</h2>
-                    <p>{simulation.status === "finished" ? `La chronologie complète est conservée ${multiplayerSession ? "dans la partie partagée." : "dans l'historique local de cette partie."}` : game.settings.automaticProgression ? (autoPaused ? "La narration est en pause. Reprends le direct ou passe un événement." : `La narration avance automatiquement toutes les ${game.settings.eventIntervalSeconds} secondes.`) : "Le défilement automatique est désactivé : utilise le bouton pour révéler chaque événement."}</p>
-                  </div>
-                  {!(simulation.origin === "solo" && simulation.status === "running") && (
-<div className="simulation-command-actions">
-                    <button className="button button-primary" onClick={() => advanceGame()} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{simulation.status === "finished" ? "Simulation terminée" : "Passer l'événement maintenant →"}</button>
-                    {game.settings.automaticProgression && <button className="button button-soft" onClick={() => setAutoPaused((paused) => !paused)} disabled={simulation.status !== "running" || (!!multiplayerSession && multiplayerSession.role !== "organisateur")}>{autoPaused ? "Reprendre la narration" : "Mettre en pause"}</button>}
-                    {(!multiplayerSession || multiplayerSession.role === "organisateur") && <button className="text-button" onClick={resetSimulation}>Réinitialiser la partie</button>}
-                  </div>
-                  )}
-                </section>
-
-                {simulation.status === "finished" && (
-                  <section className="simulation-winner panel-card">
-                    <span className="winner-seal">✦</span>
-                    <div><span className="eyebrow">VAINQUEUR DES JEUX</span><h2>{winnerTribute?.name ?? "Vainqueur inconnu"}</h2><p>District {winnerTribute?.district ?? "—"} · {simulation.events.length - 1} événements archivés</p></div>
-                  </section>
-                )}
-
-                <div className="simulation-metrics">
-                  <article className="metric-card"><span className="metric-caption">SURVIVANTS</span><div className="metric-value">{String(livingTributes.length).padStart(2, "0")}<small> / {simulation.roster.length}</small></div><div className="metric-foot">Tributs encore en vie</div></article>
-                  <article className="metric-card"><span className="metric-caption">ÉLIMINATIONS</span><div className="metric-value">{String(simulation.roster.filter((entry) => !entry.alive).length).padStart(2, "0")}</div><div className="metric-foot">Sorties de l'arène</div></article>
-                  <article className="metric-card"><span className="metric-caption">ALLIANCES</span><div className="metric-value">{String(simulation.alliances.length).padStart(2, "0")}</div><div className="metric-foot">Liens formés en jeu</div></article>
-                  <article className="metric-card"><span className="metric-caption">ÉVÉNEMENTS</span><div className="metric-value">{String(simulation.events.length - 1).padStart(2, "0")}</div><div className="metric-foot">Événements après le prologue</div></article>
-                </div>
-
-                <section className="panel-card simulation-arena-card" data-biome={simulation.arena.biomeId}>
-                  <div className="section-heading">
-                    <div><span className="eyebrow">CARTE DE L’ARÈNE · JOUR {simulation.day}</span><h2>{simulation.arena.arenaName}</h2></div>
-                    <span className="simulation-count">{simulation.arena.biomeName}</span>
-                  </div>
-                  <div className="simulation-arena-layout">
-                    <div className="simulation-arena-overview">
-                      <span className="arena-biome-stamp">✦</span>
-                      <p>{simulation.arena.description}</p>
-                      <div className="arena-facts"><span>Climat : {simulation.arena.climate}</span><span>{simulation.arena.resources.length} ressources identifiées</span><span>{simulation.arena.hazards.length} dangers signalés</span></div>
-                    </div>
-                    <div className="simulation-weather-card">
-                      <div className="simulation-weather-heading"><span className="weather-icon">{simulation.arena.weather.icon}</span><div><strong>{simulation.arena.weather.label}</strong><small>{simulation.arena.weatherEnabled ? "Météo du jour" : "Météo désactivée"}</small></div><b>{simulation.arena.weather.temperatureC}°C</b></div>
-                      <p>{simulation.arena.weather.description}</p>
-                      {simulation.arena.weatherHistory.length > 1 && <small className="weather-history-note">Dernier changement : jour {simulation.arena.weatherHistory[simulation.arena.weatherHistory.length - 1].day}</small>}
-                    </div>
-                  </div>
-                  <div className="arena-assets-grid">
-                    <div className="arena-assets-block">
-                      <div className="arena-assets-title"><strong>Ressources de l’arène</strong><span>À découvrir</span></div>
-                      {simulation.arena.resources.map((resource) => {
-                        const abundance = resource.abundance === "abondante" ? "Abondante" : resource.abundance === "rare" ? "Rare" : "Modérée";
-                        return <div className="arena-asset-row" key={resource.id}><span className="arena-asset-icon">◇</span><div><strong>{resource.label}</strong><small>{resource.description}</small></div><b>{abundance}</b></div>;
-                      })}
-                    </div>
-                    <div className="arena-assets-block">
-                      <div className="arena-assets-title"><strong>Dangers recensés</strong><span>Risques du terrain</span></div>
-                      {simulation.arena.hazards.map((hazard) => {
-                        const severity = hazard.severity === "extreme" ? "Extrême" : hazard.severity === "elevee" ? "Élevé" : "Modéré";
-                        return <div className="arena-asset-row hazard-row" key={hazard.id}><span className="arena-asset-icon">⚠</span><div><strong>{hazard.label}</strong><small>{hazard.description}</small></div><b>{severity}</b></div>;
-                      })}
-                    </div>
-                  </div>
-                  {simulation.arena.weatherHistory.length > 1 && <div className="arena-weather-history"><strong>Historique météo</strong>{simulation.arena.weatherHistory.map((entry) => <span key={entry.day}>J{entry.day} · {entry.weather.icon} {entry.weather.label}</span>)}</div>}
-                </section>
-
-                <section className="panel-card sponsor-drop-panel" aria-label="Envoyer un cadeau sponsor" data-district={mentorDistrict ?? "capitole"}
-                  style={{ "--district-accent": getDistrictProfile(mentorDistrict ?? 1).accent, "--district-deep": getDistrictProfile(mentorDistrict ?? 1).deep } as CSSProperties}>
-                  <div className="section-heading">
-                    <div><span className="eyebrow">LE CAPITOLE · CADEAUX AUX TRIBUTS</span><h2>Envoyer un parachute sponsor</h2></div>
-                    <span className="simulation-count">{simulation.sponsorship.deliveries.length} colis livrés</span>
-                  </div>
-                  <p className="sponsor-drop-instructions">{simulation.origin === "multijoueur"
-                    ? "Ton tribut détermine automatiquement ton district. Tous les mentors de ce district partagent le même portefeuille."
-                    : "Le district mentor suit automatiquement le district de ton tribut."}</p>
-                  {mentorDistrict !== null ? (
-                    <div className="sponsor-mentor-lock"><span>DISTRICT</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Éliminé" : mentorLivingCount + " vivant(s)"}</small></div>
-                  ) : (
-                    <div className="sponsor-district-choice"><small>Le district est chargé depuis la fiche du tribut sélectionné.</small></div>
-                  )}
-
-                  {mentorDistrict !== null && (
-                    <>
-                      <div className="sponsor-gift-unavailable sponsor-gift-slot-guidance">
-                        {selectedSponsorGift
-                          ? "Canal " + String(activeSponsorSlot + 1).padStart(2, "0") + " prêt : " + selectedSponsorGift.name + (selectedSponsorGiftAvailable ? "." : " · Fonds insuffisants, modifie le colis dans la coque.")
-                          : "Prépare un colis dans l'un des six écrans de la coque, puis sélectionne un tribut sur la carte."}
-                      </div>
-                      {simulation.origin !== "multijoueur" && mentorDistrictDead && transferRecipientDistricts.length > 0 && (
-                        <div className="sponsor-transfer-panel">
-                          <div><strong>Transférer des crédits</strong><small>District éliminé : solde transférable.</small></div>
-                          <div className="sponsor-transfer-controls">
-                            <select aria-label="Mentor destinataire" value={String(selectedTransferDistrict)} onChange={(event) => setTransferTargetDistrict(event.target.value)}>
-                              {transferRecipientDistricts.map((district) => <option value={district} key={district}>Mentor du District {district}</option>)}
-                            </select>
-                            <input aria-label="Montant à transférer" type="number" min="1" max={mentorFund?.balance ?? 0} step="1" value={transferCredits} onChange={(event) => setTransferCredits(event.target.value)} />
-                            <button type="button" onClick={() => void transferMentorCredits()} disabled={!selectedTransferDistrict || !Number.isSafeInteger(Number(transferCredits)) || Number(transferCredits) <= 0 || Number(transferCredits) > (mentorFund?.balance ?? 0)}>Transférer</button>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                  <div className="sponsor-map-heading">
-                    <div><span className="eyebrow">CARTE INTERACTIVE DE L'ARÈNE</span><h3>Touche un tribut de ton district</h3></div>
-                    <div className="sponsor-selected-gift"><span>CANAL {String(activeSponsorSlot + 1).padStart(2, "0")} · COLIS SÉLECTIONNÉ</span>{selectedSponsorGift ? <><strong>{selectedSponsorGift.name}</strong><small>Coût : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits · {selectedSponsorGiftAvailable ? "PRÊT À ENVOYER" : "FONDS INSUFFISANTS"}</small></> : <strong>Aucun colis préparé</strong>}</div>
-                  </div>
-                  <div className="sponsor-drop-map">
-                    {mentorEligibleTributes.map((tribute) => {
-                      const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
-                      const inventoryCount = status?.sponsorItems.length ?? 0;
-                      return (
-                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || !selectedSponsorGiftAvailable || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift && selectedSponsorGiftAvailable ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun colis finançable sélectionné"}>
-                          <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span className="sponsor-district-number">{String(tribute.district).padStart(2, "0")}</span>}</span>
-                          <strong>{tribute.name}</strong>
-                          <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>
-                          <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift && selectedSponsorGiftAvailable ? "Toucher pour envoyer" : "Aucun colis prêt"}</em>
-                        </button>
-                      );
-                    })}
-                    {mentorDistrict === null && <p className="sponsor-map-empty">En attente du district associé à ton tribut.</p>}
-                    {mentorDistrict !== null && mentorEligibleTributes.length === 0 && <p className="sponsor-map-empty">Aucun tribut éligible ne peut recevoir de colis.</p>}
-                  </div>
-                  <p className="sponsor-drop-footnote">{simulation.origin === "multijoueur"
-                    ? "Tu peux envoyer des colis uniquement aux tributs de ton district. Tous ses mentors partagent le même solde, les mêmes sponsors et le même inventaire. Les onze autres portefeuilles restent confidentiels et aucun transfert entre districts n'est possible."
-                    : "Les fonds sont séparés par district. Tant que ton district a des survivants, aucun autre district n'apparaît sur ta carte. Après son élimination complète, tu peux aider un autre survivant avec ton solde ou transférer des crédits à son mentor. Chaque parachute débite ton fonds et les autres districts gardent leur propre réserve."}</p>
-                  {simulation.origin !== "multijoueur" && mentorDistrict !== null && simulation.sponsorship.transfers.filter((entry) => entry.fromDistrict === mentorDistrict || entry.toDistrict === mentorDistrict).slice(-3).map((entry) => (
-                    <div className="sponsor-transfer-history" key={entry.id}>
-                      {entry.fromDistrict === mentorDistrict ? "Transfert vers le District " + entry.toDistrict : "Transfert reçu du District " + entry.fromDistrict}
-                      {" · " + entry.amount.toLocaleString("fr-FR") + " crédits · Jour " + entry.day}
-                    </div>
-                  ))}
-                  {simulation.sponsorship.deliveries.length > 0 && (() => {
-                    const latest = simulation.sponsorship.deliveries[simulation.sponsorship.deliveries.length - 1];
-                    const recipient = simulationParticipants.find((tribute) => tribute.id === latest.tributeId);
-                    return <div className="sponsor-drop-latest"><strong>Dernière livraison</strong><span>🪂 {latest.giftName} → {recipient?.name ?? "Tribut"} · Jour {latest.day}</span></div>;
-                  })()}
-                </section>
-
-                <div className="simulation-columns">
-                  <section className="panel-card simulation-survivors">
-                    <div className="section-heading"><div><span className="eyebrow">ENCORE EN JEU</span><h2>Les survivants</h2></div><span className="simulation-count">{livingTributes.length} vivant(s)</span></div>
-                    <div className="survivor-grid">
-                      {livingTributes.map((tribute) => {
-                        const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
-                        const inventory = (status?.resources ?? []).map((resourceId) => simulation.arena.resources.find((resource) => resource.id === resourceId)?.label).filter(Boolean);
-                        const sponsorInventory = (status?.sponsorItems ?? []).map((giftId) => getSponsorGift(giftId)?.name).filter(Boolean);
-                        return <div className="survivor-item" key={tribute.id}>
-                          <div className="survivor-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</div>
-                          <div className="survivor-copy"><strong>{tribute.name}</strong><span>District {tribute.district} · {status?.kills ?? 0} élimination(s)</span>{inventory.length > 0 && <small className="survivor-inventory">Sac : {inventory.join(" · ")}</small>}{sponsorInventory.length > 0 && <small className="survivor-inventory sponsor-inventory">Sponsors : {sponsorInventory.join(" · ")}</small>}</div>
-                          <span className={status?.condition === "blesse" ? "survivor-condition injured" : "survivor-condition"}>{status?.condition === "blesse" ? "Blessé" : "Indemne"}</span>
-                        </div>;
-                      })}
-                    </div>
-                  </section>
-
-                  <section className="panel-card simulation-alliances">
-                    <div className="section-heading"><div><span className="eyebrow">LIENS FORMÉS EN ARÈNE</span><h2>Les alliances</h2></div></div>
-                    {simulation.alliances.length ? simulation.alliances.map((alliance, index) => {
-                      const first = simulationParticipants.find((tribute) => tribute.id === alliance.memberIds[0]);
-                      const second = simulationParticipants.find((tribute) => tribute.id === alliance.memberIds[1]);
-                      return <div className="alliance-row" key={alliance.memberIds.join("-") + index}><span>✦</span><strong>{first?.name ?? "Tribut"} + {second?.name ?? "Tribut"}</strong><small>{alliance.formedAtSequence === 0 ? "Alliance déclarée avant les Jeux" : "Formée à l'événement " + alliance.formedAtSequence}</small></div>;
-                    }) : <p className="empty-inline">Aucune alliance n'a encore été formée.</p>}
-                  </section>
-                </div>
-
-                <section className="panel-card simulation-timeline">
-                  <div className="section-heading"><div><span className="eyebrow">ARCHIVES DE L'ARÈNE</span><h2>Chronologie des événements</h2></div><span className="simulation-count">{simulation.events.length} entrée(s)</span></div>
-                  <div className="event-timeline">
-                    {[...simulation.events].reverse().map((entry) => {
-                      const names = entry.participantIds.map((id) => simulationParticipants.find((tribute) => tribute.id === id)?.name).filter(Boolean);
-                      const outcomeLabel = entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome === "alliance" ? "ALLIANCE" : entry.outcome === "blessure" ? "BLESSURE" : entry.outcome === "soin" ? "SOIN" : entry.outcome === "ressource" ? "RESSOURCE" : entry.outcome === "cadeau_sponsor" ? "CADEAU SPONSOR" : "ÉVÉNEMENT";
-                      return <article className={"event-entry event-" + entry.outcome} key={entry.id}>
-                        <div className="event-index">{String(entry.sequence).padStart(2, "0")}</div>
-                        <div className="event-entry-main"><div className="event-meta"><span>JOUR {entry.day} · {getPhaseLabel(entry.phase)}</span><b>{outcomeLabel}</b></div><h3>{entry.title}</h3><p>{entry.text}</p><small>{names.join(" · ")}{entry.giftCost ? " · " + entry.giftCost.toLocaleString("fr-FR") + " crédits" : ""}</small>{entry.outcome === "cadeau_sponsor" && <span className="event-parachute-tag">✧ PARACHUTE ARGENTÉ · {entry.mentorName}</span>}</div>
-                      </article>;
-                    })}
-                  </div>
-                </section>
-                <ArenaCommandConsole
-                  status={simulation.status}
-                  canLaunch={false}
-                  canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
-                  automaticProgression={game.settings.automaticProgression}
-                  paused={autoPaused}
-                  arenaName={simulation.arena.arenaName}
-                  biomeName={simulation.arena.biomeName}
-                  climate={simulation.arena.climate}
-                  weather={simulation.arena.weather.label}
-                  day={simulation.day}
-                  phase={getPhaseLabel(simulation.phase)}
-                  alive={livingTributes.length}
-                  total={simulation.roster.length}
-                  events={simulation.events.length}
-                  onLaunch={launchSimulation}
-                  onAdvance={advanceGame}
-                  onTogglePause={() => setAutoPaused((paused) => !paused)}
-                />
-              </>
+              <ArenaBroadcast
+                simulation={simulation}
+                modeLabel={simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"}
+                phaseLabel={getPhaseLabel(simulation.phase)}
+                automaticProgression={game.settings.automaticProgression}
+                paused={autoPaused}
+                canControl={!multiplayerSession || multiplayerSession.role === "organisateur"}
+                onAdvance={() => advanceGame()}
+                onTogglePause={() => setAutoPaused((paused) => !paused)}
+                onBack={simulation.origin === "multijoueur" ? () => navigateTo("multiplayer") : undefined}
+              />
             )}
           </div>
         )}
@@ -3339,57 +3179,24 @@ export default function Home() {
         )}
 
         {activeTab === "creative-simulation" && (
-          <section className={["content creative-live-studio", game.creativeSimulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""].filter(Boolean).join(" ")}>
-            {!game.creativeSimulation ? (
+          <section className={["content arena-live-studio", game.creativeSimulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""].filter(Boolean).join(" ")}>
+            {game.creativeSimulation ? (
+              <ArenaBroadcast
+                simulation={game.creativeSimulation}
+                modeLabel="ÉDITION CRÉATIVE"
+                phaseLabel={getPhaseLabel(game.creativeSimulation.phase)}
+                automaticProgression={game.settings.automaticProgression}
+                paused={creativeAutoPaused}
+                canControl={true}
+                onAdvance={advanceCreativeGame}
+                onTogglePause={() => setCreativeAutoPaused((paused) => !paused)}
+                onBack={() => navigateTo("creative")}
+              />
+            ) : (
               <div className="creative-live-empty">
                 <h1>Aucun direct <em>créatif.</em></h1>
-                
                 <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>RETOUR AUX DISTRICTS</button>
               </div>
-            ) : (
-              <>
-                <header className="creative-live-heading">
-                  <div><span className="eyebrow">ARÈNE CRÉATIVE · {game.creativeSimulation.status === "finished" ? "ÉDITION TERMINÉE" : "JOUR " + game.creativeSimulation.day}</span>
-                    <h1>{game.creativeSimulation.arena.arenaName}</h1>
-                    <p>{game.creativeSimulation.arena.description}</p></div>
-                  <span className="creative-live-total">{game.creativeSimulation.roster.filter((entry) => entry.alive).length} / {game.creativeSimulation.roster.length} VIVANTS</span>
-                </header>
-                <div className="creative-live-actions">
-                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← DISTRICTS CRÉATIFS</button>
-                  <button className="button button-primary" type="button" onClick={advanceCreativeGame} disabled={game.creativeSimulation.status !== "running"}>PASSER L'ÉVÉNEMENT →</button>
-                  {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setCreativeAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{creativeAutoPaused ? "REPRENDRE" : "PAUSE"}</button>}
-                  <button className="text-button" type="button" onClick={resetCreativeSimulation}>RÉINITIALISER</button>
-                </div>
-                {game.creativeSimulation.status === "finished" && (
-                  <section className="creative-live-winner">
-                    <span className="eyebrow">VAINQUEUR DE L'ÉDITION CRÉATIVE</span>
-                    <h2>{game.creativeSimulation.participantTributes.find((tribute) => tribute.id === game.creativeSimulation?.winnerTributeId)?.name ?? "Aucun vainqueur"}</h2>
-                    <p>Les personnages, y compris ceux éliminés, restent dans le registre Créatif.</p>
-                  </section>
-                )}
-                <div className="creative-live-columns">
-                  <section className="creative-live-roster">
-                    <div className="section-heading"><div><span className="eyebrow">ÉTAT DE L'ARÈNE</span><h2>Les tributs</h2></div></div>
-                    {game.creativeSimulation.participantTributes.map((tribute) => {
-                      const status = game.creativeSimulation?.roster.find((entry) => entry.tributeId === tribute.id);
-                      return <article className={status?.alive ? "creative-live-tribute" : "creative-live-tribute is-eliminated"} key={tribute.id}>
-                        <span className="creative-live-portrait">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : "♙"}</span>
-                        <span><strong>{tribute.name}</strong><small>District {String(tribute.district).padStart(2, "0")} · {tribute.age} ans</small></span>
-                        <b>{status?.alive ? "VIVANT" : "ÉLIMINÉ"}</b>
-                      </article>;
-                    })}
-                  </section>
-                  <section className="creative-live-timeline">
-                    <div className="section-heading"><div><span className="eyebrow">CHRONOLOGIE</span><h2>Les événements</h2></div><span>{game.creativeSimulation.events.length}</span></div>
-                    {[...game.creativeSimulation.events].reverse().map((entry) => (
-                      <article className={"creative-live-event event-" + entry.outcome} key={entry.id}>
-                        <small>JOUR {entry.day} · {getPhaseLabel(entry.phase)} · {entry.outcome === "elimination" ? "ÉLIMINATION" : entry.outcome.toUpperCase()}</small>
-                        <strong>{entry.title}</strong><p>{entry.text}</p>
-                      </article>
-                    ))}
-                  </section>
-                </div>
-              </>
             )}
           </section>
         )}
