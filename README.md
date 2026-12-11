@@ -46,9 +46,10 @@ Un dossier dédié explique comment personnaliser ou ajouter manuellement des é
 
 [Ouvrir le guide des modifications manuelles en français](./MODIFICATIONS_MANUELLES_FR/README.md)
 
-## Personnaliser l'apparence
+## Apparence
 
-Ouvrir **Configuration → Personnalisation du site** pour choisir une ambiance (Capitole, District 12 ou Arene florale), changer la couleur d'accent, le nom et le sous-titre, ou masquer la video d'ouverture. Pour le moment, ces preferences sont conservees uniquement dans le navigateur utilise. Une configuration centrale pour tous les visiteurs sera ajoutee avec le systeme de comptes et de droits organisateur.
+L’interface utilise une identité fixe : l’ordinateur cathodique de Panem, avec boîtier beige-gris, écran sombre vert phosphore et accents bronze. La rubrique **Configuration** permet de régler les paramètres de partie et d’activer ou désactiver la vidéo d’ouverture. Les thèmes alternatifs et les couleurs personnalisées ne sont pas proposés afin de garder une direction artistique unique.
+
 
 ## Étape 3 — Moteur narratif
 
@@ -83,6 +84,6 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
 
 
-## Écran d'accueil — salle de contrôle
+## Identité visuelle — ordinateur Panem
 
-L'introduction de **L’Expiation** utilise une salle de contrôle immersive inspirée des décors de diffusion du Capitole : moniteur cathodique central, banques de petits écrans, console de commande et présentation responsive pour ordinateur et téléphone. Les vidéos restent des archives locales du dépôt et sont sélectionnées aléatoirement.
+L’accueil et toutes les rubriques utilisent la même coque d’ordinateur cathodique du Capitole : vitre 4:3, boîtier patiné, commandes physiques SON, VOL, TRIBUT, LIN et alimentation. Les contenus changent selon la rubrique, mais la palette, le cadre et les règles de lisibilité restent communs. La charte de référence est définie dans `INTERFACE_DESIGN.md`.
