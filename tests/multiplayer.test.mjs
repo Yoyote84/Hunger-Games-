@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 const client = await read("../components/MultiplayerPanel.tsx");
-const page = await read("../app/page.tsx");
+const page = await read("../components/HungerGamesApp.tsx");
 const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
 const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
