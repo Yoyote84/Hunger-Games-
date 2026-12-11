@@ -670,30 +670,20 @@ test("la bibliothèque contient des trahisons et des interventions de l'arène q
   assert.ok(EVENT_LIBRARY.some((event) => event.requiresAlliance && event.breakAlliance));
   assert.ok(EVENT_LIBRARY.some((event) => event.effect === "catastrophe" && event.catastrophe === "mutts"));
   assert.ok(EVENT_LIBRARY.some((event) => event.effect === "catastrophe" && event.catastrophe === "brouillard"));
-  assert.ok(EVENT_LIBRARY.some((event) => event.effect === "cadeau" && event.phase === "ravitaillement"));
+  assert.ok(!EVENT_LIBRARY.some((event) => event.effect === "cadeau"), "les colis sont exclusivement déclenchés par le mentor");
 });
 
-test("un colis automatique en Solo/Créatif entre dans l'inventaire et le journal sponsor", () => {
+test("aucune livraison sponsor n'est décidée automatiquement par le jeu dans les trois modes", () => {
   const tributes = makeTributes(12);
-  let foundDelivery = false;
-  for (let seed = 1; seed <= 30 && !foundDelivery; seed += 1) {
-    const random = seededRandom(seed * 917);
-    let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin: "solo" });
+  for (const origin of ["solo", "creative", "multijoueur"]) {
+    const random = seededRandom(20261211);
+    let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin });
     for (let tick = 0; tick < 140 && state.status === "running"; tick += 1) {
-      const before = state.events.length;
       state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
-      const event = state.events.length > before ? state.events[state.events.length - 1] : undefined;
-      if (event?.outcome === "cadeau_sponsor") {
-        foundDelivery = true;
-        assert.ok(event.giftId);
-        assert.equal(event.giftCost, 0);
-        assert.equal(event.mentorName, "Mécènes du Capitole");
-        assert.ok(state.roster.find((entry) => entry.tributeId === event.participantIds[0])?.sponsorItems.includes(event.giftId));
-        assert.ok(state.sponsorship.deliveries.some((delivery) => delivery.id === event.id && delivery.cost === 0));
-      }
     }
+    assert.equal(state.sponsorship.deliveries.length, 0, origin + " : aucun colis automatique");
+    assert.ok(!state.events.some((event) => event.outcome === "cadeau_sponsor"), origin + " : aucune livraison automatique dans le journal");
   }
-  assert.ok(foundDelivery, "un parachute sponsor devrait apparaître au cours des parties testées");
 });
 
 test("les interventions des maîtres du jeu touchent plusieurs tributs sans créer de carte de positions", () => {
