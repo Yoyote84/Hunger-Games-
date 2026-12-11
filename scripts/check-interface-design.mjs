@@ -41,7 +41,7 @@ const gameMonitorChecks = [
   [gameMonitor.includes("PanemMonitorStandby") && gameMonitor.includes("MONITEUR DE L’ARÈNE"), "Le moniteur doit afficher une veille Panem lorsqu'aucune partie n'est active."],
   [gameMonitor.includes("MENTORS SIMULÉS") && gameMonitor.includes("GLOBAL") && gameMonitor.includes("DISTRICT"), "LIN doit proposer les canaux Global et District avec une identification claire des simulations."],
   [mentorDialogue.includes('simulation.origin === "multijoueur"') && mentorDialogue.includes("age: 18") && mentorDialogue.includes("age: 35"), "Les mentors simulés doivent être locaux, variés et absents du Multijoueur."],
-  [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout") && mobileStyles.includes("@media (orientation: landscape)") && mobileStyles.includes("MODE PORTRAIT"), "La façade Android doit rester tactile en portrait et bloquer l'interface en paysage."]
+  [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout") && mobileStyles.includes("@media (orientation: landscape)") && page.includes("MODE PORTRAIT UNIQUEMENT"), "La façade Android doit rester tactile en portrait et bloquer l'interface en paysage."]
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
