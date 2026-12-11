@@ -1,6 +1,6 @@
 # Charte d’interface canonique — L’Expiation / Ordinateur Panem
 
-Cette charte est la référence unique de toute l’interface. Elle remplace les anciennes directions « Capitol TV », « télévision cathodique », « District 12 » et « Arène botanique ».
+Cette charte est la référence unique de toute l’interface. Elle remplace les anciennes apparences de diffusion, les thèmes alternatifs et les pages à l’identité graphique indépendante.
 
 ## Identité visuelle obligatoire
 
@@ -16,7 +16,7 @@ Le jeu se présente comme un **ordinateur cathodique du Capitole**, une machine 
 ## Règles à ne jamais enfreindre
 
 1. **Ne rien inventer.** Ne jamais ajouter un code d’unité, numéro de canal, terminal, commande, programme, compteur, badge, rôle, bouton ou fonction que le propriétaire du jeu n’a pas demandé.
-2. **Pas de seconde direction artistique.** Ne pas réintroduire Capitol TV, une interface de diffusion télévisée, des thèmes colorés alternatifs, des dégradés bleus/violets ou une apparence de tableau de bord SaaS.
+2. **Pas de seconde direction artistique.** Ne pas réintroduire une interface de diffusion télévisée, des thèmes colorés alternatifs, des dégradés bleus/violets ou une apparence de tableau de bord SaaS.
 3. **Pas de microtexte.** Les textes courants doivent rester à 11 px ou plus sur l’écran du jeu ; les légendes et métadonnées ne descendent pas sous 10 px. Les textes importants, champs et boutons sont plus grands.
 4. **Ne jamais comprimer pour faire tenir.** Si un écran est trop chargé, simplifier la présentation ou permettre le défilement vertical. Ne pas masquer des résultats, couper des descriptions ou réduire les caractères à 5–7 px.
 5. **Épurer sans casser.** Retirer les doublons visuels et le code mort seulement après avoir vérifié ses usages. Ne pas modifier les règles, données, permissions, sauvegardes, états de partie, narration ou synchronisation sans demande explicite.
