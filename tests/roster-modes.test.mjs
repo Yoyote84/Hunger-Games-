@@ -438,3 +438,20 @@ test("Commencer les Jeux en Créatif lance exclusivement les tributs créés ret
   assert.equal(participants.length, 3);
   assert.deepEqual(participants.map((tribute) => tribute.id), created.map((tribute) => tribute.id));
 });
+
+
+test("la partie Créative ne récupère ni le personnage ni la réserve du Solo", () => {
+  const personal = { ...playerTribute(), id: "solo-personal-separate", name: "Personnage Solo", selectedForGame: true };
+  const created = [
+    { ...playerTribute(), id: "creative-picked-one", name: "Création retenue 1", selectedForGame: true },
+    { ...playerTribute(), id: "creative-picked-two", name: "Création retenue 2", district: 9, selectedForGame: true },
+    { ...playerTribute(), id: "creative-reserve-only", name: "Création en réserve", selectedForGame: false }
+  ];
+  const soloRoster = generateQuickSoloRoster(personal, 23, sequenceRandom(61));
+  const creativeRoster = generateCreativeRoster(created, 0, sequenceRandom(67));
+
+  assert.equal(soloRoster.length, 24);
+  assert.deepEqual(creativeRoster.map((tribute) => tribute.id), ["creative-picked-one", "creative-picked-two"]);
+  assert.equal(creativeRoster.some((tribute) => tribute.id === personal.id), false);
+  assert.equal(creativeRoster.some((tribute) => tribute.id === "creative-reserve-only"), false);
+});

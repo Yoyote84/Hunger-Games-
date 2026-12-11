@@ -2611,8 +2611,6 @@ export default function Home() {
                       audioRef={arenaCountdownAudioRef}
                       status={arenaCountdownStatus}
                       countdownValue={arenaCountdownValue}
-                      volume={gameVolume}
-                      audioReady={arenaCountdownAudioReady}
                       onBack={navigateBack}
                       onAudioLoadStart={() => {
                         setArenaCountdownAudioReady(false);
@@ -3083,8 +3081,6 @@ export default function Home() {
                   audioRef={arenaCountdownAudioRef}
                   status={arenaCountdownStatus}
                   countdownValue={arenaCountdownValue}
-                  volume={gameVolume}
-                  audioReady={arenaCountdownAudioReady}
                   onBack={() => navigateTo("creative")}
                   onAudioLoadStart={() => {
                     setArenaCountdownAudioReady(false);

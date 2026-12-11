@@ -27,8 +27,6 @@ interface ArenaLaunchTerminalContentsProps {
   audioRef: RefObject<HTMLAudioElement | null>;
   status: ArenaCountdownStatus;
   countdownValue: number;
-  volume: number;
-  audioReady: boolean;
   onBack: () => void;
   onAudioLoadStart: () => void;
   onAudioCanPlay: () => void;
@@ -53,8 +51,6 @@ export default function ArenaLaunchTerminalContents({
   audioRef,
   status,
   countdownValue,
-  volume,
-  audioReady,
   onBack,
   onAudioLoadStart,
   onAudioCanPlay,

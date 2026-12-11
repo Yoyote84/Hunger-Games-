@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("app/page.tsx", "utf8");
+const arenaLaunchTerminal = readFileSync("components/panem/ArenaLaunchTerminal.tsx", "utf8");
 const model = readFileSync("lib/model.ts", "utf8");
 const globalStyles = readFileSync("app/globals.css", "utf8");
 const terminalShell = readFileSync("components/panem/PanemTerminalShell.tsx", "utf8");
@@ -1199,48 +1200,59 @@ if (!soloCreativeStyles.includes(".creative-record-station") ||
 }
 
 
-/* Le terminal Créatif reprend le shell Solo et la commande trois est réservée aux personnages créés. */
+
+
+/* Solo et Créatif utilisent le même terminal de départ et le même compte à rebours audio. */
+if (page.split("<ArenaLaunchTerminalContents").length - 1 !== 2 ||
+    !page.includes('import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";')) {
+  errors.push("Solo et Créatif doivent utiliser une seule implémentation du terminal de lancement.");
+}
 for (const token of [
-  'className="content arena-live-studio arena-format-terminal-view creative-arena-solo-clone"',
-  'className="simulation-preflight arena-format-terminal-layout"',
-  'className="panem-os-panel panem-home-panel arena-launch-selection-panel"',
-  'className="panem-os-menu" aria-label="Choisir le format de l’arène"',
-  "creative-arena-created-menu-options",
-  "launchCreativeSimulation(null)",
-  "SANS GÉNÉRATION"
+  'src="/audio/arena/hunger-games-countdown.mp3"',
+  'className="arena-countdown-fullscreen"',
+  'className="arena-countdown-stage"',
+  'className="arena-countdown-reveal"',
+  "onAudioEnded={finishArenaCountdown}"
 ]) {
-  if (!page.includes(token)) errors.push("Le terminal Créatif doit reprendre le menu Solo : " + token + ".");
+  if (!arenaLaunchTerminal.includes(token)) errors.push("Le terminal de départ partagé est incomplet : " + token + ".");
 }
-if (!page.includes('const isCreativeArenaFormatTerminal = activeTab === "creative-arena";') ||
-    !page.includes("!isCreativeArenaFormatTerminal")) {
-  errors.push("Le terminal Créatif doit utiliser la même surface CRT autonome que l'entrée Solo.");
+for (const token of [
+  "startArenaCountdown(23)",
+  "startArenaCountdown(47)",
+  "startCreativeArenaCountdown(24)",
+  "startCreativeArenaCountdown(48)",
+  "startCreativeArenaCountdown(null)",
+  "function beginArenaCountdown",
+  "function finishArenaCountdown",
+  'pendingLaunch.kind !== "creative"',
+  'kind: "creative"',
+  'kind: "solo"'
+]) {
+  if (!page.includes(token)) errors.push("Le compte à rebours commun Solo/Créatif est incomplet : " + token + ".");
 }
-if (!rosterModesTests.includes("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus")) {
-  errors.push("Le lancement Créatif sans génération doit être couvert par un test.");
+if (!page.includes("creative-tribute-menu-choice") ||
+    !arenaStyles.includes(".creative-tribute-menu .creative-tribute-menu-choice[aria-pressed=\"true\"]")) {
+  errors.push("La sélection des personnages Créatifs doit conserver un état retenu visible dans le terminal.");
 }
-
-
-/* Le mode Solo garde sa structure d'origine ; le Créatif reprend le même menu sans toucher au parcours Solo. */
-if (!page.includes('const isCreativeArenaFormatTerminal = activeTab === "creative-arena";') ||
-    !page.includes('className="content arena-live-studio arena-format-terminal-view creative-arena-solo-clone"') ||
-    !page.includes('className="panem-os-panel panem-home-panel arena-launch-selection-panel"') ||
-    !page.includes('onClick={() => launchCreativeSimulation(null)}')) {
-  errors.push("Le terminal Créatif doit reprendre le menu d'entrée Solo et proposer le départ avec les seuls personnages créés.");
+for (const token of [
+  'className="content district-broadcast-station district-tribute-dossier"',
+  'className="district-station-masthead"',
+  'className="district-module-tabs"',
+  'className="district-tribute-directory"',
+  'className="district-reserve-station"',
+  'className="district-reserve-grid"'
+]) {
+  if (!page.includes(token)) errors.push("Le registre/réserve Créatif doit réutiliser l'interface Solo : " + token + ".");
 }
-if (!rosterModesTests.includes("Commencer les Jeux en Créatif lance exclusivement les tributs créés retenus")) {
-  errors.push("Le départ Créatif sans génération doit être couvert par un test de roster.");
+if (page.includes("creativeArenaLimit") ||
+    page.includes("creativeArenaEffectiveLimit") ||
+    page.includes("creativeArenaGeneratedCount") ||
+    page.includes("creative-arena-solo-clone") ||
+    soloCreativeStyles.includes(".creative-record-station")) {
+  errors.push("Le Créatif ne doit pas conserver de format de lancement ou d'interface d'archives distincts du Solo.");
 }
-
-
-/* Le menu des tributs Créatifs doit utiliser exactement les lignes Solo, une par rangée. */
-if (!page.includes('className="panem-os-menu" aria-label="Sélectionner les personnages créés"') ||
-    !page.includes('className="panem-os-menu-options panem-home-options arena-roster-options"') ||
-    !page.includes('<strong>{tribute.name} — DISTRICT {String(tribute.district).padStart(2, "0")}</strong>') ||
-    !page.includes('<strong>{Math.max(0, 24 - selectedCreativeTributes.length)} TRIBUTS</strong>') ||
-    !page.includes('<strong>{Math.max(0, 48 - selectedCreativeTributes.length)} TRIBUTS</strong>')) {
-  errors.push("Les tributs et les formats Créatifs doivent reprendre les libellés et la structure de ligne du menu Solo.");
-}
-if (soloCreativeStyles.includes("grid-template-columns:repeat(3,minmax(0,1fr))") ||
-    soloCreativeStyles.includes(".creative-arena-created-menu-options")) {
-  errors.push("Le terminal Créatif ne doit pas introduire une grille personnalisée différente du menu Solo.");
+if (!rosterModesTests.includes("la partie Créative ne récupère ni le personnage ni la réserve du Solo") ||
+    !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 20 adversaires pour un total de 24") ||
+    !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48")) {
+  errors.push("Les limites de roster et la séparation Solo/Créatif doivent être couvertes par les tests.");
 }
