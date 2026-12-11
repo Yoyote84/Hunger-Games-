@@ -37,6 +37,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/MultiplayerPanel";
+import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
