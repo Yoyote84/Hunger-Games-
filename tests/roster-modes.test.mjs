@@ -362,6 +362,19 @@ test("Commencer les Jeux Créatifs utilise exactement la sélection du registre 
 });
 
 
+test("la sélection et la réserve Créatives répartissent les fiches nommées sans doublon", () => {
+  const selected = { ...playerTribute(), id: "creative-partition-selected", name: "Personnage retenu", selectedForGame: true };
+  const reserved = { ...playerTribute(), id: "creative-partition-reserved", name: "Personnage en réserve", selectedForGame: false };
+  const unnamed = { ...playerTribute(), id: "creative-partition-unnamed", name: "", selectedForGame: true };
+  const collection = [selected, reserved, unnamed];
+  const active = getSelectedCreativeTributes(collection);
+  const reserve = getReservedCreativeTributes(collection);
+
+  assert.deepEqual(active.map((tribute) => tribute.id), [selected.id]);
+  assert.deepEqual(reserve.map((tribute) => tribute.id), [reserved.id]);
+  assert.equal(new Set([...active, ...reserve].map((tribute) => tribute.id)).size, 2);
+});
+
 test("le registre Créatif répartit chaque personnage dans le district choisi et accepte plusieurs personnages par district", () => {
   const districtTwoA = { ...playerTribute(), id: "creative-d2-a", name: "Création district deux A", district: 2 };
   const districtTwoB = { ...playerTribute(), id: "creative-d2-b", name: "Création district deux B", district: 2 };
