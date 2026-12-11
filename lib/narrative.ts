@@ -14,6 +14,7 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
 
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "catastrophe";
@@ -599,7 +600,7 @@ export function advanceSimulation(
     title: selected.title,
     text: interpolate(
       narrativeTemplate, actorName, targetName, current, acquiredResource, selectedHazard,
-      affectedNames, acquiredGift?.name
+      affectedNames
     ),
     day: current.day,
     phase: current.phase as PlayableSimulationPhase,
