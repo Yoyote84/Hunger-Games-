@@ -44,6 +44,8 @@ jobs:
         shell: bash
         run: |
           test -f out/index.html
+          test -s out/pages-manifest.json
+          node -e 'const fs=require("node:fs"); const m=JSON.parse(fs.readFileSync("out/pages-manifest.json","utf8")); if (m.hosting?.platform !== "Cloudflare Pages" || m.hosting?.outputDirectory !== "out" || !m.routes?.some(r => r.path === "/" && r.output === "index.html")) process.exit(1);'
           test -f "out/media/Images fond.jpg"
           for lock_video in Mort Mort1 Mort2 Mort3 Mort4 Mort5; do
             test -s "out/media/Pc verrouillage/${lock_video}.mp4"
