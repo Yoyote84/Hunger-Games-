@@ -2119,12 +2119,12 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       ?? gameMonitorSimulation.participantTributes[0]?.district
     : null;
   const gameMonitorDistrict = multiplayerSession?.mentorDistrict ?? mentorDistrict ?? soloMentorDistrict ?? null;
-  const gameMonitorOverlay = gameMonitorView && gameMonitorAvailable && gameMonitorSimulation && computerPoweredOn && !introVisible
+  const gameMonitorOverlay = gameMonitorView && computerPoweredOn && !introVisible
     ? (
       <PanemGameMonitor
-        key={gameMonitorSimulation.id + ":" + gameMonitorView}
+        key={(gameMonitorAvailable ? gameMonitorSimulation?.id : "veille") + ":" + gameMonitorView}
         view={gameMonitorView}
-        simulation={gameMonitorSimulation}
+        simulation={gameMonitorAvailable ? gameMonitorSimulation : null}
         mentorDistrict={gameMonitorDistrict}
         onClose={() => setGameMonitorView(null)}
       />
