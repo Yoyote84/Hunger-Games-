@@ -104,7 +104,7 @@ function TributeDistrictView({
                 </header>
                 <div className="panem-tribute-dossier-stats">
                   <span><strong>{entry.kills}</strong> ÉLIMINATION(S)</span>
-                  <span><strong>{entry.condition === "blesse" ? "BLESSÉ" : "INDemne"}</strong> ÉTAT</span>
+                  <span><strong>{entry.condition === "blesse" ? "BLESSÉ" : "INDENME"}</strong> ÉTAT</span>
                   <span><strong>{history.length}</strong> ÉTAPE(S)</span>
                 </div>
                 {(resourceNames.length > 0 || sponsorNames.length > 0 || allianceNames.length > 0) && (
@@ -146,7 +146,7 @@ function LiveArenaView({
   const markers = simulation.roster.map((entry, index) => {
     const tribute = peopleById.get(entry.tributeId);
     return tribute ? { entry, tribute, ...fallbackPosition(tribute.id, index, entry) } : null;
-  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  }).filter((item): item is { entry: SimulatedTribute; tribute: Tribute; x: number; y: number } => item !== null);
   const recentEvents = [...simulation.events].slice(-10).reverse();
   const livingCount = simulation.roster.filter((entry) => entry.alive).length;
 
@@ -177,7 +177,7 @@ function LiveArenaView({
             <path d="M80 0C165 110 190 160 145 260S165 430 245 560M790 0C720 110 760 185 835 260S810 440 910 560" fill="none" stroke="#c1b27b" strokeWidth="4" strokeDasharray="12 15" opacity=".25" />
             <circle cx="500" cy="280" r="82" fill="#0a1710" stroke="#b79b64" strokeWidth="3" strokeDasharray="8 8" opacity=".74" />
             <circle cx="500" cy="280" r="12" fill="#d2bd84" opacity=".65" />
-            <text x="500" y="252" textAnchor="middle" fill="#d7c89f" fontSize="16" letterSpacing="4">CORNucopia</text>
+            <text x="500" y="252" textAnchor="middle" fill="#d7c89f" fontSize="16" letterSpacing="4">CORNUCOPIA</text>
             {markers.map(({ entry, tribute, x, y }, index) => (
               <g
                 className={"panem-game-map-marker" + (mentorDistrict !== null && tribute.district === mentorDistrict ? " is-mentor-district" : "") + (!entry.alive ? " is-eliminated" : "")}
