@@ -36,6 +36,7 @@ import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrati
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
+import { SponsorHardwarePreparationRail, SponsorHardwareStatus } from "@/components/panem/SponsorHardwareConsole";
 import type { MultiplayerSession, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
@@ -268,7 +269,8 @@ export default function Home() {
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
-  const [selectedSponsorGiftId, setSelectedSponsorGiftId] = useState("water_bottle");
+  const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>([null, null, null, null, null, null]);
+  const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
   const [mentorDistrict, setMentorDistrict] = useState<number | null>(null);
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
@@ -531,7 +533,9 @@ export default function Home() {
   const mentorDistrictDead = simulation && mentorDistrict !== null ? isMentorDistrictEliminated(simulation, simulationParticipants, mentorDistrict) : false;
   const mentorEligibleTributes = simulation && mentorDistrict !== null ? getEligibleSponsorTributes(simulation, simulationParticipants, mentorDistrict) : [];
   const availableSponsorGifts = simulation && mentorDistrict !== null ? getAvailableSponsorGifts(simulation, mentorDistrict) : [];
-  const selectedSponsorGift = availableSponsorGifts.find((gift) => gift.id === selectedSponsorGiftId) ?? availableSponsorGifts[0];
+  const activeSponsorGiftId = sponsorPackageSlots[activeSponsorSlot] ?? null;
+  const selectedSponsorGift = activeSponsorGiftId ? getSponsorGift(activeSponsorGiftId) : undefined;
+  const selectedSponsorGiftAvailable = Boolean(selectedSponsorGift && availableSponsorGifts.some((gift) => gift.id === selectedSponsorGift.id));
   const currentSponsorGiftPrice = simulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, simulation.day) : 0;
   const nextSponsorFunding = simulation && mentorDistrict !== null ? getDailySponsorFunding(simulation, simulationParticipants, mentorDistrict) : 0;
   const transferRecipientDistricts = simulation && mentorDistrict !== null ? getTransferRecipientDistricts(simulation, simulationParticipants, mentorDistrict) : [];
@@ -1330,6 +1334,16 @@ export default function Home() {
     }
   }
 
+  function activateSponsorSlot(slot: number) {
+    setActiveSponsorSlot(Math.max(0, Math.min(5, slot)));
+  }
+
+  function updateSponsorPackageSlot(slot: number, giftId: string | null) {
+    const safeSlot = Math.max(0, Math.min(5, slot));
+    setActiveSponsorSlot(safeSlot);
+    setSponsorPackageSlots((current) => current.map((existing, index) => index === safeSlot ? giftId : existing));
+  }
+
   async function chooseMentorDistrict(value: string) {
     if (mentorDistrict !== null || !simulation) return;
     const district = Number(value);
@@ -1361,8 +1375,10 @@ export default function Home() {
       setNotice("Les sponsors ne peuvent envoyer de colis qu'avant la fin des Jeux.");
       return;
     }
-    if (mentorDistrict === null || !selectedSponsorGift) {
-      setNotice("Choisis d'abord ton district de mentor et un cadeau finançable.");
+    const preparedGift = selectedSponsorGift;
+    const preparedSlot = activeSponsorSlot;
+    if (mentorDistrict === null || !preparedGift || !selectedSponsorGiftAvailable) {
+      setNotice("Choisis ton district mentor et prépare un colis finançable dans l'un des six écrans.");
       return;
     }
     const target = simulationParticipants.find((tribute) => tribute.id === tributeId);
@@ -1374,17 +1390,19 @@ export default function Home() {
       if (multiplayerSession?.role === "joueur") {
         const { error } = await multiplayerSession.client.rpc("request_hg_sponsor_action", {
           p_room_id: multiplayerSession.roomId, p_action: "cadeau",
-          p_payload: { tribute_id: tributeId, gift_id: selectedSponsorGift.id }
+          p_payload: { tribute_id: tributeId, gift_id: preparedGift.id }
         });
         if (error) throw error;
+        setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId));
         setNotice("Demande de parachute transmise à l'organisateur. Livraison après validation des fonds.");
         return;
       }
       if (multiplayerSession?.role === "spectateur") throw new Error("Les spectateurs ne peuvent pas envoyer de sponsors.");
-      const nextSimulation = sendSponsorGift(simulation, target, selectedSponsorGift.id, mentorDistrict, simulationParticipants);
+      const nextSimulation = sendSponsorGift(simulation, target, preparedGift.id, mentorDistrict, simulationParticipants);
       setGame((current) => ({ ...current, simulation: nextSimulation }));
+      setSponsorPackageSlots((current) => current.map((giftId, index) => index === preparedSlot ? null : giftId));
       playParachuteSound();
-      setNotice("Parachute argenté envoyé à " + target.name + " : " + selectedSponsorGift.name + ".");
+      setNotice("Parachute argenté envoyé à " + target.name + " : " + preparedGift.name + ".");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Le colis n'a pas pu être envoyé.");
     }
@@ -1713,6 +1731,7 @@ export default function Home() {
   );
   simulationNavigationLockedRef.current = isSimulationNavigationLocked;
   const isGameExperience = ["tributes", "simulation", "multiplayer", "creative", "creative-simulation", "memorial", "districts"].includes(activeTab) && !isArenaFormatTerminal;
+  const isSponsorHardwareActive = activeTab === "simulation" && simulation !== null && !arenaPreflightOpen;
 
   const introOverlay = introEnabled && introVisible ? (
         <section
@@ -1873,6 +1892,26 @@ export default function Home() {
         onVolumeUp={() => changeGameVolume(10)}
         computerPoweredOn={computerPoweredOn}
         onPowerToggle={toggleComputerPower}
+        gameHardwareStatus={isSponsorHardwareActive ? (
+          <SponsorHardwareStatus
+            mentorDistrict={mentorDistrict}
+            mentorDistrictDead={mentorDistrictDead}
+            creditBalance={mentorFund?.balance ?? null}
+            totalSpent={mentorFund?.totalSpent ?? null}
+            nextSponsorFunding={mentorDistrict === null ? null : nextSponsorFunding}
+          />
+        ) : null}
+        gameHardwareSide={isSponsorHardwareActive && simulation ? (
+          <SponsorHardwarePreparationRail
+            slots={sponsorPackageSlots}
+            activeSlot={activeSponsorSlot}
+            availableGifts={availableSponsorGifts}
+            day={simulation.day}
+            disabled={simulation.status !== "running" || mentorDistrict === null || multiplayerSession?.role === "spectateur"}
+            onActivateSlot={activateSponsorSlot}
+            onChangeSlot={updateSponsorPackageSlot}
+          />
+        ) : null}
         appearanceStyle={appearanceStyle}
         siteTheme={siteTheme}
         screenOverlay={introOverlay}
@@ -2669,31 +2708,14 @@ export default function Home() {
                   ) : (
                     <div className="sponsor-mentor-lock"><span>DISTRICT</span><strong>District {mentorDistrict}</strong><small>{mentorDistrictDead ? "Éliminé" : mentorLivingCount + " vivant(s)"}</small></div>
                   )}
-                  <div className="sponsor-budget-summary" aria-label="Réserve du mentor">
-                    <div className="sponsor-budget-cell sponsor-budget-primary"><span>FONDS DU DISTRICT {mentorDistrict ?? "—"}</span><strong>{mentorFund?.balance.toLocaleString("fr-FR") ?? "—"} crédits</strong> </div>
-                    <div className="sponsor-budget-cell"><span>DÉJÀ DÉPENSÉ</span><strong>{mentorFund?.totalSpent.toLocaleString("fr-FR") ?? "—"} crédits</strong><small>{mentorFund?.transferredOut.toLocaleString("fr-FR") ?? 0} transférés · {mentorFund?.transferredIn.toLocaleString("fr-FR") ?? 0} reçus</small></div>
-                    <div className="sponsor-budget-cell"><span>PROCHAIN SOUTIEN</span><strong>{mentorDistrictDead ? "Terminé" : mentorDistrict !== null ? "+" + nextSponsorFunding.toLocaleString("fr-FR") : "—"}</strong><small>{mentorDistrictDead ? "District éliminé" : "À l'ouverture du prochain jour"}</small></div>
-                  </div>
+
                   {mentorDistrict !== null && (
                     <>
-                      <div className="sponsor-gift-shelf-heading"><strong>{mentorDistrictDead ? "Aider les districts encore en jeu" : "Cadeaux finançables pour ton district"}</strong><span>{availableSponsorGifts.length} / {SPONSOR_GIFTS.length} disponibles</span></div>
-                      {availableSponsorGifts.length > 0 ? (
-                        <div className="sponsor-gift-shelf" role="group" aria-label="Choisir uniquement parmi les cadeaux finançables">
-                          {availableSponsorGifts.map((gift) => {
-                            const price = getSponsorGiftPrice(gift.id, simulation.day);
-                            const selected = selectedSponsorGift?.id === gift.id;
-                            return (
-                              <button type="button" className={selected ? "sponsor-gift-pick selected" : "sponsor-gift-pick"} key={gift.id} onClick={() => setSelectedSponsorGiftId(gift.id)} aria-pressed={selected}>
-                                <span>{gift.category.toUpperCase()}</span>
-                                <strong>{gift.name}</strong>
-                                <small>{price.toLocaleString("fr-FR")} crédits · jour {simulation.day}</small>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="sponsor-gift-unavailable">{mentorDistrictDead ? "Aucun cadeau n'est finançable avec ton solde restant." : "Aucun colis n'est actuellement abordable. Prochain soutien estimé : " + nextSponsorFunding.toLocaleString("fr-FR") + " crédits."}</div>
-                      )}
+                      <div className="sponsor-gift-unavailable sponsor-gift-slot-guidance">
+                        {selectedSponsorGift
+                          ? "Canal " + String(activeSponsorSlot + 1).padStart(2, "0") + " prêt : " + selectedSponsorGift.name + (selectedSponsorGiftAvailable ? "." : " · Fonds insuffisants, modifie le colis dans la coque.")
+                          : "Prépare un colis dans l'un des six écrans de la coque, puis sélectionne un tribut sur la carte."}
+                      </div>
                       {mentorDistrictDead && transferRecipientDistricts.length > 0 && (
                         <div className="sponsor-transfer-panel">
                           <div><strong>Transférer des crédits</strong><small>District éliminé : solde transférable.</small></div>
@@ -2710,18 +2732,18 @@ export default function Home() {
                   )}
                   <div className="sponsor-map-heading">
                     <div><span className="eyebrow">CARTE INTERACTIVE DE L'ARÈNE</span><h3>{mentorDistrictDead ? "Choisis un survivant d'un autre district" : "Touche un tribut de ton district"}</h3></div>
-                    <div className="sponsor-selected-gift"><span>COLIS SÉLECTIONNÉ</span>{selectedSponsorGift ? <><strong>{selectedSponsorGift.name}</strong><small>Coût : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits</small></> : <strong>Aucun colis finançable</strong>}</div>
+                    <div className="sponsor-selected-gift"><span>CANAL {String(activeSponsorSlot + 1).padStart(2, "0")} · COLIS SÉLECTIONNÉ</span>{selectedSponsorGift ? <><strong>{selectedSponsorGift.name}</strong><small>Coût : {currentSponsorGiftPrice.toLocaleString("fr-FR")} crédits · {selectedSponsorGiftAvailable ? "PRÊT À ENVOYER" : "FONDS INSUFFISANTS"}</small></> : <strong>Aucun colis préparé</strong>}</div>
                   </div>
                   <div className="sponsor-drop-map">
                     {mentorEligibleTributes.map((tribute) => {
                       const status = simulation.roster.find((entry) => entry.tributeId === tribute.id);
                       const inventoryCount = status?.sponsorItems.length ?? 0;
                       return (
-                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun cadeau finançable pour le moment"}>
+                        <button type="button" className="sponsor-map-marker" key={tribute.id} onClick={() => void dispatchSponsorGift(tribute.id)} disabled={simulation.status !== "running" || !selectedSponsorGift || !selectedSponsorGiftAvailable || multiplayerSession?.role === "spectateur"} aria-label={selectedSponsorGift && selectedSponsorGiftAvailable ? "Envoyer " + selectedSponsorGift.name + " à " + tribute.name + ", District " + tribute.district : "Aucun colis finançable sélectionné"}>
                           <span className="sponsor-map-pin">{tribute.portrait ? <img src={tribute.portrait} alt="" /> : <span className="sponsor-district-number">{String(tribute.district).padStart(2, "0")}</span>}</span>
                           <strong>{tribute.name}</strong>
                           <small>District {tribute.district}{status?.condition === "blesse" ? " · Blessé" : ""}</small>
-                          <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift ? "Toucher pour envoyer" : "Aucun cadeau abordable"}</em>
+                          <em>{inventoryCount > 0 ? inventoryCount + " colis reçu(s)" : selectedSponsorGift && selectedSponsorGiftAvailable ? "Toucher pour envoyer" : "Aucun colis prêt"}</em>
                         </button>
                       );
                     })}
