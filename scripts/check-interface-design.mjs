@@ -188,6 +188,7 @@ if (!page.includes("function toggleGameSound()") || !page.includes("onToggleSoun
   errors.push("Le bouton physique SON doit appeler l'interrupteur audio général.");
 }
 
+const arenaStyles = readFileSync("app/interfaces/arena.css", "utf8");
 const terminalGameStyles = readFileSync("app/interfaces/panem-terminal-game.css", "utf8");
 if (!layout.includes('./interfaces/panem-terminal-game.css')) {
   errors.push("La charte terminal globale n'est pas chargée après les styles des écrans.");
@@ -788,7 +789,6 @@ if (!portraitAspectFiles.every((file) => readFileSync(file, "utf8").length > 0) 
 
 /* Arène : console de commandes et station de supervision indépendantes. */
 const arenaConsole = readFileSync("components/panem/ArenaCommandConsole.tsx", "utf8");
-const arenaStyles = readFileSync("app/interfaces/arena.css", "utf8");
 for (const token of [
   'import ArenaCommandConsole from "@/components/panem/ArenaCommandConsole";',
   '<ArenaCommandConsole',
