@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("app/page.tsx", "utf8");
+const model = readFileSync("lib/model.ts", "utf8");
 const globalStyles = readFileSync("app/globals.css", "utf8");
 const terminalShell = readFileSync("components/panem/PanemTerminalShell.tsx", "utf8");
 const terminalStyles = readFileSync("app/interfaces/panem-terminal.css", "utf8");
