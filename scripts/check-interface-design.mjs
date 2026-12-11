@@ -872,7 +872,6 @@ for (const token of [
   'className="arena-countdown-stage"',
   'className="arena-countdown-dial"',
   'className="arena-countdown-reveal"',
-  'className="arena-countdown-reveal-video"',
   'className="arena-format-return"',
   'onEnded={onAudioEnded}'
 ]) {
@@ -884,7 +883,30 @@ if (arenaLaunchTerminal.includes("createdTributes") ||
     arenaLaunchTerminal.includes("creative-tribute-menu")) {
   errors.push("Le terminal commun ne doit pas ajouter de ligne ou de commande réservée au Créatif.");
 }
-if (!page.includes('className={isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio"}') ||
+
+if (arenaLaunchTerminal.includes("arena-countdown-reveal-video") || arenaLaunchTerminal.includes("<video")) {
+  errors.push("Le terminal ne doit plus afficher de vidéo après la fin du compte à rebours.");
+}
+for (const token of [
+  ".arena-sponsor-presentation",
+  ".arena-sponsor-jury",
+  ".arena-sponsor-decisions",
+  ".arena-game-entry-fade",
+  "3s ease-out"
+]) {
+  if (!arenaStyles.includes(token)) errors.push("L’écran sponsors ou le fondu d’entrée des Jeux est incomplet : " + token + ".");
+}
+if (page.includes("arena-opening-video") || page.includes("arena-countdown-reveal-video")) {
+  errors.push("Aucune vidéo de transition ou d’arrière-plan ne doit rester après le compte à rebours.");
+}
+if (!page.includes("function launchSimulation()") ||
+    !page.includes('origin: "multijoueur"') ||
+    !page.includes("multiplayerSponsorsPrepared") ||
+    !page.includes("canLaunchSimulation")) {
+  errors.push("Le multijoueur doit conserver sa préparation sponsorisée et son origine de simulation côté serveur.");
+}
+
+if (!page.includes("!arenaPreflightOpen && simulation && arenaGameEntryFade") ||
     !page.includes('className="content arena-live-studio arena-format-terminal-view"') ||
     !page.includes('className="simulation-preflight arena-format-terminal-layout"') ||
     !arenaStyles.includes(".arena-live-studio.arena-format-terminal-view") ||
@@ -905,9 +927,13 @@ if (!existsSync("public/audio/arena/hunger-games-countdown.mp3")) {
   errors.push("Le fichier audio de départ des Jeux est absent du dépôt.");
 }
 if (!page.includes("Math.ceil(50 - elapsed)") ||
+    !page.includes("if (elapsed >= 50 && arenaCountdownLaunchRef.current") ||
     !page.includes('setArenaCountdownStatus("playing")') ||
     !page.includes('setArenaCountdownStatus("error")') ||
-    !page.includes("generatedTributesOverride ?? quickGeneratedCount") ||
+    !page.includes("function launchPreparedLocalSimulation") ||
+    !page.includes("createSponsorPresentation(participants)") ||
+    !page.includes("localArenaPreparationRef.current") ||
+    !page.includes("finishArenaCountdown()") ||
     !page.includes("function beginArenaCountdown") ||
     !page.includes("function finishArenaCountdown") ||
     !page.includes('const isCreativeCountdownLocked = activeTab === "creative-arena" &&') ||
@@ -1192,7 +1218,7 @@ if (!soloCreativeStyles.includes(".district-module-tabs") ||
 
 
 /* Solo et Créatif utilisent le même terminal de départ et le même compte à rebours audio. */
-if (page.split("<ArenaLaunchTerminalContents").length - 1 !== 2 ||
+if (page.split("<ArenaLaunchTerminalContents").length - 1 !== 3 ||
     !page.includes('import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";')) {
   errors.push("Solo et Créatif doivent utiliser une seule implémentation du terminal de lancement.");
 }
@@ -1201,6 +1227,8 @@ for (const token of [
   'className="arena-countdown-fullscreen"',
   'className="arena-countdown-stage"',
   'className="arena-countdown-reveal"',
+  "sponsorPresentation={localArenaPreparation?.target.kind === \"solo\" ? localArenaPreparation.sponsorPresentation : null}",
+  "sponsorPresentation={localArenaPreparation?.target.kind === \"creative\" ? localArenaPreparation.sponsorPresentation : null}",
   "onAudioEnded={finishArenaCountdown}"
 ]) {
   if (!arenaLaunchTerminal.includes(token)) errors.push("Le terminal de départ partagé est incomplet : " + token + ".");
@@ -1214,7 +1242,11 @@ for (const token of [
   'label: "JOUER VOS " + selectedCreativeTributes.length + " TRIBUTS"',
   "function beginArenaCountdown",
   "function finishArenaCountdown",
-  'pendingLaunch.kind !== "creative"',
+  "function launchPreparedLocalSimulation",
+  "createSponsorPresentation(participants)",
+  "sponsorPresentation",
+  "onStartCountdown",
+  "arenaGameEntryFade",
   'kind: "creative"',
   'kind: "solo"'
 ]) {
