@@ -26,6 +26,7 @@ import {
   RelationType,
   registerPlayerTribute,
   getSelectedCreativeTributes,
+  getReservedCreativeTributes,
   getCreativeTributesForDistrict,
   STAT_DEFINITIONS,
   StatKey,
@@ -530,7 +531,7 @@ export default function Home() {
   const selectedTributes = game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim().length > 0);
   const selectedCreativeTributes = getSelectedCreativeTributes(game.creativeTributes);
   const namedCreativeTributes = game.creativeTributes.filter((tribute) => tribute.name.trim().length > 0);
-  const reservedCreativeTributes = namedCreativeTributes.filter((tribute) => !tribute.selectedForGame);
+  const reservedCreativeTributes = getReservedCreativeTributes(game.creativeTributes);
   const selectedCount = selectedTributes.length;
   const namedCount = selectedCount;
   const createdTributeCount = game.tributes.filter((tribute) => tribute.name.trim().length > 0).length;
@@ -2933,15 +2934,12 @@ export default function Home() {
                 >
                   ENTRER DANS L’ARÈNE →
                 </button>
-                <button className="button button-outline" type="button" onClick={() => { setCreativeRecordSubTab("register"); navigateTo("creative-records"); }}>
-                  REGISTRE ↗
-                </button>
-                <button className="button button-soft" type="button" onClick={() => { setCreativeRecordSubTab("reserve"); navigateTo("creative-records"); }}>
-                  RÉSERVE ({reservedCreativeTributes.length}) ↗
+                <button className="button button-outline" type="button" onClick={() => { setSelectedDistrictTributeId(null); setCreativeRecordSubTab("register"); navigateTo("creative-records"); }}>
+                  GÉRER LES PERSONNAGES →
                 </button>
                 {game.creativeSimulation && (
-                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative-simulation")}>
-                    REPRENDRE LE DIRECT ↗
+                  <button className="button button-soft" type="button" onClick={() => navigateTo("creative-simulation")}>
+                    {game.creativeSimulation.status === "running" ? "REPRENDRE LE DIRECT ↗" : "VOIR LES RÉSULTATS ↗"}
                   </button>
                 )}
               </div>
@@ -3001,9 +2999,6 @@ export default function Home() {
                 );
               })}
             </div>
-            <footer className="solo-district-roster-footer">
-              Chaque portrait représente un personnage enregistré dans le registre Créatif. Sélectionne un district pour en créer un nouveau, ou touche un portrait pour modifier sa fiche.
-            </footer>
           </section>
         )}
 
@@ -3011,28 +3006,26 @@ export default function Home() {
           <section className="content district-broadcast-station district-tribute-dossier">
             <header className="district-station-masthead">
               <div>
-                <span className="eyebrow">ATELIER CRÉATIF // ARCHIVES DES PERSONNAGES</span>
-                <h1>{creativeRecordSubTab === "register" ? "Registre des" : "Réserve des"} <em>tributs.</em></h1>
-                <p>{namedCreativeTributes.length} personnage(s) créé(s) · {selectedCreativeTributes.length} retenu(s) pour les Jeux.</p>
+                <span className="eyebrow">ATELIER CRÉATIF</span>
+                <h1>Les <em>personnages.</em></h1>
               </div>
               <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← RETOUR AUX DISTRICTS</button>
             </header>
             <nav className="district-module-tabs" aria-label="Registre et réserve Créatifs">
               <button type="button" className={creativeRecordSubTab === "register" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "register"} onClick={() => { setSelectedDistrictTributeId(null); setCreativeRecordSubTab("register"); }}>
-                REGISTRE <span>{namedCreativeTributes.length}</span>
+                RETENUS <span>{selectedCreativeTributes.length}</span>
               </button>
               <button type="button" className={creativeRecordSubTab === "reserve" ? "is-active" : ""} aria-pressed={creativeRecordSubTab === "reserve"} onClick={() => { setSelectedDistrictTributeId(null); setCreativeRecordSubTab("reserve"); }}>
                 RÉSERVE <span>{reservedCreativeTributes.length}</span>
               </button>
             </nav>
-            <div className="district-tribute-directory-heading">
-              {creativeRecordSubTab === "register" ? (
-                <button className="button button-primary" type="button" onClick={() => addCreativeTribute()} disabled={game.creativeSimulation?.status === "running" || game.creativeTributes.length >= 48}>＋ CRÉER UN PERSONNAGE</button>
-              ) : (
-                <span>Personnages conservés, mais non retenus pour la prochaine édition.</span>
-              )}
-              <button className="button button-outline" type="button" onClick={() => navigateTo("creative-arena")}>ENTRÉE DANS L’ARÈNE →</button>
-            </div>
+            {creativeRecordSubTab === "register" && (
+              <div className="district-tribute-directory-heading">
+                <button className="button button-primary" type="button" onClick={() => addCreativeTribute()} disabled={game.creativeSimulation?.status === "running" || game.creativeTributes.length >= 48}>
+                  ＋ CRÉER UN PERSONNAGE
+                </button>
+              </div>
+            )}
             {selectedCreativeDirectoryTribute ? (
               <section className="district-tribute-directory" aria-label="Biographie du personnage Créatif">
                 <article className="district-tribute-biography">
@@ -3071,7 +3064,7 @@ export default function Home() {
                 </article>
               </section>
             ) : (() => {
-              const records = creativeRecordSubTab === "register" ? namedCreativeTributes : reservedCreativeTributes;
+              const records = creativeRecordSubTab === "register" ? selectedCreativeTributes : reservedCreativeTributes;
               return records.length > 0 ? (
                 <div className="district-reserve-grid">
                   {records.slice().sort((a, b) => a.district - b.district || a.name.localeCompare(b.name, "fr")).map((tribute) => (
@@ -3089,8 +3082,6 @@ export default function Home() {
                         <span><strong>{tribute.name}</strong><small>DISTRICT {String(tribute.district).padStart(2, "0")} · {tribute.age} ANS</small></span>
                       </button>
                       <div className="district-reserve-card-actions">
-                        <span className={tribute.selectedForGame ? "is-selected" : "is-reserved"}>{tribute.selectedForGame ? "RETENU" : "EN RÉSERVE"}</span>
-                        <button type="button" className="button button-outline" onClick={() => openEditor(tribute)} disabled={game.creativeSimulation?.status === "running"}>MODIFIER</button>
                         {creativeRecordSubTab === "reserve" ? (
                           <button type="button" className="button button-primary" disabled={game.creativeSimulation?.status === "running"} onClick={() => setGame((current) => ({
                             ...current,
@@ -3099,8 +3090,8 @@ export default function Home() {
                         ) : (
                           <button type="button" className="button button-soft" disabled={game.creativeSimulation?.status === "running"} onClick={() => setGame((current) => ({
                             ...current,
-                            creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: !entry.selectedForGame } : entry)
-                          }))}>{tribute.selectedForGame ? "METTRE EN RÉSERVE" : "RETENIR"}</button>
+                            creativeTributes: current.creativeTributes.map((entry) => entry.id === tribute.id ? { ...entry, selectedForGame: false } : entry)
+                          }))}>METTRE EN RÉSERVE</button>
                         )}
                       </div>
                     </article>
@@ -3108,9 +3099,8 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="district-tribute-directory-empty">
-                  <strong>{creativeRecordSubTab === "register" ? "AUCUN PERSONNAGE CRÉÉ" : "RÉSERVE VIDE"}</strong>
-                  <p>{creativeRecordSubTab === "register" ? "Crée un personnage dans le district de ton choix." : "Les personnages écartés des prochains Jeux apparaîtront ici."}</p>
-                  {creativeRecordSubTab === "register" && <button className="button button-primary" type="button" onClick={() => addCreativeTribute()}>＋ CRÉER</button>}
+                  <strong>{creativeRecordSubTab === "register" ? "AUCUN PERSONNAGE RETENU" : "RÉSERVE VIDE"}</strong>
+                  <p>{creativeRecordSubTab === "register" ? "Crée un personnage ou réintègre une fiche depuis la réserve." : "Les personnages placés en réserve apparaîtront ici."}</p>
                 </div>
               );
             })()}
@@ -3180,7 +3170,7 @@ export default function Home() {
               <div className="creative-live-empty">
                 <h1>Aucun direct <em>créatif.</em></h1>
                 
-                <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>OUVRIR LE REGISTRE CRÉATIF</button>
+                <button className="button button-primary" type="button" onClick={() => navigateTo("creative")}>RETOUR AUX DISTRICTS</button>
               </div>
             ) : (
               <>
@@ -3191,7 +3181,7 @@ export default function Home() {
                   <span className="creative-live-total">{game.creativeSimulation.roster.filter((entry) => entry.alive).length} / {game.creativeSimulation.roster.length} VIVANTS</span>
                 </header>
                 <div className="creative-live-actions">
-                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← REGISTRE CRÉATIF</button>
+                  <button className="button button-outline" type="button" onClick={() => navigateTo("creative")}>← DISTRICTS CRÉATIFS</button>
                   <button className="button button-primary" type="button" onClick={advanceCreativeGame} disabled={game.creativeSimulation.status !== "running"}>PASSER L'ÉVÉNEMENT →</button>
                   {game.settings.automaticProgression && <button className="button button-soft" type="button" onClick={() => setCreativeAutoPaused((paused) => !paused)} disabled={game.creativeSimulation.status !== "running"}>{creativeAutoPaused ? "REPRENDRE" : "PAUSE"}</button>}
                   <button className="text-button" type="button" onClick={resetCreativeSimulation}>RÉINITIALISER</button>
@@ -3225,7 +3215,6 @@ export default function Home() {
                     ))}
                   </section>
                 </div>
-                <footer className="creative-live-footer">REGISTRE CRÉATIF CONSERVÉ · AUCUN PERSONNAGE TRANSFÉRÉ EN COMMÉMORATION</footer>
               </>
             )}
           </section>
