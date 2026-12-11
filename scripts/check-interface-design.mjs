@@ -1470,6 +1470,30 @@ if (!mobileStyles.includes("max(160px, min(") ||
   errors.push("L'édition Mobile doit garder un écran dimensionné et bloquer toute interface de jeu en paysage.");
 }
 
+/* Android : tube 4:3 à largeur plafonnée, densité PC et commandes tactiles. */
+for (const token of [
+  "calc((min(100vw, 540px) - 28px) * .75)",
+  "aspect-ratio: 4 / 3",
+  "font-size: 12px",
+  "zoom: 0.85",
+  "width: 117.647%",
+  "font-size: 15px !important",
+  "min-height: 54px !important",
+  "touch-action: manipulation",
+  ".hunger-games-workspace-nav",
+  ".panem-computer-sidecar",
+  ".panem-computer-base"
+]) {
+  if (!mobileStyles.includes(token)) {
+    errors.push("Le terminal Android doit reprendre le format 4:3 du PC, une typographie compacte et une navigation tactile complète : " + token + ".");
+  }
+}
+if (!mobileStyles.includes("font-size: 16px !important") ||
+    !mobileStyles.includes(".modal-backdrop") ||
+    !mobileStyles.includes(".panem-computer-controls button")) {
+  errors.push("Les champs, fenêtres et commandes physiques doivent rester directement utilisables au toucher.");
+}
+
 /* Toutes les rubriques passent par la même coque Panem, sans écran alternatif. */
 const requiredChannels = [
   "home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide",

@@ -23,7 +23,7 @@
   --terminal-side-width: 100% !important;
   --terminal-side-gap: 0px !important;
   --terminal-screen-height: max(160px, min(
-    calc((100vw - 28px) * .75),
+    calc((min(100vw, 540px) - 28px) * .75),
     calc(100dvh - 400px)
   )) !important;
   --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + (2 * var(--terminal-display-pad-x)) + (2 * var(--terminal-bezel-pad)) + 14px) !important;
@@ -75,9 +75,12 @@
 .scope :global(.hg-edition--mobile .panem-program-content) {
   width: 100%;
   min-width: 0;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
+  zoom: 0.85;
+  width: 117.647%;
+  min-height: 117.647%;
 }
 
 .scope :global(.hg-edition--mobile .panem-program-content :is(p, li, label, small, output, input, select, textarea, button)) {
@@ -171,3 +174,104 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Le téléphone reprend la densité typographique du moniteur PC dans son tube 4:3. */
+.scope :global(.hg-edition--mobile .panem-program-content :is(h1, h2)) {
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(h3, h4)) {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(p, li, dt, dd, label, output, figcaption)) {
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(button, [role="button"])) {
+  min-height: 54px !important;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(button, a, [role="button"], summary, select, input, textarea)) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content button) {
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea)) {
+  min-height: 54px !important;
+  max-width: 100%;
+  font-size: 16px !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content .hunger-games-workspace-nav) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content .hunger-games-workspace-nav button) {
+  min-height: 54px !important;
+  padding: 8px 6px;
+  font-size: 10px !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content .national-switchboard-core strong) {
+  font-size: 22px !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content .network-session-heading h2),
+.scope :global(.hg-edition--mobile .panem-program-content .regie-instrument strong) {
+  font-size: 16px !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-program-content .archive-ledger-numbers strong) {
+  font-size: 18px !important;
+}
+
+.scope :global(.hg-edition--mobile .panem-computer-sidecar :is(button, [role="button"])) {
+  min-height: 44px !important;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scope :global(.hg-edition--mobile .panem-computer-base :is(button, [role="button"])) {
+  min-height: 48px;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scope :global(.hg-edition--mobile .modal-backdrop :is(button, [role="button"])) {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scope :global(.hg-edition--mobile .modal-backdrop :is(input, select, textarea)) {
+  min-height: 44px;
+  font-size: 16px;
+  touch-action: manipulation;
+}
+
+/* Le zoom typographique ne réduit pas les surfaces de contact des commandes physiques. */
+.scope :global(.hg-edition--mobile .panem-computer-controls button),
+.scope :global(.hg-edition--mobile .panem-computer-volume button) {
+  min-height: 48px !important;
+  min-width: 44px !important;
+  touch-action: manipulation;
+}
+
