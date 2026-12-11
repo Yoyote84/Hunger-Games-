@@ -194,7 +194,7 @@ export function SponsorHardwarePreparationRail({
               <span className="panem-sponsor-mini-screen-price">
                 {price.toLocaleString("fr-FR")} CR
               </span>
-              <i className={selected ? "is-selected" : affordable ? "is-ready" : "is-unfunded"} aria-hidden="true" />
+              <i className={!gameActive ? "is-idle" : selected ? "is-selected" : affordable ? "is-ready" : "is-unfunded"} aria-hidden="true" />
             </button>
           );
         })}

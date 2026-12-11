@@ -1997,3 +1997,8 @@
     transition: none !important;
   }
 }
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-idle {
+  background: #617779;
+  box-shadow: 0 0 4px rgba(97,119,121,.38);
+}

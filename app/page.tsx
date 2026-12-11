@@ -1918,7 +1918,7 @@ export default function Home() {
             activeSlot={activeSponsorSlot}
             availableGifts={hasSponsorSimulation ? availableSponsorGifts : []}
             day={simulation?.day ?? 1}
-            gameActive={hasSponsorSimulation}
+            gameActive={hasSponsorSimulation && simulation?.status === "running" && mentorDistrict !== null}
             disabled={
               !hasSponsorSimulation ||
               simulation?.status !== "running" ||
