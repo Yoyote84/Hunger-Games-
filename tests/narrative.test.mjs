@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceSimulation, EVENT_LIBRARY, startSimulation } from "../lib/narrative.ts";
+import { advanceSimulation, EVENT_LIBRARY, getNextEventIntervalSeconds, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
@@ -647,4 +647,84 @@ test("les trois modes ne créent ni carte tactique ni coordonnées de position d
       !Object.hasOwn(entry, "mapCellY")
     ));
   }
+});
+
+
+test("le rythme de narration accélère après un choc et ralentit après une scène d'alliance", () => {
+  const tributes = makeTributes(6);
+  const base = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), () => 0.5, true, { origin: "solo" });
+  const slowState = {
+    ...base,
+    events: [...base.events, { ...base.events[0], id: "slow-scene", sequence: 2, outcome: "alliance", definitionId: "night_confession" }]
+  };
+  const fastState = {
+    ...base,
+    events: [...base.events, { ...base.events[0], id: "fast-scene", sequence: 2, outcome: "elimination", definitionId: "day_clash" }]
+  };
+  assert.ok(getNextEventIntervalSeconds(15, slowState) > 15);
+  assert.ok(getNextEventIntervalSeconds(15, fastState) < 15);
+});
+
+test("la bibliothèque contient des trahisons et des interventions de l'arène qui ont des effets réels", () => {
+  assert.ok(EVENT_LIBRARY.length >= 50);
+  assert.ok(EVENT_LIBRARY.some((event) => event.requiresAlliance && event.breakAlliance));
+  assert.ok(EVENT_LIBRARY.some((event) => event.effect === "catastrophe" && event.catastrophe === "mutts"));
+  assert.ok(EVENT_LIBRARY.some((event) => event.effect === "catastrophe" && event.catastrophe === "brouillard"));
+  assert.ok(EVENT_LIBRARY.some((event) => event.effect === "cadeau" && event.phase === "ravitaillement"));
+});
+
+test("un colis automatique en Solo/Créatif entre dans l'inventaire et le journal sponsor", () => {
+  const tributes = makeTributes(12);
+  let foundDelivery = false;
+  for (let seed = 1; seed <= 30 && !foundDelivery; seed += 1) {
+    const random = seededRandom(seed * 917);
+    let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin: "solo" });
+    for (let tick = 0; tick < 140 && state.status === "running"; tick += 1) {
+      const before = state.events.length;
+      state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
+      const event = state.events.length > before ? state.events[state.events.length - 1] : undefined;
+      if (event?.outcome === "cadeau_sponsor") {
+        foundDelivery = true;
+        assert.ok(event.giftId);
+        assert.equal(event.giftCost, 0);
+        assert.equal(event.mentorName, "Mécènes du Capitole");
+        assert.ok(state.roster.find((entry) => entry.tributeId === event.participantIds[0])?.sponsorItems.includes(event.giftId));
+        assert.ok(state.sponsorship.deliveries.some((delivery) => delivery.id === event.id && delivery.cost === 0));
+      }
+    }
+  }
+  assert.ok(foundDelivery, "un parachute sponsor devrait apparaître au cours des parties testées");
+});
+
+test("les interventions des maîtres du jeu touchent plusieurs tributs sans créer de carte de positions", () => {
+  const tributes = makeTributes(24);
+  let foundIncident = false;
+  for (let seed = 1; seed <= 40 && !foundIncident; seed += 1) {
+    const random = seededRandom(seed * 1237);
+    let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin: "creative" });
+    for (let tick = 0; tick < 150 && state.status === "running"; tick += 1) {
+      const before = state.events.length;
+      state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
+      const event = state.events.length > before ? state.events[state.events.length - 1] : undefined;
+      if (event?.definitionId.startsWith("arena_gamemaker_")) {
+        foundIncident = true;
+        assert.ok(event.participantIds.length >= 2);
+        assert.ok(event.text.trim().length > 40);
+        assert.ok(event.participantIds.every((id) => tributes.some((tribute) => tribute.id === id)));
+        assert.ok(state.roster.some((entry) => event.participantIds.includes(entry.tributeId) && (!entry.alive || entry.condition === "blesse")));
+      }
+    }
+  }
+  assert.ok(foundIncident, "une intervention d'arène devrait survenir dans les simulations testées");
+});
+
+test("les envois sponsor automatiques restent désactivés en multijoueur où les mentors choisissent les colis", () => {
+  const tributes = makeTributes(12);
+  const random = seededRandom(20261211);
+  let state = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), random, true, { origin: "multijoueur" });
+  for (let tick = 0; tick < 120 && state.status === "running"; tick += 1) {
+    state = advanceSimulation(state, tributes, random, new Date("2026-12-11T12:00:00.000Z"));
+  }
+  assert.equal(state.sponsorship.deliveries.length, 0);
+  assert.ok(!state.events.some((event) => event.definitionId === "supply_drop" && event.outcome === "cadeau_sponsor"));
 });

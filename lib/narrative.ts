@@ -14,9 +14,9 @@ import type {
   Tribute
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus } from "./sponsorship.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getSponsorStatBonus, getSponsorGift, SPONSOR_GIFTS } from "./sponsorship.ts";
 
-type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
+type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
 
 interface EventDefinition {
   id: string;
@@ -29,6 +29,13 @@ interface EventDefinition {
   biomeIds?: readonly ArenaBiomeId[];
   weatherIds?: readonly ArenaWeatherId[];
   hazardId?: string;
+  targetRequired?: boolean;
+  requiresAlliance?: boolean;
+  requiresRivalry?: boolean;
+  breakAlliance?: boolean;
+  catastrophe?: "incendie" | "brouillard" | "mutts" | "crue" | "seisme" | "orage";
+  minDay?: number;
+  variations?: readonly string[];
 }
 
 export type RandomSource = () => number;
@@ -49,6 +56,35 @@ export const SIMULATION_PHASE_LABELS: Record<SimulationPhase, string> = {
   finale: "Finale",
   terminee: "Jeux terminés"
 };
+
+/** Le nombre de scènes par phase varie : les journées calmes respirent, les derniers jours se resserrent. */
+function getPhaseEventLimit(state: SimulationState, aliveCount: number): number {
+  if (state.phase === "jour" || state.phase === "nuit") {
+    if (aliveCount <= 6 || (state.day >= 3 && state.day % 3 === 0)) return 1;
+  }
+  return PHASE_EVENT_LIMIT[state.phase as PlayableSimulationPhase] ?? 1;
+}
+
+/** Tempo automatique : les conséquences fortes s'enchaînent, les scènes humaines laissent le temps de lire. */
+export function getNextEventIntervalSeconds(baseIntervalSeconds: number, state: SimulationState): number {
+  const base = Math.max(8, Math.min(60, Math.round(Number.isFinite(baseIntervalSeconds) ? baseIntervalSeconds : 15)));
+  const livingCount = state.roster.filter((entry) => entry.alive).length;
+  const latest = state.events[state.events.length - 1];
+  let multiplier = 1;
+
+  if (state.phase === "finale" || livingCount <= 3) multiplier = 0.62;
+  else if (latest?.outcome === "elimination") multiplier = 0.72;
+  else if (latest?.definitionId.startsWith("arena_gamemaker_")) multiplier = 0.78;
+  else if (latest?.outcome === "blessure") multiplier = 0.88;
+  else if (latest?.outcome === "cadeau_sponsor") multiplier = 0.92;
+  else if (latest?.outcome === "alliance") multiplier = 1.2;
+  else if (latest?.outcome === "ressource") multiplier = 1.12;
+  else if (latest?.definitionId.includes("confession") || latest?.definitionId.includes("memory") || latest?.definitionId.includes("truce")) multiplier = 1.25;
+
+  if (state.day >= 5 && state.phase !== "finale") multiplier *= 0.9;
+  return Math.max(6, Math.min(60, Math.round(base * multiplier)));
+}
+
 
 /**
  * Bibliothèque narrative fixe : chaque phrase est écrite à l'avance.
@@ -97,7 +133,25 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "arena_weather_storm", title: "L'orage éclate", phase: "jour", weight: 4, effect: "blessure", actorStat: "survie", weatherIds: ["orage"], template: "Un éclair illumine la {{biome}}. {{target}} est projeté au sol par la violence de l'orage." },
   { id: "arena_weather_heat", title: "La chaleur accablante", phase: "jour", weight: 4, effect: "blessure", actorStat: "survie", weatherIds: ["canicule"], template: "La canicule devient insupportable dans la {{biome}}. {{target}} s'effondre, épuisé par la chaleur." },
   { id: "arena_weather_snow", title: "Le froid s'intensifie", phase: "nuit", weight: 4, effect: "blessure", actorStat: "survie", weatherIds: ["neige", "gel"], template: "Le froid mordant enveloppe la {{biome}}. {{target}} est blessé en cherchant un abri contre le gel." },
-  { id: "arena_weather_fog", title: "Des silhouettes dans le brouillard", phase: "nuit", weight: 7, effect: "neutre", actorStat: "discretion", weatherIds: ["brouillard"], template: "Le brouillard recouvre la {{biome}}. {{actor}} distingue des silhouettes, mais personne ne peut être certain de leur identité." }
+  { id: "arena_weather_fog", title: "Des silhouettes dans le brouillard", phase: "nuit", weight: 7, effect: "neutre", actorStat: "discretion", weatherIds: ["brouillard"], template: "Le brouillard recouvre la {{biome}}. {{actor}} distingue des silhouettes, mais personne ne peut être certain de leur identité." },
+  { id: "day_shared_fire", title: "Une confiance fragile", phase: "jour", weight: 9, effect: "neutre", targetRequired: true, actorStat: "charisme", variations: ["{{actor}} partage son dernier morceau de nourriture avec {{target}}. Les caméras captent ce geste, et le Capitole commence à s'intéresser à leur lien.", "{{actor}} accepte de faire halte avec {{target}}. Ils échangent quelques mots à voix basse avant de reprendre leur route ensemble."] , template: "{{actor}} partage un moment de répit avec {{target}}." },
+  { id: "day_family_memory", title: "Un souvenir du district", phase: "jour", weight: 7, effect: "neutre", targetRequired: true, actorStat: "charisme", variations: ["{{actor}} raconte à {{target}} un souvenir de son district. Pour quelques instants, l'arène semble loin.", "{{actor}} évoque sa famille devant {{target}}. Le silence qui suit en dit plus long que les mots."] , template: "{{actor}} se confie à {{target}}." },
+  { id: "day_hidden_cache", title: "Une cache oubliée", phase: "jour", weight: 10, effect: "ressource", actorStat: "intelligence", variations: ["{{actor}} repère une cache dissimulée dans la {{biome}} et récupère {{resource}} avant que les caméras ne changent d'angle.", "Sous des pierres déplacées, {{actor}} découvre {{resource}}. Une trouvaille qui pourrait prolonger sa présence dans l'arène."] , template: "{{actor}} trouve {{resource}}." },
+  { id: "day_betrayal", title: "La trahison d'un allié", phase: "jour", weight: 6, effect: "elimination", requiresAlliance: true, breakAlliance: true, actorStat: "force", variations: ["{{actor}} profite d'un instant d'inattention pour se retourner contre {{target}}. Leur alliance se termine dans le sang.", "La promesse ne vaut plus rien. {{actor}} attaque {{target}} et rompt leur alliance devant les caméras du Capitole."] , template: "{{actor}} trahit {{target}}." },
+  { id: "night_betrayal", title: "Une promesse brisée dans la nuit", phase: "nuit", weight: 5, effect: "elimination", requiresAlliance: true, breakAlliance: true, actorStat: "discretion", template: "Alors que {{target}} baisse sa garde, {{actor}} rompt leur alliance et l'attaque dans l'obscurité." },
+  { id: "day_rival_attack", title: "Une vieille rancune éclate", phase: "jour", weight: 7, effect: "elimination", requiresRivalry: true, actorStat: "force", template: "{{actor}} retrouve {{target}}. La rivalité qui les oppose éclate et le duel tourne à l'avantage de {{actor}}." },
+  { id: "day_rescue", title: "Un geste risqué", phase: "jour", weight: 8, effect: "soin", actorStat: "survie", variations: ["{{actor}} prend le temps de nettoyer sa blessure malgré le danger. Le moindre bruit pourrait attirer un adversaire.", "{{actor}} improvise un bandage et reprend péniblement ses forces."] , template: "{{actor}} soigne sa blessure." },
+  { id: "day_decoy", title: "Une fausse piste", phase: "jour", weight: 12, effect: "neutre", actorStat: "intelligence", template: "{{actor}} laisse volontairement de fausses traces derrière lui. Un autre tribut pourrait bientôt tomber dans le piège." },
+  { id: "day_shelter_collapse", title: "L'abri ne tient plus", phase: "jour", weight: 8, effect: "blessure", actorStat: "agilite", template: "L'abri de {{target}} s'effondre brutalement. {{actor}} l'entend appeler à l'aide, mais les caméras ne quittent pas la scène." },
+  { id: "night_confession", title: "Une confidence sous les étoiles", phase: "nuit", weight: 10, effect: "neutre", targetRequired: true, actorStat: "charisme", variations: ["{{actor}} raconte à {{target}} ce qu'il espère retrouver après les Jeux. Aucun des deux ne parvient à dormir ensuite.", "{{actor}} et {{target}} parlent de leur vie d'avant. Pour la première fois depuis le lancement, le silence n'est pas menaçant."] , template: "{{actor}} se confie à {{target}}." },
+  { id: "night_watch_rescue", title: "Une veille partagée", phase: "nuit", weight: 9, effect: "alliance", actorStat: "survie", template: "{{actor}} propose à {{target}} de monter la garde à tour de rôle. Une alliance prudente se renforce." },
+  { id: "night_sabotage", title: "Le camp est saboté", phase: "nuit", weight: 7, effect: "blessure", actorStat: "discretion", template: "{{actor}} découvre que {{target}} a saboté son abri avant la tombée de la nuit. L'altercation laisse des traces." },
+  { id: "arena_gamemaker_fire_wall", title: "Le mur de flammes", phase: "jour", weight: 5, effect: "catastrophe", catastrophe: "incendie", minDay: 2, variations: ["Les maîtres du jeu déclenchent un mur de flammes qui traverse la {{biome}}. {{affected}} tentent d'échapper à la chaleur et aux fumées.", "Une ligne de feu surgit sans prévenir. Le Capitole vient de transformer la {{biome}} en piège pour {{affected}}."] , template: "Les maîtres du jeu embrasent l'arène autour de {{affected}}." },
+  { id: "arena_gamemaker_toxic_fog", title: "Le brouillard toxique", phase: "nuit", weight: 6, effect: "catastrophe", catastrophe: "brouillard", minDay: 2, variations: ["Un brouillard corrosif envahit la {{biome}}. {{affected}} cherchent désespérément de quoi protéger leur peau et leurs voies respiratoires.", "Les écrans du Capitole s'allument : les maîtres du jeu libèrent un brouillard toxique sur {{affected}}."] , template: "Un brouillard toxique enveloppe {{affected}}." },
+  { id: "arena_gamemaker_mutts", title: "Les créatures du Capitole", phase: "nuit", weight: 7, effect: "catastrophe", catastrophe: "mutts", minDay: 2, variations: ["Des créatures génétiquement modifiées surgissent dans la {{biome}}. {{affected}} sont pris pour cible dans la panique.", "Un grondement mécanique annonce l'arrivée des créatures du Capitole. {{affected}} n'ont que quelques secondes pour réagir."] , template: "Les créatures du Capitole attaquent {{affected}}." },
+  { id: "arena_gamemaker_flash_flood", title: "La crue artificielle", phase: "jour", weight: 4, effect: "catastrophe", catastrophe: "crue", minDay: 2, template: "Les maîtres du jeu ouvrent les vannes. Une vague déferle dans la {{biome}} et emporte {{affected}}." },
+  { id: "arena_gamemaker_quake", title: "Le sol se fracture", phase: "jour", weight: 4, effect: "catastrophe", catastrophe: "seisme", minDay: 3, template: "Un séisme artificiel secoue la {{biome}}. Les structures et les abris s'effondrent autour de {{affected}}." },
+  { id: "arena_gamemaker_storm", title: "La tempête des maîtres du jeu", phase: "nuit", weight: 4, effect: "catastrophe", catastrophe: "orage", minDay: 3, template: "Les maîtres du jeu déchaînent une tempête au-dessus de la {{biome}}. La foudre frappe près de {{affected}}." }
 ] as const;
 
 function createId(): string {
@@ -141,10 +195,42 @@ function hasOpenAlliancePair(state: SimulationState, living: readonly SimulatedT
   );
 }
 
-function isEventAvailable(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[]): boolean {
+function hasRelationship(
+  tributes: readonly Tribute[],
+  firstId: string,
+  secondId: string,
+  type: "rivalite" | "amitie" | "famille"
+): boolean {
+  const first = tributes.find((tribute) => tribute.id === firstId);
+  const second = tributes.find((tribute) => tribute.id === secondId);
+  return Boolean(
+    first?.relations.some((relation) => relation.targetId === secondId && relation.type === type) ||
+    second?.relations.some((relation) => relation.targetId === firstId && relation.type === type)
+  );
+}
+
+function isEventAvailable(
+  definition: EventDefinition,
+  state: SimulationState,
+  living: readonly SimulatedTribute[],
+  tributes: readonly Tribute[]
+): boolean {
   if (definition.phase !== state.phase) return false;
-  if ((definition.effect === "elimination" || definition.effect === "alliance" || definition.effect === "blessure") && living.length < 2) return false;
+  if (definition.minDay && state.day < definition.minDay) return false;
+  if ((definition.effect === "elimination" || definition.effect === "alliance" || definition.effect === "blessure" ||
+    definition.effect === "catastrophe" || definition.targetRequired) && living.length < 2) return false;
   if (definition.effect === "alliance" && !hasOpenAlliancePair(state, living)) return false;
+  if (definition.requiresAlliance && !living.some((first) =>
+    living.some((second) => second.tributeId !== first.tributeId && hasAlliance(state.alliances, first.tributeId, second.tributeId))
+  )) return false;
+  if (definition.requiresRivalry && !living.some((first) =>
+    living.some((second) => second.tributeId !== first.tributeId && hasRelationship(tributes, first.tributeId, second.tributeId, "rivalite"))
+  )) return false;
+  if (definition.effect === "cadeau" && state.origin === "multijoueur") return false;
+  if (definition.effect === "catastrophe") {
+    const previousCatastrophe = [...state.events].reverse().find((event) => event.definitionId.startsWith("arena_gamemaker_"));
+    if (previousCatastrophe && state.sequence - previousCatastrophe.sequence < 6) return false;
+  }
   if (definition.effect === "blessure" && !living.some((entry) => entry.condition === "indemne")) return false;
   if (definition.effect === "soin" && !living.some((entry) => entry.condition === "blesse")) return false;
   if (definition.biomeIds && !definition.biomeIds.includes(state.arena.biomeId)) return false;
@@ -156,6 +242,10 @@ function isEventAvailable(definition: EventDefinition, state: SimulationState, l
 
 function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[]): SimulatedTribute[] {
   if (definition.effect === "ressource") return living.filter((entry) => state.arena.resources.some((resource) => !entry.resources.includes(resource.id)));
+  if (definition.effect === "cadeau") {
+    const eligible = living.filter((entry) => entry.sponsorItems.length < 8);
+    return eligible.length > 0 ? eligible : [...living];
+  }
   if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
   if (definition.effect === "alliance") {
     return living.filter((entry) =>
@@ -179,7 +269,16 @@ function chooseTarget(
   let candidates = living.filter((entry) => entry.tributeId !== actor.tributeId);
   if (definition.effect === "alliance") candidates = candidates.filter((entry) => !hasAlliance(state.alliances, actor.tributeId, entry.tributeId));
   if (definition.effect === "blessure") candidates = candidates.filter((entry) => entry.condition === "indemne");
+  if (definition.requiresAlliance) candidates = candidates.filter((entry) => hasAlliance(state.alliances, actor.tributeId, entry.tributeId));
+  if (definition.requiresRivalry) candidates = candidates.filter((entry) => hasRelationship(tributes, actor.tributeId, entry.tributeId, "rivalite"));
   if (candidates.length === 0) return undefined;
+
+  if (definition.effect === "neutre" && definition.targetRequired) {
+    return weightedPick(candidates, random, (entry) =>
+      hasRelationship(tributes, actor.tributeId, entry.tributeId, "amitie") ||
+      hasRelationship(tributes, actor.tributeId, entry.tributeId, "famille") ? 2 : 1
+    );
+  }
 
   if (definition.effect === "alliance") {
     return weightedPick(candidates, random, (entry) => {
@@ -216,7 +315,9 @@ function interpolate(
   target: string | undefined,
   state: SimulationState,
   resource?: { label: string },
-  hazard?: { label: string }
+  hazard?: { label: string },
+  affected?: string,
+  gift?: string
 ): string {
   return template
     .replaceAll("{{actor}}", actor)
@@ -224,7 +325,46 @@ function interpolate(
     .replaceAll("{{biome}}", state.arena.biomeName.toLocaleLowerCase("fr"))
     .replaceAll("{{weather}}", state.arena.weather.label.toLocaleLowerCase("fr"))
     .replaceAll("{{resource}}", resource?.label.toLocaleLowerCase("fr") ?? "des provisions")
-    .replaceAll("{{hazard}}", hazard?.label.toLocaleLowerCase("fr") ?? "un danger du terrain");
+    .replaceAll("{{hazard}}", hazard?.label.toLocaleLowerCase("fr") ?? "un danger du terrain")
+    .replaceAll("{{affected}}", affected ?? actor)
+    .replaceAll("{{gift}}", gift ?? "un colis de ravitaillement");
+}
+
+
+function chooseCatastropheVictims(
+  definition: EventDefinition,
+  actor: SimulatedTribute,
+  living: readonly SimulatedTribute[],
+  tributes: readonly Tribute[],
+  random: RandomSource
+): SimulatedTribute[] {
+  const wantedCount = Math.min(living.length, safeRandom(random) < 0.28 ? 3 : 2);
+  const selected: SimulatedTribute[] = [actor];
+  const remaining = living.filter((entry) => entry.tributeId !== actor.tributeId);
+  while (selected.length < wantedCount && remaining.length > 0) {
+    const victim = weightedPick(remaining, random, (entry) => {
+      const tribute = tributes.find((item) => item.id === entry.tributeId);
+      const survival = tribute?.stats.survie ?? 5;
+      const agility = tribute?.stats.agilite ?? 5;
+      const protection = getSponsorStatBonus(entry.sponsorItems, "survie");
+      return Math.max(1, 17 - survival - agility * 0.35 - protection * 1.8 + (entry.condition === "blesse" ? 5 : 0));
+    });
+    selected.push(victim);
+    remaining.splice(remaining.findIndex((entry) => entry.tributeId === victim.tributeId), 1);
+  }
+  return selected;
+}
+
+function chooseAutomaticSponsorGift(recipient: SimulatedTribute, random: RandomSource) {
+  const giftIds = ["water_bottle", "apple", "bread", "cheese", "burn_ointment", "matches", "spile", "binoculars"];
+  const gifts = giftIds.map((id) => getSponsorGift(id)).filter((gift) => gift !== undefined);
+  if (gifts.length === 0) return undefined;
+  return weightedPick(gifts, random, (gift) => {
+    if (recipient.condition === "blesse" && gift.effect === "soin") return 10;
+    if (gift.effect === "eau" || gift.effect === "vivres") return 3;
+    if (gift.effect === "outil") return 2;
+    return 1;
+  });
 }
 
 function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationState, "phase" | "day" | "phaseEventCount" | "status" | "winnerTributeId"> {
@@ -241,7 +381,7 @@ function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationS
   if (state.phase === "finale") {
     return { phase: "finale", day: state.day, phaseEventCount: state.phaseEventCount, status: "running", winnerTributeId: null };
   }
-  if (state.phaseEventCount < PHASE_EVENT_LIMIT[state.phase as PlayableSimulationPhase]) {
+  if (state.phaseEventCount < getPhaseEventLimit(state, aliveCount)) {
     return { phase: state.phase, day: state.day, phaseEventCount: state.phaseEventCount, status: "running", winnerTributeId: null };
   }
 
@@ -364,15 +504,24 @@ export function advanceSimulation(
     return { ...current, status: "finished", phase: "terminee", winnerTributeId: winner, updatedAt: now.toISOString() };
   }
 
-  const candidates = EVENT_LIBRARY.filter((definition) => isEventAvailable(definition, current, living));
-  const selected = weightedPick(candidates, random, (definition) => definition.weight);
+  const candidates = EVENT_LIBRARY.filter((definition) => isEventAvailable(definition, current, living, tributes));
+  const recentEventIds = new Set(current.events.slice(-3).map((event) => event.definitionId));
+  const selected = weightedPick(candidates, random, (definition) => {
+    let weight = definition.weight;
+    if (recentEventIds.has(definition.id)) weight *= 0.22;
+    if (definition.effect === "elimination" && living.length <= 8) weight *= 1.45;
+    if (definition.effect === "elimination" && living.length <= 4) weight *= 1.65;
+    if (definition.effect === "catastrophe") weight *= current.day >= 3 ? 1.45 : 0.65;
+    if (definition.effect === "alliance" && living.length <= 5) weight *= 0.55;
+    return weight;
+  });
   const actors = actorCandidates(selected, current, living);
   const actor = weightedPick(actors, random, (entry) => {
     if (!selected.actorStat) return 1;
     const tribute = tributes.find((item) => item.id === entry.tributeId);
     return Math.min(10, (tribute?.stats[selected.actorStat] ?? 5) + getSponsorStatBonus(entry.sponsorItems, selected.actorStat)) + 1;
   });
-  const target = selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
+  const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, random)
     : undefined;
   const actorBefore = current.roster.find((entry) => entry.tributeId === actor.tributeId);
@@ -383,8 +532,16 @@ export function advanceSimulation(
   const selectedHazard = selected.hazardId
     ? current.arena.hazards.find((hazard) => hazard.id === selected.hazardId)
     : undefined;
+  const acquiredGift = selected.effect === "cadeau" ? chooseAutomaticSponsorGift(actor, random) : undefined;
+  const catastropheVictims = selected.effect === "catastrophe"
+    ? chooseCatastropheVictims(selected, actor, living, tributes, random)
+    : [];
 
-  const roster = current.roster.map((entry) => ({ ...entry, resources: [...entry.resources] }));
+  const roster = current.roster.map((entry) => ({
+    ...entry,
+    resources: [...entry.resources],
+    sponsorItems: [...entry.sponsorItems]
+  }));
   const actorEntry = roster.find((entry) => entry.tributeId === actor.tributeId);
   const targetEntry = target ? roster.find((entry) => entry.tributeId === target.tributeId) : undefined;
   let outcome: SimulationOutcome = "neutre";
@@ -392,11 +549,17 @@ export function advanceSimulation(
   let eliminatedTributeId: string | undefined;
   let resourceId: string | undefined;
 
+  let affectedTributeIds: string[] = [];
   if (selected.effect === "elimination" && targetEntry) {
     targetEntry.alive = false;
     if (actorEntry) actorEntry.kills += 1;
     outcome = "elimination";
     eliminatedTributeId = targetEntry.tributeId;
+    if (selected.breakAlliance) {
+      alliances = alliances.filter((alliance) =>
+        !alliance.memberIds.includes(actor.tributeId) || !alliance.memberIds.includes(targetEntry.tributeId)
+      );
+    }
   } else if (selected.effect === "alliance" && targetEntry) {
     const pair = [actor.tributeId, targetEntry.tributeId].sort() as [string, string];
     alliances = [...alliances, { memberIds: pair, formedAtSequence: current.sequence + 1 }];
@@ -411,23 +574,61 @@ export function advanceSimulation(
     actorEntry.resources = [...actorEntry.resources, acquiredResource.id];
     resourceId = acquiredResource.id;
     outcome = "ressource";
+  } else if (selected.effect === "cadeau" && actorEntry && acquiredGift) {
+    actorEntry.sponsorItems = [...actorEntry.sponsorItems, acquiredGift.id].slice(-100);
+    if (acquiredGift.effect === "soin") actorEntry.condition = "indemne";
+    outcome = "cadeau_sponsor";
+  } else if (selected.effect === "catastrophe" && catastropheVictims.length > 0) {
+    let causedInjury = false;
+    for (const victim of catastropheVictims) {
+      const victimEntry = roster.find((entry) => entry.tributeId === victim.tributeId);
+      if (!victimEntry || !victimEntry.alive) continue;
+      const protectedByFogOintment = selected.catastrophe === "brouillard" && victimEntry.sponsorItems.includes("fog_ointment");
+      if (protectedByFogOintment) continue;
+      const tribute = tributes.find((entry) => entry.id === victim.tributeId);
+      const survival = tribute?.stats.survie ?? 5;
+      const fatalRisk = (victimEntry.condition === "blesse" ? 0.34 : 0.06) +
+        Math.max(0, 4 - survival) * 0.035 + (selected.catastrophe === "mutts" ? 0.12 : 0);
+      if (!eliminatedTributeId && safeRandom(random) < fatalRisk) {
+        victimEntry.alive = false;
+        eliminatedTributeId = victim.tributeId;
+      } else {
+        victimEntry.condition = "blesse";
+        causedInjury = true;
+      }
+    }
+    affectedTributeIds = catastropheVictims.map((entry) => entry.tributeId);
+    outcome = eliminatedTributeId ? "elimination" : causedInjury ? "blessure" : "neutre";
   }
 
   const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
   const targetName = target ? tributes.find((item) => item.id === target.tributeId)?.name ?? "un autre tribut" : undefined;
+  const affectedNames = affectedTributeIds
+    .map((id) => tributes.find((item) => item.id === id)?.name ?? "un tribut")
+    .join(", ");
+  const narrativeVariants = selected.variations?.length ? selected.variations : [selected.template];
+  const narrativeTemplate = weightedPick(narrativeVariants, random, () => 1);
+  const eventId = createId();
+  const automaticSponsorName = acquiredGift ? "Mécènes du Capitole" : undefined;
   const event: SimulationEventLog = {
-    id: createId(),
+    id: eventId,
     definitionId: selected.id,
     title: selected.title,
-    text: interpolate(selected.template, actorName, targetName, current, acquiredResource, selectedHazard),
+    text: interpolate(
+      narrativeTemplate, actorName, targetName, current, acquiredResource, selectedHazard,
+      affectedNames, acquiredGift?.name
+    ),
     day: current.day,
     phase: current.phase as PlayableSimulationPhase,
     sequence: current.sequence + 1,
-    participantIds: target ? [actor.tributeId, target.tributeId] : [actor.tributeId],
+    participantIds: affectedTributeIds.length > 0
+      ? affectedTributeIds
+      : target ? [actor.tributeId, target.tributeId] : [actor.tributeId],
     outcome,
     ...(eliminatedTributeId ? { eliminatedTributeId } : {}),
     ...(resourceId ? { resourceId } : {}),
     ...(selectedHazard ? { hazardId: selectedHazard.id } : {}),
+    ...(acquiredGift ? { giftId: acquiredGift.id, giftCost: 0, mentorName: automaticSponsorName, sponsorName: automaticSponsorName } : {}),
     createdAt: now.toISOString()
   };
 
@@ -438,6 +639,21 @@ export function advanceSimulation(
     updatedAt: now.toISOString(),
     roster,
     alliances,
+    sponsorship: acquiredGift
+      ? {
+          ...current.sponsorship,
+          deliveries: [...current.sponsorship.deliveries, {
+            id: event.id,
+            tributeId: actor.tributeId,
+            giftId: acquiredGift.id,
+            giftName: acquiredGift.name,
+            mentorName: automaticSponsorName ?? "Mécènes du Capitole",
+            cost: 0,
+            day: current.day,
+            createdAt: now.toISOString()
+          }]
+        }
+      : current.sponsorship,
     events: [...current.events, event]
   };
   const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
