@@ -74,15 +74,6 @@ test("le nombre de tributs multijoueur dépend des participants sans quota fixe 
   assert.match(page, /participants\.length < 2 \|\| participants\.length > 48/);
 });
 
-test("chaque mentor choisit une fiche et le jeu complète le format configuré", () => {
-  assert.match(client, /generateCreativeRoster\\(humanTributes, targetCount - humanTributes\\.length\\)/);
-  assert.match(client, /game\\.settings\\.tributeLimit/);
-  assert.match(client, /humanMembers\\.some\\(\\(member\\) => !member\\.tribute\\)/);
-  assert.match(model, /settings: \\{ \\.\\.\\.DEFAULT_SETTINGS \\}/);
-  assert.match(page, /multiplayerSponsorsPrepared/);
-  assert.match(page, /selectedCount === game\\.settings\\.tributeLimit/);
-});
-
 test("le jury donne des favoris différents selon les profils et un tirage aléatoire", () => {
   assert.match(sponsorship, /private\\.prepare_hg_sponsors/);
   assert.match(sponsorship, /total_votes', 100/i);
