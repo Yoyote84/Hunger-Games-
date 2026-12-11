@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 
-const page = readFileSync("app/page.tsx", "utf8");
+const page = readFileSync("components/HungerGamesApp.tsx", "utf8");
+const dispatcher = readFileSync("app/page.tsx", "utf8");
+const pcEntry = readFileSync("PC/Game.tsx", "utf8");
+const mobileEntry = readFileSync("Mobile/Game.tsx", "utf8");
+const pcStyles = readFileSync("PC/pc.module.css", "utf8");
+const mobileStyles = readFileSync("Mobile/mobile.module.css", "utf8");
+const mobileManifest = readFileSync("app/mobile/manifest.ts", "utf8");
+const mobileLayout = readFileSync("app/mobile/layout.tsx", "utf8");
 const arenaLaunchTerminal = readFileSync("components/panem/ArenaLaunchTerminal.tsx", "utf8");
 const model = readFileSync("lib/model.ts", "utf8");
 const globalStyles = readFileSync("app/globals.css", "utf8");
@@ -1395,4 +1402,37 @@ if (!rosterModesTests.includes("la partie Créative ne récupère ni le personna
     !rosterModesTests.includes("quatre tributs Créatifs retenus donnent 44 adversaires pour un total de 48") ||
     !rosterModesTests.includes("le troisième format Créatif lance exactement les tributs créés retenus affichés, sans génération")) {
   errors.push("Les limites de roster et la séparation Solo/Créatif doivent être couvertes par les tests.");
+}
+
+
+/* Les éditions PC et Mobile partagent le moteur, mais pas leur cadre d'affichage. */
+for (const token of ['<HungerGamesApp edition="pc" />', 'pc.module.css']) {
+  if (!pcEntry.includes(token)) errors.push("Édition PC séparée incomplète : " + token + ".");
+}
+for (const token of ['<HungerGamesApp edition="mobile" />', 'mobile.module.css']) {
+  if (!mobileEntry.includes(token)) errors.push("Édition Mobile séparée incomplète : " + token + ".");
+}
+for (const token of ["aspect-ratio: 4 / 3", "--terminal-screen-height", ".panem-terminal-station.has-game-hardware"]) {
+  if (!pcStyles.includes(token)) errors.push("Cadre PC 4:3 manquant : " + token + ".");
+}
+for (const token of ["aspect-ratio: 4 / 3", "@media (orientation: landscape)", "hg-mobile-orientation-lock", "min-height: 44px"]) {
+  if (!mobileStyles.includes(token)) errors.push("Adaptation Mobile portrait / commandes tactiles incomplète : " + token + ".");
+}
+if (!mobileManifest.includes('orientation: "portrait"') ||
+    !mobileManifest.includes('start_url: "/mobile"') ||
+    !mobileLayout.includes('manifest: "/mobile/manifest.webmanifest"')) {
+  errors.push("Le manifeste installable Mobile doit démarrer en portrait sur /mobile.");
+}
+if (!page.includes('edition === "mobile"') || !page.includes("hg-mobile-orientation-lock")) {
+  errors.push("L’écran de verrouillage portrait doit être présent dans le moteur partagé.");
+}
+if (!dispatcher.includes('router.replace(mobileDevice ? "/mobile" : "/pc")')) {
+  errors.push("L'accès principal doit router vers la bonne édition selon l'appareil.");
+}
+
+if (errors.length > 0) {
+  for (const error of errors) process.stderr.write("ERREUR: " + error + "\\n");
+  process.exitCode = 1;
+} else {
+  process.stdout.write("Vérification des interfaces Panem réussie.\\n");
 }
