@@ -1120,7 +1120,7 @@ body:has(.panem-terminal-station) .panem-terminal-editor-overlay .editor-body {
   background:linear-gradient(0deg,rgba(3,18,42,.88),rgba(3,18,42,.12) 78%) !important;
 }
 .panem-terminal-station:not(:has(.panem-home-panel)):not(:has(.crt-intro)) .panem-program-content :is(
-  .archive-film-video,.national-switchboard-static,.arena-opening-video
+  .archive-film-video,.national-switchboard-static
 ) {
   filter:grayscale(.82) contrast(1.08) !important;
 }
