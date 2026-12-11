@@ -1885,6 +1885,7 @@ export default function Home() {
       <PanemTerminalShell
         activeChannel={activeTab}
         gameExperience={isGameExperience}
+        gameHardwareEnabled={isSponsorHardwareActive}
         soundEnabled={gameSoundEnabled}
         onToggleSound={toggleGameSound}
         volumePercent={gameVolume}
