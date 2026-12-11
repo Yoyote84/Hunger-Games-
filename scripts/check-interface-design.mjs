@@ -176,7 +176,7 @@ if (!page.includes("function navigateTo(nextTab: Tab)") ||
     internalNavigationButtons !== 2) {
   errors.push("Chaque rubrique doit proposer le retour à l’écran précédent, le raccourci Menu et la prise en charge du bouton Retour du navigateur.");
 }
-const internalNavigationStyleStart = globalStyles.indexOf(".hunger-games-workspace-nav {");
+const internalNavigationStyleStart = sponsorHardwareStyles.indexOf(".panem-terminal-station .hunger-games-workspace-nav {");
 const internalNavigationStyleEnd = globalStyles.indexOf("}", internalNavigationStyleStart);
 const internalNavigationStyles = internalNavigationStyleStart >= 0 && internalNavigationStyleEnd >= 0
   ? globalStyles.slice(internalNavigationStyleStart, internalNavigationStyleEnd)
@@ -848,7 +848,7 @@ if (!interfaceDesign.includes("Ne rien inventer.") ||
   errors.push("La charte unique Panem doit interdire les composants non demandés et fixer les seuils de lisibilité.");
 }
 if (!sponsorHardwareStyles.includes(".creative-mentor-district-grid button strong") ||
-    !sponsorHardwareStyles.includes("font:700 11px/1.2") ||
+    !sponsorHardwareStyles.includes("font: 700 11px/1.2") ||
     !sponsorHardwareStyles.includes(".arena-sponsor-favorite:nth-of-type(n+5)") ||
     !sponsorHardwareStyles.includes("display: block !important") ||
     !sponsorHardwareStyles.includes(".arena-sponsor-presentation-columns") ||
