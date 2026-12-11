@@ -1,4 +1,4 @@
-import { createArenaTacticalMap, seedFromText } from "./arena-map.ts";
+import { createArenaTacticalMap, getNearestPassableCell, seedFromText } from "./arena-map.ts";
 
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
@@ -661,16 +661,27 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
   const knownIds = new Set(allTributes.map((tribute) => tribute.id));
   const roster = raw.roster.filter((entry) =>
     entry && typeof entry.tributeId === "string" && knownIds.has(entry.tributeId) && typeof entry.alive === "boolean"
-  ).map((entry, index) => ({
-    tributeId: entry.tributeId,
-    alive: entry.alive,
-    condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
-    kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
-    resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : [],
-    sponsorItems: Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string").slice(0, 100) : [],
-    mapX: Number.isFinite(entry.mapX) ? Math.min(95, Math.max(5, Number(entry.mapX))) : 50 + Math.cos(index * 2.399963) * 38,
-    mapY: Number.isFinite(entry.mapY) ? Math.min(92, Math.max(8, Number(entry.mapY))) : 50 + Math.sin(index * 2.399963) * 32
-  }));
+  ).map((entry, index) => {
+    const legacyX = Number.isFinite(entry.mapCellX)
+      ? Number(entry.mapCellX)
+      : (Number.isFinite(entry.mapX) ? Number(entry.mapX) : 50 + Math.cos(index * 2.399963) * 38) / 100 * (arena.tacticalMap.width - 1);
+    const legacyY = Number.isFinite(entry.mapCellY)
+      ? Number(entry.mapCellY)
+      : (Number.isFinite(entry.mapY) ? Number(entry.mapY) : 50 + Math.sin(index * 2.399963) * 32) / 100 * (arena.tacticalMap.height - 1);
+    const position = getNearestPassableCell(arena.tacticalMap, legacyX, legacyY);
+    return {
+      tributeId: entry.tributeId,
+      alive: entry.alive,
+      condition: entry.condition === "blesse" ? "blesse" as const : "indemne" as const,
+      kills: Number.isFinite(entry.kills) ? Math.max(0, Math.floor(Number(entry.kills))) : 0,
+      resources: Array.isArray(entry.resources) ? entry.resources.filter((resource): resource is string => typeof resource === "string").slice(0, 30) : [],
+      sponsorItems: Array.isArray(entry.sponsorItems) ? entry.sponsorItems.filter((item): item is string => typeof item === "string").slice(0, 100) : [],
+      mapCellX: position.x,
+      mapCellY: position.y,
+      mapX: position.x / Math.max(1, arena.tacticalMap.width - 1) * 100,
+      mapY: position.y / Math.max(1, arena.tacticalMap.height - 1) * 100
+    };
+  });
   if (roster.length !== raw.roster.length || roster.length === 0) return null;
 
   const validPlayablePhases: PlayableSimulationPhase[] = ["bain_de_sang", "jour", "nuit", "ravitaillement", "finale"];
