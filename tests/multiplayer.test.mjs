@@ -74,7 +74,7 @@ test("le nombre de tributs multijoueur dépend des participants sans quota fixe 
   assert.match(page, /participants\.length < 2 \|\| participants\.length > 48/);
 });
 
-test("le jury donne des favoris différents selon les profils et un tirage aléatoire", () => {
+test("le jury donne des favoris différents selon les profils et un tirage aléatoire", async () => {
   assert.match(sponsorship, /private\.prepare_hg_sponsors/);
   assert.match(sponsorship, /total_votes', 100/i);
   assert.match(sponsorship, /random\(\)/i);
