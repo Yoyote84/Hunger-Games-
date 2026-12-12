@@ -1,6 +1,6 @@
 "use client";
 
-import type { EditionArchiveRecord, MentorStrategyId, SimulationEventLog, SimulationState, Tribute } from "@/lib/model";
+import type { EditionArchiveRecord, MentorStrategyId, RelationshipChange, SimulationEventLog, SimulationState, Tribute } from "@/lib/model";
 import { buildEditionChronicle } from "@/lib/edition-archive";
 
 type MentorProps = {
@@ -48,6 +48,25 @@ function outcomeLabel(event: SimulationEventLog): string {
     case "cadeau_sponsor": return "COLIS À L'ÉCRAN";
     default: return "TRANSMISSION";
   }
+}
+
+function relationshipChangeSummary(
+  change: RelationshipChange | undefined,
+  tributes: readonly Tribute[]
+): string | null {
+  if (!change) return null;
+  const names = change.memberIds.map((id) =>
+    tributes.find((tribute) => tribute.id === id)?.name ?? "Tribut inconnu"
+  );
+  const signed = (value: number) => (value > 0 ? "+" : "") + String(value);
+  const label = ({
+    confiance: "CONFIANCE RENFORCÉE",
+    solidarite: "SOLIDARITÉ",
+    trahison: "TRAHISON",
+    agression: "AGRESSION",
+    reconciliation: "RÉCONCILIATION"
+  } as const)[change.effect];
+  return `${names[0]} ↔ ${names[1]} · ${label} · CONFIANCE ${signed(change.trustAfter - change.trustBefore)} · TENSION ${signed(change.tensionAfter - change.tensionBefore)}`;
 }
 
 function getDistrictTributes(simulation: SimulationState, district: number | null): Tribute[] {
@@ -358,7 +377,11 @@ export function PanemMentorJournal({ simulation, mentorDistrict }: MentorProps) 
       {events.length === 0 ? <p className="panem-command-empty">Aucun événement public n'est encore associé à ce district.</p> :
         events.map((event) => <article className="panem-command-event" key={event.id}>
           <span className="panem-command-event-sequence">#{String(event.sequence).padStart(2, "0")}</span>
-          <div><small>JOUR {event.day} · {event.phase.toUpperCase()} · {outcomeLabel(event)}</small><strong>{event.title}</strong><p>{event.text}</p></div>
+          <div><small>JOUR {event.day} · {event.phase.toUpperCase()} · {outcomeLabel(event)}</small><strong>{event.title}</strong><p>{event.text}</p>
+          {relationshipChangeSummary(event.relationshipChange, simulation.participantTributes) && (
+            <small className="panem-command-social-change">{relationshipChangeSummary(event.relationshipChange, simulation.participantTributes)}</small>
+          )}
+        </div>
         </article>)}
     </section>
   );
@@ -392,7 +415,11 @@ export function PanemMentorArchive({ archives, simulation }: { archives: Edition
                   {day.events.map((event) => (
                     <article key={event.sequence} className="panem-command-event">
                       <span className="panem-command-event-sequence">#{String(event.sequence).padStart(2, "0")}</span>
-                      <div><small>{event.phase.toUpperCase()} · {event.outcome.toUpperCase()}</small><strong>{event.title}</strong><p>{event.text}</p></div>
+                      <div><small>{event.phase.toUpperCase()} · {event.outcome.toUpperCase()}</small><strong>{event.title}</strong><p>{event.text}</p>
+                      {relationshipChangeSummary(event.relationshipChange, entry.simulation.participantTributes) && (
+                        <small className="panem-command-social-change">{relationshipChangeSummary(event.relationshipChange, entry.simulation.participantTributes)}</small>
+                      )}
+                    </div>
                     </article>
                   ))}
                 </section>
