@@ -76,47 +76,28 @@ try {
         fontSize: style.fontSize,
         width: rect.width,
         height: rect.height,
+        left: rect.left,
+        top: rect.top,
         right: rect.right,
         bottom: rect.bottom,
         visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none"
       };
     });
-    const titleDiagnostics = await title.evaluate(element => {
-      const selector = ".panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-identity";
-      const ancestry = [];
-      let current = element;
-      while (current && ancestry.length < 8) {
-        ancestry.push({
-          tag: current.tagName,
-          classes: current.className?.baseVal ?? current.className ?? "",
-          position: getComputedStyle(current).position
-        });
-        current = current.parentElement;
-      }
-      const matchingRules = [];
-      const collect = (rules) => {
-        for (const rule of rules) {
-          if (rule.cssRules) collect(rule.cssRules);
-          else if (rule.selectorText?.includes("crt-title-identity")) matchingRules.push(rule.cssText);
-        }
-      };
-      for (const sheet of document.styleSheets) {
-        try { collect(sheet.cssRules); } catch { /* Cross-origin stylesheets are not inspected. */ }
-      }
+    const titleIdentity = page.locator(".crt-title-identity");
+    const identityMetrics = await titleIdentity.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
       return {
-        matchesExpectedSelector: element.matches(selector),
-        stationClasses: document.querySelector(".panem-terminal-station")?.className ?? "",
-        ancestry,
-        matchingRules: matchingRules.slice(-8)
+        position: style.position,
+        width: rect.width,
+        height: rect.height,
+        visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none"
       };
     });
-    await page.screenshot({
-      path: artifactDir + "/panem-debug-" + scenario.name + ".png",
-      fullPage: false
-    });
-    process.stdout.write("TITLE_DIAGNOSTICS " + JSON.stringify(titleDiagnostics) + "\\n");
-    assert.equal(titleMetrics.position, "absolute", "Le bloc d'identité doit être positionné dans le tube.");
-    assert.equal(titleMetrics.visible, true, "Le titre ne doit pas être masqué ou réduit à zéro.");
+    assert.equal(identityMetrics.position, "absolute",
+      "Le conteneur du titre doit être positionné dans le tube.");
+    assert.equal(identityMetrics.visible, true, "Le conteneur du titre doit être visible.");
+    assert.equal(titleMetrics.visible, true, "Le texte du titre ne doit pas être masqué ou réduit à zéro.");
     assert.ok(titleMetrics.right <= (await glass.boundingBox()).x + (await glass.boundingBox()).width + 3,
       "Le titre doit rester à l'intérieur de la vitre.");
 
