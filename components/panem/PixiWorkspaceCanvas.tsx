@@ -296,6 +296,21 @@ function MobileWorkspaceScene({
   const lastEvent = simulation?.events[simulation.events.length - 1];
   const selectedTribute = game.tributes.find((tribute) => tribute.district === selectedDistrict);
   const firstCreative = game.creativeTributes.find((tribute) => tribute.district === selectedDistrict);
+  const [mobileDistrictSection, setMobileDistrictSection] = useState<DistrictGuideSectionId>("identity");
+  const [mobileBiomeIndex, setMobileBiomeIndex] = useState(0);
+  const [mobileSponsorIndex, setMobileSponsorIndex] = useState(0);
+  const mobileDistrictInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
+  const mobileBiome = BIOME_LIBRARY[mobileBiomeIndex % BIOME_LIBRARY.length];
+  const mobileSponsorGift = SPONSOR_GIFTS[mobileSponsorIndex % SPONSOR_GIFTS.length];
+  const mobileGuideSectionOrder: DistrictGuideSectionId[] = ["identity", "territory", "society", "games", "history", "figures", "sources"];
+  const mobileDistrictLines = mobileDistrictSection === "identity"
+    ? [mobileDistrictInfo?.summary ?? "Dossier non disponible.", "Spécialité : " + (mobileDistrictInfo?.specialty ?? "Non renseignée")]
+    : mobileDistrictSection === "sources"
+      ? (mobileDistrictInfo?.sources ?? []).map((source) => source.label)
+      : [
+          ...(mobileDistrictInfo?.[mobileDistrictSection].paragraphs ?? []),
+          ...(mobileDistrictInfo?.[mobileDistrictSection].facts ?? [])
+        ];
   const showDescription = (pageDescriptions[activeTab] ?? "Programme personnel · édition Panem.").slice(0, 64);
 
   const mobileNav = [
@@ -369,9 +384,12 @@ function MobileWorkspaceScene({
 
       {activeTab === "rules" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(66, height - contentY - 5)}
+          <Panel x={10} y={contentY} width={buttonWidth} height={52}
             title="LE MENTOR" detail="Soutenir son district, sans contrôler chaque geste du tribut."
-            tone="paper" lines={["Les faits et décisions influencent réellement l'édition."]} />
+            tone="paper" lines={["Le jeu ne révèle que les faits observés et transmis."]} />
+          <CanvasButton x={10} y={contentY + 58} width={navWidth + 3} height={42} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
+          <CanvasButton x={navWidth + 18} y={contentY + 58} width={navWidth + 3} height={42} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 58} width={navWidth + 3} height={42} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
         </>
       )}
 
@@ -523,19 +541,56 @@ function MobileWorkspaceScene({
       )}
 
       {activeTab === "district-guide" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, screenHeight - contentY - 26)}
-          title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
-          detail="DOSSIER DOCUMENTAIRE" />
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={78}
+            title={mobileDistrictInfo?.title ?? ("DISTRICT " + String(selectedDistrict).padStart(2, "0"))}
+            detail={mobileDistrictSection.toUpperCase()}
+            tone="paper" lines={mobileDistrictLines.slice(0, 2).map((line) => line.slice(0, 48))} />
+          <CanvasButton x={10} y={contentY + 84} width={48} height={42} label="‹" compact variant="paper"
+            onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
+          <CanvasButton x={66} y={contentY + 84} width={48} height={42} label="›" compact variant="paper"
+            onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
+          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={42}
+            label={"RUBRIQUE · " + mobileDistrictSection.toUpperCase().slice(0, 10)} compact variant="burgundy"
+            onPress={() => setMobileDistrictSection((section) => mobileGuideSectionOrder[(mobileGuideSectionOrder.indexOf(section) + 1) % mobileGuideSectionOrder.length])} />
+        </>
       )}
 
       {activeTab === "arena-guide" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, screenHeight - contentY - 26)}
-          title="ATLAS DES ARÈNES" detail="Biomes, ressources, dangers et météo connus." />
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={78}
+            title={mobileBiome.name} detail={mobileBiome.climate}
+            tone="paper"
+            lines={[
+              mobileBiome.description.slice(0, 48),
+              "RESSOURCES · " + mobileBiome.resources.slice(0, 2).map((resource) => resource.label).join(" / ").slice(0, 45),
+              "DANGERS · " + mobileBiome.hazards.slice(0, 2).map((hazard) => hazard.label).join(" / ").slice(0, 45)
+            ]} />
+          <CanvasButton x={10} y={contentY + 84} width={48} height={42} label="‹" compact variant="paper"
+            onPress={() => setMobileBiomeIndex((index) => index <= 0 ? BIOME_LIBRARY.length - 1 : index - 1)} />
+          <CanvasButton x={66} y={contentY + 84} width={48} height={42} label="›" compact variant="paper"
+            onPress={() => setMobileBiomeIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
+          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={42}
+            label="AUTRE ENVIRONNEMENT" compact variant="olive"
+            onPress={() => setMobileBiomeIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
+        </>
       )}
 
       {activeTab === "sponsors-guide" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, screenHeight - contentY - 26)}
-          title="REGISTRE DES SPONSORS" detail="Catalogue, prix, contributions et livraisons." />
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={78}
+            title={mobileSponsorGift.name}
+            detail={mobileSponsorGift.category + " · " + mobileSponsorGift.basePrice.toLocaleString("fr-FR") + " crédits"}
+            tone="paper"
+            lines={[mobileSponsorGift.description.slice(0, 52), "SOURCE · " + mobileSponsorGift.source.slice(0, 44)]} />
+          <CanvasButton x={10} y={contentY + 84} width={48} height={42} label="‹" compact variant="paper"
+            onPress={() => setMobileSponsorIndex((index) => index <= 0 ? SPONSOR_GIFTS.length - 1 : index - 1)} />
+          <CanvasButton x={66} y={contentY + 84} width={48} height={42} label="›" compact variant="paper"
+            onPress={() => setMobileSponsorIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
+          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={42}
+            label="CADEAU SUIVANT" compact variant="burgundy"
+            onPress={() => setMobileSponsorIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
+        </>
       )}
 
       <pixiText text={notice ? notice.slice(0, 56) : "PANEM PC · APPLICATION LOCALE"}
