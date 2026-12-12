@@ -40,6 +40,20 @@ try {
     const skipButton = page.locator(".panem-computer-screen-overlay .crt-skip-button");
     await skipButton.click();
 
+    const bootScreen = page.locator(".panem-computer-screen-overlay .panem-boot-sequence");
+    await bootScreen.waitFor({ state: "visible", timeout: 5000 });
+    const bootMetrics = await page.evaluate(() => {
+      const line = document.querySelector(".panem-boot-line");
+      const lines = document.querySelectorAll(".panem-boot-line");
+      return {
+        fontSize: line ? getComputedStyle(line).fontSize : "",
+        lineCount: lines.length
+      };
+    });
+    assert.equal(bootMetrics.lineCount, 6, "Les six lignes du démarrage doivent être présentes.");
+    assert.ok(parseFloat(bootMetrics.fontSize) >= 10,
+      "Le texte du démarrage doit rester lisible dans le CRT (taille constatée : " + bootMetrics.fontSize + ").");
+
     await page.locator(".panem-computer-screen-overlay .crt-phase-title .crt-title-screen").waitFor({
       state: "visible",
       timeout: 15000
@@ -110,6 +124,10 @@ try {
         height: buttonRect.height,
         imageWidth: imageRect?.width ?? 0,
         imageHeight: imageRect?.height ?? 0,
+        left: buttonRect.left,
+        top: buttonRect.top,
+        right: buttonRect.right,
+        bottom: buttonRect.bottom,
         naturalWidth: image?.naturalWidth ?? 0,
         naturalHeight: image?.naturalHeight ?? 0
       };
@@ -121,12 +139,10 @@ try {
       "Le logo doit charger une image réelle (avec repli local en cas d'échec distant).");
     assert.ok(logoMetrics.imageWidth > 0 && logoMetrics.imageHeight > 0,
       "L'image du logo doit avoir une surface visible.");
-
-    const bootFont = await page.evaluate(() => {
-      const line = document.querySelector(".panem-boot-line");
-      return line ? getComputedStyle(line).fontSize : "";
-    });
-    assert.ok(bootFont, "La taille de texte de démarrage doit être définie.");
+    assert.ok(logoMetrics.left >= screenBox.x - 2 && logoMetrics.top >= screenBox.y - 2 &&
+      logoMetrics.right <= screenBox.x + screenBox.width + 2 &&
+      logoMetrics.bottom <= screenBox.y + screenBox.height + 2,
+      "Le logo doit rester entièrement à l'intérieur de l'écran-titre.");
 
     await page.screenshot({
       path: artifactDir + "/panem-title-" + scenario.name + ".png",
