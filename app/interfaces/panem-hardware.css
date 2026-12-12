@@ -5714,3 +5714,36 @@ transition:none
   aspect-ratio: 4 / 3 !important;
   box-sizing: border-box !important;
 }
+
+
+/* Le sceau est accompagné d'une vraie commande lisible : l'action d'entrée n'est plus implicite. */
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image-button {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, .6cqw, 6px);
+  padding: clamp(5px, .8cqw, 9px) !important;
+  border-radius: 50%;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-image {
+  flex: 0 0 68%;
+  width: 68%;
+  height: 68%;
+  max-width: 68%;
+  max-height: 68%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-entry-label {
+  display: block;
+  max-width: 100%;
+  color: #f0d7a1;
+  font: 700 clamp(9px, 1.05cqw, 12px)/1.1 "Courier New", monospace;
+  letter-spacing: .14em;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0,0,0,.92);
+  white-space: nowrap;
+}
