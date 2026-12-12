@@ -5721,3 +5721,34 @@
     font-size: 5px;
   }
 }
+
+
+.panem-terminal-station .panem-command-archive-details {
+  margin-top: 6px;
+  padding: 5px;
+  border: 1px solid rgba(167,190,135,.25);
+  background: rgba(5,15,9,.42);
+}
+.panem-terminal-station .panem-command-archive-details > summary {
+  min-height: 34px;
+  padding: 8px 7px;
+  color: #e0d1a2;
+  cursor: pointer;
+  font: 700 7px "Courier New",monospace;
+  letter-spacing: .08em;
+}
+.panem-terminal-station .panem-command-archive-day {
+  margin-top: 7px;
+  border-top: 1px solid rgba(167,190,135,.24);
+}
+.panem-terminal-station .panem-command-archive-day > header {
+  padding: 5px;
+  color: #d3b579;
+  font: 700 8px "Courier New",monospace;
+  letter-spacing: .1em;
+}
+.panem-terminal-station .panem-command-archive-day > p {
+  margin: 3px 5px;
+  color: #d3ddc1;
+  font-size: 7px;
+}

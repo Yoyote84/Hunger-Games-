@@ -378,6 +378,26 @@ export function PanemMentorArchive({ archives, simulation }: { archives: Edition
             <small>CLÔTURÉE LE {new Date(entry.archivedAt).toLocaleString("fr-FR")} · {chronicle.days.length} JOUR(S)</small>
             <p>{chronicle.winnerName ? "Vainqueur : " + chronicle.winnerName : "Édition terminée sans vainqueur enregistré."}</p>
             <p>{chronicle.days.reduce((sum, day) => sum + day.events.length, 0)} événement(s) conservé(s) dans la chronique complète.</p>
+            <details className="panem-command-archive-details">
+              <summary>OUVRIR LA CHRONIQUE INTÉGRALE</summary>
+              {chronicle.days.map((day) => (
+                <section key={day.day} className="panem-command-archive-day">
+                  <header>JOUR {String(day.day).padStart(2, "0")}</header>
+                  {day.events.map((event) => (
+                    <article key={event.sequence} className="panem-command-event">
+                      <span className="panem-command-event-sequence">#{String(event.sequence).padStart(2, "0")}</span>
+                      <div><small>{event.phase.toUpperCase()} · {event.outcome.toUpperCase()}</small><strong>{event.title}</strong><p>{event.text}</p></div>
+                    </article>
+                  ))}
+                </section>
+              ))}
+              <section className="panem-command-archive-day">
+                <header>CLASSEMENT FINAL</header>
+                {chronicle.finalStandings.map((standing) => (
+                  <p key={standing.tributeId}>D{String(standing.district).padStart(2, "0")} · {standing.name} · {standing.alive ? "EN VIE À LA CLÔTURE" : "ÉLIMINÉ"} · {standing.kills} élimination(s)</p>
+                ))}
+              </section>
+            </details>
           </article>;
         })}
     </section>

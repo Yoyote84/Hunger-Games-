@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 const MENTOR_MODULES = [
-  { view: "observation", label: "OBSERV.", description: "Caméras et comportements publics" },
+  { view: "observation", label: "OBSERVATION", description: "Caméras et comportements publics" },
   { view: "health", label: "SANTÉ", description: "Blessures visibles à l'écran" },
   { view: "equipment", label: "ÉQUIPE", description: "Colis sponsor envoyés" },
   { view: "strategy", label: "STRATÉGIE", description: "Doctrine comportementale du district" },

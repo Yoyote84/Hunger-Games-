@@ -49,7 +49,7 @@ const gameMonitorChecks = [
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
-const mentorModuleLabels = ["OBSERV.", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉN.", "JOURNAL", "ARCH."];
+const mentorModuleLabels = ["OBSERVATION", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉN.", "JOURNAL", "ARCH."];
 if (!terminalShell.includes("8 MODULES") ||
     mentorModuleLabels.some(label => !terminalShell.includes('label: "' + label + '"')) ||
     !gameMonitor.includes('view === "observation"') ||
