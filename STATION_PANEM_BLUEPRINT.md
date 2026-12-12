@@ -1,0 +1,84 @@
+# Station Panem — architecture et inspirations
+
+## Intention
+
+La Station Panem est le poste matériel du mentor, pas un tableau de bord générique. Le joueur reste le mentor de son district et prend les décisions qui lui appartiennent. Les systèmes affichent des informations cohérentes avec leur source et leur niveau de confidentialité.
+
+## Matériel présent dès l'ouverture
+
+Le matériel est monté et raccordé dès l'écran initial. Il ne se crée pas à la demande et ne surgit pas en animation.
+
+- **Tube cathodique central 4:3** : système Panem, interface de partie et contenu des modules sélectionnés.
+- **Bandeau de station** : alimentation, bus E-08, rack sponsors, état du système.
+- **Console sponsors à huit voies** : huit canaux physiques toujours visibles ; sélection des colis, destinataires et transferts selon les règles de la partie.
+- **Rack E-08** : huit commandes physiques installées en permanence :
+  1. Observation — uniquement les faits publiquement retransmis.
+  2. Santé — état du tribut du mentor et informations disponibles au mentor.
+  3. Équipe — colis sponsor et équipement transmis.
+  4. Stratégie — doctrine facultative ; elle influe sur les probabilités sans imposer les gestes du tribut.
+  5. Arène — biome, météo, ressources et dangers.
+  6. Événements — bibliothèque et conditions d'événements.
+  7. Journal — chronologie réelle de l'édition.
+  8. Archives — éditions achevées et leur histoire.
+- **Base de commandes** : SON, VOL, TRIBUT, LIN et ALIMENTATION restent des commandes physiques permanentes.
+
+Les commandes E-08 sont utilisables dès le démarrage du poste. Sans édition active, elles ouvrent un écran de veille explicatif ; elles ne sont pas cachées ou désactivées en attendant le lancement d'une partie. Éteindre le PC désactive les commandes qui nécessitent son alimentation.
+
+## Règles d'interface
+
+- Aucun menu volant, popover ou panneau qui semble apparaître dans les airs pour représenter du matériel.
+- Le matériel a un emplacement, un châssis, des témoins, un bus et une liaison visible.
+- Les modules sélectionnés affichent leur contenu dans le tube central.
+- Les commandes existantes du PC Panem restent en place.
+- LIN reste exclusivement une messagerie Global (multijoueur) et District ; aucun journal, fil d'actualité ou faux mentor ne doit être ajouté à LIN.
+- En multijoueur, les mentors sont les joueurs humains présents. Aucun faux participant ou mentor simulé.
+- Le mentor ne commande que son district et ses tributs.
+- L'édition Mobile conserve son interface portrait distincte.
+
+## Extensions de jeu à privilégier
+
+Ces familles constituent le plan d'extension fonctionnel ; elles ne sont pas déclarées implémentées simplement parce qu'elles sont documentées.
+
+- **Registre des relations** : alliances, amitiés, rivalités, famille, confiance, dettes, trahisons et évolution des liens au fil des faits vécus.
+- **Dossier psychologique** : traits, habitudes, réactions au stress, mémoire des événements, limites et décisions cohérentes.
+- **Logistique du mentor** : inventaire complet, poids, piles, capacité individuelle, surcharge, équipement actif, provenance, colis et consommation uniquement sur ordre autorisé.
+- **Infirmerie** : blessures localisées, douleur, infection, fatigue, récupération, médicaments, besoins et conséquences différées.
+- **Météorologie** : évolution cohérente avec le biome, exposition, visibilité, ressources et risques.
+- **Bureau des sponsors** : réputation, intérêts, fonds, coût des colis, destinataire, délai de transmission, suivi de livraison et conséquences publiques.
+- **Atelier d'événements** : événements conditionnels, conditions cumulatives, exclusions, délais, conséquences, fréquence et validation.
+- **Chronique et archives** : événements, décisions du mentor, effets, blessures, changements de relations, inventaires, éliminations, vainqueur et état final.
+- **Dossier du district** : ressources, profil économique, culture, historique et conséquences propres au district.
+- **Régie des diffusions** : distinguer ce que les caméras voient, ce que le Capitole annonce et ce que le mentor sait réellement.
+
+Une carte tactique avec positions exactes des tributs n'est pas ajoutée à la Station : l'observation doit respecter ce que les caméras retransmettent. Les déplacements et contraintes spatiales, s'ils sont activés dans le moteur, doivent rester cohérents avec l'arène et les obstacles, sans inventer une localisation secrète dans un panneau public.
+
+## Simulation sans IA
+
+- Aucun LLM, aucune API d'IA, aucun service de génération externe à l'exécution.
+- Graine sauvegardée et reproductible ; flux pseudo-aléatoires séparés par domaine pour éviter qu'un tirage cosmétique change un événement de simulation.
+- Les événements sont choisis selon phase, biome, météo, état, besoins, blessures, traits, relations, historique et conditions.
+- Les textes sont des données structurées, pas des blocs rigides uniques : sujet, action, intention, perception, conséquence, réaction, transition et variantes sont assemblés avec des règles grammaticales.
+- Les fragments doivent porter des tags de contexte et être filtrés avant tirage. La variation ne doit jamais contredire les faits du journal.
+- Toute conséquence mécanique est appliquée par le moteur avant la mise en récit ; le texte décrit le résultat, il ne le décide pas.
+- Les éditions sauvegardent la graine, les curseurs, les événements choisis et les effets afin de permettre la relecture exacte.
+
+## Références de code et licences à respecter
+
+| Projet | Inspiration utile | Licence / décision |
+| --- | --- | --- |
+| [inkle/ink](https://github.com/inkle/ink) | Dialogues ramifiés, variables, nœuds narratifs | MIT ; candidat pour reprendre des idées ou des composants après audit de version |
+| [sogh/narrative-engine](https://github.com/sogh/narrative-engine) | Grammaires stochastiques, génération structurée et contexte | MIT annoncé par le dépôt ; auditer les fichiers avant copie |
+| [dialogic-godot/dialogic](https://github.com/dialogic-godot/dialogic) | Organisation des dialogues, timelines et tests | MIT ; architecture Godot, pas un ajout direct à React |
+| [JavierIslas/terrain-forge](https://github.com/JavierIslas/terrain-forge) | Étapes de génération procédurale et RNG séparé | AGPL-3.0 ; inspiration seulement tant que la compatibilité juridique n'est pas décidée |
+| [JavierIslas/hex-strategy-map-free](https://github.com/JavierIslas/hex-strategy-map-free) | Pathfinding, visibilité et logique sérialisable | Vérifier précisément la licence du code ciblé avant toute reprise |
+| [Cataclysm-DDA](https://github.com/CleverRaven/Cataclysm-DDA) | Besoins, blessures, inventaire, conditions, conséquences | CC BY-SA 3.0 ; toute reprise doit respecter attribution et partage à l'identique |
+| [OpenTTD](https://github.com/OpenTTD/OpenTTD) | Simulation déterministe, économie, sauvegardes et multijoueur | GPL-2.0 ; étude d'architecture seulement à ce stade |
+| [Twine](https://twinery.org/) | Structure de récits conditionnels | Outil de création ; les contenus et bibliothèques doivent garder leurs licences propres |
+| [OffGridComm](https://github.com/GeorgeCottrell/OffGridComm) | Messages asynchrones, BBS et réseau à faible bande passante | Licence à contrôler avant réutilisation |
+| [StationNet](https://github.com/thexant/StationNet) | Bibliothèques, bulletins et services d'une station | Licence à contrôler avant réutilisation |
+
+Aucun code externe n'est copié sans vérification de la licence du dépôt et des fichiers concernés, des dépendances transitives et des obligations d'attribution. Les inspirations d'architecture ne valent pas autorisation de copier.
+
+## État de cette livraison
+
+Cette livraison introduit la façade matérielle Station Panem, son bandeau permanent et l'accès aux huit modules E-08 dès le démarrage. Elle conserve le CRT, le rack sponsors, les commandes SON/VOL/TRIBUT/LIN/ALIMENTATION et les vues existantes. Les extensions fonctionnelles listées plus haut constituent le plan de développement, pas une affirmation de fonctionnalités déjà livrées.
