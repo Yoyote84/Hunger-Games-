@@ -2389,6 +2389,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     <div className={`hg-edition hg-edition--${edition}`}>
       <PanemTerminalShell
         activeChannel={activeTab}
+        stationMode={edition === "pc"}
         gameExperience={isGameExperience}
         gameHardwareEnabled={true}
         soundEnabled={gameSoundEnabled}
@@ -2404,7 +2405,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         mentorExpansion={edition === "pc" ? (
           <PanemMentorExpansion
             activeView={gameMonitorView}
-            disabled={!computerPoweredOn || !isGameExperience}
+            disabled={!computerPoweredOn}
             onSelect={setGameMonitorView}
           />
         ) : undefined}
