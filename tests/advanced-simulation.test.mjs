@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect } from "../lib/narrative.ts";
-import { getContextualNarrativeVariants } from "../lib/narrative-library.ts";
+import { EVENT_LIBRARY, startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect } from "../lib/narrative.ts";
+import { NARRATIVE_SCENE_LIBRARY, getContextualNarrativeVariants } from "../lib/narrative-library.ts";
 import { mulberry32 } from "../lib/random.ts";
 import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds } from "../lib/tribute-state.ts";
 import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
@@ -391,4 +391,52 @@ test("les archives intégrales conservent les variations de confiance et de tens
   const chronicle = buildEditionChronicle(restored.completedEditions[0].simulation);
   const archivedEvent = chronicle.days[0].events.find((entry) => entry.sequence === 2);
   assert.deepEqual(archivedEvent.relationshipChange, relationshipChange);
+});
+
+
+test("la bibliothèque contextuelle couvre les scènes et reste entièrement préécrite", () => {
+  const eventIds = new Set(EVENT_LIBRARY.map((event) => event.id));
+  const sceneIds = Object.keys(NARRATIVE_SCENE_LIBRARY);
+  const orphanScenes = sceneIds.filter((id) => !eventIds.has(id));
+  const variantCount = Object.values(NARRATIVE_SCENE_LIBRARY)
+    .reduce((sum, variants) => sum + variants.length, 0);
+  assert.deepEqual(orphanScenes, [], "chaque banque de texte doit correspondre à un événement réel");
+  assert.ok(sceneIds.length >= 50, "la bibliothèque doit couvrir au moins cinquante familles de scènes");
+  assert.ok(variantCount >= 200, "la bibliothèque doit offrir plus de deux cents formulations écrites à l'avance");
+});
+
+test("changer la formulation d'une scène ne décale pas les tirages mécaniques", () => {
+  const tributes = makeTributes();
+  const originalVariants = NARRATIVE_SCENE_LIBRARY.day_shared_fire;
+  const date = new Date("2026-12-11T12:00:00.000Z");
+  let matched = false;
+  try {
+    for (let seed = 1; seed <= 1200 && !matched; seed += 1) {
+      const initial = startSimulation(tributes, date, undefined, true, {
+        origin: "solo", mentorDistrict: 1, seed
+      });
+      const prepared = { ...initial, phase: "jour", day: 1, phaseEventCount: 0 };
+      const baseline = advanceSimulation(prepared, tributes, undefined, new Date(date.getTime() + 1000));
+      if (baseline.events.at(-1)?.definitionId !== "day_shared_fire") continue;
+
+      NARRATIVE_SCENE_LIBRARY.day_shared_fire = [{ text: "FORMULATION-ISOLEE", weight: 1 }];
+      const changed = advanceSimulation(prepared, tributes, undefined, new Date(date.getTime() + 1000));
+      NARRATIVE_SCENE_LIBRARY.day_shared_fire = originalVariants;
+
+      const expectedEvent = baseline.events.at(-1);
+      const changedEvent = changed.events.at(-1);
+      assert.equal(changedEvent.definitionId, expectedEvent.definitionId);
+      assert.equal(changedEvent.outcome, expectedEvent.outcome);
+      assert.equal(changedEvent.text, "FORMULATION-ISOLEE");
+      assert.notEqual(changedEvent.text, expectedEvent.text);
+      assert.equal(changed.randomCursor, baseline.randomCursor);
+      assert.deepEqual(changed.roster, baseline.roster);
+      assert.deepEqual(changed.alliances, baseline.alliances);
+      assert.deepEqual(changed.relationshipDynamics, baseline.relationshipDynamics);
+      matched = true;
+    }
+  } finally {
+    NARRATIVE_SCENE_LIBRARY.day_shared_fire = originalVariants;
+  }
+  assert.ok(matched, "une graine doit permettre de vérifier une scène partagée réelle");
 });
