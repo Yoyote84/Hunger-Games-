@@ -1205,20 +1205,92 @@ function WorkspaceScene({
 
               {activeTab === "foundation" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={120} title="ARCHIVES NATIONALES" detail={(game.completedEditions?.length ?? 0) + " édition(s) conservée(s)"} />
-                  <CanvasButton x={18} y={248} width={contentWidth - 36} height={72} label="CONSULTER LES COMMÉMORATIONS" variant="burgundy" onPress={() => onNavigate("memorial")} />
+                  {selectedDesktopArchive ? (
+                    <>
+                      <Panel x={18} y={108} width={contentWidth - 36} height={84}
+                        title={selectedDesktopArchive.simulation.arena.arenaName}
+                        detail={"VAINQUEUR · " + desktopArchiveWinner + " · " + desktopArchiveEvents.length + " FAITS"} />
+                      {visibleDesktopArchiveEvent ? (
+                        <Panel x={18} y={205} width={contentWidth - 36} height={175}
+                          title={"JOUR " + visibleDesktopArchiveEvent.day + " · " + visibleDesktopArchiveEvent.title}
+                          detail={visibleDesktopArchiveEvent.phase.toUpperCase()}
+                          lines={[visibleDesktopArchiveEvent.text, ...(visibleDesktopArchiveEvent.consequences ?? [])]} />
+                      ) : (
+                        <Panel x={18} y={205} width={contentWidth - 36} height={120}
+                          title="CHRONIQUE VIDE" detail="Aucun fait n'a été consigné dans cette édition." />
+                      )}
+                      <CanvasButton x={18} y={395} width={150} height={42} label="RETOUR AUX ARCHIVES"
+                        compact variant="paper" onPress={() => { setDesktopArchiveId(null); setDesktopArchiveEventPage(0); }} />
+                      {desktopArchiveEventPageCount > 1 && (
+                        <>
+                          <CanvasButton x={188} y={395} width={(contentWidth - 224) / 2} height={42}
+                            label="FAIT PRÉCÉDENT" compact variant="olive"
+                            onPress={() => setDesktopArchiveEventPage((page) => Math.max(0, page - 1))} />
+                          <CanvasButton x={198 + (contentWidth - 224) / 2} y={395} width={(contentWidth - 224) / 2} height={42}
+                            label="FAIT SUIVANT" compact variant="burgundy"
+                            onPress={() => setDesktopArchiveEventPage((page) => Math.min(desktopArchiveEventPageCount - 1, page + 1))} />
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <Panel x={18} y={108} width={contentWidth - 36} height={75}
+                        title="ARCHIVES DES ÉDITIONS"
+                        detail={archiveEntries.length + " édition(s) complète(s) conservée(s)"} />
+                      {visibleArchiveEntries.map((entry, index) => {
+                        const simulationSnapshot = entry.simulation;
+                        const winner = simulationSnapshot.participantTributes.find((tribute) => tribute.id === simulationSnapshot.winnerTributeId)?.name ?? "Vainqueur inconnu";
+                        return (
+                          <CanvasButton key={entry.id} x={18} y={196 + index * 72}
+                            width={contentWidth - 36} height={60}
+                            label={simulationSnapshot.arena.arenaName || "ÉDITION ARCHIVÉE"}
+                            detail={"JOUR " + simulationSnapshot.day + " · " + simulationSnapshot.arena.biomeName + " · VAINQUEUR · " + winner}
+                            compact variant="paper"
+                            onPress={() => { setDesktopArchiveId(entry.id); setDesktopArchiveEventPage(0); }} />
+                        );
+                      })}
+                      {archiveEntries.length === 0 && (
+                        <Panel x={18} y={205} width={contentWidth - 36} height={120}
+                          title="AUCUNE ÉDITION ARCHIVÉE" detail="Les éditions terminées apparaîtront ici." />
+                      )}
+                      {desktopArchivePageCount > 1 && (
+                        <>
+                          <CanvasButton x={18} y={435} width={(contentWidth - 46) / 2} height={30}
+                            label="PRÉCÉDENT" compact variant="olive"
+                            onPress={() => setDesktopArchivePage((page) => Math.max(0, page - 1))} />
+                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={435} width={(contentWidth - 46) / 2} height={30}
+                            label="SUIVANT" compact variant="olive"
+                            onPress={() => setDesktopArchivePage((page) => Math.min(desktopArchivePageCount - 1, page + 1))} />
+                        </>
+                      )}
+                    </>
+                  )}
                 </>
               )}
 
               {activeTab === "memorial" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
-                  {game.memorial.slice(-4).reverse().map((record, index) => (
-                    <Panel key={record.id} x={18} y={222 + index * 70} width={contentWidth - 36} height={60}
+                  <pixiText text={memorialEntries.length + " histoire(s) conservée(s) · PAGE " + (desktopMemorialPage + 1) + "/" + desktopMemorialPageCount}
+                    x={18} y={104} style={{ fontFamily: "Courier New", fontSize: 13, fill: palette.mutedInk }} />
+                  {visibleDesktopMemorials.map((record, index) => (
+                    <Panel key={record.id} x={18} y={130 + index * 61} width={contentWidth - 36} height={53}
                       title={record.tribute.name}
-                      detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day}
-                    />
+                      detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day + " · " + record.eventTitle} />
                   ))}
+                  {memorialEntries.length === 0 && (
+                    <Panel x={18} y={150} width={contentWidth - 36} height={120}
+                      title="AUCUNE COMMÉMORATION" detail="Les récits individuels apparaîtront ici." />
+                  )}
+                  {desktopMemorialPageCount > 1 && (
+                    <>
+                      <CanvasButton x={18} y={440} width={(contentWidth - 46) / 2} height={30}
+                        label="PRÉCÉDENT" compact variant="olive"
+                        onPress={() => setDesktopMemorialPage((page) => Math.max(0, page - 1))} />
+                      <CanvasButton x={28 + (contentWidth - 46) / 2} y={440} width={(contentWidth - 46) / 2} height={30}
+                        label="SUIVANT" compact variant="olive"
+                        onPress={() => setDesktopMemorialPage((page) => Math.min(desktopMemorialPageCount - 1, page + 1))} />
+                    </>
+                  )}
                 </>
               )}
 
@@ -1235,17 +1307,48 @@ function WorkspaceScene({
 
               {activeTab === "district-guide" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={132} title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")} detail="DOSSIER DOCUMENTAIRE" lines={["Activités, ressources, spécialités et histoire du district.", "Les renseignements non confirmés sont signalés comme tels."]} />
-                  <CanvasButton x={18} y={260} width={contentWidth - 36} height={68} label="OUVRIR LE REGISTRE DES TRIBUTS" onPress={() => onNavigate("tributes")} />
+                  <Panel x={18} y={108} width={contentWidth - 36} height={245}
+                    title={districtInfo?.title ?? ("DISTRICT " + selectedDistrict)}
+                    detail={districtGuideTitle}
+                    lines={districtGuideLines.slice(0, 5)} />
+                  <CanvasButton x={18} y={375} width={(contentWidth - 46) / 2} height={48}
+                    label="SECTION PRÉCÉDENTE" compact variant="olive"
+                    onPress={() => setDistrictGuideSection(DISTRICT_GUIDE_SECTIONS[(districtGuideSectionIndex - 1 + DISTRICT_GUIDE_SECTIONS.length) % DISTRICT_GUIDE_SECTIONS.length].id)} />
+                  <CanvasButton x={28 + (contentWidth - 46) / 2} y={375} width={(contentWidth - 46) / 2} height={48}
+                    label="SECTION SUIVANTE" compact variant="burgundy"
+                    onPress={() => setDistrictGuideSection(DISTRICT_GUIDE_SECTIONS[(districtGuideSectionIndex + 1) % DISTRICT_GUIDE_SECTIONS.length].id)} />
+                  <CanvasButton x={18} y={435} width={contentWidth - 36} height={30}
+                    label="OUVRIR LES DOSSIERS DU DISTRICT" compact variant="paper"
+                    onPress={() => onNavigate("tributes")} />
                 </>
               )}
 
               {activeTab === "arena-guide" && (
-                <Panel x={18} y={108} width={contentWidth - 36} height={145} title="ATLAS DES ARÈNES" detail="Environnements, ressources naturelles, dangers et météo." lines={["L'information décrit l'environnement général, pas la position exacte d'un tribut.", "Les observations individuelles apparaissent uniquement lorsqu'elles sont transmises."]} />
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={245}
+                    title={selectedBiome.name} detail={selectedBiome.climate} lines={biomeLines} />
+                  <CanvasButton x={18} y={375} width={(contentWidth - 46) / 2} height={48}
+                    label="BIOME PRÉCÉDENT" compact variant="olive"
+                    onPress={() => setArenaGuideIndex((index) => (index - 1 + BIOME_LIBRARY.length) % BIOME_LIBRARY.length)} />
+                  <CanvasButton x={28 + (contentWidth - 46) / 2} y={375} width={(contentWidth - 46) / 2} height={48}
+                    label="BIOME SUIVANT" compact variant="burgundy"
+                    onPress={() => setArenaGuideIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
+                </>
               )}
 
               {activeTab === "sponsors-guide" && (
-                <Panel x={18} y={108} width={contentWidth - 36} height={145} title="REGISTRE DES SPONSORS" detail="Catalogue, prix, contributions et livraisons officielles." lines={["Le mentor choisit un soutien dans les limites de ses fonds.", "Seuls les colis expédiés sont consignés comme livraisons."]} />
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={245}
+                    title={selectedSponsorGift.name}
+                    detail={"CATÉGORIE · " + selectedSponsorGift.category + " · PRIX · " + selectedSponsorGift.basePrice.toLocaleString("fr-FR") + " CRÉDITS"}
+                    lines={sponsorLines} />
+                  <CanvasButton x={18} y={375} width={(contentWidth - 46) / 2} height={48}
+                    label="OBJET PRÉCÉDENT" compact variant="olive"
+                    onPress={() => setSponsorGuideIndex((index) => (index - 1 + SPONSOR_GIFTS.length) % SPONSOR_GIFTS.length)} />
+                  <CanvasButton x={28 + (contentWidth - 46) / 2} y={375} width={(contentWidth - 46) / 2} height={48}
+                    label="OBJET SUIVANT" compact variant="burgundy"
+                    onPress={() => setSponsorGuideIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
+                </>
               )}
 
               {activeTab === "creative-records" && (
