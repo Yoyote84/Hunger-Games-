@@ -154,16 +154,24 @@ try {
         right: buttonRect.right,
         bottom: buttonRect.bottom,
         naturalWidth: image?.naturalWidth ?? 0,
-        naturalHeight: image?.naturalHeight ?? 0
+        naturalHeight: image?.naturalHeight ?? 0,
+        currentSrc: image?.currentSrc ?? "",
+        imageObjectFit: image ? getComputedStyle(image).objectFit : ""
       };
     });
     assert.equal(logoMetrics.position, "absolute", "Le bouton-logo doit être positionné dans l'écran.");
     assert.ok(Math.abs(logoMetrics.width - logoMetrics.height) < 2,
       "Le bouton-logo doit rester carré et ne pas être écrasé.");
-    assert.ok(logoMetrics.naturalWidth > 0 && logoMetrics.naturalHeight > 0,
-      "Le logo doit charger une image réelle (avec repli local en cas d'échec distant).");
+    assert.ok(logoMetrics.currentSrc.endsWith("/icons/panem-512.png"),
+      "L'écran-titre doit utiliser l'emblème Panem local, sans dépendance distante.");
+    assert.equal(logoMetrics.naturalWidth, 512, "L'emblème local doit être chargé en 512 px de large.");
+    assert.equal(logoMetrics.naturalHeight, 512, "L'emblème local doit être chargé en 512 px de haut.");
     assert.ok(logoMetrics.imageWidth > 0 && logoMetrics.imageHeight > 0,
       "L'image du logo doit avoir une surface visible.");
+    assert.ok(Math.abs(logoMetrics.imageWidth - logoMetrics.imageHeight) < 2,
+      "Le fichier emblème doit rester carré dans son bouton.");
+    assert.equal(logoMetrics.imageObjectFit, "contain",
+      "Le sceau ne doit pas être déformé à l'intérieur du bouton.");
     assert.ok(logoMetrics.left >= screenBox.x - 2 && logoMetrics.top >= screenBox.y - 2 &&
       logoMetrics.right <= screenBox.x + screenBox.width + 2 &&
       logoMetrics.bottom <= screenBox.y + screenBox.height + 2,
