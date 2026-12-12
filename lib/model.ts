@@ -1,4 +1,5 @@
 import { normalizeCustomEvents } from "./custom-events.ts";
+import { normalizeRelationshipDynamics } from "./relationships.ts";
 import { getItemProfile } from "./tribute-state.ts";
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
@@ -109,7 +110,12 @@ export interface CustomEventConditions {
   minDay?: number; maxDay?: number; minLiving?: number; maxLiving?: number;
   biomeIds?: ArenaBiomeId[]; weatherIds?: ArenaWeatherId[];
   requiresWounded?: boolean; requiresAlliance?: boolean; requiresRivalry?: boolean;
-  minHunger?: number; minThirst?: number; minFatigue?: number; maxHealth?: number;
+  minHunger?: number; maxHunger?: number;
+  minThirst?: number; maxThirst?: number;
+  minFatigue?: number; maxFatigue?: number;
+  minHealth?: number; maxHealth?: number;
+  minMorale?: number; maxMorale?: number;
+  minExposure?: number; maxExposure?: number;
   requiredTraits?: string[]; excludedTraits?: string[]; requiredItems?: string[];
 }
 export interface CustomSimulationEvent {
@@ -117,6 +123,8 @@ export interface CustomSimulationEvent {
   effect: "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource";
   template: string; actorStat?: StatKey; targetRequired?: boolean;
   resourceId?: string; resourceLabel?: string; conditions?: CustomEventConditions;
+  relationshipEffect?: RelationshipEffect;
+  relationshipCondition?: RelationshipCondition;
 }
 export type SimulationOutcome = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau_sponsor";
 
@@ -217,6 +225,7 @@ export interface SimulationEventLog {
   sponsorName?: string;
   createdAt: string;
   consequences?: string[];
+  relationshipChange?: RelationshipChange;
 }
 
 export type MentorStrategyId = "equilibree" | "prudente" | "discrete" | "diplomate" | "opportuniste" | "offensive";
@@ -241,6 +250,7 @@ export interface SimulationState {
   sponsorship: SponsorCampaignState;
   sponsorPresentation?: SponsorPresentationState;
   alliances: SimulationAlliance[];
+  relationshipDynamics?: RelationshipDynamics[];
   events: SimulationEventLog[];
   winnerTributeId: string | null;
   randomSeed?: number;
@@ -803,6 +813,21 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     participantIds: Array.isArray(entry.participantIds) ? entry.participantIds.filter((id): id is string => typeof id === "string" && knownIds.has(id)) : [],
     outcome: (["neutre", "elimination", "alliance", "blessure", "soin", "ressource", "cadeau_sponsor"] as const).includes(entry.outcome) ? entry.outcome : "neutre",
     ...(Array.isArray(entry.consequences) ? { consequences: entry.consequences.filter((item): item is string => typeof item === "string").slice(0, 20).map((item) => item.slice(0, 240)) } : {}),
+    ...(entry.relationshipChange && typeof entry.relationshipChange === "object" &&
+      Array.isArray(entry.relationshipChange.memberIds) && entry.relationshipChange.memberIds.length === 2 &&
+      entry.relationshipChange.memberIds.every((id) => typeof id === "string" && knownIds.has(id)) &&
+      entry.relationshipChange.memberIds[0] !== entry.relationshipChange.memberIds[1] &&
+      ["confiance", "solidarite", "trahison", "agression", "reconciliation"].includes(String(entry.relationshipChange.effect))
+      ? { relationshipChange: {
+          memberIds: [...entry.relationshipChange.memberIds].sort() as [string, string],
+          effect: entry.relationshipChange.effect as RelationshipEffect,
+          trustBefore: clampNeedValue(entry.relationshipChange.trustBefore, 0) * (Number.isFinite(entry.relationshipChange.trustBefore) ? 1 : 0),
+          trustAfter: clampNeedValue(entry.relationshipChange.trustAfter, 0) * (Number.isFinite(entry.relationshipChange.trustAfter) ? 1 : 0),
+          tensionBefore: clampNeedValue(entry.relationshipChange.tensionBefore, 0),
+          tensionAfter: clampNeedValue(entry.relationshipChange.tensionAfter, 0),
+          familiarityBefore: clampNeedValue(entry.relationshipChange.familiarityBefore, 0),
+          familiarityAfter: clampNeedValue(entry.relationshipChange.familiarityAfter, 0)
+        } } : {}),
     ...(typeof entry.eliminatedTributeId === "string" && knownIds.has(entry.eliminatedTributeId) ? { eliminatedTributeId: entry.eliminatedTributeId } : {}),
     ...(typeof entry.resourceId === "string" ? { resourceId: entry.resourceId.slice(0, 80) } : {}),
     ...(typeof entry.hazardId === "string" ? { hazardId: entry.hazardId.slice(0, 80) } : {}),
@@ -968,6 +993,7 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     sponsorship,
     ...(sponsorPresentation ? { sponsorPresentation } : {}),
     alliances,
+    relationshipDynamics: normalizeRelationshipDynamics(raw.relationshipDynamics, participantTributes),
     events,
     winnerTributeId,
     randomSeed: Number.isFinite(raw.randomSeed) ? Number(raw.randomSeed) >>> 0 : 1,
