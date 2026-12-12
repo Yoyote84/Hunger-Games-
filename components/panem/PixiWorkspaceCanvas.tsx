@@ -751,10 +751,24 @@ function WorkspaceScene({
 
               {activeTab === "dashboard" && (
                 <>
-                  <CanvasButton x={18} y={108} width={contentWidth - 36} height={76} label="SOLO" detail="Une édition personnelle sur cet ordinateur." variant="olive" onPress={() => onSwitchMode("solo")} />
-                  <CanvasButton x={18} y={196} width={contentWidth - 36} height={76} label="MULTIJOUEUR" detail="Rejoindre une salle avec les autres mentors." variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
-                  <CanvasButton x={18} y={284} width={contentWidth - 36} height={76} label="CRÉATIF" detail="Composer une édition avec vos propres personnages." variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
-                  <CanvasButton x={18} y={372} width={contentWidth - 36} height={76} label="COMMÉMORATION" detail="Consulter les histoires des éditions précédentes." variant="paper" onPress={() => onNavigate("memorial")} />
+                  <CanvasButton x={18} y={108} width={(contentWidth - 58) / 3} height={78}
+                    label="SOLO" detail="Partie locale." variant="olive" onPress={() => onSwitchMode("solo")} />
+                  <CanvasButton x={28 + (contentWidth - 58) / 3} y={108} width={(contentWidth - 58) / 3} height={78}
+                    label="MULTI" detail="Mentors humains." variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
+                  <CanvasButton x={38 + 2 * (contentWidth - 58) / 3} y={108} width={(contentWidth - 58) / 3} height={78}
+                    label="CRÉATIF" detail="Votre édition." variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
+                  <CanvasButton x={18} y={198} width={(contentWidth - 58) / 3} height={78}
+                    label="RÈGLES" detail="Consignes officielles." compact variant="paper" onPress={() => onNavigate("rules")} />
+                  <CanvasButton x={28 + (contentWidth - 58) / 3} y={198} width={(contentWidth - 58) / 3} height={78}
+                    label="ARCHIVES" detail="Éditions conservées." compact variant="paper" onPress={() => onNavigate("foundation")} />
+                  <CanvasButton x={38 + 2 * (contentWidth - 58) / 3} y={198} width={(contentWidth - 58) / 3} height={78}
+                    label="MÉMOIRE" detail="Dossiers individuels." compact variant="paper" onPress={() => onNavigate("memorial")} />
+                  <CanvasButton x={18} y={288} width={(contentWidth - 58) / 3} height={72}
+                    label="DISTRICTS" detail="Encyclopédie." compact variant="olive" onPress={() => onNavigate("district-guide")} />
+                  <CanvasButton x={28 + (contentWidth - 58) / 3} y={288} width={(contentWidth - 58) / 3} height={72}
+                    label="ARÈNES" detail="Atlas des milieux." compact variant="olive" onPress={() => onNavigate("arena-guide")} />
+                  <CanvasButton x={38 + 2 * (contentWidth - 58) / 3} y={288} width={(contentWidth - 58) / 3} height={72}
+                    label="SPONSORS" detail="Catalogue." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
                 </>
               )}
 
