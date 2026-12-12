@@ -276,11 +276,11 @@ function MobileWorkspaceScene({
   const screenHeight = Math.max(210, height);
   const navGap = 5;
   const navX = 9;
-  const navWidth = Math.max(54, (screenWidth - navX * 2 - navGap * 3) / 4);
-  const navY = 64;
-  const titleY = 117;
-  const copyY = 140;
-  const contentY = Math.max(158, screenHeight * 0.64);
+  const navWidth = Math.max(44, (screenWidth - navX * 2 - navGap * 4) / 5);
+  const navY = 52;
+  const titleY = 102;
+  const copyY = 125;
+  const contentY = 150;
   const buttonWidth = screenWidth - 24;
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
@@ -292,9 +292,10 @@ function MobileWorkspaceScene({
 
   const mobileNav = [
     { label: "JEUX", tab: "dashboard" as WorkspaceTab },
-    { label: "TRIBUTS", tab: "tributes" as WorkspaceTab },
+    { label: "TRIB.", tab: "tributes" as WorkspaceTab },
     { label: "ARÈNE", tab: "simulation" as WorkspaceTab },
-    { label: "BUREAU", tab: "home" as WorkspaceTab }
+    { label: "CRÉA", tab: "creative" as WorkspaceTab },
+    { label: "PC", tab: "home" as WorkspaceTab }
   ];
 
   return (
