@@ -355,3 +355,40 @@ test("une reprise après changement météo conserve exactement le flux aléatoi
   };
   assert.deepEqual(play(true), play(false));
 });
+
+
+test("les archives intégrales conservent les variations de confiance et de tension", () => {
+  const tributes = makeTributes();
+  const started = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 777
+  });
+  const relationshipChange = {
+    memberIds: [tributes[0].id, tributes[1].id].sort(),
+    effect: "trahison",
+    trustBefore: 48,
+    trustAfter: 6,
+    tensionBefore: 5,
+    tensionAfter: 53,
+    familiarityBefore: 25,
+    familiarityAfter: 30
+  };
+  const event = {
+    ...started.events[0],
+    id: "archive-social-event",
+    sequence: 2,
+    title: "Une promesse brisée",
+    relationshipChange
+  };
+  const finished = {
+    ...started,
+    status: "finished",
+    phase: "terminee",
+    winnerTributeId: tributes[0].id,
+    events: [...started.events, event]
+  };
+  const archive = archiveCompletedEdition([], finished);
+  const restored = parseGame({ ...createInitialGame(), tributes, completedEditions: archive });
+  const chronicle = buildEditionChronicle(restored.completedEditions[0].simulation);
+  const archivedEvent = chronicle.days[0].events.find((entry) => entry.sequence === 2);
+  assert.deepEqual(archivedEvent.relationshipChange, relationshipChange);
+});
