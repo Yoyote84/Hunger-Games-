@@ -1057,51 +1057,88 @@ function WorkspaceScene({
             <pixiText
               text="BUREAU PERSONNEL"
               x={42}
-              y={103}
+              y={102}
               style={{ fontFamily: "Georgia", fontSize: 35, fontWeight: "bold", fill: palette.ink }}
             />
             <pixiText
-              text="Votre ordinateur. Vos programmes. Vos dossiers."
+              text="Vos applications, vos dossiers et vos archives."
               x={44}
               y={145}
-              style={{ fontFamily: "Georgia", fontSize: 19, fill: palette.mutedInk }}
+              style={{ fontFamily: "Georgia", fontSize: 18, fill: palette.mutedInk }}
             />
-            <pixiContainer x={44} y={198}>
-              <pixiGraphics draw={(g) => drawBox(g, 300, 240, palette.paperLight, palette.brass, 4)} />
-              <pixiGraphics draw={(g) => {
-                g.clear();
-                g.roundRect(28, 22, 86, 86, 6).fill({ color: palette.olive });
-                g.roundRect(34, 28, 74, 74, 3).stroke({ color: palette.brassLight, width: 2 });
-                g.circle(71, 65, 20).stroke({ color: palette.paper, width: 2 });
-                g.rect(48, 91, 48, 4).fill({ color: palette.brassLight });
-              }} />
-              <pixiText text="L'EXPIATION" x={132} y={30} style={{ fontFamily: "Georgia", fontSize: 24, fontWeight: "bold", fill: palette.ink }} />
-              <pixiText text="JEUX DE PANEM" x={132} y={62} style={{ fontFamily: "Courier New", fontSize: 14, fill: palette.burgundy }} />
-              <pixiText text="Programme installé" x={132} y={86} style={{ fontFamily: "Georgia", fontSize: 17, fill: palette.mutedInk }} />
-              <CanvasButton
-                x={28} y={148} width={244} height={66}
-                label="OUVRIR LE PROGRAMME"
-                onPress={onOpenProgram}
-                variant="burgundy"
-              />
-            </pixiContainer>
+            <pixiText
+              text="PROGRAMMES INSTALLÉS"
+              x={44}
+              y={177}
+              style={{ fontFamily: "Courier New", fontSize: 11, fontWeight: "bold", fill: palette.burgundy, letterSpacing: 1.2 }}
+            />
+            <CanvasButton
+              x={42} y={198} width={158} height={72}
+              label="L'EXPIATION" detail="Jeux et mentorat"
+              variant="burgundy" onPress={onOpenProgram}
+            />
+            <CanvasButton
+              x={211} y={198} width={158} height={72}
+              label="FICHES" detail={game.tributes.length + game.unassignedTributes.length + " dossier(s)"}
+              variant="paper" onPress={() => onNavigate("districts")}
+            />
+            <CanvasButton
+              x={380} y={198} width={158} height={72}
+              label="DISTRICTS" detail="Registre des 12 districts"
+              variant="olive" onPress={() => onNavigate("tributes")}
+            />
+            <CanvasButton
+              x={42} y={283} width={158} height={72}
+              label="ENCYCLOPÉDIE" detail="Histoire de Panem"
+              variant="paper" onPress={() => onNavigate("district-guide")}
+            />
+            <CanvasButton
+              x={211} y={283} width={158} height={72}
+              label="ATLAS DES ARÈNES" detail="Biomes et dangers"
+              variant="olive" onPress={() => onNavigate("arena-guide")}
+            />
+            <CanvasButton
+              x={380} y={283} width={158} height={72}
+              label="RÉSEAU" detail="Salle des mentors"
+              variant="burgundy" onPress={() => onNavigate("multiplayer")}
+            />
+            <CanvasButton
+              x={42} y={368} width={158} height={72}
+              label="ARCHIVES" detail={(game.completedEditions?.length ?? 0) + " édition(s)"}
+              variant="paper" onPress={() => onNavigate("foundation")}
+            />
+            <CanvasButton
+              x={211} y={368} width={158} height={72}
+              label="COMMÉMORATION" detail={game.memorial.length + " histoire(s)"}
+              variant="paper" onPress={() => onNavigate("memorial")}
+            />
+            <CanvasButton
+              x={380} y={368} width={158} height={72}
+              label="PRÉFÉRENCES" detail="Système et sauvegardes"
+              variant="olive" onPress={() => onNavigate("settings")}
+            />
+
             <Panel
-              x={388} y={198} width={360} height={240}
-              title="ÉTAT DE L'ORDINATEUR"
-              detail="PANEM · SYSTÈME PERSONNEL"
+              x={556} y={198} width={200} height={242}
+              title="ÉTAT DU POSTE"
+              detail="PANEM PC · LOCAL"
               tone="olive"
               lines={[
-                "Périphériques et commandes disponibles.",
-                "Sons du programme : réglables.",
-                "Dossiers et sauvegardes : locaux.",
-                mobile ? "Édition Android · mode portrait." : "Édition PC · vitre 4:3."
+                "Programme : installé",
+                "Tributs : " + game.tributes.length,
+                "Réserve : " + game.unassignedTributes.length,
+                "Atelier : " + game.creativeTributes.length,
+                "Archives : " + (game.completedEditions?.length ?? 0)
               ]}
             />
-            <CanvasButton x={44} y={477} width={170} height={62} label="AIDE" onPress={() => onNavigate("rules")} variant="paper" />
-            <CanvasButton x={232} y={477} width={170} height={62} label="ARCHIVES" onPress={() => onNavigate("foundation")} variant="paper" />
-            <CanvasButton x={420} y={477} width={170} height={62} label="PRÉFÉRENCES" onPress={() => onNavigate("settings")} variant="paper" />
+            <Panel
+              x={42} y={458} width={714} height={78}
+              title="ESPACE PERSONNEL"
+              detail="Les dossiers et préférences sont conservés sur cet appareil."
+              lines={["Ouvrez une application depuis le bureau. Vos éditions restent indépendantes des autres mentors."]}
+            />
           </>
-        ) : (
+        
           <>
             {!mobile ? (
               <>
