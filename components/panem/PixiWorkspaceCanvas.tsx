@@ -267,21 +267,21 @@ function Background({ width, height }: { width: number; height: number }) {
 }
 
 function MobileWorkspaceScene({
-  edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
+  width, height, activeTab, game, gameMode, selectedDistrict, notice,
   paused, canControlSimulation, onNavigate, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
   onEditTribute, onAdvance, onTogglePause, onResetCreative
 }: Props & { width: number; height: number }) {
-  const width = Math.max(280, (arguments[0] as Props & { width: number }).width);
-  const height = Math.max(210, (arguments[0] as Props & { height: number }).height);
+  const screenWidth = Math.max(280, width);
+  const screenHeight = Math.max(210, height);
   const navGap = 5;
   const navX = 9;
-  const navWidth = Math.max(54, (width - navX * 2 - navGap * 3) / 4);
+  const navWidth = Math.max(54, (screenWidth - navX * 2 - navGap * 3) / 4);
   const navY = 64;
   const titleY = 117;
   const copyY = 140;
-  const contentY = Math.max(158, height * 0.64);
-  const buttonWidth = width - 24;
+  const contentY = Math.max(158, screenHeight * 0.64);
+  const buttonWidth = screenWidth - 24;
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
   const eliminated = (simulation?.roster.length ?? 0) - living;
@@ -299,7 +299,7 @@ function MobileWorkspaceScene({
 
   return (
     <pixiContainer>
-      <Background width={width} height={height} />
+      <Background width={screenWidth} height={screenHeight} />
       <pixiText
         text={activeTab === "home" ? "PANEM PC · BUREAU PERSONNEL" : "PANEM PC  /  L'EXPIATION"}
         x={10}
@@ -523,7 +523,7 @@ function MobileWorkspaceScene({
       )}
 
       <pixiText text={notice ? notice.slice(0, 56) : "PANEM PC · APPLICATION LOCALE"}
-        x={10} y={height - 15}
+        x={10} y={screenHeight - 15}
         style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
     </pixiContainer>
   );
@@ -532,7 +532,7 @@ function MobileWorkspaceScene({
 function WorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
   paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
-  onOpenArena, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
+  onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
   onTogglePause, onResetCreative
 }: Props) {
   const { app } = useApplication();
@@ -583,6 +583,21 @@ function WorkspaceScene({
   const contentY = mobile ? 164 : 92;
   const contentWidth = mobile ? W - 36 : W - 210;
   const contentHeight = mobile ? H - 190 : H - 122;
+
+  if (mobile) {
+    return (
+      <MobileWorkspaceScene
+        {...{
+          edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
+          paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
+          onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
+          onEditTribute, onAdvance, onTogglePause, onResetCreative
+        }}
+        width={viewport.width}
+        height={viewport.height}
+      />
+    );
+  }
 
   return (
     <pixiContainer x={offsetX} y={offsetY} scale={scale}>
