@@ -4,7 +4,7 @@ import "@pixi/layout";
 import "@pixi/layout/react";
 import "pixi.js/accessibility";
 
-import { Application, extend } from "@pixi/react";
+import { Application, extend, useApplication } from "@pixi/react";
 import { LayoutContainer } from "@pixi/layout/components";
 import {
   Container,
@@ -15,7 +15,6 @@ import {
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState
 } from "react";
@@ -296,7 +295,6 @@ function WorkspaceScene({
   const mobile = edition === "mobile";
 
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
-  const participants = simulation?.participantTributes ?? [];
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
   const eliminated = (simulation?.roster.length ?? 0) - living;
   const events = simulation?.events.slice(-5).reverse() ?? [];
@@ -530,6 +528,10 @@ function WorkspaceScene({
                       <CanvasButton x={28 + (contentWidth - 46) / 2} y={360} width={(contentWidth - 46) / 2} height={72} label={paused ? "REPRENDRE" : "PAUSE"} onPress={onTogglePause} variant="olive" />
                       <pixiText text={mentorDistrict === null ? "DISTRICT MENTOR : NON ASSOCIÉ" : "VOTRE DISTRICT : " + String(mentorDistrict).padStart(2, "0")} x={18} y={454} style={{ fontFamily: "Courier New", fontSize: 16, fill: palette.ink }} />
                       <pixiText text="Seuls les faits publics et les observations transmises sont affichés." x={18} y={480} style={{ fontFamily: "Georgia", fontSize: 15, fill: palette.mutedInk }} />
+                      <CanvasButton x={18} y={518} width={148} height={48} label="RETOUR" compact variant="paper" onPress={onBack} />
+                      {activeTab === "creative-simulation" && simulation.status === "finished" ? (
+                        <CanvasButton x={177} y={518} width={contentWidth - 195} height={48} label="EFFACER L'ÉDITION" compact variant="burgundy" onPress={onResetCreative} />
+                      ) : null}
                     </>
                   )}
                 </>
