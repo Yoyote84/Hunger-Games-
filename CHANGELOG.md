@@ -1,3 +1,17 @@
+## 12 décembre 2026 — Migration du moteur d'interface vers PixiJS
+
+- Ajout de PixiJS 8, @pixi/react et @pixi/layout pour dessiner les rubriques de L'Expiation dans un Canvas WebGL.
+- Remplacement du rendu HTML principal des pages par des scènes PixiJS : bureau personnel, modes, règlement, tributs, dossiers, guides districts/arènes/sponsors, atelier créatif, édition en cours, archives, commémoration et préférences.
+- Création d'une composition Android portrait distincte de la scène PC 4:3, avec navigation compacte et sélection des fiches par commandes précédent/suivant.
+- Conservation de React DOM pour les formulaires, recadrage des portraits, salle multijoueur et séquences de préparation/compte à rebours qui nécessitent les contrôles natifs.
+- Panem est explicitement présenté comme ordinateur personnel ; l'identité Capitol rétro 1970–1989 appartient à l'application L'Expiation.
+- Suppression de la feuille générale d'anciennes pages et retrait des imports des feuilles historiques non utilisées. Les feuilles restantes concernent la base technique, le matériel Panem, les périphériques conservés et les fenêtres React du nouveau moteur.
+- Les guides utilisent les données existantes de l'encyclopédie des districts, de la bibliothèque de biomes et du catalogue de sponsors.
+- Les préférences du moteur sont reliées aux états réels de progression automatique, d'intervalle et de météo.
+- Aucun HUD physiologique artificiel ajouté. Les données affichées à l'écran de partie sont limitées aux transmissions et observations connues du mentor.
+- Les vidéos, sons, animations, séquences de démarrage/verrouillage et le compte à rebours sont conservés.
+- CI : vérification PixiJS, TypeScript, tests du moteur et build Next.js. Les validations tactiles visuelles sur appareil PC/Android restent à effectuer avant de déclarer l'interface finalisée.
+
 ## 12 décembre 2026 — Station Panem · refonte matérielle
 
 - Nouvelle identité de la Station Panem : écran CRT central, console sponsors physique et rack mentor E-08, façades métal, ivoire technique, laiton et rouge Capitol.
