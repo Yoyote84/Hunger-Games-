@@ -6,7 +6,8 @@
   inset: 0;
   z-index: 20;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-items: start;
   min-width: 0;
   min-height: 0;
   overflow: auto;
@@ -384,7 +385,6 @@
 .panem-dossier-submit span { margin-left: 12px; }
 
 @container panem-dossier (max-width: 760px) {
-  .panem-dossier-backdrop { align-items: start; padding: 5px; }
   .panem-dossier-window { width: 100%; max-height: none; min-height: 100%; }
   .panem-dossier-titlebar { gap: 8px; min-height: 55px; padding: 7px 9px; }
   .panem-dossier-window-mark { flex-basis: 31px; width: 31px; height: 31px; }
