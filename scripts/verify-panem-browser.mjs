@@ -23,6 +23,24 @@ try {
     await page.goto(baseUrl + "/pc", { waitUntil: "domcontentloaded", timeout: 30000 });
     await page.locator(".panem-terminal-station").waitFor({ state: "visible", timeout: 30000 });
 
+    const expansionGrid = page.locator(".panem-mentor-expansion-modules");
+    await expansionGrid.waitFor({ state: "visible", timeout: 10000 });
+    const moduleGridMetrics = await expansionGrid.evaluate(grid => {
+      const cards = Array.from(grid.querySelectorAll(".panem-mentor-expansion-module"));
+      const titles = cards.map(card => card.querySelector(".panem-mentor-expansion-copy strong"));
+      return {
+        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length,
+        cardCount: cards.length,
+        minCardWidth: cards.length ? Math.min(...cards.map(card => card.getBoundingClientRect().width)) : 0,
+        visibleTitles: titles.every(title => title && title.getBoundingClientRect().width > 0 && title.getBoundingClientRect().height > 0)
+      };
+    });
+    assert.equal(moduleGridMetrics.cardCount, 8, "Les huit modules de mentor doivent être présents.");
+    assert.equal(moduleGridMetrics.columns, 2, "Les modules doivent rester sur deux colonnes lisibles sur PC.");
+    assert.ok(moduleGridMetrics.minCardWidth >= 75,
+      "Les cartes des modules ne doivent pas être écrasées (largeur minimale constatée : " + moduleGridMetrics.minCardWidth.toFixed(1) + "px).");
+    assert.equal(moduleGridMetrics.visibleTitles, true, "Les titres des huit modules doivent garder une surface visible.");
+
     const powerSwitch = page.locator(".panem-computer-control--power");
     await powerSwitch.waitFor({ state: "visible", timeout: 15000 });
     await powerSwitch.click();
