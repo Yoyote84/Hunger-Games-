@@ -42,17 +42,33 @@ try {
 
     const bootScreen = page.locator(".panem-computer-screen-overlay .panem-boot-sequence");
     await bootScreen.waitFor({ state: "visible", timeout: 5000 });
+    await page.waitForFunction(() => {
+      const lines = Array.from(document.querySelectorAll(".panem-boot-line"));
+      return lines.length === 6 && lines.every(line => Number(getComputedStyle(line).opacity) >= 0.95);
+    }, null, { timeout: 5000 });
+
     const bootMetrics = await page.evaluate(() => {
       const line = document.querySelector(".panem-boot-line");
-      const lines = document.querySelectorAll(".panem-boot-line");
+      const lines = Array.from(document.querySelectorAll(".panem-boot-line"));
+      const textRows = Array.from(document.querySelectorAll(".panem-boot-line span"));
       return {
         fontSize: line ? getComputedStyle(line).fontSize : "",
-        lineCount: lines.length
+        lineCount: lines.length,
+        heading: document.querySelector(".panem-boot-heading strong")?.textContent?.trim() ?? "",
+        allLinesVisible: lines.every(row => Number(getComputedStyle(row).opacity) >= 0.95),
+        textRowsFit: textRows.every(row => row.scrollWidth <= row.clientWidth + 1)
       };
     });
     assert.equal(bootMetrics.lineCount, 6, "Les six lignes du démarrage doivent être présentes.");
+    assert.equal(bootMetrics.heading, "DÉMARRAGE DU SYSTÈME", "L'intitulé de démarrage doit être visible.");
+    assert.equal(bootMetrics.allLinesVisible, true, "Les six lignes doivent être entièrement apparues avant la fin du démarrage.");
+    assert.equal(bootMetrics.textRowsFit, true, "Aucune ligne du démarrage ne doit être tronquée.");
     assert.ok(parseFloat(bootMetrics.fontSize) >= 14,
       "Le texte du démarrage doit rester lisible dans le CRT (taille constatée : " + bootMetrics.fontSize + ").");
+    await page.screenshot({
+      path: artifactDir + "/panem-boot-" + scenario.name + ".png",
+      fullPage: false
+    });
 
     await page.locator(".panem-computer-screen-overlay .crt-phase-title .crt-title-screen").waitFor({
       state: "visible",
@@ -64,6 +80,7 @@ try {
     const title = page.locator(".crt-title-identity h1");
     const logoButton = page.locator(".crt-entry-image-button");
     const logo = page.locator(".crt-entry-image");
+    const entryLabel = page.locator(".crt-entry-label");
     const titleVideo = page.locator(".crt-title-video");
 
     assert.match((await title.innerText()).trim(), /EXPIATION/i, "Le titre de l'application doit être visible.");
@@ -176,7 +193,19 @@ try {
       logoMetrics.right <= screenBox.x + screenBox.width + 2 &&
       logoMetrics.bottom <= screenBox.y + screenBox.height + 2,
       "Le logo doit rester entièrement à l'intérieur de l'écran-titre.");
-
+    await entryLabel.waitFor({ state: "visible", timeout: 5000 });
+    assert.equal((await entryLabel.innerText()).trim(), "ENTRER",
+      "Le bouton d'entrée doit afficher son libellé et ne pas être une image muette.");
+    const entryLabelMetrics = await entryLabel.evaluate(element => ({
+      width: element.getBoundingClientRect().width,
+      height: element.getBoundingClientRect().height,
+      fontSize: getComputedStyle(element).fontSize,
+      visible: element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0
+    }));
+    assert.equal(entryLabelMetrics.visible, true, "Le libellé ENTRER doit être visible.");
+    assert.ok(parseFloat(entryLabelMetrics.fontSize) >= 9,
+      "Le libellé ENTRER doit rester lisible.");
+    
     await page.screenshot({
       path: artifactDir + "/panem-title-" + scenario.name + ".png",
       fullPage: false
