@@ -1,64 +1,250 @@
 import { existsSync, readFileSync } from "node:fs";
+
 const errors = [];
 const read = (path) => {
-  if (!existsSync(path)) { errors.push("Fichier requis absent : " + path); return ""; }
+  if (!existsSync(path)) {
+    errors.push("Fichier requis absent : " + path);
+    return "";
+  }
   return readFileSync(path, "utf8");
 };
+const includes = (source, tokens, label) => {
+  for (const token of tokens) {
+    if (!source.includes(token)) errors.push(label + " : élément manquant " + token);
+  }
+};
+const excludes = (source, tokens, label) => {
+  for (const token of tokens) {
+    if (source.includes(token)) errors.push(label + " : ancien élément encore présent " + token);
+  }
+};
+
 const layout = read("app/layout.tsx");
+const packageJson = JSON.parse(read("package.json"));
 const page = read("components/HungerGamesApp.tsx");
+const canvas = read("components/panem/PixiWorkspaceCanvas.tsx");
+const workspace = read("components/panem/PanemPixiWorkspace.tsx");
+const shell = read("components/panem/PanemTerminalShell.tsx");
+const hardware = read("app/interfaces/panem-hardware.css");
+const peripheral = read("app/interfaces/panem-peripheral-ui.css");
+const overlays = read("app/interfaces/pixi-game-overlays.css");
+const pc = read("PC/pc.module.css");
+const mobile = read("Mobile/mobile.module.css");
 const multiplayer = read("components/MultiplayerPanel.tsx");
 const launch = read("components/panem/ArenaLaunchTerminal.tsx");
 const monitor = read("components/panem/PanemGameMonitor.tsx");
-const commandModules = read("components/panem/PanemCommandModules.tsx");
-const shell = read("components/panem/PanemTerminalShell.tsx");
-const globalStyles = read("app/globals.css");
-const hardware = read("app/interfaces/panem-hardware.css");
-const ui = read("app/interfaces/capitol-game-ui.css");
-const pc = read("PC/pc.module.css");
-const mobile = read("Mobile/mobile.module.css");
+const commands = read("components/panem/PanemCommandModules.tsx");
 const cropper = read("components/TributePortraitCropper.tsx");
 
-for (const path of ['./globals.css','./interfaces/panem-hardware.css','./interfaces/capitol-game-ui.css']) {
-  if (!layout.includes(path)) errors.push("Import canonique manquant : " + path);
+includes(layout, [
+  '"./globals.css"',
+  '"./interfaces/panem-hardware.css"',
+  '"./interfaces/panem-peripheral-ui.css"',
+  '"./interfaces/pixi-game-overlays.css"'
+], "Chargement de l'architecture graphique");
+
+excludes(layout, [
+  "capitol-game-ui.css",
+  "shared.css",
+  "archives.css",
+  "districts.css",
+  "tributes.css",
+  "network.css",
+  "settings.css",
+  "panem-television.css",
+  "panem-terminal.css",
+  "panem-terminal-game.css",
+  "panem-computer-hardware.css",
+  "solo-creative-memorial.css",
+  "arena.css",
+  "sponsor-hardware.css",
+  "panem-station-reimagined.css",
+  "game-interface-redesign.css"
+], "Import de feuilles d'interface historiques");
+
+if (existsSync("app/interfaces/capitol-game-ui.css")) {
+  errors.push("L'ancienne feuille générale capitol-game-ui.css doit être supprimée.");
 }
-for (const old of ['shared.css','archives.css','districts.css','tributes.css','network.css','settings.css','panem-television.css','panem-terminal.css','panem-terminal-game.css','panem-computer-hardware.css','solo-creative-memorial.css','arena.css','sponsor-hardware.css','panem-station-reimagined.css','game-interface-redesign.css']) {
-  if (layout.includes(old)) errors.push("Ancienne feuille toujours importée : " + old);
+
+includes(packageJson.dependencies ?? {}, [], "Dépendances");
+if (packageJson.dependencies?.["pixi.js"] !== "8.23.0") errors.push("PixiJS 8.23.0 n'est pas épinglé.");
+if (packageJson.dependencies?.["@pixi/react"] !== "8.0.5") errors.push("@pixi/react 8.0.5 n'est pas épinglé.");
+if (packageJson.dependencies?.["@pixi/layout"] !== "3.2.1") errors.push("@pixi/layout 3.2.1 n'est pas épinglé.");
+
+includes(workspace, [
+  'dynamic(() => import("./PixiWorkspaceCanvas")',
+  "ssr: false",
+  'data-interface-engine="pixijs"',
+  'className="panem-pixi-react-overlay"',
+  "overlay ?"
+], "Montage client PixiJS");
+
+includes(canvas, [
+  'from "@pixi/react"',
+  'from "@pixi/layout/components"',
+  '"pixi.js/accessibility"',
+  'preference="webgl"',
+  'resizeTo={hostRef}',
+  'node.on("pointertap", onTap)',
+  'node.accessible = true',
+  'node.accessibleType = "button"',
+  'activeTab === "home"',
+  'activeTab === "dashboard"',
+  'activeTab === "rules"',
+  'activeTab === "district-guide"',
+  'activeTab === "arena-guide"',
+  'activeTab === "sponsors-guide"',
+  'activeTab === "foundation"',
+  'activeTab === "tributes"',
+  'activeTab === "districts"',
+  'activeTab === "simulation" || activeTab === "creative-simulation"',
+  'activeTab === "multiplayer"',
+  'activeTab === "creative"',
+  'activeTab === "creative-records"',
+  'activeTab === "creative-arena"',
+  'activeTab === "memorial"',
+  'activeTab === "settings"'
+], "Scènes PixiJS");
+
+excludes(canvas, [
+  "health-bar",
+  "hunger-bar",
+  "thirst-bar",
+  "life-gauge",
+  "health-gauge",
+  "HP "
+], "Réalisme du point de vue mentor");
+
+includes(page, [
+  'import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";',
+  "<PanemPixiWorkspace",
+  "onOpenProgram={openHungerGamesProgram}",
+  "onSwitchMode={switchGameMode}",
+  "onCreateTribute={createTributeInDistrict}",
+  "onAddCreativeTribute={(district) => addCreativeTribute(district)}",
+  "onEditTribute={openEditor}",
+  "onAdvance={() => activeTab === " + '"creative-simulation"' + " ? advanceCreativeGame() : advanceGame()}",
+  "onResetCreative={resetCreativeSimulation}",
+  "activeTab === " + '"multiplayer"' + " && deviceStoragePrepared",
+  "activeTab === " + '"creative-arena"' + " && (",
+  "ArenaLaunchTerminalContents",
+  "MultiplayerPanel",
+  "TributePortraitCropper",
+  'data-game-form="tribute"',
+  "advanceSimulation",
+  "startSimulation",
+  "PanemTerminalShell",
+  "PanemMentorExpansion",
+  "SponsorHardwarePreparationRail"
+], "Connexion de l'interface au moteur et au matériel");
+
+excludes(page, [
+  'activeTab === "rules" && (',
+  'activeTab === "district-guide" && (',
+  'activeTab === "arena-guide" && (',
+  'activeTab === "sponsors-guide" && (',
+  'activeTab === "foundation" && (',
+  'activeTab === "districts" && (',
+  'activeTab === "simulation" && (',
+  'activeTab === "creative" && (',
+  'activeTab === "creative-records" && (',
+  'activeTab === "creative-arena" && (',
+  'activeTab === "creative-simulation" && (',
+  'activeTab === "memorial" && (',
+  'activeTab === "settings" && (',
+  "panem-reference-panel",
+  "archive-station",
+  "district-broadcast-station",
+  "reaping-broadcast-studio",
+  "solo-district-roster",
+  "arena-live-studio"
+], "Ancien rendu HTML des rubriques");
+
+includes(overlays, [
+  ".pixi-native-overlay",
+  ".pixi-native-overlay--multiplayer",
+  ".pixi-native-overlay--launch",
+  ".pixi-tribute-editor-backdrop",
+  ".editor-modal",
+  "min-height: 44px",
+  "touch-action",
+  "@media (max-width: 760px)"
+], "Fenêtres et saisies React au-dessus de PixiJS");
+
+includes(peripheral, [
+  ".panem-game-monitor-layer",
+  ".panem-game-monitor",
+  ".panem-command-view",
+  ".panem-live-chat-compose",
+  ".creative-mentor-selection",
+  ".arena-sponsor-presentation"
+], "Périphériques et séquences de préparation");
+
+excludes(peripheral, [
+  ".capitol-screen--welcome",
+  ".capitol-screen--rules",
+  ".archive-station",
+  ".panem-reference-panel",
+  ".reaping-broadcast-studio",
+  ".district-broadcast-station"
+], "Styles des anciennes pages générales");
+
+includes(shell, [
+  "panem-station-masthead",
+  "panem-computer-display",
+  "panem-computer-glass",
+  "panem-computer-base",
+  "panem-computer-controls",
+  "panem-power-switch-track",
+  "panem-mentor-expansion",
+  "panem-sponsor-hardware-rail",
+  "ORDINATEUR PERSONNEL",
+  "SYSTÈME LOCAL",
+  "PROPRIÉTÉ PERSONNELLE"
+], "Identité et commandes du PC personnel Panem");
+
+includes(hardware, [
+  ".panem-station-masthead",
+  ".panem-computer-display",
+  ".panem-computer-glass",
+  ".panem-computer-base",
+  ".panem-computer-controls",
+  ".panem-power-switch-track",
+  ".panem-computer-sidecar",
+  ".panem-sponsor-hardware-rail"
+], "Matériel physique conservé");
+
+if (!pc.includes("aspect-ratio: 4 / 3") || !pc.includes("--terminal-screen-height")) {
+  errors.push("La vitre CRT du PC doit conserver le ratio 4:3.");
 }
-for (const screen of ['welcome','mode-selection','rules','district-guide','arena-guide','sponsors-guide','archives','tribute-register','tribute-list','arena','creative-districts','creative-records','creative-launch','creative-live','memorial','settings']) {
-  if (!page.includes('capitol-screen--' + screen)) errors.push("Écran non refondu : " + screen);
+includes(mobile, [
+  "aspect-ratio:4/3",
+  "--terminal-screen-height",
+  "hg-mobile-orientation-lock",
+  "touch-action:manipulation",
+  "min-height:44px",
+  "overflow-y:auto"
+], "Adaptation Android portrait et tactile");
+
+includes(launch, ["creative-mentor-selection", "arena-sponsor-presentation"], "Sélection mentor et sponsors");
+includes(multiplayer, ["onMentorDistrict", "onSponsorsPrepared", "district_representative_vote"], "Contrats du multijoueur");
+includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
+includes(commands, ["panem-command-view"], "Commandes du mentor");
+includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+for (const token of [
+  'Intro_HungerGames',
+  'chooseIntroVideo',
+  'choosePcLockVideo',
+  'hunger-games-countdown.mp3',
+  'The_Hunger_Games_Canon.mp3'
+]) {
+  if (!page.includes(token) && !launch.includes(token)) errors.push("Vidéo ou son historique non préservé : " + token);
 }
-if (!multiplayer.includes('capitol-screen--multiplayer')) errors.push("Le Multijoueur n'a pas sa composition propre.");
-if (!launch.includes('creative-mentor-selection') || !launch.includes('arena-sponsor-presentation') ||
-    !ui.includes('.creative-mentor-selection') || !ui.includes('.arena-sponsor-presentation')) errors.push("Préparation du district mentor et présentation sponsors non stylées.");
-for (const token of ['.panem-reference-panel','.archive-station','.district-broadcast-station','.reaping-broadcast-studio','.arena-mentor-console','.multiplayer-content','.capitol-regie-studio','.editor-modal','.tribute-cropper-panel','.panem-game-monitor','.panem-command-view','.panem-live-chat']) {
-  if (!ui.includes(token)) errors.push("La nouvelle interface ne couvre pas " + token);
-}
-for (const obsolete of ['#123b73','#194984','#225b98','rgba(20,59,111','rgba(73,132,220']) {
-  if (ui.includes(obsolete) || globalStyles.includes(obsolete) || hardware.includes(obsolete)) errors.push("Palette bleue historique restante : " + obsolete);
-}
-for (const obsoleteSelector of ['.panem-program-content .panem-reference-panel','.panem-program-content .arena-mentor-console','.panem-program-content .multiplayer-content']) {
-  if (hardware.includes(obsoleteSelector)) errors.push("La feuille matérielle contient un style de rubrique : " + obsoleteSelector);
-}
-for (const token of ['.panem-station-masthead','.panem-computer-display','.panem-computer-glass','.panem-computer-base','.panem-computer-controls','.panem-power-switch-track','.panem-mentor-expansion','.panem-sponsor-hardware-rail','.panem-sponsor-mini-screen']) {
-  if (!hardware.includes(token)) errors.push("Élément du PC Panem non conservé : " + token);
-}
-if (!shell.includes('data-interface-version="capitol-2026"') || !shell.includes('panem-station-masthead') || !shell.includes('panem-computer-display')) errors.push("Coque matérielle Panem incomplète.");
-for (const token of ['hunger-games-countdown.mp3']) {
-  if (!launch.includes(token)) errors.push("Compte à rebours audio du jeu absent : " + token);
-}
-for (const token of ['The_Hunger_Games_Canon.mp3','chooseIntroVideo','choosePcLockVideo']) {
-  if (!page.includes(token)) errors.push("Média ou son de jeu non préservé : " + token);
-}
-if (!page.includes('ArenaBroadcast') || !page.includes('PanemGameMonitor') || !page.includes('advanceSimulation') || !page.includes('startSimulation') || !page.includes('MultiplayerPanel')) errors.push("Connexion vers le moteur, le mentor ou le multijoueur manquante.");
-if (!page.includes('data-game-form="tribute"') || !ui.includes('.editor-modal')) errors.push("Formulaire du tribut non intégré à la nouvelle identité.");
-if (!monitor.includes('panem-tribute-dossiers') || !commandModules.includes('panem-command-view')) errors.push("Modules du moniteur mentor absents.");
-if (!cropper.includes('handlePointerDown') || !cropper.includes('handlePointerMove') || !cropper.includes('onConfirm(canvas.toDataURL')) errors.push("Recadrage interactif du portrait absent.");
-if (!pc.includes('aspect-ratio: 4 / 3') || !pc.includes('--terminal-screen-height')) errors.push("La vitre CRT PC a perdu le ratio 4:3.");
-for (const token of ['aspect-ratio:4/3','--terminal-screen-height','hg-mobile-orientation-lock','touch-action:manipulation','min-height:44px','overflow-y:auto']) if (!mobile.includes(token)) errors.push("Adaptation tactile Android absente : " + token);
 
 if (errors.length) {
   for (const error of errors) process.stderr.write("ERREUR: " + error + "\n");
   process.exitCode = 1;
 } else {
-  process.stdout.write("Contrat de la nouvelle interface capitoline vérifié.\n");
+  process.stdout.write("Contrat PixiJS vérifié : pages HTML historiques retirées, écrans PixiJS branchés, PC Panem personnel et périphériques conservés.\n");
 }
