@@ -715,7 +715,10 @@ export function startSimulation(
   if (new Set(namedTributes.map((tribute) => tribute.id)).size !== namedTributes.length) throw new Error("Chaque tribut doit posséder un identifiant unique.");
 
   const timestamp = now.toISOString();
-  const seed = normalizeSeed(options.seed, Math.floor(safeRandom(random ?? Math.random) * 4294967296));
+  const fallbackSeed = options.seed === undefined
+    ? Math.floor(safeRandom(random ?? Math.random) * 4294967296)
+    : Number(options.seed);
+  const seed = normalizeSeed(options.seed, fallbackSeed);
   const stream = random ? null : mulberry32(seed);
   const rng = random ?? stream!.next;
   const origin = options.origin ?? "multijoueur";
@@ -1030,7 +1033,12 @@ export function advanceSimulation(
     const fundedState = nextState.origin === "multijoueur"
       ? nextState
       : applyDailySponsorFunding(nextState, tributes, nextState.day);
-    return { ...fundedState, arena: advanceArenaWeather(fundedState.arena, fundedState.day, rng) };
+    const advancedArena = advanceArenaWeather(fundedState.arena, fundedState.day, rng);
+    return {
+      ...fundedState,
+      arena: advancedArena,
+      randomCursor: stream?.cursor ?? fundedState.randomCursor ?? 0
+    };
   }
   return nextState;
 }
