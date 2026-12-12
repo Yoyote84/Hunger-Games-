@@ -294,6 +294,13 @@ includes(hardware, [
   "[data-powered-on=\"false\"] .panem-computer-glass::after"
 ], "Restitution permanente du tube cathodique analogique");
 includes(hardware, [
+  "Les intitulés et descriptions des huit modules restent intégralement lisibles",
+  ".panem-terminal-station.is-station-panem .panem-mentor-expansion-copy small",
+  "white-space: normal",
+  "overflow-wrap: anywhere",
+  "text-overflow: clip"
+], "Les libellés complets des modules sont renvoyés à la ligne, sans ellipses");
+includes(hardware, [
   "conserver deux colonnes lisibles au lieu de quatre colonnes écrasées",
   "@media (min-width: 901px) and (max-width: 1250px)",
   "grid-template-columns: repeat(2, minmax(0, 1fr)) !important",
