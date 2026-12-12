@@ -5238,3 +5238,201 @@ transition:none
  font-size:4px; 
 }
 }
+
+/*
+ * STATION PANEM — RESTITUTION DE L'IDENTITÉ CATHODIQUE
+ * La coque doit évoquer un ordinateur personnel analogique des années 70–80,
+ * et la vitre conserve ses effets CRT même après la séquence de démarrage.
+ * Ces styles ne modifient ni la grille, ni les dimensions 4:3, ni les commandes.
+ */
+.panem-terminal-station.is-station-panem {
+  --sp-screen: #071109;
+  --sp-ivory: #eee5cf;
+  --sp-muted: #766f5d;
+  --sp-brass: #a68a58;
+  --sp-brass-light: #d3b982;
+  --sp-case: #c9c0a9;
+  --sp-case-light: #e4dcc7;
+  --sp-case-dark: #766f5c;
+  color: #29291f;
+  border: 2px solid #756d58 !important;
+  border-radius: 14px !important;
+  background:
+    repeating-linear-gradient(0deg,rgba(60,53,39,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(145deg,#e1d8c2 0%,#bdb49d 58%,#8d846d 100%) !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.66),
+    inset 0 -14px 24px rgba(43,37,25,.22),
+    0 16px 38px rgba(0,0,0,.42) !important;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.panem-terminal-station.is-station-panem > .panem-station-masthead {
+  border: 1px solid #655d49;
+  border-top-color: #eee1c5;
+  color: #efe5ce;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,#555746 0%,#34382b 58%,#25291f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -4px 8px rgba(0,0,0,.38),
+    0 2px 5px rgba(45,37,24,.25);
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus > span,
+.panem-terminal-station.is-station-panem .panem-station-state {
+  border-color: #756b52;
+  color: #e9ddc3;
+  background: #292d22;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.72),0 1px 0 rgba(255,255,255,.12);
+}
+
+.panem-terminal-station.is-station-panem .panem-station-state small {
+  color: #c0b393;
+}
+
+.panem-terminal-station.is-station-panem > .panem-computer-display {
+  border: 1px solid #84795e;
+  border-bottom: 0;
+  background: linear-gradient(145deg,#d8cfb8 0%,#b8ae95 72%,#93896f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.72),
+    inset 0 -7px 12px rgba(54,44,28,.2);
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-bezel {
+  padding: clamp(9px,1.05vw,16px);
+  border: 2px solid #484638;
+  border-radius: 17px;
+  background: linear-gradient(145deg,#77735f 0%,#4c4a3b 24%,#302f25 78%,#6a6654 100%);
+  box-shadow:
+    inset 0 3px 4px rgba(255,255,255,.2),
+    inset 0 -9px 18px rgba(0,0,0,.62),
+    0 2px 0 #28271e;
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-glass {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 7px solid #171a11;
+  border-radius: 17px;
+  background: #071109;
+  box-shadow:
+    inset 0 0 0 1px rgba(194,216,158,.18),
+    inset 0 0 24px rgba(136,174,104,.09),
+    inset 0 0 48px rgba(0,0,0,.9),
+    0 0 0 1px #55533f;
+}
+
+/* Le contenu reste interactif ; ces deux couches simulent le masque et le verre du tube. */
+.panem-terminal-station.is-station-panem .panem-computer-viewport {
+  position: relative;
+  z-index: 1;
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-glass::before {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  border-radius: 9px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,.17) 0 1px,
+      rgba(0,0,0,0) 1px 3px
+    ),
+    radial-gradient(ellipse at center,transparent 53%,rgba(0,0,0,.34) 100%);
+  opacity: .76;
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-glass::after {
+  content: "";
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  border-radius: 9px;
+  pointer-events: none;
+  background:
+    linear-gradient(128deg,rgba(231,241,207,.12) 0%,rgba(231,241,207,.035) 15%,transparent 34%,transparent 78%,rgba(0,0,0,.13) 100%),
+    radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.2) 100%);
+  box-shadow: inset 0 0 34px rgba(0,0,0,.24);
+}
+
+/* L'écran reste complètement noir lorsque l'interrupteur est sur arrêt. */
+.panem-terminal-station.is-station-panem[data-powered-on="false"] .panem-computer-glass::after {
+  z-index: 12;
+  border-radius: 9px;
+  background: #010402;
+  box-shadow: none;
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-display-brand {
+  flex: 0 0 27px;
+  color: #665c45;
+  background: transparent;
+  font: 900 10px Georgia,serif;
+  letter-spacing: .22em;
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-display-brand img {
+  filter: grayscale(1) sepia(.48) contrast(.9);
+}
+
+.panem-terminal-station.is-station-panem > .panem-computer-sidecar {
+  border-color: #71674f;
+  color: #302d22;
+  background: linear-gradient(145deg,#d0c6ad,#a79a79 70%,#81765d);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.62),
+    inset 0 -7px 12px rgba(50,41,26,.28),
+    0 3px 8px rgba(0,0,0,.3);
+}
+
+.panem-terminal-station.is-station-panem > .panem-computer-base {
+  border: 1px solid #655f4c;
+  border-top: 2px solid #e6dcc5;
+  color: #343126;
+  background:
+    repeating-linear-gradient(0deg,rgba(52,47,35,.035) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,#d1c7af 0%,#b1a78e 62%,#8c826a 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.58),
+    inset 0 -6px 12px rgba(45,36,23,.18);
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control {
+  border: 1px solid #625b48;
+  border-top-color: #eee3ca;
+  color: #e9ddc2;
+  background: linear-gradient(180deg,#555443 0%,#353629 55%,#24271f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    inset 0 -3px 6px rgba(0,0,0,.5),
+    0 2px 0 #625b48;
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-volume {
+  border-color: #70664e;
+  color: #40382a;
+  background: linear-gradient(180deg,#e5dbc3,#b9ad91);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.38);
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-volume-step {
+  border-color: #6a624d;
+  color: #f0e5cd;
+  background: linear-gradient(180deg,#66624f,#34372b);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 #27281f;
+}
+
+/* L'introduction conserve son traitement propre ; l'écran de travail garde le sien après son départ. */
+.panem-terminal-station.is-station-panem .panem-computer-screen-overlay {
+  z-index: 30;
+}

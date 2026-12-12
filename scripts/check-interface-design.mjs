@@ -284,6 +284,16 @@ includes(hardware, [
   ".panem-sponsor-hardware-rail"
 ], "Matériel physique conservé");
 
+includes(hardware, [
+  "STATION PANEM — RESTITUTION DE L'IDENTITÉ CATHODIQUE",
+  "--sp-screen: #071109",
+  ".panem-computer-glass::before",
+  "repeating-linear-gradient(",
+  ".panem-computer-glass::after",
+  "radial-gradient(ellipse at center",
+  "[data-powered-on=\"false\"] .panem-computer-glass::after"
+], "Restitution permanente du tube cathodique analogique");
+
 if (!pc.includes("aspect-ratio: 4 / 3") || !pc.includes("--terminal-screen-height")) {
   errors.push("La vitre CRT du PC doit conserver le ratio 4:3.");
 }
