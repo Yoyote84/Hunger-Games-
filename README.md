@@ -55,9 +55,15 @@ Un dossier dédié explique comment personnaliser ou ajouter manuellement des é
 
 [Ouvrir le guide des modifications manuelles en français](./MODIFICATIONS_MANUELLES_FR/README.md)
 
-## Apparence
+## Architecture de l'interface
 
-L’interface utilise une identité fixe : l’ordinateur cathodique de Panem, avec boîtier beige-gris, écran sombre vert phosphore et accents bronze. Toutes les rubriques (archives, districts, tributs, arène, réseau et paramètres) conservent cette palette dans la même vitre CRT. La rubrique **Configuration** permet de régler les paramètres de partie et d’activer ou désactiver la vidéo d’ouverture. Les thèmes alternatifs et les couleurs personnalisées ne sont pas proposés afin de garder une direction artistique unique. La charte complète est définie dans [INTERFACE_DESIGN.md](./INTERFACE_DESIGN.md).
+**Panem PC est l'ordinateur personnel du propriétaire** : bureau local, boîtier beige-gris, écran CRT 4:3, commandes et extensions physiques. Il n'appartient pas au Capitole.
+
+**L'Expiation est l'application de jeu installée sur Panem.** Ses écrans adoptent une direction artistique Capitol rétro 1970–1989 — dossiers, papier, tampons, bois, laiton, vert olive, ivoire et bordeaux — sans esthétique futuriste, cyberpunk, néon ou hologramme.
+
+L'interface des rubriques est dessinée par PixiJS 8 avec React 19 et @pixi/layout. React DOM reste utilisé pour les formulaires accessibles, le recadrage des portraits, la salle multijoueur et certaines séquences interactives. Le PC conserve une composition 4:3 ; Android dispose d'une composition portrait tactile distincte. Le moteur de simulation, les sauvegardes, les médias et les commandes matérielles de Panem restent séparés de cette couche graphique.
+
+La charte complète est définie dans [INTERFACE_DESIGN.md](./INTERFACE_DESIGN.md) et [DESIGN-GUIDELINES-PANEM-PC.md](./DESIGN-GUIDELINES-PANEM-PC.md). Les jeux rétro et projets ouverts étudiés sont listés dans [GAME_UI_REDESIGN_REFERENCES.md](./GAME_UI_REDESIGN_REFERENCES.md).
 
 
 ## Étape 3 — Moteur narratif
