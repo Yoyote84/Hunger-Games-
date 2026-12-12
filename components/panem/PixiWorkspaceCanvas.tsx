@@ -152,6 +152,55 @@ function drawBox(
   });
 }
 
+function wrapCanvasRows(paragraphs: string[], maxChars: number, maxLines: number): string[] {
+  if (maxLines <= 0 || maxChars <= 0) return [];
+  const rows: string[] = [];
+  let truncated = false;
+
+  for (let paragraphIndex = 0; paragraphIndex < paragraphs.length; paragraphIndex += 1) {
+    const words = (paragraphs[paragraphIndex] ?? "").trim().split(/\\s+/).filter(Boolean);
+    let current = "";
+
+    for (const word of words) {
+      const characters = Array.from(word);
+      const chunks: string[] = [];
+      for (let offset = 0; offset < characters.length; offset += maxChars) {
+        chunks.push(characters.slice(offset, offset + maxChars).join(""));
+      }
+
+      for (const chunk of chunks) {
+        const candidate = current ? current + " " + chunk : chunk;
+        if (candidate.length <= maxChars) {
+          current = candidate;
+        } else {
+          if (current) rows.push(current);
+          current = chunk;
+        }
+
+        if (rows.length >= maxLines) {
+          truncated = true;
+          break;
+        }
+      }
+      if (truncated) break;
+    }
+
+    if (current && !truncated && rows.length < maxLines) rows.push(current);
+    if (truncated || rows.length >= maxLines && paragraphIndex < paragraphs.length - 1) {
+      truncated = true;
+      break;
+    }
+  }
+
+  if (truncated && rows.length) {
+    const last = rows[maxLines - 1] ?? rows[rows.length - 1];
+    const shortened = Array.from(last).slice(0, Math.max(1, maxChars - 1)).join("").trimEnd();
+    rows[Math.min(maxLines - 1, rows.length - 1)] = shortened + "…";
+  }
+
+  return rows.slice(0, maxLines);
+}
+
 function Panel({
   x, y, width, height, title, detail, lines = [], tone = "paper"
 }: {
@@ -161,6 +210,27 @@ function Panel({
   const fill = tone === "olive" ? palette.oliveRaised : tone === "burgundy" ? palette.burgundyDark : palette.paper;
   const text = tone === "paper" ? palette.ink : palette.paperLight;
   const muted = tone === "paper" ? palette.mutedInk : 0xd7c8a9;
+  const compact = height < 74;
+  const titleFontSize = Math.max(compact ? 10 : 12, Math.min(24, width * 0.06, height * 0.28));
+  const titleY = compact ? 7 : 12;
+  const titleCapacity = Math.max(5, Math.floor((width - 32) / (titleFontSize * 0.62)));
+  const titleRows = wrapCanvasRows([title], titleCapacity, height < 54 ? 1 : 2);
+  const titleHeight = Math.max(1, titleRows.length) * titleFontSize * 1.15;
+
+  const detailFontSize = Math.max(8, Math.min(12, width * 0.03));
+  const detailMaxLines = !detail || height < 40 ? 0 : height < 112 ? 1 : 2;
+  const detailCapacity = Math.max(8, Math.floor((width - 32) / (detailFontSize * 0.58)));
+  const detailRows = wrapCanvasRows(detail ? [detail] : [], detailCapacity, detailMaxLines);
+  const detailY = titleY + titleHeight + (compact ? 2 : 4);
+  const detailHeight = detailRows.length * detailFontSize * 1.2;
+
+  const bodyY = detailY + detailHeight + (detailRows.length ? 4 : 2);
+  const bodyFontSize = Math.max(9, Math.min(16, width * 0.027));
+  const bodyLineHeight = bodyFontSize * 1.28;
+  const bodyCapacity = Math.max(8, Math.floor((width - 32) / (bodyFontSize * 0.58)));
+  const bodyMaxLines = height < 100 ? 0 : Math.min(5, Math.max(0, Math.floor((height - bodyY - 8) / bodyLineHeight)));
+  const bodyRows = wrapCanvasRows(lines, bodyCapacity, bodyMaxLines);
+
   const draw = useCallback((g: Graphics) => {
     drawBox(g, width, height, fill, tone === "paper" ? palette.line : palette.brass, 3);
     g.rect(0, 0, width, 5).fill({ color: tone === "burgundy" ? palette.brassLight : palette.brass });
@@ -170,28 +240,43 @@ function Panel({
     <pixiContainer x={x} y={y}>
       <pixiGraphics draw={draw} />
       <pixiText
-        text={title}
+        text={titleRows.join("\\n")}
         x={16}
-        y={14}
-        style={{ fontFamily: "Georgia", fontSize: 24, fill: text, fontWeight: "bold" }}
+        y={titleY}
+        style={{
+          fontFamily: "Georgia",
+          fontSize: titleFontSize,
+          lineHeight: titleFontSize * 1.15,
+          fill: text,
+          fontWeight: "bold"
+        }}
       />
-      {detail ? (
+      {detailRows.length > 0 ? (
         <pixiText
-          text={detail}
+          text={detailRows.join("\\n")}
           x={16}
-          y={45}
-          style={{ fontFamily: "Courier New", fontSize: 14, fill: muted }}
+          y={detailY}
+          style={{
+            fontFamily: "Courier New",
+            fontSize: detailFontSize,
+            lineHeight: detailFontSize * 1.2,
+            fill: muted
+          }}
         />
       ) : null}
-      {lines.slice(0, 5).map((line, index) => (
+      {bodyRows.length > 0 ? (
         <pixiText
-          key={index}
-          text={line}
+          text={bodyRows.join("\\n")}
           x={16}
-          y={detail ? 75 + index * 25 : 52 + index * 25}
-          style={{ fontFamily: "Georgia", fontSize: 17, fill: text }}
+          y={bodyY}
+          style={{
+            fontFamily: "Georgia",
+            fontSize: bodyFontSize,
+            lineHeight: bodyLineHeight,
+            fill: text
+          }}
         />
-      ))}
+      ) : null}
     </pixiContainer>
   );
 }
@@ -212,6 +297,21 @@ function CanvasButton({
     : variant === "burgundy" ? palette.burgundy : palette.olive;
   const foreground = variant === "paper" ? palette.ink : palette.paperLight;
   const border = variant === "paper" ? palette.brass : palette.brassLight;
+
+  const labelFontSize = Math.max(8, Math.min(compact ? 15 : 17, (width - 20) / Math.max(1, Array.from(label).length * 0.62)));
+  const labelCapacity = Math.max(4, Math.floor((width - 20) / (labelFontSize * 0.62)));
+  const labelRows = wrapCanvasRows([label], labelCapacity, detail && height > 60 ? 1 : 2);
+  const labelLineHeight = labelFontSize * 1.2;
+  const labelY = detail ? 7 : Math.max(5, (height - labelRows.length * labelLineHeight) / 2);
+
+  const detailFontSize = detail
+    ? Math.max(8, Math.min(13, (width - 20) / Math.max(1, Array.from(detail).length * 0.55)))
+    : 0;
+  const detailCapacity = Math.max(8, Math.floor((width - 20) / Math.max(1, detailFontSize * 0.58)));
+  const detailRows = detail && height > 60
+    ? wrapCanvasRows([detail], detailCapacity, height > 82 ? 2 : 1)
+    : [];
+  const detailLineHeight = detailFontSize * 1.2;
 
   const draw = useCallback((g: Graphics) => {
     drawBox(g, width, height, background, border, 3);
@@ -239,22 +339,28 @@ function CanvasButton({
     <pixiContainer ref={ref} x={x} y={y} eventMode="static">
       <pixiGraphics draw={draw} />
       <pixiText
-        text={label}
-        x={compact ? 10 : 14}
-        y={detail ? 9 : Math.max(8, height / 2 - 12)}
+        text={labelRows.join("\\n")}
+        x={10}
+        y={labelY}
         style={{
           fontFamily: "Courier New",
-          fontSize: compact ? 15 : 17,
+          fontSize: labelFontSize,
+          lineHeight: labelLineHeight,
           fontWeight: "bold",
           fill: foreground
         }}
       />
-      {detail ? (
+      {detailRows.length > 0 ? (
         <pixiText
-          text={detail}
-          x={compact ? 10 : 14}
-          y={height > 56 ? 36 : 31}
-          style={{ fontFamily: "Georgia", fontSize: 15, fill: foreground }}
+          text={detailRows.join("\\n")}
+          x={10}
+          y={Math.max(30, height - detailRows.length * detailLineHeight - 6)}
+          style={{
+            fontFamily: "Georgia",
+            fontSize: detailFontSize,
+            lineHeight: detailLineHeight,
+            fill: foreground
+          }}
         />
       ) : null}
     </pixiContainer>
