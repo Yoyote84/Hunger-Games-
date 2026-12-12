@@ -390,6 +390,13 @@
   padding: 9px 10px;
 }
 
+.pixi-native-overlay button,
+.pixi-tribute-editor-backdrop button,
+.pixi-tribute-editor-backdrop input,
+.pixi-tribute-editor-backdrop select {
+  touch-action: manipulation;
+}
+
 .pixi-native-overlay :is(button,input,select,textarea):focus-visible {
   outline: 3px solid #77443b;
   outline-offset: 2px;
