@@ -1,5 +1,7 @@
 /* Dossier personnel Panem PC — formulaire natif, rétro et tactile. */
 .panem-dossier-backdrop {
+  container-name: panem-dossier;
+  container-type: inline-size;
   position: absolute;
   inset: 0;
   z-index: 20;
@@ -8,7 +10,7 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: clamp(7px, 2vw, 22px);
+  padding: clamp(5px, 1.8cqw, 18px);
   background: rgba(15, 18, 13, .78);
   color: #29291f;
   pointer-events: auto;
@@ -71,7 +73,7 @@
 .panem-dossier-title-copy strong {
   overflow: hidden;
   color: #fff4dc;
-  font-size: clamp(17px, 2.4vw, 23px);
+  font-size: clamp(16px, 2.8cqw, 23px);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -381,7 +383,7 @@
 .panem-dossier-submit:hover { background: #8d4a42; }
 .panem-dossier-submit span { margin-left: 12px; }
 
-@media (max-width: 760px) {
+@container panem-dossier (max-width: 760px) {
   .panem-dossier-backdrop { align-items: start; padding: 5px; }
   .panem-dossier-window { width: 100%; max-height: none; min-height: 100%; }
   .panem-dossier-titlebar { gap: 8px; min-height: 55px; padding: 7px 9px; }
@@ -412,6 +414,21 @@
   .panem-dossier-footer-actions { width: 100%; }
   .panem-dossier-footer-actions > * { flex: 1 1 0; min-width: 0; }
   .panem-dossier-submit { min-width: 0; }
+  .panem-dossier-window { font-size: 13px; }
   .panem-dossier-relation-add { display: grid; grid-template-columns: 1fr 1fr; }
   .panem-dossier-relation-add button { grid-column: 1 / -1; }
+}
+
+
+@container panem-dossier (max-width: 420px) {
+  .panem-dossier-titlebar { min-height: 48px; }
+  .panem-dossier-title-copy span { font-size: 8px; }
+  .panem-dossier-title-copy strong { font-size: 16px; }
+  .panem-dossier-main { padding-inline: 8px; }
+  .panem-dossier-fields { grid-template-columns: minmax(0,1fr); }
+  .panem-dossier-field--wide { grid-column: auto; }
+  .panem-dossier-id-card { grid-template-columns: auto minmax(0,1fr); }
+  .panem-dossier-footer-actions { flex-wrap: wrap; }
+  .panem-dossier-footer-actions > * { flex: 1 1 44%; }
+  .panem-dossier-submit { flex-basis: 100%; }
 }
