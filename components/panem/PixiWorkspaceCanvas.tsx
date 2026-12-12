@@ -602,19 +602,29 @@ function MobileWorkspaceScene({
               <Panel x={10} y={contentY} width={buttonWidth} height={52}
                 title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
                 detail={"JOUR " + simulation.day + " · " + simulation.phase.toUpperCase() + " · " + living + " EN JEU · " + eliminated + " ÉLIMINATION(S)"} />
-              <Panel x={10} y={contentY + 57} width={buttonWidth} height={compactViewport ? 31 : 43}
-                title={lastEvent?.title ?? "AUCUNE TRANSMISSION"}
-                detail={lastEvent ? ("JOUR " + lastEvent.day + " · " + lastEvent.text).slice(0, compactViewport ? 46 : 70) : "Le journal attend le premier événement."} />
-              <Panel x={10} y={contentY + (compactViewport ? 92 : 105)} width={buttonWidth} height={compactViewport ? 31 : 48}
-                title={mobileMentorTribute ? mobileMentorTribute.name : (mentorDistrict === null ? "DISTRICT MENTOR NON ASSOCIÉ" : "AUCUN TRIBUT DU DISTRICT")}
-                detail={mobileMentorTribute && mobileMentorState
-                  ? "DIST. " + String(mentorDistrict).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S) · " + ((mobileMentorState.inventory ?? []).length) + " OBJET(S)"
-                  : "Aucun dossier de mentorat n'est disponible."} />
+              {compactViewport ? (
+                <pixiText
+                  text={(lastEvent?.title ?? "AUCUNE TRANSMISSION") + " · " + (mobileMentorTribute?.name ?? "DISTRICT NON ASSOCIÉ") + (mobileMentorState ? " · " + mobileMentorState.condition.toUpperCase() : "")}
+                  x={12} y={contentY + 55}
+                  style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }}
+                />
+              ) : (
+                <>
+                  <Panel x={10} y={contentY + 57} width={buttonWidth} height={43}
+                    title={lastEvent?.title ?? "AUCUNE TRANSMISSION"}
+                    detail={lastEvent ? ("JOUR " + lastEvent.day + " · " + lastEvent.text).slice(0, 70) : "Le journal attend le premier événement."} />
+                  <Panel x={10} y={contentY + 105} width={buttonWidth} height={48}
+                    title={mobileMentorTribute ? mobileMentorTribute.name : (mentorDistrict === null ? "DISTRICT MENTOR NON ASSOCIÉ" : "AUCUN TRIBUT DU DISTRICT")}
+                    detail={mobileMentorTribute && mobileMentorState
+                      ? "DIST. " + String(mentorDistrict).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S) · " + ((mobileMentorState.inventory ?? []).length) + " OBJET(S)"
+                      : "Aucun dossier de mentorat n'est disponible."} />
+                </>
+              )}
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + (compactViewport ? 128 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 34 : 42}
+                  <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 128 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 34 : 42}
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
@@ -673,24 +683,34 @@ function MobileWorkspaceScene({
               <Panel x={10} y={contentY} width={buttonWidth} height={52}
                 title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
                 detail={"JOUR " + simulation.day + " · " + living + " ENCORE EN JEU · " + eliminated + " ÉLIMINATION(S)"} />
-              <Panel x={10} y={contentY + 57} width={buttonWidth} height={compactViewport ? 31 : 43}
-                title={lastEvent?.title ?? "AUCUNE TRANSMISSION"}
-                detail={lastEvent ? ("JOUR " + lastEvent.day + " · " + lastEvent.text).slice(0, compactViewport ? 46 : 70) : "Journal de la partie créative."} />
-              <Panel x={10} y={contentY + (compactViewport ? 92 : 105)} width={buttonWidth} height={compactViewport ? 31 : 48}
-                title={mobileMentorTribute ? mobileMentorTribute.name : "DISTRICT MENTOR"}
-                detail={mobileMentorTribute && mobileMentorState
-                  ? "DIST. " + String(mobileMentorTribute.district).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S)"
-                  : "Le dossier du mentor apparaîtra ici."} />
+              {compactViewport ? (
+                <pixiText
+                  text={(lastEvent?.title ?? "AUCUNE TRANSMISSION") + " · " + (mobileMentorTribute?.name ?? "DISTRICT MENTOR")}
+                  x={12} y={contentY + 55}
+                  style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }}
+                />
+              ) : (
+                <>
+                  <Panel x={10} y={contentY + 57} width={buttonWidth} height={43}
+                    title={lastEvent?.title ?? "AUCUNE TRANSMISSION"}
+                    detail={lastEvent ? ("JOUR " + lastEvent.day + " · " + lastEvent.text).slice(0, 70) : "Journal de la partie créative."} />
+                  <Panel x={10} y={contentY + 105} width={buttonWidth} height={48}
+                    title={mobileMentorTribute ? mobileMentorTribute.name : "DISTRICT MENTOR"}
+                    detail={mobileMentorTribute && mobileMentorState
+                      ? "DIST. " + String(mobileMentorTribute.district).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S)"
+                      : "Le dossier du mentor apparaîtra ici."} />
+                </>
+              )}
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + (compactViewport ? 128 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 34 : 42}
+                  <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 128 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 34 : 42}
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
               {simulation.status === "finished" && (
-                <CanvasButton x={10} y={contentY + (compactViewport ? 128 : 158)} width={buttonWidth} height={compactViewport ? 34 : 42}
+                <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={buttonWidth} height={compactViewport ? 22 : 42}
                   label="EFFACER L'ÉDITION" compact variant="burgundy" onPress={onResetCreative} />
               )}
             </>
@@ -1381,7 +1401,7 @@ function WorkspaceScene({
                             detail="Aucun district mentor n'est renseigné pour ce profil." />
                         )}
                         {mentorDistrict !== null && mentorTributeRecords.length === 0 && (
-                          <Panel x={18} y={206} width={Math.max(205, contentWidth * 0.43)} height={94}
+                          <Panel x={18} y={202} width={Math.max(205, contentWidth * 0.43)} height={82}
                             title="AUCUN DOSSIER DANS CE DISTRICT"
                             detail="Aucun tribut de votre district n'est présent dans cette édition." />
                         )}
