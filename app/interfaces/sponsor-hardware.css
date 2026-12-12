@@ -5985,3 +5985,67 @@
     font-size: 4.5px;
   }
 }
+
+
+/* Rack E-08 : une vraie unité vissée au poste, avec liaison visible vers le châssis central. */
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion {
+  position: relative;
+  isolation: isolate;
+  border: 2px solid #625c4b;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(0deg, rgba(42,40,31,.045) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #c8c0aa 0%, #a9a28f 48%, #817d6e 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -12px 20px rgba(0,0,0,.2), 0 5px 14px rgba(0,0,0,.3);
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -20px;
+  top: 50%;
+  width: 20px;
+  height: 12px;
+  transform: translateY(-50%);
+  border: 2px solid #393d35;
+  border-right: 0;
+  background: linear-gradient(180deg, #8a8979, #45483e);
+  box-shadow: 0 2px 3px rgba(0,0,0,.25);
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-header {
+  border-bottom: 1px solid rgba(45,45,36,.4);
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-section {
+  border: 1px solid rgba(57,57,45,.28);
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(54,52,42,.08));
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-module {
+  border: 1px solid #67614f;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #d8d0bb, #aaa38f);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.18);
+  transition: background .14s ease, box-shadow .14s ease, transform .14s ease;
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-module:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e6ddc7, #bdb39b);
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-module.is-active {
+  border-color: #4b5c45;
+  background: linear-gradient(180deg, #d6dfc2, #9daa87);
+  box-shadow: inset 0 0 0 1px rgba(66,88,57,.35), 0 0 7px rgba(101,132,78,.28);
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-module strong {
+  color: #292f28;
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-module small {
+  color: #565846;
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-code {
+  color: #786d51;
+}
+.panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-footer {
+  border-top: 1px solid rgba(45,45,36,.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .panem-terminal-station.has-mentor-expansion .panem-mentor-expansion-module { transition: none; }
+}
