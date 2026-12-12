@@ -7,10 +7,13 @@ import "pixi.js/accessibility";
 import { Application, extend, useApplication } from "@pixi/react";
 import { LayoutContainer } from "@pixi/layout/components";
 import {
+  Assets,
   Container,
   Graphics,
   Rectangle,
-  Text
+  Sprite,
+  Text,
+  Texture
 } from "pixi.js";
 import {
   useCallback,
@@ -24,7 +27,7 @@ import { DISTRICT_ENCYCLOPEDIA } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { SPONSOR_GIFTS } from "@/lib/sponsorship";
 
-extend({ Container, Graphics, LayoutContainer, Text });
+extend({ Container, Graphics, LayoutContainer, Sprite, Text });
 
 type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
@@ -254,6 +257,63 @@ function CanvasButton({
           style={{ fontFamily: "Georgia", fontSize: 15, fill: foreground }}
         />
       ) : null}
+    </pixiContainer>
+  );
+}
+
+function DistrictPoster({
+  district, x, y, width, height
+}: {
+  district: number; x: number; y: number; width: number; height: number;
+}) {
+  const [texture, setTexture] = useState<Texture | null>(null);
+  const url = "/media/panem/emblems/district-" + String(district).padStart(2, "0") + "-poster.jpg";
+
+  useEffect(() => {
+    let active = true;
+    setTexture(null);
+    Assets.load<Texture>(url).then((loaded) => {
+      if (active) setTexture(loaded);
+    }).catch(() => {
+      if (active) setTexture(null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [url]);
+
+  const draw = useCallback((g: Graphics) => {
+    drawBox(g, width, height, palette.paperDark, palette.brass, 2);
+    g.rect(4, 4, width - 8, height - 8).stroke({ color: palette.olive, width: 1 });
+  }, [height, width]);
+
+  return (
+    <pixiContainer x={x} y={y}>
+      <pixiGraphics draw={draw} />
+      {texture ? (
+        <pixiSprite
+          texture={texture}
+          x={5}
+          y={5}
+          width={Math.max(1, width - 10)}
+          height={Math.max(1, height - 10)}
+        />
+      ) : (
+        <>
+          <pixiGraphics draw={(g) => {
+            g.clear();
+            g.rect(7, 7, width - 14, height - 14).fill({ color: palette.olive });
+            g.circle(width / 2, height / 2, Math.min(width, height) * 0.22).stroke({ color: palette.brassLight, width: 2 });
+            g.circle(width / 2, height / 2, Math.min(width, height) * 0.14).stroke({ color: palette.paper, width: 1 });
+          }} />
+          <pixiText
+            text={String(district).padStart(2, "0")}
+            x={width / 2 - 12}
+            y={height / 2 - 11}
+            style={{ fontFamily: "Georgia", fontSize: Math.min(24, width * 0.22), fill: palette.paperLight, fontWeight: "bold" }}
+          />
+        </>
+      )}
     </pixiContainer>
   );
 }
