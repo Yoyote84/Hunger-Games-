@@ -145,8 +145,11 @@ if (!layout.includes("./interfaces/panem-station-reimagined.css") ||
     !stationReimaginedStyles.includes(".panem-home-console")) {
   errors.push("La nouvelle identité visuelle de la Station Panem doit être chargée.");
 }
-if (!page.includes('key?.startsWith("hunger-games-")') || !page.includes('if (edition === "pc")')) {
-  errors.push("Le démarrage PC doit purger les anciennes sauvegardes locales.");
+if (!page.includes('key?.startsWith("hunger-games-")') ||
+    !page.includes('const [deviceStoragePrepared] = useState(() =>') ||
+    !page.includes('if (edition === "pc" && typeof window !== "undefined")') ||
+    !page.includes("{deviceStoragePrepared && (")) {
+  errors.push("Le démarrage PC doit purger les anciennes sauvegardes locales avant le montage multijoueur.");
 }
 if (!workflow.includes("node scripts/check-interface-design.mjs")) {
   errors.push("Le contrôle anti-régression des interfaces n’est pas lancé par GitHub Actions.");
