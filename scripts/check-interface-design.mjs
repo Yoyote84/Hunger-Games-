@@ -294,6 +294,13 @@ includes(mobile, [
   "min-height:44px",
   "overflow-y:auto"
 ], "Adaptation Android portrait et tactile");
+const orientationBase = mobile.match(/\\.scope :global\\(\\.hg-mobile-orientation-lock\\) \\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
+if (!/display\\s*:\\s*none/.test(orientationBase)) {
+  errors.push("L'avertissement d'orientation doit être masqué par défaut en mode portrait.");
+}
+if (!/@media \\(orientation:landscape\\)\\s*\\{[\\s\\S]*?hg-mobile-orientation-lock[^}]*display:grid/.test(mobile)) {
+  errors.push("L'avertissement d'orientation doit apparaître uniquement en paysage.");
+}
 
 includes(launch, ["creative-mentor-selection", "arena-sponsor-presentation"], "Sélection mentor et sponsors");
 includes(multiplayer, ["onMentorDistrict", "onSponsorsPrepared", "district_representative_vote"], "Contrats du multijoueur");
