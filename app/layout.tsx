@@ -14,6 +14,8 @@ import "./interfaces/solo-creative-memorial.css";
 import "./interfaces/arena.css";
 import "./interfaces/sponsor-hardware.css";
 import "./interfaces/panem-station-reimagined.css";
+// Dernière couche de styles : ne cible que l'interface rendue dans la vitre.
+import "./interfaces/game-interface-redesign.css";
 
 export const metadata: Metadata = {
   title: "L’Expiation — Hunger Games Multiplayer",
