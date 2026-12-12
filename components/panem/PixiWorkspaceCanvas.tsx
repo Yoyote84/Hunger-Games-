@@ -898,6 +898,7 @@ function WorkspaceScene({
   const [desktopArchiveEventPage, setDesktopArchiveEventPage] = useState(0);
   const [desktopMemorialPage, setDesktopMemorialPage] = useState(0);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [selectedSimulationTributeId, setSelectedSimulationTributeId] = useState<string | null>(null);
 
   useEffect(() => {
     const resize = () => {
@@ -922,6 +923,18 @@ function WorkspaceScene({
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
   const eliminated = (simulation?.roster.length ?? 0) - living;
   const events = simulation?.events.slice(-5).reverse() ?? [];
+  const mentorTributeRecords = simulation
+    ? simulation.participantTributes
+        .filter((tribute) => mentorDistrict !== null && tribute.district === mentorDistrict)
+        .map((tribute) => ({
+          tribute,
+          state: simulation.roster.find((entry) => entry.tributeId === tribute.id)
+        }))
+        .filter((entry): entry is { tribute: (typeof simulation.participantTributes)[number]; state: NonNullable<typeof simulation.roster[number]> } => Boolean(entry.state))
+    : [];
+  const selectedMentorRecord = mentorTributeRecords.find((entry) => entry.tribute.id === selectedSimulationTributeId)
+    ?? mentorTributeRecords[0]
+    ?? null;
   const currentTitle = labels[activeTab] ?? "L'Expiation";
   const districtInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
   const selectedBiome = BIOME_LIBRARY[arenaGuideIndex % BIOME_LIBRARY.length];
@@ -1311,44 +1324,87 @@ function WorkspaceScene({
                 <>
                   {!simulation ? (
                     <>
-                      <Panel x={18} y={110} width={contentWidth - 36} height={140} title="AUCUNE ÉDITION EN COURS" detail="Préparez vos tributs avant le lancement." />
-                      <CanvasButton x={18} y={274} width={contentWidth - 36} height={76} label="PRÉPARER L'ARÈNE" detail="Choisir le format et lancer la présentation." variant="burgundy" onPress={onOpenArena} />
+                      <Panel x={18} y={110} width={contentWidth - 36} height={140}
+                        title="AUCUNE ÉDITION EN COURS"
+                        detail="Le poste est prêt. Les dossiers restent dans votre registre personnel."
+                        lines={["Sélectionnez le format de la prochaine édition, choisissez votre district mentor puis consultez la présentation des sponsors."]} />
+                      <CanvasButton x={18} y={274} width={contentWidth - 36} height={76}
+                        label="PRÉPARER L'ARÈNE" detail="Roster, district mentor et lancement."
+                        variant="burgundy" onPress={onOpenArena} />
                     </>
                   ) : (
                     <>
                       <Panel
-                        x={18} y={104} width={contentWidth - 36} height={92}
-                        title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
-                        detail={"JOUR " + simulation.day + " · " + simulation.phase.toUpperCase() + " · " + living + " ENCORE EN JEU · " + eliminated + " ÉLIMINATION(S)"}
+                        x={18} y={104} width={contentWidth - 36} height={70}
+                        title={simulation.status === "finished" ? "REGISTRE · ÉDITION TERMINÉE" : "REGISTRE · ÉDITION EN COURS"}
+                        detail={"JOUR " + simulation.day + " · " + simulation.phase.toUpperCase() + " · " + living + " EN JEU · " + eliminated + " ÉLIMINATION(S) · " + simulation.arena.arenaName}
+                      />
+                      <pixiText
+                        text={mentorDistrict === null ? "DOSSIER DE MENTORAT · DISTRICT NON ASSOCIÉ" : "DOSSIER DE MENTORAT · DISTRICT " + String(mentorDistrict).padStart(2, "0")}
+                        x={18} y={184}
+                        style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.burgundy, letterSpacing: 0.7 }}
+                      />
+                      <pixiContainer>
+                        {mentorTributeRecords.slice(0, 4).map((entry, index) => (
+                          <CanvasButton
+                            key={entry.tribute.id}
+                            x={18} y={206 + index * 64}
+                            width={Math.max(205, contentWidth * 0.43)} height={56}
+                            label={entry.tribute.name}
+                            detail={"DIST. " + String(entry.tribute.district).padStart(2, "0") + " · " + (entry.state.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + entry.state.condition.toUpperCase()}
+                            compact
+                            variant={selectedMentorRecord?.tribute.id === entry.tribute.id ? "burgundy" : "paper"}
+                            onPress={() => setSelectedSimulationTributeId(entry.tribute.id)}
+                          />
+                        ))}
+                        {mentorDistrict === null && (
+                          <Panel x={18} y={206} width={Math.max(205, contentWidth * 0.43)} height={94}
+                            title="DISTRICT NON ASSOCIÉ"
+                            detail="Aucun district mentor n'est renseigné pour ce profil." />
+                        )}
+                        {mentorDistrict !== null && mentorTributeRecords.length === 0 && (
+                          <Panel x={18} y={206} width={Math.max(205, contentWidth * 0.43)} height={94}
+                            title="AUCUN DOSSIER DANS CE DISTRICT"
+                            detail="Aucun tribut de votre district n'est présent dans cette édition." />
+                        )}
+                      </pixiContainer>
+                      <Panel
+                        x={Math.max(255, contentWidth * 0.46)} y={206}
+                        width={contentWidth - Math.max(273, contentWidth * 0.46 + 18)}
+                        height={248}
+                        title={selectedMentorRecord?.tribute.name ?? "FICHE DU TRIBUT"}
+                        detail={selectedMentorRecord
+                          ? "DISTRICT " + String(selectedMentorRecord.tribute.district).padStart(2, "0") + " · " + (selectedMentorRecord.state.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + selectedMentorRecord.state.condition.toUpperCase()
+                          : "Sélectionnez un dossier de votre district."}
+                        lines={selectedMentorRecord ? [
+                          "APTITUDES · " + selectedMentorRecord.tribute.traits.slice(0, 3).join(" · "),
+                          "RELATIONS · " + selectedMentorRecord.tribute.relations.length + " lien(s) déclaré(s) · " + (simulation.alliances.filter((alliance) => alliance.memberIds.includes(selectedMentorRecord.tribute.id)).length) + " alliance(s) actives",
+                          "BLESSURES · " + ((selectedMentorRecord.state.wounds ?? []).map((wound) => wound.kind + " (" + wound.severity + ")").join(" · ") || "Aucune blessure inscrite"),
+                          "BESOINS · " + (selectedMentorRecord.state.needs
+                            ? "FAIM " + selectedMentorRecord.state.needs.hunger + " · SOIF " + selectedMentorRecord.state.needs.thirst + " · FATIGUE " + selectedMentorRecord.state.needs.fatigue + " · SANTÉ " + selectedMentorRecord.state.needs.health
+                            : "Aucune donnée de besoin enregistrée"),
+                          "INVENTAIRE · " + ((selectedMentorRecord.state.inventory ?? []).slice(0, 3).map((item) => item.label + " ×" + item.quantity).join(" · ") || selectedMentorRecord.state.resources.slice(0, 3).join(" · ") || "Aucun objet enregistré")
+                        ] : ["Les informations de suivi apparaîtront ici lorsque des tributs seront inscrits dans votre district."]}
                       />
                       <Panel
-                        x={18} y={208} width={contentWidth - 36} height={112}
-                        title="JOURNAL DES TRANSMISSIONS"
-                        lines={events.length ? events.slice(0, 3).map((event) => ("J" + event.day + " · " + event.title + " — " + event.text).slice(0, 76)) : ["Aucun événement enregistré."]}
-                      />
-                      <Panel
-                        x={18} y={332} width={contentWidth - 36} height={72}
-                        title={mentorDistrict === null ? "DISTRICT MENTOR NON ASSOCIÉ" : "VOTRE DISTRICT · " + String(mentorDistrict).padStart(2, "0")}
-                        detail={mentorDistrict === null
-                          ? "Aucun district n'est défini pour ce profil."
-                          : simulation.participantTributes.filter((tribute) => tribute.district === mentorDistrict).map((tribute) => tribute.name).slice(0, 4).join(" · ") || "Aucun tribut de ce district dans le roster."}
+                        x={18} y={466} width={contentWidth - 36} height={58}
+                        title="DERNIÈRES TRANSMISSIONS"
+                        detail={events.slice(0, 2).map((event) => "J" + event.day + " · " + event.title).join("   /   ") || "Aucun événement enregistré."}
                       />
                       {canControlSimulation && simulation.status === "running" ? (
                         <>
-                          <CanvasButton x={18} y={414} width={(contentWidth - 46) / 2} height={48}
+                          <CanvasButton x={18} y={532} width={(contentWidth - 46) / 2} height={38}
                             label="FAIT SUIVANT" compact onPress={onAdvance} variant="burgundy" />
-                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={414} width={(contentWidth - 46) / 2} height={48}
+                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={532} width={(contentWidth - 46) / 2} height={38}
                             label={paused ? "REPRENDRE" : "PAUSE"} compact onPress={onTogglePause} variant="olive" />
                         </>
                       ) : activeTab === "creative-simulation" && simulation.status === "finished" ? (
-                        <CanvasButton x={18} y={414} width={contentWidth - 36} height={48}
+                        <CanvasButton x={18} y={532} width={contentWidth - 36} height={38}
                           label="EFFACER L'ÉDITION CRÉATIVE" compact onPress={onResetCreative} variant="burgundy" />
                       ) : (
-                        <pixiText text="CONSULTATION · INFORMATIONS PUBLIQUES UNIQUEMENT"
-                          x={18} y={430} style={{ fontFamily: "Courier New", fontSize: 11, fill: palette.mutedInk }} />
+                        <pixiText text="CONSULTATION · JOURNAL ET DOSSIERS CONSERVÉS"
+                          x={18} y={540} style={{ fontFamily: "Courier New", fontSize: 11, fill: palette.mutedInk }} />
                       )}
-                      <pixiText text="Les blessures et conditions internes ne sont montrées que lorsqu'elles sont observées ou transmises."
-                        x={18} y={464} style={{ fontFamily: "Georgia", fontSize: 13, fill: palette.mutedInk }} />
                     </>
                   )}
                 </>
