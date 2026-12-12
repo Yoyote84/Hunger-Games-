@@ -21,7 +21,7 @@
   --terminal-base-height: clamp(66px, 8vh, 86px) !important;
   --terminal-side-width: clamp(176px, 18vw, 292px) !important;
   --terminal-side-gap: clamp(9px, 1vw, 17px) !important;
-  --terminal-screen-height: max(160px, min(
+  --terminal-screen-height: max(0px, min(
     calc(100dvh - (2 * var(--terminal-case-pad)) - var(--terminal-base-height) - var(--terminal-display-pad-top) - 23px - (2 * var(--terminal-bezel-pad)) - 10px),
     calc((100vw - var(--terminal-side-width) - var(--terminal-side-gap) - (2 * var(--terminal-case-pad)) - 2px - (2 * var(--terminal-display-pad-x)) - (2 * var(--terminal-bezel-pad)) - 14px) * .75)
   )) !important;
@@ -57,9 +57,14 @@
 }
 
 .scope :global(.hg-edition--pc .panem-computer-viewport) {
+  display: block;
+  flex: 1 1 0;
   width: 100%;
+  height: 100%;
+  max-height: 100%;
   min-width: 0;
   min-height: 0;
+  box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -67,7 +72,11 @@
 
 .scope :global(.hg-edition--pc .panem-program-content) {
   width: 100%;
+  height: 100%;
+  max-height: 100%;
   min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
   font-size: 12px;
   line-height: 1.45;
 }
@@ -88,7 +97,7 @@
 .scope :global(.hg-edition--pc .panem-terminal-station.has-game-hardware.has-mentor-expansion) {
   --terminal-expansion-width: clamp(190px, 15vw, 238px) !important;
   --terminal-expansion-gap: var(--terminal-side-gap) !important;
-  --terminal-screen-height: max(160px, min(
+  --terminal-screen-height: max(0px, min(
     calc(100dvh - (2 * var(--terminal-case-pad)) - var(--terminal-base-height) - var(--terminal-display-pad-top) - 23px - (2 * var(--terminal-bezel-pad)) - 10px),
     calc((100vw - var(--terminal-side-width) - var(--terminal-expansion-width) - (2 * var(--terminal-expansion-gap)) - (2 * var(--terminal-case-pad)) - 2px - (2 * var(--terminal-display-pad-x)) - (2 * var(--terminal-bezel-pad)) - 14px) * .75)
   )) !important;
@@ -119,7 +128,7 @@
 /* STATION PANEM — châssis unifié, avec le masthead vissé au même bâti que les périphériques. */
 .scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion) {
   --station-header-height: clamp(42px, 5.2vh, 58px);
-  --terminal-screen-height: max(160px, min(
+  --terminal-screen-height: max(0px, min(
     calc(100dvh - (2 * var(--terminal-case-pad)) - var(--station-header-height) - var(--terminal-base-height) - var(--terminal-display-pad-top) - 23px - (2 * var(--terminal-bezel-pad)) - 10px),
     calc((100vw - var(--terminal-side-width) - var(--terminal-expansion-width) - (2 * var(--terminal-expansion-gap)) - (2 * var(--terminal-case-pad)) - 2px - (2 * var(--terminal-display-pad-x)) - (2 * var(--terminal-bezel-pad)) - 14px) * .75)
   )) !important;
