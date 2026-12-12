@@ -940,28 +940,79 @@ function WorkspaceScene({
 
               {activeTab === "settings" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={115} title="PRÉFÉRENCES DU PROGRAMME" lines={[
-                    "Progression automatique : " + (game.settings.automaticProgression ? "activée" : "désactivée"),
-                    "Intervalle des événements : " + game.settings.eventIntervalSeconds + " secondes",
-                    "Météo dynamique : " + (game.settings.weather ? "activée" : "désactivée")
-                  ]} />
-                  <Panel x={18} y={240} width={contentWidth - 36} height={95} title="ORDINATEUR PANEM" detail={edition === "pc" ? "Édition PC · écran 4:3." : "Édition Android · écran tactile portrait."} />
+                  <Panel x={18} y={104} width={contentWidth - 36} height={68}
+                    title="PRÉFÉRENCES DE L'ÉDITION"
+                    detail={canControlSimulation ? "Commandes disponibles pour ce profil." : "Réglages en lecture seule dans cette session."} />
+                  <CanvasButton x={18} y={184} width={contentWidth - 36} height={68}
+                    label={game.settings.automaticProgression ? "PROGRESSION AUTOMATIQUE · ACTIVÉE" : "PROGRESSION AUTOMATIQUE · MANUELLE"}
+                    detail="Modifier le rythme de révélation des événements."
+                    variant="olive" onPress={onToggleAutomatic} />
+                  <CanvasButton x={18} y={264} width={contentWidth - 36} height={68}
+                    label={"INTERVALLE · " + game.settings.eventIntervalSeconds + " SECONDES"}
+                    detail="Changer la cadence entre deux événements."
+                    variant="paper" onPress={onCycleEventInterval} />
+                  <CanvasButton x={18} y={344} width={contentWidth - 36} height={68}
+                    label={game.settings.weather ? "MÉTÉO DYNAMIQUE · ACTIVÉE" : "MÉTÉO DYNAMIQUE · DÉSACTIVÉE"}
+                    detail="Activer ou désactiver la météo dynamique."
+                    variant="burgundy" onPress={onToggleWeather} />
+                  <Panel x={18} y={424} width={contentWidth - 36} height={46}
+                    title="PANEM PC" detail={edition === "pc" ? "Ordinateur personnel · écran 4:3." : "Ordinateur personnel · édition Android."} />
                 </>
               )}
 
               {activeTab === "district-guide" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={132} title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")} detail="DOSSIER DOCUMENTAIRE" lines={["Activités, ressources, spécialités et histoire du district.", "Les renseignements non confirmés sont signalés comme tels."]} />
-                  <CanvasButton x={18} y={260} width={contentWidth - 36} height={68} label="OUVRIR LE REGISTRE DES TRIBUTS" onPress={() => onNavigate("tributes")} />
+                  {([
+                    ["identity", "IDENTITÉ"], ["territory", "TERRITOIRE"], ["society", "VIE"],
+                    ["games", "JEUX"], ["history", "HISTOIRE"], ["figures", "FIGURES"], ["sources", "SOURCES"]
+                  ] as const).map(([id, label], index) => (
+                    <CanvasButton key={id}
+                      x={18 + (index % 4) * ((contentWidth - 54) / 4 + 6)}
+                      y={index < 4 ? 104 : 154}
+                      width={(contentWidth - 54) / 4} height={42}
+                      label={label} compact
+                      variant={districtGuideSection === id ? "burgundy" : "olive"}
+                      onPress={() => setDistrictGuideSection(id)}
+                    />
+                  ))}
+                  <Panel x={18} y={206} width={contentWidth - 36} height={222}
+                    title={districtGuideTitle}
+                    detail={"DISTRICT " + String(selectedDistrict).padStart(2, "0") + " · " + (districtInfo?.specialty ?? "DOSSIER DOCUMENTAIRE")}
+                    lines={districtGuideLines.slice(0, 5).map((line) => line.slice(0, 78))}
+                  />
+                  <CanvasButton x={18} y={438} width={145} height={34} label="‹ DISTRICT" compact variant="paper"
+                    onPress={() => { onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1); setDistrictGuideSection("identity"); }} />
+                  <CanvasButton x={contentWidth - 163} y={438} width={145} height={34} label="DISTRICT ›" compact variant="olive"
+                    onPress={() => { onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1); setDistrictGuideSection("identity"); }} />
                 </>
               )}
 
               {activeTab === "arena-guide" && (
-                <Panel x={18} y={108} width={contentWidth - 36} height={145} title="ATLAS DES ARÈNES" detail="Environnements, ressources naturelles, dangers et météo." lines={["L'information décrit l'environnement général, pas la position exacte d'un tribut.", "Les observations individuelles apparaissent uniquement lorsqu'elles sont transmises."]} />
+                <>
+                  <Panel x={18} y={124} width={contentWidth - 36} height={288}
+                    title={selectedBiome.name}
+                    detail={selectedBiome.arenaNames[0] + " · " + selectedBiome.climate}
+                    lines={biomeLines}
+                  />
+                  <CanvasButton x={18} y={430} width={155} height={40} label="‹ ENVIRONNEMENT" compact variant="paper"
+                    onPress={() => setArenaGuideIndex((index) => index <= 0 ? BIOME_LIBRARY.length - 1 : index - 1)} />
+                  <CanvasButton x={contentWidth - 173} y={430} width={155} height={40} label="ENVIRONNEMENT ›" compact variant="olive"
+                    onPress={() => setArenaGuideIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
+                </>
               )}
 
               {activeTab === "sponsors-guide" && (
-                <Panel x={18} y={108} width={contentWidth - 36} height={145} title="REGISTRE DES SPONSORS" detail="Catalogue, prix, contributions et livraisons officielles." lines={["Le mentor choisit un soutien dans les limites de ses fonds.", "Seuls les colis expédiés sont consignés comme livraisons."]} />
+                <>
+                  <Panel x={18} y={124} width={contentWidth - 36} height={288}
+                    title={selectedSponsorGift.name}
+                    detail={"CATALOGUE DES MÉCÈNES · " + selectedSponsorGift.category}
+                    lines={sponsorLines}
+                  />
+                  <CanvasButton x={18} y={430} width={155} height={40} label="‹ CADEAU" compact variant="paper"
+                    onPress={() => setSponsorGuideIndex((index) => index <= 0 ? SPONSOR_GIFTS.length - 1 : index - 1)} />
+                  <CanvasButton x={contentWidth - 173} y={430} width={155} height={40} label="CADEAU ›" compact variant="olive"
+                    onPress={() => setSponsorGuideIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
+                </>
               )}
 
               {activeTab === "creative-records" && (
