@@ -19,7 +19,10 @@
     "@supabase/supabase-js": "^2.90.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "pixi.js": "8.23.0",
+    "@pixi/react": "8.0.5",
+    "@pixi/layout": "3.2.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
