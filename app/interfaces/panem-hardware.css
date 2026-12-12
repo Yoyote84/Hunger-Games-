@@ -5808,3 +5808,26 @@ transition:none
     line-height: 1.15;
   }
 }
+
+
+/* Sur la station PC, le rack E-08 est une pile de huit voies pleine largeur, pas une grille de mini-étiquettes. */
+@media (min-width: 901px) {
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-modules {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-module {
+    grid-template-columns: 19px minmax(0, 1fr) 6px;
+    gap: 6px;
+    padding: 3px 7px;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy strong {
+    white-space: nowrap;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy small {
+    white-space: nowrap;
+  }
+}
