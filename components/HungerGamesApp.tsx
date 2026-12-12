@@ -118,6 +118,17 @@ const RELATION_LABELS: Record<RelationType, string> = {
 };
 
 export default function Home({ edition }: { edition: "pc" | "mobile" }) {
+  const [deviceStoragePrepared] = useState(() => {
+    if (edition === "pc" && typeof window !== "undefined") {
+      const deviceKeysToReset: string[] = [];
+      for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+        const key = window.localStorage.key(index);
+        if (key?.startsWith("hunger-games-")) deviceKeysToReset.push(key);
+      }
+      deviceKeysToReset.forEach((key) => window.localStorage.removeItem(key));
+    }
+    return true;
+  });
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
@@ -360,14 +371,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
   useEffect(() => {
     try {
-      if (edition === "pc") {
-        const deviceKeysToReset: string[] = [];
-        for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
-          const key = window.localStorage.key(index);
-          if (key?.startsWith("hunger-games-")) deviceKeysToReset.push(key);
-        }
-        deviceKeysToReset.forEach((key) => window.localStorage.removeItem(key));
-      }
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const restored = removeTributesFromSoloRegistry(
@@ -2443,6 +2446,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             <button type="button" onClick={() => navigateTo("home")}>⌂ MENU</button>
           </nav>
         )}
+        {deviceStoragePrepared && (
         <MultiplayerPanel
           active={activeTab === "multiplayer"}
           mode={gameMode}
@@ -2483,6 +2487,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           }}
           onCreateTribute={addTribute}
         />
+        )}
 
         {notice && (
           <div className="notice" role="status">
