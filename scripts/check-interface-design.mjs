@@ -322,6 +322,8 @@ includes(hardware, [
 includes(page, [
   'className="crt-title-layout"',
   'className="crt-entry-image"',
+  'className="crt-entry-label"',
+  'ENTRER',
   'src="/icons/panem-512.png"',
   'alt="Emblème de Panem"',
   "width={512}",
