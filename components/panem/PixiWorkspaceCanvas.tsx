@@ -646,10 +646,11 @@ function MobileWorkspaceScene({
 
       {activeTab === "district-guide" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={78}
+          <DistrictPoster district={selectedDistrict} x={10} y={contentY} width={68} height={78} />
+          <Panel x={86} y={contentY} width={Math.max(120, screenWidth - 96)} height={78}
             title={mobileDistrictInfo?.title ?? ("DISTRICT " + String(selectedDistrict).padStart(2, "0"))}
             detail={mobileDistrictSection.toUpperCase()}
-            tone="paper" lines={mobileDistrictLines.slice(0, 2).map((line) => line.slice(0, 48))} />
+            tone="paper" lines={mobileDistrictLines.slice(0, 1).map((line) => line.slice(0, 38))} />
           <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
           <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
@@ -1147,10 +1148,11 @@ function WorkspaceScene({
                       onPress={() => setDistrictGuideSection(id)}
                     />
                   ))}
-                  <Panel x={18} y={206} width={contentWidth - 36} height={222}
+                  <DistrictPoster district={selectedDistrict} x={18} y={206} width={158} height={222} />
+                  <Panel x={186} y={206} width={contentWidth - 204} height={222}
                     title={districtGuideTitle}
                     detail={"DISTRICT " + String(selectedDistrict).padStart(2, "0") + " · " + (districtInfo?.specialty ?? "DOSSIER DOCUMENTAIRE")}
-                    lines={districtGuideLines.slice(0, 5).map((line) => line.slice(0, 78))}
+                    lines={districtGuideLines.slice(0, 5).map((line) => line.slice(0, 62))}
                   />
                   <CanvasButton x={18} y={438} width={145} height={34} label="‹ DISTRICT" compact variant="paper"
                     onPress={() => { onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1); setDistrictGuideSection("identity"); }} />
