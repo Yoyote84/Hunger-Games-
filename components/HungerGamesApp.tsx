@@ -3141,6 +3141,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             ) : (
               <ArenaBroadcast
                 simulation={simulation}
+                mentorDistrict={multiplayerSession?.mentorDistrict ?? mentorDistrict ?? soloMentorDistrict ?? null}
                 modeLabel={simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"}
                 phaseLabel={getPhaseLabel(simulation.phase)}
                 automaticProgression={game.settings.automaticProgression}
@@ -3423,6 +3424,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             {game.creativeSimulation ? (
               <ArenaBroadcast
                 simulation={game.creativeSimulation}
+                mentorDistrict={mentorDistrict ?? game.creativeSimulation.participantTributes[0]?.district ?? null}
                 modeLabel="ÉDITION CRÉATIVE"
                 phaseLabel={getPhaseLabel(game.creativeSimulation.phase)}
                 automaticProgression={game.settings.automaticProgression}
