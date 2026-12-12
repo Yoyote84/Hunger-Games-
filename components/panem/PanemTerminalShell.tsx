@@ -60,6 +60,10 @@ export default function PanemTerminalShell({
             <small>{gameExperience ? "POSTE MENTOR" : "SYSTÈME PANEM"}</small>
             <strong>{computerPoweredOn ? "EN LIGNE" : "HORS TENSION"}</strong>
           </div>
+          <div className="panem-station-decals" aria-label="Marquages de propriété de la Station Panem">
+            <span className="panem-station-sticker panem-station-sticker--capitol"><strong>HG <i>74</i></strong><small>CAPITOL ISSUE</small></span>
+            <span className="panem-station-sticker panem-station-sticker--district"><strong>DISTRICT 12</strong><small>MENTOR UNIT · E-08</small></span>
+          </div>
         </header>
       )}
       {(gameHardwareStatus || gameHardwareSide) && (
@@ -129,12 +133,16 @@ export default function PanemTerminalShell({
             <span className="panem-computer-control-lamp" aria-hidden="true" />
             <strong>LIN</strong>
           </button>
-          <button type="button" className="panem-computer-control panem-computer-control--power"
+          <button type="button" role="switch" aria-checked={computerPoweredOn}
+            className={"panem-computer-control panem-computer-control--power" + (computerPoweredOn ? " is-switch-on" : " is-switch-off")}
             onClick={onPowerToggle} aria-pressed={computerPoweredOn}
             aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>
             <span className="panem-computer-control-lamp" aria-hidden="true" />
-            <span className="panem-computer-power-symbol" aria-hidden="true">⏻</span>
-            <strong>{computerPoweredOn ? "ARRÊT" : "DÉMARRAGE"}</strong>
+            <span className="panem-power-switch-assembly" aria-hidden="true">
+              <span className="panem-power-switch-track"><span className="panem-power-switch-lever" /></span>
+              <span className="panem-power-switch-marks"><i>0</i><i>I</i></span>
+            </span>
+            <span className="panem-power-switch-label"><strong>ALIMENTATION</strong><small>{computerPoweredOn ? "ON · CIRCUIT ACTIF" : "OFF · CIRCUIT COUPÉ"}</small></span>
           </button>
         </div>
       </footer>
