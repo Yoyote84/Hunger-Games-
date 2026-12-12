@@ -2461,6 +2461,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           onOpenProgram={openHungerGamesProgram}
           onSwitchMode={switchGameMode}
           onOpenArena={() => activeTab === "creative" ? navigateTo("creative-arena") : openArenaEntry()}
+          onSelectDistrict={setSelectedDistrict}
           onCreateTribute={createTributeInDistrict}
           onAddCreativeTribute={(district) => addCreativeTribute(district)}
           onEditTribute={openEditor}
