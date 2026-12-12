@@ -29,7 +29,7 @@ try {
       const cards = Array.from(grid.querySelectorAll(".panem-mentor-expansion-module"));
       const titles = cards.map(card => card.querySelector(".panem-mentor-expansion-copy strong"));
       return {
-        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length,
+        columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,
         cardCount: cards.length,
         minCardWidth: cards.length ? Math.min(...cards.map(card => card.getBoundingClientRect().width)) : 0,
         visibleTitles: titles.every(title => title && title.getBoundingClientRect().width > 0 && title.getBoundingClientRect().height > 0)
