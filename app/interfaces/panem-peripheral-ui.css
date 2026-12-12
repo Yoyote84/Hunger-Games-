@@ -1,7 +1,7 @@
 /*
- * PANEM PC — styles des périphériques et fenêtres natives du programme.
- * Les anciennes pages HTML générales ont été retirées ; la scène principale est PixiJS.
- * Seuls le pré-lancement, le recadrage des portraits et le moniteur mentor restent ici.
+ * PANEM PC — styles des périphériques et fenêtres natives de L'Expiation.
+ * L'interface principale est PixiJS. Seuls les pré-lancements, le recadrage
+ * des portraits et le moniteur mentor conservent leurs composants DOM.
  */
 /* Préparation des sponsors et choix du district : chaque écran a son propre déroulement. */
 .panem-terminal-station .panem-program-content .arena-format-terminal-layout {
@@ -63,119 +63,6 @@
 .panem-terminal-station .panem-program-content .arena-countdown-reveal { display:grid; gap:7px; color:#f2e4ce; text-align:center; }
 .panem-terminal-station .panem-program-content .arena-countdown-reveal strong { font:500 27px Georgia,serif; }
 .panem-terminal-station .panem-program-content .arena-countdown-reveal-kicker { color:#d0b77f; font:700 10px "Courier New",monospace; }
-
-/* Paramètres : poste de régie, réglages lisibles et contrôles accessibles. */
-.panem-terminal-station .panem-program-content .capitol-regie-studio {
-  display:grid;
-  gap:14px;
-  max-width:none;
-  padding:clamp(14px,2vw,24px);
-  border:1px solid rgba(196,161,106,.32);
-  border-top:3px solid #ad8954;
-  background:linear-gradient(145deg,#202b20,#111912);
-}
-.panem-terminal-station .panem-program-content .regie-console-hero { padding:13px; border:1px solid rgba(196,161,106,.3); background:linear-gradient(135deg,#31382b,#151e16); }
-.panem-terminal-station .panem-program-content .regie-console-title { color:#e2cfaa; font:700 11px "Courier New",monospace; letter-spacing:.14em; }
-.panem-terminal-station .panem-program-content .regie-instruments { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; }
-.panem-terminal-station .panem-program-content .regie-instrument { display:grid; gap:7px; padding:10px; border:1px solid rgba(196,161,106,.24); background:rgba(7,13,8,.42); }
-.panem-terminal-station .panem-program-content .regie-instrument>span { color:#baaa8c; font:700 8px "Courier New",monospace; letter-spacing:.08em; }
-.panem-terminal-station .panem-program-content .regie-instrument strong { color:#f0e1c5; font:500 25px Georgia,serif; }
-.panem-terminal-station .panem-program-content .regie-instrument>i { height:4px; background:linear-gradient(90deg,#907047,#d6b879); }
-.panem-terminal-station .panem-program-content .regie-control-board,
-.panem-terminal-station .panem-program-content .regie-picture-board { display:grid; gap:0; padding:13px; border:1px solid rgba(196,161,106,.24); background:rgba(30,40,29,.78); }
-.panem-terminal-station .panem-program-content .settings-row { display:flex; align-items:center; justify-content:space-between; gap:15px; min-height:62px; padding:9px 4px; border-bottom:1px solid rgba(196,161,106,.16); }
-.panem-terminal-station .panem-program-content .settings-row strong { color:#eee3cf; font:500 15px Georgia,serif; }
-.panem-terminal-station .panem-program-content .settings-row p { margin:4px 0 0; color:#bdb29c; font-size:11px; }
-.panem-terminal-station .panem-program-content .setting-value { padding:7px 9px; border:1px solid rgba(196,161,106,.35); color:#e5cd9f; font:700 10px "Courier New",monospace; }
-.panem-terminal-station .panem-program-content .switch { position:relative; width:46px; height:25px; flex:0 0 46px; }
-.panem-terminal-station .panem-program-content .switch input { position:absolute; opacity:0; }
-.panem-terminal-station .panem-program-content .switch span { position:absolute; inset:0; border:1px solid #776b53; border-radius:2px; background:#262d24; cursor:pointer; }
-.panem-terminal-station .panem-program-content .switch span:before { content:""; position:absolute; top:3px; left:3px; width:17px; height:17px; background:#d8c49a; transition:transform .16s; }
-.panem-terminal-station .panem-program-content .switch input:checked+span { background:#795b35; }
-.panem-terminal-station .panem-program-content .switch input:checked+span:before { transform:translateX(20px); }
-
-/* Commémoration : une galerie de dossiers, sans tableau de score. */
-.panem-terminal-station .panem-program-content .memorial-station {
-  display:grid;
-  gap:14px;
-  max-width:none;
-  padding:clamp(14px,2vw,24px);
-  border:1px solid rgba(196,161,106,.32);
-  border-top:3px solid #8d744c;
-  background:linear-gradient(145deg,#222a22,#121a13 75%,#211a15);
-}
-.panem-terminal-station .panem-program-content .memorial-station-total { display:grid; justify-items:end; gap:2px; }
-.panem-terminal-station .panem-program-content .memorial-station-total strong { color:#e2c58f; font:500 32px Georgia,serif; }
-.panem-terminal-station .panem-program-content .memorial-station-total small { color:#b8ad98; font:700 9px "Courier New",monospace; }
-.panem-terminal-station .panem-program-content .memorial-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-.panem-terminal-station .panem-program-content .memorial-gallery-card { padding:9px; border:1px solid rgba(196,161,106,.28); background:linear-gradient(180deg,#2b3529,#121a13); color:#eee3cf; text-align:left; }
-.panem-terminal-station .panem-program-content .memorial-gallery-portrait { aspect-ratio:4/5; overflow:hidden; border:1px solid #94794e; background:#0e160f; }
-.panem-terminal-station .panem-program-content .memorial-gallery-portrait img { width:100%; height:100%; object-fit:cover; filter:saturate(.7) sepia(.15); }
-.panem-terminal-station .panem-program-content .memorial-record-page { padding:14px; border:1px solid rgba(196,161,106,.3); background:linear-gradient(145deg,#293428,#131c14); }
-.panem-terminal-station .panem-program-content .memorial-record-layout { display:grid; grid-template-columns:minmax(145px,.5fr) minmax(0,1.5fr); gap:15px; }
-.panem-terminal-station .panem-program-content .memorial-record-portrait { min-height:200px; overflow:hidden; border:1px solid #92774c; background:#0a120c; }
-.panem-terminal-station .panem-program-content .memorial-record-portrait img { width:100%; height:100%; object-fit:cover; }
-.panem-terminal-station .panem-program-content .memorial-record-copy h2 { margin:7px 0; color:#f2e5d0; font:500 clamp(24px,3vw,38px) Georgia,serif; }
-.panem-terminal-station .panem-program-content .memorial-record-meta { color:#c0b49c; font:700 9px "Courier New",monospace; }
-.panem-terminal-station .panem-program-content .memorial-record-circumstance { margin:10px 0; padding:11px; border-left:3px solid #8d744c; background:rgba(7,13,8,.42); }
-
-/* Fenêtres et formulaires : dossier du tribut, sections et traits. */
-.panem-terminal-station .panem-program-content .modal-backdrop,
-body:has(.panem-terminal-station) .tribute-cropper-backdrop {
-  position:fixed;
-  z-index:200;
-  inset:0;
-  display:grid;
-  place-items:center;
-  padding:15px;
-  background:rgba(3,8,4,.84);
-  backdrop-filter:blur(4px);
-}
-.panem-terminal-station .panem-program-content .editor-modal {
-  display:flex;
-  flex-direction:column;
-  width:min(850px,100%);
-  max-height:min(94dvh,980px);
-  overflow:hidden;
-  border:1px solid #b18c56;
-  border-top:4px solid #b18c56;
-  border-radius:3px;
-  color:#e9e1d1;
-  background:linear-gradient(150deg,#243025,#101811);
-  box-shadow:0 26px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);
-}
-.panem-terminal-station .panem-program-content .modal-header {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:15px 19px;
-  border-bottom:1px solid rgba(196,161,106,.34);
-  background:rgba(91,67,39,.22);
-}
-.panem-terminal-station .panem-program-content .modal-header h2 { margin:0; color:#f3e7d4; font:500 25px Georgia,serif; }
-.panem-terminal-station .panem-program-content .editor-body { overflow:auto; padding:17px 19px; }
-.panem-terminal-station .panem-program-content .editor-identity { display:flex; align-items:center; gap:14px; padding:12px; margin-bottom:15px; border:1px solid rgba(196,161,106,.27); background:rgba(8,14,9,.42); }
-.panem-terminal-station .panem-program-content .editor-portrait { display:grid; place-items:center; width:84px; height:84px; flex:0 0 84px; overflow:hidden; border:1px solid #9e8051; background:#0c140e; color:#d6bc88; font-size:32px; }
-.panem-terminal-station .panem-program-content .editor-portrait img { width:100%; height:100%; object-fit:cover; }
-.panem-terminal-station .panem-program-content .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.panem-terminal-station .panem-program-content .field { display:grid; gap:6px; min-width:0; padding:8px; border:1px solid rgba(196,161,106,.17); background:rgba(34,45,33,.58); color:#d7c7a8; font:700 10px "Courier New",monospace; }
-.panem-terminal-station .panem-program-content .field-wide { grid-column:1/-1; }
-.panem-terminal-station .panem-program-content .editor-section { margin-top:16px; padding-top:13px; border-top:1px solid rgba(196,161,106,.27); }
-.panem-terminal-station .panem-program-content .editor-section-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
-.panem-terminal-station .panem-program-content .editor-section-heading h3 { color:#ead9b9; font:500 20px Georgia,serif; }
-.panem-terminal-station .panem-program-content .stat-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.panem-terminal-station .panem-program-content .stat-control { display:grid; gap:6px; padding:8px; border:1px solid rgba(196,161,106,.19); background:rgba(6,12,8,.38); color:#d4c5a7; }
-.panem-terminal-station .panem-program-content .stat-control>span { display:flex; justify-content:space-between; gap:8px; align-items:center; }
-.panem-terminal-station .panem-program-content .stat-control strong { color:#e8d2a7; font:700 12px "Courier New",monospace; }
-.panem-terminal-station .panem-program-content .trait-list { display:flex; flex-wrap:wrap; gap:7px; }
-.panem-terminal-station .panem-program-content .trait-list button,
-.panem-terminal-station .panem-program-content .relation-item { min-height:35px; border:1px solid rgba(196,161,106,.28); background:rgba(44,53,40,.7); }
-.panem-terminal-station .panem-program-content .relation-list { display:grid; gap:7px; }
-.panem-terminal-station .panem-program-content .relation-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; }
-.panem-terminal-station .panem-program-content .modal-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 17px; border-top:1px solid rgba(196,161,106,.32); background:rgba(5,10,6,.45); }
-.panem-terminal-station .panem-program-content .modal-footer-right { display:flex; gap:8px; }
-.panem-terminal-station .panem-program-content .close-button { min-width:38px; min-height:38px; border:1px solid rgba(196,161,106,.35); background:rgba(8,14,9,.45); }
 
 /* Recadrage du portrait : atelier photo d'archives. */
 body:has(.panem-terminal-station) .tribute-cropper-panel {
