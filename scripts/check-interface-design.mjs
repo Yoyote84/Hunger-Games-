@@ -160,6 +160,14 @@ excludes(page, [
   "arena-live-studio"
 ], "Ancien rendu HTML des rubriques");
 
+includes(page, [
+  "onSelectDistrict={setSelectedDistrict}",
+  "onOpenProgram={openHungerGamesProgram}"
+], "Commandes de l'espace PixiJS");
+includes(workspace, [
+  "onSelectDistrict: (district: number) => void"
+], "Interface tactile Android");
+
 includes(overlays, [
   ".pixi-native-overlay",
   ".pixi-native-overlay--multiplayer",
@@ -167,7 +175,6 @@ includes(overlays, [
   ".pixi-tribute-editor-backdrop",
   ".editor-modal",
   "min-height: 44px",
-  "touch-action",
   "@media (max-width: 760px)"
 ], "Fenêtres et saisies React au-dessus de PixiJS");
 
