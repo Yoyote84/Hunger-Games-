@@ -28,11 +28,15 @@ try {
     const moduleGridMetrics = await expansionGrid.evaluate(grid => {
       const cards = Array.from(grid.querySelectorAll(".panem-mentor-expansion-module"));
       const titles = cards.map(card => card.querySelector(".panem-mentor-expansion-copy strong"));
+      const descriptions = cards.map(card => card.querySelector(".panem-mentor-expansion-copy small"));
+      const textNodes = [...titles, ...descriptions].filter(Boolean);
       return {
         columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,
         cardCount: cards.length,
         minCardWidth: cards.length ? Math.min(...cards.map(card => card.getBoundingClientRect().width)) : 0,
-        visibleTitles: titles.every(title => title && title.getBoundingClientRect().width > 0 && title.getBoundingClientRect().height > 0)
+        visibleTitles: titles.every(title => title && title.getBoundingClientRect().width > 0 && title.getBoundingClientRect().height > 0),
+        textFits: textNodes.every(node => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1),
+        textSizes: textNodes.map(node => ({text:node.textContent?.trim() ?? "",fontSize:getComputedStyle(node).fontSize,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,scrollHeight:node.scrollHeight,clientHeight:node.clientHeight}))
       };
     });
     assert.equal(moduleGridMetrics.cardCount, 8, "Les huit modules de mentor doivent être présents.");
@@ -40,6 +44,8 @@ try {
     assert.ok(moduleGridMetrics.minCardWidth >= 75,
       "Les cartes des modules ne doivent pas être écrasées (largeur minimale constatée : " + moduleGridMetrics.minCardWidth.toFixed(1) + "px).");
     assert.equal(moduleGridMetrics.visibleTitles, true, "Les titres des huit modules doivent garder une surface visible.");
+    assert.equal(moduleGridMetrics.textFits, true,
+      "Les titres et descriptions des huit modules doivent être lisibles sans texte coupé : " + JSON.stringify(moduleGridMetrics.textSizes));
 
     const powerSwitch = page.locator(".panem-computer-control--power");
     await powerSwitch.waitFor({ state: "visible", timeout: 15000 });
