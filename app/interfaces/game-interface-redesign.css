@@ -1393,3 +1393,49 @@
     transition: none;
   }
 }
+
+
+/* Le panneau multijoueur est monté en permanence par React, mais doit rester masqué hors de sa rubrique. */
+.panem-terminal-station .panem-program-content .multiplayer-content[hidden] {
+  display: none !important;
+}
+
+/* Le nouveau dossier de mentor défile dans la vitre 4:3 ; il n'est pas comprimé dans l'ancien gabarit TV. */
+.panem-terminal-station .panem-computer-viewport:has(.arena-mentor-console) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+.panem-terminal-station .panem-computer-viewport:has(.arena-mentor-console) > .panem-program-content {
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.panem-terminal-station .panem-program-content .arena-live-studio:has(.arena-mentor-console) {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 5px !important;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-console {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: auto !important;
+  overflow: visible !important;
+}
+
+@container panem-game-screen (max-height:390px) {
+  .panem-terminal-station .panem-program-content .arena-mentor-console {
+    grid-template-rows: none !important;
+    overflow: visible !important;
+  }
+}
