@@ -293,6 +293,28 @@ includes(hardware, [
   "radial-gradient(ellipse at center",
   "[data-powered-on=\"false\"] .panem-computer-glass::after"
 ], "Restitution permanente du tube cathodique analogique");
+includes(hardware, [
+  "container-name: panem-screen",
+  "container-type: inline-size",
+  ".crt-title-layout",
+  ".crt-title-screen .crt-title-layout",
+  "position: absolute",
+  ".crt-entry-image-button",
+  "aspect-ratio: 1 / 1",
+  ".crt-entry-image",
+  "object-fit: contain !important",
+  "font-size: clamp(11px, 1.6cqw, 16px)"
+], "Écran d'accueil Panem : texte, logo et média adaptés à la vitre");
+includes(page, [
+  'className="crt-title-layout"',
+  'className="crt-entry-image"',
+  'event.currentTarget.src = "/icons/panem-512.png";'
+], "Logo de l'écran d'accueil avec repli local");
+
+if (!pc.includes("calc(var(--terminal-screen-height) * 1.333333")) {
+  errors.push("La surface d'affichage PC doit être calculée en 4:3 à partir de la hauteur utile.");
+}
+
 
 if (!pc.includes("aspect-ratio: 4 / 3") || !pc.includes("--terminal-screen-height")) {
   errors.push("La vitre CRT du PC doit conserver le ratio 4:3.");
