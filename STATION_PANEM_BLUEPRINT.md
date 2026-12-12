@@ -62,6 +62,23 @@ Une carte tactique avec positions exactes des tributs n'est pas ajoutée à la S
 - Toute conséquence mécanique est appliquée par le moteur avant la mise en récit ; le texte décrit le résultat, il ne le décide pas.
 - Les éditions sauvegardent la graine, les curseurs, les événements choisis et les effets afin de permettre la relecture exacte.
 
+
+## Couche narrative et mémoire sociale — première livraison
+
+Cette couche est maintenant intégrée au moteur. Elle n'utilise aucun modèle, aucune API ni aucun service d'IA.
+
+- **Mémoire sociale de chaque paire** : confiance (-100 à +100), tension (0 à 100), familiarité (0 à 100), nombre d'actes partagés, numéro de la dernière interaction et nature du dernier changement.
+- **Relations de départ** : les liens déjà présents sur les fiches (alliance, amitié, famille, rivalité) donnent une situation initiale. Les valeurs évoluent ensuite sans effacer le lien biographique d'origine.
+- **Conséquences des scènes** : confiance, solidarité, trahison, agression et réconciliation modifient durablement les valeurs. Une trahison ne se limite donc plus au texte d'un événement : elle dégrade réellement le lien.
+- **Sélection des partenaires** : les événements sociaux et les confrontations pondèrent leurs cibles en fonction de la confiance et de la tension vécues.
+- **Traits et besoins** : les traits, la faim, la soif, la fatigue, la santé, le moral, l'exposition et les blessures influencent les candidats et la probabilité des scènes cohérentes.
+- **Bibliothèque contextuelle** : les fragments sont rédigés à l'avance, indexés par événement et filtrés par conditions. Aucun texte n'est inventé au moment de jouer. Si aucune variante particulière ne convient, le moteur revient au texte sûr de l'événement.
+- **Événements conditionnels** : la bibliothèque possède de nouvelles scènes pour le désespoir, la fatigue, l'exposition, les reproches liés aux vivres, la réconciliation et l'entraide après une blessure. Les événements personnalisés peuvent aussi porter des conditions physiques et des conséquences relationnelles.
+- **Journal et archives** : les changements de confiance et de tension sont enregistrés avec l'événement, visibles dans le journal du district et conservés dans la chronique intégrale.
+- **Reproductibilité** : les interactions, le choix du texte et les valeurs sociales sont déterministes. Le curseur aléatoire est également sauvegardé après l'évolution de la météo, afin que la reprise ne change pas les futurs tirages.
+
+Les valeurs sociales ne créent pas de nouvelles commandes pour le mentor et ne prennent pas le contrôle d'un tribut. Elles décrivent l'évolution de liens qui influencent les comportements autonomes du moteur. Les décisions de sponsor et les commandes de chaque district restent sous le contrôle de son mentor.
+
 ## Références de code et licences à respecter
 
 | Projet | Inspiration utile | Licence / décision |
