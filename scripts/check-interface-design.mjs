@@ -322,8 +322,11 @@ includes(hardware, [
 includes(page, [
   'className="crt-title-layout"',
   'className="crt-entry-image"',
-  'event.currentTarget.src = "/icons/panem-512.png";'
-], "Logo de l'écran d'accueil avec repli local");
+  'src="/icons/panem-512.png"',
+  'alt="Emblème de Panem"',
+  "width={512}",
+  "height={512}"
+], "Emblème Panem local, carré et indépendant d'un serveur externe");
 
 if (!pc.includes("calc(var(--terminal-screen-height) * 1.333333")) {
   errors.push("La surface d'affichage PC doit être calculée en 4:3 à partir de la hauteur utile.");
