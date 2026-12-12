@@ -821,9 +821,11 @@ function WorkspaceScene({
         ];
   const districtRecords = game.tributes.concat(game.unassignedTributes);
   const districtPageCount = Math.max(1, Math.ceil(districtRecords.length / 5));
-  const visibleDistrictRecords = districtRecords.slice(districtPage * 5, districtPage * 5 + 5);
+  const safeDistrictPage = Math.min(districtPage, districtPageCount - 1);
+  const visibleDistrictRecords = districtRecords.slice(safeDistrictPage * 5, safeDistrictPage * 5 + 5);
   const creativePageCount = Math.max(1, Math.ceil(game.creativeTributes.length / 4));
-  const visibleCreativeRecords = game.creativeTributes.slice(creativeRecordPage * 4, creativeRecordPage * 4 + 4);
+  const safeCreativePage = Math.min(creativeRecordPage, creativePageCount - 1);
+  const visibleCreativeRecords = game.creativeTributes.slice(safeCreativePage * 4, safeCreativePage * 4 + 4);
   const biomeLines = [
     selectedBiome.description,
     "CLIMAT · " + selectedBiome.climate,
