@@ -75,3 +75,38 @@ jobs:
             echo "Asset supérieur à 25 MiB : $oversized_asset"
             exit 1
           fi
+
+      - name: Installer Playwright et Chromium pour le contrôle visuel
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Démarrer le site exporté pour le test navigateur
+        shell: bash
+        run: |
+          node scripts/serve-static-export.mjs > /tmp/panem-static-server.log 2>&1 &
+          echo $! > /tmp/panem-static-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4173/pc > /dev/null; then
+              echo "Export PC accessible."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/panem-static-server.log
+          exit 1
+      - name: Vérifier réellement la Station Panem dans Chromium
+        run: node scripts/verify-panem-browser.mjs
+      - name: Arrêter le serveur de test
+        if: always()
+        run: |
+          if [ -f /tmp/panem-static-server.pid ]; then
+            kill "$(cat /tmp/panem-static-server.pid)" || true
+          fi
+      - name: Publier les captures du contrôle Chromium
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panem-browser-screenshots
+          path: artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 7
