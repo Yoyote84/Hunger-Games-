@@ -1386,8 +1386,8 @@ function WorkspaceScene({
                         {mentorTributeRecords.slice(0, 4).map((entry, index) => (
                           <CanvasButton
                             key={entry.tribute.id}
-                            x={18} y={206 + index * 64}
-                            width={Math.max(205, contentWidth * 0.43)} height={56}
+                            x={18} y={202 + index * 48}
+                            width={Math.max(205, contentWidth * 0.43)} height={44}
                             label={entry.tribute.name}
                             detail={"DIST. " + String(entry.tribute.district).padStart(2, "0") + " · " + (entry.state.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + entry.state.condition.toUpperCase()}
                             compact
@@ -1407,9 +1407,9 @@ function WorkspaceScene({
                         )}
                       </pixiContainer>
                       <Panel
-                        x={Math.max(255, contentWidth * 0.46)} y={206}
+                        x={Math.max(255, contentWidth * 0.46)} y={202}
                         width={contentWidth - Math.max(273, contentWidth * 0.46 + 18)}
-                        height={248}
+                        height={188}
                         title={selectedMentorRecord?.tribute.name ?? "FICHE DU TRIBUT"}
                         detail={selectedMentorRecord
                           ? "DISTRICT " + String(selectedMentorRecord.tribute.district).padStart(2, "0") + " · " + (selectedMentorRecord.state.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + selectedMentorRecord.state.condition.toUpperCase()
