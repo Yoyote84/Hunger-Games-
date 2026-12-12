@@ -524,8 +524,6 @@ function MobileWorkspaceScene({
                 detail={"JOUR " + simulation.day + " · " + living + " EN JEU · " + eliminated + " ÉLIMINÉ(S) · " + (mentorDistrict === null ? "SANS DISTRICT" : "DIST. " + mentorDistrict)} />
               <pixiText text={short(lastEvent?.title ?? "Aucune transmission récente", 48)}
                 x={12} y={contentY + 49} style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight }} />
-              <pixiText text={mentorDistrict === null ? "MENTOR : NON ASSOCIÉ" : "VOTRE DISTRICT : " + String(mentorDistrict).padStart(2, "0")}
-                x={12} y={contentY + 38} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.brassLight }} />
               {canControlSimulation && simulation.status === "running" && (
                 <>
                   <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
@@ -551,8 +549,6 @@ function MobileWorkspaceScene({
             title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) dans votre registre"} />
           <CanvasButton x={10} y={contentY + 53} width={buttonWidth} height={34}
             label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-          {firstCreative ? <pixiText text={"DERNIÈRE FICHE · " + short(firstCreative.name, 32)}
-            x={12} y={contentY + 93} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight }} /> : null}
         </>
       )}
 
@@ -619,7 +615,7 @@ function MobileWorkspaceScene({
             <>
               <pixiText text={short(selectedArchive.simulation.arena.arenaName, 34)}
                 x={11} y={contentY + 1} style={{ fontFamily: "Georgia", fontSize: 12, fontWeight: "bold", fill: palette.paperLight }} />
-              <pixiText text={"Vainqueur · " + short(archiveWinner, 28) + " · " + archivedEvents.length + " faits"}
+              <pixiText text={"Vainqueur · " + short(archiveWinner, 22) + " · FAIT " + (archiveEventPage + 1) + "/" + archiveEventPageCount}
                 x={11} y={contentY + 18} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
               {visibleArchivedEvent ? (
                 <>
@@ -627,8 +623,6 @@ function MobileWorkspaceScene({
                     style={{ fontFamily: "Georgia", fontSize: 11, fontWeight: "bold", fill: palette.paperLight }} />
                   <pixiText text={short(visibleArchivedEvent.text, 92)} x={11} y={contentY + 48}
                     style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
-                  <pixiText text={"JOUR " + visibleArchivedEvent.day + " · FAIT " + (archiveEventPage + 1) + "/" + archiveEventPageCount}
-                    x={11} y={contentY + 63} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
                 </>
               ) : (
                 <pixiText text="Aucun événement conservé." x={11} y={contentY + 40}
@@ -746,9 +740,6 @@ function MobileWorkspaceScene({
             title={short(currentBiome.name, 30)} detail={"BIOME " + (biomeIndex + 1) + "/" + BIOME_LIBRARY.length + " · " + currentBiome.climate} />
           <pixiText text={short(currentBiome.description, 100)}
             x={12} y={contentY + 45} style={{ fontFamily: "Georgia", fontSize: 8, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
-          <pixiText text={short("CLIMAT · " + currentBiome.climate + " · RESSOURCES · " +
-            currentBiome.resources.slice(0, 2).map((item) => item.label).join(", "), 76)}
-            x={12} y={contentY + 76} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
           <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="PRÉCÉDENT" compact variant="olive" onPress={() => setBiomeIndex((index) => (index - 1 + BIOME_LIBRARY.length) % BIOME_LIBRARY.length)} />
           <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
@@ -762,8 +753,6 @@ function MobileWorkspaceScene({
             title={short(currentGift.name, 30)} detail={currentGift.category + " · " + currentGift.basePrice.toLocaleString("fr-FR") + " CRÉDITS"} />
           <pixiText text={short(currentGift.description, 100)}
             x={12} y={contentY + 48} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
-          <pixiText text={"PRIX DE BASE · " + currentGift.basePrice.toLocaleString("fr-FR") + " CRÉDITS"}
-            x={12} y={contentY + 77} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
           <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="PRÉCÉDENT" compact variant="olive" onPress={() => setSponsorIndex((index) => (index - 1 + sponsorGifts.length) % sponsorGifts.length)} />
           <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
