@@ -628,6 +628,14 @@ export function advanceSimulation(
 
   const definitions = [...EVENT_LIBRARY, ...(current.customEvents ?? []).map(customEventDefinition)];
   const candidates = definitions.filter((definition) => isEventAvailable(definition, current, living, tributes));
+  const actorsByDefinition = new Map(candidates.map((definition) => {
+    const actors = actorCandidates(definition, current, living, tributes).filter((entry) => {
+      if (!definition.conditions) return true;
+      const person = tributes.find((item) => item.id === entry.tributeId);
+      return person ? matchesCustomConditions(definition.conditions, current, entry, person, living) : false;
+    });
+    return [definition.id, actors] as const;
+  }));
   const recentEventIds = new Set(current.events.slice(-3).map((event) => event.definitionId));
   const selected = weightedPick(candidates, rng, (definition) => {
     let weight = definition.weight;
@@ -636,19 +644,31 @@ export function advanceSimulation(
     if (definition.effect === "elimination" && living.length <= 4) weight *= 1.65;
     if (definition.effect === "catastrophe") weight *= current.day >= 3 ? 1.45 : 0.65;
     if (definition.effect === "alliance" && living.length <= 5) weight *= 0.55;
+
+    // La doctrine du district participe au choix du comportement, pas seulement au choix de l'acteur.
+    // Les autres mentors conservent leur propre doctrine ; les districts sans réglage restent équilibrés.
+    const potentialActors = actorsByDefinition.get(definition.id) ?? [];
+    if (potentialActors.length > 0) {
+      const averageMentorAffinity = potentialActors.reduce((sum, entry) => {
+        const person = tributes.find((item) => item.id === entry.tributeId);
+        return sum + getMentorStrategyAffinity(
+          person ? current.mentorStrategies?.[String(person.district)] : undefined,
+          definition.id,
+          definition.effect
+        );
+      }, 0) / potentialActors.length;
+      weight *= averageMentorAffinity;
+    }
     return weight;
   });
-  const actors = actorCandidates(selected, current, living, tributes).filter((entry) => {
-    if (!selected.conditions) return true;
-    const person = tributes.find((item) => item.id === entry.tributeId);
-    return person ? matchesCustomConditions(selected.conditions, current, entry, person, living) : false;
-  });
+  const actors = actorsByDefinition.get(selected.id) ?? actorCandidates(selected, current, living, tributes);
   const actor = weightedPick(actors, rng, (entry) => {
-    if (!selected.actorStat) return 1;
-    const person = tributes.find((item) => item.id === entry.tributeId) ?? current.participantTributes[0];
-    const aptitudeWeight = Math.min(10, getEffectiveStat(person, entry, selected.actorStat) +
-      getEquippedSponsorStatBonus(entry, selected.actorStat)) + 1;
-    const strategy = current.mentorStrategies?.[String(person.district)];
+    const person = tributes.find((item) => item.id === entry.tributeId);
+    const aptitudeWeight = selected.actorStat && person
+      ? Math.min(10, getEffectiveStat(person, entry, selected.actorStat) +
+          getEquippedSponsorStatBonus(entry, selected.actorStat)) + 1
+      : 1;
+    const strategy = person ? current.mentorStrategies?.[String(person.district)] : undefined;
     return aptitudeWeight * getMentorStrategyAffinity(strategy, selected.id, selected.effect);
   });
   const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
