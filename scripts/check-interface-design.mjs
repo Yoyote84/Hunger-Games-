@@ -303,7 +303,9 @@ includes(pc, [
   "height: 100%"
 ], "Cadre 4:3 PC et contenu interne");
 excludes(pc, ["max(160px, min("], "Hauteur minimale qui pourrait déborder du CRT PC");
+excludes(mobile, ["max(160px,min("], "Hauteur minimale fixe susceptible de déborder du CRT Android");
 includes(mobile, [
+  "max(0px,min(",
   "aspect-ratio:4/3",
   "flex:1 1 0",
   "max-height:100%",
@@ -327,6 +329,10 @@ excludes(overlays, [
   ".multiplayer-content[hidden]"
 ], "Suppression des bandeaux injectés et du forçage des panneaux masqués");
 includes(canvas, [
+  "const screenWidth = Math.max(1, width);",
+  "const screenHeight = Math.max(1, height);",
+  "const navWidth = Math.max(30,",
+  "screenWidth < 330",
   "function wrapCanvasRows",
   "titleRows.join(\"\\n\")",
   "detailRows.join(\"\\n\")",

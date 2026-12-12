@@ -499,12 +499,12 @@ function MobileWorkspaceScene({
   onEditTribute, onAdvance, onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
 }: Props & { width: number; height: number }) {
-  const screenWidth = Math.max(280, width);
-  const screenHeight = Math.max(210, height);
+  const screenWidth = Math.max(1, width);
+  const screenHeight = Math.max(1, height);
   const navGap = 5;
   const navX = 9;
-  const navWidth = Math.max(44, (screenWidth - navX * 2 - navGap * 4) / 5);
-  const compactViewport = screenHeight < 250;
+  const navWidth = Math.max(30, (screenWidth - navX * 2 - navGap * 4) / 5);
+  const compactViewport = screenHeight < 250 || screenWidth < 330;
   const navY = 48;
   const titleY = compactViewport ? 82 : 98;
   const copyY = compactViewport ? 98 : 120;
