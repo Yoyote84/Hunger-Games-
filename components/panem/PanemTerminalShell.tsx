@@ -45,24 +45,24 @@ export default function PanemTerminalShell({
       style={appearanceStyle}
     >
       {stationMode && (
-        <header className="panem-station-masthead" aria-label="Station Panem — poste de commandement du mentor">
+        <header className="panem-station-masthead panem-personal-computer-masthead" aria-label="Ordinateur personnel Panem">
           <div className="panem-station-identity">
-            <span className="panem-station-overline">RÉPUBLIQUE DE PANEM · SERVICE DES JEUX</span>
-            <strong>STATION PANEM</strong>
-            <small>POSTE DE COMMANDEMENT DU MENTOR · SÉRIE 01</small>
+            <span className="panem-station-overline">ORDINATEUR PERSONNEL · SYSTÈME LOCAL</span>
+            <strong>PANEM PC</strong>
+            <small>POSTE DE TRAVAIL · PROPRIÉTÉ PERSONNELLE</small>
           </div>
-          <div className="panem-station-bus" aria-label="Périphériques raccordés en permanence">
+          <div className="panem-station-bus" aria-label="État des composants et périphériques de l'ordinateur">
             <span><i className={computerPoweredOn ? "is-live" : ""} /> ALIMENTATION</span>
-            <span><i className="is-live" /> BUS E-08</span>
-            <span><i className="is-live" /> RACK SPONSORS</span>
+            <span><i className="is-live" /> MÉMOIRE</span>
+            <span><i className="is-live" /> EXTENSIONS</span>
           </div>
           <div className="panem-station-state">
-            <small>{gameExperience ? "POSTE MENTOR" : "SYSTÈME PANEM"}</small>
-            <strong>{computerPoweredOn ? "EN LIGNE" : "HORS TENSION"}</strong>
+            <small>{gameExperience ? "APPLICATION ACTIVE" : "BUREAU PERSONNEL"}</small>
+            <strong>{computerPoweredOn ? "ALLUMÉ" : "ÉTEINT"}</strong>
           </div>
-          <div className="panem-station-decals" aria-label="Marquages de propriété de la Station Panem">
-            <span className="panem-station-sticker panem-station-sticker--capitol"><strong>HG <i>74</i></strong><small>CAPITOL ISSUE</small></span>
-            <span className="panem-station-sticker panem-station-sticker--district"><strong>DISTRICT 12</strong><small>MENTOR UNIT · E-08</small></span>
+          <div className="panem-station-decals" aria-label="Étiquettes de l'ordinateur personnel">
+            <span className="panem-station-sticker panem-station-sticker--capitol"><strong>PANEM <i>PC</i></strong><small>PERSONAL COMPUTER</small></span>
+            <span className="panem-station-sticker panem-station-sticker--district"><strong>UNITÉ PERSONNELLE</strong><small>POSTE · SÉRIE 01</small></span>
           </div>
         </header>
       )}
