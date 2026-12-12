@@ -21,6 +21,22 @@
   color: #28291f;
 }
 
+/* L'introduction vidéo reste dans le cadre du CRT 4:3, jamais dans la fenêtre navigateur. */
+.panem-terminal-station .panem-computer-screen-overlay > .intro-screen.crt-intro {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
 .panem-pixi-react-overlay {
   font-family: Georgia, "Times New Roman", serif;
   color: #28291f;
@@ -587,10 +603,6 @@
 @media (max-width: 760px) {
   .pixi-native-overlay {
     padding: 6px;
-  }
-  .pixi-native-overlay::before {
-    min-height: 30px;
-    font-size: 10px;
   }
   .pixi-native-overlay--multiplayer .multiplayer-content {
     padding: 9px;
