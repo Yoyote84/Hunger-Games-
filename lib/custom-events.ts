@@ -1,4 +1,4 @@
-import type { ArenaBiomeId, ArenaWeatherId, CustomEventConditions, CustomSimulationEvent } from "./model.ts";
+import type { ArenaBiomeId, ArenaWeatherId, CustomEventConditions, CustomSimulationEvent, RelationshipCondition, RelationshipEffect } from "./model.ts";
 
 const BIOMES: ArenaBiomeId[] = [
   "foret_boreale", "desert_rouge", "toundra", "marais", "volcan", "cite_ruinee",
@@ -34,9 +34,17 @@ export function normalizeCustomEventConditions(value: unknown): CustomEventCondi
     ...(typeof raw.requiresAlliance === "boolean" ? { requiresAlliance: raw.requiresAlliance } : {}),
     ...(typeof raw.requiresRivalry === "boolean" ? { requiresRivalry: raw.requiresRivalry } : {}),
     ...(boundedNumber(raw.minHunger, 0, 100) !== undefined ? { minHunger: boundedNumber(raw.minHunger, 0, 100) } : {}),
+    ...(boundedNumber(raw.maxHunger, 0, 100) !== undefined ? { maxHunger: boundedNumber(raw.maxHunger, 0, 100) } : {}),
     ...(boundedNumber(raw.minThirst, 0, 100) !== undefined ? { minThirst: boundedNumber(raw.minThirst, 0, 100) } : {}),
+    ...(boundedNumber(raw.maxThirst, 0, 100) !== undefined ? { maxThirst: boundedNumber(raw.maxThirst, 0, 100) } : {}),
     ...(boundedNumber(raw.minFatigue, 0, 100) !== undefined ? { minFatigue: boundedNumber(raw.minFatigue, 0, 100) } : {}),
+    ...(boundedNumber(raw.maxFatigue, 0, 100) !== undefined ? { maxFatigue: boundedNumber(raw.maxFatigue, 0, 100) } : {}),
+    ...(boundedNumber(raw.minHealth, 0, 100) !== undefined ? { minHealth: boundedNumber(raw.minHealth, 0, 100) } : {}),
     ...(boundedNumber(raw.maxHealth, 0, 100) !== undefined ? { maxHealth: boundedNumber(raw.maxHealth, 0, 100) } : {}),
+    ...(boundedNumber(raw.minMorale, 0, 100) !== undefined ? { minMorale: boundedNumber(raw.minMorale, 0, 100) } : {}),
+    ...(boundedNumber(raw.maxMorale, 0, 100) !== undefined ? { maxMorale: boundedNumber(raw.maxMorale, 0, 100) } : {}),
+    ...(boundedNumber(raw.minExposure, 0, 100) !== undefined ? { minExposure: boundedNumber(raw.minExposure, 0, 100) } : {}),
+    ...(boundedNumber(raw.maxExposure, 0, 100) !== undefined ? { maxExposure: boundedNumber(raw.maxExposure, 0, 100) } : {}),
     requiredTraits: cleanStringArray(raw.requiredTraits),
     excludedTraits: cleanStringArray(raw.excludedTraits),
     requiredItems: cleanStringArray(raw.requiredItems)
