@@ -33,6 +33,28 @@ const multiplayerChatMigration = readFileSync("supabase/migrations/2026121114394
 
 const errors = [];
 
+const stationMarkupStart = page.indexOf("mentorExpansion={");
+const stationMarkupEnd = page.indexOf("gameHardwareStatus={", stationMarkupStart);
+const stationMarkup = stationMarkupStart >= 0 && stationMarkupEnd > stationMarkupStart
+  ? page.slice(stationMarkupStart, stationMarkupEnd)
+  : "";
+if (!page.includes('stationMode={edition === "pc"}') ||
+    !terminalShell.includes("panem-station-masthead") ||
+    !terminalShell.includes('stationMode ? " is-station-panem"') ||
+    !pcStyles.includes("--station-header-height") ||
+    !pcStyles.includes('"masthead masthead masthead" "side display expansion" "controls controls controls"')) {
+  errors.push("La Station Panem doit posséder son châssis dédié, son bandeau matériel et ses trois périphériques raccordés.");
+}
+if (!stationMarkup.includes("disabled={!computerPoweredOn}") || stationMarkup.includes("disabled={!computerPoweredOn || !isGameExperience}")) {
+  errors.push("Les huit modules physiques E-08 doivent être sélectionnables dès le démarrage, même sans édition active.");
+}
+if (!mentorExpansion.includes("8 MODULES INSTALLÉS · BUS RACCORDÉ") ||
+    !sponsorHardwareStyles.includes("liaison visible vers le châssis central") ||
+    !sponsorHardwareStyles.includes("panem-mentor-expansion::before")) {
+  errors.push("Le rack E-08 doit être un périphérique matériel permanent, raccordé et visible.");
+}
+
+
 const gameMonitorChecks = [
   [terminalShell.includes("<strong>TRIBUT</strong>") && terminalShell.includes("<strong>LIN</strong>") && !terminalShell.includes("gameToolsAvailable"), "Les commandes physiques du terminal doivent rester visibles hors partie."],
   [terminalShell.includes("gameMonitorOverlay") && terminalShell.includes("panem-game-monitor-layer"), "Le panneau de suivi doit s'ouvrir dans la vitre du terminal."],
