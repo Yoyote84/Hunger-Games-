@@ -548,13 +548,15 @@ function MobileWorkspaceScene({
             title="02 · SURVIE ET INVENTAIRE"
             detail="Eau, nourriture, fatigue, santé et équipement."
             lines={["Les objets transportés et les besoins influencent les possibilités de survie."]} />
-          <Panel x={10} y={contentY + (compactViewport ? 98 : 122)} width={buttonWidth} height={compactViewport ? 45 : 55}
-            title="03 · RELATIONS ET CONSÉQUENCES"
-            detail="Alliances, rivalités, blessures et événements."
-            lines={["Une décision et une rencontre peuvent modifier durablement une édition."]} />
-          <CanvasButton x={10} y={contentY + (compactViewport ? 150 : 185)} width={navWidth + 3} height={compactViewport ? 34 : 42} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
-          <CanvasButton x={navWidth + 18} y={contentY + (compactViewport ? 150 : 185)} width={navWidth + 3} height={compactViewport ? 34 : 42} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
-          <CanvasButton x={(navWidth + 9) * 2} y={contentY + (compactViewport ? 150 : 185)} width={navWidth + 3} height={compactViewport ? 34 : 42} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
+          {!compactViewport && (
+            <Panel x={10} y={contentY + 122} width={buttonWidth} height={55}
+              title="03 · RELATIONS ET CONSÉQUENCES"
+              detail="Alliances, rivalités, blessures et événements."
+              lines={["Une décision et une rencontre peuvent modifier durablement une édition."]} />
+          )}
+          <CanvasButton x={10} y={compactViewport ? screenHeight - 33 : contentY + 185} width={navWidth + 3} height={compactViewport ? 28 : 42} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
+          <CanvasButton x={navWidth + 18} y={compactViewport ? screenHeight - 33 : contentY + 185} width={navWidth + 3} height={compactViewport ? 28 : 42} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={compactViewport ? screenHeight - 33 : contentY + 185} width={navWidth + 3} height={compactViewport ? 28 : 42} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
         </>
       )}
 
