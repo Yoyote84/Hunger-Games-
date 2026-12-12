@@ -1,3 +1,16 @@
+## 2026-12-12 — Couche narrative contextuelle et mémoire sociale
+
+- Ajout d'une mémoire persistante par paire de tributs : confiance, tension, familiarité, nombre d'interactions et dernier changement.
+- Les relations enregistrées dans les fiches initialisent cette mémoire ; les événements peuvent ensuite créer confiance, solidarité, trahison, agression et réconciliation.
+- Les liens sociaux modifient réellement le choix des partenaires et la probabilité de certains événements, sans imposer d'action au tribut.
+- Les traits et les besoins persistants (faim, soif, fatigue, santé, moral, exposition, blessures) influencent les candidats et les scènes proposées.
+- Ajout d'une bibliothèque de variantes narratives préécrites, conditionnées par le jour, les traits, les besoins, les blessures et la relation entre les participants.
+- Ajout de scènes conditionnelles : épuisement, moral bas, exposition, disputes pour les vivres, rancunes, réconciliation et entraide après blessure.
+- Les événements personnalisés acceptent de nouvelles bornes pour les besoins et peuvent porter une conséquence ou une condition relationnelle.
+- Les journaux du district et les chroniques archivées affichent et conservent les variations sociales associées aux événements.
+- Correction du curseur pseudo-aléatoire après les tirages de météo ; une reprise sauvegardée conserve le même déroulement.
+- Aucun modèle d'IA, service externe d'IA ou génération libre n'est utilisé.
+
 ## 2026-12-12 — Périphérique externe du PC Panem
 - Remplacement du bouton EXT. et de son menu flottant par une unité d'extension E-08 autonome, placée à droite du PC Panem et reliée visuellement par un bus.
 - Les huit sélecteurs physiques pilotent les huit vues dans le CRT ; les commandes d'origine du PC Panem restent inchangées.
