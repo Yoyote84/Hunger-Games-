@@ -1,4 +1,4 @@
-import type { EditionArchiveRecord, SimulationState } from "./model.ts";
+import type { EditionArchiveRecord, RelationshipChange, SimulationState } from "./model.ts";
 
 export function archiveCompletedEdition(
   current: readonly EditionArchiveRecord[],
@@ -22,7 +22,7 @@ export interface EditionChronicle {
   winnerName: string | null;
   days: Array<{
     day: number;
-    events: Array<{ sequence: number; phase: string; title: string; text: string; participants: string[]; outcome: string }>;
+    events: Array<{ sequence: number; phase: string; title: string; text: string; participants: string[]; outcome: string; relationshipChange?: RelationshipChange }>;
   }>;
   finalStandings: Array<{ tributeId: string; name: string; district: number; alive: boolean; kills: number; condition: string }>;
   sponsorDeliveries: SimulationState["sponsorship"]["deliveries"];
@@ -40,7 +40,8 @@ export function buildEditionChronicle(simulation: SimulationState): EditionChron
       title: event.title,
       text: event.text,
       participants: event.participantIds.map((id) => names.get(id)?.name ?? "Tribut inconnu"),
-      outcome: event.outcome
+      outcome: event.outcome,
+      ...(event.relationshipChange ? { relationshipChange: { ...event.relationshipChange, memberIds: [...event.relationshipChange.memberIds] as [string, string] } } : {})
     });
     days.set(event.day, entries);
   }
