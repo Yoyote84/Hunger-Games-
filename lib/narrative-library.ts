@@ -22,6 +22,7 @@ export interface NarrativeVariantRule {
     minHunger?: number;
     minThirst?: number;
     minFatigue?: number;
+    minHealth?: number;
     maxMorale?: number;
     minExposure?: number;
     requiresWounded?: boolean;
@@ -52,6 +53,7 @@ function matches(rule: NarrativeVariantRule, context: NarrativeVariantContext): 
   if (when.minHunger !== undefined && context.actorNeeds.hunger < when.minHunger) return false;
   if (when.minThirst !== undefined && context.actorNeeds.thirst < when.minThirst) return false;
   if (when.minFatigue !== undefined && context.actorNeeds.fatigue < when.minFatigue) return false;
+  if (when.minHealth !== undefined && context.actorNeeds.health > when.minHealth) return false;
   if (when.maxMorale !== undefined && context.actorNeeds.morale > when.maxMorale) return false;
   if (when.minExposure !== undefined && context.actorNeeds.exposure < when.minExposure) return false;
   if (when.requiresWounded !== undefined && (context.actorWoundCount > 0) !== when.requiresWounded) return false;
