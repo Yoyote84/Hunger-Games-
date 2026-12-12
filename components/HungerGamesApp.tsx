@@ -2475,7 +2475,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             <>
               {activeTab === "multiplayer" && deviceStoragePrepared && (
                 <div className="pixi-native-overlay pixi-native-overlay--multiplayer">
-                  {deviceStoragePrepared && (
+                  
         <MultiplayerPanel
           active={activeTab === "multiplayer"}
           mode={gameMode}
@@ -2516,7 +2516,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           }}
           onCreateTribute={addTribute}
         />
-        )}
                 </div>
               )}
 
