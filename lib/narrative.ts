@@ -20,7 +20,7 @@ import type {
   RelationshipEffect
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
-import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
+import { hashString, mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
 import { normalizeCustomEvents } from "./custom-events.ts";
 import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "./tribute-state.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
@@ -965,7 +965,13 @@ export function advanceSimulation(
       relationshipTension: relationshipBefore.tension
     }
   );
-  const narrativeTemplate = weightedPick(narrativeVariants, rng, (variant) => variant.weight).text;
+  // Le choix cosmétique du texte possède son propre flux déterministe. Une nouvelle
+  // variante ne doit jamais décaler les prochains tirages mécaniques de l'arène.
+  const narrativeSeed = normalizeSeed(
+    (current.randomSeed ?? 1) ^ hashString("narrative:" + (current.sequence + 1) + ":" + selected.id)
+  );
+  const narrativeRandom = mulberry32(narrativeSeed).next;
+  const narrativeTemplate = weightedPick(narrativeVariants, narrativeRandom, (variant) => variant.weight).text;
   const relationshipEffect = selected.relationshipEffect ?? (outcome === "alliance" ? "solidarite" : undefined);
   const relationshipUpdate = target && relationshipEffect
     ? applyRelationshipEffect(current, actor.tributeId, target.tributeId, relationshipEffect, current.sequence + 1)
