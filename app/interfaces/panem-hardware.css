@@ -4,7 +4,7 @@
 {
 
   --terminal-case:#bcb49f; --terminal-case-light:#ddd5c1; --terminal-case-dark:#6d6a5a;
-  --terminal-bezel:#292d27; --terminal-glass:#123b73;
+  --terminal-bezel:#292d27; --terminal-glass:#111911;
   display:grid !important;
   grid-template-columns:minmax(0,1fr) !important;
   grid-template-rows:minmax(0,1fr) clamp(68px,10vh,88px) !important;
@@ -719,18 +719,18 @@
 {
 
   background:
-    repeating-linear-gradient(0deg,rgba(190,218,255,.035) 0 1px,transparent 1px 3px),
-    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.2),transparent 68%),
-    #123b73 !important;
+    repeating-linear-gradient(0deg,rgba(212,197,163,.025) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(164,132,80,.12),transparent 68%),
+    #111911 !important;
 
 }
 
 .panem-terminal-station
 {
 
-  --terminal-screen:#123b73;
-  --terminal-screen-raised:#194984;
-  --terminal-screen-deep:#0b2a57;
+  --terminal-screen:#111911;
+  --terminal-screen-raised:#263226;
+  --terminal-screen-deep:#0b130d;
   --terminal-ink:#eadfc8;
   --terminal-ink-strong:#fff1d2;
   --terminal-ink-muted:#dfcfad;
@@ -743,10 +743,10 @@
 {
 
   background:
-    repeating-linear-gradient(0deg,rgba(215,226,255,.025) 0 1px,transparent 1px 4px),
-    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.22),transparent 70%),
-    #123b73 !important;
-  scrollbar-color:#ddbf7e #0b2a57 !important;
+    repeating-linear-gradient(0deg,rgba(212,197,163,.018) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 0%,rgba(164,132,80,.14),transparent 70%),
+    #111911 !important;
+  scrollbar-color:#ddbf7e #0b130d !important;
 
 }
 

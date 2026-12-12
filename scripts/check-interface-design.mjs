@@ -33,8 +33,8 @@ if (!launch.includes('creative-mentor-selection') || !launch.includes('arena-spo
 for (const token of ['.panem-reference-panel','.archive-station','.district-broadcast-station','.reaping-broadcast-studio','.arena-mentor-console','.multiplayer-content','.capitol-regie-studio','.editor-modal','.tribute-cropper-panel','.panem-game-monitor','.panem-command-view','.panem-live-chat']) {
   if (!ui.includes(token)) errors.push("La nouvelle interface ne couvre pas " + token);
 }
-for (const obsolete of ['#123b73','#194984','#225b98','rgba(20,59,111']) {
-  if (ui.includes(obsolete) || globalStyles.includes(obsolete)) errors.push("Palette bleue historique restante : " + obsolete);
+for (const obsolete of ['#123b73','#194984','#225b98','rgba(20,59,111','rgba(73,132,220']) {
+  if (ui.includes(obsolete) || globalStyles.includes(obsolete) || hardware.includes(obsolete)) errors.push("Palette bleue historique restante : " + obsolete);
 }
 for (const obsoleteSelector of ['.panem-program-content .panem-reference-panel','.panem-program-content .arena-mentor-console','.panem-program-content .multiplayer-content']) {
   if (hardware.includes(obsoleteSelector)) errors.push("La feuille matérielle contient un style de rubrique : " + obsoleteSelector);
@@ -43,7 +43,10 @@ for (const token of ['.panem-station-masthead','.panem-computer-display','.panem
   if (!hardware.includes(token)) errors.push("Élément du PC Panem non conservé : " + token);
 }
 if (!shell.includes('data-interface-version="capitol-2026"') || !shell.includes('panem-station-masthead') || !shell.includes('panem-computer-display')) errors.push("Coque matérielle Panem incomplète.");
-for (const token of ['hunger-games-countdown.mp3','The_Hunger_Games_Canon.mp3','chooseIntroVideo','choosePcLockVideo']) {
+for (const token of ['hunger-games-countdown.mp3']) {
+  if (!launch.includes(token)) errors.push("Compte à rebours audio du jeu absent : " + token);
+}
+for (const token of ['The_Hunger_Games_Canon.mp3','chooseIntroVideo','choosePcLockVideo']) {
   if (!page.includes(token)) errors.push("Média ou son de jeu non préservé : " + token);
 }
 if (!page.includes('ArenaBroadcast') || !page.includes('PanemGameMonitor') || !page.includes('advanceSimulation') || !page.includes('startSimulation') || !page.includes('MultiplayerPanel')) errors.push("Connexion vers le moteur, le mentor ou le multijoueur manquante.");
