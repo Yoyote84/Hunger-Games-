@@ -315,7 +315,7 @@ function applyRelationshipEffect(
 
 function normalizedTraitNames(tribute: Tribute): string[] {
   return tribute.traits.map((trait) =>
-    trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")
+    trait.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr")
   );
 }
 
