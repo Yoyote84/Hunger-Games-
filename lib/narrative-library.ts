@@ -169,9 +169,8 @@ export function getContextualNarrativeVariants(
   const rules = NARRATIVE_SCENE_LIBRARY[eventId];
   if (!rules?.length) return fallback.map((text) => ({ text, weight: 1 }));
   const matching = rules.filter((rule) => matches(rule, context));
-  const source = matching.length ? matching : rules.filter((rule) => !rule.when);
-  const variants = source.length ? source : rules;
-  return variants.map((rule) => ({
+  if (matching.length === 0) return fallback.map((text) => ({ text, weight: 1 }));
+  return matching.map((rule) => ({
     text: rule.text,
     weight: Number.isFinite(rule.weight) ? Math.max(0.1, Math.min(100, Number(rule.weight))) : 1
   }));
