@@ -288,7 +288,7 @@ function MobileWorkspaceScene({
   const navY = 48;
   const titleY = 98;
   const copyY = 120;
-  const contentY = 140;
+  const contentY = 132;
   const buttonWidth = screenWidth - 24;
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
@@ -318,7 +318,7 @@ function MobileWorkspaceScene({
           ...(mobileDistrictInfo?.[mobileDistrictSection].paragraphs ?? []),
           ...(mobileDistrictInfo?.[mobileDistrictSection].facts ?? [])
         ];
-  const showDescription = (pageDescriptions[activeTab] ?? "Programme personnel · édition Panem.").slice(0, 64);
+  const showDescription = (notice || pageDescriptions[activeTab] || "Programme personnel · édition Panem.").slice(0, 64);
 
   const mobileNav = [
     { label: "JEUX", tab: "dashboard" as WorkspaceTab },
@@ -373,19 +373,21 @@ function MobileWorkspaceScene({
         <>
           <CanvasButton x={12} y={contentY} width={buttonWidth} height={48}
             label="OUVRIR L'EXPIATION" variant="burgundy" compact onPress={onOpenProgram} />
-          <pixiText text="Votre ordinateur personnel · vos programmes · vos dossiers"
-            x={12} y={contentY + 53} style={{ fontFamily: "Georgia", fontSize: 11, fill: palette.paperLight }} />
+          <CanvasButton x={12} y={contentY + 54} width={(buttonWidth - 8) / 2} height={44}
+            label="ARCHIVES" variant="paper" compact onPress={() => onNavigate("foundation")} />
+          <CanvasButton x={20 + (buttonWidth - 8) / 2} y={contentY + 54} width={(buttonWidth - 8) / 2} height={44}
+            label="PRÉFÉRENCES" variant="olive" compact onPress={() => onNavigate("settings")} />
         </>
       )}
 
       {activeTab === "dashboard" && (
         <>
-          <CanvasButton x={9} y={contentY} width={navWidth + 3} height={42} label="SOLO" compact variant="olive" onPress={() => onSwitchMode("solo")} />
-          <CanvasButton x={navWidth + 18} y={contentY} width={navWidth + 3} height={42} label="MULTI" compact variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
-          <CanvasButton x={(navWidth + 9) * 2} y={contentY} width={navWidth + 3} height={42} label="CRÉA" compact variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
-          <CanvasButton x={9} y={contentY + 47} width={navWidth + 3} height={42} label="RÈGLES" compact variant="paper" onPress={() => onNavigate("rules")} />
-          <CanvasButton x={navWidth + 18} y={contentY + 47} width={navWidth + 3} height={42} label="ARCH." compact variant="paper" onPress={() => onNavigate("foundation")} />
-          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 47} width={navWidth + 3} height={42} label="MÉMO." compact variant="paper" onPress={() => onNavigate("memorial")} />
+          <CanvasButton x={9} y={contentY} width={navWidth + 3} height={44} label="SOLO" compact variant="olive" onPress={() => onSwitchMode("solo")} />
+          <CanvasButton x={navWidth + 18} y={contentY} width={navWidth + 3} height={44} label="MULTI" compact variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY} width={navWidth + 3} height={44} label="CRÉA" compact variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
+          <CanvasButton x={9} y={contentY + 47} width={navWidth + 3} height={44} label="RÈGLES" compact variant="paper" onPress={() => onNavigate("rules")} />
+          <CanvasButton x={navWidth + 18} y={contentY + 47} width={navWidth + 3} height={44} label="ARCH." compact variant="paper" onPress={() => onNavigate("foundation")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 47} width={navWidth + 3} height={44} label="MÉMO." compact variant="paper" onPress={() => onNavigate("memorial")} />
         </>
       )}
 
@@ -394,9 +396,9 @@ function MobileWorkspaceScene({
           <Panel x={10} y={contentY} width={buttonWidth} height={52}
             title="LE MENTOR" detail="Soutenir son district, sans contrôler chaque geste du tribut."
             tone="paper" lines={["Le jeu ne révèle que les faits observés et transmis."]} />
-          <CanvasButton x={10} y={contentY + 58} width={navWidth + 3} height={42} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
-          <CanvasButton x={navWidth + 18} y={contentY + 58} width={navWidth + 3} height={42} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
-          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 58} width={navWidth + 3} height={42} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
+          <CanvasButton x={10} y={contentY + 58} width={navWidth + 3} height={44} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
+          <CanvasButton x={navWidth + 18} y={contentY + 58} width={navWidth + 3} height={44} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 58} width={navWidth + 3} height={44} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
         </>
       )}
 
@@ -416,23 +418,23 @@ function MobileWorkspaceScene({
 
       {activeTab === "districts" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={42}
+          <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title="DOSSIERS PERSONNELS"
             detail={mobileDistrictRecords.length + " fiche(s) enregistrée(s)"} />
           {mobileDistrictRecord ? (
-            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={42}
+            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
               label={mobileDistrictRecord.name || "TRIBUT SANS NOM"}
               detail={"DISTRICT " + String(mobileDistrictRecord.district).padStart(2, "0")}
               compact variant="paper" onPress={() => onEditTribute(mobileDistrictRecord)} />
           ) : (
-            <Panel x={10} y={contentY + 47} width={buttonWidth} height={42}
+            <Panel x={10} y={contentY + 47} width={buttonWidth} height={44}
               title="REGISTRE VIDE" detail="Aucune fiche enregistrée." />
           )}
           {mobileDistrictRecords.length > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 94} width={48} height={38} label="‹" compact variant="paper"
+              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" compact variant="paper"
                 onPress={() => setMobileDistrictRecordIndex((index) => index <= 0 ? mobileDistrictRecords.length - 1 : index - 1)} />
-              <CanvasButton x={66} y={contentY + 94} width={48} height={38} label="›" compact variant="paper"
+              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" compact variant="paper"
                 onPress={() => setMobileDistrictRecordIndex((index) => (index + 1) % mobileDistrictRecords.length)} />
             </>
           )}
@@ -466,35 +468,34 @@ function MobileWorkspaceScene({
 
       {activeTab === "creative" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={42}
+          <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) enregistré(s)"} />
-          <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={42}
+          <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={44}
             label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-          <CanvasButton x={10} y={contentY + 95} width={buttonWidth} height={42}
+          <CanvasButton x={10} y={contentY + 95} width={buttonWidth} height={44}
             label="REGISTRE ET RÉSERVE" compact variant="paper" onPress={() => onNavigate("creative-records")} />
         </>
       )}
 
       {activeTab === "creative-records" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={42}
+          <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
           {mobileCreativeRecord ? (
-            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={42}
+            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
               label={mobileCreativeRecord.name || "TRIBUT SANS NOM"}
               detail={"DISTRICT " + String(mobileCreativeRecord.district).padStart(2, "0")}
               compact variant="paper" onPress={() => onEditTribute(mobileCreativeRecord)} />
           ) : (
-            <Panel x={10} y={contentY + 47} width={buttonWidth} height={42}
+            <Panel x={10} y={contentY + 47} width={buttonWidth} height={44}
               title="AUCUNE FICHE" detail="Créez un personnage dans l'atelier." />
           )}
-          <CanvasButton x={10} y={contentY + 86} width={buttonWidth} height={42}
-            label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
+
           {game.creativeTributes.length > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 133} width={48} height={36} label="‹" compact variant="paper"
+              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" compact variant="paper"
                 onPress={() => setMobileCreativeRecordIndex((index) => index <= 0 ? game.creativeTributes.length - 1 : index - 1)} />
-              <CanvasButton x={66} y={contentY + 133} width={48} height={36} label="›" compact variant="paper"
+              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" compact variant="paper"
                 onPress={() => setMobileCreativeRecordIndex((index) => (index + 1) % game.creativeTributes.length)} />
             </>
           )}
@@ -535,7 +536,7 @@ function MobileWorkspaceScene({
 
       {activeTab === "foundation" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={55}
+          <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="ARCHIVES NATIONALES" detail={(game.completedEditions?.length ?? 0) + " édition(s) conservée(s)"} />
           <CanvasButton x={10} y={contentY + 62} width={buttonWidth} height={44}
             label="COMMÉMORATIONS" compact variant="burgundy" onPress={() => onNavigate("memorial")} />
@@ -544,21 +545,21 @@ function MobileWorkspaceScene({
 
       {activeTab === "memorial" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={42}
+          <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
           {mobileMemorialRecord ? (
-            <Panel key={mobileMemorialRecord.id} x={10} y={contentY + 47} width={buttonWidth} height={55}
+            <Panel key={mobileMemorialRecord.id} x={10} y={contentY + 47} width={buttonWidth} height={42}
               title={mobileMemorialRecord.tribute.name}
               detail={"DISTRICT " + String(mobileMemorialRecord.district).padStart(2, "0") + " · JOUR " + mobileMemorialRecord.day} />
           ) : (
-            <Panel x={10} y={contentY + 47} width={buttonWidth} height={55}
+            <Panel x={10} y={contentY + 47} width={buttonWidth} height={42}
               title="AUCUNE COMMÉMORATION" detail="Les histoires s'ajoutent à la fin des éditions." />
           )}
           {game.memorial.length > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 108} width={48} height={38} label="‹" compact variant="paper"
+              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" compact variant="paper"
                 onPress={() => setMobileMemorialIndex((index) => index <= 0 ? game.memorial.length - 1 : index - 1)} />
-              <CanvasButton x={66} y={contentY + 108} width={48} height={38} label="›" compact variant="paper"
+              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" compact variant="paper"
                 onPress={() => setMobileMemorialIndex((index) => (index + 1) % game.memorial.length)} />
             </>
           )}
@@ -589,11 +590,11 @@ function MobileWorkspaceScene({
             title={mobileDistrictInfo?.title ?? ("DISTRICT " + String(selectedDistrict).padStart(2, "0"))}
             detail={mobileDistrictSection.toUpperCase()}
             tone="paper" lines={mobileDistrictLines.slice(0, 2).map((line) => line.slice(0, 48))} />
-          <CanvasButton x={10} y={contentY + 84} width={48} height={42} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
-          <CanvasButton x={66} y={contentY + 84} width={48} height={42} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
-          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={42}
+          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label={"RUBRIQUE · " + mobileDistrictSection.toUpperCase().slice(0, 10)} compact variant="burgundy"
             onPress={() => setMobileDistrictSection((section) => mobileGuideSectionOrder[(mobileGuideSectionOrder.indexOf(section) + 1) % mobileGuideSectionOrder.length])} />
         </>
@@ -609,11 +610,11 @@ function MobileWorkspaceScene({
               "RESSOURCES · " + mobileBiome.resources.slice(0, 2).map((resource) => resource.label).join(" / ").slice(0, 45),
               "DANGERS · " + mobileBiome.hazards.slice(0, 2).map((hazard) => hazard.label).join(" / ").slice(0, 45)
             ]} />
-          <CanvasButton x={10} y={contentY + 84} width={48} height={42} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
             onPress={() => setMobileBiomeIndex((index) => index <= 0 ? BIOME_LIBRARY.length - 1 : index - 1)} />
-          <CanvasButton x={66} y={contentY + 84} width={48} height={42} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
             onPress={() => setMobileBiomeIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
-          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={42}
+          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label="AUTRE ENVIRONNEMENT" compact variant="olive"
             onPress={() => setMobileBiomeIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
         </>
@@ -626,19 +627,19 @@ function MobileWorkspaceScene({
             detail={mobileSponsorGift.category + " · " + mobileSponsorGift.basePrice.toLocaleString("fr-FR") + " crédits"}
             tone="paper"
             lines={[mobileSponsorGift.description.slice(0, 52), "SOURCE · " + mobileSponsorGift.source.slice(0, 44)]} />
-          <CanvasButton x={10} y={contentY + 84} width={48} height={42} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
             onPress={() => setMobileSponsorIndex((index) => index <= 0 ? SPONSOR_GIFTS.length - 1 : index - 1)} />
-          <CanvasButton x={66} y={contentY + 84} width={48} height={42} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
             onPress={() => setMobileSponsorIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
-          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={42}
+          <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label="CADEAU SUIVANT" compact variant="burgundy"
             onPress={() => setMobileSponsorIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
         </>
       )}
 
-      <pixiText text={notice ? notice.slice(0, 56) : "PANEM PC · APPLICATION LOCALE"}
-        x={10} y={screenHeight - 15}
-        style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
+      <pixiText text="PANEM PC · APPLICATION LOCALE"
+        x={10} y={screenHeight - 10}
+        style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.paperLight }} />
     </pixiContainer>
   );
 }
