@@ -240,7 +240,7 @@ function Panel({
     <pixiContainer x={x} y={y}>
       <pixiGraphics draw={draw} />
       <pixiText
-        text={titleRows.join("\\n")}
+        text={titleRows.join("\n")}
         x={16}
         y={titleY}
         style={{
@@ -253,7 +253,7 @@ function Panel({
       />
       {detailRows.length > 0 ? (
         <pixiText
-          text={detailRows.join("\\n")}
+          text={detailRows.join("\n")}
           x={16}
           y={detailY}
           style={{
@@ -266,7 +266,7 @@ function Panel({
       ) : null}
       {bodyRows.length > 0 ? (
         <pixiText
-          text={bodyRows.join("\\n")}
+          text={bodyRows.join("\n")}
           x={16}
           y={bodyY}
           style={{
@@ -339,7 +339,7 @@ function CanvasButton({
     <pixiContainer ref={ref} x={x} y={y} eventMode="static">
       <pixiGraphics draw={draw} />
       <pixiText
-        text={labelRows.join("\\n")}
+        text={labelRows.join("\n")}
         x={10}
         y={labelY}
         style={{
@@ -352,7 +352,7 @@ function CanvasButton({
       />
       {detailRows.length > 0 ? (
         <pixiText
-          text={detailRows.join("\\n")}
+          text={detailRows.join("\n")}
           x={10}
           y={Math.max(30, height - detailRows.length * detailLineHeight - 6)}
           style={{
