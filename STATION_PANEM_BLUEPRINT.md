@@ -99,3 +99,14 @@ Aucun code externe n'est copié sans vérification de la licence du dépôt et d
 ## État de cette livraison
 
 Cette livraison introduit la façade matérielle Station Panem, son bandeau permanent et l'accès aux huit modules E-08 dès le démarrage. Elle conserve le CRT, le rack sponsors, les commandes SON/VOL/TRIBUT/LIN/ALIMENTATION et les vues existantes. Les extensions fonctionnelles listées plus haut constituent le plan de développement, pas une affirmation de fonctionnalités déjà livrées.
+
+
+## Révision Station Panem — 12 décembre 2026
+
+La version PC est une unité matérielle privée de mentor, non un menu informatique générique. Sa façade réunit un écran cathodique 4:3, le rack sponsors à huit voies et le périphérique E-08 à huit commandes, avec un commutateur mécanique ON/OFF. Les inscriptions décoratives sont des créations originales propres à cette station.
+
+Le transfert de crédits entre districts est retiré des commandes et du moteur d'interface. Les fonds restent séparés ; les mentors dépensent leur propre fonds pour leurs tributs en envoyant des parachutes. Les anciens champs de transfert du parseur sont conservés uniquement pour lire d'anciens instantanés distants.
+
+À chaque chargement de l'édition PC, les anciennes données locales dont la clé commence par hunger-games- sont effacées avant restauration. Les données d'authentification Supabase (sb-*) et les salons hébergés ne sont pas touchés. L'édition mobile n'est pas soumise à cette remise à zéro.
+
+Les séquences visuelles et audio existantes restent attachées à leurs écrans et événements d'origine.
