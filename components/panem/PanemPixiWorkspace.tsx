@@ -33,6 +33,9 @@ type Props = {
   onAdvance: () => void;
   onTogglePause: () => void;
   onResetCreative: () => void;
+  onToggleAutomatic: () => void;
+  onCycleEventInterval: () => void;
+  onToggleWeather: () => void;
 };
 
 const PixiWorkspaceCanvas = dynamic(() => import("./PixiWorkspaceCanvas"), {
