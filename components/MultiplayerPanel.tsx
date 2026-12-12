@@ -581,7 +581,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     setSelectedRepresentativeId(ownMember?.district_representative_vote ?? "");
   }, [session?.roomId, ownMember?.district_representative_vote]);
 
-  if (!isSupabaseConfigured()) return <section className="content multiplayer-content" hidden={!active}>
+  if (!isSupabaseConfigured()) return <section className="content multiplayer-content capitol-screen capitol-screen--multiplayer" data-game-screen="multiplayer" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <div className="national-switchboard-brand"><strong>RÉSEAU NATIONAL</strong></div>
       <div className="national-switchboard-core"><span>LIAISON EN ATTENTE</span><strong>PANEM</strong><small>CONNEXION AU RÉSEAU INDISPONIBLE</small></div>
@@ -592,7 +592,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     </section>
   </section>;
 
-  return <section className="content multiplayer-content" hidden={!active}>
+  return <section className="content multiplayer-content capitol-screen capitol-screen--multiplayer" data-game-screen="multiplayer" hidden={!active}>
     <div className="national-switchboard" aria-label="Réseau national de Panem">
       <div className="national-switchboard-brand"><strong>RÉSEAU NATIONAL</strong></div>
       <div className="national-switchboard-core"><span>{session ? "CODE DE SESSION" : "LIAISON EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>

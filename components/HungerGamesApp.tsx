@@ -2502,10 +2502,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "home" && (
-          <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
+          <section className="panem-os-panel panem-home-panel capitol-screen capitol-screen--welcome" data-game-screen="welcome" aria-label="Bureau du mentor">
             <header className="panem-home-heading">
               <span className="panem-home-overline">CAPITOL BROADCAST AUTHORITY · UNITÉ DE CONTRÔLE 74</span>
-              <h1>STATION PANEM</h1>
+              <h1>L’EXPIATION</h1>
               <p>POSTE PRIVÉ DU MENTOR · LIAISON DIRECTE AVEC LES JEUX</p>
             </header>
             <nav className="panem-os-menu" aria-label="Menu principal">
@@ -2548,7 +2548,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "rules" && (
-          <article className="panem-reference-panel panem-reference-rules">
+          <article className="panem-reference-panel panem-reference-rules capitol-screen capitol-screen--rules" data-game-screen="rules">
             <header className="panem-reference-header">
               <h1>RÈGLES DU JEU</h1>
             </header>
@@ -2564,7 +2564,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "district-guide" && (
-          <article className="panem-reference-panel panem-reference-districts">
+          <article className="panem-reference-panel panem-reference-districts capitol-screen capitol-screen--district-guide" data-game-screen="district-guide">
             <header className="panem-reference-header"><h1>LES 12 DISTRICTS</h1></header>
             <div className="panem-reference-district-selector" role="group" aria-label="Sélectionner un district">
               {DISTRICT_ENCYCLOPEDIA.map(entry => <button key={entry.district} type="button" className={districtWikiNumber===entry.district?"is-active":""} aria-pressed={districtWikiNumber===entry.district} onClick={()=>{setDistrictWikiNumber(entry.district);setDistrictWikiSection("identity");}}><strong>{String(entry.district).padStart(2,"0")}</strong></button>)}
@@ -2581,7 +2581,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "arena-guide" && (
-          <article className="panem-reference-panel panem-reference-arena">
+          <article className="panem-reference-panel panem-reference-arena capitol-screen capitol-screen--arena-guide" data-game-screen="arena-guide">
             <header className="panem-reference-header"><h1>L’ARÈNE</h1></header>
             <div className="panem-reference-district-selector panem-reference-biome-selector" role="group" aria-label="Sélectionner un environnement">
               {BIOME_LIBRARY.map((biome,index)=><button key={biome.id} type="button" className={arenaGuideBiome===biome.id?"is-active":""} aria-pressed={arenaGuideBiome===biome.id} onClick={()=>{setArenaGuideBiome(biome.id);setArenaGuideSection("overview");}}><strong>{String(index+1).padStart(2,"0")}</strong><span>{biome.name}</span></button>)}
@@ -2598,7 +2598,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "sponsors-guide" && (
-          <article className="panem-reference-panel panem-reference-sponsors">
+          <article className="panem-reference-panel panem-reference-sponsors capitol-screen capitol-screen--sponsors-guide" data-game-screen="sponsors-guide">
             <header className="panem-reference-header"><h1>LES SPONSORS</h1></header>
             <nav className="panem-reference-subnav" aria-label="Chapitres des sponsors">
               {([["principles","Principe"],["funds","Crédits"],["delivery","Envois"],["catalog","Catalogue"]] as const).map(([id,label])=><button key={id} type="button" className={sponsorGuideSection===id?"is-active":""} aria-pressed={sponsorGuideSection===id} onClick={()=>setSponsorGuideSection(id)}>{label}</button>)}
@@ -2681,7 +2681,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "dashboard" && (
-          <section className="panem-os-panel panem-home-panel" aria-label="Choix du mode de jeu">
+          <section className="panem-os-panel panem-home-panel capitol-screen capitol-screen--mode-selection" data-game-screen="mode-selection" aria-label="Choix du mode de jeu">
             <nav className="panem-os-menu" aria-label="Choisir un mode de jeu">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Modes de jeu">
                 <button className="panem-os-option" type="button" onClick={() => switchGameMode("solo")}>
@@ -2710,7 +2710,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "foundation" && (
-          <div className="content archive-station">
+          <div className="content archive-station capitol-screen capitol-screen--archives" data-game-screen="archives">
             <header className="archive-station-masthead">
               <div><span className="eyebrow">BASE DE DONNÉES · ARCHIVES DU CAPITOLE</span><h1>Les mémoires <em>de Panem.</em></h1><p>Registre officiel de la cinquantième Expiation.</p></div>
               <div className="archive-station-seal"><span>50</span><small>ÉDITION<br />NATIONALE</small></div>
@@ -2754,7 +2754,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
 
         {activeTab === "districts" && (
-          <div className="content district-broadcast-station district-tribute-dossier" data-district={selectedDistrict}
+          <div className="content district-broadcast-station district-tribute-dossier capitol-screen capitol-screen--tribute-register" data-game-screen="tribute-register" data-district={selectedDistrict}
             style={{ "--district-accent": getDistrictProfile(selectedDistrict).accent, "--district-deep": getDistrictProfile(selectedDistrict).deep } as CSSProperties}>
             <header className="district-station-masthead">
               <div><span className="eyebrow">ARCHIVES DE PANEM · REGISTRES PERSONNELS</span><h1>Registre des <em>tributs.</em></h1>
@@ -2884,7 +2884,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "tributes" && gameMode === "multijoueur" && multiplayerSession && (
-          <div className="content reaping-broadcast-studio tribute-terminal">
+          <div className="content reaping-broadcast-studio tribute-terminal capitol-screen capitol-screen--tribute-list" data-game-screen="tribute-list">
             <header className="tribute-terminal-heading">
               <h1>{isPlayer ? "MON TRIBUT" : "TRIBUTS"}</h1>
               <button
@@ -2973,7 +2973,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
         {activeTab === "simulation" && (gameMode === "solo" || multiplayerSession) && (
           <div className={[
-            isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view" : "content arena-live-studio",
+            isArenaFormatTerminal ? "content arena-live-studio arena-format-terminal-view capitol-screen capitol-screen--arena" : "content arena-live-studio capitol-screen capitol-screen--arena",
             !arenaPreflightOpen && simulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""
           ].filter(Boolean).join(" ")}>
 {(!simulation || arenaPreflightOpen) && !isArenaFormatTerminal && (
@@ -3157,7 +3157,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
 
         {activeTab === "creative" && (
-          <section className="content solo-district-roster creative-district-roster">
+          <section className="content solo-district-roster creative-district-roster capitol-screen capitol-screen--creative-districts" data-game-screen="creative-districts">
             <header className="solo-district-roster-heading">
               <div>
                 <span className="eyebrow">ATELIER CRÉATIF</span>
@@ -3241,7 +3241,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "creative-records" && (
-          <section className="content district-broadcast-station district-tribute-dossier">
+          <section className="content district-broadcast-station district-tribute-dossier capitol-screen capitol-screen--creative-records" data-game-screen="creative-records">
             <header className="district-station-masthead">
               <div>
                 <span className="eyebrow">ATELIER CRÉATIF</span>
@@ -3346,7 +3346,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "creative-arena" && (
-          <div className="content arena-live-studio arena-format-terminal-view">
+          <div className="content arena-live-studio arena-format-terminal-view capitol-screen capitol-screen--creative-launch" data-game-screen="creative-launch">
             <div className="simulation-preflight arena-format-terminal-layout">
               <section className="panem-os-panel panem-home-panel arena-launch-selection-panel" aria-label="Menu du format de l’arène">
                 <ArenaLaunchTerminalContents
@@ -3420,7 +3420,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "creative-simulation" && (
-          <section className={["content arena-live-studio", game.creativeSimulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""].filter(Boolean).join(" ")}>
+          <section className={["content arena-live-studio capitol-screen capitol-screen--creative-live", game.creativeSimulation && arenaGameEntryFade ? "arena-game-entry-fade" : ""].filter(Boolean).join(" ")} data-game-screen="creative-live">
             {game.creativeSimulation ? (
               <ArenaBroadcast
                 simulation={game.creativeSimulation}
@@ -3444,7 +3444,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "memorial" && (
-          <section className="content memorial-station">
+          <section className="content memorial-station capitol-screen capitol-screen--memorial" data-game-screen="memorial">
             <header className="memorial-station-heading">
               <div><h1>Commémoration.</h1></div>
               <span className="memorial-station-total"><strong>{String(memorialRecords.length).padStart(2, "0")}</strong><small>HISTOIRE(S)</small></span>
@@ -3491,7 +3491,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "settings" && (
-          <div className="content capitol-regie-studio">
+          <div className="content capitol-regie-studio capitol-screen capitol-screen--settings" data-game-screen="settings">
             <div className="page-heading"><h1>Paramètres</h1></div>
 
             <section className="regie-console-hero" aria-label="État de la régie">
@@ -3559,7 +3559,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       {draft && (
         <div className={gameMode === "solo" ? "content solo-tribute-editor-page" : "modal-backdrop panem-terminal-editor-overlay"}
           onMouseDown={gameMode === "solo" ? undefined : (event) => { if (event.target === event.currentTarget) setDraft(null); }}>
-          <section className={gameMode === "solo" ? "editor-modal editor-modal-page" : "editor-modal"}
+          <section className={gameMode === "solo" ? "editor-modal editor-modal-page capitol-editor" : "editor-modal capitol-editor"}
+            data-game-form="tribute"
             data-district={draft.district}
             style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties}
             role={gameMode === "solo" ? "region" : "dialog"} aria-modal={gameMode === "solo" ? undefined : true} aria-labelledby="editor-title">
