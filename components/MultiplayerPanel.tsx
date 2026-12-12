@@ -581,24 +581,45 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     setSelectedRepresentativeId(ownMember?.district_representative_vote ?? "");
   }, [session?.roomId, ownMember?.district_representative_vote]);
 
-  if (!isSupabaseConfigured()) return <section className="content multiplayer-content capitol-screen capitol-screen--multiplayer" data-game-screen="multiplayer" hidden={!active}>
-    <div className="national-switchboard" aria-label="Réseau national de Panem">
-      <div className="national-switchboard-brand"><strong>RÉSEAU NATIONAL</strong></div>
-      <div className="national-switchboard-core"><span>LIAISON EN ATTENTE</span><strong>PANEM</strong><small>CONNEXION AU RÉSEAU INDISPONIBLE</small></div>
-      <div className="national-switchboard-lights"><i /><i /><i /><b>HORS LIGNE</b></div>
+  if (!isSupabaseConfigured()) return <section className="multiplayer-content panem-network-workspace" data-game-screen="multiplayer" hidden={!active}>
+    <header className="panem-network-header" aria-label="Réseau personnel Panem">
+      <div className="panem-network-device-mark" aria-hidden="true">P</div>
+      <div className="panem-network-heading">
+        <span>ORDINATEUR PERSONNEL · MODEM DE COMMUNICATION</span>
+        <strong>Réseau des mentors</strong>
+        <small>Un salon partagé entre les districts, administré par ses participants.</small>
+      </div>
+      <div className="panem-network-status" data-status="offline">
+        <span className="panem-network-status-light" aria-hidden="true" />
+        <strong>HORS LIGNE</strong>
+        <small>Service indisponible</small>
+      </div>
+    </header>
+    <div className="panem-network-body">
+      <section className="panem-network-offline">
+        <span className="panem-network-kicker">LIAISON NON ÉTABLIE</span>
+        <h2>Le réseau ne répond pas</h2>
+        <p>La connexion au service partagé n'est pas configurée sur ce poste. Les dossiers personnels et les éditions locales restent disponibles.</p>
+      </section>
     </div>
-    <section className="network-access-board">
-      <h2>Réseau indisponible</h2>
-    </section>
   </section>;
 
-  return <section className="content multiplayer-content capitol-screen capitol-screen--multiplayer" data-game-screen="multiplayer" hidden={!active}>
-    <div className="national-switchboard" aria-label="Réseau national de Panem">
-      <div className="national-switchboard-brand"><strong>RÉSEAU NATIONAL</strong></div>
-      <div className="national-switchboard-core"><span>{session ? "CODE DE SESSION" : "LIAISON EN ATTENTE"}</span><strong>{session?.code ?? "PANEM"}</strong><small>{session ? members.length + " membre(s) relié(s)" : "OUVRIR OU REJOINDRE UNE ÉDITION"}</small></div>
-      <div className="national-switchboard-lights"><i /><i /><i /><b>EN LIGNE</b></div>
-    </div>
+  return <section className="multiplayer-content panem-network-workspace" data-game-screen="multiplayer" hidden={!active}>
+    <header className="panem-network-header" aria-label="Réseau personnel Panem">
+      <div className="panem-network-device-mark" aria-hidden="true">P</div>
+      <div className="panem-network-heading">
+        <span>ORDINATEUR PERSONNEL · MODEM DE COMMUNICATION</span>
+        <strong>Réseau des mentors</strong>
+        <small>{session ? "Salon partagé · " + members.length + " participant(s) relié(s)" : "Ouvrir un salon privé ou rejoindre une édition existante."}</small>
+      </div>
+      <div className="panem-network-status" data-status="online">
+        <span className="panem-network-status-light" aria-hidden="true" />
+        <strong>EN LIGNE</strong>
+        <small>{session ? "Liaison établie" : "Service prêt"}</small>
+      </div>
+    </header>
     
+    <div className="panem-network-body">
     {!session ? <>
       <section className="network-access-board">
  <label className="multiplayer-field">Pseudo<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
@@ -783,6 +804,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
         {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter</button>}
       </section>
     </>}
-    {message&&<p className="multiplayer-message" role="status">{message}</p>}
+    </div>
+    {message&&<p className="multiplayer-message panem-network-toast" role="status">{message}</p>}
   </section>;
 }

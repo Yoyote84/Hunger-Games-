@@ -32,6 +32,8 @@ const pc = read("PC/pc.module.css");
 const mobile = read("Mobile/mobile.module.css");
 const multiplayer = read("components/MultiplayerPanel.tsx");
 const launch = read("components/panem/ArenaLaunchTerminal.tsx");
+const dossierEditor = read("components/panem/TributeDossierEditor.tsx");
+const dossierCss = read("app/interfaces/panem-dossier-editor.css");
 const monitor = read("components/panem/PanemGameMonitor.tsx");
 const commands = read("components/panem/PanemCommandModules.tsx");
 const cropper = read("components/TributePortraitCropper.tsx");
@@ -40,7 +42,8 @@ includes(layout, [
   '"./globals.css"',
   '"./interfaces/panem-hardware.css"',
   '"./interfaces/panem-peripheral-ui.css"',
-  '"./interfaces/pixi-game-overlays.css"'
+  '"./interfaces/pixi-game-overlays.css"',
+  "\"./interfaces/panem-dossier-editor.css\""
 ], "Chargement de l'architecture graphique");
 
 excludes(layout, [
@@ -125,6 +128,14 @@ excludes(canvas, [
 ], "Réalisme du point de vue mentor");
 
 includes(canvas, [
+  "01 · LE RÔLE DU MENTOR",
+  "02 · SURVIE ET INVENTAIRE",
+  "03 · RELATIONS ET CONSÉQUENCES",
+  "01 · VOTRE MISSION",
+  "05 · TRANSMISSIONS ET ARCHIVES"
+], "Guide du mentor reconstruit PC/Android");
+
+includes(canvas, [
   "mobileMenuItems",
   "mobileMenuPageCount",
   "mobileArchiveEvents",
@@ -133,8 +144,14 @@ includes(canvas, [
   "desktopMenuItems",
   "desktopMenuOpen",
   "desktopArchiveEvents",
-  "visibleDesktopMemorials"
-], "Navigation PC/Android et chroniques d'archives");
+  "visibleDesktopMemorials",
+  "Vos applications, vos dossiers et vos archives.",
+  "DOSSIER DE MENTORAT",
+  "BLESSURES",
+  "INVENTAIRE",
+  "mobileMentorTribute",
+  "compactViewport"
+], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
   'import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";',
@@ -151,7 +168,7 @@ includes(page, [
   "ArenaLaunchTerminalContents",
   "MultiplayerPanel",
   "TributePortraitCropper",
-  'data-game-form="tribute"',
+  "TributeDossierEditor",
   "advanceSimulation",
   "startSimulation",
   "PanemTerminalShell",
@@ -200,11 +217,30 @@ includes(overlays, [
   ".pixi-native-overlay",
   ".pixi-native-overlay--multiplayer",
   ".pixi-native-overlay--launch",
-  ".pixi-tribute-editor-backdrop",
-  ".editor-modal",
   "min-height: 44px",
   "@media (max-width: 760px)"
 ], "Fenêtres et saisies React au-dessus de PixiJS");
+excludes(overlays, [
+  ".pixi-tribute-editor-backdrop",
+  ".editor-modal",
+  ".form-grid"
+], "Ancien formulaire de tribut supprimé");
+includes(dossierEditor, [
+  "Identité et origine",
+  "Aptitudes observées",
+  "Traits de caractère",
+  "Liens et relations",
+  "onSave",
+  "onPortraitSelect"
+], "Nouveau dossier personnel du tribut");
+includes(dossierCss, [
+  ".panem-dossier-window",
+  ".panem-dossier-sidebar",
+  ".panem-dossier-main",
+  ".panem-dossier-stat-grid",
+  ".panem-dossier-footer",
+  "@media (max-width: 760px)"
+], "Dossier de tribut responsive PC/Android");
 
 includes(peripheral, [
   ".panem-game-monitor-layer",
@@ -261,6 +297,25 @@ includes(mobile, [
 
 includes(launch, ["creative-mentor-selection", "arena-sponsor-presentation"], "Sélection mentor et sponsors");
 includes(multiplayer, ["onMentorDistrict", "onSponsorsPrepared", "district_representative_vote"], "Contrats du multijoueur");
+includes(multiplayer, [
+  "panem-network-workspace",
+  "panem-network-header",
+  "panem-network-body",
+  "Réseau des mentors",
+  "HORS LIGNE"
+], "Espace réseau personnel des mentors");
+excludes(multiplayer, [
+  "national-switchboard",
+  "RÉSEAU NATIONAL"
+], "Ancien panneau réseau national supprimé");
+includes(overlays, [
+  ".panem-network-header",
+  ".panem-network-device-mark",
+  ".panem-network-status",
+  ".panem-network-body .network-control-bank",
+  ".panem-network-body .network-member-frequency-list",
+  "@media (max-width: 760px)"
+], "Interface réseau responsive PC/Android");
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");

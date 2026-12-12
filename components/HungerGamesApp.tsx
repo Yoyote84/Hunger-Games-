@@ -43,6 +43,7 @@ import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemMentorExpansion from "@/components/panem/PanemMentorExpansion";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
+import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
@@ -110,13 +111,6 @@ function readRetiredPersonalTributeIds(): string[] {
     return [];
   }
 }
-
-const RELATION_LABELS: Record<RelationType, string> = {
-  alliance: "Alliance",
-  amitie: "Amitie",
-  rivalite: "Rivalite",
-  famille: "Famille"
-};
 
 export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   // Purge before any child can restore an old local room or district session.
@@ -372,7 +366,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const introTitle = "L’EXPIATION";
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
-  const portraitInput = useRef<HTMLInputElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -2716,87 +2709,34 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
               )}
 
               {draft && (
-        <div className="modal-backdrop panem-terminal-editor-overlay pixi-tribute-editor-backdrop"
-          onMouseDown={gameMode === "solo" ? undefined : (event) => { if (event.target === event.currentTarget) setDraft(null); }}>
-          <section className="editor-modal capitol-editor"
-            data-game-form="tribute"
-            data-district={draft.district}
-            style={{ "--district-accent": getDistrictProfile(draft.district).accent, "--district-deep": getDistrictProfile(draft.district).deep } as CSSProperties}
-            role="dialog" aria-modal="true" aria-labelledby="editor-title">
-            <div className="modal-header">
-              <div><h2 id="editor-title">{draft.name || "Nouveau tribut"}</h2></div>
-              <button className="close-button" onClick={() => setDraft(null)} aria-label={gameMode === "solo" ? "Retour aux districts" : "Fermer"}>{gameMode === "solo" ? "↩" : "×"}</button>
-            </div>
-            <div className="editor-body">
-              <div className="editor-identity">
-                <div className="editor-portrait">{draft.portrait ? <img src={draft.portrait} alt="Portrait du tribut" /> : <span>♙</span>}</div>
-                <div><strong>Portrait</strong><button className="button button-soft" type="button" onClick={() => portraitInput.current?.click()}>Choisir</button>
-                  <input ref={portraitInput} className="visually-hidden" type="file" accept="image/*" onChange={handlePortrait} />
-                  {draft.portrait && <button className="remove-portrait" type="button" onClick={() => updateDraftField("portrait", "")}>Retirer le portrait</button>}
-                </div>
-              </div>
-
-              <div className="form-grid">
-                <label className="field field-wide">Nom<input autoFocus value={draft.name} onChange={(event) => updateDraftField("name", event.target.value)} placeholder="Ex. Katniss Everdeen" maxLength={48} /></label>
-                <label className="field">Âge<input type="number" min="10" max="99" value={draft.age} onChange={(event) => updateDraftField("age", Math.min(99, Math.max(10, Number(event.target.value) || 10)))} /></label>
-                <label className="field">District<select value={draft.district} onChange={(event) => updateDraftField("district", Number(event.target.value))}>{Array.from({ length: DISTRICT_COUNT }, (_, index) => <option value={index + 1} key={index}>District {index + 1}</option>)}</select></label>
-                <label className="field">Pronoms<input value={draft.pronouns} onChange={(event) => updateDraftField("pronouns", event.target.value)} placeholder="il/elle" maxLength={24} /></label>
-                {!isPlayer && <label className="field field-wide editor-participation"><input type="checkbox" checked={draft.selectedForGame} onChange={(event) => updateDraftParticipation(event.target.checked)} /> <span><strong>Participer aux Jeux</strong></span></label>}
-                <label className="field field-wide">Description<textarea value={draft.description} onChange={(event) => updateDraftField("description", event.target.value)} placeholder="Histoire, apparence, motivations…" rows={3} maxLength={600} /></label>
-              </div>
-
-              <div className="editor-section">
-                <div className="editor-section-heading"><h3>Statistiques</h3></div>
-                <div className="stat-editor">
-                  {STAT_DEFINITIONS.map((stat) => (
-                    <label className="stat-control" key={stat.key}>
-                      <span><b>{stat.icon}</b>{stat.label}<strong>{draft.stats[stat.key]}</strong></span>
-                      <input type="range" min="0" max="10" value={draft.stats[stat.key]} onChange={(event) => updateStatistic(stat.key, Number(event.target.value))} />
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="editor-section">
-                <div className="editor-section-heading"><h3>Traits <small>{draft.traits.length}/3</small></h3></div>
-                <div className="trait-list">{draft.traits.map((trait) => <button type="button" key={trait} onClick={() => updateDraftField("traits", draft.traits.filter((entry) => entry !== trait))}>{trait} <b>×</b></button>)}</div>
-                <div className="inline-add"><input value={traitInput} onChange={(event) => setTraitInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTrait(); } }} placeholder="Ajouter un trait" maxLength={32} /><button className="button button-soft" type="button" onClick={addTrait} disabled={draft.traits.length >= 3}>Ajouter</button></div>
-              </div>
-
-              <div className="editor-section">
-                <div className="editor-section-heading"><h3>Relations <small>{draft.relations.length}</small></h3></div>
-                <div className="relation-list">
-                  {draft.relations.map((relation) => {
-                    const target = editorRelationshipTributes.find((tribute) => tribute.id === relation.targetId);
-                    return <div className="relation-item" key={relation.targetId}><span>{target?.name || "Tribut sans nom"}</span><small>{RELATION_LABELS[relation.type]}</small><button type="button" onClick={() => updateDraftField("relations", draft.relations.filter((entry) => entry.targetId !== relation.targetId))} aria-label="Supprimer la relation">×</button></div>;
-                  })}
-                  {draft.relations.length === 0 && <p className="empty-inline">Aucune relation.</p>}
-                </div>
-                <div className="relation-add">
-                  <select value={relationshipTarget} onChange={(event) => setRelationshipTarget(event.target.value)}>
-                    <option value="">Personnage</option>
-                    {editorRelationshipTributes.filter((tribute) => tribute.id !== draft.id && tribute.name.trim()).map((tribute) => <option key={tribute.id} value={tribute.id}>{tribute.name}</option>)}
-                  </select>
-                  <select value={relationshipType} onChange={(event) => setRelationshipType(event.target.value as RelationType)}>
-                    <option value="alliance">Alliance</option><option value="amitie">Amitie</option><option value="rivalite">Rivalite</option><option value="famille">Famille</option>
-                  </select>
-                  <button className="button button-soft" type="button" onClick={addRelationship} disabled={!relationshipTarget}>Ajouter</button>
-                </div>
-              </div>
-
-              {formError && <p className="form-error" role="alert">{formError}</p>}
-            </div>
-            <div className="modal-footer">
-              <div className="modal-footer-left">
-                {editorIsExisting && !isPlayer && <button className="danger-text" type="button" onClick={deleteDraft}>Supprimer</button>}
-                {editorIsExisting && !isPlayer && <button className="text-button" type="button" onClick={duplicateDraft}>Dupliquer</button>}
-              </div>
-              <div className="modal-footer-right"><button className="button button-outline" type="button" onClick={() => setDraft(null)}>Annuler</button><button className="button button-primary" type="button" onClick={saveDraft}>{isPlayer ? "Enregistrer et inscrire mon tribut" : "Enregistrer la fiche"}</button></div>
-            </div>
-          </section>
-        </div>
-      )}
-      {portraitFile && draft && (
+                <TributeDossierEditor
+                  draft={draft}
+                  isPlayer={isPlayer}
+                  editorIsExisting={editorIsExisting}
+                  closeOnBackdrop={gameMode !== "solo"}
+                  formError={formError}
+                  traitInput={traitInput}
+                  relationshipTarget={relationshipTarget}
+                  relationshipType={relationshipType}
+                  relationshipTributes={editorRelationshipTributes}
+                  onClose={() => setDraft(null)}
+                  onUpdateDraftField={updateDraftField}
+                  onUpdateParticipation={updateDraftParticipation}
+                  onUpdateStatistic={updateStatistic}
+                  onTraitInputChange={setTraitInput}
+                  onAddTrait={addTrait}
+                  onRelationshipTargetChange={setRelationshipTarget}
+                  onRelationshipTypeChange={setRelationshipType}
+                  onAddRelationship={addRelationship}
+                  onRemoveRelationship={(targetId) => updateDraftField("relations", draft.relations.filter((entry) => entry.targetId !== targetId))}
+                  onPortraitSelect={handlePortrait}
+                  onRemovePortrait={() => updateDraftField("portrait", "")}
+                  onSave={saveDraft}
+                  onDelete={deleteDraft}
+                  onDuplicate={duplicateDraft}
+                />
+              )}
+              {portraitFile && draft && (
         <TributePortraitCropper
           file={portraitFile}
           onCancel={() => setPortraitFile(null)}
