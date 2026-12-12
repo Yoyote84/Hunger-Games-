@@ -1128,18 +1128,28 @@ function WorkspaceScene({
 
               {activeTab === "districts" && (
                 <>
-                  {game.tributes.concat(game.unassignedTributes).slice(0, 5).map((tribute, index) => (
-                    <CanvasButton
-                      key={tribute.id}
-                      x={18} y={106 + index * 76} width={contentWidth - 36} height={64}
+                  <pixiText text={districtRecords.length + " dossier(s) · PAGE " + (districtPage + 1) + "/" + districtPageCount}
+                    x={18} y={104} style={{ fontFamily: "Courier New", fontSize: 13, fill: palette.mutedInk }} />
+                  {visibleDistrictRecords.map((tribute, index) => (
+                    <CanvasButton key={tribute.id}
+                      x={18} y={130 + index * 62} width={contentWidth - 36} height={54}
                       label={tribute.name || "TRIBUT SANS NOM"}
                       detail={"DISTRICT " + String(tribute.district).padStart(2, "0") + " · " + tribute.age + " ANS"}
-                      variant="paper"
-                      onPress={() => onEditTribute(tribute)}
-                    />
+                      compact variant="paper" onPress={() => onEditTribute(tribute)} />
                   ))}
-                  {game.tributes.length + game.unassignedTributes.length === 0 && (
-                    <Panel x={18} y={122} width={contentWidth - 36} height={150} title="REGISTRE VIDE" detail="Aucun personnage n'est encore enregistré." />
+                  {districtRecords.length === 0 && (
+                    <Panel x={18} y={140} width={contentWidth - 36} height={120}
+                      title="REGISTRE VIDE" detail="Aucun personnage n'est encore enregistré." />
+                  )}
+                  {districtPageCount > 1 && (
+                    <>
+                      <CanvasButton x={18} y={440} width={(contentWidth - 46) / 2} height={30}
+                        label="PRÉCÉDENT" compact variant="olive"
+                        onPress={() => setDistrictPage((page) => Math.max(0, page - 1))} />
+                      <CanvasButton x={28 + (contentWidth - 46) / 2} y={440} width={(contentWidth - 46) / 2} height={30}
+                        label="SUIVANT" compact variant="olive"
+                        onPress={() => setDistrictPage((page) => Math.min(districtPageCount - 1, page + 1))} />
+                    </>
                   )}
                 </>
               )}
@@ -1240,12 +1250,29 @@ function WorkspaceScene({
 
               {activeTab === "creative-records" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " personnage(s)"} />
-                  {game.creativeTributes.slice(0, 4).map((tribute, index) => (
-                    <CanvasButton key={tribute.id} x={18} y={220 + index * 70} width={contentWidth - 36} height={60}
-                      label={tribute.name || "TRIBUT SANS NOM"} detail={"DISTRICT " + String(tribute.district).padStart(2, "0")}
-                      variant="paper" onPress={() => onEditTribute(tribute)} />
+                  <pixiText text={game.creativeTributes.length + " personnage(s) · PAGE " + (creativeRecordPage + 1) + "/" + creativePageCount}
+                    x={18} y={104} style={{ fontFamily: "Courier New", fontSize: 13, fill: palette.mutedInk }} />
+                  {visibleCreativeRecords.map((tribute, index) => (
+                    <CanvasButton key={tribute.id}
+                      x={18} y={130 + index * 68} width={contentWidth - 36} height={58}
+                      label={tribute.name || "TRIBUT SANS NOM"}
+                      detail={"DISTRICT " + String(tribute.district).padStart(2, "0") + (tribute.selectedForGame ? " · SÉLECTIONNÉ" : " · RÉSERVE")}
+                      compact variant="paper" onPress={() => onEditTribute(tribute)} />
                   ))}
+                  {game.creativeTributes.length === 0 && (
+                    <Panel x={18} y={140} width={contentWidth - 36} height={120}
+                      title="REGISTRE CRÉATIF VIDE" detail="Créez un personnage pour commencer." />
+                  )}
+                  {creativePageCount > 1 && (
+                    <>
+                      <CanvasButton x={18} y={420} width={(contentWidth - 46) / 2} height={30}
+                        label="PRÉCÉDENT" compact variant="olive"
+                        onPress={() => setCreativeRecordPage((page) => Math.max(0, page - 1))} />
+                      <CanvasButton x={28 + (contentWidth - 46) / 2} y={420} width={(contentWidth - 46) / 2} height={30}
+                        label="SUIVANT" compact variant="olive"
+                        onPress={() => setCreativeRecordPage((page) => Math.min(creativePageCount - 1, page + 1))} />
+                    </>
+                  )}
                 </>
               )}
 
