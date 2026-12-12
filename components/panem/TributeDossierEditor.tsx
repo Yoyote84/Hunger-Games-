@@ -89,11 +89,6 @@ export default function TributeDossierEditor({
           <button className="panem-dossier-close" type="button" onClick={onClose} aria-label="Fermer le dossier">×</button>
         </header>
 
-        <div className="panem-dossier-toolbar" aria-label="Sections du dossier">
-          <span>FICHIER</span><span>IDENTITÉ</span><span>APTITUDES</span><span>RELATIONS</span>
-          <span className="panem-dossier-save-state">MODIFICATION LOCALE</span>
-        </div>
-
         <div className="panem-dossier-body">
           <aside className="panem-dossier-sidebar">
             <div className="panem-dossier-portrait-frame">

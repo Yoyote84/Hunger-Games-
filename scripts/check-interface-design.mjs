@@ -239,7 +239,8 @@ includes(dossierCss, [
   ".panem-dossier-main",
   ".panem-dossier-stat-grid",
   ".panem-dossier-footer",
-  "@media (max-width: 760px)"
+  "@container panem-dossier (max-width: 760px)",
+  "@container panem-dossier (max-width: 420px)"
 ], "Dossier de tribut responsive PC/Android");
 
 includes(peripheral, [
@@ -294,6 +295,61 @@ includes(mobile, [
   "min-height:44px",
   "overflow-y:auto"
 ], "Adaptation Android portrait et tactile");
+/* Audit du cadre CRT : dimensions, contenus, textes et médias doivent suivre la vitre 4:3. */
+includes(pc, [
+  "aspect-ratio: 4 / 3",
+  "flex: 1 1 0",
+  "max-height: 100%",
+  "height: 100%"
+], "Cadre 4:3 PC et contenu interne");
+excludes(pc, ["max(160px, min("], "Hauteur minimale qui pourrait déborder du CRT PC");
+includes(mobile, [
+  "aspect-ratio:4/3",
+  "flex:1 1 0",
+  "max-height:100%",
+  "box-sizing:border-box"
+], "Cadre 4:3 Android et contenu interne");
+includes(peripheral, [
+  "container-name: panem-crt",
+  "container-type: inline-size",
+  "object-fit: contain !important",
+  "@container panem-crt (max-width: 640px)",
+  "@container panem-crt (max-width: 420px)",
+  "max-width: 100%"
+], "Médias, texte et panneaux adaptés à la largeur du CRT");
+includes(overlays, [
+  ".panem-computer-screen-overlay > .intro-screen.crt-intro",
+  "position: absolute !important",
+  "max-height: 100% !important"
+], "Introduction vidéo contenue dans le CRT 4:3");
+excludes(overlays, [
+  ".pixi-native-overlay::before",
+  ".multiplayer-content[hidden]"
+], "Suppression des bandeaux injectés et du forçage des panneaux masqués");
+includes(canvas, [
+  "function wrapCanvasRows",
+  "titleRows.join(\"\\n\")",
+  "detailRows.join(\"\\n\")",
+  "labelRows.join(\"\\n\")",
+  "mobileTitleFontSize",
+  "descriptionMaxChars"
+], "Textes PixiJS mesurés et adaptés aux dimensions disponibles");
+excludes(dossierEditor, [
+  "panem-dossier-toolbar",
+  "FICHIER",
+  "MODIFICATION LOCALE"
+], "Bandeau redondant du dossier de tribut supprimé");
+excludes(dossierCss, [
+  ".panem-dossier-toolbar",
+  ".panem-dossier-save-state"
+], "Styles du bandeau redondant supprimés");
+includes(dossierCss, [
+  "container-name: panem-dossier",
+  "container-type: inline-size",
+  "@container panem-dossier (max-width: 760px)",
+  "@container panem-dossier (max-width: 420px)"
+], "Dossier de tribut adapté à la largeur réelle du CRT");
+
 const orientationBaseStart = mobile.indexOf(".scope :global(.hg-mobile-orientation-lock) {");
 const orientationBaseEnd = mobile.indexOf("\n}", orientationBaseStart);
 const orientationBase = orientationBaseStart >= 0 && orientationBaseEnd >= 0

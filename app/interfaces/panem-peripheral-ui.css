@@ -3,6 +3,116 @@
  * L'interface principale est PixiJS. Seuls les pré-lancements, le recadrage
  * des portraits et le moniteur mentor conservent leurs composants DOM.
  */
+
+/* CONTRAT DE L'ÉCRAN CRT — une seule zone de rendu 4:3, quel que soit l'appareil. */
+.panem-terminal-station .panem-computer-glass {
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+}
+.panem-terminal-station .panem-computer-viewport {
+  container-name: panem-crt;
+  container-type: inline-size;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.panem-terminal-station .panem-program-content,
+.panem-terminal-station .panem-program-content * {
+  box-sizing: border-box;
+}
+.panem-terminal-station .panem-program-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.panem-terminal-station .panem-program-content :is(h1,h2,h3,h4,p,li,dt,dd,label,a,small,strong) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.panem-terminal-station .panem-computer-viewport :is(video,iframe,canvas) {
+  max-width: 100%;
+}
+.panem-terminal-station .panem-computer-viewport video {
+  display: block;
+}
+.panem-terminal-station .crt-intro .crt-broadcast-video,
+.panem-terminal-station .crt-intro .crt-title-video {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #020703;
+}
+.panem-terminal-station .panem-program-content .arena-countdown-fullscreen {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: clamp(8px, 2cqw, 20px);
+}
+.panem-terminal-station .panem-program-content .arena-countdown-dial {
+  width: min(42cqw, 220px);
+}
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading h2 {
+  font-size: clamp(18px, 4cqw, 30px);
+  overflow-wrap: anywhere;
+}
+.panem-terminal-station .panem-program-content .panem-game-monitor-content {
+  padding: clamp(8px, 1.8cqw, 14px);
+}
+@container panem-crt (max-width: 640px) {
+  .arena-format-terminal-layout,
+  .arena-sponsor-presentation {
+    gap: 8px;
+    padding: 9px;
+  }
+  .arena-sponsor-presentation-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .creative-mentor-district-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .creative-mentor-tribute-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arena-sponsor-jury,
+  .arena-sponsor-decisions {
+    min-width: 0;
+    padding: 8px;
+  }
+  .panem-game-monitor-content {
+    padding: 8px;
+  }
+  .panem-game-monitor-heading,
+  .panem-command-heading,
+  .panem-lin-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+@container panem-crt (max-width: 420px) {
+  .arena-sponsor-favorite-top strong {
+    font-size: 13px;
+  }
+  .panem-game-monitor-topbar {
+    flex-wrap: wrap;
+    padding: 6px 8px;
+  }
+  .panem-tribute-dossiers,
+  .panem-command-tribute-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panem-live-chat-compose {
+    flex-wrap: wrap;
+  }
+  .panem-live-chat-compose input {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
+
 /* Préparation des sponsors et choix du district : chaque écran a son propre déroulement. */
 .panem-terminal-station .panem-program-content .arena-format-terminal-layout {
   display:grid;

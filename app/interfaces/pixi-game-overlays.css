@@ -21,6 +21,22 @@
   color: #28291f;
 }
 
+/* L'introduction vidéo reste dans le cadre du CRT 4:3, jamais dans la fenêtre navigateur. */
+.panem-terminal-station .panem-computer-screen-overlay > .intro-screen.crt-intro {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
 .panem-pixi-react-overlay {
   font-family: Georgia, "Times New Roman", serif;
   color: #28291f;
@@ -37,7 +53,7 @@
   gap: 8px;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: clamp(8px, 1.8vw, 18px);
+  padding: clamp(7px, 1.6cqw, 14px);
   border: 0;
   background:
     repeating-linear-gradient(0deg,rgba(63,55,39,.025) 0 1px,transparent 1px 4px),
@@ -46,18 +62,6 @@
   pointer-events: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-color: #9b8054 #d8cbb0;
-}
-
-.pixi-native-overlay::before {
-  content: "PANEM PC  /  L'EXPIATION";
-  display: block;
-  flex: 0 0 auto;
-  padding: 6px 9px;
-  border: 1px solid #8e7850;
-  background: linear-gradient(180deg,#454a3b,#30382c);
-  color: #eee3cc;
-  font: 800 10px/1.2 "Courier New",monospace;
-  letter-spacing: .12em;
 }
 
 .pixi-native-overlay--multiplayer {
@@ -73,18 +77,14 @@
   min-width: 0;
   min-height: 0;
   margin: 0;
-  padding: clamp(10px,2vw,20px);
+  padding: clamp(8px,1.8cqw,16px);
   border: 1px solid #9a8358;
   border-top: 4px solid #8a473e;
   border-radius: 0;
   background: linear-gradient(180deg,#f0e7d2,#ded1b4);
   color: #28291f;
   box-shadow: 0 5px 16px rgba(32,28,19,.17);
-  font: 13px/1.5 Georgia,"Times New Roman",serif;
-}
-
-.pixi-native-overlay--multiplayer .multiplayer-content[hidden] {
-  display: block !important;
+  font: clamp(11px,1.55cqw,13px)/1.5 Georgia,"Times New Roman",serif;
 }
 
 .pixi-native-overlay--multiplayer :is(h1,h2,h3,h4,strong) {
@@ -94,7 +94,7 @@
 
 .pixi-native-overlay--multiplayer :is(p,small,label) {
   color: #655b48;
-  font-size: 12px;
+  font-size: clamp(10px,1.4cqw,12px);
   line-height: 1.5;
 }
 
@@ -134,13 +134,13 @@
   border-radius: 2px;
   background: rgba(247,240,222,.78);
   color: #302e25;
-  padding: 12px;
+  padding: clamp(8px,1.7cqw,14px);
   box-shadow: none;
 }
 
 .pixi-native-overlay--multiplayer .multiplayer-message {
   color: #6b432f;
-  font-size: 12px;
+  font-size: clamp(10px,1.4cqw,12px);
   border: 1px solid #b39a69;
   background: #e7dcc3;
   padding: 10px;
@@ -595,18 +595,103 @@
   touch-action: manipulation;
 }
 
+
+@container panem-crt (max-width: 640px) {
+  .pixi-native-overlay {
+    gap: 6px;
+    padding: 7px;
+  }
+  .pixi-native-overlay--multiplayer .multiplayer-content {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .pixi-native-overlay--multiplayer :is(h1,h2) {
+    overflow-wrap: anywhere;
+    font-size: clamp(16px,4cqw,22px);
+  }
+  .pixi-native-overlay--multiplayer :is(p,small,label) {
+    font-size: 10px;
+  }
+  .pixi-native-overlay--multiplayer .multiplayer-content :is(.multiplayer-history-stats,.network-control-bank,.network-member-frequency-list) {
+    min-width: 0;
+  }
+  .pixi-native-overlay--multiplayer :is(.network-control-bank,.network-member-frequency-list,.multiplayer-favorites-list) {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+@container panem-crt (max-width: 420px) {
+  .pixi-native-overlay--multiplayer .multiplayer-content {
+    padding: 6px;
+    font-size: 10px;
+  }
+  .pixi-native-overlay--multiplayer :is(button,input,select,textarea) {
+    min-height: 40px;
+  }
+}
+
 .pixi-native-overlay :is(button,input,select,textarea):focus-visible {
   outline: 3px solid #77443b;
   outline-offset: 2px;
 }
 
+@container panem-crt (max-width: 640px) {
+  .pixi-native-overlay--multiplayer .panem-network-header {
+    grid-template-columns: 36px minmax(0,1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-device-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-heading > span {
+    font-size: 8px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-heading > strong {
+    font-size: 18px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    grid-template-columns: 10px auto 1fr;
+    min-width: 0;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status > small {
+    grid-column: 3;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-body {
+    gap: 8px;
+    padding: 7px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-body .network-control-bank,
+  .pixi-native-overlay--multiplayer .panem-network-body .network-member-frequency-list,
+  .pixi-native-overlay--multiplayer .panem-network-body .multiplayer-favorites-list {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .pixi-native-overlay--multiplayer .panem-network-body h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+}
+@container panem-crt (max-width: 420px) {
+  .pixi-native-overlay--multiplayer .panem-network-heading > strong {
+    font-size: 16px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-heading > small {
+    font-size: 9px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status {
+    grid-template-columns: 10px auto;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status > small {
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 760px) {
   .pixi-native-overlay {
     padding: 6px;
-  }
-  .pixi-native-overlay::before {
-    min-height: 30px;
-    font-size: 10px;
   }
   .pixi-native-overlay--multiplayer .multiplayer-content {
     padding: 9px;
