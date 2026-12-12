@@ -19,6 +19,10 @@ import {
   useState
 } from "react";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
+import { BIOME_LIBRARY } from "@/lib/arena";
+import { DISTRICT_ENCYCLOPEDIA } from "@/lib/district-encyclopedia";
+import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
+import { SPONSOR_GIFTS } from "@/lib/sponsorship";
 
 extend({ Container, Graphics, LayoutContainer, Text });
 
@@ -53,6 +57,9 @@ type Props = {
   onAdvance: () => void;
   onTogglePause: () => void;
   onResetCreative: () => void;
+  onToggleAutomatic: () => void;
+  onCycleEventInterval: () => void;
+  onToggleWeather: () => void;
 };
 
 const W = 800;
@@ -270,7 +277,8 @@ function MobileWorkspaceScene({
   width, height, activeTab, game, gameMode, selectedDistrict, notice,
   paused, canControlSimulation, onNavigate, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
-  onEditTribute, onAdvance, onTogglePause, onResetCreative
+  onEditTribute, onAdvance, onTogglePause, onResetCreative,
+  onToggleAutomatic, onCycleEventInterval, onToggleWeather
 }: Props & { width: number; height: number }) {
   const screenWidth = Math.max(280, width);
   const screenHeight = Math.max(210, height);
@@ -534,10 +542,16 @@ function WorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
   paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
-  onTogglePause, onResetCreative
+  onTogglePause, onResetCreative,
+  onToggleAutomatic, onCycleEventInterval, onToggleWeather
 }: Props) {
   const { app } = useApplication();
   const [viewport, setViewport] = useState({ width: W, height: H });
+  const [districtGuideSection, setDistrictGuideSection] = useState<DistrictGuideSectionId>("identity");
+  const [arenaGuideIndex, setArenaGuideIndex] = useState(0);
+  const [sponsorGuideIndex, setSponsorGuideIndex] = useState(0);
+  const [districtPage, setDistrictPage] = useState(0);
+  const [creativeRecordPage, setCreativeRecordPage] = useState(0);
 
   useEffect(() => {
     const resize = () => {
@@ -563,6 +577,22 @@ function WorkspaceScene({
   const eliminated = (simulation?.roster.length ?? 0) - living;
   const events = simulation?.events.slice(-5).reverse() ?? [];
   const currentTitle = labels[activeTab] ?? "L'Expiation";
+  const districtInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
+  const selectedBiome = BIOME_LIBRARY[arenaGuideIndex % BIOME_LIBRARY.length];
+  const selectedSponsorGift = SPONSOR_GIFTS[sponsorGuideIndex % SPONSOR_GIFTS.length];
+  const districtGuideTitle = districtGuideSection === "identity"
+    ? "Identité et spécialité"
+    : districtGuideSection === "sources"
+      ? "Sources documentaires"
+      : districtInfo?.[districtGuideSection].title ?? "Dossier du district";
+  const districtGuideLines = districtGuideSection === "identity"
+    ? [districtInfo?.summary ?? "Dossier non disponible.", "Spécialité : " + (districtInfo?.specialty ?? "Non renseignée")]
+    : districtGuideSection === "sources"
+      ? (districtInfo?.sources ?? []).map((source) => source.label + " — " + source.nature)
+      : [
+          ...(districtInfo?.[districtGuideSection].paragraphs ?? []),
+          ...(districtInfo?.[districtGuideSection].facts ?? [])
+        ];
 
   const drawScreen = useCallback((g: Graphics) => {
     drawBox(g, W - 18, H - 82, palette.paper, palette.brass, 3);
