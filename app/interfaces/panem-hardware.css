@@ -5688,3 +5688,29 @@ transition:none
   --intro-tube-footer: 0px;
   grid-template-rows: minmax(0, 1fr) !important;
 }
+
+
+/*
+ * La surface active du tube physique est réellement 4:3.
+ * Le bezel est plus large que le rapport d'image : il centre le verre sans
+ * étirer le contenu, et la hauteur disponible détermine sa largeur 4:3.
+ */
+.panem-terminal-station.is-station-panem.has-game-hardware .panem-computer-bezel {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+.panem-terminal-station.is-station-panem.has-game-hardware .panem-computer-bezel > .panem-computer-glass {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  box-sizing: border-box !important;
+}
