@@ -474,7 +474,7 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "tributes" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={43}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={43}
             title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
             detail={selectedTribute?.name || "Aucun tribut personnel enregistré"} />
           <CanvasButton x={10} y={contentY + 49} width={42} height={35} label="‹" compact variant="paper"
@@ -519,13 +519,13 @@ function MobileWorkspaceScene({
               label="PRÉPARER L'ARÈNE" compact variant="burgundy" onPress={onOpenArena} />
           ) : (
             <>
-              <Panel x={10} y={contentY} width={buttonWidth} height={44}
+              <MobilePanel x={10} y={contentY} width={buttonWidth} height={44}
                 title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
                 detail={"JOUR " + simulation.day + " · " + living + " EN JEU · " + eliminated + " ÉLIMINÉ(S)"} />
               <pixiText text={short(lastEvent?.title ?? "Aucune transmission récente", 48)}
                 x={12} y={contentY + 49} style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight }} />
               <pixiText text={mentorDistrict === null ? "MENTOR : NON ASSOCIÉ" : "VOTRE DISTRICT : " + String(mentorDistrict).padStart(2, "0")}
-                x={12} y={contentY + 64} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.brassLight }} />
+                x={12} y={contentY + 38} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.brassLight }} />
               {canControlSimulation && simulation.status === "running" && (
                 <>
                   <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
@@ -538,7 +538,7 @@ function MobileWorkspaceScene({
                 <pixiText text={"VAINQUEUR · " + (simulation.winnerTributeId
                   ? simulation.participantTributes.find((tribute) => tribute.id === simulation.winnerTributeId)?.name ?? "NON RENSEIGNÉ"
                   : "NON RENSEIGNÉ")}
-                  x={12} y={contentY + 84} style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight }} />
+                  x={12} y={contentY + 75} style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight }} />
               )}
             </>
           )}
@@ -547,14 +547,14 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "creative" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={42}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={42}
             title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) enregistré(s)"} />
-          <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={35}
+          <CanvasButton x={10} y={contentY + 45} width={buttonWidth} height={29}
             label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-          <CanvasButton x={10} y={contentY + 87} width={buttonWidth} height={35}
+          <CanvasButton x={10} y={pageControlY} width={buttonWidth} height={26}
             label="REGISTRE ET RÉSERVE" compact variant="paper" onPress={() => onNavigate("creative-records")} />
           {firstCreative ? <pixiText text={"DERNIÈRE FICHE · " + short(firstCreative.name, 32)}
-            x={12} y={contentY + 64} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight }} /> : null}
+            x={12} y={contentY + 56} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight }} /> : null}
         </>
       )}
 
@@ -574,14 +574,13 @@ function MobileWorkspaceScene({
           )}
           {creativePageCount > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
+              <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                 label="PRÉCÉDENT" compact variant="olive" onPress={() => changeRecordsPage(-1, creativePageCount)} />
-              <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
+              <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                 label="SUIVANT" compact variant="olive" onPress={() => changeRecordsPage(1, creativePageCount)} />
             </>
           )}
-          <CanvasButton x={10} y={contentY + 128} width={buttonWidth} height={32}
-            label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
+          <CanvasButton 
         </>
       )}
 
@@ -592,7 +591,7 @@ function MobileWorkspaceScene({
               label="AUCUNE ÉDITION CRÉATIVE" compact variant="paper" onPress={() => onNavigate("creative")} />
           ) : (
             <>
-              <Panel x={10} y={contentY} width={buttonWidth} height={44}
+              <MobilePanel x={10} y={contentY} width={buttonWidth} height={44}
                 title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION CRÉATIVE"}
                 detail={"JOUR " + simulation.day + " · " + living + " ENCORE EN JEU"} />
               {canControlSimulation && simulation.status === "running" && (
@@ -604,7 +603,7 @@ function MobileWorkspaceScene({
                 </>
               )}
               {simulation.status === "finished" && (
-                <CanvasButton x={10} y={contentY + 49} width={buttonWidth} height={32}
+                <CanvasButton x={10} y={pageControlY} width={buttonWidth} height={26}
                   label="EFFACER L'ÉDITION" compact variant="burgundy" onPress={onResetCreative} />
               )}
             </>
@@ -613,7 +612,7 @@ function MobileWorkspaceScene({
       )}
 
       {!menuOpen && activeTab === "multiplayer" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={55}
+        <MobilePanel x={10} y={contentY} width={buttonWidth} height={55}
           title="RÉSEAU DES MENTORS" detail="La salle interactive s'ouvre dans cette fenêtre." />
       )}
 
@@ -625,19 +624,29 @@ function MobileWorkspaceScene({
                 x={11} y={contentY + 1} style={{ fontFamily: "Georgia", fontSize: 12, fontWeight: "bold", fill: palette.paperLight }} />
               <pixiText text={"Vainqueur · " + short(archiveWinner, 28) + " · " + archivedEvents.length + " faits"}
                 x={11} y={contentY + 18} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
-              {visibleArchivedEvents.map((event, index) => (
-                <Panel key={event.id} x={10} y={contentY + 32 + index * 38} width={buttonWidth} height={35}
-                  title={short(event.title, 30)} detail={"J" + event.day + " · " + short(event.text, 43)} tone="paper" />
-              ))}
+              {visibleArchivedEvent ? (
+                <>
+                  <pixiText text={short(visibleArchivedEvent.title, 48)} x={11} y={contentY + 36}
+                    style={{ fontFamily: "Georgia", fontSize: 11, fontWeight: "bold", fill: palette.paperLight }} />
+                  <pixiText text={short(visibleArchivedEvent.text, 92)} x={11} y={contentY + 54}
+                    style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
+                  <pixiText text={"JOUR " + visibleArchivedEvent.day + " · FAIT " + (archiveEventPage + 1) + "/" + archiveEventPageCount}
+                    x={11} y={contentY + 82} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
+                </>
+              ) : (
+                <pixiText text="Aucun événement conservé." x={11} y={contentY + 40}
+                  style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight }} />
+              )}
               {archiveEventPageCount > 1 && (
                 <>
                   <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
-                    label="FAITS −" compact variant="olive" onPress={() => setArchiveEventPage((page) => Math.max(0, page - 1))} />
+                    label="FAIT −" compact variant="olive"
+                    onPress={() => setArchiveEventPage((page) => Math.max(0, page - 1))} />
                   <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
-                    label="FAITS +" compact variant="olive" onPress={() => setArchiveEventPage((page) => Math.min(archiveEventPageCount - 1, page + 1))} />
+                    label="FAIT +" compact variant="olive"
+                    onPress={() => setArchiveEventPage((page) => Math.min(archiveEventPageCount - 1, page + 1))} />
                 </>
               )}
-              <CanvasButton 
             </>
           ) : (
             <>
@@ -661,10 +670,12 @@ function MobileWorkspaceScene({
               )}
               {archivePageCount > 1 && (
                 <>
-                  <CanvasButton x={10} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
-                    label="PRÉCÉDENT" compact variant="olive" onPress={() => setArchivePage((page) => Math.max(0, page - 1))} />
-                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
-                    label="SUIVANT" compact variant="olive" onPress={() => setArchivePage((page) => Math.min(archivePageCount - 1, page + 1))} />
+                  <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
+                    label="PRÉCÉDENT" compact variant="olive"
+                    onPress={() => setArchivePage((page) => Math.max(0, page - 1))} />
+                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
+                    label="SUIVANT" compact variant="olive"
+                    onPress={() => setArchivePage((page) => Math.min(archivePageCount - 1, page + 1))} />
                 </>
               )}
             </>
@@ -676,21 +687,23 @@ function MobileWorkspaceScene({
         <>
           <pixiText text={memorials.length + " histoire(s) · " + (memorialPage + 1) + "/" + memorialPageCount}
             x={11} y={contentY + 2} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
-          {visibleMemorials.map((record, index) => (
-            <Panel key={record.id} x={10} y={contentY + 17 + index * 38} width={buttonWidth} height={35}
+          {visibleMemorial ? (
+            <MobilePanel key={visibleMemorial.id} x={10} y={contentY + 19} width={buttonWidth} height={42}
               title={short(visibleMemorial.tribute.name, 28)}
-              detail={"DIST. " + String(visibleMemorial.district).padStart(2, "0") + " · JOUR " + visibleMemorial.day} tone="paper" />
-          ) : null}
-          {memorials.length === 0 && (
+              detail={"DIST. " + String(visibleMemorial.district).padStart(2, "0") + " · JOUR " + visibleMemorial.day}
+              tone="paper" />
+          ) : (
             <pixiText text="Aucune commémoration enregistrée." x={12} y={contentY + 29}
               style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight }} />
           )}
           {memorialPageCount > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
-                label="PRÉCÉDENT" compact variant="olive" onPress={() => setMemorialPage((page) => Math.max(0, page - 1))} />
-              <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
-                label="SUIVANT" compact variant="olive" onPress={() => setMemorialPage((page) => Math.min(memorialPageCount - 1, page + 1))} />
+              <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
+                label="PRÉCÉDENT" compact variant="olive"
+                onPress={() => setMemorialPage((page) => Math.max(0, page - 1))} />
+              <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
+                label="SUIVANT" compact variant="olive"
+                onPress={() => setMemorialPage((page) => Math.min(memorialPageCount - 1, page + 1))} />
             </>
           )}
         </>
@@ -704,18 +717,18 @@ function MobileWorkspaceScene({
           <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY} width={(buttonWidth - 6) / 2} height={34}
             label={game.settings.weather ? "MÉTÉO · OUI" : "MÉTÉO · NON"}
             compact variant="paper" onPress={onToggleWeather} />
-          <CanvasButton x={10} y={contentY + 39} width={buttonWidth} height={34}
+          <CanvasButton x={10} y={contentY + 38} width={buttonWidth} height={31}
             label={"INTERVALLE · " + game.settings.eventIntervalSeconds + " S"}
             compact variant="burgundy" onPress={onCycleEventInterval} />
           <pixiText text={"MODE · " + gameMode.toUpperCase()}
-            x={12} y={contentY + 80}
+            x={12} y={contentY + 74}
             style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
         </>
       )}
 
       {!menuOpen && activeTab === "district-guide" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={55}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={55}
             title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
             detail={short(districtInfo?.specialty ?? "Spécialité non renseignée", 38)} />
           <pixiText text={short(districtInfo?.summary ?? "Dossier documentaire non disponible.", 108)}
@@ -732,7 +745,7 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "arena-guide" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={43}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={43}
             title={short(currentBiome.name, 30)} detail={"BIOME " + (biomeIndex + 1) + "/" + BIOME_LIBRARY.length} />
           <pixiText text={short(currentBiome.description, 100)}
             x={12} y={contentY + 48} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
@@ -748,7 +761,7 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "sponsors-guide" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={43}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={43}
             title={short(currentGift.name, 30)} detail={"OBJET " + (sponsorIndex + 1) + "/" + sponsorGifts.length} />
           <pixiText text={short(currentGift.description, 100)}
             x={12} y={contentY + 48} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
@@ -763,10 +776,10 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "creative-arena" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={55}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={55}
             title="PRÉPARATION DE L'ÉDITION"
             detail="Sélection, mentorat et présentation aux sponsors." />
-          <CanvasButton x={10} y={contentY + 62} width={buttonWidth} height={36}
+          <CanvasButton x={10} y={pageControlY} width={buttonWidth} height={26}
             label="OUVRIR LA PRÉPARATION" compact variant="burgundy" onPress={onOpenArena} />
           <CanvasButton x={10} y={pageControlY} width={buttonWidth} height={26}
             label="RETOUR À L'ATELIER" compact variant="paper" onPress={() => onNavigate("creative")} />
@@ -775,7 +788,7 @@ function MobileWorkspaceScene({
 
       {menuOpen && (
         <>
-          <Panel x={8} y={76} width={screenWidth - 16} height={screenHeight - 88}
+          <MobilePanel x={8} y={76} width={screenWidth - 16} height={screenHeight - 88}
             title="MENU DU PANEM PC" detail={"RUBRIQUES · PAGE " + (menuPage + 1) + "/" + menuPageCount}
             tone="paper" />
           {visibleMenuItems.map((item, index) => {
