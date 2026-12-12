@@ -81,6 +81,40 @@ try {
         visible: rect.width > 0 && rect.height > 0 && style.visibility !== "hidden" && style.display !== "none"
       };
     });
+    const titleDiagnostics = await title.evaluate(element => {
+      const selector = ".panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-identity";
+      const ancestry = [];
+      let current = element;
+      while (current && ancestry.length < 8) {
+        ancestry.push({
+          tag: current.tagName,
+          classes: current.className?.baseVal ?? current.className ?? "",
+          position: getComputedStyle(current).position
+        });
+        current = current.parentElement;
+      }
+      const matchingRules = [];
+      const collect = (rules) => {
+        for (const rule of rules) {
+          if (rule.cssRules) collect(rule.cssRules);
+          else if (rule.selectorText?.includes("crt-title-identity")) matchingRules.push(rule.cssText);
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try { collect(sheet.cssRules); } catch { /* Cross-origin stylesheets are not inspected. */ }
+      }
+      return {
+        matchesExpectedSelector: element.matches(selector),
+        stationClasses: document.querySelector(".panem-terminal-station")?.className ?? "",
+        ancestry,
+        matchingRules: matchingRules.slice(-8)
+      };
+    });
+    await page.screenshot({
+      path: artifactDir + "/panem-debug-" + scenario.name + ".png",
+      fullPage: false
+    });
+    process.stdout.write("TITLE_DIAGNOSTICS " + JSON.stringify(titleDiagnostics) + "\\n");
     assert.equal(titleMetrics.position, "absolute", "Le bloc d'identité doit être positionné dans le tube.");
     assert.equal(titleMetrics.visible, true, "Le titre ne doit pas être masqué ou réduit à zéro.");
     assert.ok(titleMetrics.right <= (await glass.boundingBox()).x + (await glass.boundingBox()).width + 3,
