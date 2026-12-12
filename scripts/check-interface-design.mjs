@@ -50,7 +50,7 @@ const gameMonitorChecks = [
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
-const mentorModuleLabels = ["OBSERVATION", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉN.", "JOURNAL", "ARCH."];
+const mentorModuleLabels = ["OBSERVATION", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉNEMENTS", "JOURNAL", "ARCHIVES"];
 if (!mentorExpansion.includes("8 MODULES CONNECTÉS") ||
     mentorModuleLabels.some(label => !mentorExpansion.includes('label: "' + label + '"')) ||
     !mentorExpansion.includes("onSelect(module.view)") ||
