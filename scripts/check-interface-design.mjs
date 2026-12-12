@@ -294,11 +294,20 @@ includes(mobile, [
   "min-height:44px",
   "overflow-y:auto"
 ], "Adaptation Android portrait et tactile");
-const orientationBase = mobile.match(/\\.scope :global\\(\\.hg-mobile-orientation-lock\\) \\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
-if (!/display\\s*:\\s*none/.test(orientationBase)) {
+const orientationBaseStart = mobile.indexOf(".scope :global(.hg-mobile-orientation-lock) {");
+const orientationBaseEnd = mobile.indexOf("\n}", orientationBaseStart);
+const orientationBase = orientationBaseStart >= 0 && orientationBaseEnd >= 0
+  ? mobile.slice(orientationBaseStart, orientationBaseEnd)
+  : "";
+if (!orientationBase.includes("display:none;")) {
   errors.push("L'avertissement d'orientation doit être masqué par défaut en mode portrait.");
 }
-if (!/@media \\(orientation:landscape\\)\\s*\\{[\\s\\S]*?hg-mobile-orientation-lock[^}]*display:grid/.test(mobile)) {
+const landscapeStart = mobile.indexOf("@media (orientation:landscape)");
+const landscapeEnd = mobile.indexOf("\n}", landscapeStart);
+const landscapeRule = landscapeStart >= 0 && landscapeEnd >= 0
+  ? mobile.slice(landscapeStart, landscapeEnd)
+  : "";
+if (!landscapeRule.includes(".hg-mobile-orientation-lock") || !landscapeRule.includes("display:grid")) {
   errors.push("L'avertissement d'orientation doit apparaître uniquement en paysage.");
 }
 
