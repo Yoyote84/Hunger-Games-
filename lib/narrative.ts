@@ -379,37 +379,48 @@ function isEventAvailable(
     state.mentorDistrict == null ||
     !living.some((entry) => tributes.find((tribute) => tribute.id === entry.tributeId)?.district !== state.mentorDistrict)
   )) return false;
+  if (definition.relationshipCondition && !living.some((first, index) =>
+    living.slice(index + 1).some((second) =>
+      matchesRelationshipCondition(state, first.tributeId, second.tributeId, definition.relationshipCondition!)
+    )
+  )) return false;
   return true;
 }
 
 function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[], tributes: readonly Tribute[]): SimulatedTribute[] {
+  const withRelationshipCondition = (candidates: SimulatedTribute[]) => definition.relationshipCondition
+    ? candidates.filter((entry) => living.some((other) =>
+        other.tributeId !== entry.tributeId &&
+        matchesRelationshipCondition(state, entry.tributeId, other.tributeId, definition.relationshipCondition!)
+      ))
+    : candidates;
   if (definition.effect === "cadeau") {
-    return living.filter((entry) => {
+    return withRelationshipCondition(living.filter((entry) => {
       const district = tributes.find((tribute) => tribute.id === entry.tributeId)?.district;
       return district !== undefined && district !== state.mentorDistrict;
-    });
+    }));
   }
-  if (definition.effect === "ressource") return [...living];
-  if (definition.effect === "soin") return living.filter((entry) => entry.condition === "blesse");
+  if (definition.effect === "ressource") return withRelationshipCondition([...living]);
+  if (definition.effect === "soin") return withRelationshipCondition(living.filter((entry) => entry.condition === "blesse"));
   if (definition.requiresAlliance) {
-    return living.filter((entry) =>
+    return withRelationshipCondition(living.filter((entry) =>
       living.some((other) => other.tributeId !== entry.tributeId && hasAlliance(state.alliances, entry.tributeId, other.tributeId))
-    );
+    ));
   }
   if (definition.requiresRivalry) {
-    return living.filter((entry) =>
+    return withRelationshipCondition(living.filter((entry) =>
       living.some((other) => other.tributeId !== entry.tributeId && hasRelationship(tributes, entry.tributeId, other.tributeId, "rivalite"))
-    );
+    ));
   }
   if (definition.effect === "alliance") {
-    return living.filter((entry) =>
+    return withRelationshipCondition(living.filter((entry) =>
       living.some((other) => other.tributeId !== entry.tributeId && !hasAlliance(state.alliances, entry.tributeId, other.tributeId))
-    );
+    ));
   }
   if (definition.effect === "blessure") {
-    return living.filter((entry) => living.some((other) => other.tributeId !== entry.tributeId && other.condition === "indemne"));
+    return withRelationshipCondition(living.filter((entry) => living.some((other) => other.tributeId !== entry.tributeId && other.condition === "indemne")));
   }
-  return [...living];
+  return withRelationshipCondition([...living]);
 }
 
 /**
@@ -460,10 +471,19 @@ function matchesCustomConditions(
   if (conditions.biomeIds?.length && !conditions.biomeIds.includes(state.arena.biomeId)) return false;
   if (conditions.weatherIds?.length && (!state.arena.weatherEnabled || !conditions.weatherIds.includes(state.arena.weather.id))) return false;
   if (conditions.requiresWounded !== undefined && (simulated.condition === "blesse") !== conditions.requiresWounded) return false;
-  if (conditions.minHunger !== undefined && (simulated.needs?.hunger ?? 0) < conditions.minHunger) return false;
-  if (conditions.minThirst !== undefined && (simulated.needs?.thirst ?? 0) < conditions.minThirst) return false;
-  if (conditions.minFatigue !== undefined && (simulated.needs?.fatigue ?? 0) < conditions.minFatigue) return false;
-  if (conditions.maxHealth !== undefined && (simulated.needs?.health ?? 100) > conditions.maxHealth) return false;
+  const needs = simulated.needs ?? { hunger: 0, thirst: 0, fatigue: 0, health: 100, morale: 65, exposure: 0 };
+  if (conditions.minHunger !== undefined && needs.hunger < conditions.minHunger) return false;
+  if (conditions.maxHunger !== undefined && needs.hunger > conditions.maxHunger) return false;
+  if (conditions.minThirst !== undefined && needs.thirst < conditions.minThirst) return false;
+  if (conditions.maxThirst !== undefined && needs.thirst > conditions.maxThirst) return false;
+  if (conditions.minFatigue !== undefined && needs.fatigue < conditions.minFatigue) return false;
+  if (conditions.maxFatigue !== undefined && needs.fatigue > conditions.maxFatigue) return false;
+  if (conditions.minHealth !== undefined && needs.health < conditions.minHealth) return false;
+  if (conditions.maxHealth !== undefined && needs.health > conditions.maxHealth) return false;
+  if (conditions.minMorale !== undefined && needs.morale < conditions.minMorale) return false;
+  if (conditions.maxMorale !== undefined && needs.morale > conditions.maxMorale) return false;
+  if (conditions.minExposure !== undefined && needs.exposure < conditions.minExposure) return false;
+  if (conditions.maxExposure !== undefined && needs.exposure > conditions.maxExposure) return false;
   const traits = new Set(tribute.traits.map((trait) => trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")));
   if (conditions.requiredTraits?.some((trait) => !traits.has(trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")))) return false;
   if (conditions.excludedTraits?.some((trait) => traits.has(trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")))) return false;
