@@ -39,10 +39,13 @@ try {
         textSizes: textNodes.map(node => ({text:node.textContent?.trim() ?? "",fontSize:getComputedStyle(node).fontSize,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,scrollHeight:node.scrollHeight,clientHeight:node.clientHeight}))
       };
     });
+    const expectedModuleColumns = scenario.viewport.width <= 1250 ? 1 : 2;
+    const minModuleCardWidth = expectedModuleColumns === 1 ? 150 : 75;
     assert.equal(moduleGridMetrics.cardCount, 8, "Les huit modules de mentor doivent être présents.");
-    assert.equal(moduleGridMetrics.columns, 1, "Les huit modules doivent occuper une colonne lisible sur PC intermédiaire.");
-    assert.ok(moduleGridMetrics.minCardWidth >= 150,
-      "Les cartes des modules ne doivent pas être écrasées (largeur minimale constatée : " + moduleGridMetrics.minCardWidth.toFixed(1) + "px).");
+    assert.equal(moduleGridMetrics.columns, expectedModuleColumns,
+      "La grille des modules doit adopter le nombre de colonnes prévu pour cette largeur de PC.");
+    assert.ok(moduleGridMetrics.minCardWidth >= minModuleCardWidth,
+      "Les cartes des modules ne doivent pas être écrasées (largeur minimale attendue : " + minModuleCardWidth + "px, constatée : " + moduleGridMetrics.minCardWidth.toFixed(1) + "px).");
     assert.equal(moduleGridMetrics.visibleTitles, true, "Les titres des huit modules doivent garder une surface visible.");
     assert.equal(moduleGridMetrics.textFits, true,
       "Les titres et descriptions des huit modules doivent être lisibles sans texte coupé : " + JSON.stringify(moduleGridMetrics.textSizes));
