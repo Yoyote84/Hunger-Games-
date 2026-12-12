@@ -294,6 +294,13 @@ includes(hardware, [
   "[data-powered-on=\"false\"] .panem-computer-glass::after"
 ], "Restitution permanente du tube cathodique analogique");
 includes(hardware, [
+  "conserver deux colonnes lisibles au lieu de quatre colonnes écrasées",
+  "@media (min-width: 901px) and (max-width: 1250px)",
+  "grid-template-columns: repeat(2, minmax(0, 1fr)) !important",
+  "grid-template-rows: repeat(4, minmax(0, 1fr)) !important",
+  "font-size: clamp(8px, .78vw, 10px)"
+], "Panneau des huit modules lisible sur les écrans PC intermédiaires");
+includes(hardware, [
   "La surface active du tube physique est réellement 4:3.",
   ".panem-terminal-station.is-station-panem.has-game-hardware .panem-computer-bezel > .panem-computer-glass",
   "aspect-ratio: 4 / 3 !important",
