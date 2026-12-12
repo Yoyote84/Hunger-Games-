@@ -310,7 +310,7 @@ includes(hardware, [
   "aspect-ratio: 1 / 1",
   ".crt-entry-image",
   "object-fit: contain !important",
-  "font-size: clamp(11px, 1.6cqw, 16px)"
+  "font-size: clamp(14px, 2cqw, 18px)"
 ], "Écran d'accueil Panem : texte, logo et média adaptés à la vitre");
 includes(page, [
   'className="crt-title-layout"',
