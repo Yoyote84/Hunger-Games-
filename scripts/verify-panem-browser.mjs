@@ -105,10 +105,20 @@ try {
     const screenBox = await titleScreen.boundingBox();
     assert.ok(glassBox && screenBox, "La vitre CRT et l'écran de titre doivent avoir des dimensions mesurables.");
     const ratio = glassBox.width / glassBox.height;
+    const screenRatio = screenBox.width / screenBox.height;
+    process.stdout.write("CRT_GEOMETRY " + JSON.stringify({
+      viewport: scenario.viewport,
+      glass: { width: glassBox.width, height: glassBox.height, ratio: ratio.toFixed(4) },
+      title: { width: screenBox.width, height: screenBox.height, ratio: screenRatio.toFixed(4) }
+    }) + "\\n");
+    await page.screenshot({
+      path: artifactDir + "/panem-geometry-" + scenario.name + ".png",
+      fullPage: false
+    });
     assert.ok(Math.abs(ratio - (4 / 3)) < 0.07,
       "La vitre PC doit respecter le ratio 4:3 (ratio constaté : " + ratio.toFixed(3) + ").");
-    assert.ok(Math.abs(screenBox.width / screenBox.height - ratio) < 0.04,
-      "La surface du titre doit épouser le ratio de la vitre.");
+    assert.ok(Math.abs(screenRatio - ratio) < 0.04,
+      "La surface du titre doit épouser le ratio de la vitre (vitre " + ratio.toFixed(3) + ", titre " + screenRatio.toFixed(3) + ").");
 
     const videoMetrics = await titleVideo.evaluate(element => ({
       objectFit: getComputedStyle(element).objectFit,
