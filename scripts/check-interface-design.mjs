@@ -293,6 +293,68 @@ includes(hardware, [
   "radial-gradient(ellipse at center",
   "[data-powered-on=\"false\"] .panem-computer-glass::after"
 ], "Restitution permanente du tube cathodique analogique");
+includes(hardware, [
+  "Les intitulés et descriptions des huit modules restent intégralement lisibles",
+  ".panem-terminal-station.is-station-panem .panem-mentor-expansion-copy small",
+  "white-space: normal",
+  "overflow-wrap: anywhere",
+  "text-overflow: clip"
+], "Les libellés complets des modules sont renvoyés à la ligne, sans ellipses");
+includes(hardware, [
+  "le rack E-08 est une pile de huit voies pleine largeur",
+  "@media (min-width: 901px)",
+  "grid-template-columns: minmax(0, 1fr) !important",
+  "grid-template-rows: repeat(8, minmax(0, 1fr)) !important",
+  "white-space: nowrap"
+], "Rack E-08 en huit voies pleine largeur sur PC");
+includes(hardware, [
+  "À largeur PC intermédiaire, une colonne permet de lire les huit voies du rack.",
+  "@media (min-width: 901px) and (max-width: 1250px)",
+  "grid-template-columns: minmax(0, 1fr) !important",
+  "grid-template-rows: repeat(8, minmax(0, 1fr)) !important",
+  "font-size: clamp(8px, .78vw, 10px)"
+], "Panneau des huit modules lisible sur les écrans PC intermédiaires");
+includes(hardware, [
+  "La surface active du tube physique est réellement 4:3.",
+  ".panem-terminal-station.is-station-panem.has-game-hardware .panem-computer-bezel > .panem-computer-glass",
+  "aspect-ratio: 4 / 3 !important",
+  "align-items: center !important",
+  "justify-content: center !important"
+], "Vitre active de la Station Panem contrainte à un vrai ratio 4:3");
+includes(hardware, [
+  "La règle historique .intro-screen.crt-intro .crt-tube",
+  ".panem-terminal-station .panem-computer-screen-overlay > .crt-intro .crt-tube",
+  "height: 100% !important",
+  "--intro-tube-footer: 0px",
+  "grid-template-rows: minmax(0, 1fr) !important"
+], "Tube d'introduction calé sur la vitre physique 4:3");
+includes(hardware, [
+  "container-name: panem-screen",
+  "container-type: inline-size",
+  ".crt-title-layout",
+  ".crt-title-screen .crt-title-layout",
+  "position: absolute",
+  ".crt-entry-image-button",
+  "aspect-ratio: 1 / 1",
+  ".crt-entry-image",
+  "object-fit: contain !important",
+  "font-size: clamp(14px, 2cqw, 18px)"
+], "Écran d'accueil Panem : texte, logo et média adaptés à la vitre");
+includes(page, [
+  'className="crt-title-layout"',
+  'className="crt-entry-image"',
+  'className="crt-entry-label"',
+  'ENTRER',
+  'src="/icons/panem-512.png"',
+  'alt="Emblème de Panem"',
+  "width={512}",
+  "height={512}"
+], "Emblème Panem local, carré et indépendant d'un serveur externe");
+
+if (!pc.includes("calc(var(--terminal-screen-height) * 1.333333")) {
+  errors.push("La surface d'affichage PC doit être calculée en 4:3 à partir de la hauteur utile.");
+}
+
 
 if (!pc.includes("aspect-ratio: 4 / 3") || !pc.includes("--terminal-screen-height")) {
   errors.push("La vitre CRT du PC doit conserver le ratio 4:3.");
