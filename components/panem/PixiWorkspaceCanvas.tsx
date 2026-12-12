@@ -600,6 +600,23 @@ function WorkspaceScene({
           ...(districtInfo?.[districtGuideSection].paragraphs ?? []),
           ...(districtInfo?.[districtGuideSection].facts ?? [])
         ];
+  const districtRecords = game.tributes.concat(game.unassignedTributes);
+  const districtPageCount = Math.max(1, Math.ceil(districtRecords.length / 5));
+  const visibleDistrictRecords = districtRecords.slice(districtPage * 5, districtPage * 5 + 5);
+  const creativePageCount = Math.max(1, Math.ceil(game.creativeTributes.length / 4));
+  const visibleCreativeRecords = game.creativeTributes.slice(creativeRecordPage * 4, creativeRecordPage * 4 + 4);
+  const biomeLines = [
+    selectedBiome.description,
+    "CLIMAT · " + selectedBiome.climate,
+    "RESSOURCES · " + selectedBiome.resources.slice(0, 3).map((resource) => resource.label).join(" · "),
+    "DANGERS · " + selectedBiome.hazards.slice(0, 3).map((hazard) => hazard.label).join(" · ")
+  ].map((line) => line.slice(0, 76));
+  const sponsorLines = [
+    "CATÉGORIE · " + selectedSponsorGift.category,
+    "PRIX DE BASE · " + selectedSponsorGift.basePrice.toLocaleString("fr-FR") + " CRÉDITS",
+    selectedSponsorGift.description,
+    "RÉFÉRENCE · " + selectedSponsorGift.source
+  ].map((line) => line.slice(0, 76));
 
   const drawScreen = useCallback((g: Graphics) => {
     drawBox(g, W - 18, H - 82, palette.paper, palette.brass, 3);
