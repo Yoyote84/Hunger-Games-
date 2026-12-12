@@ -5778,3 +5778,33 @@ transition:none
     font-size: 7px;
   }
 }
+
+
+/* Les intitulés et descriptions des huit modules restent intégralement lisibles à 1024 px. */
+@media (min-width: 901px) and (max-width: 1250px) {
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy {
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy strong {
+    display: block;
+    min-width: 0;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    line-height: 1.15;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy small {
+    display: block;
+    min-width: 0;
+    max-height: none;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    line-height: 1.15;
+  }
+}
