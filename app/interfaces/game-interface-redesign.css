@@ -1,0 +1,1395 @@
+/*
+ * L'EXPIATION — refonte de l'interface de jeu.
+ *
+ * Cette feuille ne cible que le contenu rendu dans la vitre du PC Panem.
+ * Elle ne touche ni au châssis, ni à ses commandes, ni aux vidéos/sons de démarrage,
+ * ni aux périphériques E-08 et à leurs écrans physiques.
+ *
+ * Direction : administration capitoline, dossiers de mentor, archives et observation
+ * publique. Aucun HUD de survie avec jauges artificielles n'est introduit ici.
+ */
+.panem-terminal-station .panem-program-content {
+  --hg-capitol-ink: #e9e1cf;
+  --hg-capitol-ivory: #f0e8d6;
+  --hg-capitol-muted: #b7ad98;
+  --hg-capitol-dim: #928a77;
+  --hg-capitol-brass: #c3a36b;
+  --hg-capitol-brass-soft: rgba(195,163,107,.32);
+  --hg-capitol-wine: #783b35;
+  --hg-capitol-wine-light: #a55347;
+  --hg-capitol-panel: rgba(21,30,22,.94);
+  --hg-capitol-panel-raised: rgba(31,40,29,.97);
+  --hg-capitol-line: rgba(196,168,113,.38);
+  --hg-capitol-line-soft: rgba(196,168,113,.18);
+  color: var(--hg-capitol-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  line-height: 1.55;
+  text-shadow: none;
+  scrollbar-color: #9c8052 #182119;
+}
+
+.panem-terminal-station .panem-program-content :is(h1,h2,h3,h4) {
+  color: var(--hg-capitol-ivory);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -.018em;
+  text-shadow: 0 1px 0 rgba(0,0,0,.7);
+}
+
+.panem-terminal-station .panem-program-content :is(p,li,dt,dd,label,small,figcaption) {
+  line-height: 1.55;
+}
+
+.panem-terminal-station .panem-program-content .eyebrow,
+.panem-terminal-station .panem-program-content [class*="overline"],
+.panem-terminal-station .panem-program-content [class*="kicker"],
+.panem-terminal-station .panem-program-content [class*="index"] {
+  color: #c7ad7d;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.panem-terminal-station .panem-program-content :is(button,input,select,textarea) {
+  font: inherit;
+}
+
+.panem-terminal-station .panem-program-content button {
+  min-height: 40px;
+  border-radius: 2px;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, filter .16s ease;
+}
+
+.panem-terminal-station .panem-program-content button:focus-visible,
+.panem-terminal-station .panem-program-content :is(input,select,textarea):focus-visible {
+  outline: 2px solid #e0c58e;
+  outline-offset: 3px;
+}
+
+.panem-terminal-station .panem-program-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) {
+  min-height: 42px;
+  border: 1px solid #756548;
+  border-radius: 2px;
+  background: #101811;
+  color: #f0e8d6;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.38);
+}
+
+.panem-terminal-station .panem-program-content :is(input,select,textarea)::placeholder {
+  color: #918a78;
+  opacity: 1;
+}
+
+.panem-terminal-station .panem-program-content .button,
+.panem-terminal-station .panem-program-content :is(.button-primary,.button-outline,.button-soft) {
+  min-height: 43px;
+  padding: 9px 15px;
+  border: 1px solid #9a8055;
+  border-radius: 2px;
+  background: linear-gradient(180deg,#c8b487,#8e744b);
+  color: #211e17;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 2px 5px rgba(0,0,0,.22);
+}
+
+.panem-terminal-station .panem-program-content .button:hover,
+.panem-terminal-station .panem-program-content :is(.button-primary,.button-outline,.button-soft):hover {
+  border-color: #ead4a6;
+  background: linear-gradient(180deg,#e1cfaa,#a78a59);
+  color: #171710;
+  transform: translateY(-1px);
+}
+
+.panem-terminal-station .panem-program-content .button-outline {
+  background: rgba(20,29,21,.94);
+  color: #e7dcc5;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+.panem-terminal-station .panem-program-content .button-outline:hover {
+  background: #394332;
+  color: #fff1d2;
+}
+
+.panem-terminal-station .panem-program-content .button-soft {
+  background: rgba(113,81,57,.22);
+  color: #e6d7b8;
+  box-shadow: none;
+}
+
+.panem-terminal-station .panem-program-content .button:disabled,
+.panem-terminal-station .panem-program-content button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(.65);
+  opacity: .48;
+  transform: none;
+}
+
+.panem-terminal-station .panem-program-content .hunger-games-workspace-nav {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--hg-capitol-line);
+  background: linear-gradient(90deg,rgba(57,44,29,.65),rgba(17,26,18,.15));
+}
+
+.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button {
+  min-height: 36px;
+  padding: 6px 13px;
+  border: 1px solid var(--hg-capitol-line);
+  border-radius: 2px;
+  background: rgba(12,19,13,.86);
+  color: #dfd1b3;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.panem-terminal-station .panem-program-content .hunger-games-workspace-nav button:hover:not(:disabled) {
+  border-color: #e1c38a;
+  background: #3a3021;
+  color: #fff0cb;
+}
+
+.panem-terminal-station .panem-program-content .content,
+.panem-terminal-station .panem-program-content .multiplayer-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(14px,2.1vw,28px);
+  color: var(--hg-capitol-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.panem-terminal-station .panem-program-content .page-heading,
+.panem-terminal-station .panem-program-content .district-station-masthead,
+.panem-terminal-station .panem-program-content .archive-station-masthead,
+.panem-terminal-station .panem-program-content .memorial-station-heading,
+.panem-terminal-station .panem-program-content .solo-district-roster-heading {
+  align-items: flex-end;
+  gap: 15px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--hg-capitol-line);
+}
+
+.panem-terminal-station .panem-program-content :is(.page-heading h1,.district-station-masthead h1,.archive-station-masthead h1,.memorial-station-heading h1,.solo-district-roster-heading h1) {
+  margin: 5px 0 0;
+  color: #f1e7d2;
+  font-size: clamp(25px,3vw,42px);
+  line-height: 1.04;
+}
+
+.panem-terminal-station .panem-program-content :is(.page-heading p,.district-station-masthead p,.archive-station-masthead p,.memorial-station-heading p,.solo-district-roster-heading p) {
+  color: #bcb19b;
+  font-size: 12px;
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-panel {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(15px,2.2vw,28px);
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #ad8c59;
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg,rgba(111,75,43,.13),transparent 36%),
+    linear-gradient(180deg,rgba(24,34,25,.98),rgba(13,20,14,.98));
+  color: #e6ddca;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.25);
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-header {
+  padding: 0 0 15px;
+  border-bottom: 1px solid var(--hg-capitol-line);
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-header h1 {
+  margin: 0;
+  color: #f1e3c9;
+  font-size: clamp(25px,3vw,39px);
+  letter-spacing: .035em;
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-subnav,
+.panem-terminal-station .panem-program-content .panem-reference-district-selector,
+.panem-terminal-station .panem-program-content .district-module-tabs,
+.panem-terminal-station .panem-program-content .memorial-district-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+  padding: 7px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  background: rgba(6,12,8,.55);
+}
+
+.panem-terminal-station .panem-program-content :is(.panem-reference-subnav button,.panem-reference-district-selector button,.district-module-tabs button,.memorial-district-selector button) {
+  min-width: 44px;
+  min-height: 39px;
+  padding: 7px 12px;
+  border: 1px solid #68583d;
+  border-radius: 2px;
+  background: linear-gradient(180deg,#293127,#172118);
+  color: #cfc2a5;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .055em;
+}
+
+.panem-terminal-station .panem-program-content :is(.panem-reference-subnav button.is-active,.panem-reference-district-selector button.is-active,.district-module-tabs button.is-active,.memorial-district-selector button.is-active) {
+  border-color: #e0c38b;
+  background: linear-gradient(180deg,#8b7046,#55432b);
+  color: #fff0ce;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.35);
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-section {
+  max-width: 100%;
+  padding: clamp(14px,2vw,24px);
+  border: 1px solid var(--hg-capitol-line-soft);
+  border-left: 3px solid #90744b;
+  background: rgba(33,43,32,.68);
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-section h2 {
+  margin: 7px 0 12px;
+  color: #efdfc0;
+  font-size: clamp(21px,2.4vw,30px);
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-section p,
+.panem-terminal-station .panem-program-content .panem-reference-facts {
+  max-width: 86ch;
+  color: #d3c9b5;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.panem-terminal-station .panem-program-content .panem-reference-facts li { margin: 7px 0; }
+
+.panem-terminal-station .panem-program-content .panem-reference-footer {
+  margin-top: 15px;
+  padding-top: 11px;
+  border-top: 1px solid var(--hg-capitol-line-soft);
+  color: #a99a7c;
+  font: 700 10px/1.5 "Courier New", Courier, monospace;
+  letter-spacing: .1em;
+}
+
+/* Archives : registre historique, film conservé et chronologie lisible. */
+.panem-terminal-station .panem-program-content .archive-station {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) minmax(220px,.65fr);
+  grid-template-areas: "masthead masthead" "film film" "ledger guide" "footer footer";
+  gap: 16px 22px;
+  max-width: none;
+  padding: 14px;
+  border: 1px solid var(--hg-capitol-line);
+  background: linear-gradient(180deg,rgba(24,33,24,.98),rgba(11,17,12,.98));
+}
+
+.panem-terminal-station .panem-program-content .archive-station-masthead {
+  grid-area: masthead;
+  border-bottom: 3px double #967a4e;
+}
+
+.panem-terminal-station .panem-program-content .archive-station-masthead h1 {
+  color: #eee1c8;
+  font-size: clamp(30px,4vw,50px);
+}
+
+.panem-terminal-station .panem-program-content .archive-station-masthead h1 em { color: #c4a16b; }
+
+.panem-terminal-station .panem-program-content .archive-film-reel {
+  grid-area: film;
+  min-height: clamp(210px,30vw,360px);
+  border: 5px solid #262820;
+  outline: 1px solid #a48a5c;
+  border-radius: 2px;
+  background: #090f0a;
+  box-shadow: 0 8px 26px rgba(0,0,0,.38);
+}
+
+.panem-terminal-station .panem-program-content .archive-film-video {
+  filter: saturate(.72) contrast(1.08);
+}
+
+.panem-terminal-station .panem-program-content .archive-film-copy {
+  max-width: min(680px,78%);
+  padding: clamp(16px,3vw,34px);
+}
+
+.panem-terminal-station .panem-program-content .archive-film-copy h2 {
+  color: #f4e9d4;
+  font-size: clamp(27px,4vw,52px);
+}
+
+.panem-terminal-station .panem-program-content .archive-film-copy p {
+  color: #e3d8c3;
+  font-size: 12px;
+}
+
+.panem-terminal-station .panem-program-content .archive-edition-ledger,
+.panem-terminal-station .panem-program-content .archive-channel-guide {
+  margin: 0;
+  padding: 15px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  border-top: 2px solid #9e8051;
+  border-radius: 2px;
+  background: rgba(27,37,27,.82);
+  color: #e5dbc6;
+  box-shadow: none;
+}
+
+.panem-terminal-station .panem-program-content .archive-ledger-numbers strong {
+  color: #f0dfc0;
+  font-family: Georgia,serif;
+  font-size: 28px;
+}
+
+.panem-terminal-station .panem-program-content .archive-ledger-numbers span,
+.panem-terminal-station .panem-program-content .archive-ledger-rule { color: #bcb098; }
+
+.panem-terminal-station .panem-program-content .archive-program {
+  min-height: 58px;
+  padding: 9px;
+  border-top: 1px solid var(--hg-capitol-line-soft);
+  color: #e8dfcc;
+}
+
+.panem-terminal-station .panem-program-content .archive-program strong { color: #f0e4cf; }
+.panem-terminal-station .panem-program-content .archive-program b { color: #d2b37b; }
+
+/* Districts et fiches : dossiers de renseignement, pas un ancien thème de page web. */
+.panem-terminal-station .panem-program-content .district-broadcast-station {
+  max-width: none;
+  padding: 14px;
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #9d7c4c;
+  background:
+    linear-gradient(120deg,rgba(116,56,48,.11),transparent 38%),
+    rgba(17,25,18,.97);
+  color: #e9e0cf;
+}
+
+.panem-terminal-station .panem-program-content .district-station-masthead h1 { color: #f2e7d4; }
+.panem-terminal-station .panem-program-content .district-station-masthead h1 em { color: #c9aa75; }
+
+.panem-terminal-station .panem-program-content .district-tuning-console {
+  grid-template-columns: minmax(180px,.38fr) minmax(0,1.62fr);
+  gap: 15px;
+}
+
+.panem-terminal-station .panem-program-content .district-frequency-bank {
+  padding: 10px;
+  border: 1px solid #88704a;
+  border-radius: 2px;
+  background: linear-gradient(180deg,#242d22,#121a13);
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.22);
+}
+
+.panem-terminal-station .panem-program-content .district-frequency {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-bottom-color: rgba(202,177,128,.18);
+  border-radius: 0;
+  background: transparent;
+  color: #d9ceb7;
+}
+
+.panem-terminal-station .panem-program-content .district-frequency.selected {
+  border-color: #c0a16c;
+  background: rgba(119,85,48,.28);
+  box-shadow: inset 3px 0 #c6a674;
+}
+
+.panem-terminal-station .panem-program-content .district-receiver {
+  border: 5px solid #4f4635;
+  border-radius: 2px;
+  background: #111811;
+  box-shadow: inset 0 0 0 2px #080c08, 0 9px 20px rgba(0,0,0,.3);
+}
+
+.panem-terminal-station .panem-program-content .district-receiver-screen {
+  border: 5px solid #090f0a;
+  border-radius: 2px;
+}
+
+.panem-terminal-station .panem-program-content .district-receiver-information,
+.panem-terminal-station .panem-program-content .district-receiver-bottom { color: #c9b995; }
+
+.panem-terminal-station .panem-program-content .district-tribute-directory-heading {
+  border-bottom: 1px solid var(--hg-capitol-line);
+  color: #e9dfcb;
+}
+
+.panem-terminal-station .panem-program-content .district-tribute-biography,
+.panem-terminal-station .panem-program-content .district-reserve-card,
+.panem-terminal-station .panem-program-content .memorial-record-page {
+  border: 1px solid var(--hg-capitol-line);
+  border-radius: 2px;
+  background: linear-gradient(145deg,rgba(40,48,36,.95),rgba(17,24,17,.98));
+  color: #e7deca;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+
+.panem-terminal-station .panem-program-content .district-tribute-biography-layout {
+  gap: clamp(14px,2.6vw,32px);
+}
+
+.panem-terminal-station .panem-program-content .district-tribute-biography-copy h2 {
+  color: #f1e4ce;
+  font-size: clamp(25px,3vw,38px);
+}
+
+.panem-terminal-station .panem-program-content .district-tribute-biography-meta,
+.panem-terminal-station .panem-program-content .district-reserve-identity small {
+  color: #c0b49a;
+  font: 700 10px/1.5 "Courier New",Courier,monospace;
+  letter-spacing: .06em;
+}
+
+.panem-terminal-station .panem-program-content .district-tribute-traits span {
+  border: 1px solid #8a7049;
+  border-radius: 2px;
+  background: rgba(131,95,54,.22);
+  color: #e4d1aa;
+  font-size: 11px;
+}
+
+/* Registre des personnages : portraits et fiches, plutôt que tableaux de statistiques. */
+.panem-terminal-station .panem-program-content .reaping-broadcast-studio {
+  max-width: none;
+  padding: 14px;
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #9f7d4d;
+  background: linear-gradient(180deg,rgba(27,36,26,.98),rgba(13,20,14,.98));
+  color: #e9e0cf;
+}
+
+.panem-terminal-station .panem-program-content .reaping-poster {
+  border: 5px solid #2e2a21;
+  border-left: 7px solid #80423a;
+  border-radius: 2px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+
+.panem-terminal-station .panem-program-content .reaping-casting-heading {
+  border-bottom: 1px solid var(--hg-capitol-line);
+}
+
+.panem-terminal-station .panem-program-content .reaping-casting-heading h1 {
+  color: #eee2cd;
+  font-size: clamp(25px,3.3vw,40px);
+}
+
+.panem-terminal-station .panem-program-content .reaping-contact-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.panem-terminal-station .panem-program-content .reaping-contact-frame {
+  position: relative;
+  min-height: 208px;
+  padding: 0 0 10px;
+  border: 1px solid var(--hg-capitol-line);
+  border-bottom: 3px solid #806540;
+  border-radius: 2px;
+  background: linear-gradient(180deg,#30382c,#161f17);
+  color: #eee3ce;
+  box-shadow: 0 5px 12px rgba(0,0,0,.2);
+}
+
+.panem-terminal-station .panem-program-content .reaping-contact-frame:hover {
+  border-color: #d2b47c;
+  background: linear-gradient(180deg,#414432,#1c261b);
+  transform: translateY(-2px);
+}
+
+.panem-terminal-station .panem-program-content .reaping-frame-lower {
+  color: #e7dcc6;
+}
+
+.panem-terminal-station .panem-program-content .tribute-terminal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 14px 0;
+  padding: 10px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  background: rgba(8,14,9,.48);
+}
+
+.panem-terminal-station .panem-program-content .tribute-terminal-tools .search-box,
+.panem-terminal-station .panem-program-content .tribute-terminal-tools .filter-select {
+  min-height: 42px;
+  border: 1px solid #796547;
+  border-radius: 2px;
+  background: #121b13;
+  color: #e8dec9;
+}
+
+/* Arène : l'écran devient le poste de décision du mentor, pas un HUD de spectateur. */
+.panem-terminal-station .panem-program-content .arena-live-studio {
+  max-width: none;
+  padding: 10px;
+  color: #e9e0cf;
+}
+
+.panem-terminal-station .panem-program-content .arena-broadcast-opening {
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #a17d4b;
+  border-radius: 2px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.28);
+}
+
+.panem-terminal-station .panem-program-content .arena-broadcast-opening .arena-opening-copy h2 {
+  color: #f2e7d4;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-console {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  padding: clamp(10px,1.8vw,20px);
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #a78550;
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg,rgba(115,61,48,.13),transparent 42%),
+    linear-gradient(180deg,rgba(23,33,23,.98),rgba(11,18,12,.99));
+  color: #e9e0cf;
+  box-shadow: 0 10px 24px rgba(0,0,0,.28);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--hg-capitol-line);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-seal {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid #c0a16c;
+  border-radius: 50%;
+  color: #e1c895;
+  font: 700 11px "Courier New",Courier,monospace;
+  background: radial-gradient(circle,#4b3929,#1b2118 68%);
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.34);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-brand strong,
+.panem-terminal-station .panem-program-content .arena-mentor-brand small {
+  display: block;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-brand strong {
+  color: #f0e4ce;
+  font: 800 11px "Courier New",Courier,monospace;
+  letter-spacing: .1em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-brand small {
+  margin-top: 3px;
+  color: #bba985;
+  font: 700 10px "Courier New",Courier,monospace;
+  letter-spacing: .08em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-state {
+  padding: 6px 10px;
+  border: 1px solid var(--hg-capitol-line);
+  color: #d8c8a9;
+  font: 700 10px "Courier New",Courier,monospace;
+  letter-spacing: .08em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(185px,.65fr);
+  gap: 14px;
+  min-height: 190px;
+  overflow: hidden;
+  border: 1px solid #796346;
+  background: #111a12;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-visual {
+  position: relative;
+  min-width: 0;
+  min-height: 190px;
+  overflow: hidden;
+  background: #141d15;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-visual :is(video,.arena-broadcast-footage) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,rgba(4,8,4,.86),rgba(4,8,4,.38) 65%,rgba(4,8,4,.25));
+  pointer-events: none;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(15px,2vw,24px);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-copy > small {
+  color: #d1b783;
+  font: 700 10px "Courier New",Courier,monospace;
+  letter-spacing: .12em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-copy h1 {
+  max-width: 24ch;
+  margin: 8px 0;
+  color: #f4ead8;
+  font-size: clamp(22px,3.2vw,38px);
+  line-height: 1;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-stage-copy p {
+  max-width: 70ch;
+  margin: 0;
+  color: #e0d7c5;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-field-note {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-left: 1px solid var(--hg-capitol-line);
+  background: linear-gradient(180deg,rgba(53,45,31,.7),rgba(23,31,22,.92));
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-field-note > span {
+  color: #c5a873;
+  font: 700 10px "Courier New",Courier,monospace;
+  letter-spacing: .1em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-field-note strong {
+  color: #f0e4cf;
+  font: 500 25px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-field-note small {
+  color: #b9ad96;
+  font: 11px/1.55 "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-facts {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 7px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-fact {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  background: rgba(38,47,35,.76);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-fact strong {
+  display: block;
+  color: #f0e3c9;
+  font: 500 22px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-fact span {
+  display: block;
+  margin-top: 3px;
+  color: #b8ad96;
+  font: 700 9px/1.4 "Courier New",Courier,monospace;
+  letter-spacing: .08em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-columns {
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) minmax(250px,.85fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  border-top: 2px solid #95784b;
+  background: rgba(23,33,23,.8);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 9px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--hg-capitol-line-soft);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-section-heading strong {
+  color: #eee2cb;
+  font: 700 11px "Courier New",Courier,monospace;
+  letter-spacing: .08em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-section-heading small {
+  color: #b29d76;
+  font: 700 9px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-event {
+  display: grid;
+  grid-template-columns: 35px minmax(0,1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hg-capitol-line-soft);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-event:last-child { border-bottom: 0; }
+
+.panem-terminal-station .panem-program-content .arena-mentor-event-index {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  min-height: 31px;
+  border: 1px solid #856a43;
+  color: #d7bc8c;
+  font: 700 10px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-event small {
+  display: block;
+  color: #bca77e;
+  font: 700 9px "Courier New",Courier,monospace;
+  letter-spacing: .06em;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-event strong {
+  display: block;
+  margin: 3px 0;
+  color: #f0e5d1;
+  font: 500 17px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-event p {
+  margin: 0;
+  color: #d0c6b3;
+  font-size: 11px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute-list {
+  display: grid;
+  gap: 7px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  background: rgba(42,49,37,.67);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute-portrait {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid #806b49;
+  background: #272d23;
+  color: #d9c69e;
+  font: 700 12px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute strong,
+.panem-terminal-station .panem-program-content .arena-mentor-tribute small { display: block; }
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute strong {
+  color: #f0e5d1;
+  font: 500 15px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute small {
+  margin-top: 2px;
+  color: #b8ac94;
+  font: 700 9px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute-status {
+  max-width: 120px;
+  padding: 5px 7px;
+  border: 1px solid var(--hg-capitol-line);
+  color: #dacba9;
+  font: 700 9px/1.3 "Courier New",Courier,monospace;
+  text-align: center;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-tribute-status.is-out {
+  border-color: rgba(165,83,71,.55);
+  color: #d18d82;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-empty {
+  padding: 14px;
+  border: 1px dashed var(--hg-capitol-line);
+  color: #c4b79f;
+  font-size: 11px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-weather {
+  display: grid;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  background: rgba(44,47,33,.52);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-weather strong {
+  color: #eddfc4;
+  font: 500 17px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-weather p {
+  margin: 0;
+  color: #c4b99f;
+  font-size: 11px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hg-capitol-line);
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-controls-status {
+  color: #c5b48f;
+  font: 700 10px/1.5 "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panem-terminal-station .panem-program-content .arena-mentor-controls button {
+  min-height: 42px;
+}
+
+/* Le parcours Créatif garde ses propres personnages, mais adopte le langage capitolin. */
+.panem-terminal-station .panem-program-content .solo-district-roster {
+  max-width: none;
+  padding: 14px;
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #a27e4d;
+  background: linear-gradient(180deg,rgba(26,35,25,.98),rgba(13,19,13,.98));
+}
+
+.panem-terminal-station .panem-program-content .solo-district-roster-grid {
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.panem-terminal-station .panem-program-content .solo-district-card {
+  min-width: 0;
+  border: 1px solid var(--hg-capitol-line);
+  border-radius: 2px;
+  background: linear-gradient(180deg,#293227,#141d15);
+  box-shadow: 0 6px 15px rgba(0,0,0,.2);
+}
+
+.panem-terminal-station .panem-program-content .solo-district-card > header {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hg-capitol-line-soft);
+  color: #e4d6b8;
+}
+
+.panem-terminal-station .panem-program-content .solo-district-portrait,
+.panem-terminal-station .panem-program-content .solo-district-empty,
+.panem-terminal-station .panem-program-content .solo-district-add {
+  border: 1px solid #8c744d;
+  border-radius: 2px;
+  background: #1c261c;
+  color: #e3d3b3;
+}
+
+.panem-terminal-station .panem-program-content .solo-district-roster-summary {
+  color: #c0b49d;
+  font: 700 10px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .solo-district-roster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panem-terminal-station .panem-program-content .creative-mentor-selection {
+  border: 1px solid var(--hg-capitol-line);
+  background: rgba(16,24,17,.96);
+}
+
+/* Réserve et dossiers : le mentor retrouve les fiches par district et par statut. */
+.panem-terminal-station .panem-program-content .district-reserve-grid {
+  grid-template-columns: repeat(auto-fit,minmax(175px,1fr));
+  gap: 10px;
+}
+
+.panem-terminal-station .panem-program-content .district-reserve-card {
+  padding: 10px;
+}
+
+.panem-terminal-station .panem-program-content .district-reserve-identity {
+  color: #eee3ce;
+}
+
+.panem-terminal-station .panem-program-content .district-reserve-card-actions .button {
+  width: 100%;
+}
+
+/* Multijoueur : une salle de mentors humains, pas un lobby de personnages artificiels. */
+.panem-terminal-station .panem-program-content .multiplayer-content {
+  display: block;
+  max-width: none;
+  padding: 12px;
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #a17d4c;
+  background: linear-gradient(180deg,rgba(26,35,26,.98),rgba(12,18,13,.99));
+}
+
+.panem-terminal-station .panem-program-content .national-switchboard {
+  display: grid;
+  grid-template-columns: minmax(120px,.5fr) minmax(0,1fr) minmax(110px,.5fr);
+  gap: 12px;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid #a48a5d;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),
+    linear-gradient(135deg,#31382d,#151e16);
+  color: #eee3ce;
+}
+
+.panem-terminal-station .panem-program-content .national-switchboard-brand strong,
+.panem-terminal-station .panem-program-content .national-switchboard-core span,
+.panem-terminal-station .panem-program-content .national-switchboard-lights b {
+  color: #cdb27d;
+  font: 700 10px "Courier New",Courier,monospace;
+  letter-spacing: .09em;
+}
+
+.panem-terminal-station .panem-program-content .national-switchboard-core strong {
+  color: #f2e5ce;
+  font: 500 clamp(20px,3vw,32px) Georgia,serif;
+  letter-spacing: .1em;
+}
+
+.panem-terminal-station .panem-program-content .national-switchboard-core small {
+  color: #b7ac95;
+  font: 10px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .network-access-board,
+.panem-terminal-station .panem-program-content .network-session-board,
+.panem-terminal-station .panem-program-content .multiplayer-preparation-board {
+  margin-top: 12px;
+  padding: clamp(12px,1.8vw,20px);
+  border: 1px solid var(--hg-capitol-line-soft);
+  border-top: 2px solid #917447;
+  border-radius: 2px;
+  background: rgba(28,38,28,.8);
+  color: #e7deca;
+}
+
+.panem-terminal-station .panem-program-content .network-control-bank {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+
+.panem-terminal-station .panem-program-content .network-control-module {
+  padding: 13px;
+  border: 1px solid var(--hg-capitol-line);
+  background: rgba(11,18,12,.6);
+}
+
+.panem-terminal-station .panem-program-content .network-control-module h2 {
+  margin: 0 0 10px;
+  color: #efdfc2;
+  font-size: 23px;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-field {
+  display: grid;
+  gap: 6px;
+  color: #cdbb98;
+  font-size: 11px;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-field input { width: 100%; }
+
+.panem-terminal-station .panem-program-content .network-session-heading {
+  align-items: center;
+  border-bottom: 1px solid var(--hg-capitol-line);
+}
+
+.panem-terminal-station .panem-program-content .network-session-code {
+  color: #f0dfc2;
+  font: 500 clamp(24px,3.2vw,38px) Georgia,serif;
+  letter-spacing: .14em;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-room-meta {
+  color: #c7b995;
+  font: 700 10px "Courier New",Courier,monospace;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-member {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--hg-capitol-line-soft);
+  color: #e9dfcb;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-member-mark {
+  border: 1px solid #90764c;
+  background: #2b3024;
+  color: #e0c58e;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-member small,
+.panem-terminal-station .panem-program-content .multiplayer-message {
+  color: #c0b49c;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-requests,
+.panem-terminal-station .panem-program-content .multiplayer-history-heading,
+.panem-terminal-station .panem-program-content .sponsor-preview,
+.panem-terminal-station .panem-program-content .district-representative-board {
+  border-color: var(--hg-capitol-line-soft);
+  background: rgba(8,14,9,.38);
+  color: #e9dfcb;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-history-heading h2,
+.panem-terminal-station .panem-program-content .multiplayer-requests h3 {
+  color: #efe1c8;
+}
+
+.panem-terminal-station .panem-program-content .multiplayer-request {
+  border-bottom: 1px solid var(--hg-capitol-line-soft);
+  color: #e4d9c3;
+}
+
+/* Commémoration : dossiers de personnes, pas de tableau de score. */
+.panem-terminal-station .panem-program-content .memorial-station {
+  max-width: none;
+  padding: 14px;
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #977749;
+  background: linear-gradient(180deg,rgba(28,35,26,.97),rgba(12,18,13,.99));
+  color: #e9dfcb;
+}
+
+.panem-terminal-station .panem-program-content .memorial-station-heading h1 { color: #f1e5d2; }
+.panem-terminal-station .panem-program-content .memorial-station-total strong {
+  color: #e2c58f;
+  font: 500 31px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .memorial-gallery-card { color: #ede3d0; }
+
+.panem-terminal-station .panem-program-content .memorial-record-copy h2 {
+  color: #f2e5ce;
+  font: 500 clamp(25px,3vw,39px) Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .memorial-record-meta,
+.panem-terminal-station .panem-program-content .memorial-empty {
+  color: #c4b79e;
+}
+
+/* Paramètres : registre de configuration clair, sans casser les valeurs ou interrupteurs. */
+.panem-terminal-station .panem-program-content .capitol-regie-studio {
+  max-width: none;
+  padding: 14px;
+  border: 1px solid var(--hg-capitol-line);
+  border-top: 3px solid #9d7c4b;
+  background: linear-gradient(180deg,rgba(26,35,26,.98),rgba(12,18,13,.99));
+  color: #e9dfcb;
+}
+
+.panem-terminal-station .panem-program-content .regie-console-hero {
+  border: 1px solid #9b8054;
+  border-radius: 2px;
+  background-color: #242d23;
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.22);
+}
+
+.panem-terminal-station .panem-program-content .regie-control-board,
+.panem-terminal-station .panem-program-content .regie-picture-board {
+  margin-top: 13px;
+  padding: 13px;
+  border: 1px solid var(--hg-capitol-line-soft);
+  border-top: 2px solid #927449;
+  border-radius: 2px;
+  background: rgba(30,39,29,.82);
+  color: #e9dfcb;
+}
+
+.panem-terminal-station .panem-program-content .settings-row {
+  border-bottom: 1px solid var(--hg-capitol-line-soft);
+}
+
+.panem-terminal-station .panem-program-content .settings-row strong { color: #eee3cf; }
+.panem-terminal-station .panem-program-content .settings-row p { color: #beb29a; }
+.panem-terminal-station .panem-program-content .setting-value { color: #e4c990; }
+
+/* Fenêtres, formulaires, portraits et recadrage : même identité sur chaque écran. */
+.panem-terminal-station .panem-program-content .editor-modal,
+.panem-terminal-station .panem-program-content .tribute-cropper-panel {
+  border: 1px solid #a58a5b;
+  border-radius: 3px;
+  background: linear-gradient(180deg,#202a20,#101811);
+  color: #eee4d0;
+  box-shadow: 0 24px 80px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.panem-terminal-station .panem-program-content .modal-header,
+.panem-terminal-station .panem-program-content .tribute-cropper-header {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--hg-capitol-line);
+  background: rgba(95,69,39,.2);
+}
+
+.panem-terminal-station .panem-program-content .modal-header h2,
+.panem-terminal-station .panem-program-content .tribute-cropper-header h2 {
+  color: #f2e5cf;
+  font: 500 24px Georgia,serif;
+}
+
+.panem-terminal-station .panem-program-content .editor-body { color: #e6dcc9; }
+.panem-terminal-station .panem-program-content .field { color: #d3c3a2; font-size: 11px; }
+.panem-terminal-station .panem-program-content .editor-section { border-top: 1px solid var(--hg-capitol-line-soft); }
+.panem-terminal-station .panem-program-content .editor-section-heading h3 { color: #ead9b9; }
+.panem-terminal-station .panem-program-content .stat-control { color: #d7cbb4; }
+.panem-terminal-station .panem-program-content .trait-list button,
+.panem-terminal-station .panem-program-content .relation-item {
+  border-color: var(--hg-capitol-line-soft);
+  background: rgba(43,51,39,.72);
+  color: #eadfc9;
+}
+
+.panem-terminal-station .panem-program-content .modal-footer {
+  border-top: 1px solid var(--hg-capitol-line);
+  background: rgba(5,10,6,.45);
+}
+
+.panem-terminal-station .panem-program-content .tribute-cropper-stage {
+  border: 1px solid #90764c;
+  background: #080e09;
+}
+
+.panem-terminal-station .panem-program-content .tribute-cropper-help,
+.panem-terminal-station .panem-program-content .tribute-cropper-output {
+  color: #c4b79e;
+}
+
+/* Messages d'état et fenêtres de confirmation. */
+.panem-terminal-station .panem-program-content .notice,
+.panem-terminal-station .panem-program-content .form-error,
+.panem-terminal-station .panem-program-content .settings-note {
+  border: 1px solid var(--hg-capitol-line);
+  border-left: 3px solid #9b7a4b;
+  border-radius: 2px;
+  background: rgba(40,46,32,.92);
+  color: #e7dcc6;
+}
+
+.panem-terminal-station .panem-program-content .form-error { border-left-color: #a34f45; }
+
+/* Les overlays restent lisibles dans le même langage visuel. */
+.panem-terminal-station .panem-program-content .modal-backdrop,
+.panem-terminal-station .panem-program-content .tribute-cropper-backdrop {
+  background: rgba(0,0,0,.8);
+  backdrop-filter: blur(3px);
+}
+
+@media (max-width: 760px) {
+  .panem-terminal-station .panem-program-content {
+    font-size: 12px;
+  }
+
+  .panem-terminal-station .panem-program-content .content,
+  .panem-terminal-station .panem-program-content .multiplayer-content {
+    padding: 10px;
+  }
+
+  .panem-terminal-station .panem-program-content .archive-station {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "masthead" "film" "ledger" "guide" "footer";
+    gap: 10px;
+    padding: 9px;
+  }
+
+  .panem-terminal-station .panem-program-content .archive-film-copy { max-width: 100%; }
+
+  .panem-terminal-station .panem-program-content .district-tuning-console,
+  .panem-terminal-station .panem-program-content .arena-mentor-stage,
+  .panem-terminal-station .panem-program-content .arena-mentor-columns,
+  .panem-terminal-station .panem-program-content .network-control-bank {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-field-note {
+    border-top: 1px solid var(--hg-capitol-line);
+    border-left: 0;
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-facts {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-stage-copy {
+    min-height: 180px;
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-tribute {
+    grid-template-columns: 42px minmax(0,1fr);
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-tribute-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .panem-terminal-station .panem-program-content .reaping-contact-sheet {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .panem-terminal-station .panem-program-content .national-switchboard {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .panem-terminal-station .panem-program-content .network-control-module {
+    min-width: 0;
+  }
+
+  .panem-terminal-station .panem-program-content .solo-district-roster-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .panem-terminal-station .panem-program-content .solo-district-roster-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 430px) {
+  .panem-terminal-station .panem-program-content .panem-reference-panel,
+  .panem-terminal-station .panem-program-content .district-broadcast-station,
+  .panem-terminal-station .panem-program-content .reaping-broadcast-studio,
+  .panem-terminal-station .panem-program-content .capitol-regie-studio,
+  .panem-terminal-station .panem-program-content .memorial-station,
+  .panem-terminal-station .panem-program-content .solo-district-roster {
+    padding: 8px;
+  }
+
+  .panem-terminal-station .panem-program-content .reaping-contact-sheet {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-facts {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-controls-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .panem-terminal-station .panem-program-content .arena-mentor-controls-actions button {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panem-terminal-station .panem-program-content button {
+    transition: none;
+  }
+}
