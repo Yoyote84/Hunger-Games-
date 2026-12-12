@@ -485,7 +485,7 @@ function MobileWorkspaceScene({
       />
       {mobileNav.map((item, index) => (
         <CanvasButton
-          key={item.tab}
+          key={item.menu ? "mobile-menu" : item.tab}
           x={navX + index * (navWidth + navGap)}
           y={navY}
           width={navWidth}
