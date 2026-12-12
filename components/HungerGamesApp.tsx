@@ -2492,7 +2492,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "home" && (
-          <section className="panem-os-panel panem-home-panel" aria-label="Poste de commande de la Station Panem">
+          <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
             <header className="panem-home-heading">
               <span className="panem-home-overline">CAPITOL BROADCAST AUTHORITY · UNITÉ DE CONTRÔLE 74</span>
               <h1>STATION PANEM</h1>
