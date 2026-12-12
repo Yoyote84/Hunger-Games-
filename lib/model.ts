@@ -821,8 +821,8 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
       ? { relationshipChange: {
           memberIds: [...entry.relationshipChange.memberIds].sort() as [string, string],
           effect: entry.relationshipChange.effect as RelationshipEffect,
-          trustBefore: clampNeedValue(entry.relationshipChange.trustBefore, 0) * (Number.isFinite(entry.relationshipChange.trustBefore) ? 1 : 0),
-          trustAfter: clampNeedValue(entry.relationshipChange.trustAfter, 0) * (Number.isFinite(entry.relationshipChange.trustAfter) ? 1 : 0),
+          trustBefore: Number.isFinite(entry.relationshipChange.trustBefore) ? Math.max(-100, Math.min(100, Number(entry.relationshipChange.trustBefore))) : 0,
+          trustAfter: Number.isFinite(entry.relationshipChange.trustAfter) ? Math.max(-100, Math.min(100, Number(entry.relationshipChange.trustAfter))) : 0,
           tensionBefore: clampNeedValue(entry.relationshipChange.tensionBefore, 0),
           tensionAfter: clampNeedValue(entry.relationshipChange.tensionAfter, 0),
           familiarityBefore: clampNeedValue(entry.relationshipChange.familiarityBefore, 0),
