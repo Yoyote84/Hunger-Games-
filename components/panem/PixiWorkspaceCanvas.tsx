@@ -622,7 +622,8 @@ function WorkspaceScene({
           edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
           paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
           onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
-          onEditTribute, onAdvance, onTogglePause, onResetCreative
+          onEditTribute, onAdvance, onTogglePause, onResetCreative,
+          onToggleAutomatic, onCycleEventInterval, onToggleWeather
         }}
         width={viewport.width}
         height={viewport.height}
