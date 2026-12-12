@@ -2352,15 +2352,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                   >
                     <img
                       className="crt-entry-image"
-                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
-                      alt=""
+                      src="/icons/panem-512.png"
+                      alt="Emblème de Panem"
                       width={512}
-                      height={480}
-                      onError={(event) => {
-                        if (!event.currentTarget.src.endsWith("/icons/panem-512.png")) {
-                          event.currentTarget.src = "/icons/panem-512.png";
-                        }
-                      }}
+                      height={512}
                       draggable={false}
                       fetchPriority="high"
                     />
