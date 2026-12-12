@@ -14,7 +14,7 @@ const model = await read("../lib/model.ts");
 const sponsorLogic = await read("../lib/sponsorship.ts");
 const narrative = await read("../lib/narrative.ts");
 const chatMigration = await read("../supabase/migrations/20261211143948_multiplayer_human_chat.sql");
-const strategyMigration = await read("../supabase/migrations/20261212120000_panem_mentor_strategy_control.sql");
+const strategyMigration = await read("../supabase/migrations/20261212010255_panem_mentor_strategy_control.sql");
 const commandModules = await read("../components/panem/PanemCommandModules.tsx");
 
 test("les salons séparent membres, rôles, mentors, demandes et portefeuilles", () => {
