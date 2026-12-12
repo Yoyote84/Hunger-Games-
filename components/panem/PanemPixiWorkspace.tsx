@@ -26,6 +26,7 @@ type Props = {
   onOpenProgram: () => void;
   onSwitchMode: (mode: GameMode, destination?: WorkspaceTab) => void;
   onOpenArena: () => void;
+  onSelectDistrict: (district: number) => void;
   onCreateTribute: (district: number) => void;
   onAddCreativeTribute: (district: number) => void;
   onEditTribute: (tribute: Tribute) => void;
