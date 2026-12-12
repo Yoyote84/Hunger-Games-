@@ -2492,31 +2492,48 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "home" && (
-          <section className="panem-os-panel panem-home-panel" aria-label="Menu du terminal">
+          <section className="panem-os-panel panem-home-panel" aria-label="Poste de commande de la Station Panem">
+            <header className="panem-home-heading">
+              <span className="panem-home-overline">CAPITOL BROADCAST AUTHORITY · UNITÉ DE CONTRÔLE 74</span>
+              <h1>STATION PANEM</h1>
+              <p>POSTE PRIVÉ DU MENTOR · LIAISON DIRECTE AVEC LES JEUX</p>
+            </header>
             <nav className="panem-os-menu" aria-label="Menu principal">
               <div className="panem-os-menu-options panem-home-options" role="group" aria-label="Rubriques">
                 <button className="panem-os-option" type="button" onClick={openHungerGamesProgram}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">1.</span>
-                  <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong></span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">01</span>
+                  <span className="panem-os-option-copy"><strong>HUNGER GAMES</strong><small>ACCÈS AU PROGRAMME</small></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("rules")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">2.</span>
-                  <span className="panem-os-option-copy"><strong>RÈGLES</strong></span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">02</span>
+                  <span className="panem-os-option-copy"><strong>RÈGLES</strong><small>PROTOCOLE DES JEUX</small></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("district-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">3.</span>
-                  <span className="panem-os-option-copy"><strong>DISTRICTS</strong></span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">03</span>
+                  <span className="panem-os-option-copy"><strong>DISTRICTS</strong><small>REGISTRE DE PANEM</small></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("arena-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">4.</span>
-                  <span className="panem-os-option-copy"><strong>ARÈNE</strong></span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">04</span>
+                  <span className="panem-os-option-copy"><strong>ARÈNE</strong><small>ENVIRONNEMENTS &amp; RISQUES</small></span>
                 </button>
                 <button className="panem-os-option" type="button" onClick={() => navigateTo("sponsors-guide")}>
-                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">5.</span>
-                  <span className="panem-os-option-copy"><strong>SPONSORS</strong></span>
+                  <span className="panem-os-option-cursor" aria-hidden="true">&gt;</span><span className="panem-os-option-number">05</span>
+                  <span className="panem-os-option-copy"><strong>SPONSORS</strong><small>CATALOGUE DES PARACHUTES</small></span>
                 </button>
               </div>
             </nav>
+            <aside className="panem-home-console" aria-label="Plaque d'identification du poste">
+              <div className="panem-home-seal">
+                <svg viewBox="0 0 180 180" role="img" aria-label="Sceau solaire original du Capitole">
+                  <circle cx="90" cy="90" r="79" /><circle cx="90" cy="90" r="66" />
+                  {Array.from({ length: 12 }, (_, index) => <path key={index} d="M90 14v20" transform={"rotate(" + index * 30 + " 90 90)"} />)}
+                  <path d="M90 44 101 76 136 78 109 98 118 132 90 112 62 132 71 98 44 78 79 76Z" /><circle cx="90" cy="90" r="8" />
+                </svg>
+                <span>CAPITOL · PANEM</span><strong>LES JEUX</strong><small>UN SEUL VAINQUEUR</small>
+              </div>
+              <div className="panem-home-sticker"><small>PROPERTY OF</small><strong>THE CAPITOL</strong><span>MENTOR CONTROL UNIT · 74</span></div>
+              <div className="panem-home-console-foot"><span><i /> LIAISON E-08</span><span>UNITÉ PRIVÉE · SÉRIE I</span></div>
+            </aside>
           </section>
         )}
 
