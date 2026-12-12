@@ -398,10 +398,13 @@ function MobileWorkspaceScene({
   const navGap = 5;
   const navX = 9;
   const navWidth = Math.max(44, (screenWidth - navX * 2 - navGap * 4) / 5);
+  const compactViewport = screenHeight < 250;
   const navY = 48;
-  const titleY = 98;
-  const copyY = 120;
-  const contentY = 132;
+  const titleY = compactViewport ? 82 : 98;
+  const copyY = compactViewport ? 98 : 120;
+  const contentY = compactViewport ? 110 : 132;
+  const archiveControlY = screenHeight - (compactViewport ? 27 : 37);
+  const archiveControlHeight = compactViewport ? 22 : 30;
   const buttonWidth = screenWidth - 24;
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
@@ -486,7 +489,7 @@ function MobileWorkspaceScene({
           x={navX + index * (navWidth + navGap)}
           y={navY}
           width={navWidth}
-          height={44}
+          height={compactViewport ? 30 : 44}
           label={item.label}
           compact
           variant={item.menu ? (mobileMenuOpen ? "burgundy" : "paper") :
@@ -684,53 +687,54 @@ function MobileWorkspaceScene({
         <>
           {mobileArchiveDetailOpen && mobileArchiveRecord ? (
             <>
-              <Panel x={10} y={contentY} width={buttonWidth} height={38}
+              <Panel x={10} y={contentY} width={buttonWidth} height={compactViewport ? 32 : 38}
                 title={mobileArchiveRecord.simulation.arena.arenaName}
                 detail={"JOUR " + mobileArchiveRecord.simulation.day + " · VAINQUEUR · " + mobileArchiveWinner} />
               {mobileArchiveEvent ? (
-                <Panel x={10} y={contentY + 43} width={buttonWidth} height={48}
+                <Panel x={10} y={contentY + (compactViewport ? 36 : 43)} width={buttonWidth} height={compactViewport ? 34 : 48}
                   title={"J" + mobileArchiveEvent.day + " · " + mobileArchiveEvent.title}
                   detail={"FAIT " + (mobileArchiveEventIndex + 1) + "/" + mobileArchiveEvents.length}
-                  lines={[mobileArchiveEvent.text.slice(0, 60), ...(mobileArchiveEvent.consequences ?? []).slice(0, 1)]} />
+                  lines={[mobileArchiveEvent.text.slice(0, compactViewport ? 36 : 60), ...(compactViewport ? [] : (mobileArchiveEvent.consequences ?? []).slice(0, 1))]} />
               ) : (
-                <Panel x={10} y={contentY + 43} width={buttonWidth} height={48}
+                <Panel x={10} y={contentY + (compactViewport ? 36 : 43)} width={buttonWidth} height={compactViewport ? 34 : 48}
                   title="CHRONIQUE VIDE" detail="Aucun événement conservé." />
               )}
               {mobileArchiveEvents.length > 1 && (
                 <>
-                  <CanvasButton x={10} y={screenHeight - 37} width={48} height={30} label="‹" compact variant="paper"
+                  <CanvasButton x={10} y={archiveControlY} width={48} height={archiveControlHeight} label="‹" compact variant="paper"
                     onPress={() => setMobileArchiveEventIndex((index) => index <= 0 ? mobileArchiveEvents.length - 1 : index - 1)} />
-                  <CanvasButton x={66} y={screenHeight - 37} width={48} height={30} label="›" compact variant="paper"
+                  <CanvasButton x={66} y={archiveControlY} width={48} height={archiveControlHeight} label="›" compact variant="paper"
                     onPress={() => setMobileArchiveEventIndex((index) => (index + 1) % mobileArchiveEvents.length)} />
                 </>
               )}
-              <CanvasButton x={122} y={screenHeight - 37} width={Math.max(120, screenWidth - 134)} height={30}
-                label="RETOUR AUX ÉDITIONS" compact variant="burgundy"
+              <CanvasButton x={122} y={archiveControlY} width={Math.max(120, screenWidth - 134)} height={archiveControlHeight}
+                label={compactViewport ? "RETOUR" : "RETOUR AUX ÉDITIONS"} compact variant="burgundy"
                 onPress={() => { setMobileArchiveDetailOpen(false); setMobileArchiveEventIndex(0); }} />
             </>
           ) : (
             <>
-              <Panel x={10} y={contentY} width={buttonWidth} height={42}
+              <Panel x={10} y={contentY} width={buttonWidth} height={compactViewport ? 34 : 42}
                 title="ARCHIVES DES ÉDITIONS"
                 detail={mobileArchives.length + " édition(s) complète(s) conservée(s)"} />
               {mobileArchiveRecord ? (
-                <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={52}
+                <CanvasButton x={10} y={contentY + (compactViewport ? 38 : 48)} width={buttonWidth} height={compactViewport ? 34 : 52}
                   label={mobileArchiveRecord.simulation.arena.arenaName || "ÉDITION ARCHIVÉE"}
                   detail={"JOUR " + mobileArchiveRecord.simulation.day + " · VAINQUEUR · " + mobileArchiveWinner}
                   compact variant="paper"
                   onPress={() => { setMobileArchiveDetailOpen(true); setMobileArchiveEventIndex(0); }} />
               ) : (
-                <Panel x={10} y={contentY + 48} width={buttonWidth} height={52}
+                <Panel x={10} y={contentY + (compactViewport ? 38 : 48)} width={buttonWidth} height={compactViewport ? 34 : 52}
                   title="AUCUNE ÉDITION ARCHIVÉE" detail="Les éditions terminées apparaîtront ici." />
               )}
               {mobileArchives.length > 1 && (
                 <>
-                  <CanvasButton x={10} y={screenHeight - 37} width={48} height={30} label="‹" compact variant="paper"
+                  <CanvasButton x={10} y={archiveControlY} width={48} height={archiveControlHeight} label="‹" compact variant="paper"
                     onPress={() => setMobileArchiveIndex((index) => index <= 0 ? mobileArchives.length - 1 : index - 1)} />
-                  <CanvasButton x={66} y={screenHeight - 37} width={48} height={30} label="›" compact variant="paper"
+                  <CanvasButton x={66} y={archiveControlY} width={48} height={archiveControlHeight} label="›" compact variant="paper"
                     onPress={() => setMobileArchiveIndex((index) => (index + 1) % mobileArchives.length)} />
                   <pixiText text={(mobileArchiveIndex + 1) + " / " + mobileArchives.length}
-                    x={126} y={screenHeight - 27} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.paperLight }} />
+                    x={126} y={archiveControlY + (compactViewport ? 8 : 10)}
+                    style={{ fontFamily: "Courier New", fontSize: compactViewport ? 8 : 10, fill: palette.paperLight }} />
                 </>
               )}
             </>
@@ -1114,7 +1118,7 @@ function WorkspaceScene({
                       onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab); }}
                     />
                   ))}
-                  <CanvasButton x={8} y={H - 198} width={144} height={28}
+                  <CanvasButton x={8} y={H - 190} width={144} height={24}
                     label="AUTRES RUBRIQUES" compact variant="paper"
                     onPress={() => setDesktopMenuOpen(true)} />
                   <CanvasButton x={8} y={H - 164} width={144} height={42}
