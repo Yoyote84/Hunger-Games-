@@ -294,7 +294,11 @@ test("la bibliothèque narrative filtre ses variantes selon les besoins et les b
     relationshipTrust: 0,
     relationshipTension: 0
   });
-  assert.deepEqual(recovered, [{ text: "Texte de repli.", weight: 1 }]);
+  assert.ok(recovered.length > 0);
+  assert.ok(recovered.every((variant) =>
+    !variant.text.includes("sans bouger") && !variant.text.includes("détourne le regard")
+  ), "une scène liée au désespoir ne doit pas être retenue quand le moral est bon");
+  assert.ok(recovered.some((variant) => variant.text.includes("murmure quelques mots")));
 });
 
 test("les événements personnalisés conservent leurs conditions physiques et leurs conséquences relationnelles", () => {
