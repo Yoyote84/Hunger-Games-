@@ -26,6 +26,8 @@ test("les doctrines de mentor infléchissent les probabilités sans imposer une 
   assert.ok(getMentorStrategyAffinity("diplomate", "day_pact", "alliance") > 1);
   assert.ok(getMentorStrategyAffinity("discrete", "night_hide", "neutre") > 1);
   assert.ok(getMentorStrategyAffinity("opportuniste", "day_forage", "neutre") > 1);
+  assert.ok(getMentorStrategyAffinity("opportuniste", "custom_water_event", "ressource") > 1);
+  assert.ok(getMentorStrategyAffinity("prudente", "custom_medical_event", "soin") > 1);
 });
 
 test("la doctrine stratégique de chaque district survit à la sauvegarde", () => {

@@ -304,8 +304,8 @@ export function getMentorStrategyAffinity(
   const id = definitionId.toLocaleLowerCase("fr");
   const contains = (...tokens: string[]) => tokens.some((token) => id.includes(token));
   const discreet = contains("hide", "escape", "shelter", "watch", "tracks", "decoy");
-  const survival = discreet || contains("recovery", "first_aid", "rescue", "forage", "find_water", "find_food", "resource");
-  const resource = contains("loot", "forage", "cache", "resource", "supply", "find_water", "find_food");
+  const survival = discreet || effect === "soin" || contains("recovery", "first_aid", "rescue", "forage", "find_water", "find_food", "resource");
+  const resource = effect === "ressource" || contains("loot", "forage", "cache", "resource", "supply", "find_water", "find_food");
   const social = effect === "alliance" || contains("pact", "shared_fire", "family_memory", "confession", "watch_rescue", "morale_pact");
   const aggressive = effect === "elimination" || contains("duel", "clash", "ambush", "attack", "betrayal", "rival");
   switch (strategy) {

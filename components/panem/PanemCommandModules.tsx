@@ -147,8 +147,13 @@ export function PanemMentorObservation({ simulation, mentorDistrict }: MentorPro
   );
 }
 
-function recommendationFor(events: SimulationEventLog[]): { strategy: MentorStrategyId; reason: string; confidence: string } {
-  const recent = events.slice(-10);
+function recommendationFor(
+  districtEvents: SimulationEventLog[],
+  arenaEvents: SimulationEventLog[]
+): { strategy: MentorStrategyId; reason: string; confidence: string } {
+  const combined = new Map<string, SimulationEventLog>();
+  for (const event of [...arenaEvents.slice(-10), ...districtEvents.slice(-5)]) combined.set(event.id, event);
+  const recent = [...combined.values()].sort((left, right) => left.sequence - right.sequence).slice(-15);
   const injuries = recent.filter((event) => event.outcome === "blessure").length;
   const conflicts = recent.filter((event) => eventCategory(event) === "AFFRONTEMENT").length;
   const alliances = recent.filter((event) => event.outcome === "alliance" || eventCategory(event) === "COOPÉRATION").length;
@@ -157,23 +162,24 @@ function recommendationFor(events: SimulationEventLog[]): { strategy: MentorStra
   const confidence = recent.length >= 7 ? "TENDANCE RÉCURRENTE" : recent.length >= 3 ? "TENDANCE À CONFIRMER" : "PEU DE DONNÉES";
 
   if (injuries >= 2 || (conflicts >= 3 && injuries >= 1)) {
-    return { strategy: "prudente", reason: "Plusieurs blessures ou affrontements ont été retransmis. Une doctrine prudente réduit la priorité des initiatives risquées.", confidence };
+    return { strategy: "prudente", reason: "Les caméras ont retransmis plusieurs blessures ou affrontements dans l’arène. Une doctrine prudente réduit la priorité des initiatives risquées.", confidence };
   }
   if (betrayals >= 1 || (conflicts >= 2 && alliances === 0)) {
     return { strategy: "discrete", reason: "Les images montrent de la méfiance ou des confrontations. Une approche discrète limite l'exposition aux rencontres dangereuses.", confidence };
   }
   if (alliances >= 2 && betrayals === 0) {
-    return { strategy: "diplomate", reason: "Les transmissions montrent plusieurs coopérations sans trahison récente. Une doctrine diplomate peut renforcer cette tendance.", confidence };
+    return { strategy: "diplomate", reason: "Les transmissions publiques montrent plusieurs coopérations sans trahison récente. Une doctrine diplomate peut renforcer cette tendance.", confidence };
   }
   if (resources >= 2) {
-    return { strategy: "opportuniste", reason: "Les tributs ont souvent saisi des occasions de ravitaillement ou de collecte. Une doctrine opportuniste peut favoriser ces initiatives.", confidence };
+    return { strategy: "opportuniste", reason: "Les tributs ont souvent saisi des occasions de ravitaillement ou de collecte dans l’arène. Une doctrine opportuniste peut favoriser ces initiatives.", confidence };
   }
   return { strategy: "equilibree", reason: "Les observations ne révèlent pas encore de tendance assez nette. Une doctrine polyvalente laisse les aptitudes et les circonstances guider les décisions.", confidence };
 }
 
 export function PanemMentorStrategy({ simulation, mentorDistrict, canChangeStrategy, onChooseStrategy }: StrategyProps) {
   const events = getDistrictEvents(simulation, mentorDistrict);
-  const recommendation = recommendationFor(events);
+  const arenaEvents = simulation.events.slice(-10);
+  const recommendation = recommendationFor(events, arenaEvents);
   const current = mentorDistrict === null ? "equilibree" : simulation.mentorStrategies?.[String(mentorDistrict)] ?? "equilibree";
   const currentProfile = STRATEGIES.find((strategy) => strategy.id === current) ?? STRATEGIES[0];
   const recommendedProfile = STRATEGIES.find((strategy) => strategy.id === recommendation.strategy) ?? STRATEGIES[0];
@@ -185,7 +191,7 @@ export function PanemMentorStrategy({ simulation, mentorDistrict, canChangeStrat
           <span className="panem-command-eyebrow">CELLULE DE PLANIFICATION · CONSEILS FONDÉS SUR LES FAITS</span>
           <h2>STRATÉGIE · DISTRICT {mentorDistrict === null ? "—" : String(mentorDistrict).padStart(2, "0")}</h2>
         </div>
-        <span className="panem-command-counter">{events.slice(-10).length} OBSERVATION(S) ANALYSÉE(S)</span>
+        <span className="panem-command-counter">{Math.min(15, new Set([...arenaEvents.map((event) => event.id), ...events.slice(-5).map((event) => event.id)]).size)} OBSERVATION(S) ANALYSÉE(S)</span>
       </header>
 
       {mentorDistrict === null ? (
