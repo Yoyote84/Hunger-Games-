@@ -301,10 +301,10 @@ includes(hardware, [
   "text-overflow: clip"
 ], "Les libellés complets des modules sont renvoyés à la ligne, sans ellipses");
 includes(hardware, [
-  "conserver deux colonnes lisibles au lieu de quatre colonnes écrasées",
+  "Passer le rack E-08 sur une colonne pour afficher intégralement les huit libellés à 1024 px",
   "@media (min-width: 901px) and (max-width: 1250px)",
-  "grid-template-columns: repeat(2, minmax(0, 1fr)) !important",
-  "grid-template-rows: repeat(4, minmax(0, 1fr)) !important",
+  "grid-template-columns: minmax(0, 1fr) !important",
+  "grid-template-rows: repeat(8, minmax(0, 1fr)) !important",
   "font-size: clamp(8px, .78vw, 10px)"
 ], "Panneau des huit modules lisible sur les écrans PC intermédiaires");
 includes(hardware, [
