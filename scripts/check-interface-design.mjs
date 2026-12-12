@@ -128,6 +128,14 @@ excludes(canvas, [
 ], "Réalisme du point de vue mentor");
 
 includes(canvas, [
+  "01 · LE RÔLE DU MENTOR",
+  "02 · SURVIE ET INVENTAIRE",
+  "03 · RELATIONS ET CONSÉQUENCES",
+  "01 · VOTRE MISSION",
+  "05 · TRANSMISSIONS ET ARCHIVES"
+], "Guide du mentor reconstruit PC/Android");
+
+includes(canvas, [
   "mobileMenuItems",
   "mobileMenuPageCount",
   "mobileArchiveEvents",
@@ -289,6 +297,25 @@ includes(mobile, [
 
 includes(launch, ["creative-mentor-selection", "arena-sponsor-presentation"], "Sélection mentor et sponsors");
 includes(multiplayer, ["onMentorDistrict", "onSponsorsPrepared", "district_representative_vote"], "Contrats du multijoueur");
+includes(multiplayer, [
+  "panem-network-workspace",
+  "panem-network-header",
+  "panem-network-body",
+  "Réseau des mentors",
+  "HORS LIGNE"
+], "Espace réseau personnel des mentors");
+excludes(multiplayer, [
+  "national-switchboard",
+  "RÉSEAU NATIONAL"
+], "Ancien panneau réseau national supprimé");
+includes(overlays, [
+  ".panem-network-header",
+  ".panem-network-device-mark",
+  ".panem-network-status",
+  ".panem-network-body .network-control-bank",
+  ".panem-network-body .network-member-frequency-list",
+  "@media (max-width: 760px)"
+], "Interface réseau responsive PC/Android");
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
