@@ -654,11 +654,10 @@ function WorkspaceScene({
           y={36}
           style={{ fontFamily: "Courier New", fontSize: 12, fill: 0xc9bea3, letterSpacing: 1 }}
         />
-        <pixiText
-          text={mobile ? "MOBILE" : "ORDINATEUR"}
-          x={W - 125}
-          y={24}
-          style={{ fontFamily: "Courier New", fontSize: 12, fill: palette.brassLight }}
+        <CanvasButton
+          x={W - 145} y={10} width={126} height={40}
+          label="BUREAU PERSONNEL" compact variant="paper"
+          onPress={() => onNavigate("home")}
         />
 
         {activeTab === "home" ? (
@@ -727,7 +726,6 @@ function WorkspaceScene({
                       onPress={() => onNavigate(item.tab)}
                     />
                   ))}
-                  <CanvasButton x={8} y={H - 164} width={144} height={46} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
                 </pixiContainer>
               </>
             ) : (
