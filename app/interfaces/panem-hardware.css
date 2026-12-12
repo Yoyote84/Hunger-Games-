@@ -5643,3 +5643,26 @@ transition:none
     height: clamp(70px, 21cqw, 108px) !important;
   }
 }
+/*
+ * La règle historique .intro-screen.crt-intro .crt-tube (plus bas dans la
+ * feuille) dimensionnait le tube depuis 86svh et lui réservait un pied de
+ * 42px. Dans la station physique, le tube doit suivre exactement la vitre.
+ */
+.panem-terminal-station .panem-computer-screen-overlay > .crt-intro .crt-tube {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  --intro-tube-footer: 0px;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
