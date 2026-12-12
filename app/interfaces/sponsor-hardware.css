@@ -5332,3 +5332,392 @@
   .panem-terminal-station .panem-lin-tabs button { flex: 1 1 50%; min-height: 36px; }
   .panem-terminal-station .panem-lin-district-empty { padding: 12px; }
 }
+
+
+/* Extension physique du mentor : coque beige, touches bronze, affichage phosphore vert. */
+.panem-terminal-station .panem-computer-base { position: relative; }
+.panem-terminal-station .panem-command-extension { position: relative; display: flex; align-items: center; }
+.panem-terminal-station .panem-computer-control--extension {
+  border-color: #8d8065;
+  background: linear-gradient(180deg,#e1d8c2,#b8ad96 72%,#958c78);
+  color: #34372d;
+}
+.panem-terminal-station .panem-computer-control--extension .panem-computer-control-lamp {
+  background: #b28a47;
+  box-shadow: 0 0 5px rgba(178,138,71,.52);
+}
+.panem-terminal-station .panem-computer-control--extension[aria-pressed="true"] {
+  border-color: #9c7d4c;
+  background: linear-gradient(145deg,#e1d2ad,#a99a78);
+}
+.panem-terminal-station .panem-command-extension-bank {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: calc(100% + 7px);
+  display: grid;
+  grid-template-columns: repeat(2,minmax(112px,1fr));
+  gap: 6px;
+  min-width: 260px;
+  padding: 8px;
+  border: 2px solid #877f6d;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg,rgba(49,45,34,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(160deg,#e6e0d1,#b7b09e);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.74),0 6px 18px rgba(0,0,0,.4);
+}
+.panem-terminal-station .panem-command-extension-title {
+  grid-column: 1 / -1;
+  padding: 2px 3px 5px;
+  border-bottom: 1px solid rgba(88,82,65,.4);
+  color: #4a5143;
+  font: 700 7px/1.2 "Courier New",monospace;
+  letter-spacing: .12em;
+}
+.panem-terminal-station .panem-command-extension-bank button {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 46px;
+  padding: 6px 7px;
+  border: 1px solid #77755f;
+  border-radius: 2px;
+  color: #bce2a4;
+  text-align: left;
+  background:
+    repeating-linear-gradient(0deg,rgba(139,214,158,.045) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#21342a,#08150f);
+  box-shadow: inset 0 0 9px rgba(0,0,0,.72),0 1px 1px rgba(255,255,255,.42);
+  cursor: pointer;
+}
+.panem-terminal-station .panem-command-extension-bank button.is-active {
+  border-color: #c39b58;
+  box-shadow: inset 0 0 0 1px rgba(195,155,88,.42),0 0 7px rgba(195,155,88,.38);
+}
+.panem-terminal-station .panem-command-extension-bank button:focus-visible {
+  outline: 2px solid #d5ad63;
+  outline-offset: 2px;
+}
+.panem-terminal-station .panem-command-extension-bank button strong {
+  font: 700 8px/1 "Courier New",monospace;
+  letter-spacing: .08em;
+}
+.panem-terminal-station .panem-command-extension-bank button small {
+  color: #a7be92;
+  font: 6px/1.25 "Courier New",monospace;
+}
+.panem-terminal-station .panem-command-view {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 6px 7px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #788b62 #101d14;
+  color: #d5dfbd;
+  background: rgba(5,15,9,.35);
+  font: 8px/1.35 "Courier New",Courier,monospace;
+}
+.panem-terminal-station .panem-command-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 3px 6px;
+  border-bottom: 1px solid rgba(167,190,135,.34);
+}
+.panem-terminal-station .panem-command-eyebrow {
+  display: block;
+  color: #b79c67;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+.panem-terminal-station .panem-command-heading h2 {
+  margin: 3px 0 0;
+  color: #e5e6ca;
+  font-size: 10px;
+  line-height: 1.15;
+  letter-spacing: .08em;
+}
+.panem-terminal-station .panem-command-counter,
+.panem-terminal-station .panem-command-heading .panem-command-counter {
+  flex: 0 0 auto;
+  padding: 3px 4px;
+  border: 1px solid rgba(167,190,135,.3);
+  color: #b8c89f;
+  font-size: 6px;
+  white-space: nowrap;
+}
+.panem-terminal-station .panem-command-observation-notice,
+.panem-terminal-station .panem-command-strategy-disclaimer {
+  padding: 6px 7px;
+  border: 1px solid rgba(167,190,135,.28);
+  background: rgba(13,28,17,.72);
+}
+.panem-terminal-station .panem-command-observation-notice strong,
+.panem-terminal-station .panem-command-strategy-disclaimer strong {
+  color: #d5c28d;
+  font-size: 7px;
+  letter-spacing: .1em;
+}
+.panem-terminal-station .panem-command-observation-notice p,
+.panem-terminal-station .panem-command-strategy-disclaimer p {
+  margin: 3px 0 0;
+  color: #c2ceb0;
+  font-size: 7px;
+}
+.panem-terminal-station .panem-command-pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+}
+.panem-terminal-station .panem-command-pattern {
+  display: grid;
+  gap: 2px;
+  padding: 5px 4px;
+  border: 1px solid rgba(167,190,135,.25);
+  background: rgba(7,19,11,.75);
+}
+.panem-terminal-station .panem-command-pattern strong {
+  color: #d6e6b2;
+  font-size: 14px;
+  line-height: 1;
+}
+.panem-terminal-station .panem-command-pattern span {
+  color: #b2c39a;
+  font-size: 6px;
+  letter-spacing: .06em;
+}
+.panem-terminal-station .panem-command-observed-tributes,
+.panem-terminal-station .panem-command-event-log,
+.panem-terminal-station .panem-command-doctrines {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.panem-terminal-station .panem-command-observed-tributes > header,
+.panem-terminal-station .panem-command-event-log > header,
+.panem-terminal-station .panem-command-doctrines > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(167,190,135,.25);
+  color: #d9dcb8;
+  font-size: 7px;
+  letter-spacing: .08em;
+}
+.panem-terminal-station .panem-command-observed-tributes > header small,
+.panem-terminal-station .panem-command-event-log > header small,
+.panem-terminal-station .panem-command-doctrines > header small {
+  color: #a4b18b;
+  font-size: 6px;
+}
+.panem-terminal-station .panem-command-tribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px;
+}
+.panem-terminal-station .panem-command-tribute {
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid rgba(167,190,135,.22);
+  background: rgba(7,19,11,.68);
+}
+.panem-terminal-station .panem-command-tribute-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.panem-terminal-station .panem-command-tribute-title strong {
+  overflow: hidden;
+  color: #e1e4c9;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panem-terminal-station .panem-command-tribute-title span {
+  flex: 0 0 auto;
+  color: #d7c58d;
+  font-size: 6px;
+}
+.panem-terminal-station .panem-command-tribute-title span.is-eliminated { color: #d98778; }
+.panem-terminal-station .panem-command-tribute > small {
+  display: block;
+  margin-top: 3px;
+  color: #a6b594;
+  font-size: 6px;
+}
+.panem-terminal-station .panem-command-tribute p {
+  margin: 4px 0 0;
+  color: #c5d2b2;
+  font-size: 7px;
+}
+.panem-terminal-station .panem-command-event {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  gap: 5px;
+  padding: 5px;
+  border-bottom: 1px solid rgba(167,190,135,.15);
+}
+.panem-terminal-station .panem-command-event-sequence {
+  color: #d1ad6d;
+  font-size: 7px;
+}
+.panem-terminal-station .panem-command-event small {
+  display: block;
+  color: #b49b69;
+  font-size: 6px;
+  letter-spacing: .045em;
+}
+.panem-terminal-station .panem-command-event strong {
+  display: block;
+  margin-top: 2px;
+  color: #e1e4c9;
+  font-size: 8px;
+}
+.panem-terminal-station .panem-command-event p {
+  margin: 3px 0 0;
+  color: #c1cdb0;
+  font-size: 7px;
+}
+.panem-terminal-station .panem-command-current-strategy {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid rgba(167,190,135,.3);
+  background: rgba(7,19,11,.7);
+}
+.panem-terminal-station .panem-command-current-strategy span,
+.panem-terminal-station .panem-command-recommendation > div > span {
+  color: #b79c67;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.panem-terminal-station .panem-command-current-strategy strong {
+  color: #d8e6bb;
+  font-size: 11px;
+}
+.panem-terminal-station .panem-command-current-strategy p,
+.panem-terminal-station .panem-command-recommendation p {
+  margin: 0;
+  color: #c2ceb0;
+  font-size: 7px;
+}
+.panem-terminal-station .panem-command-recommendation {
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid rgba(196,162,100,.42);
+  background: linear-gradient(120deg,rgba(62,54,34,.34),rgba(7,19,11,.7));
+}
+.panem-terminal-station .panem-command-recommendation > div {
+  display: grid;
+  gap: 3px;
+}
+.panem-terminal-station .panem-command-recommendation > div > strong {
+  color: #e4d4a3;
+  font-size: 9px;
+}
+.panem-terminal-station .panem-command-recommendation > div > small {
+  color: #b1bd9b;
+  font-size: 6px;
+}
+.panem-terminal-station .panem-command-recommendation button {
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid #947747;
+  color: #e7d8b5;
+  background: linear-gradient(180deg,#51462e,#27291d);
+  font: 700 7px "Courier New",monospace;
+  letter-spacing: .07em;
+  cursor: pointer;
+}
+.panem-terminal-station .panem-command-doctrine-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+}
+.panem-terminal-station .panem-command-doctrine-grid button {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px;
+  border: 1px solid rgba(167,190,135,.28);
+  color: #c5d4ae;
+  text-align: left;
+  background: rgba(8,20,12,.8);
+  font-family: "Courier New",monospace;
+  cursor: pointer;
+}
+.panem-terminal-station .panem-command-doctrine-grid button strong {
+  color: #dce5c8;
+  font-size: 7px;
+  line-height: 1.1;
+}
+.panem-terminal-station .panem-command-doctrine-grid button span {
+  color: #a8bb91;
+  font-size: 6px;
+}
+.panem-terminal-station .panem-command-doctrine-grid button small {
+  color: #d7b777;
+  font-size: 6px;
+}
+.panem-terminal-station .panem-command-doctrine-grid button.is-selected {
+  border-color: #c4a060;
+  background: rgba(80,65,35,.28);
+  box-shadow: inset 0 0 0 1px rgba(196,160,96,.22);
+}
+.panem-terminal-station .panem-command-doctrine-grid button:focus-visible,
+.panem-terminal-station .panem-command-recommendation button:focus-visible {
+  outline: 2px solid #d5ad63;
+  outline-offset: 2px;
+}
+.panem-terminal-station .panem-command-empty {
+  margin: 0;
+  padding: 12px 8px;
+  color: #a8b99a;
+  font-size: 7px;
+  text-align: center;
+}
+.panem-terminal-station .panem-tribute-dossier-privacy {
+  margin: 0;
+  padding: 4px 5px;
+  border: 1px solid rgba(167,190,135,.2);
+  color: #b7c5a5;
+  font-size: 7px;
+  background: rgba(7,18,11,.65);
+}
+
+@media (max-width: 620px) {
+  .panem-terminal-station .panem-command-extension-bank {
+    right: -54px;
+    grid-template-columns: repeat(2,minmax(104px,1fr));
+    min-width: 0;
+    width: min(94vw,300px);
+  }
+  .panem-terminal-station .panem-command-heading {
+    align-items: flex-start;
+  }
+  .panem-terminal-station .panem-command-heading h2 {
+    font-size: 9px;
+  }
+  .panem-terminal-station .panem-command-tribute-grid {
+    grid-template-columns: 1fr;
+  }
+  .panem-terminal-station .panem-command-pattern span {
+    font-size: 5px;
+  }
+}

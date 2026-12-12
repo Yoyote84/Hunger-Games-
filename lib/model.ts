@@ -219,6 +219,8 @@ export interface SimulationEventLog {
   consequences?: string[];
 }
 
+export type MentorStrategyId = "equilibree" | "prudente" | "discrete" | "diplomate" | "opportuniste" | "offensive";
+
 export interface SimulationState {
   id: string;
   status: "running" | "finished";
@@ -244,6 +246,8 @@ export interface SimulationState {
   randomSeed?: number;
   randomCursor?: number;
   customEvents?: CustomSimulationEvent[];
+  /** Doctrine comportementale choisie par chaque mentor ; elle pondère les décisions autonomes sans imposer d'action. */
+  mentorStrategies?: Record<string, MentorStrategyId>;
 }
 export interface EditionArchiveRecord { id: string; archivedAt: string; simulation: SimulationState; }
 
@@ -968,6 +972,12 @@ function parseSimulation(value: unknown, savedTributes: Tribute[]): SimulationSt
     winnerTributeId,
     randomSeed: Number.isFinite(raw.randomSeed) ? Number(raw.randomSeed) >>> 0 : 1,
     randomCursor: Number.isFinite(raw.randomCursor) ? Math.max(0, Math.floor(Number(raw.randomCursor))) : 0,
-    customEvents: normalizeCustomEvents(raw.customEvents)
+    customEvents: normalizeCustomEvents(raw.customEvents),
+    mentorStrategies: Object.fromEntries(
+      Object.entries(raw.mentorStrategies ?? {}).filter(([district, strategy]) =>
+        /^[1-9]$|^1[0-2]$/.test(district) &&
+        ["equilibree", "prudente", "discrete", "diplomate", "opportuniste", "offensive"].includes(String(strategy))
+      ).map(([district, strategy]) => [district, strategy as MentorStrategyId])
+    )
   };
 }

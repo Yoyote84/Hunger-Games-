@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
-import type { SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
+import type { MentorStrategyId, SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
+import { PanemMentorObservation, PanemMentorStrategy } from "@/components/panem/PanemCommandModules";
 import { getPhaseLabel } from "@/lib/narrative";
 
 type Props = {
-  view: "tributes" | "live";
+  view: "tributes" | "live" | "observation" | "strategy";
+  canChangeStrategy: boolean;
+  onStrategyChange: (strategy: MentorStrategyId) => void;
   simulation: SimulationState | null;
   mentorDistrict: number | null;
   multiplayerSession: MultiplayerSession | null;
@@ -41,7 +44,6 @@ function TributeDistrictView({
   simulation: SimulationState;
   mentorDistrict: number | null;
 }) {
-  const peopleById = new Map(simulation.participantTributes.map((tribute) => [tribute.id, tribute]));
   const districtTributes = simulation.roster
     .map((entry) => ({ entry, tribute: peopleById.get(entry.tributeId) }))
     .filter((item): item is { entry: SimulatedTribute; tribute: Tribute } =>
@@ -58,6 +60,7 @@ function TributeDistrictView({
         </div>
         <span className="panem-game-monitor-count">{districtTributes.length} TRIBUT(S)</span>
       </header>
+      <p className="panem-tribute-dossier-privacy">Les informations privées restent confidentielles. Seuls les faits retransmis dans l’arène sont affichés.</p>
       {mentorDistrict === null ? (
         <p className="panem-game-monitor-empty">Le district mentor n’est pas encore identifié pour cette partie.</p>
       ) : districtTributes.length === 0 ? (
@@ -66,16 +69,8 @@ function TributeDistrictView({
         <div className="panem-tribute-dossiers">
           {districtTributes.map(({ entry, tribute }) => {
             const history = simulation.events.filter((event) => eventInvolves(event, tribute.id));
-            const allianceNames = simulation.alliances
-              .filter((alliance) => alliance.memberIds.includes(tribute.id))
-              .map((alliance) => peopleById.get(alliance.memberIds.find((id) => id !== tribute.id) ?? "")?.name)
-              .filter((name): name is string => Boolean(name));
-            const resourceNames = entry.resources
-              .map((id) => simulation.arena.resources.find((resource) => resource.id === id)?.label ?? id)
-              .filter(Boolean);
-            const sponsorNames = simulation.sponsorship.deliveries
-              .filter((delivery) => delivery.tributeId === tribute.id)
-              .map((delivery) => delivery.giftName);
+            const latestActivity = history[history.length - 1];
+            const observedAlliances = history.filter((event) => event.outcome === "alliance").length;
             return (
               <article className={"panem-tribute-dossier" + (entry.alive ? " is-alive" : " is-eliminated")} key={tribute.id}>
                 <header className="panem-tribute-dossier-heading">
@@ -91,17 +86,10 @@ function TributeDistrictView({
                   </span>
                 </header>
                 <div className="panem-tribute-dossier-stats">
-                  <span><strong>{entry.kills}</strong> ÉLIMINATION(S)</span>
-                  <span><strong>{entry.condition === "blesse" ? "BLESSÉ" : "INDENME"}</strong> ÉTAT</span>
-                  <span><strong>{history.length}</strong> ÉTAPE(S)</span>
+                  <span><strong>{latestActivity ? getPhaseLabel(latestActivity.phase).toUpperCase() : "—"}</strong> DERNIÈRE TRANSMISSION</span>
+                  <span><strong>{observedAlliances}</strong> ALLIANCE(S) OBSERVÉE(S)</span>
+                  <span><strong>{history.length}</strong> FAIT(S) PUBLIC(S)</span>
                 </div>
-                {(resourceNames.length > 0 || sponsorNames.length > 0 || allianceNames.length > 0) && (
-                  <div className="panem-tribute-dossier-inventory">
-                    {resourceNames.length > 0 && <span>RESSOURCES : {resourceNames.join(" · ")}</span>}
-                    {sponsorNames.length > 0 && <span>COLIS : {sponsorNames.join(" · ")}</span>}
-                    {allianceNames.length > 0 && <span>ALLIANCE : {allianceNames.join(" · ")}</span>}
-                  </div>
-                )}
                 <ol className="panem-tribute-history">
                   {history.map((event) => (
                     <li className={"is-" + event.outcome} key={event.id}>
@@ -372,11 +360,11 @@ function LiveArenaView({
   );
 }
 
-function PanemMonitorStandby({ view }: { view: "tributes" | "live" }) {
+function PanemMonitorStandby({ view }: { view: "tributes" | "live" | "observation" | "strategy" }) {
   return (
     <section className="panem-game-monitor-content panem-monitor-standby">
       <span className="panem-game-monitor-eyebrow">MONITEUR DE L’ARÈNE · PANEM</span>
-      <h2>{view === "live" ? "LIN · MESSAGERIE DES MENTORS" : "TRIBUTS · DOSSIERS DE DISTRICT"}</h2>
+      <h2>{view === "live" ? "LIN · MESSAGERIE DES MENTORS" : view === "observation" ? "OBSERVATION · CAMÉRAS DE L’ARÈNE" : view === "strategy" ? "STRATÉGIE · CELLULE DE PLANIFICATION" : "TRIBUTS · DOSSIERS DE DISTRICT"}</h2>
       <div className="panem-monitor-standby-signal"><i /> SIGNAL EN ATTENTE</div>
       <p>{view === "live" ? "Le salon GLOBAL est réservé au multijoueur. Le salon DISTRICT apparaît lorsqu’un mentor et une partie sont connectés." : "Aucune arène active n'est reliée à ce moniteur. Lancez une partie pour afficher les dossiers des tributs de votre district."}</p>
       <small>TERMINAL DISPONIBLE · SURVEILLANCE EN VEILLE</small>
@@ -384,18 +372,22 @@ function PanemMonitorStandby({ view }: { view: "tributes" | "live" }) {
   );
 }
 
-export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, onClose }: Props) {
+export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, canChangeStrategy, onStrategyChange, onClose }: Props) {
   return (
-    <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "LIN · Messagerie des mentors" : "Dossiers des tributs du district"}>
+    <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "LIN · Messagerie des mentors" : view === "observation" ? "Observation des tributs" : view === "strategy" ? "Stratégie du mentor" : "Dossiers des tributs du district"}>
       <header className="panem-game-monitor-topbar">
-        <span className="panem-game-monitor-brand"><i /> {view === "live" ? "LIN · RÉSEAU DES MENTORS" : "DOSSIERS DE TRIBUTS · PANEM"}</span>
+        <span className="panem-game-monitor-brand"><i /> {view === "live" ? "LIN · RÉSEAU DES MENTORS" : view === "observation" ? "OBSERVATION · PANEM" : view === "strategy" ? "STRATÉGIE · PANEM" : "DOSSIERS DE TRIBUTS · PANEM"}</span>
         <button type="button" onClick={onClose} aria-label="Fermer le panneau de suivi">FERMER ×</button>
       </header>
       {!simulation
         ? <PanemMonitorStandby view={view} />
         : view === "live"
           ? <LiveArenaView simulation={simulation} mentorDistrict={mentorDistrict} multiplayerSession={multiplayerSession} />
-          : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
+          : view === "observation"
+            ? <PanemMentorObservation simulation={simulation} mentorDistrict={mentorDistrict} />
+            : view === "strategy"
+              ? <PanemMentorStrategy simulation={simulation} mentorDistrict={mentorDistrict} canChangeStrategy={canChangeStrategy} onChooseStrategy={onStrategyChange} />
+              : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
     </section>
   );
 }

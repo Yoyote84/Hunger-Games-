@@ -25,6 +25,15 @@ export interface SponsorRequest {
   created_at?: string;
   reserved_credits?: number;
 }
+export interface MentorStrategyRequest {
+  id: string;
+  user_id: string;
+  district: number;
+  strategy: "equilibree" | "prudente" | "discrete" | "diplomate" | "opportuniste" | "offensive";
+  status?: "en_attente" | "accepte" | "refuse";
+  result?: string | null;
+  created_at?: string;
+}
 export interface SponsorPreview {
   prepared: boolean;
   prepared_at?: string;
@@ -70,6 +79,7 @@ interface Props {
   onSessionChange: (session: MultiplayerSession | null) => void;
   onMentorDistrict: (district: number | null) => void;
   onSponsorRequest: (request: SponsorRequest) => void;
+  onMentorStrategyRequest: (request: MentorStrategyRequest) => void;
   onPlayerTribute: (tribute: Tribute) => void;
   onOwnTribute: (tribute: Tribute | null) => void;
   onDistrictWallet: (wallet: SponsorDistrictWallet | null) => void;
@@ -86,7 +96,7 @@ function formatHistoryTimestamp(value: string): string {
     : new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-export default function MultiplayerPanel({ active, mode, game, availableSavedTributes, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared, onCreateTribute }: Props) {
+export default function MultiplayerPanel({ active, mode, game, availableSavedTributes, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared, onCreateTribute }: Props) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -106,12 +116,14 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
   const lastRemoteState = useRef("");
   const importedTributes = useRef(new Map<string, string>());
   const processedRequests = useRef(new Set<string>());
+  const processedStrategyRequests = useRef(new Set<string>());
   const activeRoomId = session?.roomId ?? null;
-  const callbacks = useRef({ onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared });
-  useEffect(() => { callbacks.current = { onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared }; }, [onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared]);
+  const callbacks = useRef({ onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared });
+  useEffect(() => { callbacks.current = { onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared }; }, [onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared]);
   useEffect(() => {
     importedTributes.current.clear();
     processedRequests.current.clear();
+    processedStrategyRequests.current.clear();
     setSelectedSavedTributeId("");
   }, [activeRoomId]);
 
@@ -359,6 +371,13 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "hg_sponsor_requests", filter: "room_id=eq." + session.roomId }, (payload) => {
         const request = payload.new as SponsorRequest;
         setSponsorRequests((current) => [request, ...current.filter((entry) => entry.id !== request.id)].slice(0, 8));
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "hg_mentor_strategy_requests", filter: "room_id=eq." + session.roomId }, (payload) => {
+        const request = payload.new as MentorStrategyRequest;
+        if (session.role === "organisateur" && !processedStrategyRequests.current.has(request.id)) {
+          processedStrategyRequests.current.add(request.id);
+          callbacks.current.onMentorStrategyRequest(request);
+        }
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "hg_room_history", filter: "room_id=eq." + session.roomId }, (payload) => {
         const archived = payload.new as ArchivedSimulation;
