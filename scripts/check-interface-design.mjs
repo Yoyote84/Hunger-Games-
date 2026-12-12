@@ -42,7 +42,7 @@ includes(layout, [
   '"./globals.css"',
   '"./interfaces/panem-hardware.css"',
   '"./interfaces/panem-peripheral-ui.css"',
-  '"./interfaces/pixi-game-overlays.css"'
+  '"./interfaces/pixi-game-overlays.css"',
   "\"./interfaces/panem-dossier-editor.css\""
 ], "Chargement de l'architecture graphique");
 
