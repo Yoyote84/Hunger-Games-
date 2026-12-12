@@ -306,9 +306,21 @@ function MobileWorkspaceScene({
   const [mobileDistrictRecordIndex, setMobileDistrictRecordIndex] = useState(0);
   const [mobileCreativeRecordIndex, setMobileCreativeRecordIndex] = useState(0);
   const [mobileMemorialIndex, setMobileMemorialIndex] = useState(0);
+  const [mobileArchiveIndex, setMobileArchiveIndex] = useState(0);
+  const [mobileArchiveEventIndex, setMobileArchiveEventIndex] = useState(0);
+  const [mobileArchiveDetailOpen, setMobileArchiveDetailOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuPage, setMobileMenuPage] = useState(0);
   const mobileDistrictRecord = mobileDistrictRecords[mobileDistrictRecordIndex % Math.max(1, mobileDistrictRecords.length)];
   const mobileCreativeRecord = game.creativeTributes[mobileCreativeRecordIndex % Math.max(1, game.creativeTributes.length)];
   const mobileMemorialRecord = game.memorial[mobileMemorialIndex % Math.max(1, game.memorial.length)];
+  const mobileArchives = [...(game.completedEditions ?? [])].reverse();
+  const mobileArchiveRecord = mobileArchives[mobileArchiveIndex % Math.max(1, mobileArchives.length)];
+  const mobileArchiveEvents = mobileArchiveRecord?.simulation.events ?? [];
+  const mobileArchiveEvent = mobileArchiveEvents[mobileArchiveEventIndex % Math.max(1, mobileArchiveEvents.length)];
+  const mobileArchiveWinner = mobileArchiveRecord
+    ? mobileArchiveRecord.simulation.participantTributes.find((tribute) => tribute.id === mobileArchiveRecord.simulation.winnerTributeId)?.name ?? "INCONNU"
+    : "INCONNU";
   const mobileGuideSectionOrder: DistrictGuideSectionId[] = ["identity", "territory", "society", "games", "history", "figures", "sources"];
   const mobileDistrictLines = mobileDistrictSection === "identity"
     ? [mobileDistrictInfo?.summary ?? "Dossier non disponible.", "Spécialité : " + (mobileDistrictInfo?.specialty ?? "Non renseignée")]
@@ -320,13 +332,34 @@ function MobileWorkspaceScene({
         ];
   const showDescription = (notice || pageDescriptions[activeTab] || "Programme personnel · édition Panem.").slice(0, 64);
 
-  const mobileNav = [
-    { label: "JEUX", tab: "dashboard" as WorkspaceTab },
-    { label: "TRIB.", tab: "tributes" as WorkspaceTab },
-    { label: "ARÈNE", tab: "simulation" as WorkspaceTab },
-    { label: "CRÉA", tab: "creative" as WorkspaceTab },
-    { label: "PC", tab: "home" as WorkspaceTab }
+  const mobileNav: Array<{ label: string; tab: WorkspaceTab; menu?: boolean }> = [
+    { label: "JEUX", tab: "dashboard" },
+    { label: "TRIB.", tab: "tributes" },
+    { label: "ARÈNE", tab: "simulation" },
+    { label: "CRÉA", tab: "creative" },
+    { label: "MENU", tab: activeTab, menu: true }
   ];
+  const mobileMenuItems: Array<{ tab: WorkspaceTab; label: string }> = [
+    { tab: "home", label: "BUREAU" },
+    { tab: "dashboard", label: "JEUX" },
+    { tab: "rules", label: "RÈGLEMENT" },
+    { tab: "tributes", label: "DISTRICTS" },
+    { tab: "districts", label: "DOSSIERS" },
+    { tab: "creative", label: "ATELIER" },
+    { tab: "creative-records", label: "REGISTRE CRÉATIF" },
+    { tab: "simulation", label: "ARÈNE" },
+    { tab: "creative-simulation", label: "DIRECT CRÉATIF" },
+    { tab: "creative-arena", label: "PRÉPARATION" },
+    { tab: "multiplayer", label: "RÉSEAU" },
+    { tab: "foundation", label: "ARCHIVES" },
+    { tab: "memorial", label: "COMMÉMORATION" },
+    { tab: "district-guide", label: "GUIDE DISTRICTS" },
+    { tab: "arena-guide", label: "ATLAS ARÈNES" },
+    { tab: "sponsors-guide", label: "SPONSORS" },
+    { tab: "settings", label: "RÉGLAGES" }
+  ];
+  const mobileMenuPageCount = Math.ceil(mobileMenuItems.length / 4);
+  const visibleMobileMenuItems = mobileMenuItems.slice(mobileMenuPage * 4, mobileMenuPage * 4 + 4);
 
   return (
     <pixiContainer>
@@ -352,8 +385,11 @@ function MobileWorkspaceScene({
           height={44}
           label={item.label}
           compact
-          variant={activeTab === item.tab || (item.tab === "simulation" && activeTab === "creative-simulation") ? "burgundy" : "olive"}
-          onPress={() => onNavigate(item.tab)}
+          variant={item.menu ? (mobileMenuOpen ? "burgundy" : "paper") :
+            (activeTab === item.tab || (item.tab === "simulation" && activeTab === "creative-simulation") ? "burgundy" : "olive")}
+          onPress={() => item.menu
+            ? setMobileMenuOpen((open) => !open)
+            : onNavigate(item.tab)}
         />
       ))}
       <pixiText
@@ -536,10 +572,54 @@ function MobileWorkspaceScene({
 
       {activeTab === "foundation" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={42}
-            title="ARCHIVES NATIONALES" detail={(game.completedEditions?.length ?? 0) + " édition(s) conservée(s)"} />
-          <CanvasButton x={10} y={contentY + 62} width={buttonWidth} height={44}
-            label="COMMÉMORATIONS" compact variant="burgundy" onPress={() => onNavigate("memorial")} />
+          {mobileArchiveDetailOpen && mobileArchiveRecord ? (
+            <>
+              <Panel x={10} y={contentY} width={buttonWidth} height={38}
+                title={mobileArchiveRecord.simulation.arena.arenaName}
+                detail={"JOUR " + mobileArchiveRecord.simulation.day + " · VAINQUEUR · " + mobileArchiveWinner} />
+              {mobileArchiveEvent ? (
+                <Panel x={10} y={contentY + 43} width={buttonWidth} height={48}
+                  title={"J" + mobileArchiveEvent.day + " · " + mobileArchiveEvent.title}
+                  detail={"FAIT " + (mobileArchiveEventIndex + 1) + "/" + mobileArchiveEvents.length}
+                  lines={[mobileArchiveEvent.text]} />
+              ) : (
+                <Panel x={10} y={contentY + 43} width={buttonWidth} height={48}
+                  title="CHRONIQUE VIDE" detail="Aucun événement conservé." />
+              )}
+              <CanvasButton x={10} y={contentY + 96} width={48} height={34} label="‹" compact variant="paper"
+                onPress={() => setMobileArchiveEventIndex((index) => index <= 0 ? Math.max(0, mobileArchiveEvents.length - 1) : index - 1)} />
+              <CanvasButton x={66} y={contentY + 96} width={48} height={34} label="›" compact variant="paper"
+                onPress={() => setMobileArchiveEventIndex((index) => (index + 1) % Math.max(1, mobileArchiveEvents.length))} />
+              <CanvasButton x={122} y={contentY + 96} width={Math.max(120, screenWidth - 134)} height={34}
+                label="RETOUR AUX ÉDITIONS" compact variant="burgundy"
+                onPress={() => { setMobileArchiveDetailOpen(false); setMobileArchiveEventIndex(0); }} />
+            </>
+          ) : (
+            <>
+              <Panel x={10} y={contentY} width={buttonWidth} height={42}
+                title="ARCHIVES DES ÉDITIONS"
+                detail={mobileArchives.length + " édition(s) complète(s) conservée(s)"} />
+              {mobileArchiveRecord ? (
+                <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={52}
+                  label={mobileArchiveRecord.simulation.arena.arenaName || "ÉDITION ARCHIVÉE"}
+                  detail={"JOUR " + mobileArchiveRecord.simulation.day + " · VAINQUEUR · " + mobileArchiveWinner}
+                  compact variant="paper" onPress={() => { setMobileArchiveDetailOpen(true); setMobileArchiveEventIndex(0); }} />
+              ) : (
+                <Panel x={10} y={contentY + 48} width={buttonWidth} height={52}
+                  title="AUCUNE ÉDITION ARCHIVÉE" detail="Les éditions terminées apparaîtront ici." />
+              )}
+              {mobileArchives.length > 1 && (
+                <>
+                  <CanvasButton x={10} y={contentY + 107} width={48} height={38} label="‹" compact variant="paper"
+                    onPress={() => setMobileArchiveIndex((index) => index <= 0 ? mobileArchives.length - 1 : index - 1)} />
+                  <CanvasButton x={66} y={contentY + 107} width={48} height={38} label="›" compact variant="paper"
+                    onPress={() => setMobileArchiveIndex((index) => (index + 1) % mobileArchives.length)} />
+                  <pixiText text={(mobileArchiveIndex + 1) + " / " + mobileArchives.length}
+                    x={126} y={contentY + 120} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.paperLight }} />
+                </>
+              )}
+            </>
+          )}
         </>
       )}
 
@@ -634,6 +714,42 @@ function MobileWorkspaceScene({
           <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label="CADEAU SUIVANT" compact variant="burgundy"
             onPress={() => setMobileSponsorIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
+        </>
+      )}
+
+      {mobileMenuOpen && (
+        <>
+          <Panel x={8} y={88} width={screenWidth - 16} height={screenHeight - 98}
+            title="MENU DU PANEM PC"
+            detail={"APPLICATIONS · PAGE " + (mobileMenuPage + 1) + "/" + mobileMenuPageCount}
+            tone="paper" />
+          {visibleMobileMenuItems.map((item, index) => {
+            const column = index % 2;
+            const row = Math.floor(index / 2);
+            const cellWidth = (screenWidth - 38) / 2;
+            return (
+              <CanvasButton key={item.tab}
+                x={12 + column * (cellWidth + 6)} y={124 + row * 50}
+                width={cellWidth} height={44}
+                label={item.label} compact
+                variant={activeTab === item.tab ? "burgundy" : "olive"}
+                onPress={() => {
+                  setMobileMenuOpen(false);
+                  if (item.tab === "foundation") setMobileArchiveDetailOpen(false);
+                  onNavigate(item.tab);
+                }} />
+            );
+          })}
+          {mobileMenuPageCount > 1 && (
+            <>
+              <CanvasButton x={12} y={screenHeight - 39} width={(screenWidth - 30) / 2} height={28}
+                label="PAGE PRÉCÉDENTE" compact variant="paper"
+                onPress={() => setMobileMenuPage((page) => page <= 0 ? mobileMenuPageCount - 1 : page - 1)} />
+              <CanvasButton x={18 + (screenWidth - 30) / 2} y={screenHeight - 39} width={(screenWidth - 30) / 2} height={28}
+                label="PAGE SUIVANTE" compact variant="paper"
+                onPress={() => setMobileMenuPage((page) => (page + 1) % mobileMenuPageCount)} />
+            </>
+          )}
         </>
       )}
 
