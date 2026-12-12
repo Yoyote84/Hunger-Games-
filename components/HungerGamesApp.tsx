@@ -120,13 +120,17 @@ const RELATION_LABELS: Record<RelationType, string> = {
 export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   // Purge before any child can restore an old local room or district session.
   const [deviceStoragePrepared] = useState(() => {
-    if (edition === "pc" && typeof window !== "undefined") {
-      const deviceKeysToReset: string[] = [];
-      for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
-        const key = window.localStorage.key(index);
-        if (key?.startsWith("hunger-games-")) deviceKeysToReset.push(key);
+    try {
+      if (edition === "pc" && typeof window !== "undefined") {
+        const deviceKeysToReset: string[] = [];
+        for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+          const key = window.localStorage.key(index);
+          if (key?.startsWith("hunger-games-")) deviceKeysToReset.push(key);
+        }
+        deviceKeysToReset.forEach((key) => window.localStorage.removeItem(key));
       }
-      deviceKeysToReset.forEach((key) => window.localStorage.removeItem(key));
+    } catch {
+      // Storage may be unavailable in a locked-down browser; never block device startup.
     }
     return true;
   });
