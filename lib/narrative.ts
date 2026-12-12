@@ -14,13 +14,18 @@ import type {
   Tribute,
   CustomEventConditions,
   CustomSimulationEvent,
-  MentorStrategyId
+  MentorStrategyId,
+  RelationshipCondition,
+  RelationshipDynamics,
+  RelationshipEffect
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
 import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
 import { normalizeCustomEvents } from "./custom-events.ts";
 import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "./tribute-state.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
+import { createInitialRelationshipDynamics, getInitialRelationshipDynamics, relationshipPairKey } from "./relationships.ts";
+import { getContextualNarrativeVariants } from "./narrative-library.ts";
 
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";
@@ -46,6 +51,8 @@ interface EventDefinition {
   conditions?: CustomEventConditions;
   resourceId?: string;
   resourceLabel?: string;
+  relationshipEffect?: RelationshipEffect;
+  relationshipCondition?: RelationshipCondition;
 }
 
 export type RandomSource = () => number;
