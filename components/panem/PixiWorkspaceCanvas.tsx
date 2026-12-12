@@ -836,29 +836,47 @@ function WorkspaceScene({
 
               {activeTab === "districts" && (
                 <>
-                  {game.tributes.concat(game.unassignedTributes).slice(0, 5).map((tribute, index) => (
+                  {visibleDistrictRecords.map((tribute, index) => (
                     <CanvasButton
                       key={tribute.id}
-                      x={18} y={106 + index * 76} width={contentWidth - 36} height={64}
+                      x={18} y={104 + index * 66} width={contentWidth - 36} height={58}
                       label={tribute.name || "TRIBUT SANS NOM"}
                       detail={"DISTRICT " + String(tribute.district).padStart(2, "0") + " · " + tribute.age + " ANS"}
                       variant="paper"
                       onPress={() => onEditTribute(tribute)}
                     />
                   ))}
-                  {game.tributes.length + game.unassignedTributes.length === 0 && (
+                  {districtRecords.length === 0 && (
                     <Panel x={18} y={122} width={contentWidth - 36} height={150} title="REGISTRE VIDE" detail="Aucun personnage n'est encore enregistré." />
+                  )}
+                  {districtRecords.length > 5 && (
+                    <>
+                      <CanvasButton x={18} y={444} width={150} height={34} label="PRÉCÉDENT" compact variant="paper"
+                        onPress={() => setDistrictPage((page) => page <= 0 ? districtPageCount - 1 : page - 1)} />
+                      <CanvasButton x={contentWidth - 168} y={444} width={150} height={34} label="SUIVANT" compact variant="olive"
+                        onPress={() => setDistrictPage((page) => (page + 1) % districtPageCount)} />
+                    </>
                   )}
                 </>
               )}
 
               {activeTab === "creative" && (
                 <>
-                  <Panel x={18} y={105} width={contentWidth - 36} height={94} title="ATELIER DE PERSONNAGES" detail={game.creativeTributes.length + " personnage(s) enregistré(s) · 48 maximum"} />
-                  <CanvasButton x={18} y={216} width={contentWidth - 36} height={74} label="CRÉER UN PERSONNAGE" detail="Choisir le district et remplir sa fiche." variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-                  <CanvasButton x={18} y={302} width={contentWidth - 36} height={74} label="PRÉPARER UNE ÉDITION" detail="Choisir vos participants et votre district de mentor." variant="burgundy" onPress={() => onNavigate("creative-arena")} />
+                  <Panel x={18} y={105} width={contentWidth - 36} height={82}
+                    title="ATELIER DE PERSONNAGES"
+                    detail={game.creativeTributes.length + " personnage(s) enregistré(s) · 48 maximum"} />
+                  <CanvasButton x={18} y={204} width={contentWidth - 36} height={58}
+                    label="CRÉER UN PERSONNAGE" detail="Portrait, identité, district, traits et relations."
+                    variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
+                  <CanvasButton x={18} y={274} width={contentWidth - 36} height={58}
+                    label="REGISTRE ET RÉSERVE" detail="Parcourir et modifier les fiches créées."
+                    variant="paper" onPress={() => onNavigate("creative-records")} />
+                  <CanvasButton x={18} y={344} width={contentWidth - 36} height={58}
+                    label="PRÉPARER UNE ÉDITION" detail="Roster, district mentor et présentation des sponsors."
+                    variant="burgundy" onPress={() => onNavigate("creative-arena")} />
                   {game.creativeSimulation && (
-                    <CanvasButton x={18} y={388} width={contentWidth - 36} height={74} label="REPRENDRE LE DIRECT" detail="Consulter l'édition créative existante." variant="paper" onPress={() => onNavigate("creative-simulation")} />
+                    <CanvasButton x={18} y={414} width={contentWidth - 36} height={54}
+                      label="REPRENDRE LE DIRECT" compact variant="paper" onPress={() => onNavigate("creative-simulation")} />
                   )}
                 </>
               )}
@@ -948,12 +966,25 @@ function WorkspaceScene({
 
               {activeTab === "creative-records" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " personnage(s)"} />
-                  {game.creativeTributes.slice(0, 4).map((tribute, index) => (
-                    <CanvasButton key={tribute.id} x={18} y={220 + index * 70} width={contentWidth - 36} height={60}
+                  <Panel x={18} y={104} width={contentWidth - 36} height={76}
+                    title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
+                  {visibleCreativeRecords.map((tribute, index) => (
+                    <CanvasButton key={tribute.id} x={18} y={188 + index * 62} width={contentWidth - 36} height={54}
                       label={tribute.name || "TRIBUT SANS NOM"} detail={"DISTRICT " + String(tribute.district).padStart(2, "0")}
-                      variant="paper" onPress={() => onEditTribute(tribute)} />
+                      compact variant="paper" onPress={() => onEditTribute(tribute)} />
                   ))}
+                  {game.creativeTributes.length > 4 && (
+                    <>
+                      <CanvasButton x={18} y={444} width={150} height={34} label="PRÉCÉDENT" compact variant="paper"
+                        onPress={() => setCreativeRecordPage((page) => page <= 0 ? creativePageCount - 1 : page - 1)} />
+                      <CanvasButton x={contentWidth - 168} y={444} width={150} height={34} label="SUIVANT" compact variant="olive"
+                        onPress={() => setCreativeRecordPage((page) => (page + 1) % creativePageCount)} />
+                    </>
+                  )}
+                  {game.creativeTributes.length === 0 && (
+                    <CanvasButton x={18} y={204} width={contentWidth - 36} height={60} label="CRÉER LE PREMIER PERSONNAGE"
+                      variant="burgundy" onPress={() => onNavigate("creative")} />
+                  )}
                 </>
               )}
 
