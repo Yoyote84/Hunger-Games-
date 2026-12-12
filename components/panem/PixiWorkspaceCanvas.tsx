@@ -924,13 +924,11 @@ function WorkspaceScene({
   const eliminated = (simulation?.roster.length ?? 0) - living;
   const events = simulation?.events.slice(-5).reverse() ?? [];
   const mentorTributeRecords = simulation
-    ? simulation.participantTributes
-        .filter((tribute) => mentorDistrict !== null && tribute.district === mentorDistrict)
-        .map((tribute) => ({
-          tribute,
-          state: simulation.roster.find((entry) => entry.tributeId === tribute.id)
-        }))
-        .filter((entry): entry is { tribute: (typeof simulation.participantTributes)[number]; state: NonNullable<typeof simulation.roster[number]> } => Boolean(entry.state))
+    ? simulation.participantTributes.flatMap((tribute) => {
+        if (mentorDistrict === null || tribute.district !== mentorDistrict) return [];
+        const state = simulation.roster.find((entry) => entry.tributeId === tribute.id);
+        return state ? [{ tribute, state }] : [];
+      })
     : [];
   const selectedMentorRecord = mentorTributeRecords.find((entry) => entry.tribute.id === selectedSimulationTributeId)
     ?? mentorTributeRecords[0]
@@ -1358,7 +1356,7 @@ function WorkspaceScene({
                           />
                         ))}
                         {mentorDistrict === null && (
-                          <Panel x={18} y={206} width={Math.max(205, contentWidth * 0.43)} height={94}
+                          <Panel x={18} y={202} width={Math.max(205, contentWidth * 0.43)} height={82}
                             title="DISTRICT NON ASSOCIÉ"
                             detail="Aucun district mentor n'est renseigné pour ce profil." />
                         )}
@@ -1387,23 +1385,23 @@ function WorkspaceScene({
                         ] : ["Les informations de suivi apparaîtront ici lorsque des tributs seront inscrits dans votre district."]}
                       />
                       <Panel
-                        x={18} y={466} width={contentWidth - 36} height={58}
+                        x={18} y={396} width={contentWidth - 36} height={40}
                         title="DERNIÈRES TRANSMISSIONS"
                         detail={events.slice(0, 2).map((event) => "J" + event.day + " · " + event.title).join("   /   ") || "Aucun événement enregistré."}
                       />
                       {canControlSimulation && simulation.status === "running" ? (
                         <>
-                          <CanvasButton x={18} y={532} width={(contentWidth - 46) / 2} height={38}
+                          <CanvasButton x={18} y={442} width={(contentWidth - 46) / 2} height={34}
                             label="FAIT SUIVANT" compact onPress={onAdvance} variant="burgundy" />
-                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={532} width={(contentWidth - 46) / 2} height={38}
+                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={442} width={(contentWidth - 46) / 2} height={34}
                             label={paused ? "REPRENDRE" : "PAUSE"} compact onPress={onTogglePause} variant="olive" />
                         </>
                       ) : activeTab === "creative-simulation" && simulation.status === "finished" ? (
-                        <CanvasButton x={18} y={532} width={contentWidth - 36} height={38}
+                        <CanvasButton x={18} y={442} width={contentWidth - 36} height={34}
                           label="EFFACER L'ÉDITION CRÉATIVE" compact onPress={onResetCreative} variant="burgundy" />
                       ) : (
                         <pixiText text="CONSULTATION · JOURNAL ET DOSSIERS CONSERVÉS"
-                          x={18} y={540} style={{ fontFamily: "Courier New", fontSize: 11, fill: palette.mutedInk }} />
+                          x={18} y={450} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.mutedInk }} />
                       )}
                     </>
                   )}
