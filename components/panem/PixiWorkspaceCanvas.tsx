@@ -122,7 +122,6 @@ const navItems: Array<{ tab: WorkspaceTab; label: string; group: string }> = [
   { tab: "simulation", label: "ARÈNE", group: "PROGRAMME" },
   { tab: "multiplayer", label: "RÉSEAU", group: "PROGRAMME" },
   { tab: "foundation", label: "ARCHIVES", group: "CONSULTATION" },
-  { tab: "memorial", label: "COMMÉMORATION", group: "CONSULTATION" },
   { tab: "settings", label: "RÉGLAGES", group: "SYSTÈME" }
 ];
 
@@ -403,14 +402,14 @@ function WorkspaceScene({
                   {navButtons.map((item, index) => (
                     <CanvasButton
                       key={item.tab}
-                      x={8} y={39 + index * 55} width={144} height={47}
+                      x={8} y={34 + index * 54} width={144} height={46}
                       label={item.label}
                       compact
                       variant={activeTab === item.tab ? "burgundy" : "olive"}
                       onPress={() => onNavigate(item.tab)}
                     />
                   ))}
-                  <CanvasButton x={8} y={H - 76} width={144} height={43} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
+                  <CanvasButton x={8} y={H - 164} width={144} height={46} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
                 </pixiContainer>
               </>
             ) : (
