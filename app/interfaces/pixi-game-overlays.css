@@ -448,3 +448,332 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+
+/* Préparation et délibérations : application du Capitole sur papier, pas un ancien thème de terminal. */
+.pixi-launch-screen .arena-launch-selection-panel,
+.pixi-launch-screen .creative-mentor-selection {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px,2vw,20px);
+  border: 1px solid #a48a5e !important;
+  border-top: 5px solid #7d443a !important;
+  background:
+    repeating-linear-gradient(0deg,rgba(79,66,43,.025) 0 1px,transparent 0 5px),
+    linear-gradient(150deg,#f1e8d4,#dfd2b7) !important;
+  color: #302d22 !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.55),0 5px 16px rgba(42,32,19,.13);
+}
+
+.pixi-launch-screen .creative-mentor-selection-heading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #b6a079;
+}
+
+.pixi-launch-screen .creative-mentor-selection-heading .eyebrow,
+.pixi-launch-screen .creative-mentor-step-heading {
+  color: #76533a !important;
+  font: 700 11px/1.4 "Courier New",monospace !important;
+  letter-spacing: .07em;
+}
+
+.pixi-launch-screen .creative-mentor-selection-heading h2 {
+  margin: 8px 0;
+  color: #393329 !important;
+  font: 500 clamp(23px,3vw,34px)/1.08 Georgia,"Times New Roman",serif !important;
+}
+
+.pixi-launch-screen .creative-mentor-selection-heading p {
+  color: #625944 !important;
+  font: 13px/1.55 Georgia,"Times New Roman",serif !important;
+}
+
+.pixi-launch-screen .creative-mentor-district-step,
+.pixi-launch-screen .creative-mentor-tribute-step {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pixi-launch-screen .creative-mentor-step-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #c1ae88;
+}
+
+.pixi-launch-screen .creative-mentor-step-heading span {
+  color: #71563b !important;
+  font: 700 10px "Courier New",monospace;
+}
+
+.pixi-launch-screen .creative-mentor-district-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 7px;
+}
+
+.pixi-launch-screen .creative-mentor-district-grid button,
+.pixi-launch-screen .creative-mentor-tribute-grid button {
+  min-width: 0;
+  min-height: 54px;
+  border: 1px solid #a28a62;
+  border-radius: 2px;
+  background: linear-gradient(180deg,#eee4ce,#d7c6a1);
+  color: #393328;
+  box-shadow: inset 0 1px rgba(255,255,255,.55),0 2px 3px rgba(55,43,27,.12);
+}
+
+.pixi-launch-screen .creative-mentor-district-grid button.is-selected,
+.pixi-launch-screen .creative-mentor-tribute-grid button.is-selected {
+  border-color: #784239;
+  background: linear-gradient(180deg,#9a5c4f,#754138);
+  color: #fff0d9;
+}
+
+.pixi-launch-screen .creative-mentor-district-grid button strong,
+.pixi-launch-screen .creative-mentor-tribute-copy strong {
+  color: inherit !important;
+  font: 700 12px/1.25 "Courier New",monospace;
+}
+
+.pixi-launch-screen .creative-mentor-district-grid button span,
+.pixi-launch-screen .creative-mentor-tribute-copy small {
+  color: inherit !important;
+  font: 11px/1.35 Georgia,"Times New Roman",serif;
+}
+
+.pixi-launch-screen .creative-mentor-tribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 7px;
+}
+
+.pixi-launch-screen .creative-mentor-tribute-grid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  text-align: left;
+}
+
+.pixi-launch-screen .creative-mentor-tribute-portrait {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid #92774c;
+  background: #cabb9a;
+}
+
+.pixi-launch-screen .creative-mentor-tribute-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pixi-launch-screen .creative-mentor-selection-actions,
+.pixi-launch-screen .arena-sponsor-presentation-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #bca981;
+}
+
+.pixi-launch-screen .creative-mentor-empty {
+  padding: 12px;
+  border: 1px dashed #9b8157;
+  color: #5e543f;
+}
+
+.pixi-launch-screen .arena-sponsor-presentation {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(12px,2vw,20px);
+  border: 1px solid #a48a5e;
+  border-top: 5px solid #7d443a;
+  border-radius: 2px;
+  background: linear-gradient(150deg,#f1e8d4,#ded0b3);
+  color: #302d22;
+  box-shadow: 0 6px 18px rgba(42,32,19,.15);
+}
+
+.pixi-launch-screen .arena-sponsor-presentation-heading {
+  padding-bottom: 11px;
+  border-bottom: 1px solid #bca981;
+  text-align: left;
+}
+
+.pixi-launch-screen .arena-sponsor-presentation-heading .eyebrow {
+  color: #76563a;
+  font: 700 10px "Courier New",monospace;
+  letter-spacing: .08em;
+}
+
+.pixi-launch-screen .arena-sponsor-presentation-heading h2 {
+  margin: 7px 0;
+  color: #393329;
+  font: 500 clamp(23px,3vw,35px)/1.08 Georgia,"Times New Roman",serif;
+}
+
+.pixi-launch-screen .arena-sponsor-presentation-heading p,
+.pixi-launch-screen .arena-sponsor-presentation-note {
+  color: #635944;
+  font: 12px/1.55 Georgia,"Times New Roman",serif;
+}
+
+.pixi-launch-screen .arena-creative-mentor-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 9px 11px;
+  border: 1px solid #ad9366;
+  background: rgba(195,174,132,.3);
+  color: #463c2a;
+  font: 700 10px "Courier New",monospace;
+}
+
+.pixi-launch-screen .arena-sponsor-presentation-columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+
+.pixi-launch-screen .arena-sponsor-jury,
+.pixi-launch-screen .arena-sponsor-decisions {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #b6a079;
+  background: rgba(248,242,225,.7);
+}
+
+.pixi-launch-screen .arena-sponsor-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #c5b28d;
+  color: #704b35;
+  font: 700 10px "Courier New",monospace;
+  letter-spacing: .05em;
+}
+
+.pixi-launch-screen .arena-sponsor-favorite {
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(135,111,72,.25);
+}
+
+.pixi-launch-screen .arena-sponsor-favorite-top strong {
+  color: #363126;
+  font: 500 16px Georgia,"Times New Roman",serif;
+}
+
+.pixi-launch-screen .arena-sponsor-favorite-top span,
+.pixi-launch-screen .arena-sponsor-favorite small {
+  color: #6a5d46;
+  font: 11px/1.4 "Courier New",monospace;
+}
+
+.pixi-launch-screen .arena-sponsor-favorite-track {
+  height: 7px;
+  overflow: hidden;
+  background: #c9b994;
+}
+
+.pixi-launch-screen .arena-sponsor-favorite-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#78503a,#ac8757);
+}
+
+.pixi-launch-screen .arena-sponsor-decision-result {
+  padding: 8px;
+  border: 1px solid #c0ad85;
+  background: #e8ddc4;
+  color: #3a3428;
+}
+
+.pixi-launch-screen .arena-sponsor-decision-declined {
+  border-color: #a76c60;
+  background: #ead7ce;
+  color: #693c35;
+}
+
+/* Compte à rebours : cadran analogique de cérémonie, en conservant la logique audio et le timing. */
+.pixi-launch-screen .arena-countdown-fullscreen {
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  padding: clamp(12px,3vw,30px);
+  border: 1px solid #a48a5e;
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(195,170,126,.38),transparent 60%),
+    linear-gradient(145deg,#eee4ce,#d7c7a6);
+  color: #352f24;
+}
+
+.pixi-launch-screen .arena-countdown-stage {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.pixi-launch-screen .arena-countdown-dial {
+  display: grid;
+  width: min(40vw,220px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 4px double #927649;
+  border-radius: 50%;
+  color: #373126;
+  background: radial-gradient(circle,#f3ead6 0 66%,#d1bd95 67% 100%);
+  box-shadow: inset 0 0 0 9px rgba(121,89,51,.1),0 8px 20px rgba(55,42,24,.18);
+  font: 500 clamp(48px,8vw,82px) Georgia,"Times New Roman",serif;
+}
+
+.pixi-launch-screen .arena-countdown-title {
+  color: #6d4735;
+  font: 700 11px "Courier New",monospace;
+  letter-spacing: .12em;
+}
+
+.pixi-launch-screen .arena-countdown-reveal {
+  display: grid;
+  gap: 7px;
+  color: #383126;
+  text-align: center;
+}
+
+.pixi-launch-screen .arena-countdown-reveal strong {
+  color: #383126;
+  font: 500 28px Georgia,"Times New Roman",serif;
+}
+
+.pixi-launch-screen .arena-countdown-reveal-kicker {
+  color: #79513b;
+  font: 700 10px "Courier New",monospace;
+}
+
+@media (max-width:760px) {
+  .pixi-launch-screen .creative-mentor-district-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .pixi-launch-screen .creative-mentor-tribute-grid,
+  .pixi-launch-screen .arena-sponsor-presentation-columns { grid-template-columns: minmax(0,1fr); }
+  .pixi-launch-screen .arena-sponsor-jury,
+  .pixi-launch-screen .arena-sponsor-decisions { max-height: none; }
+  .pixi-launch-screen .arena-countdown-dial { width: min(50vw,180px); }
+}
