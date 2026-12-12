@@ -55,6 +55,17 @@ export function normalizeCustomEventConditions(value: unknown): CustomEventCondi
   if (conditions.minLiving !== undefined && conditions.maxLiving !== undefined && conditions.minLiving > conditions.maxLiving) {
     throw new Error("Le nombre minimal de survivants dépasse le maximum.");
   }
+  const ranges = [
+    ["minHunger", "maxHunger"], ["minThirst", "maxThirst"], ["minFatigue", "maxFatigue"],
+    ["minHealth", "maxHealth"], ["minMorale", "maxMorale"], ["minExposure", "maxExposure"]
+  ] as const;
+  for (const [minimum, maximum] of ranges) {
+    const min = conditions[minimum];
+    const max = conditions[maximum];
+    if (min !== undefined && max !== undefined && min > max) {
+      throw new Error("Une condition de besoin possède des bornes inversées : " + minimum + " / " + maximum + ".");
+    }
+  }
   return conditions;
 }
 
@@ -86,7 +97,11 @@ export function normalizeCustomEvents(value: unknown): CustomSimulationEvent[] {
       ...(typeof raw.targetRequired === "boolean" ? { targetRequired: raw.targetRequired } : {}),
       ...(typeof raw.resourceId === "string" ? { resourceId: raw.resourceId.slice(0, 80) } : {}),
       ...(typeof raw.resourceLabel === "string" ? { resourceLabel: raw.resourceLabel.slice(0, 100) } : {}),
-      ...(conditions ? { conditions } : {})
+      ...(conditions ? { conditions } : {}),
+      ...(typeof raw.relationshipEffect === "string" && ["confiance", "solidarite", "trahison", "agression", "reconciliation"].includes(raw.relationshipEffect)
+        ? { relationshipEffect: raw.relationshipEffect as RelationshipEffect } : {}),
+      ...(typeof raw.relationshipCondition === "string" && ["proche", "tendue", "hostile"].includes(raw.relationshipCondition)
+        ? { relationshipCondition: raw.relationshipCondition as RelationshipCondition } : {})
     });
     ids.add(id);
   }
