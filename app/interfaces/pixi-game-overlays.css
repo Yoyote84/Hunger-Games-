@@ -634,6 +634,61 @@
   outline-offset: 2px;
 }
 
+@container panem-crt (max-width: 640px) {
+  .pixi-native-overlay--multiplayer .panem-network-header {
+    grid-template-columns: 36px minmax(0,1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-device-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-heading > span {
+    font-size: 8px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-heading > strong {
+    font-size: 18px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    grid-template-columns: 10px auto 1fr;
+    min-width: 0;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status > small {
+    grid-column: 3;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-body {
+    gap: 8px;
+    padding: 7px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-body .network-control-bank,
+  .pixi-native-overlay--multiplayer .panem-network-body .network-member-frequency-list,
+  .pixi-native-overlay--multiplayer .panem-network-body .multiplayer-favorites-list {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .pixi-native-overlay--multiplayer .panem-network-body h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+}
+@container panem-crt (max-width: 420px) {
+  .pixi-native-overlay--multiplayer .panem-network-heading > strong {
+    font-size: 16px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-heading > small {
+    font-size: 9px;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status {
+    grid-template-columns: 10px auto;
+  }
+  .pixi-native-overlay--multiplayer .panem-network-status > small {
+    grid-column: 2;
+  }
+}
+
 @media (max-width: 760px) {
   .pixi-native-overlay {
     padding: 6px;
