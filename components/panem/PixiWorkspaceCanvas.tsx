@@ -1199,20 +1199,93 @@ function WorkspaceScene({
 
               {activeTab === "foundation" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={120} title="ARCHIVES NATIONALES" detail={(game.completedEditions?.length ?? 0) + " édition(s) conservée(s)"} />
-                  <CanvasButton x={18} y={248} width={contentWidth - 36} height={72} label="CONSULTER LES COMMÉMORATIONS" variant="burgundy" onPress={() => onNavigate("memorial")} />
+                  {selectedDesktopArchive ? (
+                    <>
+                      <Panel x={18} y={108} width={contentWidth - 36} height={84}
+                        title={selectedDesktopArchive.simulation.arena.arenaName}
+                        detail={"VAINQUEUR · " + desktopArchiveWinner + " · " + desktopArchiveEvents.length + " FAITS"} />
+                      {visibleDesktopArchiveEvent ? (
+                        <Panel x={18} y={205} width={contentWidth - 36} height={175}
+                          title={"JOUR " + visibleDesktopArchiveEvent.day + " · " + visibleDesktopArchiveEvent.title}
+                          detail={"FAIT " + (desktopArchiveEventPage + 1) + "/" + desktopArchiveEventPageCount + " · " + visibleDesktopArchiveEvent.phase.toUpperCase()}
+                          lines={[visibleDesktopArchiveEvent.text, ...(visibleDesktopArchiveEvent.consequences ?? [])]} />
+                      ) : (
+                        <Panel x={18} y={205} width={contentWidth - 36} height={120}
+                          title="CHRONIQUE VIDE" detail="Aucun fait n'a été consigné dans cette édition." />
+                      )}
+                      <CanvasButton x={18} y={395} width={150} height={42} label="RETOUR AUX ARCHIVES"
+                        compact variant="paper" onPress={() => { setDesktopArchiveId(null); setDesktopArchiveEventPage(0); }} />
+                      {desktopArchiveEventPageCount > 1 && (
+                        <>
+                          <CanvasButton x={188} y={395} width={(contentWidth - 224) / 2} height={42}
+                            label="FAIT PRÉCÉDENT" compact variant="olive"
+                            onPress={() => setDesktopArchiveEventPage((page) => page <= 0 ? desktopArchiveEventPageCount - 1 : page - 1)} />
+                          <CanvasButton x={198 + (contentWidth - 224) / 2} y={395} width={(contentWidth - 224) / 2} height={42}
+                            label="FAIT SUIVANT" compact variant="burgundy"
+                            onPress={() => setDesktopArchiveEventPage((page) => (page + 1) % desktopArchiveEventPageCount)} />
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <Panel x={18} y={108} width={contentWidth - 36} height={75}
+                        title="ARCHIVES DES ÉDITIONS"
+                        detail={archiveEntries.length + " édition(s) complète(s) conservée(s)"} />
+                      {visibleArchiveEntries.map((entry) => {
+                        const snapshot = entry.simulation;
+                        const winner = snapshot.participantTributes.find((tribute) => tribute.id === snapshot.winnerTributeId)?.name ?? "Vainqueur inconnu";
+                        return (
+                          <CanvasButton key={entry.id} x={18} y={196 + visibleArchiveEntries.indexOf(entry) * 72}
+                            width={contentWidth - 36} height={60}
+                            label={snapshot.arena.arenaName || "ÉDITION ARCHIVÉE"}
+                            detail={"JOUR " + snapshot.day + " · " + snapshot.arena.biomeName + " · VAINQUEUR · " + winner}
+                            compact variant="paper"
+                            onPress={() => { setDesktopArchiveId(entry.id); setDesktopArchiveEventPage(0); }} />
+                        );
+                      })}
+                      {archiveEntries.length === 0 && (
+                        <Panel x={18} y={205} width={contentWidth - 36} height={120}
+                          title="AUCUNE ÉDITION ARCHIVÉE" detail="Les éditions terminées apparaîtront ici." />
+                      )}
+                      {desktopArchivePageCount > 1 && (
+                        <>
+                          <CanvasButton x={18} y={435} width={(contentWidth - 46) / 2} height={30}
+                            label="PRÉCÉDENT" compact variant="olive"
+                            onPress={() => setDesktopArchivePage((page) => page <= 0 ? desktopArchivePageCount - 1 : page - 1)} />
+                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={435} width={(contentWidth - 46) / 2} height={30}
+                            label="SUIVANT" compact variant="olive"
+                            onPress={() => setDesktopArchivePage((page) => (page + 1) % desktopArchivePageCount)} />
+                        </>
+                      )}
+                    </>
+                  )}
                 </>
               )}
 
               {activeTab === "memorial" && (
                 <>
-                  <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
-                  {game.memorial.slice(-4).reverse().map((record, index) => (
-                    <Panel key={record.id} x={18} y={222 + index * 70} width={contentWidth - 36} height={60}
+                  <pixiText text={memorialEntries.length + " histoire(s) conservée(s) · PAGE " + (desktopMemorialPage + 1) + "/" + desktopMemorialPageCount}
+                    x={18} y={104} style={{ fontFamily: "Courier New", fontSize: 13, fill: palette.mutedInk }} />
+                  {visibleDesktopMemorials.map((record, index) => (
+                    <Panel key={record.id} x={18} y={130 + index * 61} width={contentWidth - 36} height={53}
                       title={record.tribute.name}
-                      detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day}
-                    />
+                      detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day + " · " + record.eventTitle}
+                      lines={[record.eventText.slice(0, 76)]} />
                   ))}
+                  {memorialEntries.length === 0 && (
+                    <Panel x={18} y={150} width={contentWidth - 36} height={120}
+                      title="AUCUNE COMMÉMORATION" detail="Les récits individuels apparaîtront ici." />
+                  )}
+                  {desktopMemorialPageCount > 1 && (
+                    <>
+                      <CanvasButton x={18} y={440} width={(contentWidth - 46) / 2} height={30}
+                        label="PRÉCÉDENT" compact variant="olive"
+                        onPress={() => setDesktopMemorialPage((page) => page <= 0 ? desktopMemorialPageCount - 1 : page - 1)} />
+                      <CanvasButton x={28 + (contentWidth - 46) / 2} y={440} width={(contentWidth - 46) / 2} height={30}
+                        label="SUIVANT" compact variant="olive"
+                        onPress={() => setDesktopMemorialPage((page) => (page + 1) % desktopMemorialPageCount)} />
+                    </>
+                  )}
                 </>
               )}
 
