@@ -2359,6 +2359,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                       draggable={false}
                       fetchPriority="high"
                     />
+                    <span className="crt-entry-label">ENTRER</span>
                   </button>
                 </div>
 
