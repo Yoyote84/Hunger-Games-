@@ -79,10 +79,19 @@ includes(workspace, [
   "overlay ?"
 ], "Montage client PixiJS");
 
+for (let district = 1; district <= 12; district += 1) {
+  const poster = "public/media/panem/emblems/district-" + String(district).padStart(2, "0") + "-poster.jpg";
+  if (!existsSync(poster)) errors.push("Affiche du district absente : " + poster);
+}
+
 includes(canvas, [
   'from "@pixi/react"',
   'from "@pixi/layout/components"',
   '"pixi.js/accessibility"',
+  "Assets.load<Texture>",
+  "function DistrictPoster",
+  "function TributePortrait",
+  "/media/panem/emblems/district-",
   'preference="webgl"',
   'resizeTo={hostRef}',
   'node.on("pointertap", onTap)',
