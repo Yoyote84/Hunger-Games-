@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { startSimulation, advanceSimulation, getMentorStrategyAffinity } from "../lib/narrative.ts";
+import { startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect } from "../lib/narrative.ts";
+import { getContextualNarrativeVariants } from "../lib/narrative-library.ts";
 import { mulberry32 } from "../lib/random.ts";
 import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds } from "../lib/tribute-state.ts";
 import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
@@ -206,4 +207,146 @@ test("les 29 traits du registre ont tous un effet réel sur au moins une aptitud
     assert.ok(stats.some((stat) => getEffectiveStat(tribute, createInitialSimulatedTribute(tribute.id), stat) !== tribute.stats[stat]),
       `Le trait ${trait} n'influence aucune aptitude.`);
   }
+});
+
+
+test("les liens initiaux deviennent une mémoire sociale persistante et les trahisons ont un coût", () => {
+  const people = makeTributes();
+  const first = { ...people[0], relations: [{ targetId: people[1].id, type: "amitie" }] };
+  const second = { ...people[1], relations: [{ targetId: people[0].id, type: "amitie" }] };
+  const tributes = [first, second, people[2]];
+  const started = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 912
+  });
+  const initial = getRelationshipDynamicsForPair(started, first.id, second.id);
+  assert.equal(initial.trust, 48);
+  assert.equal(initial.familiarity, 25);
+  const betrayal = applyRelationshipEffect(started, first.id, second.id, "trahison", 4);
+  assert.equal(betrayal.change.trustBefore, 48);
+  assert.equal(betrayal.change.trustAfter, 6);
+  assert.equal(betrayal.change.tensionAfter, 53);
+  assert.equal(betrayal.dynamics.find((entry) => entry.memberIds.includes(first.id) && entry.memberIds.includes(second.id)).sharedActs, 1);
+  const restored = parseGame({
+    ...createInitialGame(),
+    tributes,
+    simulation: { ...started, relationshipDynamics: betrayal.dynamics }
+  }).simulation;
+  const persisted = getRelationshipDynamicsForPair(restored, first.id, second.id);
+  assert.equal(persisted.trust, 6);
+  assert.equal(persisted.tension, 53);
+  assert.equal(persisted.lastEffect, "trahison");
+  const repair = applyRelationshipEffect(restored, first.id, second.id, "reconciliation", 8);
+  assert.equal(repair.change.trustAfter, 28);
+  assert.equal(repair.change.tensionAfter, 27);
+});
+
+test("une relation hostile peut déclencher une réconciliation réelle dans la simulation", () => {
+  const base = makeTributes();
+  const first = { ...base[0], relations: [{ targetId: base[1].id, type: "rivalite" }] };
+  const second = { ...base[1], relations: [{ targetId: base[0].id, type: "rivalite" }] };
+  const tributes = [first, second];
+  const initial = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 1
+  });
+  let reconciliation = null;
+  for (let seed = 1; seed <= 500 && !reconciliation; seed += 1) {
+    const prepared = {
+      ...initial,
+      phase: "nuit",
+      day: 1,
+      phaseEventCount: 0,
+      randomSeed: seed,
+      randomCursor: 0
+    };
+    const next = advanceSimulation(prepared, tributes, undefined, new Date("2026-12-11T12:00:01.000Z"));
+    if (next.events.at(-1)?.definitionId === "night_reconciliation") reconciliation = next;
+  }
+  assert.ok(reconciliation, "la scène conditionnelle de réconciliation doit être accessible");
+  const event = reconciliation.events.at(-1);
+  assert.equal(event.relationshipChange.effect, "reconciliation");
+  const bond = getRelationshipDynamicsForPair(reconciliation, first.id, second.id);
+  assert.ok(bond.trust > -38);
+  assert.ok(bond.tension < 72);
+  assert.equal(bond.lastEffect, "reconciliation");
+});
+
+test("la bibliothèque narrative filtre ses variantes selon les besoins et les blessures", () => {
+  const fallback = ["Texte de repli."];
+  const exhausted = getContextualNarrativeVariants("needs_low_morale", fallback, {
+    day: 4,
+    actorTraits: ["Réservé"],
+    actorNeeds: { hunger: 70, thirst: 80, fatigue: 90, health: 35, morale: 12, exposure: 20 },
+    actorWoundCount: 1,
+    targetTraits: [],
+    targetWoundCount: 0,
+    relationshipTrust: 0,
+    relationshipTension: 0
+  });
+  assert.ok(exhausted.length > 1);
+  assert.ok(exhausted.some((variant) => variant.text.includes("détourne le regard") || variant.text.includes("sans bouger")));
+  const recovered = getContextualNarrativeVariants("needs_low_morale", fallback, {
+    day: 4,
+    actorTraits: ["Réservé"],
+    actorNeeds: { hunger: 10, thirst: 10, fatigue: 5, health: 100, morale: 90, exposure: 0 },
+    actorWoundCount: 0,
+    targetTraits: [],
+    targetWoundCount: 0,
+    relationshipTrust: 0,
+    relationshipTension: 0
+  });
+  assert.deepEqual(recovered, [{ text: "Texte de repli.", weight: 1 }]);
+});
+
+test("les événements personnalisés conservent leurs conditions physiques et leurs conséquences relationnelles", () => {
+  const events = normalizeCustomEvents([{
+    id: "custom-reconcile",
+    title: "Réparer une promesse",
+    phase: "nuit",
+    weight: 12,
+    effect: "neutre",
+    targetRequired: true,
+    relationshipCondition: "tendue",
+    relationshipEffect: "reconciliation",
+    template: "{{actor}} tente de réparer sa relation avec {{target}}.",
+    conditions: { minFatigue: 60, maxMorale: 45, minHealth: 20, minExposure: 10 }
+  }]);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].relationshipCondition, "tendue");
+  assert.equal(events[0].relationshipEffect, "reconciliation");
+  const imported = importCustomEventBundle(exportCustomEventBundle(events));
+  assert.deepEqual(imported, events);
+  assert.throws(() => normalizeCustomEvents([{
+    id: "bad-needs-range",
+    title: "Besoins impossibles",
+    phase: "jour",
+    weight: 1,
+    effect: "neutre",
+    template: "Texte",
+    conditions: { minMorale: 80, maxMorale: 20 }
+  }]), /bornes inversées/i);
+});
+
+test("une reprise après changement météo conserve exactement le flux aléatoire", () => {
+  const base = makeTributes();
+  const tributes = Array.from({ length: 12 }, (_, index) => ({
+    ...base[index % base.length],
+    id: "rng-tribute-" + (index + 1),
+    name: "Tribut " + (index + 1),
+    district: index + 1,
+    relations: []
+  }));
+  const date = new Date("2026-12-11T12:00:00.000Z");
+  const play = (restoreAfterEachEvent) => {
+    let state = startSimulation(tributes, date, undefined, true, {
+      origin: "solo", mentorDistrict: 1, seed: 0x5eed1234
+    });
+    for (let index = 0; index < 24 && state.status === "running"; index += 1) {
+      state = advanceSimulation(state, tributes, undefined, new Date(date.getTime() + (index + 1) * 1000));
+      if (restoreAfterEachEvent) {
+        state = parseGame({ ...createInitialGame(), tributes, simulation: state }).simulation;
+      }
+    }
+    return state;
+  };
+  assert.deepEqual(play(true), play(false));
 });
