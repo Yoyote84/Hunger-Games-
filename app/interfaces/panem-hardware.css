@@ -5747,3 +5747,34 @@ transition:none
   text-shadow: 0 1px 3px rgba(0,0,0,.92);
   white-space: nowrap;
 }
+
+
+/* À largeur PC intermédiaire, conserver deux colonnes lisibles au lieu de quatre colonnes écrasées. */
+@media (min-width: 901px) and (max-width: 1250px) {
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+    gap: clamp(5px, .55vw, 7px);
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-module {
+    grid-template-columns: 19px minmax(0, 1fr) 6px;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-code {
+    width: 18px;
+    height: 18px;
+    font-size: 7px;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy strong {
+    font-size: clamp(8px, .78vw, 10px);
+    line-height: 1.15;
+  }
+
+  .panem-terminal-station.is-station-panem .panem-mentor-expansion-copy small {
+    font-size: 7px;
+  }
+}
