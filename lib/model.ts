@@ -70,6 +70,30 @@ export interface Relationship {
   type: RelationType;
 }
 
+export type RelationshipEffect = "confiance" | "solidarite" | "trahison" | "agression" | "reconciliation";
+export type RelationshipCondition = "proche" | "tendue" | "hostile";
+
+export interface RelationshipDynamics {
+  memberIds: [string, string];
+  trust: number;
+  tension: number;
+  familiarity: number;
+  sharedActs: number;
+  lastInteractionSequence: number;
+  lastEffect: RelationshipEffect | null;
+}
+
+export interface RelationshipChange {
+  memberIds: [string, string];
+  effect: RelationshipEffect;
+  trustBefore: number;
+  trustAfter: number;
+  tensionBefore: number;
+  tensionAfter: number;
+  familiarityBefore: number;
+  familiarityAfter: number;
+}
+
 export interface Tribute {
   id: string;
   selectedForGame: boolean;
