@@ -216,6 +216,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pixi-native-overlay *,
+  .panem-dossier-backdrop * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 
