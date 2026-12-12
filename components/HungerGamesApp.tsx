@@ -12,7 +12,7 @@ import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
-import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -352,8 +352,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
-  const [transferTargetDistrict, setTransferTargetDistrict] = useState("");
-  const [transferCredits, setTransferCredits] = useState("250");
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const introTitle = "L’EXPIATION";
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
@@ -362,6 +360,14 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
   useEffect(() => {
     try {
+      if (edition === "pc") {
+        const deviceKeysToReset: string[] = [];
+        for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+          const key = window.localStorage.key(index);
+          if (key?.startsWith("hunger-games-")) deviceKeysToReset.push(key);
+        }
+        deviceKeysToReset.forEach((key) => window.localStorage.removeItem(key));
+      }
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const restored = removeTributesFromSoloRegistry(
@@ -427,7 +433,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     }
     setReady(true);
     setAppearanceReady(true);
-  }, []);
+  }, [edition]);
 
   useEffect(() => {
     if (!ready) return;
@@ -467,7 +473,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       : game.simulation;
     if (!currentMentorSimulation) {
       setMentorDistrict(null);
-      setTransferTargetDistrict("");
       return;
     }
     if (currentMentorSimulation.origin === "solo") {
@@ -656,8 +661,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const selectedSponsorGiftAvailable = Boolean(selectedSponsorGift && availableSponsorGifts.some((gift) => gift.id === selectedSponsorGift.id));
   const currentSponsorGiftPrice = sponsorSimulation && selectedSponsorGift ? getSponsorGiftPrice(selectedSponsorGift.id, sponsorSimulation.day) : 0;
   const nextSponsorFunding = sponsorSimulation && mentorDistrict !== null && !multiplayerSession ? getDailySponsorFunding(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : 0;
-  const transferRecipientDistricts = sponsorSimulation && mentorDistrict !== null && !multiplayerSession ? getTransferRecipientDistricts(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict) : [];
-  const selectedTransferDistrict = Number(transferTargetDistrict) || transferRecipientDistricts[0] || 0;
   const selectedDistrictWiki = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === districtWikiNumber) ?? DISTRICT_ENCYCLOPEDIA[0];
   const selectedArenaWikiBiome = BIOME_LIBRARY.find((biome) => biome.id === arenaGuideBiome) ?? BIOME_LIBRARY[0];
   const selectedSponsorWikiGift = SPONSOR_GIFTS.find((gift) => gift.id === sponsorGuideGiftId) ?? SPONSOR_GIFTS[0];
@@ -1781,23 +1784,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     }
   }
 
-  async function transferMentorCredits() {
-    if (!sponsorSimulation || mentorDistrict === null || !mentorDistrictDead) return;
-    const amount = Number(transferCredits);
-    try {
-      if (multiplayerSession) throw new Error("Les crédits du portefeuille restent réservés aux tributs de ton propre district. Aucun transfert entre districts n'est autorisé.");
-      const nextSimulation = transferSponsorCredits(sponsorSimulation, sponsorSimulationParticipants, mentorDistrict, selectedTransferDistrict, amount);
-      const creativeSimulationActive = activeTab === "creative-simulation";
-      setGame((current) => creativeSimulationActive
-        ? { ...current, creativeSimulation: nextSimulation }
-        : { ...current, simulation: nextSimulation });
-      setNotice(amount.toLocaleString("fr-FR") + " crédits transférés au mentor du District " + selectedTransferDistrict + ".");
-      setTransferCredits("250");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Le transfert de crédits a échoué.");
-    }
-  }
-
   function importPlayerTribute(tribute: Tribute) {
     try {
       const current = gameRef.current;
@@ -2442,23 +2428,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             selectedGiftName={selectedSponsorGift?.name ?? null}
             selectedGiftPrice={selectedSponsorGift ? currentSponsorGiftPrice : null}
             canDispatch={Boolean(selectedSponsorGift && selectedSponsorGiftAvailable && selectedSponsorRecipientIdForDispatch)}
-            transferRecipientDistricts={transferRecipientDistricts}
-            selectedTransferDistrict={selectedTransferDistrict}
-            transferAmount={transferCredits}
-            canTransfer={
-              !multiplayerSession &&
-              mentorDistrictDead &&
-              Number.isSafeInteger(Number(transferCredits)) &&
-              Number(transferCredits) > 0 &&
-              Number(transferCredits) <= (mentorFund?.balance ?? 0)
-            }
             onActivateSlot={activateSponsorSlot}
             onCatalogPageChange={changeSponsorCatalogPage}
             onRecipientChange={setSelectedSponsorRecipientId}
             onDispatch={() => { if (selectedSponsorRecipientIdForDispatch) void dispatchSponsorGift(selectedSponsorRecipientIdForDispatch); }}
-            onTransferTargetChange={setTransferTargetDistrict}
-            onTransferAmountChange={setTransferCredits}
-            onTransfer={transferMentorCredits}
           />
         )}
         appearanceStyle={appearanceStyle}
