@@ -1,0 +1,4033 @@
+/* Périphériques physiques E-08 et commandes sponsor — styles matériels conservés. */
+
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+  --terminal-case:#bcb49f; --terminal-case-light:#ddd5c1; --terminal-case-dark:#6d6a5a;
+  --terminal-bezel:#292d27; --terminal-glass:#123b73;
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  grid-template-rows:minmax(0,1fr) clamp(68px,10vh,88px) !important;
+  grid-template-areas:"display" "controls" !important;
+  gap:0 !important;
+  width:100%; height:100dvh; min-height:520px; max-height:100dvh;
+  padding:clamp(7px,1.3vw,16px);
+  overflow:hidden;
+  border:1px solid #44463c; border-radius:clamp(8px,1.1vw,15px);
+  color:#272c24;
+  background:repeating-linear-gradient(0deg,rgba(52,49,39,.025) 0 1px,transparent 1px 5px),linear-gradient(145deg,#d0c8b4 0%,#a7a08e 66%,#827d6c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 0 -12px 24px rgba(0,0,0,.2),0 18px 48px rgba(0,0,0,.42);
+
+}
+
+.panem-terminal-station *,
+.panem-terminal-station *::before,
+.panem-terminal-station *::after
+{
+ box-sizing:border-box; 
+}
+
+.panem-terminal-station .panem-computer-display
+{
+
+  grid-area:display !important; display:flex; flex-direction:column; min-width:0; min-height:0;
+  padding:clamp(7px,1.2vw,14px) clamp(7px,1.4vw,16px) 0; gap:0;
+  border:1px solid #565447; border-bottom:0;
+  background:linear-gradient(145deg,#bcb49f,#9a9481 70%,#7d7969);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38);
+
+}
+
+.panem-terminal-station .panem-computer-bezel
+{
+
+  position:relative; flex:1 1 auto; min-width:0; min-height:0;
+  padding:clamp(7px,1.15vw,14px); border:1px solid #3e4238; border-radius:2px;
+  background:linear-gradient(145deg,#696758,#383c33 27%,#222720 75%,#5a584a);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.2),inset 0 -6px 13px rgba(0,0,0,.58),0 2px 5px rgba(0,0,0,.28);
+
+}
+
+.panem-terminal-station .panem-computer-bezel::before
+{
+
+  content:""; position:absolute; inset:4px; border:1px solid rgba(220,207,171,.13); pointer-events:none;
+
+}
+
+.panem-terminal-station .panem-computer-glass
+{
+
+  position:relative; display:flex; width:100%; height:100%; min-width:0; min-height:0;
+  flex-direction:column; overflow:hidden; border:5px solid #10150f; border-radius:3px;
+  background:var(--terminal-glass);
+  box-shadow:inset 0 0 0 1px rgba(185,202,157,.15),inset 0 0 32px rgba(0,0,0,.78),0 0 0 1px #0e120d;
+
+}
+
+.panem-terminal-station .panem-computer-viewport
+{
+
+  position:relative; flex:1 1 auto; min-width:0; min-height:0; overflow:auto;
+  overscroll-behavior:contain; scrollbar-color:#738b61 #071109; scrollbar-width:thin;
+  background:repeating-linear-gradient(0deg,rgba(170,205,133,.035) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 0%,rgba(92,132,73,.1),transparent 65%),#030a06;
+
+}
+
+.panem-terminal-station .panem-computer-viewport::after
+{
+ content:none !important; 
+}
+
+.panem-terminal-station .panem-computer-display-brand
+{
+
+  display:flex; flex:0 0 23px; align-items:center; justify-content:center; gap:5px;
+  min-height:23px; padding:2px 0 0; color:#5c584a; background:transparent;
+  font:700 7px/1 "Courier New",monospace; letter-spacing:.2em;
+
+}
+
+.panem-terminal-station .panem-computer-display-brand img
+{
+
+  width:11px; height:11px; object-fit:contain; filter:grayscale(1) sepia(.35) contrast(.8);
+
+}
+
+.panem-terminal-station .panem-computer-display-brand span
+{
+ color:#555244; 
+}
+
+.panem-terminal-station .panem-computer-base
+{
+
+  grid-area:controls !important; display:flex; align-items:center; justify-content:space-between;
+  gap:14px; min-width:0; min-height:0; padding:7px clamp(10px,2vw,24px);
+  border:1px solid #696455; border-top:2px solid #d5cdb9;
+  background:repeating-linear-gradient(0deg,rgba(45,43,35,.035) 0 1px,transparent 1px 5px),linear-gradient(180deg,#c8c0ac,#a69f8c 65%,#8d8775);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 10px rgba(0,0,0,.16);
+
+}
+
+.panem-terminal-station .panem-computer-drive-slot
+{
+
+  position:relative; display:block; width:clamp(74px,17vw,190px); height:17px;
+  margin-left:clamp(4px,2vw,28px); border:1px solid #777361; border-radius:1px;
+  background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(54,53,43,.5) 5px 6px),linear-gradient(180deg,#716e5d,#aaa28d 45%,#5e5c4d);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.48),0 1px 0 rgba(255,255,255,.3);
+
+}
+
+.panem-terminal-station .panem-computer-drive-slot i
+{
+
+  position:absolute; right:6px; top:5px; width:5px; height:5px; border-radius:50%;
+  background:#4d4b3e; box-shadow:inset 0 0 1px #111;
+
+}
+
+.panem-terminal-station .panem-computer-controls
+{
+
+  display:flex; align-items:center; justify-content:flex-end; gap:9px; min-width:0;
+
+}
+
+.panem-terminal-station .panem-computer-control
+{
+
+  position:relative; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px;
+  min-width:76px; min-height:39px; padding:5px 10px; border:1px solid #696454; border-radius:2px;
+  color:#37392f; background:linear-gradient(180deg,#ddd5c1 0%,#b5ad99 55%,#938c79 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(67,63,50,.18),0 1px 2px rgba(0,0,0,.16);
+  cursor:pointer; font:700 8px/1 "Courier New",monospace; letter-spacing:.08em;
+
+}
+
+.panem-terminal-station .panem-computer-control strong
+{
+
+  color:inherit; font:700 8px/1 "Courier New",monospace; letter-spacing:.08em;
+
+}
+
+.panem-terminal-station .panem-computer-control:active:not(:disabled)
+{
+
+  transform:translateY(1px); background:linear-gradient(180deg,#9a927f,#c6bea9); box-shadow:inset 0 2px 4px rgba(0,0,0,.2);
+
+}
+
+.panem-terminal-station .panem-computer-control-lamp
+{
+
+  display:block; flex:0 0 6px; width:6px; height:6px; border:1px solid #514f42; border-radius:50%;
+  background:#565446; box-shadow:inset 0 0 1px #111;
+
+}
+
+.panem-terminal-station .panem-computer-control--sound[aria-pressed="true"] .panem-computer-control-lamp,
+.panem-terminal-station .panem-computer-control--power[aria-pressed="true"] .panem-computer-control-lamp
+{
+
+  border-color:#60744e; background:#89a66d; box-shadow:0 0 5px rgba(121,160,91,.65);
+
+}
+
+.panem-terminal-station .panem-computer-control--power:disabled
+{
+ cursor:default; opacity:1; 
+}
+
+.panem-terminal-station .panem-computer-power-symbol
+{
+ color:#36382e; font-size:14px; line-height:1; 
+}
+
+.panem-terminal-station[data-powered-on="false"] .panem-computer-glass
+{
+ background:#010402 !important; 
+}
+
+.panem-terminal-station[data-powered-on="false"] .panem-computer-viewport
+{
+ visibility:hidden; 
+}
+
+.panem-terminal-station[data-powered-on="false"] .panem-computer-glass::after
+{
+
+  content:""; position:absolute; inset:0; z-index:12; background:#010402; pointer-events:none;
+
+}
+
+@media (pointer:coarse) and (orientation:portrait) and (max-width:900px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+    grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) 70px !important;
+    grid-template-areas:"display" "controls" !important; width:100%; height:100dvh; min-height:0; max-height:100dvh;
+    padding:max(5px,env(safe-area-inset-top)) 6px max(5px,env(safe-area-inset-bottom));
+    border:5px solid #383a31; border-radius:20px;
+  
+}
+
+.panem-terminal-station .panem-computer-display
+{
+ padding:6px 5px 0; 
+}
+
+.panem-terminal-station .panem-computer-bezel
+{
+ padding:5px; 
+}
+
+.panem-terminal-station .panem-computer-display-brand
+{
+ flex-basis:19px; min-height:19px; 
+}
+
+.panem-terminal-station .panem-computer-base
+{
+ padding:5px 8px; gap:6px; 
+}
+
+.panem-terminal-station .panem-computer-drive-slot
+{
+ width:clamp(35px,10vw,70px); height:13px; margin-left:2px; 
+}
+
+.panem-terminal-station .panem-computer-controls
+{
+ gap:5px; 
+}
+
+.panem-terminal-station .panem-computer-control
+{
+ min-width:62px; min-height:37px; padding:4px 6px; gap:5px; font-size:7px; 
+}
+
+.panem-terminal-station .panem-computer-volume
+{
+ min-height:37px; gap:2px; padding:3px; 
+}
+
+.panem-terminal-station .panem-computer-volume-step
+{
+ flex-basis:19px; width:19px; height:24px; 
+}
+
+.panem-terminal-station .panem-computer-volume-readout
+{
+ min-width:27px; font-size:7px; 
+}
+}
+
+@media (pointer:coarse) and (orientation:landscape) and (max-width:1100px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+    grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(0,1fr) 62px !important;
+    grid-template-areas:"display" "controls" !important; width:100%; height:100dvh; min-height:0; max-height:100dvh;
+    padding:4px max(5px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-right));
+    border:4px solid #383a31; border-radius:14px;
+  
+}
+
+.panem-terminal-station .panem-computer-display
+{
+ padding:4px 6px 0; 
+}
+
+.panem-terminal-station .panem-computer-bezel
+{
+ padding:5px; 
+}
+
+.panem-terminal-station .panem-computer-display-brand
+{
+ flex-basis:17px; min-height:17px; 
+}
+
+.panem-terminal-station .panem-computer-base
+{
+ padding:4px 9px; 
+}
+
+.panem-terminal-station .panem-computer-drive-slot
+{
+ height:12px; 
+}
+
+.panem-terminal-station .panem-computer-control
+{
+ min-height:34px; min-width:64px; 
+}
+
+.panem-terminal-station .panem-computer-volume
+{
+ min-height:34px; gap:3px; padding:3px 4px; 
+}
+
+.panem-terminal-station .panem-computer-volume-step
+{
+ flex-basis:19px; width:19px; height:23px; 
+}
+}
+
+@media (min-width:1101px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+    grid-template-rows:minmax(0,1fr) 82px !important; padding:12px 18px 0; border-radius:12px;
+  
+}
+
+.panem-terminal-station .panem-computer-base
+{
+ padding:7px 28px; 
+}
+}
+
+.panem-terminal-station .panem-computer-viewport
+{
+
+  position:relative;
+
+}
+
+.panem-terminal-station .panem-computer-viewport:has(.panem-terminal-editor-overlay)
+{
+
+  position:relative !important;
+  overflow:hidden !important;
+
+}
+
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+  --terminal-case-pad: clamp(7px, 1.3vw, 16px);
+  --terminal-display-pad-top: clamp(7px, 1.2vw, 14px);
+  --terminal-display-pad-x: clamp(7px, 1.4vw, 16px);
+  --terminal-bezel-pad: clamp(7px, 1.15vw, 14px);
+  --terminal-base-height: clamp(68px, 10vh, 88px);
+  --terminal-screen-height: calc(
+    100dvh - (2 * var(--terminal-case-pad)) - 2px
+    - var(--terminal-base-height) - var(--terminal-display-pad-top)
+    - 3px - 23px - (2 * var(--terminal-bezel-pad)) - 10px
+  );
+  width: min(
+    100vw,
+    calc(
+      var(--terminal-screen-height) * 1.333333
+      + (2 * var(--terminal-display-pad-x))
+      + (2 * var(--terminal-bezel-pad))
+      + 14px + (2 * var(--terminal-case-pad)) + 2px
+    )
+  );
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--terminal-case-pad);
+  grid-template-rows: minmax(0, 1fr) var(--terminal-base-height) !important;
+  grid-template-areas: "display" "controls" !important;
+
+}
+
+.panem-terminal-station .panem-computer-display
+{
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: var(--terminal-display-pad-top) var(--terminal-display-pad-x) 0;
+
+}
+
+.panem-terminal-station .panem-computer-bezel
+{
+
+  min-width: 0;
+  min-height: 0;
+  padding: var(--terminal-bezel-pad);
+
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 900px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+    --terminal-base-height: 74px;
+    --terminal-display-pad-top: 6px;
+    --terminal-display-pad-x: 4px;
+    --terminal-bezel-pad: 5px;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    padding: max(5px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom));
+    border: 7px solid #33372d;
+    grid-template-rows: auto var(--terminal-base-height) !important;
+    grid-template-areas: "display" "controls" !important;
+    align-content: center;
+  
+}
+
+.panem-capitol-station.panem-computer-station.panem-terminal-station .panem-computer-display
+{
+
+    width: 100%;
+    height: calc(
+      (100vw - 12px - 14px - (2 * var(--terminal-display-pad-x))
+        - (2 * var(--terminal-bezel-pad)) - 14px) * .75
+      + var(--terminal-display-pad-top) + 23px
+      + (2 * var(--terminal-bezel-pad)) + 13px
+    );
+  
+}
+
+.panem-terminal-station .panem-computer-display
+{
+
+    padding: var(--terminal-display-pad-top) var(--terminal-display-pad-x) 0;
+  
+}
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 1100px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station
+{
+
+    --terminal-case-pad: 4px;
+    --terminal-base-height: 68px;
+    --terminal-display-pad-top: 5px;
+    --terminal-display-pad-x: 5px;
+    --terminal-bezel-pad: 5px;
+    width: min(
+      100vw,
+      calc(
+        var(--terminal-screen-height) * 1.333333
+        + (2 * var(--terminal-display-pad-x))
+        + (2 * var(--terminal-bezel-pad))
+        + 14px + (2 * var(--terminal-case-pad)) + 2px
+      )
+    );
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    padding: var(--terminal-case-pad);
+    grid-template-rows: minmax(0, 1fr) var(--terminal-base-height) !important;
+    grid-template-areas: "display" "controls" !important;
+  
+}
+}
+
+.panem-terminal-station .panem-computer-volume
+{
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:39px;
+  padding:4px 6px;
+  border:1px solid #696454;
+  border-radius:2px;
+  color:#37392f;
+  background:linear-gradient(180deg,#ddd5c1 0%,#b5ad99 55%,#938c79 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(67,63,50,.18),0 1px 2px rgba(0,0,0,.16);
+
+}
+
+.panem-terminal-station .panem-computer-volume-label
+{
+
+  color:#5b5546;
+  font:700 7px/1 "Courier New",monospace;
+  letter-spacing:.08em;
+
+}
+
+.panem-terminal-station .panem-computer-volume-step
+{
+
+  display:grid;
+  place-items:center;
+  flex:0 0 21px;
+  width:21px;
+  height:25px;
+  padding:0;
+  border:1px solid #827a66;
+  border-radius:2px;
+  color:#36382e;
+  background:linear-gradient(180deg,#eee7d6,#b7ae99);
+  font:700 13px/1 "Courier New",monospace;
+  cursor:pointer;
+
+}
+
+.panem-terminal-station .panem-computer-volume-step:active:not(:disabled)
+{
+
+  transform:translateY(1px);
+  background:linear-gradient(180deg,#9a927f,#c6bea9);
+
+}
+
+.panem-terminal-station .panem-computer-volume-step:disabled
+{
+
+  opacity:.38;
+  cursor:default;
+
+}
+
+.panem-terminal-station .panem-computer-volume-readout
+{
+
+  min-width:30px;
+  color:#37392f;
+  text-align:center;
+  font:700 8px/1 "Courier New",monospace;
+  font-variant-numeric:tabular-nums;
+
+}
+
+.panem-terminal-station .panem-computer-control--power[aria-pressed="false"] .panem-computer-control-lamp
+{
+
+  background:#565446;
+  border-color:#514f42;
+  box-shadow:inset 0 0 1px #111;
+
+}
+
+.panem-terminal-station .panem-computer-control--power[aria-pressed="true"] .panem-computer-power-symbol
+{
+
+  color:#8a422f;
+
+}
+
+.panem-terminal-station .panem-computer-viewport
+{
+
+  position:relative;
+  min-width:0;
+  min-height:0;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain !important;
+  touch-action:pan-y !important;
+
+}
+
+.panem-terminal-station .panem-computer-viewport :is(
+  button
+{
+
+  touch-action:manipulation !important;
+  pointer-events:auto !important;
+  -webkit-tap-highlight-color:rgba(232,174,103,.22);
+
+}
+
+.panem-terminal-station :is(button
+{
+
+  -webkit-tap-highlight-color:rgba(232,174,103,.22);
+
+}
+
+.panem-terminal-station .panem-computer-screen-overlay
+{
+
+  position:absolute;
+  inset:0;
+  z-index:30;
+  overflow:hidden;
+  pointer-events:none;
+
+}
+
+.panem-terminal-station .panem-computer-screen-overlay > .crt-intro
+{
+
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  overflow:hidden !important;
+  pointer-events:auto;
+
+}
+
+.panem-terminal-station .crt-intro .crt-tube
+{
+
+  position:absolute !important;
+  inset:0 !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  aspect-ratio:auto !important;
+  transform:none !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  overflow:hidden !important;
+
+}
+
+.panem-terminal-station .crt-intro .crt-broadcast,
+.panem-terminal-station .crt-intro .crt-title-screen
+{
+
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  overflow:hidden !important;
+
+}
+
+.panem-terminal-station .crt-intro .crt-broadcast-video,
+.panem-terminal-station .crt-intro .crt-title-video
+{
+
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:cover !important;
+  object-position:center center !important;
+
+}
+
+.panem-terminal-station .crt-intro > :is(
+  .crt-glass-reflection,
+.crt-scanlines,
+.crt-rgb-fringe,
+.crt-vignette
+)
+{
+
+  inset:0 !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  aspect-ratio:auto !important;
+  transform:none !important;
+
+}
+
+.panem-terminal-station .crt-intro > .crt-tube > .crt-skip-button
+{
+
+  position:absolute !important;
+  top:auto !important;
+  right:clamp(8px,1.8vw,14px) !important;
+  bottom:clamp(8px,1.8vw,14px) !important;
+  left:auto !important;
+  z-index:40 !important;
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  min-width:68px;
+  min-height:40px;
+  padding:5px 8px;
+  border:1px solid rgba(232,202,157,.48);
+  color:rgba(255,235,203,.9);
+  background:rgba(8,18,24,.76);
+  font:700 7px/1 Arial,sans-serif;
+  letter-spacing:.1em;
+  opacity:.88;
+  visibility:visible !important;
+  pointer-events:auto !important;
+
+}
+
+.panem-terminal-station .panem-computer-viewport
+{
+
+  background:
+    repeating-linear-gradient(0deg,rgba(190,218,255,.035) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.2),transparent 68%),
+    #123b73 !important;
+
+}
+
+.panem-terminal-station
+{
+
+  --terminal-screen:#123b73;
+  --terminal-screen-raised:#194984;
+  --terminal-screen-deep:#0b2a57;
+  --terminal-ink:#eadfc8;
+  --terminal-ink-strong:#fff1d2;
+  --terminal-ink-muted:#dfcfad;
+  --terminal-gold:#ddbf7e;
+  --terminal-line:rgba(215,180,107,.46);
+
+}
+
+.panem-terminal-station.is-game-interface .panem-computer-viewport
+{
+
+  background:
+    repeating-linear-gradient(0deg,rgba(215,226,255,.025) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 0%,rgba(73,132,220,.22),transparent 70%),
+    #123b73 !important;
+  scrollbar-color:#ddbf7e #0b2a57 !important;
+
+}
+
+.panem-terminal-station .panem-computer-display-brand
+{
+
+  flex: 0 0 38px;
+  min-height: 38px;
+  gap: 9px;
+  padding: 3px 0 2px;
+  font-size: 12px;
+  letter-spacing: .24em;
+
+}
+
+.panem-terminal-station .panem-computer-display-brand img
+{
+
+  width: 23px;
+  height: 23px;
+
+}
+
+.panem-terminal-station .panem-computer-display-brand span
+{
+
+  font-size: inherit;
+  line-height: 1;
+
+}
+
+@media (max-width: 760px) {
+.panem-terminal-station .panem-computer-display-brand
+{
+
+    flex-basis: 31px;
+    min-height: 31px;
+    gap: 7px;
+    font-size: 10px;
+  
+}
+
+.panem-terminal-station .panem-computer-display-brand img
+{
+
+    width: 19px;
+    height: 19px;
+  
+}
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+.panem-terminal-station .panem-computer-display-brand
+{
+
+    flex-basis: 28px;
+    min-height: 28px;
+    gap: 6px;
+    font-size: 9px;
+  
+}
+
+.panem-terminal-station .panem-computer-display-brand img
+{
+
+    width: 17px;
+    height: 17px;
+  
+}
+}
+
+.panem-capitol-station.panem-computer-station.panem-terminal-station.is-station-panem
+{
+
+ --sp-ivory:#e8dfcb;--sp-muted:#b8ad96;--sp-brass:#ba9458;--sp-brass-light:#e4c78e;
+ --sp-red:#8e2a2e;--sp-red-light:#d16a5d;--sp-ink:#161c1e;--sp-screen:#0a1820;
+ --sp-green:#92bd8b;display:grid!important;
+ grid-template-columns:minmax(0,1.28fr) minmax(236px,.82fr) minmax(236px,.82fr)!important;
+ grid-template-rows:76px minmax(0,1fr) 92px!important;
+ grid-template-areas:"masthead masthead masthead" "display side expansion" "controls controls controls"!important;
+ gap:10px;width:100%;height:100dvh;min-height:640px;max-height:100dvh;margin:0;
+ padding:clamp(8px,1vw,14px);overflow:hidden;border:1px solid #090d0e;border-radius:0;
+ color:var(--sp-ivory);
+ background:radial-gradient(circle at 5px 5px,rgba(239,227,199,.12) 0 1px,transparent 1.8px) 0 0/24px 24px,
+ linear-gradient(135deg,#3b4243 0%,#1d2426 46%,#303638 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -12px 30px rgba(0,0,0,.62),0 16px 42px rgba(0,0,0,.38);
+ font-family:Inter,"Segoe UI",Arial,sans-serif
+
+}
+
+.panem-terminal-station.is-station-panem *,
+.panem-terminal-station.is-station-panem *:before,
+.panem-terminal-station.is-station-panem *:after
+{
+box-sizing:border-box
+}
+
+.panem-terminal-station.is-station-panem>.panem-station-masthead
+{
+
+ grid-area:masthead;display:grid;grid-template-columns:minmax(180px,1fr) auto minmax(120px,.7fr) auto;
+ align-items:center;gap:clamp(8px,1.3vw,20px);min-width:0;padding:8px clamp(10px,1.5vw,20px);
+ border:1px solid #090d0f;border-top-color:#646a67;color:var(--sp-ivory);
+ background:linear-gradient(90deg,rgba(255,255,255,.045),transparent 36%),linear-gradient(180deg,#3c4243,#1b2123);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -4px 8px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35)
+
+}
+
+.panem-terminal-station.is-station-panem .panem-station-identity
+{
+display:grid;gap:3px;min-width:0
+}
+
+.panem-terminal-station.is-station-panem .panem-station-overline
+{
+color:var(--sp-brass-light);font:800 8px/1.1 "Courier New",monospace;letter-spacing:.2em
+}
+
+.panem-terminal-station.is-station-panem .panem-station-identity>strong
+{
+color:#f4ead4;font:900 clamp(18px,2vw,27px)/.95 Georgia,serif;letter-spacing:.13em;text-shadow:0 1px #000,0 0 13px rgba(223,190,126,.18)
+}
+
+.panem-terminal-station.is-station-panem .panem-station-identity>small
+{
+color:#c0b59e;font:700 7px/1.2 "Courier New",monospace;letter-spacing:.11em
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus
+{
+display:flex;flex-wrap:wrap;justify-content:center;gap:5px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus>span,
+.panem-terminal-station.is-station-panem .panem-station-state
+{
+
+ min-width:0;padding:6px 8px;border:1px solid #555e5d;color:#d0c8b7;background:#111719;
+ box-shadow:inset 0 1px 4px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.07);font:800 7px/1.2 "Courier New",monospace;letter-spacing:.08em
+
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus i
+{
+display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#666d60;box-shadow:inset 0 1px 2px #000
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus i.is-live
+{
+background:var(--sp-green);box-shadow:0 0 8px rgba(146,189,139,.8)
+}
+
+.panem-terminal-station.is-station-panem .panem-station-state
+{
+display:grid;gap:3px;text-align:center
+}
+
+.panem-terminal-station.is-station-panem .panem-station-state small
+{
+color:#a7a08e;font:700 6px "Courier New",monospace;letter-spacing:.16em
+}
+
+.panem-terminal-station.is-station-panem .panem-station-state strong
+{
+color:var(--sp-green);font:900 10px "Courier New",monospace;letter-spacing:.1em
+}
+
+.panem-terminal-station.is-station-panem.is-powered-off .panem-station-state strong
+{
+color:#cf7664
+}
+
+.panem-terminal-station.is-station-panem .panem-station-decals
+{
+display:flex;align-items:center;gap:7px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker
+{
+display:grid;justify-items:center;gap:1px;min-width:58px;padding:4px 7px;border:1px solid #5b2526;color:#fff0d4;background:linear-gradient(145deg,#a43a38,#6e2024);box-shadow:0 2px 0 #391416,0 3px 4px rgba(0,0,0,.4);transform:rotate(-2deg)
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker strong
+{
+font:900 12px/.9 Georgia,serif;letter-spacing:.08em
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker strong i
+{
+color:#f5d69c;font-style:normal
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker small
+{
+color:#f1d8b5;font:800 5px/1.1 "Courier New",monospace;letter-spacing:.12em
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker--district
+{
+border-color:#7d6a48;color:#29231a;background:linear-gradient(145deg,#f1e4c7,#c7b58e);transform:rotate(2deg)
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker--district small
+{
+color:#574631
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-sidecar,
+.panem-terminal-station.is-station-panem>.panem-mentor-expansion
+{
+
+ min-width:0;min-height:0;height:100%;overflow:hidden;border:1px solid #090d0f;
+ background:linear-gradient(145deg,#394041,#1a2022);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -7px 12px rgba(0,0,0,.48),0 3px 9px rgba(0,0,0,.32)
+
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-sidecar
+{
+grid-area:side;display:grid;grid-template-rows:auto minmax(0,1fr);gap:7px;width:auto;padding:8px
+}
+
+.panem-terminal-station.is-station-panem .panem-game-status-strip
+{
+gap:5px
+}
+
+.panem-terminal-station.is-station-panem .panem-game-status-bar
+{
+
+ min-width:0;padding:6px 7px;border:1px solid #59605d;color:var(--sp-ivory);
+ background:linear-gradient(180deg,#202729,#101719);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -4px 8px rgba(0,0,0,.45)
+
+}
+
+.panem-terminal-station.is-station-panem .panem-game-status-bar>span
+{
+color:var(--sp-brass-light)
+}
+
+.panem-terminal-station.is-station-panem .panem-game-status-bar>strong
+{
+color:#f1dfb8
+}
+
+.panem-terminal-station.is-station-panem .panem-game-status-bar>small
+{
+color:#a9b5ad
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-hardware-rail
+{
+
+ height:100%;min-height:0;gap:7px;padding:8px;border:1px solid #060a0c;border-radius:2px;color:var(--sp-ivory);
+ background:radial-gradient(circle at 6px 6px,rgba(255,255,255,.13) 0 1px,transparent 1.8px) 0 0/24px 24px,linear-gradient(145deg,#535a5a,#272e30 55%,#1b2022);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 13px rgba(0,0,0,.52)
+
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-hardware-heading
+{
+padding:2px 2px 7px;border-bottom:1px solid rgba(219,192,137,.38)
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-hardware-heading span
+{
+color:var(--sp-brass-light);font:800 7px "Courier New",monospace;letter-spacing:.18em
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-hardware-heading strong
+{
+color:#f4e8d2;font:900 10px Georgia,serif;letter-spacing:.08em
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-hardware-grid
+{
+gap:7px
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-mini-screen
+{
+
+ border:4px solid #090e10!important;border-radius:5px!important;color:#f1e9d8!important;
+ background:repeating-linear-gradient(0deg,rgba(230,235,222,.055) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 0%,rgba(108,150,166,.3),transparent 74%),linear-gradient(180deg,#0d2934,#08151c)!important;
+ box-shadow:inset 0 0 14px rgba(0,0,0,.88),0 2px 0 #090e10,0 3px 5px rgba(0,0,0,.28)!important
+
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-mini-screen[aria-pressed=true]
+{
+border-color:var(--sp-brass)!important;box-shadow:inset 0 0 14px rgba(0,0,0,.88),0 0 0 1px var(--sp-brass),0 0 10px rgba(187,149,88,.42)!important
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-slot-select label,
+.panem-terminal-station.is-station-panem .panem-sponsor-slot-select strong
+{
+color:#e6d9bf
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-slot-select select,
+.panem-terminal-station.is-station-panem .panem-sponsor-dispatch-controls select
+{
+min-height:34px;border:1px solid #8e784f;border-radius:2px;color:#f1e7d4;background:#101719
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-dispatch-summary
+{
+border-top-color:rgba(215,187,127,.35);color:#e9dcc2
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-dispatch-summary strong
+{
+color:#f2dfb6
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-dispatch-summary small
+{
+color:#b5a98e
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-dispatch-button
+{
+min-height:39px;border:1px solid #d5b87f!important;border-radius:2px;color:#fff0d9!important;background:linear-gradient(180deg,#a4423b,#692126)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 0 #3f171a;font-weight:900;letter-spacing:.1em
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-display
+{
+grid-area:display;display:flex;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:9px 9px 0;border:1px solid #090d0f;background:linear-gradient(145deg,#4b5151,#252b2d);box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -6px 12px rgba(0,0,0,.4)
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-bezel
+{
+flex:1 1 auto;min-width:0;min-height:0;padding:9px;border:2px solid #090e10;border-radius:15px;background:linear-gradient(145deg,#697071,#282f31 24%,#12191b 82%,#565e5e);box-shadow:inset 0 2px 4px rgba(255,255,255,.23),inset 0 -8px 18px rgba(0,0,0,.8),0 2px 0 #080b0c
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-glass
+{
+width:100%;height:100%;min-width:0;min-height:0;border:5px solid #070b0c;border-radius:10px;background:var(--sp-screen);box-shadow:inset 0 0 24px rgba(0,0,0,.83),0 0 0 1px #738080
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-display-brand
+{
+display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 27px;padding:3px 12px;color:var(--sp-brass-light);font:900 10px Georgia,serif;letter-spacing:.22em
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-display-brand img
+{
+width:17px;height:17px;object-fit:contain;filter:sepia(.45) saturate(.8)
+}
+
+.panem-terminal-station.is-station-panem>.panem-mentor-expansion
+{
+
+ grid-area:expansion;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:7px;padding:9px;
+ border:1px solid #090d0f;color:#171b1c;
+ background:radial-gradient(circle at 5px 5px,rgba(30,36,35,.12) 0 1px,transparent 1.7px) 0 0/21px 21px,linear-gradient(145deg,#ded4bb,#b6a887 58%,#897d63);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -7px 13px rgba(37,31,22,.34),0 3px 8px rgba(0,0,0,.34)
+
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-header
+{
+padding:8px;border:1px solid #766443;background:linear-gradient(180deg,#f0e5cd,#c6b793);box-shadow:inset 0 1px 0 white,0 2px 0 rgba(67,50,27,.22)
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-brand>span
+{
+color:#815d33;font:900 7px "Courier New",monospace;letter-spacing:.13em
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-brand>strong
+{
+color:#29271f;font:900 13px Georgia,serif;letter-spacing:.06em
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-brand>small
+{
+color:#65573e
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-section
+{
+display:grid;gap:4px;padding:7px;border:1px solid rgba(80,63,38,.45);color:#433722;background:rgba(244,232,207,.5)
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-section>span
+{
+color:#805c35;font:800 6px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-section>strong
+{
+color:#29261e;font:900 8px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-modules
+{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;min-height:0
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-module
+{
+display:grid;grid-template-columns:24px minmax(0,1fr) 7px;align-items:center;gap:5px;min-width:0;min-height:0;padding:6px;border:1px solid #695b42;border-top-color:#fff1d6;border-radius:3px;color:#30291e;background:linear-gradient(180deg,#e6d8b9,#b9a883);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(63,47,24,.2),0 2px 0 #786648;text-align:left
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-module.is-active
+{
+border-color:#7e2428;color:#fff3dc;background:linear-gradient(180deg,#9d4541,#64282b);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 #40191b,0 0 9px rgba(143,43,43,.24)
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-code
+{
+display:grid;place-items:center;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;font:900 8px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-copy
+{
+display:grid;gap:3px;min-width:0
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-copy strong
+{
+font:900 clamp(7px,.6vw,9px) "Courier New",monospace;letter-spacing:.03em
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-copy small
+{
+overflow:hidden;font:700 6px "Courier New",monospace;text-overflow:ellipsis;white-space:nowrap
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-lamp
+{
+width:6px;height:6px;border-radius:50%;background:#7a8b69;box-shadow:0 0 5px rgba(72,113,61,.38)
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-module.is-active .panem-mentor-expansion-lamp
+{
+background:#ffce75;box-shadow:0 0 8px #f4af53
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-footer
+{
+display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding-top:6px;border-top:1px solid rgba(75,58,33,.42);color:#4c422f;font:800 6px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-vent
+{
+height:7px;border:1px solid rgba(39,35,27,.5);background:repeating-linear-gradient(90deg,#6a624f 0 2px,transparent 2px 6px)
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-base
+{
+grid-area:controls;display:grid;grid-template-columns:minmax(35px,1fr) minmax(0,5fr);align-items:center;gap:12px;min-width:0;padding:8px 14px;border:1px solid #080c0e;color:var(--sp-ivory);background:linear-gradient(180deg,#454b4d,#202729 25%,#111719);box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -5px 10px rgba(0,0,0,.62),0 2px 0 #090c0d
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-drive-slot
+{
+width:100%;max-width:78px;height:9px;border:1px solid #060909;border-radius:8px;background:linear-gradient(180deg,#080c0d,#4b5352 50%,#090e0f);box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-controls
+{
+display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:9px;min-width:0
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control
+{
+min-width:70px;min-height:52px;padding:6px 10px;border:1px solid #090d0e;border-top-color:#687071;border-radius:4px;color:#e4d7bb;background:linear-gradient(180deg,#3e4647,#171d1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.58),0 2px 0 #080b0c;font:900 8px "Courier New",monospace;letter-spacing:.12em
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control:disabled
+{
+opacity:.43
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control-lamp
+{
+width:6px;height:6px;border:1px solid #080d0e;border-radius:50%;background:#555b53;box-shadow:inset 0 1px 2px #000
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control[aria-pressed=true] .panem-computer-control-lamp,
+.panem-terminal-station.is-station-panem .panem-computer-control.is-switch-on .panem-computer-control-lamp
+{
+background:#dcaa5c;box-shadow:0 0 8px rgba(255,185,91,.7)
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control--sound,
+.panem-terminal-station.is-station-panem .panem-computer-control--monitor
+{
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-volume
+{
+display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #080c0d;border-radius:4px;color:#f0d8a8;background:#111718;box-shadow:inset 0 2px 6px rgba(0,0,0,.68),0 1px 0 rgba(255,255,255,.1)
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-volume-label
+{
+color:var(--sp-brass-light);font:900 8px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-volume-step
+{
+width:25px;height:25px;border:1px solid #88724c;color:#f6e8cd;background:linear-gradient(180deg,#626866,#22292b);box-shadow:0 2px 0 #090d0f
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-volume-readout
+{
+min-width:35px;color:#efd6a2;font:900 10px "Courier New",monospace;text-align:center
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control--power
+{
+display:grid;grid-template-columns:auto 42px minmax(92px,auto);align-items:center;justify-items:center;gap:8px;min-width:190px;min-height:62px;border-color:#171011;background:linear-gradient(180deg,#514344,#231d1e)
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-assembly
+{
+display:grid;justify-items:center;gap:2px
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-track
+{
+position:relative;display:grid;place-items:center;width:34px;height:48px;padding:4px;border:1px solid #090b0c;border-radius:5px;background:linear-gradient(90deg,#090d0e,#4b5151 48%,#101617);box-shadow:inset 0 2px 5px rgba(0,0,0,.86),0 1px 0 rgba(255,255,255,.16)
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-lever
+{
+display:block;width:19px;height:24px;border:1px solid #5c4d34;border-top-color:#f6dda9;border-radius:3px;background:linear-gradient(90deg,#86683e,#f1d39a 45%,#8d7148);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 3px rgba(0,0,0,.62);transform:translateY(7px);transform-origin:50% 50%;transition:transform 160ms ease
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control--power.is-switch-on .panem-power-switch-lever
+{
+transform:translateY(-7px)
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-marks
+{
+display:flex;width:38px;justify-content:space-between;color:#b6ab92;font:900 7px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-label
+{
+display:grid;gap:4px;justify-items:start;text-align:left
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-label strong
+{
+color:#f2dfbd;font:900 9px "Courier New",monospace
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-label small
+{
+color:#cb8d70;font:800 6px "Courier New",monospace;letter-spacing:.04em
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control--power.is-switch-on .panem-power-switch-label small
+{
+color:#a7cf9f
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control:focus-visible,
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-module:focus-visible,
+.panem-terminal-station.is-station-panem .panem-sponsor-mini-screen:focus-visible
+{
+outline:2px solid var(--sp-brass-light);outline-offset:3px
+}
+
+@media(max-width:1250px) and (min-width:901px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station.is-station-panem
+{
+grid-template-columns:minmax(0,1.28fr) minmax(250px,.86fr)!important;grid-template-rows:72px minmax(0,1fr) minmax(210px,.74fr) 84px!important;grid-template-areas:"masthead masthead" "display side" "display expansion" "controls controls"!important
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-display
+{
+grid-area:display
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-sidecar
+{
+grid-area:side
+}
+
+.panem-terminal-station.is-station-panem>.panem-mentor-expansion
+{
+grid-area:expansion
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-modules
+{
+grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))
+}
+}
+
+@media(max-width:900px) {
+.panem-capitol-station.panem-computer-station.panem-terminal-station.is-station-panem
+{
+grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(320px,auto) auto auto 90px!important;grid-template-areas:"masthead" "display" "side" "expansion" "controls"!important;width:100%;height:auto;min-height:100dvh;max-height:none;overflow:visible;padding:6px;gap:7px
+}
+
+.panem-terminal-station.is-station-panem>.panem-station-masthead
+{
+grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"identity state" "bus decals";gap:5px 8px;min-height:72px;padding:7px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-identity
+{
+grid-area:identity
+}
+
+.panem-terminal-station.is-station-panem .panem-station-state
+{
+grid-area:state
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus
+{
+grid-area:bus;justify-content:flex-start
+}
+
+.panem-terminal-station.is-station-panem .panem-station-decals
+{
+grid-area:decals;justify-content:flex-end
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-display
+{
+grid-area:display;width:100%;height:auto;min-height:330px
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-bezel
+{
+min-height:295px
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-glass
+{
+min-height:260px;aspect-ratio:4/3
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-sidecar
+{
+grid-area:side;height:auto;min-height:330px
+}
+
+.panem-terminal-station.is-station-panem .panem-sponsor-hardware-rail
+{
+min-height:300px
+}
+
+.panem-terminal-station.is-station-panem>.panem-mentor-expansion
+{
+grid-area:expansion;height:auto;min-height:400px
+}
+
+.panem-terminal-station.is-station-panem .panem-mentor-expansion-modules
+{
+min-height:245px
+}
+
+.panem-terminal-station.is-station-panem>.panem-computer-base
+{
+grid-area:controls;position:sticky;bottom:max(0px,env(safe-area-inset-bottom));z-index:20;grid-template-columns:34px minmax(0,1fr);min-height:90px;padding:6px
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-controls
+{
+gap:5px
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control
+{
+min-width:54px;min-height:45px;padding:4px
+}
+
+.panem-terminal-station.is-station-panem .panem-computer-control--power
+{
+grid-template-columns:5px 34px minmax(75px,auto);min-width:136px;min-height:57px;gap:5px
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-track
+{
+width:29px;height:42px
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-lever
+{
+width:17px;height:21px
+}
+}
+
+@media(max-width:420px) {
+.panem-terminal-station.is-station-panem .panem-station-identity>strong
+{
+font-size:15px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-overline
+{
+font-size:6px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-bus>span
+{
+padding:4px;font-size:5px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker
+{
+min-width:48px;padding:3px 5px
+}
+
+.panem-terminal-station.is-station-panem .panem-station-sticker--district
+{
+display:none
+}
+}
+
+@media(prefers-reduced-motion:reduce) {
+.panem-terminal-station.is-station-panem .panem-power-switch-lever
+{
+transition:none
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-hardware-status
+{
+
+  grid-area: game-status;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 7px;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, .75vw, 10px);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  padding: 5px clamp(7px, 1vw, 13px);
+  border: 1px solid rgba(93, 143, 166, .64);
+  border-radius: 2px;
+  color: #e8dfc8;
+  background:
+    linear-gradient(90deg, rgba(47, 124, 157, .08) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(10, 48, 86, .98), rgba(4, 25, 52, .98));
+  background-size: 12px 12px, auto;
+  box-shadow: inset 0 1px 0 rgba(222, 237, 228, .12), inset 0 0 12px rgba(0, 0, 0, .24);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar::after
+{
+
+  content: "";
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgba(189, 213, 203, .42);
+  border-radius: 50%;
+  background: #8cae81;
+  box-shadow: 0 0 7px rgba(140, 174, 129, .42);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+  overflow: hidden;
+  color: #9ab9c5;
+  font: 700 clamp(6px, .64vw, 8px)/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .12em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+  overflow: hidden;
+  color: #f0d99f;
+  font: 700 clamp(10px, 1.05vw, 15px)/1.15 "Courier New", Courier, monospace;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > small
+{
+
+  overflow: hidden;
+  color: #91aebc;
+  font: 600 clamp(5px, .55vw, 7px)/1.15 "Courier New", Courier, monospace;
+  letter-spacing: .07em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: clamp(7px, .8vw, 11px);
+  border: 1px solid #625e50;
+  border-radius: 3px;
+  color: #d7d0bc;
+  background:
+    repeating-linear-gradient(0deg, rgba(48, 46, 37, .035) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #c0b9a5, #8e8978);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -7px 14px rgba(0,0,0,.2), 0 3px 8px rgba(0,0,0,.22);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading
+{
+
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 1px 6px;
+  border-bottom: 1px solid rgba(54, 53, 44, .35);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading span
+{
+
+  color: #655f4e;
+  font: 700 7px/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .12em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading strong
+{
+
+  overflow: hidden;
+  color: #353a31;
+  font: 700 clamp(8px, .75vw, 10px)/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: clamp(5px, .65vw, 8px);
+  min-width: 0;
+  min-height: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  padding: 5px 6px;
+  border: 4px solid #242a25 !important;
+  border-radius: 2px !important;
+  color: #e8efdf !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(218, 237, 214, .065) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%, rgba(80, 146, 174, .28), transparent 80%),
+    #082b50 !important;
+  box-shadow: inset 0 0 12px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.36) !important;
+  text-align: left;
+  cursor: pointer;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen[aria-pressed="true"]
+{
+
+  border-color: #ddbf7e !important;
+  box-shadow: inset 0 0 12px rgba(0,0,0,.7), 0 0 0 1px #ddbf7e, 0 0 8px rgba(221,191,126,.36) !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:disabled,
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select:disabled
+{
+
+  cursor: not-allowed;
+  opacity: .58;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-index
+{
+
+  color: #9ab9c5;
+  font: 700 6px/1 "Courier New", Courier, monospace;
+  letter-spacing: .12em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen strong
+{
+
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  color: #f5efd9;
+  font: 700 clamp(7px, .66vw, 9px)/1.2 "Courier New", Courier, monospace;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen small
+{
+
+  overflow: hidden;
+  max-width: 100%;
+  color: #a7c7d0;
+  font: 600 6px/1.15 "Courier New", Courier, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i
+{
+
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #687365;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-ready
+{
+
+  background: #9abc7b;
+  box-shadow: 0 0 6px rgba(154,188,123,.7);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-unfunded
+{
+
+  background: #c97b64;
+  box-shadow: 0 0 6px rgba(201,123,100,.5);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select
+{
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #4b493c;
+  font: 700 6px/1 "Courier New", Courier, monospace;
+  letter-spacing: .06em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select
+{
+
+  width: 100%;
+  min-width: 0;
+  min-height: 23px;
+  padding: 2px 3px;
+  border: 1px solid #686352;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #f1e9d7, #c4bca7);
+  color: #29332f;
+  font: 700 7px/1.1 "Courier New", Courier, monospace;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-instruction
+{
+
+  flex: 0 0 auto;
+  margin: 0;
+  color: #554f40;
+  font: 600 6px/1.35 "Courier New", Courier, monospace;
+
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware .panem-game-hardware-status
+{
+
+    min-height: 48px;
+    padding: 0 0 7px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+    gap: 4px;
+    min-height: 41px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+    gap: 2px;
+    padding: 4px 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+    font-size: clamp(5px, 1.5vw, 7px);
+    letter-spacing: .04em;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+    font-size: clamp(8px, 2.4vw, 11px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > small
+{
+
+    font-size: clamp(5px, 1.3vw, 6px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    gap: 6px;
+    padding: 7px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading
+{
+
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+    grid-template-rows: 52px auto;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+    padding: 4px;
+    gap: 2px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen strong
+{
+
+    font-size: clamp(6px, 1.8vw, 8px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select
+{
+
+    min-height: 22px;
+    font-size: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-instruction
+{
+
+    font-size: 6px;
+  
+}
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+.panem-terminal-station.has-game-hardware .panem-game-hardware-status
+{
+
+    padding-bottom: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+    padding: 3px 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    gap: 4px;
+    padding: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading
+{
+
+    gap: 2px;
+    padding-bottom: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading span
+{
+
+    font-size: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading strong
+{
+
+    font-size: 7px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    gap: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+    grid-template-rows: minmax(0, 1fr) 21px;
+    gap: 3px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select
+{
+
+    font-size: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select
+{
+
+    min-height: 20px;
+    padding: 1px 2px;
+    font-size: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+    padding: 3px 4px;
+  
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    transition: none !important;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware > .panem-game-hardware-status
+{
+
+  grid-area: game-status !important;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 7px;
+
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware > .panem-game-hardware-status
+{
+
+    padding: 0 0 7px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    height: auto;
+    min-height: 0;
+    padding: 7px;
+    gap: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading
+{
+
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+    grid-template-rows: 52px auto;
+  
+}
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+.panem-terminal-station.has-game-hardware > .panem-game-hardware-status
+{
+
+    padding-bottom: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    gap: 4px;
+    padding: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading
+{
+
+    gap: 2px;
+    padding-bottom: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    gap: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+    grid-template-rows: minmax(0, 1fr) 21px;
+    gap: 3px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+    padding: 3px 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select
+{
+
+    min-height: 20px;
+    padding: 1px 2px;
+    font-size: 6px;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-sidecar-status
+{
+
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #625e50;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #c0b9a5, #8e8978);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -4px 9px rgba(0,0,0,.12);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-hardware-status
+{
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, auto);
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+  min-height: 27px;
+  padding: 3px 7px;
+  gap: 1px;
+  border-color: rgba(93,143,166,.7);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+  font-size: clamp(6px, .56vw, 8px);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+  font-size: clamp(9px, .82vw, 12px);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > small
+{
+
+  font-size: clamp(5px, .48vw, 6px);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 7px;
+  border: 1px solid #625e50;
+  border-radius: 3px;
+  color: #d7d0bc;
+  background:
+    repeating-linear-gradient(0deg, rgba(48,46,37,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #c0b9a5, #8e8978);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -7px 14px rgba(0,0,0,.2), 0 3px 8px rgba(0,0,0,.22);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading
+{
+
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 1px 5px;
+  border-bottom: 1px solid rgba(54,53,44,.35);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading span
+{
+
+  color: #655f4e;
+  font: 700 7px/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .12em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading strong
+{
+
+  color: #353a31;
+  font: 700 clamp(8px, .7vw, 10px)/1.2 "Courier New", Courier, monospace;
+  letter-spacing: .04em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  align-content: start;
+  gap: clamp(5px, .5vw, 7px);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+  display: grid;
+  grid-template-rows: auto 21px;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 4px solid #242a25 !important;
+  border-radius: 2px !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(218,237,214,.055) 0 1px, transparent 1px 3px),
+    #082b50 !important;
+  box-shadow: inset 0 0 12px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.36) !important;
+  cursor: pointer;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen[aria-pressed="true"]
+{
+
+  border-color: #ddbf7e !important;
+  box-shadow: inset 0 0 12px rgba(0,0,0,.7), 0 0 0 1px #ddbf7e, 0 0 8px rgba(221,191,126,.36) !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:disabled,
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select:disabled
+{
+
+  cursor: not-allowed;
+  opacity: .7;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-artwork
+{
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.65));
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-index
+{
+
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  left: 4px;
+  padding: 2px 3px;
+  border: 1px solid rgba(220,194,137,.55);
+  color: #e8dfc8;
+  background: rgba(5,24,43,.78);
+  font: 700 6px/1 "Courier New", Courier, monospace;
+  letter-spacing: .08em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 3px 2px 2px;
+  color: #f0d99f;
+  background: linear-gradient(180deg, transparent, rgba(3,17,31,.92) 35%);
+  font: 700 clamp(6px, .55vw, 8px)/1 "Courier New", Courier, monospace;
+  letter-spacing: .05em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i
+{
+
+  position: absolute;
+  z-index: 3;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #687365;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-ready
+{
+
+  background: #9abc7b;
+  box-shadow: 0 0 6px rgba(154,188,123,.7);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-unfunded
+{
+
+  background: #c97b64;
+  box-shadow: 0 0 6px rgba(201,123,100,.5);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-idle
+{
+
+  background: #91aebc;
+  box-shadow: 0 0 5px rgba(145,174,188,.55);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select
+{
+
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #4b493c;
+  font: 700 6px/1 "Courier New", Courier, monospace;
+  letter-spacing: .04em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select
+{
+
+  width: 100%;
+  min-width: 0;
+  min-height: 20px;
+  padding: 1px 3px;
+  border: 1px solid #686352;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #f1e9d7, #c4bca7);
+  color: #29332f;
+  font: 700 6px/1.1 "Courier New", Courier, monospace;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-instruction
+{
+
+  flex: 0 0 auto;
+  margin: 0;
+  color: #554f40;
+  font: 600 6px/1.35 "Courier New", Courier, monospace;
+
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-rows: minmax(42px, auto);
+    gap: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+    min-height: 42px;
+    padding: 4px 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+    font-size: clamp(5px, 1.5vw, 7px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+    font-size: clamp(8px, 2.4vw, 11px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > small
+{
+
+    font-size: clamp(5px, 1.3vw, 6px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+    grid-template-rows: auto 22px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-instruction
+{
+
+    font-size: 7px;
+  
+}
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    gap: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-slot
+{
+
+    grid-template-rows: auto 18px;
+    gap: 2px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-slot-select select
+{
+
+    min-height: 18px;
+    font-size: 6px;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-sidecar-status
+{
+
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #625e50;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(48,46,37,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #c0b9a5, #8e8978);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -4px 9px rgba(0,0,0,.12);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-hardware-status
+{
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+  display: flex;
+  min-width: 0;
+  min-height: 39px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 5px;
+  border: 1px solid rgba(93,143,166,.7);
+  border-radius: 2px;
+  color: #e8dfc8;
+  background:
+    repeating-linear-gradient(0deg, rgba(218,237,214,.055) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%, rgba(80,146,174,.22), transparent 80%),
+    #08213b;
+  box-shadow: inset 0 0 10px rgba(0,0,0,.6), 0 0 5px rgba(80,146,174,.12);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+  overflow: hidden;
+  color: #8fc2ce;
+  font: 700 clamp(5px, .58vw, 8px)/1.1 "Courier New", Courier, monospace;
+  letter-spacing: .035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 5px rgba(143,194,206,.45);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+  overflow: hidden;
+  color: #f0d99f;
+  font: 700 clamp(8px, .85vw, 13px)/1.1 "Courier New", Courier, monospace;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(240,217,159,.35);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid #625e50;
+  border-radius: 3px;
+  color: #d7d0bc;
+  background:
+    repeating-linear-gradient(0deg, rgba(48,46,37,.035) 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #c0b9a5, #8e8978);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -7px 14px rgba(0,0,0,.2), 0 3px 8px rgba(0,0,0,.22);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  align-content: start;
+  gap: clamp(5px, .6vw, 8px);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 5px solid #292d29 !important;
+  border-radius: 5px !important;
+  color: #d6e8df !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(188,232,215,.08) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 45%, rgba(70,157,153,.22), transparent 72%),
+    linear-gradient(145deg, #08283b, #041521) !important;
+  box-shadow:
+    inset 0 0 17px rgba(0,0,0,.85),
+    inset 0 0 5px rgba(115,204,182,.3),
+    0 0 0 1px rgba(255,255,255,.28),
+    0 2px 4px rgba(0,0,0,.35) !important;
+  cursor: pointer;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen::after
+{
+
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(125,190,178,.18);
+  border-radius: 50% / 5%;
+  pointer-events: none;
+  box-shadow: inset 0 0 14px rgba(112,207,181,.1);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-active
+{
+
+  border-color: #e0c58c !important;
+  box-shadow:
+    inset 0 0 17px rgba(0,0,0,.85),
+    inset 0 0 5px rgba(115,204,182,.3),
+    0 0 0 1px #e0c58c,
+    0 0 8px rgba(224,197,140,.42) !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:disabled
+{
+
+  cursor: default;
+  opacity: .8;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+  position: absolute;
+  inset: 7px 7px 23px;
+  display: grid;
+  place-items: center;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-artwork
+{
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px rgba(164,224,204,.42));
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-index
+{
+
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  left: 5px;
+  padding: 2px 3px;
+  border: 1px solid rgba(141,199,184,.35);
+  color: #9dcfc0;
+  background: rgba(2,15,23,.72);
+  font: 700 7px/1 "Courier New", Courier, monospace;
+  letter-spacing: .08em;
+  text-shadow: 0 0 5px rgba(145,218,191,.5);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+  position: absolute;
+  z-index: 2;
+  right: 2px;
+  bottom: 3px;
+  left: 2px;
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 3px 2px 2px;
+  color: #d4efdf;
+  background: linear-gradient(180deg, transparent, rgba(1,13,22,.95) 38%);
+  font: 700 clamp(6px, .62vw, 9px)/1.15 "Courier New", Courier, monospace;
+  letter-spacing: .015em;
+  text-align: center;
+  text-shadow: 0 0 5px rgba(151,229,199,.48);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+  display: none;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker
+{
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(54,53,44,.4);
+  color: #494638;
+  font: 700 clamp(7px, .65vw, 9px)/1 "Courier New", Courier, monospace;
+  letter-spacing: .06em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker > span
+{
+
+  white-space: nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker select
+{
+
+  width: 100%;
+  min-width: 0;
+  min-height: 31px;
+  padding: 4px 6px;
+  border: 1px solid #4f7881;
+  border-radius: 2px;
+  color: #a7e0d0;
+  background:
+    repeating-linear-gradient(0deg, rgba(188,232,215,.055) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #09283a, #041722);
+  box-shadow: inset 0 0 8px rgba(0,0,0,.65), 0 0 5px rgba(79,120,129,.2);
+  font: 700 clamp(7px, .65vw, 9px)/1.1 "Courier New", Courier, monospace;
+  text-overflow: ellipsis;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker select:disabled
+{
+
+  opacity: .62;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-state
+{
+
+  color: #51604f;
+  font: 700 6px/1 "Courier New", Courier, monospace;
+  letter-spacing: .09em;
+  text-align: right;
+
+}
+
+@media (orientation: landscape) and (max-height: 960px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+  
+}
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+    min-height: 34px;
+    padding: 3px 4px;
+    gap: 2px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+    font-size: clamp(5px, 1.45vw, 7px);
+    letter-spacing: .015em;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+    font-size: clamp(8px, 2.2vw, 11px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    gap: 5px;
+    padding: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+    inset: 5px 5px 20px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+    font-size: clamp(5px, 1.45vw, 7px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker select
+{
+
+    min-height: 27px;
+  
+}
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+    min-height: 29px;
+    padding: 2px 3px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    gap: 4px;
+    padding: 5px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    gap: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker
+{
+
+    gap: 4px;
+    padding-top: 4px;
+    font-size: 6px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-package-picker select
+{
+
+    min-height: 23px;
+    padding: 2px 3px;
+    font-size: 6px;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-sidecar-status
+{
+
+  padding: 5px;
+  border: 1px solid #64716b;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(217,222,205,.12), transparent 28%),
+    #20292a;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.72), 0 1px 0 rgba(255,255,255,.08);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+  gap: 5px;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+  min-height: 39px;
+  padding: 4px 5px;
+  border: 1px solid #526c68;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(165,222,196,.075) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 35%, rgba(52,135,118,.2), transparent 78%),
+    #061a20;
+  box-shadow:
+    inset 0 0 13px rgba(0,0,0,.82),
+    inset 0 0 4px rgba(121,208,176,.25),
+    0 0 5px rgba(70,160,139,.12);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar::after
+{
+
+  border-color: rgba(165,232,193,.6);
+  background: #9acb8d;
+  box-shadow: 0 0 7px rgba(154,220,165,.85);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+  color: #80c5ae;
+  text-shadow: 0 0 5px rgba(128,197,174,.65);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+  color: #e9d99d;
+  text-shadow: 0 0 7px rgba(233,217,157,.5);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  align-content: center;
+  gap: clamp(5px, .55vw, 8px);
+  width: 100%;
+  min-width: 0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0;
+  border: 5px solid #293638 !important;
+  border-radius: 8px !important;
+  color: #b7ddca !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(167,235,202,.075) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 48% 42%, rgba(48,151,126,.25), transparent 73%),
+    linear-gradient(145deg, #0b2b30, #031115 78%) !important;
+  box-shadow:
+    inset 0 0 18px rgba(0,0,0,.92),
+    inset 0 0 5px rgba(133,222,186,.28),
+    0 0 0 1px rgba(190,218,204,.26),
+    0 2px 5px rgba(0,0,0,.54) !important;
+  cursor: pointer;
+  transition: border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen::before
+{
+
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 3px;
+  border: 1px solid rgba(152,213,185,.14);
+  border-radius: 50% / 5%;
+  background:
+    repeating-linear-gradient(0deg, rgba(185,235,210,.08) 0 1px, transparent 1px 3px),
+    linear-gradient(115deg, rgba(255,255,255,.09), transparent 30%, transparent 68%, rgba(120,214,177,.035));
+  box-shadow: inset 0 0 15px rgba(0,0,0,.26);
+  pointer-events: none;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-active
+{
+
+  border-color: #dbbf79 !important;
+  box-shadow:
+    inset 0 0 18px rgba(0,0,0,.92),
+    inset 0 0 7px rgba(133,222,186,.28),
+    0 0 0 1px #dbbf79,
+    0 0 10px rgba(219,191,121,.58) !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-unfunded
+{
+
+  border-color: #754d48 !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:disabled
+{
+
+  cursor: default;
+  opacity: .76;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:focus-visible
+{
+
+  outline: 2px solid #e8d39b;
+  outline-offset: 2px;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-index
+{
+
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 5px;
+  padding: 2px 4px;
+  border: 1px solid rgba(131,198,177,.38);
+  border-radius: 2px;
+  color: #a7d7c2;
+  background: rgba(1,14,18,.82);
+  font: 700 7px/1 "Courier New", Courier, monospace;
+  text-shadow: 0 0 5px rgba(145,218,191,.5);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+  position: absolute;
+  inset: 7px 7px 34px;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-artwork
+{
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 4px rgba(164,224,204,.72))
+    drop-shadow(0 0 9px rgba(87,190,154,.25));
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+  position: absolute;
+  z-index: 2;
+  right: 3px;
+  bottom: 14px;
+  left: 3px;
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 2.2em;
+  padding: 2px 2px 1px;
+  color: #aee4ca;
+  background: linear-gradient(180deg, transparent, rgba(1,12,16,.94) 30%);
+  font: 700 clamp(6px, .62vw, 9px)/1.1 "Courier New", Courier, monospace;
+  letter-spacing: 0;
+  text-align: center;
+  text-shadow: 0 0 5px rgba(151,229,199,.58);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+  position: absolute;
+  z-index: 2;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  display: block;
+  color: #e6d39a;
+  font: 700 clamp(5px, .5vw, 7px)/1 "Courier New", Courier, monospace;
+  text-align: center;
+  text-shadow: 0 0 5px rgba(230,211,154,.5);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i
+{
+
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid rgba(193,232,204,.58);
+  border-radius: 50%;
+  background: #84b98f;
+  box-shadow: 0 0 6px rgba(132,185,143,.7);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-selected
+{
+
+  background: #f0d48f;
+  box-shadow: 0 0 8px rgba(240,212,143,.95);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-unfunded
+{
+
+  background: #b86f5b;
+  box-shadow: 0 0 6px rgba(184,111,91,.76);
+
+}
+
+@media (orientation: landscape) and (max-height: 960px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: clamp(4px, .5vw, 7px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+    inset: 5px 5px 29px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+    bottom: 12px;
+    font-size: clamp(5px, .58vw, 8px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+    bottom: 3px;
+    font-size: 5px;
+  
+}
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    padding: 0;
+    gap: 0;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+    gap: clamp(4px, 1vw, 7px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    border-width: 3px !important;
+    border-radius: 6px !important;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+    inset: 5px 5px 29px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+    bottom: 12px;
+    font-size: clamp(5px, 1.35vw, 7px);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+    bottom: 3px;
+    font-size: 5px;
+  
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    transition: none !important;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen i.is-idle
+{
+
+  background: #617779;
+  box-shadow: 0 0 4px rgba(97,119,121,.38);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-computer-sidecar-status
+{
+
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 6px;
+  border: 2px solid #252e2d;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.1), transparent 25%),
+    linear-gradient(145deg, #74766a, #3e4641);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 rgba(220,226,204,.2);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-strip
+{
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, .45vw, 7px);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+  min-height: clamp(42px, 5vh, 56px);
+  padding: 4px 5px;
+  border: 2px solid #171f20;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(163,226,186,.07) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 42%, rgba(35,119,87,.3), transparent 72%),
+    #03110f;
+  box-shadow: inset 0 0 0 1px rgba(111,156,132,.3), inset 0 0 12px rgba(0,0,0,.9), 0 1px 0 rgba(239,234,203,.12);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+  color: #a4d5ad;
+  font: 700 clamp(6px, .62vw, 9px)/1.08 "Courier New", Courier, monospace;
+  letter-spacing: .025em;
+  text-shadow: 0 0 5px rgba(156,221,173,.58);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+  color: #ead89b;
+  font: 700 clamp(9px, .92vw, 14px)/1.08 "Courier New", Courier, monospace;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 7px rgba(234,216,155,.48);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  align-content: stretch;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(6px, .65vw, 10px);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+  display: block;
+  position: relative;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+  align-self: center;
+  overflow: visible;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 7px !important;
+  color: #e4e6d4 !important;
+  background:
+    radial-gradient(circle at 5px 5px, #b5b7a4 0 1px, transparent 1.7px),
+    radial-gradient(circle at calc(100% - 5px) 5px, #b5b7a4 0 1px, transparent 1.7px),
+    radial-gradient(circle at 5px calc(100% - 5px), #555b53 0 1px, transparent 1.7px),
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #555b53 0 1px, transparent 1.7px),
+    linear-gradient(148deg, #9ea092 0%, #525a54 14%, #20292a 54%, #0c1315 100%) !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(240,239,213,.32),
+    inset -2px -3px 4px rgba(0,0,0,.85),
+    0 0 0 1px #11191a,
+    0 2px 0 #070b0c,
+    0 5px 8px rgba(0,0,0,.62) !important;
+  cursor: pointer;
+  transition: box-shadow .14s ease, transform .14s ease;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:hover:not(:disabled)
+{
+
+  transform: translateY(-1px);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-active
+{
+
+  box-shadow:
+    inset 1px 1px 0 rgba(240,239,213,.32),
+    inset -2px -3px 4px rgba(0,0,0,.85),
+    0 0 0 1px #d4bb78,
+    0 0 8px rgba(212,187,120,.72),
+    0 5px 8px rgba(0,0,0,.62) !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-unfunded
+{
+
+  box-shadow:
+    inset 1px 1px 0 rgba(240,239,213,.25),
+    inset -2px -3px 4px rgba(0,0,0,.85),
+    0 0 0 1px #a45e50,
+    0 5px 8px rgba(0,0,0,.62) !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-index
+{
+
+  position: absolute;
+  z-index: 4;
+  top: 3px;
+  left: 4px;
+  padding: 2px 3px;
+  border: 1px solid rgba(156,205,163,.38);
+  border-radius: 2px;
+  color: #b6e3b2;
+  background: rgba(0,13,9,.62);
+  font: 700 6px/1 "Courier New", Courier, monospace;
+  text-shadow: 0 0 5px rgba(157,232,167,.62);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-art
+{
+
+  position: absolute;
+  z-index: 1;
+  inset: 9% 10%;
+  display: grid;
+  place-items: center;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-artwork
+{
+
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter:
+    saturate(.42)
+    brightness(1.12)
+    drop-shadow(0 0 3px rgba(164,235,174,.88))
+    drop-shadow(0 0 8px rgba(99,197,137,.42));
+  opacity: .92;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 0;
+  color: #edf0d8;
+  font: 700 clamp(5px, .54vw, 7px)/1.05 "Courier New", Courier, monospace;
+  letter-spacing: -.025em;
+  text-align: left;
+  text-shadow: 0 0 4px rgba(193,227,183,.28);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+  color: #e6d39a;
+  font: 700 clamp(5px, .46vw, 6px)/1 "Courier New", Courier, monospace;
+  white-space: nowrap;
+  text-shadow: 0 0 4px rgba(230,211,154,.4);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls
+{
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls i
+{
+
+  display: block;
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
+  border: 1px solid rgba(216,236,211,.42);
+  border-radius: 50%;
+  background: #849783;
+  box-shadow: 0 0 4px rgba(132,151,131,.42);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls i.is-idle
+{
+
+  background: #7d8580;
+  box-shadow: none;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls i.is-ready
+{
+
+  background: #8ed29b;
+  box-shadow: 0 0 5px rgba(142,210,155,.88);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls i.is-selected
+{
+
+  background: #f0d48f;
+  box-shadow: 0 0 6px rgba(240,212,143,.95);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls i.is-unfunded
+{
+
+  background: #c16f60;
+  box-shadow: 0 0 5px rgba(193,111,96,.82);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls b
+{
+
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #9a9d8e;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #c8caba, #454b44 60%, #141918);
+  box-shadow: 0 1px 1px rgba(0,0,0,.8);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls em
+{
+
+  display: block;
+  width: 4px;
+  height: 7px;
+  border: 1px solid #a4a795;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #181e1c, #747a6d, #262c29);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen:disabled
+{
+
+  cursor: default;
+  opacity: 1;
+
+}
+
+@media (orientation: landscape) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    width: auto;
+    height: 100%;
+  
+}
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    height: auto;
+    overflow: visible;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    height: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, auto);
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen
+{
+
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  
+}
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    gap: 4px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-controls b
+{
+
+    width: 5px;
+    height: 5px;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+  color: #b9df9e;
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(6px, .58vw, 8px);
+  font-weight: 700;
+  letter-spacing: .035em;
+  line-height: 1.08;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 3px rgba(185,223,158,.78),
+    0 0 7px rgba(111,194,139,.56),
+    0 0 12px rgba(88,164,119,.25);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+  color: #d7edb5;
+  font-family: "Courier New", Courier, monospace;
+  font-size: clamp(5px, .5vw, 7px);
+  font-weight: 700;
+  letter-spacing: .045em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 3px rgba(215,237,181,.86),
+    0 0 7px rgba(143,205,147,.62);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-empty
+{
+
+  cursor: default;
+  opacity: .7;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-empty .panem-sponsor-mini-screen-glass
+{
+
+  background:
+    repeating-linear-gradient(0deg, rgba(91,150,112,.04) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, #071b16, #020a08 82%);
+  box-shadow:
+    inset 0 0 0 1px rgba(91,133,103,.12),
+    inset 0 0 14px rgba(0,0,0,.98);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen.is-empty .panem-sponsor-mini-screen-front
+{
+
+  opacity: .55;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-rail
+{
+
+    height: auto;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-grid
+{
+
+    flex: 0 0 auto;
+    height: auto;
+  
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls
+{
+
+  display:grid;
+  flex:0 0 auto;
+  grid-template-columns:minmax(0,1fr);
+  gap:5px;
+  padding-top:7px;
+  border-top:1px solid rgba(54,53,44,.35);
+  color:#343a31;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls label
+{
+
+  display:grid;
+  gap:3px;
+  min-width:0;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls label>span,
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary>span
+{
+
+  color:#665d4b;
+  font:700 6px "Courier New",monospace;
+  letter-spacing:.1em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary
+{
+
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:2px 5px;
+  align-items:center;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary>span
+{
+ grid-column:1/-1; 
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary strong
+{
+
+  overflow:hidden;
+  color:#28372b;
+  font:700 7px "Courier New",monospace;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary small
+{
+
+  color:#635c4b;
+  font:700 6px "Courier New",monospace;
+  white-space:nowrap;
+
+}
+
+@media (orientation:portrait) and (max-width:900px) {
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-controls
+{
+
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    align-items:end;
+    gap:6px 9px;
+  
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary
+{
+ grid-column:1; 
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-button
+{
+ grid-column:2; grid-row:2; 
+}
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar
+{
+
+  border-color: rgba(126,151,102,.72);
+  color: #e6e3c9;
+  background:
+    repeating-linear-gradient(0deg,rgba(175,193,142,.045) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#263a29,#142319);
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > span
+{
+
+  color: #c2cba8;
+  font-size: 10px !important;
+  letter-spacing: .06em;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > strong
+{
+
+  color: #ecdcad;
+  font-size: 13px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-game-status-bar > small
+{
+
+  color: #c7d0b4;
+  font-size: 9px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading span
+{
+
+  color: #55503f;
+  font-size: 10px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-heading strong
+{
+
+  color: #2f352b;
+  font-size: 12px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-hardware-instruction
+{
+
+  color: #464638;
+  font-size: 9px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-caption
+{
+
+  font-size: 9px !important;
+  line-height: 1.2;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-mini-screen-price
+{
+
+  font-size: 9px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary strong
+{
+
+  color: #29372a;
+  font-size: 11px !important;
+
+}
+
+.panem-terminal-station.has-game-hardware .panem-sponsor-dispatch-summary small
+{
+
+  color: #4f5040;
+  font-size: 9px !important;
+
+}
+
+
+
+
+@keyframes panem-terminal-line-in {
+ from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } 
+}
+@keyframes panem-terminal-load {
+ to { width:100%; } 
+}
+@keyframes panem-terminal-cursor {
+ 50% { opacity:0; } 
+}
+@keyframes panem-terminal-poweroff {
+ 0% { opacity:1; transform:scaleY(1); } 65% { opacity:1; transform:scaleY(.015); } 82% { opacity:.75; transform:scaleY(.015); } 100% { opacity:0; transform:scaleY(0); } 
+}
+@keyframes panem-terminal-prompt-in {
+
+  from { opacity:0; }
+  to { opacity:1; }
+
+}

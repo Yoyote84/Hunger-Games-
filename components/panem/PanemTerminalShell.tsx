@@ -80,7 +80,7 @@ export default function PanemTerminalShell({
         <div className="panem-computer-bezel">
           <div className="panem-computer-glass">
             <div className="panem-computer-viewport">
-              <div className="panem-program-content">{children}</div>
+              <div className="panem-program-content" data-interface-version="capitol-2026" data-game-screen={activeChannel}>{children}</div>
               {gameMonitorOverlay && (
                 <div className="panem-game-monitor-layer">
                   {gameMonitorOverlay}

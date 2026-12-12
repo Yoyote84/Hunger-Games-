@@ -2884,7 +2884,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         )}
 
         {activeTab === "tributes" && gameMode === "multijoueur" && multiplayerSession && (
-          <div className="content reaping-broadcast-studio tribute-terminal">
+          <div className="content reaping-broadcast-studio tribute-terminal capitol-screen capitol-screen--tribute-list" data-game-screen="tribute-list">
             <header className="tribute-terminal-heading">
               <h1>{isPlayer ? "MON TRIBUT" : "TRIBUTS"}</h1>
               <button
