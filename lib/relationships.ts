@@ -60,9 +60,13 @@ export function getInitialRelationshipDynamics(
   firstId: string,
   secondId: string
 ): RelationshipDynamics {
-  return createInitialRelationshipDynamics(tributes).find((entry) =>
-    relationshipPairKey(entry.memberIds[0], entry.memberIds[1]) === relationshipPairKey(firstId, secondId)
-  ) ?? initialPair(firstId, secondId, []);
+  const first = tributes.find((tribute) => tribute.id === firstId);
+  const second = tributes.find((tribute) => tribute.id === secondId);
+  const types = new Set([
+    ...(first?.relations.filter((relation) => relation.targetId === secondId).map((relation) => relation.type) ?? []),
+    ...(second?.relations.filter((relation) => relation.targetId === firstId).map((relation) => relation.type) ?? [])
+  ]);
+  return initialPair(firstId, secondId, [...types]);
 }
 
 export function normalizeRelationshipDynamics(
