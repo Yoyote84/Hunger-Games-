@@ -159,6 +159,224 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
     { text: "{{actor}} protège ses mains et son visage avant de traverser la zone exposée.", weight: 2 },
     { text: "{{actor}} tente de se mettre à couvert, mais la météo rend chaque déplacement plus difficile.", weight: 2, when: { minExposure: 85 } }
   ]
+
+  cornucopia_escape: [
+    { text: "{{actor}} renonce aux provisions et s'éloigne sans se retourner. Le tumulte derrière lui devient peu à peu un grondement lointain.", weight: 3 },
+    { text: "{{actor}} choisit de quitter la clairière avant que les premiers affrontements ne se resserrent. La prudence l'emporte sur le butin.", weight: 3, when: { actorTraits: ["Prudent"] } },
+    { text: "{{actor}} se glisse entre les premières lignes d'arbres et garde le silence. Il faudra du temps avant de savoir si cette fuite était la bonne décision.", weight: 2, when: { actorTraits: ["Discret"] } },
+    { text: "{{actor}} s'éloigne aussi vite que ses forces le permettent. Le bruit du départ résonne encore dans sa tête.", weight: 2, when: { minFatigue: 55 } }
+  ],
+  cornucopia_hide: [
+    { text: "{{actor}} se plaque derrière un amas de pierres et attend que la clairière se vide. Chaque mouvement pourrait attirer un regard.", weight: 3 },
+    { text: "{{actor}} retient son souffle jusqu'à ce que le vacarme s'éloigne. La discrétion devient sa première protection.", weight: 2, when: { actorTraits: ["Patient"] } },
+    { text: "{{actor}} choisit une cache imparfaite mais éloignée de la Cornucopia. Il ou elle préfère voir le jour suivant plutôt que risquer un sac de vivres.", weight: 3, when: { actorTraits: ["Prudent"] } },
+    { text: "{{actor}} reste immobile, malgré les crampes et la peur. La moindre feuille qui craque semble annoncer un danger.", weight: 2, when: { minFatigue: 60 } }
+  ],
+  cornucopia_duel: [
+    { text: "{{actor}} prend l'avantage sur {{target}} au milieu de la mêlée. Le premier bain de sang vient de faire une nouvelle victime.", weight: 3 },
+    { text: "{{actor}} ne laisse à {{target}} aucune possibilité de s'éloigner. La confrontation s'achève sous les caméras du Capitole.", weight: 2, when: { actorTraits: ["Impulsif"] } },
+    { text: "{{actor}} attend l'instant où {{target}} perd l'équilibre, puis porte le coup décisif. La foule retient son souffle.", weight: 2, when: { actorTraits: ["Stratège"] } },
+    { text: "Dans le vacarme de la Cornucopia, {{actor}} et {{target}} se retrouvent face à face. Un seul quitte la clairière vivant.", weight: 3 }
+  ],
+  day_forage: [
+    { text: "{{actor}} fouille méthodiquement les abords d'un point d'eau et repère de quoi tenir un peu plus longtemps.", weight: 3, when: { actorTraits: ["Méthodique"] } },
+    { text: "{{actor}} examine les plantes et les traces au sol avant de s'éloigner. La survie dépend parfois de ce qu'on refuse de manger.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "{{actor}} consacre une partie de la journée à chercher des ressources plutôt qu'à poursuivre les autres tributs.", weight: 3 },
+    { text: "{{actor}} avance lentement, scrutant le terrain à la recherche de signes de nourriture ou d'eau.", weight: 2, when: { minHunger: 45, minThirst: 40 } }
+  ],
+  day_tracks: [
+    { text: "{{actor}} repère des empreintes encore nettes, mais ne suit pas la piste. Quelqu'un pourrait attendre au bout du chemin.", weight: 3 },
+    { text: "{{actor}} s'accroupit pour examiner des marques dans la terre. La direction est claire ; l'identité de leur auteur ne l'est pas.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "{{actor}} remarque des traces volontairement brouillées et décide de ne pas s'y fier.", weight: 2, when: { actorTraits: ["Méfiant"] } },
+    { text: "{{actor}} s'éloigne sans bruit, en prenant soin de ne pas laisser une piste trop facile à suivre.", weight: 2, when: { actorTraits: ["Discret"] } }
+  ],
+  day_clash: [
+    { text: "{{actor}} surprend {{target}} au détour d'un passage. La confrontation est brève et le canon retentira bientôt.", weight: 3 },
+    { text: "{{actor}} ne laisse pas à {{target}} le temps de trouver une issue. Le Capitole diffuse la scène sans détour.", weight: 2, when: { actorTraits: ["Impulsif"] } },
+    { text: "{{actor}} exploite un passage étroit pour empêcher {{target}} de s'échapper. Le duel se termine à l'avantage de {{actor}}.", weight: 2, when: { actorTraits: ["Stratège"] } },
+    { text: "{{target}} tente de rompre le contact, mais {{actor}} poursuit l'affrontement jusqu'à son issue fatale.", weight: 2, when: { minFatigue: 60 } }
+  ],
+  day_injury: [
+    { text: "{{target}} se blesse en traversant une zone difficile. {{actor}} entend le cri et s'éloigne sans se retourner.", weight: 3 },
+    { text: "{{target}} pose le pied au mauvais endroit et chute lourdement. {{actor}} préfère ne pas s'attarder.", weight: 2 },
+    { text: "{{target}} avance trop vite sur un terrain instable. La douleur l'oblige à interrompre sa progression.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Un bruit sec interrompt le calme. {{target}} est blessé pendant la traversée et {{actor}} disparaît entre les obstacles.", weight: 2, when: { minFatigue: 50 } }
+  ],
+  day_pact: [
+    { text: "{{actor}} propose à {{target}} de partager les ressources trouvées. Une alliance prudente commence à se former.", weight: 3 },
+    { text: "{{actor}} suggère un accord simple à {{target}} : avancer ensemble tant que leurs intérêts restent communs.", weight: 2, when: { actorTraits: ["Diplomate"] } },
+    { text: "{{actor}} offre à {{target}} de surveiller les environs pendant que l'autre se repose. La confiance se construit avec prudence.", weight: 2, when: { minFatigue: 55 } },
+    { text: "{{actor}} et {{target}} conviennent de ne pas se trahir tant qu'ils traversent la même épreuve.", weight: 3, when: { minTrust: 20 } }
+  ],
+  day_shelter: [
+    { text: "{{actor}} repère un abri discret et prépare un endroit où passer la nuit sans attirer l'attention.", weight: 3 },
+    { text: "{{actor}} inspecte les alentours avant de choisir un refuge. Un toit ne sert à rien s'il devient un piège.", weight: 2, when: { actorTraits: ["Méthodique"] } },
+    { text: "{{actor}} privilégie un abri difficile à voir depuis les caméras et les chemins les plus fréquentés.", weight: 2, when: { actorTraits: ["Discret"] } },
+    { text: "{{actor}} se met à l'abri avant que ses forces ne diminuent davantage. Le repos devient une nécessité.", weight: 2, when: { minFatigue: 65 } }
+  ],
+  day_first_aid: [
+    { text: "{{actor}} nettoie et protège sa blessure avec les moyens dont il dispose. La douleur ne disparaît pas, mais elle devient supportable.", weight: 3, when: { requiresWounded: true } },
+    { text: "{{actor}} prend le temps de refaire son bandage. Il faudra éviter de solliciter la zone blessée.", weight: 2, when: { actorTraits: ["Méthodique"] } },
+    { text: "{{actor}} serre les dents en soignant sa blessure. Même un geste simple demande désormais un effort.", weight: 2, when: { minHealth: 55 } },
+    { text: "{{actor}} protège sa blessure avant de reprendre la route. Le Capitole voit rarement ce qui se passe hors des gros plans.", weight: 2, when: { actorTraits: ["Prudent"] } }
+  ],
+  night_ambush: [
+    { text: "À la faveur de l'obscurité, {{actor}} surprend {{target}}. L'attaque est décisive : {{target}} est éliminé.", weight: 3 },
+    { text: "{{actor}} attend que les bruits de l'arène couvrent ses pas. {{target}} n'aperçoit son adversaire qu'au dernier instant.", weight: 2, when: { actorTraits: ["Discret"] } },
+    { text: "{{actor}} profite d'une garde relâchée pour attaquer {{target}}. La nuit ne laisse aucune place à l'hésitation.", weight: 2 },
+    { text: "{{actor}} retrouve {{target}} dans l'obscurité. La confrontation s'achève avant que les autres tributs ne puissent intervenir.", weight: 2, when: { actorTraits: ["Déterminé"] } }
+  ],
+  night_hide: [
+    { text: "{{actor}} reste immobile et silencieux pendant la nuit. Aucun autre tribut ne semble avoir repéré sa cachette.", weight: 3 },
+    { text: "{{actor}} choisit de ne pas allumer de feu. Dans l'obscurité, la discrétion vaut mieux qu'un peu de chaleur.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "{{actor}} se recroqueville dans son abri et écoute les sons de l'arène jusqu'à l'aube.", weight: 2, when: { minFatigue: 60 } },
+    { text: "{{actor}} demeure hors de vue, attentif au moindre craquement. La nuit semble interminable.", weight: 2, when: { actorTraits: ["Observateur"] } }
+  ],
+  night_truce: [
+    { text: "{{actor}} et {{target}} conviennent de ne pas s'attaquer pendant la nuit. Leur trêve pourrait ne pas survivre au matin.", weight: 3 },
+    { text: "{{actor}} propose une trêve jusqu'au lever du soleil. {{target}} accepte sans baisser complètement sa garde.", weight: 2, when: { maxTrust: 10 } },
+    { text: "{{actor}} et {{target}} choisissent de préserver leurs forces plutôt que de risquer un affrontement nocturne.", weight: 2, when: { minFatigue: 60 } },
+    { text: "Aucune promesse de lendemain n'est faite. {{actor}} et {{target}} acceptent seulement de passer la nuit sans se combattre.", weight: 3 }
+  ],
+  night_injury: [
+    { text: "{{actor}} tombe sur {{target}} dans l'obscurité. Dans la confusion, {{target}} est blessé et parvient à s'enfuir.", weight: 3 },
+    { text: "Un mouvement brusque trahit {{target}}. {{actor}} l'atteint avant que le silence ne retombe.", weight: 2 },
+    { text: "{{target}} tente de s'éloigner dans l'obscurité, mais chute et se blesse sous le regard de {{actor}}.", weight: 2 },
+    { text: "{{actor}} et {{target}} se heurtent près d'un abri. La rencontre se termine par une blessure et une fuite précipitée.", weight: 2 }
+  ],
+  night_recovery: [
+    { text: "{{actor}} profite d'un moment de calme pour nettoyer et protéger ses blessures. Chaque heure de repos compte.", weight: 3, when: { requiresWounded: true } },
+    { text: "{{actor}} se concentre sur sa respiration et laisse son corps récupérer. La douleur reste présente, mais la nuit offre un répit.", weight: 2, when: { minFatigue: 55 } },
+    { text: "{{actor}} vérifie son bandage avant de s'allonger. Il faudra éviter de rouvrir la blessure au matin.", weight: 2, when: { actorTraits: ["Méthodique"] } },
+    { text: "{{actor}} parvient enfin à se reposer sans être interrompu. Les blessures commencent lentement à se refermer.", weight: 2, when: { minHealth: 35 } }
+  ],
+  night_watch: [
+    { text: "{{actor}} passe la nuit à surveiller les alentours. Le moindre bruit pourrait annoncer une menace.", weight: 3 },
+    { text: "{{actor}} reste éveillé, les yeux fixés sur la limite de l'abri. Le sommeil devra attendre.", weight: 2, when: { actorTraits: ["Protecteur"] } },
+    { text: "{{actor}} écoute les sons de l'arène et tente de distinguer les pas du vent.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "{{actor}} lutte contre le sommeil pour rester vigilant. La fatigue s'accumulera encore demain.", weight: 2, when: { minFatigue: 65 } }
+  ],
+  supply_attack: [
+    { text: "{{actor}} et {{target}} se disputent un colis. {{actor}} l'emporte et {{target}} est éliminé.", weight: 3 },
+    { text: "{{actor}} refuse de céder le colis à {{target}}. La lutte se termine par une élimination devant les caméras.", weight: 2, when: { actorTraits: ["Farouche"] } },
+    { text: "{{actor}} comprend que le ravitaillement ne laissera aucune place au partage. {{target}} tombe dans l'affrontement.", weight: 2, when: { minHunger: 55 } },
+    { text: "{{target}} tente de s'emparer du colis avant {{actor}}, mais le duel tourne rapidement à son désavantage.", weight: 2 }
+  ],
+  supply_injury: [
+    { text: "{{target}} se blesse en tentant d'ouvrir un colis. {{actor}} observe la scène et poursuit sa route.", weight: 3 },
+    { text: "Le colis résiste aux efforts de {{target}}. Une mauvaise manipulation provoque une blessure.", weight: 2 },
+    { text: "{{target}} se précipite sur le ravitaillement et se blesse en forçant l'ouverture. {{actor}} garde ses distances.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Un bruit métallique retentit. {{target}} recule, blessé, tandis que {{actor}} s'éloigne du point de ravitaillement.", weight: 2 }
+  ],
+  arena_resource_day: [
+    { text: "Dans la {{biome}}, {{actor}} découvre {{resource}}. Cette trouvaille pourrait faire la différence dans les prochaines heures.", weight: 3 },
+    { text: "{{actor}} remarque {{resource}} après avoir examiné soigneusement le terrain de la {{biome}}.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "{{actor}} prend le temps de vérifier que {{resource}} ne présente pas de danger évident avant de la récupérer.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "{{actor}} poursuit sa recherche dans la {{biome}} et finit par mettre la main sur {{resource}}.", weight: 2, when: { minHunger: 45, minThirst: 40 } }
+  ],
+  arena_resource_night: [
+    { text: "À l'abri des regards, {{actor}} met la main sur {{resource}} dans la {{biome}}.", weight: 3 },
+    { text: "{{actor}} découvre {{resource}} pendant que les autres tributs cherchent un refuge pour la nuit.", weight: 2 },
+    { text: "{{actor}} avance lentement dans la {{biome}} et repère {{resource}} sans attirer l'attention.", weight: 2, when: { actorTraits: ["Discret"] } },
+    { text: "{{actor}} profite d'une accalmie pour récupérer {{resource}} avant que la nuit ne devienne plus dangereuse.", weight: 2, when: { minExposure: 35 } }
+  ],
+  arena_forest_roots: [
+    { text: "Dans la {{biome}}, {{target}} trébuche sur des {{hazard}} dissimulées sous les feuilles. La chute le blesse.", weight: 3 },
+    { text: "{{target}} ne remarque pas les {{hazard}} sous le couvert végétal. {{actor}} entend la chute depuis le sentier voisin.", weight: 2 },
+    { text: "Le tapis de feuilles masque les {{hazard}}. {{target}} chute lourdement avant de pouvoir se rattraper.", weight: 2 },
+    { text: "{{target}} tente de traverser rapidement la zone, mais les {{hazard}} rendent le passage dangereux.", weight: 2, when: { minFatigue: 55 } }
+  ],
+  arena_desert_sand: [
+    { text: "Dans le désert, {{target}} s'enfonce dans les {{hazard}}. {{actor}} lui vient en aide trop tard pour éviter une blessure.", weight: 3 },
+    { text: "{{target}} perd l'équilibre dans les {{hazard}}. Le sable ralentit chaque tentative pour se dégager.", weight: 2 },
+    { text: "La chaleur et les {{hazard}} épuisent {{target}}. Une chute lui laisse une blessure difficile à ignorer.", weight: 2, when: { minThirst: 55 } },
+    { text: "{{actor}} remarque trop tard que {{target}} s'est enfoncé dans les {{hazard}}. Le terrain ne pardonne pas.", weight: 2, when: { actorTraits: ["Observateur"] } }
+  ],
+  arena_tundra_crevasse: [
+    { text: "La neige masque une crevasse. {{target}} tombe près de {{actor}} et ressort blessé de cette zone de {{biome}}.", weight: 3 },
+    { text: "{{target}} avance sur une couche de neige qui cède sous son poids. La chute résonne sur la glace.", weight: 2 },
+    { text: "{{actor}} aperçoit la fissure, mais {{target}} est déjà tombé dans la crevasse.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "Le froid rend les appuis incertains. {{target}} glisse et se blesse en essayant de remonter.", weight: 2, when: { minFatigue: 55 } }
+  ],
+  arena_swamp_bog: [
+    { text: "Dans le marais, {{target}} s'enfonce dans les {{hazard}}. {{actor}} parvient à rejoindre la terre ferme.", weight: 3 },
+    { text: "{{target}} croit avancer sur un sol stable, mais les {{hazard}} l'engloutissent jusqu'aux genoux.", weight: 2 },
+    { text: "Un bruit d'eau trouble attire l'attention de {{actor}}. {{target}} se débat dans les {{hazard}}.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "{{target}} lutte pour retrouver un appui ferme. La boue rend chaque mouvement plus difficile.", weight: 2, when: { minFatigue: 55 } }
+  ],
+  arena_volcan_gas: [
+    { text: "Une poche de gaz s'échappe des {{hazard}}. {{target}} est atteint avant que {{actor}} ne puisse l'avertir.", weight: 3 },
+    { text: "Une odeur âcre envahit le passage. {{target}} recule trop tard devant les vapeurs des {{hazard}}.", weight: 2 },
+    { text: "{{actor}} remarque une vapeur anormale près des {{hazard}}. {{target}} a déjà été exposé.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "L'air devient difficile à respirer. {{target}} s'effondre après avoir traversé les émanations des {{hazard}}.", weight: 2, when: { minHealth: 60 } }
+  ],
+  arena_city_collapse: [
+    { text: "Un plancher cède dans la cité. {{target}} est blessé par les débris des {{hazard}}.", weight: 3 },
+    { text: "La structure grince puis s'effondre. {{target}} n'a pas le temps de rejoindre la sortie.", weight: 2 },
+    { text: "{{actor}} entend les premiers craquements et s'écarte. {{target}} est atteint par les {{hazard}}.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "La poussière envahit le passage après la chute des {{hazard}}. {{target}} ressort blessé des décombres.", weight: 2 }
+  ],
+  arena_meadow_thorns: [
+    { text: "{{target}} traverse les {{hazard}} de la prairie. Des épines déchirent ses vêtements et sa peau.", weight: 3 },
+    { text: "La végétation semble inoffensive jusqu'à ce que {{target}} s'y fraye un passage. Les {{hazard}} lui laissent des blessures.", weight: 2 },
+    { text: "{{actor}} contourne la zone épineuse, mais {{target}} s'y engage et se blesse.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Les {{hazard}} accrochent les vêtements de {{target}} et le font chuter.", weight: 2 }
+  ],
+  arena_mountain_rockfall: [
+    { text: "Des pierres se détachent des hauteurs. {{target}} est touché par les {{hazard}} dans la montagne.", weight: 3 },
+    { text: "{{actor}} entend un grondement avant que les {{hazard}} ne dévalent la pente. {{target}} est atteint.", weight: 2 },
+    { text: "La paroi se détache par fragments. {{target}} tente de courir, mais une pierre le blesse.", weight: 2 },
+    { text: "{{target}} choisit un passage trop exposé. Les {{hazard}} le surprennent au détour du sentier.", weight: 2, when: { actorTraits: ["Prudent"] } }
+  ],
+  arena_jungle_venom: [
+    { text: "Dans la jungle, {{target}} dérange des {{hazard}} cachés sous une feuille. La morsure le blesse.", weight: 3 },
+    { text: "{{target}} ne voit pas les {{hazard}} dissimulés dans la végétation. La douleur est immédiate.", weight: 2 },
+    { text: "{{actor}} repère le danger au dernier moment, mais {{target}} a déjà été mordu par les {{hazard}}.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "La jungle se referme sur le passage. {{target}} recule en titubant après avoir été atteint par les {{hazard}}.", weight: 2 }
+  ],
+  arena_coast_tide: [
+    { text: "La mer remonte sans bruit. {{target}} est heurté par les vagues près des {{hazard}}.", weight: 3 },
+    { text: "{{target}} sous-estime la marée. Les {{hazard}} rendent la retraite difficile et une vague le blesse.", weight: 2 },
+    { text: "{{actor}} s'éloigne du rivage avant que l'eau ne monte. {{target}} est surpris près des {{hazard}}.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Le courant entraîne {{target}} contre les {{hazard}}. La chute laisse une blessure.", weight: 2 }
+  ],
+  arena_canyon_fall: [
+    { text: "Un grondement traverse le canyon. {{target}} est blessé par les {{hazard}} qui dévalent la paroi.", weight: 3 },
+    { text: "{{target}} s'engage trop près de la paroi. Les {{hazard}} le heurtent avant qu'il ne puisse s'écarter.", weight: 2 },
+    { text: "{{actor}} repère les pierres qui se détachent, mais {{target}} se trouve déjà dans leur trajectoire.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "Le passage se remplit de poussière et de débris. {{target}} tombe en tentant de rejoindre un abri.", weight: 2, when: { minFatigue: 50 } }
+  ],
+  arena_salt_dust: [
+    { text: "Le vent soulève la {{hazard}}. {{target}} perd ses repères et se blesse dans la plaine salée.", weight: 3 },
+    { text: "{{target}} protège ses yeux, mais la {{hazard}} rend la progression incertaine. Une chute le blesse.", weight: 2 },
+    { text: "{{actor}} attend que le vent retombe. {{target}} traverse la {{hazard}} trop tôt et perd l'équilibre.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Une rafale blanche efface les repères du terrain. {{target}} se blesse en cherchant une direction sûre.", weight: 2 }
+  ],
+  arena_weather_storm: [
+    { text: "Un éclair illumine la {{biome}}. {{target}} est projeté au sol par la violence de l'orage.", weight: 3 },
+    { text: "Le tonnerre éclate au-dessus de l'arène. {{target}} chute en cherchant un abri.", weight: 2 },
+    { text: "{{actor}} se met à couvert dès les premiers grondements. {{target}} est surpris par la foudre.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "La pluie redouble et le vent secoue la {{biome}}. {{target}} perd l'équilibre sous une rafale.", weight: 2 }
+  ],
+  arena_weather_heat: [
+    { text: "La canicule devient insupportable dans la {{biome}}. {{target}} s'effondre, épuisé par la chaleur.", weight: 3 },
+    { text: "{{target}} cherche de l'ombre, mais la chaleur a déjà entamé ses forces.", weight: 2, when: { minThirst: 60 } },
+    { text: "{{actor}} se met à l'abri tandis que {{target}} poursuit sa route sous le soleil brûlant.", weight: 2 },
+    { text: "L'air brûlant rend la respiration difficile. {{target}} chute en cherchant un peu d'ombre.", weight: 2, when: { minFatigue: 55 } }
+  ],
+  arena_weather_snow: [
+    { text: "Le froid mordant enveloppe la {{biome}}. {{target}} est blessé en cherchant un abri contre le gel.", weight: 3 },
+    { text: "{{target}} avance dans la neige, mais ses jambes cèdent sous la fatigue et le froid.", weight: 2, when: { minFatigue: 60 } },
+    { text: "{{actor}} trouve un couvert naturel. {{target}} reste exposé et finit par chuter.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Le vent glacé traverse les vêtements de {{target}}. Une chute le blesse avant la fin de la nuit.", weight: 2 }
+  ],
+  arena_weather_fog: [
+    { text: "Le brouillard recouvre la {{biome}}. {{actor}} distingue des silhouettes, mais personne ne peut être certain de leur identité.", weight: 3 },
+    { text: "{{actor}} s'arrête pour écouter. Dans la brume, un pas peut appartenir à un allié comme à un adversaire.", weight: 2, when: { actorTraits: ["Observateur"] } },
+    { text: "{{actor}} renonce à avancer tant que la visibilité reste aussi faible.", weight: 2, when: { actorTraits: ["Prudent"] } },
+    { text: "Des formes indistinctes traversent la {{biome}}. {{actor}} préfère attendre que la brume se lève.", weight: 2 }
+  ]
+
 };
 
 export function getContextualNarrativeVariants(
