@@ -22,7 +22,7 @@ export interface NarrativeVariantRule {
     minHunger?: number;
     minThirst?: number;
     minFatigue?: number;
-    minHealth?: number;
+    maxHealth?: number;
     maxMorale?: number;
     minExposure?: number;
     requiresWounded?: boolean;
@@ -53,7 +53,7 @@ function matches(rule: NarrativeVariantRule, context: NarrativeVariantContext): 
   if (when.minHunger !== undefined && context.actorNeeds.hunger < when.minHunger) return false;
   if (when.minThirst !== undefined && context.actorNeeds.thirst < when.minThirst) return false;
   if (when.minFatigue !== undefined && context.actorNeeds.fatigue < when.minFatigue) return false;
-  if (when.minHealth !== undefined && context.actorNeeds.health > when.minHealth) return false;
+  if (when.maxHealth !== undefined && context.actorNeeds.health > when.maxHealth) return false;
   if (when.maxMorale !== undefined && context.actorNeeds.morale > when.maxMorale) return false;
   if (when.minExposure !== undefined && context.actorNeeds.exposure < when.minExposure) return false;
   if (when.requiresWounded !== undefined && (context.actorWoundCount > 0) !== when.requiresWounded) return false;
@@ -144,7 +144,7 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
   ],
   needs_overwhelmed: [
     { text: "{{actor}} s'arrête, incapable de poursuivre au même rythme. La fatigue accumulée transforme chaque décision en effort.", weight: 3, when: { minFatigue: 85 } },
-    { text: "{{actor}} doit s'adosser à un obstacle pour reprendre son souffle. Le corps impose une pause que la volonté ne suffit plus à repousser.", weight: 3, when: { minHealth: 40 } },
+    { text: "{{actor}} doit s'adosser à un obstacle pour reprendre son souffle. Le corps impose une pause que la volonté ne suffit plus à repousser.", weight: 3, when: { maxHealth: 40 } },
     { text: "{{actor}} perd le fil de ses gestes et laisse tomber une partie de son équipement. Il faut retrouver son calme avant d'avancer.", weight: 2, when: { minThirst: 75 } },
     { text: "{{actor}} avance plus lentement, attentif à la moindre douleur. La prudence devient une nécessité.", weight: 2, when: { requiresWounded: true } }
   ],
@@ -154,7 +154,7 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
     { text: "{{actor}} détourne le regard des caméras. Le spectacle du Capitole lui paraît soudain insupportable.", weight: 2, when: { actorTraits: ["Réservé"] } },
     { text: "{{actor}} s'accroche à un souvenir précis pour ne pas céder à la panique.", weight: 2, when: { actorTraits: ["Déterminé"] } }
   ],
-  needs_exposure: [
+  needs_exposure_shelter: [
     { text: "{{actor}} cherche un abri contre les éléments. Rester dehors plus longtemps pourrait aggraver son état.", weight: 3, when: { minExposure: 70 } },
     { text: "{{actor}} protège ses mains et son visage avant de traverser la zone exposée.", weight: 2 },
     { text: "{{actor}} tente de se mettre à couvert, mais la météo rend chaque déplacement plus difficile.", weight: 2, when: { minExposure: 85 } }
@@ -217,7 +217,7 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
   day_first_aid: [
     { text: "{{actor}} nettoie et protège sa blessure avec les moyens dont il dispose. La douleur ne disparaît pas, mais elle devient supportable.", weight: 3, when: { requiresWounded: true } },
     { text: "{{actor}} prend le temps de refaire son bandage. Il faudra éviter de solliciter la zone blessée.", weight: 2, when: { actorTraits: ["Méthodique"] } },
-    { text: "{{actor}} serre les dents en soignant sa blessure. Même un geste simple demande désormais un effort.", weight: 2, when: { minHealth: 55 } },
+    { text: "{{actor}} serre les dents en soignant sa blessure. Même un geste simple demande désormais un effort.", weight: 2, when: { maxHealth: 55 } },
     { text: "{{actor}} protège sa blessure avant de reprendre la route. Le Capitole voit rarement ce qui se passe hors des gros plans.", weight: 2, when: { actorTraits: ["Prudent"] } }
   ],
   night_ambush: [
@@ -248,7 +248,7 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
     { text: "{{actor}} profite d'un moment de calme pour nettoyer et protéger ses blessures. Chaque heure de repos compte.", weight: 3, when: { requiresWounded: true } },
     { text: "{{actor}} se concentre sur sa respiration et laisse son corps récupérer. La douleur reste présente, mais la nuit offre un répit.", weight: 2, when: { minFatigue: 55 } },
     { text: "{{actor}} vérifie son bandage avant de s'allonger. Il faudra éviter de rouvrir la blessure au matin.", weight: 2, when: { actorTraits: ["Méthodique"] } },
-    { text: "{{actor}} parvient enfin à se reposer sans être interrompu. Les blessures commencent lentement à se refermer.", weight: 2, when: { minHealth: 35 } }
+    { text: "{{actor}} parvient enfin à se reposer sans être interrompu. Les blessures commencent lentement à se refermer.", weight: 2, when: { maxHealth: 35 } }
   ],
   night_watch: [
     { text: "{{actor}} passe la nuit à surveiller les alentours. Le moindre bruit pourrait annoncer une menace.", weight: 3 },
@@ -308,7 +308,7 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
     { text: "Une poche de gaz s'échappe des {{hazard}}. {{target}} est atteint avant que {{actor}} ne puisse l'avertir.", weight: 3 },
     { text: "Une odeur âcre envahit le passage. {{target}} recule trop tard devant les vapeurs des {{hazard}}.", weight: 2 },
     { text: "{{actor}} remarque une vapeur anormale près des {{hazard}}. {{target}} a déjà été exposé.", weight: 2, when: { actorTraits: ["Observateur"] } },
-    { text: "L'air devient difficile à respirer. {{target}} s'effondre après avoir traversé les émanations des {{hazard}}.", weight: 2, when: { minHealth: 60 } }
+    { text: "L'air devient difficile à respirer. {{target}} s'effondre après avoir traversé les émanations des {{hazard}}.", weight: 2, when: { maxHealth: 60 } }
   ],
   arena_city_collapse: [
     { text: "Un plancher cède dans la cité. {{target}} est blessé par les débris des {{hazard}}.", weight: 3 },
