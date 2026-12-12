@@ -73,6 +73,42 @@ const gameMonitorChecks = [
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
+const gameInterface = readFileSync("app/interfaces/game-interface-redesign.css", "utf8");
+const gameInterfaceRequirements = [
+  ".panem-reference-panel",
+  ".archive-station",
+  ".district-broadcast-station",
+  ".reaping-broadcast-studio",
+  ".arena-mentor-console",
+  ".multiplayer-content[hidden]",
+  ".solo-district-roster",
+  ".memorial-station",
+  ".capitol-regie-studio",
+  ".editor-modal",
+  ".tribute-cropper-panel"
+];
+if (!layout.includes("./interfaces/game-interface-redesign.css") ||
+    gameInterfaceRequirements.some((token) => !gameInterface.includes(token))) {
+  errors.push("La refonte doit couvrir les rubriques du jeu, les formulaires et les fenêtres dans une feuille dédiée chargée dans la vitre.");
+}
+if (!arenaBroadcastSource.includes("CELLULE DU MENTOR") ||
+    !arenaBroadcastSource.includes("mentorDistrict") ||
+    !arenaBroadcastSource.includes("JOURNAL DES FAITS PUBLICS") ||
+    !arenaBroadcastSource.includes("Aucun état de santé chiffré") ||
+    arenaBroadcastSource.includes("TacticalArenaMap") ||
+    arenaBroadcastSource.includes("health-bar") ||
+    arenaBroadcastSource.includes("hunger-bar") ||
+    arenaBroadcastSource.includes("thirst-bar")) {
+  errors.push("L'écran de partie doit présenter les faits publics du district mentor sans HUD de survie ni position inventée.");
+}
+if (!gameInterface.includes(".panem-computer-viewport:has(.arena-mentor-console)") ||
+    !gameInterface.includes("overflow-y: auto !important") ||
+    !gameInterface.includes(".arena-mentor-console") ||
+    !gameInterface.includes("multiplayer-content[hidden]")) {
+  errors.push("La cellule de mentor doit défiler dans la vitre 4:3 et le panneau Multijoueur doit rester masqué hors de sa rubrique.");
+}
+
+
 const mentorModuleLabels = ["OBSERVATION", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉNEMENTS", "JOURNAL", "ARCHIVES"];
 if (!mentorExpansion.includes("8 MODULES INSTALLÉS · BUS RACCORDÉ") ||
     mentorModuleLabels.some(label => !mentorExpansion.includes('label: "' + label + '"')) ||
