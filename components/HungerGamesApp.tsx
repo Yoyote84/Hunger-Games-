@@ -40,6 +40,7 @@ import { advanceSimulation, getNextEventIntervalSeconds, getPhaseLabel, startSim
 import MultiplayerPanel from "@/components/MultiplayerPanel";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
+import PanemMentorExpansion from "@/components/panem/PanemMentorExpansion";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
@@ -2400,6 +2401,13 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         gameMonitorView={gameMonitorView}
         onToggleGameMonitor={setGameMonitorView}
         gameMonitorOverlay={gameMonitorOverlay}
+        mentorExpansion={edition === "pc" ? (
+          <PanemMentorExpansion
+            activeView={gameMonitorView}
+            disabled={!computerPoweredOn || !isGameExperience}
+            onSelect={setGameMonitorView}
+          />
+        ) : undefined}
         gameHardwareStatus={(
           <SponsorHardwareStatus
             gameActive={hasSponsorSimulation}

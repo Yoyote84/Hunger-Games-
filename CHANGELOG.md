@@ -1,3 +1,7 @@
+## 2026-12-12 — Périphérique externe du PC Panem
+- Remplacement du bouton EXT. et de son menu flottant par une unité d'extension E-08 autonome, placée à droite du PC Panem et reliée visuellement par un bus.
+- Les huit sélecteurs physiques pilotent les huit vues dans le CRT ; les commandes d'origine du PC Panem restent inchangées.
+
 ## 2026-12-11 — Version 0.8.0 en préparation : moteur persistant de L’Expiation
 
 - Ajout d'un générateur pseudo-aléatoire à graine/cursor persistés (Mulberry32/FNV-1a adapté d'un projet MIT, attribution conservée dans `THIRD_PARTY_NOTICES.md`).

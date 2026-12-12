@@ -1,18 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-
-const MENTOR_MODULES = [
-  { view: "observation", label: "OBSERVATION", description: "Caméras et comportements publics" },
-  { view: "health", label: "SANTÉ", description: "Blessures visibles à l'écran" },
-  { view: "equipment", label: "ÉQUIPE", description: "Colis sponsor envoyés" },
-  { view: "strategy", label: "STRATÉGIE", description: "Doctrine comportementale du district" },
-  { view: "arena", label: "ARÈNE", description: "Climat, terrain et dangers" },
-  { view: "events", label: "ÉVÉN.", description: "Événements conditionnels actifs" },
-  { view: "journal", label: "JOURNAL", description: "Chronologie publique du district" },
-  { view: "archive", label: "ARCH.", description: "Chroniques des éditions terminées" }
-] as const;
 
 export type ComputerWorkspace =
   | "dashboard" | "foundation" | "districts" | "tributes"
@@ -24,6 +12,7 @@ type Props = {
   screenOverlay?: ReactNode;
   gameHardwareStatus?: ReactNode;
   gameHardwareSide?: ReactNode;
+  mentorExpansion?: ReactNode;
   activeChannel: ComputerWorkspace;
   gameExperience: boolean;
   gameHardwareEnabled: boolean;
@@ -41,14 +30,13 @@ type Props = {
 };
 
 export default function PanemTerminalShell({
-  children, screenOverlay, gameHardwareStatus, gameHardwareSide, activeChannel, gameExperience, gameHardwareEnabled, soundEnabled, onToggleSound,
+  children, screenOverlay, gameHardwareStatus, gameHardwareSide, mentorExpansion, activeChannel, gameExperience, gameHardwareEnabled, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
   computerPoweredOn, onPowerToggle, gameMonitorView, onToggleGameMonitor, gameMonitorOverlay, appearanceStyle
 }: Props) {
-  const [extensionOpen, setExtensionOpen] = useState(false);
   return (
     <main
-      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareEnabled ? " has-game-hardware" : "") + " scene-interface scene-interface--" + activeChannel}
+      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareEnabled ? " has-game-hardware" : "") + (mentorExpansion ? " has-mentor-expansion" : "") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-interface-mode={gameExperience ? "game" : "terminal"}
       data-scene={activeChannel}
@@ -89,6 +77,8 @@ export default function PanemTerminalShell({
         </div>
       </section>
 
+      {mentorExpansion}
+
       <footer className="panem-computer-base" aria-label="Commandes physiques de l’ordinateur">
         <div className="panem-computer-drive-slot" aria-hidden="true"><i /></div>
         <div className="panem-computer-controls">
@@ -120,29 +110,6 @@ export default function PanemTerminalShell({
             <span className="panem-computer-control-lamp" aria-hidden="true" />
             <strong>LIN</strong>
           </button>
-          <div className="panem-command-extension">
-            <button type="button" className="panem-computer-control panem-computer-control--extension"
-              onClick={() => setExtensionOpen((open) => !open)}
-              aria-expanded={extensionOpen} aria-pressed={extensionOpen}
-              disabled={!computerPoweredOn || !gameExperience}
-              aria-label={extensionOpen ? "Refermer les modules de mentor" : "Ouvrir les modules de mentor"}>
-              <span className="panem-computer-control-lamp" aria-hidden="true" />
-              <strong>EXT.</strong>
-            </button>
-            {extensionOpen && (
-              <div className="panem-command-extension-bank" aria-label="Huit modules de mentor">
-                <span className="panem-command-extension-title">EXTENSION · CELLULE DU MENTOR · 8 MODULES</span>
-                {MENTOR_MODULES.map((module) => (
-                  <button type="button" key={module.view}
-                    className={gameMonitorView === module.view ? "is-active" : ""}
-                    aria-pressed={gameMonitorView === module.view}
-                    onClick={() => { onToggleGameMonitor(module.view); setExtensionOpen(false); }}>
-                    <strong>{module.label}</strong><small>{module.description}</small>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
           <button type="button" className="panem-computer-control panem-computer-control--power"
             onClick={onPowerToggle} aria-pressed={computerPoweredOn}
             aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>

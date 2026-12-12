@@ -26,6 +26,7 @@ const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css"
 const arenaCss = readFileSync("app/interfaces/arena.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
 const commandModules = readFileSync("components/panem/PanemCommandModules.tsx", "utf8");
+const mentorExpansion = readFileSync("components/panem/PanemMentorExpansion.tsx", "utf8");
 const arenaBroadcastSource = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
 const narrative = readFileSync("lib/narrative.ts", "utf8");
 const multiplayerChatMigration = readFileSync("supabase/migrations/20261211143948_multiplayer_human_chat.sql", "utf8");
@@ -50,20 +51,20 @@ const gameMonitorChecks = [
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
 
 const mentorModuleLabels = ["OBSERVATION", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉN.", "JOURNAL", "ARCH."];
-if (!terminalShell.includes("8 MODULES") ||
-    mentorModuleLabels.some(label => !terminalShell.includes('label: "' + label + '"')) ||
-    !gameMonitor.includes('view === "observation"') ||
-    !gameMonitor.includes('view === "strategy"') ||
-    !commandModules.includes("PanemMentorObservation") ||
-    !commandModules.includes("PanemMentorHealth") ||
-    !commandModules.includes("PanemMentorEquipment") ||
-    !commandModules.includes("PanemMentorArena") ||
-    !commandModules.includes("PanemMentorEvents") ||
-    !commandModules.includes("PanemMentorJournal") ||
-    !commandModules.includes("PanemMentorArchive") ||
-    terminalShell.includes('label: "SAC"') ||
-    terminalShell.includes('label: "ORDRE"')) {
-  errors.push("L'extension Panem doit proposer huit modules de mentor, dont OBSERVATION et STRATÉGIE, sans SAC ni ORDRE.");
+if (!mentorExpansion.includes("8 MODULES CONNECTÉS") ||
+    mentorModuleLabels.some(label => !mentorExpansion.includes('label: "' + label + '"')) ||
+    !mentorExpansion.includes("onSelect(module.view)") ||
+    !mentorExpansion.includes("aria-pressed={selected}") ||
+    !terminalShell.includes("mentorExpansion?: ReactNode") ||
+    !terminalShell.includes('mentorExpansion ? " has-mentor-expansion"') ||
+    !terminalShell.includes("{mentorExpansion}") ||
+    terminalShell.includes("extensionOpen") ||
+    terminalShell.includes("panem-command-extension-bank") ||
+    !page.includes("PanemMentorExpansion") ||
+    !pcStyles.includes("has-mentor-expansion") ||
+    !pcStyles.includes('"side display expansion"') ||
+    !sponsorHardwareStyles.includes(".panem-mentor-expansion")) {
+  errors.push("Les huit modules de mentor doivent être huit commandes physiques d'un périphérique extérieur fixe, raccordé au PC Panem, sans menu flottant.");
 }
 if (commandModules.includes("entry.inventory") || commandModules.includes("entry.needs") ||
     commandModules.includes("entry.wounds") || commandModules.includes("entry.equipment")) {
@@ -1131,7 +1132,7 @@ if (!page.includes('setIntroPhase("blackout")') ||
     !page.includes("closeIntro();")) {
   errors.push("Le rallumage doit conserver toute la séquence d’introduction jusqu’à l’écran-titre et l’entrée dans le menu.");
 }
-/* Coque PC de jeu : moniteur 4:3, trois comptes et huit écrans carrés illustrés dans le même panneau latéral. */
+/* Coque PC de jeu : moniteur 4:3, console de sponsors latérale et unité d'extension indépendante. */
 if (!layout.includes('./interfaces/sponsor-hardware.css') ||
     !terminalShell.includes("gameHardwareStatus?: ReactNode") ||
     !terminalShell.includes("gameHardwareSide?: ReactNode") ||

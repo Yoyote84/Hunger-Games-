@@ -82,3 +82,35 @@
     --terminal-side-gap: 8px !important;
   }
 }
+
+
+/* Le périphérique mentor est un boîtier autonome à droite du CRT : le PC Panem reste inchangé. */
+.scope :global(.hg-edition--pc .panem-terminal-station.has-game-hardware.has-mentor-expansion) {
+  --terminal-expansion-width: clamp(190px, 15vw, 238px) !important;
+  --terminal-expansion-gap: var(--terminal-side-gap) !important;
+  --terminal-screen-height: max(160px, min(
+    calc(100dvh - (2 * var(--terminal-case-pad)) - var(--terminal-base-height) - var(--terminal-display-pad-top) - 23px - (2 * var(--terminal-bezel-pad)) - 10px),
+    calc((100vw - var(--terminal-side-width) - var(--terminal-expansion-width) - (2 * var(--terminal-expansion-gap)) - (2 * var(--terminal-case-pad)) - 2px - (2 * var(--terminal-display-pad-x)) - (2 * var(--terminal-bezel-pad)) - 14px) * .75)
+  )) !important;
+  --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + (2 * var(--terminal-display-pad-x)) + (2 * var(--terminal-bezel-pad)) + 14px) !important;
+  --terminal-display-height: calc(var(--terminal-screen-height) + var(--terminal-display-pad-top) + 23px + (2 * var(--terminal-bezel-pad)) + 10px) !important;
+  grid-template-columns: var(--terminal-side-width) var(--terminal-display-width) var(--terminal-expansion-width) !important;
+  grid-template-areas: "side display expansion" "controls controls controls" !important;
+  column-gap: var(--terminal-expansion-gap) !important;
+  width: min(100vw, calc(var(--terminal-side-width) + var(--terminal-display-width) + var(--terminal-expansion-width) + (2 * var(--terminal-expansion-gap)) + (2 * var(--terminal-case-pad)) + 2px)) !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.has-game-hardware.has-mentor-expansion .panem-mentor-expansion) {
+  grid-area: expansion;
+  align-self: center;
+  width: var(--terminal-expansion-width);
+  height: min(var(--terminal-display-height), 680px);
+}
+
+@media (max-width: 1100px) {
+  .scope :global(.hg-edition--pc .panem-terminal-station.has-game-hardware.has-mentor-expansion) {
+    --terminal-side-width: clamp(150px, 19vw, 205px) !important;
+    --terminal-expansion-width: clamp(178px, 20vw, 202px) !important;
+    --terminal-expansion-gap: 8px !important;
+  }
+}
