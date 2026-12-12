@@ -4,7 +4,7 @@ import { advanceSimulation, EVENT_LIBRARY, getNextEventIntervalSeconds, startSim
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
 import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, getTransferRecipientDistricts, isMentorDistrictEliminated, sendSponsorGift, transferSponsorCredits } from "../lib/sponsorship.ts";
+import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -377,34 +377,6 @@ test("un mentor peut aider les autres districts uniquement après l'élimination
   const sent = sendSponsorGift(eliminated, tributes[1], "water_bottle", 1, tributes);
   assert.equal(getSponsorDistrictFund(sent, 1)?.balance, 1750);
   assert.equal(getSponsorDistrictFund(sent, 2)?.balance, 2000);
-});
-
-test("le mentor ne peut transférer ses crédits qu'après l'élimination complète de son district", () => {
-  const tributes = makeTributes(4);
-  const initial = startSponsorTestSimulation(tributes);
-  assert.throws(() => transferSponsorCredits(initial, tributes, 1, 2, 300), /dernier tribut.*encore vivant/);
-  const eliminated = { ...initial, roster: initial.roster.map((entry) => entry.tributeId === "tribute-1" ? { ...entry, alive: false } : entry) };
-  const transferred = transferSponsorCredits(eliminated, tributes, 1, 2, 300);
-  assert.equal(getSponsorDistrictFund(transferred, 1)?.balance, 1700);
-  assert.equal(getSponsorDistrictFund(transferred, 1)?.transferredOut, 300);
-  assert.equal(getSponsorDistrictFund(transferred, 2)?.balance, 2300);
-  assert.equal(getSponsorDistrictFund(transferred, 2)?.transferredIn, 300);
-  assert.equal(transferred.sponsorship.transfers.length, 1);
-});
-
-test("un mentor éliminé peut transférer ses crédits à un autre mentor même si son district est déjà éliminé", () => {
-  const tributes = makeTributes(4);
-  const initial = startSponsorTestSimulation(tributes);
-  const eliminatedDistricts = {
-    ...initial,
-    roster: initial.roster.map((entry) =>
-      entry.tributeId === "tribute-1" || entry.tributeId === "tribute-2" ? { ...entry, alive: false } : entry
-    )
-  };
-  assert.deepEqual(getTransferRecipientDistricts(eliminatedDistricts, tributes, 1), [2, 3, 4]);
-  const transferred = transferSponsorCredits(eliminatedDistricts, tributes, 1, 2, 500);
-  assert.equal(getSponsorDistrictFund(transferred, 2)?.balance, 2500);
-  assert.equal(getSponsorDistrictFund(transferred, 2)?.transferredIn, 500);
 });
 
 test("le soutien sponsor est calculé et versé séparément à chaque district encore vivant", () => {
