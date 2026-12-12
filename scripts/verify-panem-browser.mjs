@@ -51,7 +51,7 @@ try {
       };
     });
     assert.equal(bootMetrics.lineCount, 6, "Les six lignes du démarrage doivent être présentes.");
-    assert.ok(parseFloat(bootMetrics.fontSize) >= 10,
+    assert.ok(parseFloat(bootMetrics.fontSize) >= 14,
       "Le texte du démarrage doit rester lisible dans le CRT (taille constatée : " + bootMetrics.fontSize + ").");
 
     await page.locator(".panem-computer-screen-overlay .crt-phase-title .crt-title-screen").waitFor({
