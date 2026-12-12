@@ -285,10 +285,10 @@ function MobileWorkspaceScene({
   const navGap = 5;
   const navX = 9;
   const navWidth = Math.max(44, (screenWidth - navX * 2 - navGap * 4) / 5);
-  const navY = 52;
-  const titleY = 102;
-  const copyY = 125;
-  const contentY = 150;
+  const navY = 48;
+  const titleY = 98;
+  const copyY = 120;
+  const contentY = 140;
   const buttonWidth = screenWidth - 24;
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
@@ -465,7 +465,7 @@ function MobileWorkspaceScene({
               width={buttonWidth} height={42} label={tribute.name || "TRIBUT SANS NOM"}
               compact variant="paper" onPress={() => onEditTribute(tribute)} />
           ))}
-          <CanvasButton x={10} y={contentY + 94} width={buttonWidth} height={42}
+          <CanvasButton x={10} y={contentY + 86} width={buttonWidth} height={42}
             label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
         </>
       )}
