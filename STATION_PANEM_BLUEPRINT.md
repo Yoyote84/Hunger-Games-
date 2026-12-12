@@ -1,15 +1,15 @@
-# Station Panem — architecture et inspirations
+# Panem PC — ordinateur personnel et extensions
 
-## Intention
+## Identité
 
-La Station Panem est le poste matériel du mentor, pas un tableau de bord générique. Le joueur reste le mentor de son district et prend les décisions qui lui appartiennent. Les systèmes affichent des informations cohérentes avec leur source et leur niveau de confidentialité.
+Panem est l'ordinateur personnel du propriétaire : son boîtier, son bureau local, ses préférences, son stockage et ses périphériques lui appartiennent. Il n'est pas la propriété du Capitole et ne doit pas être présenté comme un terminal gouvernemental. L'Expiation est une application installée sur cet ordinateur ; c'est cette application qui adopte l'identité visuelle du Capitole rétro 1970–1989. Le jeu reste réaliste et le joueur agit comme mentor de son district.
 
 ## Matériel présent dès l'ouverture
 
 Le matériel est monté et raccordé dès l'écran initial. Il ne se crée pas à la demande et ne surgit pas en animation.
 
-- **Tube cathodique central 4:3** : système Panem, interface de partie et contenu des modules sélectionnés.
-- **Bandeau de station** : alimentation, bus E-08, rack sponsors, état du système.
+- **Tube cathodique central 4:3** : bureau personnel Panem, lanceur d'applications et contenu de L'Expiation lorsque le programme est ouvert.
+- **Bandeau de l'ordinateur personnel** : alimentation, mémoire, extensions raccordées et état du système local.
 - **Console sponsors à huit voies** : huit canaux physiques toujours visibles ; sélection des colis, destinataires et transferts selon les règles de la partie.
 - **Rack E-08** : huit commandes physiques installées en permanence :
   1. Observation — uniquement les faits publiquement retransmis.
@@ -28,7 +28,7 @@ Les commandes E-08 sont utilisables dès le démarrage du poste. Sans édition a
 
 - Aucun menu volant, popover ou panneau qui semble apparaître dans les airs pour représenter du matériel.
 - Le matériel a un emplacement, un châssis, des témoins, un bus et une liaison visible.
-- Les modules sélectionnés affichent leur contenu dans le tube central.
+- Le bureau personnel affiche les applications et préférences locales. Lorsque L'Expiation est ouverte, ses modules de jeu affichent leur contenu dans le tube central.
 - Les commandes existantes du PC Panem restent en place.
 - LIN reste exclusivement une messagerie Global (multijoueur) et District ; aucun journal, fil d'actualité ou faux mentor ne doit être ajouté à LIN.
 - En multijoueur, les mentors sont les joueurs humains présents. Aucun faux participant ou mentor simulé.
