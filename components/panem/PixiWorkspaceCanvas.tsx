@@ -791,9 +791,21 @@ function WorkspaceScene({
 
               {activeTab === "rules" && (
                 <>
-                  <Panel x={18} y={104} width={contentWidth - 36} height={124} title="01 · LES MENTORS" lines={["Chaque joueur incarne un mentor et soutient les tributs de son district.", "Les décisions de mentor influencent la partie sans contrôler les gestes du tribut."]} />
-                  <Panel x={18} y={240} width={contentWidth - 36} height={124} title="02 · DÉROULEMENT" lines={["Bain de sang, journée, nuit, ravitaillement et finale.", "Les événements changent durablement la situation des participants."]} />
-                  <Panel x={18} y={376} width={contentWidth - 36} height={124} title="03 · VICTOIRE" lines={["L'édition s'achève lorsqu'un seul tribut reste vainqueur.", "La chronique et les résultats sont conservés dans les archives."]} />
+                  <Panel x={18} y={104} width={contentWidth - 36} height={92}
+                    title="01 · LE RÔLE DU MENTOR"
+                    lines={["Soutenir les tributs de son district, observer les transmissions et décider des soutiens possibles."]} />
+                  <Panel x={18} y={206} width={contentWidth - 36} height={92}
+                    title="02 · LES PHASES"
+                    lines={["Bain de sang, journée, nuit, ravitaillement et finale. Les blessures, relations et besoins évoluent dans le moteur."]} />
+                  <Panel x={18} y={308} width={contentWidth - 36} height={92}
+                    title="03 · LES INFORMATIONS"
+                    lines={["Le mentor ne voit que les faits publics, les observations et les transmissions réellement disponibles."]} />
+                  <CanvasButton x={18} y={412} width={(contentWidth - 46) / 3} height={44}
+                    label="DISTRICTS" compact variant="olive" onPress={() => onNavigate("district-guide")} />
+                  <CanvasButton x={28 + (contentWidth - 46) / 3} y={412} width={(contentWidth - 46) / 3} height={44}
+                    label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
+                  <CanvasButton x={38 + 2 * (contentWidth - 46) / 3} y={412} width={(contentWidth - 46) / 3} height={44}
+                    label="SPONSORS" compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
                 </>
               )}
 
