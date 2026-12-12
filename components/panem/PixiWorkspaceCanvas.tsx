@@ -558,7 +558,11 @@ function MobileWorkspaceScene({
           ...(mobileDistrictInfo?.[mobileDistrictSection].paragraphs ?? []),
           ...(mobileDistrictInfo?.[mobileDistrictSection].facts ?? [])
         ];
-  const showDescription = (notice || pageDescriptions[activeTab] || "Programme personnel · édition Panem.").slice(0, 64);
+  const mobileTitle = labels[activeTab].toUpperCase();
+  const mobileTitleFontSize = Math.max(10, Math.min(18, (screenWidth - 22) / Math.max(1, mobileTitle.length * 0.56)));
+  const descriptionFontSize = Math.max(8, Math.min(11, screenWidth * 0.0275));
+  const descriptionMaxChars = Math.max(12, Math.floor((screenWidth - 22) / (descriptionFontSize * 0.58)));
+  const showDescription = (notice || pageDescriptions[activeTab] || "Programme personnel · édition Panem.").slice(0, descriptionMaxChars);
 
   const mobileNav: Array<{ label: string; tab: WorkspaceTab; menu?: boolean }> = [
     { label: "JEUX", tab: "dashboard" },
@@ -610,16 +614,16 @@ function MobileWorkspaceScene({
         />
       ))}
       <pixiText
-        text={labels[activeTab].toUpperCase()}
+        text={mobileTitle}
         x={11}
         y={titleY}
-        style={{ fontFamily: "Georgia", fontSize: 18, fontWeight: "bold", fill: palette.paperLight }}
+        style={{ fontFamily: "Georgia", fontSize: mobileTitleFontSize, fontWeight: "bold", fill: palette.paperLight }}
       />
       <pixiText
         text={showDescription}
         x={11}
         y={copyY}
-        style={{ fontFamily: "Georgia", fontSize: 11, fill: 0xd4c7ad }}
+        style={{ fontFamily: "Georgia", fontSize: descriptionFontSize, fill: 0xd4c7ad }}
       />
 
       {activeTab === "home" && (
