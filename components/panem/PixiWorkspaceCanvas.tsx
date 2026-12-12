@@ -1189,7 +1189,7 @@ function WorkspaceScene({
               lines={["Ouvrez une application depuis le bureau. Vos éditions restent indépendantes des autres mentors."]}
             />
           </>
-        
+        ) : (
           <>
             {!mobile ? (
               <>
