@@ -31,9 +31,9 @@ export default function PanemMentorExpansion({ activeView, disabled, onSelect }:
     <aside className="panem-mentor-expansion" aria-label="Périphérique externe des huit modules du mentor">
       <header className="panem-mentor-expansion-header">
         <div className="panem-mentor-expansion-brand">
-          <span>CAPITOL · AUXILIARY SYSTEMS</span>
-          <strong>UNITÉ D’EXTENSION E-08</strong>
-          <small>MODULES EXTÉRIEURS POUR PC PANEM</small>
+          <span>CAPITOL · PANEM CONTROL BUS</span>
+          <strong>RACK MODULAIRE E-08</strong>
+          <small>PÉRIPHÉRIQUE PERMANENT · 8 VOIES</small>
         </div>
         <div className="panem-mentor-expansion-lamps" aria-label={disabled ? "Périphérique en veille" : "Périphérique alimenté"}>
           <span><i className={disabled ? "is-off" : "is-on"} />PWR</span>
@@ -43,7 +43,7 @@ export default function PanemMentorExpansion({ activeView, disabled, onSelect }:
 
       <div className="panem-mentor-expansion-section">
         <span>BUS AUXILIAIRE · PORT 08</span>
-        <strong>8 MODULES CONNECTÉS</strong>
+        <strong>8 MODULES INSTALLÉS · BUS RACCORDÉ</strong>
       </div>
 
       <nav className="panem-mentor-expansion-modules" aria-label="Sélecteurs physiques des modules externes">
@@ -71,8 +71,8 @@ export default function PanemMentorExpansion({ activeView, disabled, onSelect }:
       </nav>
 
       <footer className="panem-mentor-expansion-footer">
-        <span><i aria-hidden="true" /> LIAISON MULTIBUS</span>
-        <small>PORT EXT. 08 · PANEM</small>
+        <span><i aria-hidden="true" /> BUS MATÉRIEL · LIAISON FIXE</span>
+        <small>PORT E-08 · STATION PANEM</small>
       </footer>
       <span className="panem-mentor-expansion-vent" aria-hidden="true" />
     </aside>
