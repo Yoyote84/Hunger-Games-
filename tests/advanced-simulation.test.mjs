@@ -295,10 +295,11 @@ test("la bibliothèque narrative filtre ses variantes selon les besoins et les b
     relationshipTension: 0
   });
   assert.ok(recovered.length > 0);
-  assert.ok(recovered.every((variant) =>
-    !variant.text.includes("sans bouger") && !variant.text.includes("détourne le regard")
-  ), "une scène liée au désespoir ne doit pas être retenue quand le moral est bon");
+  assert.ok(recovered.every((variant) => !variant.text.includes("reste longtemps sans bouger")),
+    "la scène de désespoir doit être exclue quand le moral est bon");
   assert.ok(recovered.some((variant) => variant.text.includes("murmure quelques mots")));
+  assert.ok(recovered.some((variant) => variant.text.includes("détourne le regard")),
+    "le trait Réservé doit continuer à influencer la narration même avec un bon moral");
 });
 
 test("les événements personnalisés conservent leurs conditions physiques et leurs conséquences relationnelles", () => {
