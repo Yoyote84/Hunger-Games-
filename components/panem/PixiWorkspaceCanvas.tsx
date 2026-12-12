@@ -505,14 +505,21 @@ function MobileWorkspaceScene({
       )}
 
       {activeTab === "settings" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(70, screenHeight - contentY - 26)}
-          title="PRÉFÉRENCES"
-          detail={game.settings.automaticProgression ? "PROGRESSION AUTOMATIQUE" : "AVANCEMENT MANUEL"}
-          lines={[
-            "Événements : " + game.settings.eventIntervalSeconds + " secondes.",
-            "Météo dynamique : " + (game.settings.weather ? "activée" : "désactivée") + ".",
-            "Mode : " + gameMode.toUpperCase() + "."
-          ]} />
+        <>
+          <CanvasButton x={10} y={contentY} width={(buttonWidth - 8) / 2} height={44}
+            label={game.settings.automaticProgression ? "AUTO · OUI" : "AUTO · NON"}
+            compact variant="olive" onPress={onToggleAutomatic} />
+          <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY} width={(buttonWidth - 8) / 2} height={44}
+            label={game.settings.weather ? "MÉTÉO · OUI" : "MÉTÉO · NON"}
+            compact variant="paper" onPress={onToggleWeather} />
+          <CanvasButton x={10} y={contentY + 49} width={buttonWidth} height={44}
+            label={"INTERVALLE · " + game.settings.eventIntervalSeconds + " S"}
+            detail="Toucher pour changer la cadence."
+            compact variant="burgundy" onPress={onCycleEventInterval} />
+          <pixiText text={"MODE · " + gameMode.toUpperCase()}
+            x={12} y={contentY + 101}
+            style={{ fontFamily: "Courier New", fontSize: 11, fill: palette.paperLight }} />
+        </>
       )}
 
       {activeTab === "district-guide" && (
