@@ -145,10 +145,8 @@ excludes(page, [
   'activeTab === "sponsors-guide" && (',
   'activeTab === "foundation" && (',
   'activeTab === "districts" && (',
-  'activeTab === "simulation" && (',
   'activeTab === "creative" && (',
   'activeTab === "creative-records" && (',
-  'activeTab === "creative-arena" && (',
   'activeTab === "creative-simulation" && (',
   'activeTab === "memorial" && (',
   'activeTab === "settings" && (',
@@ -160,6 +158,15 @@ excludes(page, [
   "arena-live-studio"
 ], "Ancien rendu HTML des rubriques");
 
+includes(page, [
+  "PanemMentorExpansion",
+  "SponsorHardwarePreparationRail",
+  "PanemTerminalShell"
+], "Montage des extensions physiques du PC personnel");
+includes(monitor, [
+  "PanemGameMonitor",
+  "panem-game-monitor"
+], "Moniteur mentor");
 includes(page, [
   "onSelectDistrict={setSelectedDistrict}",
   "onOpenProgram={openHungerGamesProgram}"
@@ -203,8 +210,6 @@ includes(shell, [
   "panem-computer-base",
   "panem-computer-controls",
   "panem-power-switch-track",
-  "panem-mentor-expansion",
-  "panem-sponsor-hardware-rail",
   "ORDINATEUR PERSONNEL",
   "SYSTÈME LOCAL",
   "PROPRIÉTÉ PERSONNELLE"
