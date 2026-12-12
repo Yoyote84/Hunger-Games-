@@ -115,10 +115,10 @@ try {
       path: artifactDir + "/panem-geometry-" + scenario.name + ".png",
       fullPage: false
     });
-    assert.ok(Math.abs(ratio - (4 / 3)) < 0.07,
-      "La vitre PC doit respecter le ratio 4:3 (ratio constaté : " + ratio.toFixed(3) + ").");
-    assert.ok(Math.abs(screenRatio - ratio) < 0.04,
-      "La surface du titre doit épouser le ratio de la vitre (vitre " + ratio.toFixed(3) + ", titre " + screenRatio.toFixed(3) + ").");
+    assert.ok(Math.abs(ratio - (4 / 3)) < 0.01,
+      "La vitre active PC doit respecter le vrai ratio 4:3 (ratio constaté : " + ratio.toFixed(4) + ").");
+    assert.ok(Math.abs(screenRatio - (4 / 3)) < 0.02,
+      "La surface du titre doit elle aussi être en 4:3 (ratio constaté : " + screenRatio.toFixed(4) + ").");
 
     const videoMetrics = await titleVideo.evaluate(element => ({
       objectFit: getComputedStyle(element).objectFit,
