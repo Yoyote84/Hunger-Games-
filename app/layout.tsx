@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./interfaces/panem-hardware.css";
-import "./interfaces/capitol-game-ui.css";
+import "./interfaces/panem-peripheral-ui.css";
 import "./interfaces/pixi-game-overlays.css";
 
 export const metadata: Metadata = {
