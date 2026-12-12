@@ -535,10 +535,14 @@ function MobileWorkspaceScene({
             title="DOSSIERS PERSONNELS"
             detail={mobileDistrictRecords.length + " fiche(s) enregistrée(s)"} />
           {mobileDistrictRecord ? (
-            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
-              label={mobileDistrictRecord.name || "TRIBUT SANS NOM"}
-              detail={"DISTRICT " + String(mobileDistrictRecord.district).padStart(2, "0")}
-              compact variant="paper" onPress={() => onEditTribute(mobileDistrictRecord)} />
+            <>
+              <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
+                label={"    " + (mobileDistrictRecord.name || "TRIBUT SANS NOM")}
+                detail={"    DISTRICT " + String(mobileDistrictRecord.district).padStart(2, "0")}
+                compact variant="paper" onPress={() => onEditTribute(mobileDistrictRecord)} />
+              <TributePortrait source={mobileDistrictRecord.portrait} name={mobileDistrictRecord.name}
+                x={12} y={contentY + 49} size={40} />
+            </>
           ) : (
             <Panel x={10} y={contentY + 47} width={buttonWidth} height={44}
               title="REGISTRE VIDE" detail="Aucune fiche enregistrée." />
@@ -595,10 +599,14 @@ function MobileWorkspaceScene({
           <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
           {mobileCreativeRecord ? (
-            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
-              label={mobileCreativeRecord.name || "TRIBUT SANS NOM"}
-              detail={"DISTRICT " + String(mobileCreativeRecord.district).padStart(2, "0")}
-              compact variant="paper" onPress={() => onEditTribute(mobileCreativeRecord)} />
+            <>
+              <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
+                label={"    " + (mobileCreativeRecord.name || "TRIBUT SANS NOM")}
+                detail={"    DISTRICT " + String(mobileCreativeRecord.district).padStart(2, "0")}
+                compact variant="paper" onPress={() => onEditTribute(mobileCreativeRecord)} />
+              <TributePortrait source={mobileCreativeRecord.portrait} name={mobileCreativeRecord.name}
+                x={12} y={contentY + 49} size={40} />
+            </>
           ) : (
             <Panel x={10} y={contentY + 47} width={buttonWidth} height={44}
               title="AUCUNE FICHE" detail="Créez un personnage dans l'atelier." />
@@ -1048,14 +1056,22 @@ function WorkspaceScene({
               {activeTab === "districts" && (
                 <>
                   {visibleDistrictRecords.map((tribute, index) => (
-                    <CanvasButton
-                      key={tribute.id}
-                      x={18} y={104 + index * 66} width={contentWidth - 36} height={58}
-                      label={tribute.name || "TRIBUT SANS NOM"}
-                      detail={"DISTRICT " + String(tribute.district).padStart(2, "0") + " · " + tribute.age + " ANS"}
-                      variant="paper"
-                      onPress={() => onEditTribute(tribute)}
-                    />
+                    <pixiContainer key={tribute.id}>
+                      <CanvasButton
+                        x={18} y={104 + index * 66} width={contentWidth - 36} height={58}
+                        label={"      " + (tribute.name || "TRIBUT SANS NOM")}
+                        detail={"      DISTRICT " + String(tribute.district).padStart(2, "0") + " · " + tribute.age + " ANS"}
+                        variant="paper"
+                        onPress={() => onEditTribute(tribute)}
+                      />
+                      <TributePortrait
+                        source={tribute.portrait}
+                        name={tribute.name}
+                        x={22}
+                        y={108 + index * 66}
+                        size={50}
+                      />
+                    </pixiContainer>
                   ))}
                   {districtRecords.length === 0 && (
                     <Panel x={18} y={122} width={contentWidth - 36} height={150} title="REGISTRE VIDE" detail="Aucun personnage n'est encore enregistré." />
