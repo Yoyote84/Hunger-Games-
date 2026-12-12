@@ -581,16 +581,20 @@ function MobileWorkspaceScene({
                 <Panel x={10} y={contentY + 43} width={buttonWidth} height={48}
                   title={"J" + mobileArchiveEvent.day + " · " + mobileArchiveEvent.title}
                   detail={"FAIT " + (mobileArchiveEventIndex + 1) + "/" + mobileArchiveEvents.length}
-                  lines={[mobileArchiveEvent.text]} />
+                  lines={[mobileArchiveEvent.text.slice(0, 60), ...(mobileArchiveEvent.consequences ?? []).slice(0, 1)]} />
               ) : (
                 <Panel x={10} y={contentY + 43} width={buttonWidth} height={48}
                   title="CHRONIQUE VIDE" detail="Aucun événement conservé." />
               )}
-              <CanvasButton x={10} y={contentY + 96} width={48} height={34} label="‹" compact variant="paper"
-                onPress={() => setMobileArchiveEventIndex((index) => index <= 0 ? Math.max(0, mobileArchiveEvents.length - 1) : index - 1)} />
-              <CanvasButton x={66} y={contentY + 96} width={48} height={34} label="›" compact variant="paper"
-                onPress={() => setMobileArchiveEventIndex((index) => (index + 1) % Math.max(1, mobileArchiveEvents.length))} />
-              <CanvasButton x={122} y={contentY + 96} width={Math.max(120, screenWidth - 134)} height={34}
+              {mobileArchiveEvents.length > 1 && (
+                <>
+                  <CanvasButton x={10} y={screenHeight - 37} width={48} height={30} label="‹" compact variant="paper"
+                    onPress={() => setMobileArchiveEventIndex((index) => index <= 0 ? mobileArchiveEvents.length - 1 : index - 1)} />
+                  <CanvasButton x={66} y={screenHeight - 37} width={48} height={30} label="›" compact variant="paper"
+                    onPress={() => setMobileArchiveEventIndex((index) => (index + 1) % mobileArchiveEvents.length)} />
+                </>
+              )}
+              <CanvasButton x={122} y={screenHeight - 37} width={Math.max(120, screenWidth - 134)} height={30}
                 label="RETOUR AUX ÉDITIONS" compact variant="burgundy"
                 onPress={() => { setMobileArchiveDetailOpen(false); setMobileArchiveEventIndex(0); }} />
             </>
@@ -603,19 +607,20 @@ function MobileWorkspaceScene({
                 <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={52}
                   label={mobileArchiveRecord.simulation.arena.arenaName || "ÉDITION ARCHIVÉE"}
                   detail={"JOUR " + mobileArchiveRecord.simulation.day + " · VAINQUEUR · " + mobileArchiveWinner}
-                  compact variant="paper" onPress={() => { setMobileArchiveDetailOpen(true); setMobileArchiveEventIndex(0); }} />
+                  compact variant="paper"
+                  onPress={() => { setMobileArchiveDetailOpen(true); setMobileArchiveEventIndex(0); }} />
               ) : (
                 <Panel x={10} y={contentY + 48} width={buttonWidth} height={52}
                   title="AUCUNE ÉDITION ARCHIVÉE" detail="Les éditions terminées apparaîtront ici." />
               )}
               {mobileArchives.length > 1 && (
                 <>
-                  <CanvasButton x={10} y={contentY + 107} width={48} height={38} label="‹" compact variant="paper"
+                  <CanvasButton x={10} y={screenHeight - 37} width={48} height={30} label="‹" compact variant="paper"
                     onPress={() => setMobileArchiveIndex((index) => index <= 0 ? mobileArchives.length - 1 : index - 1)} />
-                  <CanvasButton x={66} y={contentY + 107} width={48} height={38} label="›" compact variant="paper"
+                  <CanvasButton x={66} y={screenHeight - 37} width={48} height={30} label="›" compact variant="paper"
                     onPress={() => setMobileArchiveIndex((index) => (index + 1) % mobileArchives.length)} />
                   <pixiText text={(mobileArchiveIndex + 1) + " / " + mobileArchives.length}
-                    x={126} y={contentY + 120} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.paperLight }} />
+                    x={126} y={screenHeight - 27} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.paperLight }} />
                 </>
               )}
             </>
@@ -719,7 +724,7 @@ function MobileWorkspaceScene({
 
       {mobileMenuOpen && (
         <>
-          <Panel x={8} y={88} width={screenWidth - 16} height={screenHeight - 98}
+          <Panel x={8} y={84} width={screenWidth - 16} height={screenHeight - 94}
             title="MENU DU PANEM PC"
             detail={"APPLICATIONS · PAGE " + (mobileMenuPage + 1) + "/" + mobileMenuPageCount}
             tone="paper" />
@@ -727,10 +732,11 @@ function MobileWorkspaceScene({
             const column = index % 2;
             const row = Math.floor(index / 2);
             const cellWidth = (screenWidth - 38) / 2;
+            const compactMenu = screenHeight < 250;
             return (
               <CanvasButton key={item.tab}
-                x={12 + column * (cellWidth + 6)} y={124 + row * 50}
-                width={cellWidth} height={44}
+                x={12 + column * (cellWidth + 6)} y={(compactMenu ? 120 : 124) + row * (compactMenu ? 29 : 50)}
+                width={cellWidth} height={compactMenu ? 26 : 44}
                 label={item.label} compact
                 variant={activeTab === item.tab ? "burgundy" : "olive"}
                 onPress={() => {
@@ -742,11 +748,11 @@ function MobileWorkspaceScene({
           })}
           {mobileMenuPageCount > 1 && (
             <>
-              <CanvasButton x={12} y={screenHeight - 39} width={(screenWidth - 30) / 2} height={28}
-                label="PAGE PRÉCÉDENTE" compact variant="paper"
+              <CanvasButton x={12} y={screenHeight - (screenHeight < 250 ? 27 : 39)} width={(screenWidth - 30) / 2}
+                height={screenHeight < 250 ? 22 : 28} label="PAGE −" compact variant="paper"
                 onPress={() => setMobileMenuPage((page) => page <= 0 ? mobileMenuPageCount - 1 : page - 1)} />
-              <CanvasButton x={18 + (screenWidth - 30) / 2} y={screenHeight - 39} width={(screenWidth - 30) / 2} height={28}
-                label="PAGE SUIVANTE" compact variant="paper"
+              <CanvasButton x={18 + (screenWidth - 30) / 2} y={screenHeight - (screenHeight < 250 ? 27 : 39)} width={(screenWidth - 30) / 2}
+                height={screenHeight < 250 ? 22 : 28} label="PAGE +" compact variant="paper"
                 onPress={() => setMobileMenuPage((page) => (page + 1) % mobileMenuPageCount)} />
             </>
           )}
