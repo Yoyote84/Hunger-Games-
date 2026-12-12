@@ -1,0 +1,92 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
+import type { GameMode, GameState, Tribute } from "@/lib/model";
+
+type WorkspaceTab =
+  | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
+  | "sponsors-guide" | "foundation" | "districts" | "tributes"
+  | "simulation" | "multiplayer" | "creative" | "creative-records"
+  | "creative-arena" | "creative-simulation" | "memorial" | "settings";
+
+type Props = {
+  edition: "pc" | "mobile";
+  activeTab: WorkspaceTab;
+  game: GameState;
+  gameMode: GameMode;
+  selectedDistrict: number;
+  mentorDistrict: number | null;
+  notice: string;
+  paused: boolean;
+  canControlSimulation: boolean;
+  overlay?: ReactNode;
+  onNavigate: (tab: WorkspaceTab) => void;
+  onBack: () => void;
+  onOpenProgram: () => void;
+  onSwitchMode: (mode: GameMode, destination?: WorkspaceTab) => void;
+  onOpenArena: () => void;
+  onCreateTribute: (district: number) => void;
+  onAddCreativeTribute: (district: number) => void;
+  onEditTribute: (tribute: Tribute) => void;
+  onAdvance: () => void;
+  onTogglePause: () => void;
+  onResetCreative: () => void;
+};
+
+const PixiWorkspaceCanvas = dynamic(() => import("./PixiWorkspaceCanvas"), {
+  ssr: false,
+  loading: () => (
+    <div style={{
+      width: "100%",
+      height: "100%",
+      minHeight: 240,
+      display: "grid",
+      placeItems: "center",
+      color: "#e6dcc2",
+      background: "#20291f",
+      fontFamily: "Georgia, serif"
+    }}>
+      Préparation de l'interface…
+    </div>
+  )
+});
+
+export default function PanemPixiWorkspace({ overlay, ...props }: Props) {
+  return (
+    <section
+      aria-label="Interface de L'Expiation"
+      data-interface-engine="pixijs"
+      data-interface-edition={props.edition}
+      style={{
+        position: "relative",
+        display: "block",
+        width: "100%",
+        height: "100%",
+        minHeight: "100%",
+        overflow: "hidden",
+        background: "#20291f"
+      }}
+    >
+      <PixiWorkspaceCanvas {...props} />
+      {overlay ? (
+        <div
+          className="panem-pixi-react-overlay"
+          style={{
+            position: "absolute",
+            inset: 12,
+            zIndex: 5,
+            display: "grid",
+            alignContent: "start",
+            overflow: "auto",
+            background: "#e6dcc2",
+            border: "2px solid #a88e5d",
+            boxShadow: "0 8px 26px rgba(0,0,0,.4)"
+          }}
+        >
+          {overlay}
+        </div>
+      ) : null}
+    </section>
+  );
+}
