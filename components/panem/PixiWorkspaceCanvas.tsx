@@ -1172,10 +1172,14 @@ function WorkspaceScene({
                 <>
                   <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
                   {game.memorial.slice(-4).reverse().map((record, index) => (
-                    <Panel key={record.id} x={18} y={222 + index * 70} width={contentWidth - 36} height={60}
-                      title={record.tribute.name}
-                      detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day}
-                    />
+                    <pixiContainer key={record.id}>
+                      <Panel x={18} y={222 + index * 70} width={contentWidth - 36} height={60}
+                        title={"      " + record.tribute.name}
+                        detail={"      DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day}
+                      />
+                      <TributePortrait source={record.tribute.portrait} name={record.tribute.name}
+                        x={22} y={226 + index * 70} size={52} />
+                    </pixiContainer>
                   ))}
                 </>
               )}
@@ -1263,9 +1267,14 @@ function WorkspaceScene({
                   <Panel x={18} y={104} width={contentWidth - 36} height={76}
                     title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
                   {visibleCreativeRecords.map((tribute, index) => (
-                    <CanvasButton key={tribute.id} x={18} y={188 + index * 62} width={contentWidth - 36} height={54}
-                      label={tribute.name || "TRIBUT SANS NOM"} detail={"DISTRICT " + String(tribute.district).padStart(2, "0")}
-                      compact variant="paper" onPress={() => onEditTribute(tribute)} />
+                    <pixiContainer key={tribute.id}>
+                      <CanvasButton x={18} y={188 + index * 62} width={contentWidth - 36} height={54}
+                        label={"      " + (tribute.name || "TRIBUT SANS NOM")}
+                        detail={"      DISTRICT " + String(tribute.district).padStart(2, "0")}
+                        compact variant="paper" onPress={() => onEditTribute(tribute)} />
+                      <TributePortrait source={tribute.portrait} name={tribute.name}
+                        x={22} y={190 + index * 62} size={48} />
+                    </pixiContainer>
                   ))}
                   {game.creativeTributes.length > 4 && (
                     <>
