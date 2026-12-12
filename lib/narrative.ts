@@ -13,7 +13,8 @@ import type {
   StatKey,
   Tribute,
   CustomEventConditions,
-  CustomSimulationEvent
+  CustomSimulationEvent,
+  MentorStrategyId
 } from "./model.ts";
 import { advanceArenaWeather, generateArena } from "./arena.ts";
 import { mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
@@ -288,6 +289,39 @@ function actorCandidates(definition: EventDefinition, state: SimulationState, li
     return living.filter((entry) => living.some((other) => other.tributeId !== entry.tributeId && other.condition === "indemne"));
   }
   return [...living];
+}
+
+/**
+ * Modulateur déterministe de comportement : une doctrine infléchit les probabilités,
+ * mais ne donne jamais d'ordre précis et ne garantit aucun résultat.
+ */
+export function getMentorStrategyAffinity(
+  strategy: MentorStrategyId | undefined,
+  definitionId: string,
+  effect: EventEffect | SimulationOutcome
+): number {
+  if (!strategy || strategy === "equilibree") return 1;
+  const id = definitionId.toLocaleLowerCase("fr");
+  const contains = (...tokens: string[]) => tokens.some((token) => id.includes(token));
+  const discreet = contains("hide", "escape", "shelter", "watch", "tracks", "decoy");
+  const survival = discreet || effect === "soin" || contains("recovery", "first_aid", "rescue", "forage", "find_water", "find_food", "resource");
+  const resource = effect === "ressource" || contains("loot", "forage", "cache", "resource", "supply", "find_water", "find_food");
+  const social = effect === "alliance" || contains("pact", "shared_fire", "family_memory", "confession", "watch_rescue", "morale_pact");
+  const aggressive = effect === "elimination" || contains("duel", "clash", "ambush", "attack", "betrayal", "rival");
+  switch (strategy) {
+    case "prudente":
+      return aggressive ? 0.78 : survival ? 1.22 : 1;
+    case "discrete":
+      return aggressive ? 0.82 : discreet ? 1.25 : 1;
+    case "diplomate":
+      return aggressive ? 0.76 : social ? 1.28 : 1;
+    case "opportuniste":
+      return resource ? 1.28 : aggressive ? 0.94 : 1;
+    case "offensive":
+      return aggressive ? 1.22 : survival ? 0.86 : 1;
+    default:
+      return 1;
+  }
 }
 
 function matchesCustomConditions(
@@ -572,7 +606,8 @@ export function startSimulation(
     winnerTributeId: null,
     randomSeed: seed,
     randomCursor: stream?.cursor ?? 0,
-    customEvents: normalizeCustomEvents(options.customEvents)
+    customEvents: normalizeCustomEvents(options.customEvents),
+    mentorStrategies: {}
   };
 }
 
@@ -593,6 +628,14 @@ export function advanceSimulation(
 
   const definitions = [...EVENT_LIBRARY, ...(current.customEvents ?? []).map(customEventDefinition)];
   const candidates = definitions.filter((definition) => isEventAvailable(definition, current, living, tributes));
+  const actorsByDefinition = new Map(candidates.map((definition) => {
+    const actors = actorCandidates(definition, current, living, tributes).filter((entry) => {
+      if (!definition.conditions) return true;
+      const person = tributes.find((item) => item.id === entry.tributeId);
+      return person ? matchesCustomConditions(definition.conditions, current, entry, person, living) : false;
+    });
+    return [definition.id, actors] as const;
+  }));
   const recentEventIds = new Set(current.events.slice(-3).map((event) => event.definitionId));
   const selected = weightedPick(candidates, rng, (definition) => {
     let weight = definition.weight;
@@ -601,18 +644,32 @@ export function advanceSimulation(
     if (definition.effect === "elimination" && living.length <= 4) weight *= 1.65;
     if (definition.effect === "catastrophe") weight *= current.day >= 3 ? 1.45 : 0.65;
     if (definition.effect === "alliance" && living.length <= 5) weight *= 0.55;
+
+    // La doctrine du district participe au choix du comportement, pas seulement au choix de l'acteur.
+    // Les autres mentors conservent leur propre doctrine ; les districts sans réglage restent équilibrés.
+    const potentialActors = actorsByDefinition.get(definition.id) ?? [];
+    if (potentialActors.length > 0) {
+      const averageMentorAffinity = potentialActors.reduce((sum, entry) => {
+        const person = tributes.find((item) => item.id === entry.tributeId);
+        return sum + getMentorStrategyAffinity(
+          person ? current.mentorStrategies?.[String(person.district)] : undefined,
+          definition.id,
+          definition.effect
+        );
+      }, 0) / potentialActors.length;
+      weight *= averageMentorAffinity;
+    }
     return weight;
   });
-  const actors = actorCandidates(selected, current, living, tributes).filter((entry) => {
-    if (!selected.conditions) return true;
-    const person = tributes.find((item) => item.id === entry.tributeId);
-    return person ? matchesCustomConditions(selected.conditions, current, entry, person, living) : false;
-  });
+  const actors = actorsByDefinition.get(selected.id) ?? actorCandidates(selected, current, living, tributes);
   const actor = weightedPick(actors, rng, (entry) => {
-    if (!selected.actorStat) return 1;
-    const person = tributes.find((item) => item.id === entry.tributeId) ?? current.participantTributes[0];
-    return Math.min(10, getEffectiveStat(person, entry, selected.actorStat) +
-      getEquippedSponsorStatBonus(entry, selected.actorStat)) + 1;
+    const person = tributes.find((item) => item.id === entry.tributeId);
+    const aptitudeWeight = selected.actorStat && person
+      ? Math.min(10, getEffectiveStat(person, entry, selected.actorStat) +
+          getEquippedSponsorStatBonus(entry, selected.actorStat)) + 1
+      : 1;
+    const strategy = person ? current.mentorStrategies?.[String(person.district)] : undefined;
+    return aptitudeWeight * getMentorStrategyAffinity(strategy, selected.id, selected.effect);
   });
   const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, rng)

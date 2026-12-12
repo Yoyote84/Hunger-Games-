@@ -25,6 +25,7 @@ const sponsorHardware = readFileSync("components/panem/SponsorHardwareConsole.ts
 const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css", "utf8");
 const arenaCss = readFileSync("app/interfaces/arena.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
+const commandModules = readFileSync("components/panem/PanemCommandModules.tsx", "utf8");
 const arenaBroadcastSource = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
 const narrative = readFileSync("lib/narrative.ts", "utf8");
 const multiplayerChatMigration = readFileSync("supabase/migrations/20261211143948_multiplayer_human_chat.sql", "utf8");
@@ -42,11 +43,33 @@ const gameMonitorChecks = [
   [!arenaCss.includes("arena-tactical-") && !sponsorHardwareStyles.includes("panem-live-map") && !sponsorHardwareStyles.includes("panem-game-map-marker"), "Aucun habillage CSS de carte ou de marqueurs de tributs ne doit subsister."],
   [sponsorHardwareStyles.includes("grid-template-rows: 44px minmax(0, 1fr)") && sponsorHardwareStyles.includes("min-height: 40px"), "Le bouton de fermeture LIN doit rester accessible au toucher."],
   [gameMonitor.includes("PanemMonitorStandby") && gameMonitor.includes("MONITEUR DE L’ARÈNE"), "Le moniteur doit afficher une veille Panem lorsqu'aucune partie n'est active."],
-  [gameMonitor.includes("GLOBAL") && gameMonitor.includes("DISTRICT") && gameMonitor.includes("panem-lin-tabs") && !gameMonitor.includes("JOURNAL"), "LIN doit proposer exclusivement les salons Global et District."],
+  [gameMonitor.includes("GLOBAL") && gameMonitor.includes("DISTRICT") && gameMonitor.includes("panem-lin-tabs") && !gameMonitor.slice(gameMonitor.indexOf("function LiveArenaView"), gameMonitor.indexOf("function TributeDistrictView")).includes("JOURNAL"), "LIN doit proposer exclusivement les salons Global et District ; le journal reste un module séparé."],
   [multiplayerChatMigration.includes("hg_room_messages_mentor_read") && multiplayerChatMigration.includes("hg_room_messages_mentor_insert") && multiplayerChatMigration.includes("send_hg_room_message") && multiplayerChatMigration.includes("simulation_id") && gameMonitor.includes("p_simulation_id: simulationId") && gameMonitor.includes('table: "hg_room_messages"'), "Les salons humains doivent être persistants et protégés par le district de mentor."],
   [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout") && mobileStyles.includes("@media (orientation: landscape)") && page.includes("MODE PORTRAIT UNIQUEMENT"), "La façade Android doit rester tactile en portrait et bloquer l'interface en paysage."]
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
+
+const mentorModuleLabels = ["OBSERVATION", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉN.", "JOURNAL", "ARCH."];
+if (!terminalShell.includes("8 MODULES") ||
+    mentorModuleLabels.some(label => !terminalShell.includes('label: "' + label + '"')) ||
+    !gameMonitor.includes('view === "observation"') ||
+    !gameMonitor.includes('view === "strategy"') ||
+    !commandModules.includes("PanemMentorObservation") ||
+    !commandModules.includes("PanemMentorHealth") ||
+    !commandModules.includes("PanemMentorEquipment") ||
+    !commandModules.includes("PanemMentorArena") ||
+    !commandModules.includes("PanemMentorEvents") ||
+    !commandModules.includes("PanemMentorJournal") ||
+    !commandModules.includes("PanemMentorArchive") ||
+    terminalShell.includes('label: "SAC"') ||
+    terminalShell.includes('label: "ORDRE"')) {
+  errors.push("L'extension Panem doit proposer huit modules de mentor, dont OBSERVATION et STRATÉGIE, sans SAC ni ORDRE.");
+}
+if (commandModules.includes("entry.inventory") || commandModules.includes("entry.needs") ||
+    commandModules.includes("entry.wounds") || commandModules.includes("entry.equipment")) {
+  errors.push("Les modules du mentor ne doivent pas exposer l'inventaire, les besoins ou l'équipement privé du tribut.");
+}
+
 
 const screens = [
   { id: "foundation", name: "Archives nationales", wrapper: "archive-station", marker: ".archive-film-reel", file: "app/interfaces/archives.css" },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { startSimulation, advanceSimulation } from "../lib/narrative.ts";
+import { startSimulation, advanceSimulation, getMentorStrategyAffinity } from "../lib/narrative.ts";
 import { mulberry32 } from "../lib/random.ts";
 import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds } from "../lib/tribute-state.ts";
 import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
@@ -18,6 +18,28 @@ function makeTributes() {
       stats: { force: 4, agilite: 8, intelligence: 8, survie: 7, charisme: 6, discretion: 8 }, traits: ["Discrète", "Ingénieuse"], relations: [] }
   ];
 }
+
+test("les doctrines de mentor infléchissent les probabilités sans imposer une action", () => {
+  assert.equal(getMentorStrategyAffinity("equilibree", "day_clash", "elimination"), 1);
+  assert.ok(getMentorStrategyAffinity("offensive", "day_clash", "elimination") > 1);
+  assert.ok(getMentorStrategyAffinity("prudente", "day_clash", "elimination") < 1);
+  assert.ok(getMentorStrategyAffinity("diplomate", "day_pact", "alliance") > 1);
+  assert.ok(getMentorStrategyAffinity("discrete", "night_hide", "neutre") > 1);
+  assert.ok(getMentorStrategyAffinity("opportuniste", "day_forage", "neutre") > 1);
+  assert.ok(getMentorStrategyAffinity("opportuniste", "custom_water_event", "ressource") > 1);
+  assert.ok(getMentorStrategyAffinity("prudente", "custom_medical_event", "soin") > 1);
+});
+
+test("la doctrine stratégique de chaque district survit à la sauvegarde", () => {
+  const tributes = makeTributes();
+  const started = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 782
+  });
+  const saved = { ...started, mentorStrategies: { "1": "prudente", "2": "diplomate" } };
+  const restored = parseGame({ ...createInitialGame(), tributes, simulation: saved }).simulation;
+  assert.equal(restored.mentorStrategies["1"], "prudente");
+  assert.equal(restored.mentorStrategies["2"], "diplomate");
+});
 
 test("le générateur aléatoire reprend exactement la séquence après restauration du curseur", () => {
   const full = mulberry32(0x5eed);

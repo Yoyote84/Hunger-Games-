@@ -43,7 +43,8 @@ import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
-import type { MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
+import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
+import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import type { SponsorPresentationState } from "@/lib/model";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
@@ -313,7 +314,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [creativeAutoPaused, setCreativeAutoPaused] = useState(false);
-  const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | null>(null);
+  const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive" | null>(null);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
@@ -1853,6 +1854,98 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     });
   }
 
+  async function processMentorStrategyRequest(request: MentorStrategyRequest) {
+    if (!multiplayerSession || multiplayerSession.role !== "organisateur") return;
+    let status: "accepte" | "refuse" = "accepte";
+    let result = "Doctrine du district mise à jour.";
+    try {
+      const current = gameRef.current;
+      const simulation = current.simulation;
+      const validStrategies: MentorStrategyId[] = ["equilibree", "prudente", "discrete", "diplomate", "opportuniste", "offensive"];
+      if (!simulation || simulation.status !== "running") throw new Error("Aucune simulation multijoueur active.");
+      if (!validStrategies.includes(request.strategy)) throw new Error("Doctrine stratégique inconnue.");
+      if (!Number.isInteger(request.district) || request.district < 1 || request.district > 12) throw new Error("District de mentor invalide.");
+      const nextSimulation = {
+        ...simulation,
+        mentorStrategies: {
+          ...(simulation.mentorStrategies ?? {}),
+          [String(request.district)]: request.strategy
+        }
+      };
+      const nextGame = { ...current, simulation: nextSimulation };
+      gameRef.current = nextGame;
+      setGame(nextGame);
+      const label = {
+        equilibree: "polyvalente", prudente: "prudente", discrete: "discrète",
+        diplomate: "diplomate", opportuniste: "opportuniste", offensive: "offensive"
+      }[request.strategy];
+      result = "Doctrine " + label + " activée pour le District " + String(request.district).padStart(2, "0") + ". Les tributs gardent leur autonomie.";
+    } catch (error) {
+      status = "refuse";
+      result = error instanceof Error ? error.message : "La doctrine n'a pas pu être appliquée.";
+    }
+    const { error } = await multiplayerSession.client.rpc("resolve_hg_mentor_strategy_request", {
+      p_request_id: request.id, p_status: status, p_result: result
+    });
+    if (error) {
+      setNotice("La stratégie a été traitée localement, mais sa confirmation multijoueur a échoué. " + error.message);
+      return;
+    }
+    setNotice(result);
+  }
+
+  function queueMentorStrategyRequest(request: MentorStrategyRequest) {
+    sponsorQueue.current = sponsorQueue.current.then(() => processMentorStrategyRequest(request)).catch((error) => {
+      setNotice(error instanceof Error ? error.message : "Erreur lors du traitement de la doctrine du mentor.");
+    });
+  }
+
+  async function changeMentorStrategy(strategy: MentorStrategyId) {
+    const current = gameRef.current;
+    const activeSimulation = activeTab === "creative-simulation"
+      ? current.creativeSimulation
+      : activeTab === "simulation" ? current.simulation : null;
+    if (!activeSimulation || activeSimulation.status !== "running") {
+      setNotice("La doctrine ne peut être modifiée que pendant une simulation active.");
+      return;
+    }
+    const district = multiplayerSession?.mentorDistrict ?? mentorDistrict ?? activeSimulation.mentorDistrict ??
+      (activeSimulation.origin === "solo"
+        ? activeSimulation.participantTributes.find((tribute) => activeSimulation.memorialEligibleTributeIds.includes(tribute.id))?.district
+          ?? activeSimulation.participantTributes[0]?.district ?? null
+        : null);
+    if (district === null) {
+      setNotice("Le district du mentor n'est pas encore identifié.");
+      return;
+    }
+    if (activeSimulation.origin === "multijoueur") {
+      if (!multiplayerSession || multiplayerSession.role === "spectateur") {
+        setNotice("Seuls les mentors joueurs peuvent modifier la doctrine de leur district.");
+        return;
+      }
+      const { error } = await multiplayerSession.client.rpc("request_hg_mentor_strategy", {
+        p_room_id: multiplayerSession.roomId,
+        p_strategy: strategy
+      });
+      if (error) {
+        setNotice(error.message || "La demande de changement stratégique a échoué.");
+        return;
+      }
+      setNotice("Doctrine proposée à la régie. Elle sera appliquée au prochain état partagé ; tes tributs restent autonomes.");
+      return;
+    }
+    const nextSimulation = {
+      ...activeSimulation,
+      mentorStrategies: { ...(activeSimulation.mentorStrategies ?? {}), [String(district)]: strategy }
+    };
+    const nextGame = activeTab === "creative-simulation"
+      ? { ...current, creativeSimulation: nextSimulation }
+      : { ...current, simulation: nextSimulation };
+    gameRef.current = nextGame;
+    setGame(nextGame);
+    setNotice("Doctrine mise à jour pour le District " + String(district).padStart(2, "0") + ". Les tributs conservent leurs décisions autonomes.");
+  }
+
   function advanceGame(scheduledAt?: Date) {
     if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
     if (!game.simulation || game.simulation.status !== "running") return;
@@ -2137,6 +2230,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         simulation={gameMonitorAvailable ? gameMonitorSimulation : null}
         mentorDistrict={gameMonitorDistrict}
         multiplayerSession={multiplayerSession}
+        canChangeStrategy={!multiplayerSession || multiplayerSession.role !== "spectateur"}
+        onStrategyChange={changeMentorStrategy}
+        archives={game.completedEditions ?? []}
         onClose={() => setGameMonitorView(null)}
       />
     )
@@ -2374,6 +2470,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           onSessionChange={handleMultiplayerSessionChange}
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
+          onMentorStrategyRequest={queueMentorStrategyRequest}
           onDistrictWallet={setMultiplayerDistrictWallet}
           onSponsorsPrepared={setMultiplayerSponsorsPrepared}
           onPlayerTribute={(tribute) => {
