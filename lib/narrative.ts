@@ -263,7 +263,7 @@ function matchesRelationshipCondition(
   return bond.trust <= -20 || bond.tension >= 65;
 }
 
-function applyRelationshipEffect(
+export function applyRelationshipEffect(
   state: SimulationState,
   firstId: string,
   secondId: string,
