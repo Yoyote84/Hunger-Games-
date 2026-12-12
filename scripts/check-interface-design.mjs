@@ -23,6 +23,7 @@ const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
 const interfaceDesign = readFileSync("INTERFACE_DESIGN.md", "utf8");
 const sponsorHardware = readFileSync("components/panem/SponsorHardwareConsole.tsx", "utf8");
 const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css", "utf8");
+const stationReimaginedStyles = readFileSync("app/interfaces/panem-station-reimagined.css", "utf8");
 const arenaCss = readFileSync("app/interfaces/arena.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
 const commandModules = readFileSync("components/panem/PanemCommandModules.tsx", "utf8");
@@ -114,6 +115,8 @@ if (!terminalShell.includes("panem-computer-controls")) {
   errors.push("Les commandes du terminal sont absentes.");
 }
 if (!terminalShell.includes("onPowerToggle") ||
+    !terminalShell.includes('role="switch"') ||
+    !terminalShell.includes("aria-checked={computerPoweredOn}") ||
     terminalShell.includes("disabled={computerPoweredOn}") ||
     !terminalShell.includes("Éteindre l’ordinateur") ||
     !page.includes("function powerOffComputer()") ||
@@ -135,6 +138,15 @@ if (!layout.includes('./interfaces/shared.css')) {
 }
 if (!layout.includes("./interfaces/panem-terminal.css")) {
   errors.push("La feuille de style du terminal Panem n’est pas chargée.");
+}
+if (!layout.includes("./interfaces/panem-station-reimagined.css") ||
+    !stationReimaginedStyles.includes(".panem-terminal-station.is-station-panem") ||
+    !stationReimaginedStyles.includes(".panem-power-switch-track") ||
+    !stationReimaginedStyles.includes(".panem-home-console")) {
+  errors.push("La nouvelle identité visuelle de la Station Panem doit être chargée.");
+}
+if (!page.includes('key?.startsWith("hunger-games-")') || !page.includes('if (edition === "pc")')) {
+  errors.push("Le démarrage PC doit purger les anciennes sauvegardes locales.");
 }
 if (!workflow.includes("node scripts/check-interface-design.mjs")) {
   errors.push("Le contrôle anti-régression des interfaces n’est pas lancé par GitHub Actions.");
@@ -966,10 +978,12 @@ if (page.includes("sponsor-drop-panel") ||
     !sponsorHardware.includes("panem-sponsor-dispatch-controls") ||
     !sponsorHardware.includes("onRecipientChange") ||
     !sponsorHardware.includes("onDispatch") ||
-    !sponsorHardware.includes("panem-credit-transfer-controls") ||
+    sponsorHardware.includes("panem-credit-transfer-controls") ||
+    page.includes("transferMentorCredits") ||
+    page.includes("transferSponsorCredits") ||
     !page.includes("recipients={mentorEligibleTributes}") ||
-    !page.includes("onTransfer={transferMentorCredits}")) {
-  errors.push("Les colis, destinataires et crédits doivent être commandés depuis la coque extérieure, jamais depuis le direct.");
+    !page.includes("onDispatch={() =>")) {
+  errors.push("Les colis doivent rester commandables depuis la coque sponsors, sans transfert de crédits.");
 }
 for (const token of [
   ".arena-broadcast-stage",
