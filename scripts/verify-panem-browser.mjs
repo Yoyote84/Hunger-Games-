@@ -40,8 +40,8 @@ try {
       };
     });
     assert.equal(moduleGridMetrics.cardCount, 8, "Les huit modules de mentor doivent être présents.");
-    assert.equal(moduleGridMetrics.columns, 2, "Les modules doivent rester sur deux colonnes lisibles sur PC.");
-    assert.ok(moduleGridMetrics.minCardWidth >= 75,
+    assert.equal(moduleGridMetrics.columns, 1, "Les huit modules doivent occuper une colonne lisible sur PC intermédiaire.");
+    assert.ok(moduleGridMetrics.minCardWidth >= 150,
       "Les cartes des modules ne doivent pas être écrasées (largeur minimale constatée : " + moduleGridMetrics.minCardWidth.toFixed(1) + "px).");
     assert.equal(moduleGridMetrics.visibleTitles, true, "Les titres des huit modules doivent garder une surface visible.");
     assert.equal(moduleGridMetrics.textFits, true,
