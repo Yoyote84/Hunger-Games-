@@ -301,6 +301,13 @@ includes(hardware, [
   "text-overflow: clip"
 ], "Les libellés complets des modules sont renvoyés à la ligne, sans ellipses");
 includes(hardware, [
+  "le rack E-08 est une pile de huit voies pleine largeur",
+  "@media (min-width: 901px)",
+  "grid-template-columns: minmax(0, 1fr) !important",
+  "grid-template-rows: repeat(8, minmax(0, 1fr)) !important",
+  "white-space: nowrap"
+], "Rack E-08 en huit voies pleine largeur sur PC");
+includes(hardware, [
   "À largeur PC intermédiaire, une colonne permet de lire les huit voies du rack.",
   "@media (min-width: 901px) and (max-width: 1250px)",
   "grid-template-columns: minmax(0, 1fr) !important",
