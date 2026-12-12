@@ -506,7 +506,9 @@ function customEventDefinition(event: CustomSimulationEvent): EventDefinition {
     ...(event.targetRequired ? { targetRequired: true } : {}),
     ...(event.resourceId ? { resourceId: event.resourceId } : {}),
     ...(event.resourceLabel ? { resourceLabel: event.resourceLabel } : {}),
-    ...(event.conditions ? { conditions: event.conditions } : {})
+    ...(event.conditions ? { conditions: event.conditions } : {}),
+    ...(event.relationshipEffect ? { relationshipEffect: event.relationshipEffect } : {}),
+    ...(event.relationshipCondition ? { relationshipCondition: event.relationshipCondition } : {})
   };
 }
 
@@ -523,13 +525,24 @@ function chooseTarget(
   if (definition.effect === "blessure") candidates = candidates.filter((entry) => entry.condition === "indemne");
   if (definition.requiresAlliance) candidates = candidates.filter((entry) => hasAlliance(state.alliances, actor.tributeId, entry.tributeId));
   if (definition.requiresRivalry) candidates = candidates.filter((entry) => hasRelationship(tributes, actor.tributeId, entry.tributeId, "rivalite"));
+  if (definition.relationshipCondition) candidates = candidates.filter((entry) =>
+    matchesRelationshipCondition(state, actor.tributeId, entry.tributeId, definition.relationshipCondition!)
+  );
   if (candidates.length === 0) return undefined;
 
   if (definition.effect === "neutre" && definition.targetRequired) {
-    return weightedPick(candidates, random, (entry) =>
-      hasRelationship(tributes, actor.tributeId, entry.tributeId, "amitie") ||
-      hasRelationship(tributes, actor.tributeId, entry.tributeId, "famille") ? 2 : 1
-    );
+    return weightedPick(candidates, random, (entry) => {
+      const bond = getRelationshipDynamicsForPair(state, actor.tributeId, entry.tributeId);
+      const knownAffection = hasRelationship(tributes, actor.tributeId, entry.tributeId, "amitie") ||
+        hasRelationship(tributes, actor.tributeId, entry.tributeId, "famille");
+      const socialWeight = knownAffection ? 1.35 : 1;
+      if (definition.relationshipEffect === "agression") return socialWeight * (1 + bond.tension / 110);
+      if (definition.relationshipEffect === "reconciliation") return 1 + bond.tension / 90;
+      if (definition.relationshipEffect === "confiance" || definition.relationshipEffect === "solidarite") {
+        return socialWeight * Math.max(0.35, 1 + bond.trust / 150);
+      }
+      return socialWeight * Math.max(0.35, 1 + bond.trust / 200);
+    });
   }
 
   if (definition.effect === "alliance") {
@@ -553,11 +566,19 @@ function chooseTarget(
       ...tribute.relations.filter((relation) => relation.targetId === actor.tributeId).map((relation) => relation.type)
     ];
     // Une rivalité rend une confrontation plus probable ; les liens amicaux et familiaux la rendent moins probable.
-    if (relationTypes.includes("rivalite")) return baseWeight * 2.2;
-    if (hasAlliance(state.alliances, actor.tributeId, entry.tributeId) || relationTypes.includes("alliance")) return baseWeight * 0.45;
-    if (relationTypes.includes("famille")) return baseWeight * 0.35;
-    if (relationTypes.includes("amitie")) return baseWeight * 0.65;
-    return baseWeight;
+    const bond = getRelationshipDynamicsForPair(state, actor.tributeId, entry.tributeId);
+    let socialMultiplier = 1;
+    if (relationTypes.includes("rivalite")) socialMultiplier *= 2.2;
+    else if (hasAlliance(state.alliances, actor.tributeId, entry.tributeId) || relationTypes.includes("alliance")) socialMultiplier *= 0.45;
+    else if (relationTypes.includes("famille")) socialMultiplier *= 0.35;
+    else if (relationTypes.includes("amitie")) socialMultiplier *= 0.65;
+    if (definition.relationshipEffect === "agression") socialMultiplier *= 1 + bond.tension / 100;
+    else if (definition.relationshipEffect === "reconciliation") socialMultiplier *= 1 + bond.tension / 120;
+    else if (definition.relationshipEffect === "trahison") socialMultiplier *= 1 + Math.max(0, bond.trust) / 80;
+    else if (definition.relationshipEffect === "confiance" || definition.relationshipEffect === "solidarite") {
+      socialMultiplier *= Math.max(0.35, 1 + bond.trust / 150);
+    }
+    return baseWeight * socialMultiplier;
   });
 }
 
