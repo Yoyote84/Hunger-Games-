@@ -301,7 +301,7 @@ includes(hardware, [
   "text-overflow: clip"
 ], "Les libellés complets des modules sont renvoyés à la ligne, sans ellipses");
 includes(hardware, [
-  "Passer le rack E-08 sur une colonne pour afficher intégralement les huit libellés à 1024 px",
+  "À largeur PC intermédiaire, une colonne permet de lire les huit voies du rack.",
   "@media (min-width: 901px) and (max-width: 1250px)",
   "grid-template-columns: minmax(0, 1fr) !important",
   "grid-template-rows: repeat(8, minmax(0, 1fr)) !important",
