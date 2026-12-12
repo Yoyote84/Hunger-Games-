@@ -158,8 +158,7 @@ export const NARRATIVE_SCENE_LIBRARY: Readonly<Record<string, readonly Narrative
     { text: "{{actor}} cherche un abri contre les éléments. Rester dehors plus longtemps pourrait aggraver son état.", weight: 3, when: { minExposure: 70 } },
     { text: "{{actor}} protège ses mains et son visage avant de traverser la zone exposée.", weight: 2 },
     { text: "{{actor}} tente de se mettre à couvert, mais la météo rend chaque déplacement plus difficile.", weight: 2, when: { minExposure: 85 } }
-  ]
-
+  ],
   cornucopia_escape: [
     { text: "{{actor}} renonce aux provisions et s'éloigne sans se retourner. Le tumulte derrière lui devient peu à peu un grondement lointain.", weight: 3 },
     { text: "{{actor}} choisit de quitter la clairière avant que les premiers affrontements ne se resserrent. La prudence l'emporte sur le butin.", weight: 3, when: { actorTraits: ["Prudent"] } },
