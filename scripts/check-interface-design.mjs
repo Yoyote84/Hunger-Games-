@@ -239,7 +239,8 @@ includes(dossierCss, [
   ".panem-dossier-main",
   ".panem-dossier-stat-grid",
   ".panem-dossier-footer",
-  "@media (max-width: 760px)"
+  "@container panem-dossier (max-width: 760px)",
+  "@container panem-dossier (max-width: 420px)"
 ], "Dossier de tribut responsive PC/Android");
 
 includes(peripheral, [
