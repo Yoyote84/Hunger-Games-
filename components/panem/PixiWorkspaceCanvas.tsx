@@ -889,6 +889,11 @@ function WorkspaceScene({
   const [sponsorGuideIndex, setSponsorGuideIndex] = useState(0);
   const [districtPage, setDistrictPage] = useState(0);
   const [creativeRecordPage, setCreativeRecordPage] = useState(0);
+  const [desktopArchiveId, setDesktopArchiveId] = useState<string | null>(null);
+  const [desktopArchivePage, setDesktopArchivePage] = useState(0);
+  const [desktopArchiveEventPage, setDesktopArchiveEventPage] = useState(0);
+  const [desktopMemorialPage, setDesktopMemorialPage] = useState(0);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
 
   useEffect(() => {
     const resize = () => {
@@ -950,6 +955,40 @@ function WorkspaceScene({
     "RÉFÉRENCE · " + selectedSponsorGift.source
   ].map((line) => line.slice(0, 76));
 
+  const archiveEntries = [...(game.completedEditions ?? [])].reverse();
+  const desktopArchivePageCount = Math.max(1, Math.ceil(archiveEntries.length / 3));
+  const safeDesktopArchivePage = Math.min(desktopArchivePage, desktopArchivePageCount - 1);
+  const visibleArchiveEntries = archiveEntries.slice(safeDesktopArchivePage * 3, safeDesktopArchivePage * 3 + 3);
+  const selectedDesktopArchive = archiveEntries.find((entry) => entry.id === desktopArchiveId) ?? null;
+  const desktopArchiveEvents = selectedDesktopArchive?.simulation.events ?? [];
+  const desktopArchiveEventPageCount = Math.max(1, desktopArchiveEvents.length);
+  const safeDesktopArchiveEventPage = Math.min(desktopArchiveEventPage, desktopArchiveEventPageCount - 1);
+  const visibleDesktopArchiveEvent = desktopArchiveEvents[safeDesktopArchiveEventPage] ?? null;
+  const desktopArchiveWinner = selectedDesktopArchive
+    ? selectedDesktopArchive.simulation.participantTributes.find((tribute) => tribute.id === selectedDesktopArchive.simulation.winnerTributeId)?.name ?? "Vainqueur inconnu"
+    : "Vainqueur inconnu";
+  const memorialEntries = [...game.memorial].reverse();
+  const desktopMemorialPageCount = Math.max(1, Math.ceil(memorialEntries.length / 5));
+  const safeDesktopMemorialPage = Math.min(desktopMemorialPage, desktopMemorialPageCount - 1);
+  const visibleDesktopMemorials = memorialEntries.slice(safeDesktopMemorialPage * 5, safeDesktopMemorialPage * 5 + 5);
+  const desktopMenuItems: Array<{ tab: WorkspaceTab; label: string; detail: string }> = [
+    { tab: "home", label: "BUREAU", detail: "Vos dossiers personnels." },
+    { tab: "dashboard", label: "JEUX", detail: "Modes de participation." },
+    { tab: "rules", label: "RÈGLEMENT", detail: "Règles et déroulement." },
+    { tab: "tributes", label: "DISTRICTS", detail: "Choisir un district." },
+    { tab: "districts", label: "DOSSIERS", detail: "Fiches personnelles." },
+    { tab: "creative", label: "ATELIER", detail: "Personnages et éditions." },
+    { tab: "creative-records", label: "REGISTRE CRÉATIF", detail: "Réserves et personnages." },
+    { tab: "simulation", label: "ARÈNE", detail: "Suivre l'édition." },
+    { tab: "multiplayer", label: "RÉSEAU", detail: "Salle des mentors." },
+    { tab: "foundation", label: "ARCHIVES", detail: "Chroniques intégrales." },
+    { tab: "memorial", label: "COMMÉMORATION", detail: "Histoires individuelles." },
+    { tab: "district-guide", label: "GUIDE DISTRICTS", detail: "Encyclopédie de Panem." },
+    { tab: "arena-guide", label: "ATLAS ARÈNES", detail: "Biomes et dangers." },
+    { tab: "sponsors-guide", label: "SPONSORS", detail: "Catalogue des cadeaux." },
+    { tab: "settings", label: "RÉGLAGES", detail: "Préférences du programme." }
+  ];
+
   const drawScreen = useCallback((g: Graphics) => {
     drawBox(g, W - 18, H - 82, palette.paper, palette.brass, 3);
     g.rect(0, 0, W - 18, 8).fill({ color: palette.brass });
@@ -1006,7 +1045,7 @@ function WorkspaceScene({
         <CanvasButton
           x={W - 145} y={10} width={126} height={40}
           label="BUREAU PERSONNEL" compact variant="paper"
-          onPress={() => onNavigate("home")}
+          onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }}
         />
 
         {activeTab === "home" ? (
@@ -1072,9 +1111,15 @@ function WorkspaceScene({
                       label={item.label}
                       compact
                       variant={activeTab === item.tab ? "burgundy" : "olive"}
-                      onPress={() => onNavigate(item.tab)}
+                      onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab); }}
                     />
                   ))}
+                  <CanvasButton x={8} y={H - 198} width={144} height={28}
+                    label="AUTRES RUBRIQUES" compact variant="paper"
+                    onPress={() => setDesktopMenuOpen(true)} />
+                  <CanvasButton x={8} y={H - 164} width={144} height={42}
+                    label="BUREAU PERSONNEL" compact variant="paper"
+                    onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }} />
                 </pixiContainer>
               </>
             ) : (
