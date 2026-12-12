@@ -387,7 +387,7 @@ function Background({ width, height }: { width: number; height: number }) {
 }
 
 function MobileWorkspaceScene({
-  width, height, activeTab, game, gameMode, selectedDistrict, notice,
+  width, height, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
   paused, canControlSimulation, onNavigate, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
   onEditTribute, onAdvance, onTogglePause, onResetCreative,
