@@ -1000,19 +1000,23 @@ if (!page.includes('import ArenaBroadcast from "@/components/panem/ArenaBroadcas
     !page.includes('simulation={simulation}') ||
     !page.includes('simulation={game.creativeSimulation}') ||
     !page.includes('modeLabel="ÉDITION CRÉATIVE"') ||
-    !page.includes('simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"')) {
-  errors.push("Les trois modes doivent partager le même composant de retransmission en direct.");
+    !page.includes('simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"') ||
+    !page.includes("mentorDistrict={multiplayerSession?.mentorDistrict") ||
+    !page.includes("mentorDistrict={mentorDistrict ?? game.creativeSimulation.participantTributes[0]?.district")) {
+  errors.push("Les trois modes doivent partager la cellule de mentor et lui transmettre le district réellement suivi.");
 }
 for (const token of [
-  'aria-label="Retransmission officielle des Jeux de Panem"',
-  'arena-broadcast-masthead',
-  'arena-broadcast-stage',
-  'arena-broadcast-lower-third',
-  'arena-broadcast-scoreline',
-  'arena-broadcast-news',
-  'arena-broadcast-tributes'
+  'aria-label="Cellule de mentorat et suivi public de l\'arène"',
+  'CELLULE DU MENTOR',
+  'arena-mentor-masthead',
+  'arena-mentor-stage',
+  'arena-mentor-facts',
+  'arena-mentor-tribute-list',
+  'JOURNAL DES FAITS PUBLICS',
+  'Aucun état de santé chiffré',
+  'mentorDistrict'
 ]) {
-  if (!arenaBroadcast.includes(token)) errors.push("Retransmission Panem incomplète : " + token + ".");
+  if (!arenaBroadcast.includes(token)) errors.push("Cellule de mentor incomplète : " + token + ".");
 }
 if (page.includes("sponsor-drop-panel") ||
     page.includes("sponsor-map-marker") ||
@@ -1027,13 +1031,15 @@ if (page.includes("sponsor-drop-panel") ||
   errors.push("Les colis doivent rester commandables depuis la coque sponsors, sans transfert de crédits.");
 }
 for (const token of [
-  ".arena-broadcast-stage",
-  ".arena-broadcast-lower-third",
-  ".arena-broadcast-programme",
-  "@media (max-width:760px)",
-  "@media (orientation:landscape) and (max-height:560px)"
+  ".arena-mentor-console",
+  ".arena-mentor-stage",
+  ".arena-mentor-tribute-list",
+  ".arena-mentor-event",
+  ".panem-computer-viewport:has(.arena-mentor-console)",
+  "overflow-y: auto !important",
+  "@media (max-width: 760px)"
 ]) {
-  if (!terminalGameStyles.includes(token)) errors.push("Habillage TV de l’arène responsive incomplet : " + token + ".");
+  if (!gameInterface.includes(token)) errors.push("Interface de mentor et défilement dans la vitre 4:3 incomplets : " + token + ".");
 }
 if (layout.indexOf('./interfaces/arena.css') < layout.indexOf('./interfaces/panem-computer-hardware.css')) {
   errors.push("Les styles dédiés de l’arène doivent être chargés après les styles généraux du terminal.");
