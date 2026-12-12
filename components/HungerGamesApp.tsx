@@ -2354,8 +2354,13 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                       className="crt-entry-image"
                       src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
                       alt=""
-                      width="2500"
-                      height="2345"
+                      width={512}
+                      height={480}
+                      onError={(event) => {
+                        if (!event.currentTarget.src.endsWith("/icons/panem-512.png")) {
+                          event.currentTarget.src = "/icons/panem-512.png";
+                        }
+                      }}
                       draggable={false}
                       fetchPriority="high"
                     />
