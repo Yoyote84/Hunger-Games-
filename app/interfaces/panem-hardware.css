@@ -5585,37 +5585,59 @@ transition:none
 
 /* Le démarrage et ses six lignes utilisent la largeur réelle du tube, pas celle du navigateur. */
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-sequence {
-  gap: clamp(10px, 2cqw, 20px);
-  padding: clamp(18px, 4cqw, 42px);
-  font-size: clamp(12px, 1.8cqw, 18px);
+  gap: clamp(10px, 1.4cqw, 18px);
+  padding: clamp(16px, 3cqw, 32px);
+  font-size: clamp(14px, 2cqw, 18px);
 }
 
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-heading strong {
-  font-size: clamp(16px, 2.4cqw, 25px) !important;
+  font-size: clamp(18px, 2.6cqw, 27px) !important;
 }
 
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-heading span {
-  font-size: clamp(9px, 1.2cqw, 12px) !important;
+  font-size: clamp(10px, 1.5cqw, 13px) !important;
 }
 
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-line {
-  font-size: clamp(11px, 1.6cqw, 16px) !important;
-  line-height: 1.4;
+  font-size: clamp(14px, 2cqw, 18px) !important;
+  line-height: 1.5;
 }
 
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-footer {
-  font-size: clamp(9px, 1.15cqw, 12px) !important;
+  font-size: clamp(10px, 1.45cqw, 13px) !important;
 }
 
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-progress {
-  height: clamp(7px, 1cqw, 11px);
+  height: clamp(8px, 1.2cqw, 12px);
 }
 
 .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-prompt {
-  font-size: clamp(11px, 1.5cqw, 15px);
+  font-size: clamp(12px, 1.7cqw, 16px);
 }
 
 @container panem-screen (max-width: 520px) {
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-sequence {
+    gap: 8px;
+    padding: clamp(12px, 3cqw, 18px);
+    font-size: clamp(12px, 3.2cqw, 14px);
+  }
+
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-heading strong {
+    font-size: clamp(15px, 4cqw, 19px) !important;
+  }
+
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-line {
+    font-size: clamp(12px, 3.2cqw, 15px) !important;
+  }
+
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-footer {
+    font-size: clamp(10px, 2.8cqw, 12px) !important;
+  }
+
+  .panem-terminal-station .panem-computer-screen-overlay .crt-intro .panem-boot-prompt {
+    font-size: clamp(12px, 3.2cqw, 14px);
+  }
+
   .panem-terminal-station .panem-computer-screen-overlay .crt-intro .crt-title-screen .crt-title-identity {
     top: 8%;
     left: 5%;
