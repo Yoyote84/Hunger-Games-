@@ -946,23 +946,38 @@ function WorkspaceScene({
                   ) : (
                     <>
                       <Panel
-                        x={18} y={104} width={contentWidth - 36} height={104}
+                        x={18} y={104} width={contentWidth - 36} height={92}
                         title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
                         detail={"JOUR " + simulation.day + " · " + simulation.phase.toUpperCase() + " · " + living + " ENCORE EN JEU · " + eliminated + " ÉLIMINATION(S)"}
                       />
                       <Panel
-                        x={18} y={222} width={contentWidth - 36} height={120}
-                        title="DERNIÈRES TRANSMISSIONS"
-                        lines={events.length ? events.slice(0, 3).map((event) => "J" + event.day + " · " + event.title + " — " + event.text.slice(0, 76)) : ["Aucun événement enregistré."]}
+                        x={18} y={208} width={contentWidth - 36} height={112}
+                        title="JOURNAL DES TRANSMISSIONS"
+                        lines={events.length ? events.slice(0, 3).map((event) => ("J" + event.day + " · " + event.title + " — " + event.text).slice(0, 76)) : ["Aucun événement enregistré."]}
                       />
-                      <CanvasButton x={18} y={360} width={(contentWidth - 46) / 2} height={72} label="FAIT SUIVANT" onPress={onAdvance} variant="burgundy" />
-                      <CanvasButton x={28 + (contentWidth - 46) / 2} y={360} width={(contentWidth - 46) / 2} height={72} label={paused ? "REPRENDRE" : "PAUSE"} onPress={onTogglePause} variant="olive" />
-                      <pixiText text={mentorDistrict === null ? "DISTRICT MENTOR : NON ASSOCIÉ" : "VOTRE DISTRICT : " + String(mentorDistrict).padStart(2, "0")} x={18} y={454} style={{ fontFamily: "Courier New", fontSize: 16, fill: palette.ink }} />
-                      <pixiText text="Seuls les faits publics et les observations transmises sont affichés." x={18} y={480} style={{ fontFamily: "Georgia", fontSize: 15, fill: palette.mutedInk }} />
-                      <CanvasButton x={18} y={518} width={148} height={48} label="RETOUR" compact variant="paper" onPress={onBack} />
-                      {activeTab === "creative-simulation" && simulation.status === "finished" ? (
-                        <CanvasButton x={177} y={518} width={contentWidth - 195} height={48} label="EFFACER L'ÉDITION" compact variant="burgundy" onPress={onResetCreative} />
-                      ) : null}
+                      <Panel
+                        x={18} y={332} width={contentWidth - 36} height={72}
+                        title={mentorDistrict === null ? "DISTRICT MENTOR NON ASSOCIÉ" : "VOTRE DISTRICT · " + String(mentorDistrict).padStart(2, "0")}
+                        detail={mentorDistrict === null
+                          ? "Aucun district n'est défini pour ce profil."
+                          : simulation.participantTributes.filter((tribute) => tribute.district === mentorDistrict).map((tribute) => tribute.name).slice(0, 4).join(" · ") || "Aucun tribut de ce district dans le roster."}
+                      />
+                      {canControlSimulation && simulation.status === "running" ? (
+                        <>
+                          <CanvasButton x={18} y={414} width={(contentWidth - 46) / 2} height={48}
+                            label="FAIT SUIVANT" compact onPress={onAdvance} variant="burgundy" />
+                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={414} width={(contentWidth - 46) / 2} height={48}
+                            label={paused ? "REPRENDRE" : "PAUSE"} compact onPress={onTogglePause} variant="olive" />
+                        </>
+                      ) : activeTab === "creative-simulation" && simulation.status === "finished" ? (
+                        <CanvasButton x={18} y={414} width={contentWidth - 36} height={48}
+                          label="EFFACER L'ÉDITION CRÉATIVE" compact onPress={onResetCreative} variant="burgundy" />
+                      ) : (
+                        <pixiText text="CONSULTATION · INFORMATIONS PUBLIQUES UNIQUEMENT"
+                          x={18} y={430} style={{ fontFamily: "Courier New", fontSize: 11, fill: palette.mutedInk }} />
+                      )}
+                      <pixiText text="Les blessures et conditions internes ne sont montrées que lorsqu'elles sont observées ou transmises."
+                        x={18} y={464} style={{ fontFamily: "Georgia", fontSize: 13, fill: palette.mutedInk }} />
                     </>
                   )}
                 </>
