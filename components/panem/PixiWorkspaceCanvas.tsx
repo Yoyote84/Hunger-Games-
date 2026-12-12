@@ -158,7 +158,7 @@ function wrapCanvasRows(paragraphs: string[], maxChars: number, maxLines: number
   let truncated = false;
 
   for (let paragraphIndex = 0; paragraphIndex < paragraphs.length; paragraphIndex += 1) {
-    const words = (paragraphs[paragraphIndex] ?? "").trim().split(/\\s+/).filter(Boolean);
+    const words = (paragraphs[paragraphIndex] ?? "").trim().split(/\s+/).filter(Boolean);
     let current = "";
 
     for (const word of words) {
