@@ -1384,6 +1384,59 @@ function WorkspaceScene({
                   <CanvasButton x={18} y={354} width={contentWidth - 36} height={64} label="RETOUR À L'ATELIER" variant="paper" onPress={() => onNavigate("creative")} />
                 </>
               )}
+              {desktopMenuOpen && (
+                <pixiContainer>
+                  <pixiGraphics draw={(g) => drawBox(g, contentWidth, contentHeight, palette.paper, palette.brass, 3)} />
+                  <pixiGraphics draw={(g) => {
+                    g.clear();
+                    g.rect(0, 0, contentWidth, 8).fill({ color: palette.burgundy });
+                    g.rect(0, 8, contentWidth, 2).fill({ color: palette.brass });
+                  }} />
+                  <pixiText text="MENU DU PANEM PC" x={18} y={20}
+                    style={{ fontFamily: "Georgia", fontSize: 29, fontWeight: "bold", fill: palette.ink }} />
+                  <pixiText text="ORDINATEUR PERSONNEL · APPLICATIONS ET DOSSIERS"
+                    x={18} y={58} style={{ fontFamily: "Courier New", fontSize: 12, fill: palette.mutedInk }} />
+                  {desktopMenuItems.map((item, index) => {
+                    const column = index % 3;
+                    const row = Math.floor(index / 3);
+                    const cellWidth = (contentWidth - 52) / 3;
+                    const conciseLabels: Record<WorkspaceTab, string> = {
+                      home: "BUREAU",
+                      dashboard: "JEUX",
+                      rules: "RÈGLEMENT",
+                      tributes: "DISTRICTS",
+                      districts: "DOSSIERS",
+                      creative: "ATELIER",
+                      "creative-records": "REGISTRE CRÉA",
+                      simulation: "ARÈNE",
+                      multiplayer: "RÉSEAU",
+                      foundation: "ARCHIVES",
+                      memorial: "COMMÉMORATION",
+                      "district-guide": "GUIDE DISTRICTS",
+                      "arena-guide": "ATLAS ARÈNES",
+                      "sponsors-guide": "SPONSORS",
+                      settings: "RÉGLAGES",
+                      "creative-arena": "PRÉPARATION",
+                      "creative-simulation": "DIRECT CRÉATIF"
+                    };
+                    return (
+                      <CanvasButton key={item.tab}
+                        x={18 + column * (cellWidth + 8)} y={104 + row * 66}
+                        width={cellWidth} height={58}
+                        label={conciseLabels[item.tab]} detail={item.detail}
+                        compact variant={activeTab === item.tab ? "burgundy" : (row % 2 === 0 ? "olive" : "paper")}
+                        onPress={() => {
+                          setDesktopMenuOpen(false);
+                          if (item.tab === "foundation") {
+                            setDesktopArchiveId(null);
+                            setDesktopArchiveEventPage(0);
+                          }
+                          onNavigate(item.tab);
+                        }} />
+                    );
+                  })}
+                </pixiContainer>
+              )}
             </pixiContainer>
           </>
         )}
