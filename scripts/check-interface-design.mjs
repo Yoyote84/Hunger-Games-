@@ -319,7 +319,9 @@ for (const removedElement of [
 }
 if (!terminalShell.includes("<span>PANEM</span>") ||
     !terminalShell.includes("<strong>SON</strong>") ||
-    !terminalShell.includes('{computerPoweredOn ? "ARRÊT" : "DÉMARRAGE"}') ||
+    !terminalShell.includes("ALIMENTATION") ||
+    !terminalShell.includes("ON · CIRCUIT ACTIF") ||
+    !terminalShell.includes("OFF · CIRCUIT COUPÉ") ||
     !terminalShell.includes("panem-computer-volume-readout")) {
   errors.push("La coque doit conserver sa marque, les commandes SON/VOL et l'interrupteur marche-arrêt.");
 }
