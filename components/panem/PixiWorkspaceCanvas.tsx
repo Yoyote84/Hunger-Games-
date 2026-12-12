@@ -1,0 +1,650 @@
+"use client";
+
+import "@pixi/layout";
+import "@pixi/layout/react";
+import "pixi.js/accessibility";
+
+import { Application, extend } from "@pixi/react";
+import { LayoutContainer } from "@pixi/layout/components";
+import {
+  Container,
+  Graphics,
+  Rectangle,
+  Text
+} from "pixi.js";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
+import type { GameMode, GameState, Tribute } from "@/lib/model";
+
+extend({ Container, Graphics, LayoutContainer, Text });
+
+type WorkspaceTab =
+  | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
+  | "sponsors-guide" | "foundation" | "districts" | "tributes"
+  | "simulation" | "multiplayer" | "creative" | "creative-records"
+  | "creative-arena" | "creative-simulation" | "memorial" | "settings";
+
+type Edition = "pc" | "mobile";
+
+type Props = {
+  edition: Edition;
+  activeTab: WorkspaceTab;
+  game: GameState;
+  gameMode: GameMode;
+  selectedDistrict: number;
+  mentorDistrict: number | null;
+  notice: string;
+  paused: boolean;
+  canControlSimulation: boolean;
+  multiplayerContent?: React.ReactNode;
+  onNavigate: (tab: WorkspaceTab) => void;
+  onBack: () => void;
+  onOpenProgram: () => void;
+  onSwitchMode: (mode: GameMode, destination?: WorkspaceTab) => void;
+  onOpenArena: () => void;
+  onCreateTribute: (district: number) => void;
+  onAddCreativeTribute: (district: number) => void;
+  onEditTribute: (tribute: Tribute) => void;
+  onAdvance: () => void;
+  onTogglePause: () => void;
+  onResetCreative: () => void;
+};
+
+const W = 800;
+const H = 600;
+
+const palette = {
+  shell: 0x34372e,
+  shellLight: 0x55584a,
+  olive: 0x303a2d,
+  oliveDeep: 0x20291f,
+  oliveRaised: 0x414939,
+  paper: 0xe6dcc2,
+  paperLight: 0xf0e7d2,
+  paperDark: 0xd3c5a5,
+  ink: 0x28291f,
+  mutedInk: 0x68634e,
+  brass: 0xa88e5d,
+  brassLight: 0xc3aa77,
+  burgundy: 0x783c39,
+  burgundyDark: 0x532c2b,
+  line: 0x9b895f,
+  white: 0xf5eddc
+};
+
+const labels: Record<WorkspaceTab, string> = {
+  home: "Bureau personnel",
+  dashboard: "L'Expiation",
+  rules: "Règlement des Jeux",
+  "district-guide": "Encyclopédie de Panem",
+  "arena-guide": "Atlas des arènes",
+  "sponsors-guide": "Registre des sponsors",
+  foundation: "Archives nationales",
+  districts: "Dossiers des tributs",
+  tributes: "Choix du district",
+  simulation: "Édition en cours",
+  multiplayer: "Salle multijoueur",
+  creative: "Atelier créatif",
+  "creative-records": "Registre créatif",
+  "creative-arena": "Préparation de l'arène",
+  "creative-simulation": "Édition créative",
+  memorial: "Commémoration",
+  settings: "Préférences"
+};
+
+const pageDescriptions: Partial<Record<WorkspaceTab, string>> = {
+  dashboard: "Choisissez votre mode de participation.",
+  rules: "Règlement et déroulement d'une édition.",
+  "district-guide": "Dossiers documentaires des douze districts.",
+  "arena-guide": "Environnements, ressources et dangers connus.",
+  "sponsors-guide": "Catalogue des soutiens et des livraisons.",
+  foundation: "Chroniques et éditions conservées.",
+  districts: "Registres personnels et fiches en réserve.",
+  tributes: "Choisissez le district de votre personnage.",
+  simulation: "Suivi de l'édition et des transmissions publiques.",
+  multiplayer: "Une salle de mentors, avec les participants réellement présents.",
+  creative: "Créez les personnages et composez votre propre édition.",
+  "creative-records": "Personnages créés et fiches en réserve.",
+  "creative-arena": "Format, mentorat et présentation avant le départ.",
+  "creative-simulation": "Suivi des faits publics de votre édition.",
+  memorial: "Histoire individuelle des tributs éliminés.",
+  settings: "Préférences du programme et de la simulation."
+};
+
+const navItems: Array<{ tab: WorkspaceTab; label: string; group: string }> = [
+  { tab: "dashboard", label: "JEUX", group: "PROGRAMME" },
+  { tab: "tributes", label: "DISTRICTS", group: "PROGRAMME" },
+  { tab: "districts", label: "DOSSIERS", group: "PROGRAMME" },
+  { tab: "simulation", label: "ARÈNE", group: "PROGRAMME" },
+  { tab: "multiplayer", label: "RÉSEAU", group: "PROGRAMME" },
+  { tab: "foundation", label: "ARCHIVES", group: "CONSULTATION" },
+  { tab: "memorial", label: "COMMÉMORATION", group: "CONSULTATION" },
+  { tab: "settings", label: "RÉGLAGES", group: "SYSTÈME" }
+];
+
+function drawBox(
+  graphics: Graphics,
+  width: number,
+  height: number,
+  fill: number,
+  border = palette.line,
+  radius = 3
+) {
+  graphics.clear();
+  graphics.roundRect(0, 0, width, height, radius).fill({ color: fill });
+  graphics.roundRect(0.5, 0.5, width - 1, height - 1, radius).stroke({
+    color: border,
+    width: 1
+  });
+}
+
+function Panel({
+  x, y, width, height, title, detail, lines = [], tone = "paper"
+}: {
+  x: number; y: number; width: number; height: number; title: string;
+  detail?: string; lines?: string[]; tone?: "paper" | "olive" | "burgundy";
+}) {
+  const fill = tone === "olive" ? palette.oliveRaised : tone === "burgundy" ? palette.burgundyDark : palette.paper;
+  const text = tone === "paper" ? palette.ink : palette.paperLight;
+  const muted = tone === "paper" ? palette.mutedInk : 0xd7c8a9;
+  const draw = useCallback((g: Graphics) => {
+    drawBox(g, width, height, fill, tone === "paper" ? palette.line : palette.brass, 3);
+    g.rect(0, 0, width, 5).fill({ color: tone === "burgundy" ? palette.brassLight : palette.brass });
+  }, [fill, height, tone, width]);
+
+  return (
+    <pixiContainer x={x} y={y}>
+      <pixiGraphics draw={draw} />
+      <pixiText
+        text={title}
+        x={16}
+        y={14}
+        style={{ fontFamily: "Georgia", fontSize: 24, fill: text, fontWeight: "bold" }}
+      />
+      {detail ? (
+        <pixiText
+          text={detail}
+          x={16}
+          y={45}
+          style={{ fontFamily: "Courier New", fontSize: 14, fill: muted }}
+        />
+      ) : null}
+      {lines.slice(0, 5).map((line, index) => (
+        <pixiText
+          key={index}
+          text={line}
+          x={16}
+          y={detail ? 75 + index * 25 : 52 + index * 25}
+          style={{ fontFamily: "Georgia", fontSize: 17, fill: text }}
+        />
+      ))}
+    </pixiContainer>
+  );
+}
+
+function CanvasButton({
+  x, y, width, height, label, detail, onPress, variant = "olive", compact = false
+}: {
+  x: number; y: number; width: number; height: number; label: string;
+  detail?: string; onPress: () => void; variant?: "olive" | "paper" | "burgundy";
+  compact?: boolean;
+}) {
+  const ref = useRef<Container>(null);
+  const callbackRef = useRef(onPress);
+  callbackRef.current = onPress;
+
+  const background = variant === "paper"
+    ? palette.paperDark
+    : variant === "burgundy" ? palette.burgundy : palette.olive;
+  const foreground = variant === "paper" ? palette.ink : palette.paperLight;
+  const border = variant === "paper" ? palette.brass : palette.brassLight;
+
+  const draw = useCallback((g: Graphics) => {
+    drawBox(g, width, height, background, border, 3);
+    g.rect(2, 2, width - 4, 2).fill({ color: 0xffffff, alpha: 0.12 });
+    g.rect(2, height - 4, width - 4, 2).fill({ color: 0x000000, alpha: 0.12 });
+  }, [background, border, height, width]);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    node.eventMode = "static";
+    node.cursor = "pointer";
+    node.hitArea = new Rectangle(0, 0, width, height);
+    node.accessible = true;
+    node.accessibleType = "button";
+    node.accessibleTitle = label;
+    const onTap = () => callbackRef.current();
+    node.on("pointertap", onTap);
+    return () => {
+      node.off("pointertap", onTap);
+    };
+  }, [height, label, width]);
+
+  return (
+    <pixiContainer ref={ref} x={x} y={y} eventMode="static">
+      <pixiGraphics draw={draw} />
+      <pixiText
+        text={label}
+        x={compact ? 10 : 14}
+        y={detail ? 9 : Math.max(8, height / 2 - 12)}
+        style={{
+          fontFamily: "Courier New",
+          fontSize: compact ? 15 : 17,
+          fontWeight: "bold",
+          fill: foreground
+        }}
+      />
+      {detail ? (
+        <pixiText
+          text={detail}
+          x={compact ? 10 : 14}
+          y={height > 56 ? 36 : 31}
+          style={{ fontFamily: "Georgia", fontSize: 15, fill: foreground }}
+        />
+      ) : null}
+    </pixiContainer>
+  );
+}
+
+function Background({ width, height }: { width: number; height: number }) {
+  const draw = useCallback((g: Graphics) => {
+    g.clear();
+    g.rect(0, 0, width, height).fill({ color: palette.oliveDeep });
+    g.rect(0, 0, width, 62).fill({ color: palette.shell });
+    g.rect(0, 60, width, 3).fill({ color: palette.brass });
+    g.rect(0, height - 26, width, 26).fill({ color: palette.shell });
+    g.rect(0, height - 27, width, 1).fill({ color: palette.brass });
+    for (let x = 10; x < width; x += 22) {
+      g.rect(x, 8, 1, 44).fill({ color: 0xffffff, alpha: 0.025 });
+    }
+  }, [height, width]);
+  return <pixiGraphics draw={draw} />;
+}
+
+function WorkspaceScene({
+  edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
+  paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
+  onOpenArena, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
+  onTogglePause, onResetCreative
+}: Props) {
+  const { app } = useApplication();
+  const [viewport, setViewport] = useState({ width: W, height: H });
+
+  useEffect(() => {
+    const resize = () => {
+      setViewport({
+        width: Math.max(1, app.screen.width),
+        height: Math.max(1, app.screen.height)
+      });
+    };
+    resize();
+    app.renderer.on("resize", resize);
+    return () => {
+      app.renderer.off("resize", resize);
+    };
+  }, [app]);
+
+  const scale = Math.min(viewport.width / W, viewport.height / H);
+  const offsetX = Math.max(0, (viewport.width - W * scale) / 2);
+  const offsetY = Math.max(0, (viewport.height - H * scale) / 2);
+  const mobile = edition === "mobile";
+
+  const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
+  const participants = simulation?.participantTributes ?? [];
+  const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
+  const eliminated = (simulation?.roster.length ?? 0) - living;
+  const events = simulation?.events.slice(-5).reverse() ?? [];
+  const currentTitle = labels[activeTab] ?? "L'Expiation";
+
+  const drawScreen = useCallback((g: Graphics) => {
+    drawBox(g, W - 18, H - 82, palette.paper, palette.brass, 3);
+    g.rect(0, 0, W - 18, 8).fill({ color: palette.brass });
+    g.rect(0, H - 90, W - 18, 8).fill({ color: palette.burgundy });
+  }, []);
+
+  const drawSidebar = useCallback((g: Graphics) => {
+    drawBox(g, 160, H - 116, palette.olive, palette.brass, 2);
+  }, []);
+
+  const navButtons = navItems.filter((item) => {
+    if (item.tab === "multiplayer") return true;
+    if (item.tab === "simulation") return Boolean(game.simulation);
+    return true;
+  });
+
+  const contentX = mobile ? 18 : 190;
+  const contentY = mobile ? 164 : 92;
+  const contentWidth = mobile ? W - 36 : W - 210;
+  const contentHeight = mobile ? H - 190 : H - 122;
+
+  return (
+    <pixiContainer x={offsetX} y={offsetY} scale={scale}>
+      <layoutContainer layout={{ width: W, height: H, flexDirection: "column" }}>
+        <Background width={W} height={H} />
+        <pixiText
+          text={activeTab === "home" ? "PANEM PERSONAL COMPUTER" : "PANEM PERSONAL COMPUTER  /  L'EXPIATION"}
+          x={18}
+          y={11}
+          style={{ fontFamily: "Courier New", fontSize: 17, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 2 }}
+        />
+        <pixiText
+          text={activeTab === "home" ? "BUREAU PERSONNEL · SYSTÈME LOCAL" : "APPLICATION · LES JEUX DE PANEM"}
+          x={18}
+          y={36}
+          style={{ fontFamily: "Courier New", fontSize: 12, fill: 0xc9bea3, letterSpacing: 1 }}
+        />
+        <pixiText
+          text={mobile ? "MOBILE" : "ORDINATEUR"}
+          x={W - 125}
+          y={24}
+          style={{ fontFamily: "Courier New", fontSize: 12, fill: palette.brassLight }}
+        />
+
+        {activeTab === "home" ? (
+          <>
+            <pixiText
+              text="BUREAU PERSONNEL"
+              x={42}
+              y={103}
+              style={{ fontFamily: "Georgia", fontSize: 35, fontWeight: "bold", fill: palette.ink }}
+            />
+            <pixiText
+              text="Votre ordinateur. Vos programmes. Vos dossiers."
+              x={44}
+              y={145}
+              style={{ fontFamily: "Georgia", fontSize: 19, fill: palette.mutedInk }}
+            />
+            <pixiContainer x={44} y={198}>
+              <pixiGraphics draw={(g) => drawBox(g, 300, 240, palette.paperLight, palette.brass, 4)} />
+              <pixiGraphics draw={(g) => {
+                g.clear();
+                g.roundRect(28, 22, 86, 86, 6).fill({ color: palette.olive });
+                g.roundRect(34, 28, 74, 74, 3).stroke({ color: palette.brassLight, width: 2 });
+                g.circle(71, 65, 20).stroke({ color: palette.paper, width: 2 });
+                g.rect(48, 91, 48, 4).fill({ color: palette.brassLight });
+              }} />
+              <pixiText text="L'EXPIATION" x={132} y={30} style={{ fontFamily: "Georgia", fontSize: 24, fontWeight: "bold", fill: palette.ink }} />
+              <pixiText text="JEUX DE PANEM" x={132} y={62} style={{ fontFamily: "Courier New", fontSize: 14, fill: palette.burgundy }} />
+              <pixiText text="Programme installé" x={132} y={86} style={{ fontFamily: "Georgia", fontSize: 17, fill: palette.mutedInk }} />
+              <CanvasButton
+                x={28} y={148} width={244} height={66}
+                label="OUVRIR LE PROGRAMME"
+                onPress={onOpenProgram}
+                variant="burgundy"
+              />
+            </pixiContainer>
+            <Panel
+              x={388} y={198} width={360} height={240}
+              title="ÉTAT DE L'ORDINATEUR"
+              detail="PANEM · SYSTÈME PERSONNEL"
+              tone="olive"
+              lines={[
+                "Périphériques et commandes disponibles.",
+                "Sons du programme : réglables.",
+                "Dossiers et sauvegardes : locaux.",
+                mobile ? "Édition Android · mode portrait." : "Édition PC · vitre 4:3."
+              ]}
+            />
+            <CanvasButton x={44} y={477} width={170} height={62} label="AIDE" onPress={() => onNavigate("rules")} variant="paper" />
+            <CanvasButton x={232} y={477} width={170} height={62} label="ARCHIVES" onPress={() => onNavigate("foundation")} variant="paper" />
+            <CanvasButton x={420} y={477} width={170} height={62} label="PRÉFÉRENCES" onPress={() => onNavigate("settings")} variant="paper" />
+          </>
+        ) : (
+          <>
+            {!mobile ? (
+              <>
+                <pixiContainer x={18} y={82}>
+                  <pixiGraphics draw={drawSidebar} />
+                  <pixiText text="APPLICATION" x={14} y={12} style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.brassLight }} />
+                  {navButtons.map((item, index) => (
+                    <CanvasButton
+                      key={item.tab}
+                      x={8} y={39 + index * 55} width={144} height={47}
+                      label={item.label}
+                      compact
+                      variant={activeTab === item.tab ? "burgundy" : "olive"}
+                      onPress={() => onNavigate(item.tab)}
+                    />
+                  ))}
+                  <CanvasButton x={8} y={H - 76} width={144} height={43} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
+                </pixiContainer>
+              </>
+            ) : (
+              <>
+                <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={activeTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
+                <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={activeTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
+                <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={activeTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
+                <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={activeTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
+                <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={activeTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
+                <CanvasButton x={653} y={74} width={129} height={58} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
+              </>
+            )}
+
+            <pixiContainer x={contentX} y={contentY}>
+              <pixiGraphics draw={(g) => drawBox(g, contentWidth, contentHeight, palette.paper, palette.line, 3)} />
+              <pixiGraphics draw={(g) => {
+                g.clear();
+                g.rect(0, 0, contentWidth, 7).fill({ color: palette.burgundy });
+                g.rect(0, 7, contentWidth, 2).fill({ color: palette.brass });
+              }} />
+              <pixiText text={currentTitle.toUpperCase()} x={18} y={19} style={{ fontFamily: "Georgia", fontSize: 28, fontWeight: "bold", fill: palette.ink }} />
+              <pixiText text={pageDescriptions[activeTab] ?? "Programme personnel · édition Panem"} x={18} y={55} style={{ fontFamily: "Georgia", fontSize: 16, fill: palette.mutedInk }} />
+
+              {activeTab === "dashboard" && (
+                <>
+                  <CanvasButton x={18} y={108} width={contentWidth - 36} height={76} label="SOLO" detail="Une édition personnelle sur cet ordinateur." variant="olive" onPress={() => onSwitchMode("solo")} />
+                  <CanvasButton x={18} y={196} width={contentWidth - 36} height={76} label="MULTIJOUEUR" detail="Rejoindre une salle avec les autres mentors." variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
+                  <CanvasButton x={18} y={284} width={contentWidth - 36} height={76} label="CRÉATIF" detail="Composer une édition avec vos propres personnages." variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
+                  <CanvasButton x={18} y={372} width={contentWidth - 36} height={76} label="COMMÉMORATION" detail="Consulter les histoires des éditions précédentes." variant="paper" onPress={() => onNavigate("memorial")} />
+                </>
+              )}
+
+              {activeTab === "rules" && (
+                <>
+                  <Panel x={18} y={104} width={contentWidth - 36} height={124} title="01 · LES MENTORS" lines={["Chaque joueur incarne un mentor et soutient les tributs de son district.", "Les décisions de mentor influencent la partie sans contrôler les gestes du tribut."]} />
+                  <Panel x={18} y={240} width={contentWidth - 36} height={124} title="02 · DÉROULEMENT" lines={["Bain de sang, journée, nuit, ravitaillement et finale.", "Les événements changent durablement la situation des participants."]} />
+                  <Panel x={18} y={376} width={contentWidth - 36} height={124} title="03 · VICTOIRE" lines={["L'édition s'achève lorsqu'un seul tribut reste vainqueur.", "La chronique et les résultats sont conservés dans les archives."]} />
+                </>
+              )}
+
+              {activeTab === "tributes" && (
+                <>
+                  {Array.from({ length: 12 }, (_, index) => {
+                    const district = index + 1;
+                    const count = game.tributes.filter((tribute) => tribute.district === district).length;
+                    const row = Math.floor(index / 3);
+                    const column = index % 3;
+                    return (
+                      <CanvasButton
+                        key={district}
+                        x={18 + column * ((contentWidth - 46) / 3 + 5)}
+                        y={106 + row * 96}
+                        width={(contentWidth - 56) / 3}
+                        height={82}
+                        label={"DISTRICT " + String(district).padStart(2, "0")}
+                        detail={count + " fiche(s)"}
+                        variant={selectedDistrict === district ? "burgundy" : "olive"}
+                        onPress={() => onCreateTribute(district)}
+                      />
+                    );
+                  })}
+                  <pixiText text="Sélectionnez un district pour créer ou modifier votre personnage." x={18} y={500} style={{ fontFamily: "Georgia", fontSize: 15, fill: palette.mutedInk }} />
+                </>
+              )}
+
+              {activeTab === "districts" && (
+                <>
+                  {game.tributes.concat(game.unassignedTributes).slice(0, 5).map((tribute, index) => (
+                    <CanvasButton
+                      key={tribute.id}
+                      x={18} y={106 + index * 76} width={contentWidth - 36} height={64}
+                      label={tribute.name || "TRIBUT SANS NOM"}
+                      detail={"DISTRICT " + String(tribute.district).padStart(2, "0") + " · " + tribute.age + " ANS"}
+                      variant="paper"
+                      onPress={() => onEditTribute(tribute)}
+                    />
+                  ))}
+                  {game.tributes.length + game.unassignedTributes.length === 0 && (
+                    <Panel x={18} y={122} width={contentWidth - 36} height={150} title="REGISTRE VIDE" detail="Aucun personnage n'est encore enregistré." />
+                  )}
+                </>
+              )}
+
+              {activeTab === "creative" && (
+                <>
+                  <Panel x={18} y={105} width={contentWidth - 36} height={94} title="ATELIER DE PERSONNAGES" detail={game.creativeTributes.length + " personnage(s) enregistré(s) · 48 maximum"} />
+                  <CanvasButton x={18} y={216} width={contentWidth - 36} height={74} label="CRÉER UN PERSONNAGE" detail="Choisir le district et remplir sa fiche." variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
+                  <CanvasButton x={18} y={302} width={contentWidth - 36} height={74} label="PRÉPARER UNE ÉDITION" detail="Choisir vos participants et votre district de mentor." variant="burgundy" onPress={() => onNavigate("creative-arena")} />
+                  {game.creativeSimulation && (
+                    <CanvasButton x={18} y={388} width={contentWidth - 36} height={74} label="REPRENDRE LE DIRECT" detail="Consulter l'édition créative existante." variant="paper" onPress={() => onNavigate("creative-simulation")} />
+                  )}
+                </>
+              )}
+
+              {(activeTab === "simulation" || activeTab === "creative-simulation") && (
+                <>
+                  {!simulation ? (
+                    <>
+                      <Panel x={18} y={110} width={contentWidth - 36} height={140} title="AUCUNE ÉDITION EN COURS" detail="Préparez vos tributs avant le lancement." />
+                      <CanvasButton x={18} y={274} width={contentWidth - 36} height={76} label="PRÉPARER L'ARÈNE" detail="Choisir le format et lancer la présentation." variant="burgundy" onPress={onOpenArena} />
+                    </>
+                  ) : (
+                    <>
+                      <Panel
+                        x={18} y={104} width={contentWidth - 36} height={104}
+                        title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
+                        detail={"JOUR " + simulation.day + " · " + simulation.phase.toUpperCase() + " · " + living + " ENCORE EN JEU · " + eliminated + " ÉLIMINATION(S)"}
+                      />
+                      <Panel
+                        x={18} y={222} width={contentWidth - 36} height={120}
+                        title="DERNIÈRES TRANSMISSIONS"
+                        lines={events.length ? events.slice(0, 3).map((event) => "J" + event.day + " · " + event.title + " — " + event.text.slice(0, 76)) : ["Aucun événement enregistré."]}
+                      />
+                      <CanvasButton x={18} y={360} width={(contentWidth - 46) / 2} height={72} label="FAIT SUIVANT" onPress={onAdvance} variant="burgundy" />
+                      <CanvasButton x={28 + (contentWidth - 46) / 2} y={360} width={(contentWidth - 46) / 2} height={72} label={paused ? "REPRENDRE" : "PAUSE"} onPress={onTogglePause} variant="olive" />
+                      <pixiText text={mentorDistrict === null ? "DISTRICT MENTOR : NON ASSOCIÉ" : "VOTRE DISTRICT : " + String(mentorDistrict).padStart(2, "0")} x={18} y={454} style={{ fontFamily: "Courier New", fontSize: 16, fill: palette.ink }} />
+                      <pixiText text="Seuls les faits publics et les observations transmises sont affichés." x={18} y={480} style={{ fontFamily: "Georgia", fontSize: 15, fill: palette.mutedInk }} />
+                    </>
+                  )}
+                </>
+              )}
+
+              {activeTab === "multiplayer" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={122} title="RÉSEAU DES MENTORS" detail="La salle multijoueur s'affiche dans le panneau de gestion ci-dessous." lines={["Les mentors humains choisissent leurs tributs et les représentants de district.", "Les salons, rôles, votes et décisions restent synchronisés."]} />
+                </>
+              )}
+
+              {activeTab === "foundation" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={120} title="ARCHIVES NATIONALES" detail={(game.completedEditions?.length ?? 0) + " édition(s) conservée(s)"} />
+                  <CanvasButton x={18} y={248} width={contentWidth - 36} height={72} label="CONSULTER LES COMMÉMORATIONS" variant="burgundy" onPress={() => onNavigate("memorial")} />
+                </>
+              )}
+
+              {activeTab === "memorial" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
+                  {game.memorial.slice(-4).reverse().map((record, index) => (
+                    <Panel key={record.id} x={18} y={222 + index * 70} width={contentWidth - 36} height={60}
+                      title={record.tribute.name}
+                      detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day}
+                    />
+                  ))}
+                </>
+              )}
+
+              {activeTab === "settings" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={115} title="PRÉFÉRENCES DU PROGRAMME" lines={[
+                    "Progression automatique : " + (game.settings.automaticProgression ? "activée" : "désactivée"),
+                    "Intervalle des événements : " + game.settings.eventIntervalSeconds + " secondes",
+                    "Météo dynamique : " + (game.settings.weather ? "activée" : "désactivée")
+                  ]} />
+                  <Panel x={18} y={240} width={contentWidth - 36} height={95} title="ORDINATEUR PANEM" detail={edition === "pc" ? "Édition PC · écran 4:3." : "Édition Android · écran tactile portrait."} />
+                </>
+              )}
+
+              {activeTab === "district-guide" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={132} title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")} detail="DOSSIER DOCUMENTAIRE" lines={["Activités, ressources, spécialités et histoire du district.", "Les renseignements non confirmés sont signalés comme tels."]} />
+                  <CanvasButton x={18} y={260} width={contentWidth - 36} height={68} label="OUVRIR LE REGISTRE DES TRIBUTS" onPress={() => onNavigate("tributes")} />
+                </>
+              )}
+
+              {activeTab === "arena-guide" && (
+                <Panel x={18} y={108} width={contentWidth - 36} height={145} title="ATLAS DES ARÈNES" detail="Environnements, ressources naturelles, dangers et météo." lines={["L'information décrit l'environnement général, pas la position exacte d'un tribut.", "Les observations individuelles apparaissent uniquement lorsqu'elles sont transmises."]} />
+              )}
+
+              {activeTab === "sponsors-guide" && (
+                <Panel x={18} y={108} width={contentWidth - 36} height={145} title="REGISTRE DES SPONSORS" detail="Catalogue, prix, contributions et livraisons officielles." lines={["Le mentor choisit un soutien dans les limites de ses fonds.", "Seuls les colis expédiés sont consignés comme livraisons."]} />
+              )}
+
+              {activeTab === "creative-records" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={100} title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " personnage(s)"} />
+                  {game.creativeTributes.slice(0, 4).map((tribute, index) => (
+                    <CanvasButton key={tribute.id} x={18} y={220 + index * 70} width={contentWidth - 36} height={60}
+                      label={tribute.name || "TRIBUT SANS NOM"} detail={"DISTRICT " + String(tribute.district).padStart(2, "0")}
+                      variant="paper" onPress={() => onEditTribute(tribute)} />
+                  ))}
+                </>
+              )}
+
+              {activeTab === "creative-arena" && (
+                <>
+                  <Panel x={18} y={108} width={contentWidth - 36} height={135} title="PRÉPARATION DE L'ÉDITION" detail="Les personnages créés restent dans votre registre." lines={["Sélection du format, choix du district mentor et tribut représentant.", "Présentation aux sponsors, puis compte à rebours."]} />
+                  <CanvasButton x={18} y={270} width={contentWidth - 36} height={72} label="LANCER LA PRÉPARATION" variant="burgundy" onPress={onOpenArena} />
+                  <CanvasButton x={18} y={354} width={contentWidth - 36} height={64} label="RETOUR À L'ATELIER" variant="paper" onPress={() => onNavigate("creative")} />
+                </>
+              )}
+            </pixiContainer>
+          </>
+        )}
+
+        {notice ? (
+          <pixiContainer x={18} y={H - 22}>
+            <pixiText text={notice.slice(0, 110)} style={{ fontFamily: "Courier New", fontSize: 11, fill: palette.paperLight }} />
+          </pixiContainer>
+        ) : null}
+      </layoutContainer>
+    </pixiContainer>
+  );
+}
+
+export default function PixiWorkspaceCanvas(props: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div
+      ref={hostRef}
+      data-pixi-workspace={props.activeTab}
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        minHeight: "100%",
+        overflow: "hidden",
+        background: "#20291f"
+      }}
+    >
+      <Application
+        resizeTo={hostRef}
+        background={palette.oliveDeep}
+        antialias
+        autoDensity
+        resolution={1}
+        preference="webgl"
+        powerPreference="high-performance"
+      >
+        <WorkspaceScene {...props} />
+      </Application>
+    </div>
+  );
+}
