@@ -1,3 +1,12 @@
+## 12 décembre 2026 — Station Panem · refonte matérielle
+
+- Nouvelle identité de la Station Panem : écran CRT central, console sponsors physique et rack mentor E-08, façades métal, ivoire technique, laiton et rouge Capitol.
+- Menu d'accueil de station, plaques et autocollants Panem originaux, commutateur ON/OFF physique accessible.
+- Suppression du transfert inter-districts ; fonds sponsors et envoi de parachutes conservés.
+- Au chargement de l'édition PC, les anciennes données locales dont la clé commence par hunger-games- sont effacées avant restauration. Les identifiants Supabase (sb-*) et les salons distants restent intacts. L'édition mobile n'est pas réinitialisée.
+- Séquences d'introduction, démarrage, vidéos, animations et effets sonores existants conservés à leurs emplacements ; aucun média déplacé.
+- Recherche et licences : DESIGN_REFERENCES.md.
+
 ## 2026-12-12 — Couche narrative contextuelle et mémoire sociale
 
 - Ajout d'une mémoire persistante par paire de tributs : confiance, tension, familiarité, nombre d'interactions et dernier changement.
