@@ -44,6 +44,7 @@ function TributeDistrictView({
   simulation: SimulationState;
   mentorDistrict: number | null;
 }) {
+  const peopleById = new Map(simulation.participantTributes.map((tribute) => [tribute.id, tribute]));
   const districtTributes = simulation.roster
     .map((entry) => ({ entry, tribute: peopleById.get(entry.tributeId) }))
     .filter((item): item is { entry: SimulatedTribute; tribute: Tribute } =>

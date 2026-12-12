@@ -180,25 +180,25 @@ test("LIN GLOBAL est réservé au multijoueur et ne simule aucun mentor en Solo 
 
 test("OBSERVATION ne divulgue pas le sac ni les paramètres privés du tribut", () => {
   assert.match(monitor, /PanemMentorObservation/);
-  assert.doesNotMatch(monitor, /entry\\.inventory|entry\\.resources|entry\\.equipment|entry\\.needs|entry\\.wounds|entry\\.condition/);
+  assert.doesNotMatch(monitor, /entry\.inventory|entry\.resources|entry\.equipment|entry\.needs|entry\.wounds|entry\.condition/);
   assert.match(commandModules, /Ce que les caméras ont vu/i);
   assert.match(commandModules, /ne révèle ni le sac/i);
-  assert.match(commandModules, /simulation\\.mentorStrategies/);
-  assert.doesNotMatch(commandModules, /entry\\.inventory|entry\\.resources|entry\\.equipment|entry\\.needs|entry\\.wounds/);
+  assert.match(commandModules, /simulation\.mentorStrategies/);
+  assert.doesNotMatch(commandModules, /entry\.inventory|entry\.resources|entry\.equipment|entry\.needs|entry\.wounds/);
 });
 
 test("la doctrine est réservée au district du mentor et appliquée par la régie", () => {
-  assert.match(strategyMigration, /create table if not exists public\\.hg_mentor_strategy_requests/i);
+  assert.match(strategyMigration, /create table if not exists public\.hg_mentor_strategy_requests/i);
   assert.match(strategyMigration, /enable row level security/i);
-  assert.match(strategyMigration, /private\\.can_read_hg_sponsor_request\\(room_id, district\\)/i);
-  assert.match(strategyMigration, /v_member\\.mentor_district/i);
-  assert.match(strategyMigration, /r\\.owner_id = auth\\.uid\\(\\)/i);
+  assert.match(strategyMigration, /private\.can_read_hg_sponsor_request\(room_id, district\)/i);
+  assert.match(strategyMigration, /v_member\.mentor_district/i);
+  assert.match(strategyMigration, /r\.owner_id = auth\.uid\(\)/i);
   assert.match(strategyMigration, /request_hg_mentor_strategy/i);
   assert.match(strategyMigration, /resolve_hg_mentor_strategy_request/i);
-  assert.match(strategyMigration, /alter publication supabase_realtime add table public\\.hg_mentor_strategy_requests/i);
+  assert.match(strategyMigration, /alter publication supabase_realtime add table public\.hg_mentor_strategy_requests/i);
   assert.match(client, /table: "hg_mentor_strategy_requests"/);
   assert.match(page, /request_hg_mentor_strategy/);
   assert.match(page, /resolve_hg_mentor_strategy_request/);
   assert.match(narrative, /getMentorStrategyAffinity/);
-  assert.match(narrative, /mentorStrategies\\?\\.\\[String\\(person\\.district\\)\\]/);
+  assert.match(narrative, /mentorStrategies\?\.\[String\(person\.district\)\]/);
 });
