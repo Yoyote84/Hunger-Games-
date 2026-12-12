@@ -5517,6 +5517,18 @@
   color: #c1cdb0;
   font-size: 7px;
 }
+
+.panem-terminal-station .panem-command-event .panem-command-social-change {
+  display: block;
+  margin-top: 4px;
+  padding: 3px 5px;
+  border-left: 2px solid rgba(201,176,112,.7);
+  color: #c7d4a9;
+  background: rgba(91,79,47,.2);
+  font-size: 6px;
+  line-height: 1.35;
+  letter-spacing: .045em;
+}
 .panem-terminal-station .panem-command-current-strategy {
   display: grid;
   gap: 3px;
