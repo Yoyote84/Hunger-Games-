@@ -11,7 +11,7 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { chooseIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
+import { chooseIntroVideo, choosePcIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
@@ -447,7 +447,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   }, [ready, multiplayerMemorial]);
 
   useEffect(() => {
-    setIntroVideoSrc(chooseIntroVideo());
+    setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
   }, []);
 
   useEffect(() => {
@@ -1192,7 +1192,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       setIntroVisible(false);
       return;
     }
-    setIntroVideoSrc(chooseIntroVideo());
+    setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
     setIntroVideoUnavailable(false);
     setIntroPlaybackStarted(false);
     setIntroPhase("blackout");

@@ -4,8 +4,10 @@ import "@pixi/layout";
 import "@pixi/layout/react";
 import "pixi.js/accessibility";
 
+import { getYoga, setYoga, setYogaConfig } from "@pixi/layout";
 import { Application, extend, useApplication } from "@pixi/react";
 import { LayoutContainer } from "@pixi/layout/components";
+import { loadYoga } from "yoga-layout/load";
 import {
   Assets,
   Container,
@@ -67,6 +69,52 @@ type Props = {
 
 const W = 800;
 const H = 600;
+
+/*
+ * @pixi/layout charge Yoga de façon asynchrone depuis sa version 3.2. La scène
+ * React peut être montée avant la fin de ce chargement, et LayoutContainer
+ * échoue alors avec « Cannot read properties of undefined (reading 'Node') ».
+ * On attend donc que Yoga soit disponible avant de monter l'Application.
+ */
+let yogaLoader: Promise<void> | null = null;
+
+function loadYogaOnce(): Promise<void> {
+  if (getYoga()) return Promise.resolve();
+
+  if (!yogaLoader) {
+    yogaLoader = loadYoga().then((yoga) => {
+      if (!getYoga()) {
+        setYoga(yoga);
+        setYogaConfig(yoga.Config.create());
+      }
+    });
+  }
+
+  return yogaLoader;
+}
+
+function useYogaReady(): boolean {
+  const [ready, setReady] = useState(() => Boolean(getYoga()));
+
+  useEffect(() => {
+    if (ready) return;
+
+    let active = true;
+    loadYogaOnce()
+      .then(() => {
+        if (active) setReady(true);
+      })
+      .catch((error) => {
+        console.error("Impossible de préparer le moteur de mise en page PixiJS.", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [ready]);
+
+  return ready;
+}
 
 const palette = {
   shell: 0x34372e,
@@ -1047,7 +1095,7 @@ function WorkspaceScene({
   onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
 }: Props) {
-  const { app } = useApplication();
+  const { app, isInitialised } = useApplication();
   const [viewport, setViewport] = useState({ width: W, height: H });
   const [districtGuideSection, setDistrictGuideSection] = useState<DistrictGuideSectionId>("identity");
   const [arenaGuideIndex, setArenaGuideIndex] = useState(0);
@@ -1062,6 +1110,11 @@ function WorkspaceScene({
   const [selectedSimulationTributeId, setSelectedSimulationTributeId] = useState<string | null>(null);
 
   useEffect(() => {
+    // @pixi/react peut rendre les enfants une fois avant la fin de app.init()
+    // (par exemple lors d'un changement d'état pendant le chargement WebGL).
+    // Tant que le renderer n'existe pas, app.screen lèverait une TypeError.
+    if (!isInitialised || !app.renderer) return;
+
     const resize = () => {
       setViewport({
         width: Math.max(1, app.screen.width),
@@ -1071,9 +1124,9 @@ function WorkspaceScene({
     resize();
     app.renderer.on("resize", resize);
     return () => {
-      app.renderer.off("resize", resize);
+      app.renderer?.off("resize", resize);
     };
-  }, [app]);
+  }, [app, isInitialised]);
 
   const scale = Math.min(viewport.width / W, viewport.height / H);
   const offsetX = Math.max(0, (viewport.width - W * scale) / 2);
@@ -1868,6 +1921,26 @@ function WorkspaceScene({
 
 export default function PixiWorkspaceCanvas(props: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const yogaReady = useYogaReady();
+
+  if (!yogaReady) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          minHeight: "100%",
+          display: "grid",
+          placeItems: "center",
+          color: "#e6dcc2",
+          background: "#20291f",
+          fontFamily: "Georgia, serif"
+        }}
+      >
+        Préparation de l’interface…
+      </div>
+    );
+  }
 
   return (
     <div

@@ -9,6 +9,35 @@
   aspect-ratio: 4 / 3;
   box-sizing: border-box;
 }
+
+/*
+ * PC : la vitre doit rester un vrai 4:3 à l'intérieur du cadre, quelle que soit
+ * la place disponible. On choisit la contrainte dominante (hauteur ou largeur)
+ * avec une requête de conteneur sur le bezel, puis on laisse l'aspect-ratio
+ * calculer l'autre dimension. Sans cela, width:100% + height:100% écrasent
+ * l'aspect-ratio et la vitre se déforme (environ 1,37:1 au lieu de 1,33:1).
+ */
+.hg-edition--pc .panem-terminal-station .panem-computer-bezel {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hg-edition--pc .panem-terminal-station .panem-computer-glass {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+@container (min-aspect-ratio: 4 / 3) {
+  .hg-edition--pc .panem-terminal-station .panem-computer-glass {
+    width: auto !important;
+    height: 100% !important;
+  }
+}
 .panem-terminal-station .panem-computer-viewport {
   container-name: panem-crt;
   container-type: inline-size;
@@ -118,11 +147,11 @@
   display:grid;
   align-content:start;
   gap:11px;
-  padding:clamp(12px,2vw,22px);
+  padding:clamp(12px,2.8cqw,22px);
 }
 .panem-terminal-station .panem-program-content .arena-launch-selection-panel {
   max-width:none;
-  padding:clamp(13px,2vw,22px);
+  padding:clamp(13px,2.8cqw,22px);
   border:1px solid rgba(196,161,106,.33);
   border-top:3px solid #a98450;
   background:linear-gradient(145deg,#243025,#101811);
@@ -141,12 +170,12 @@
 .panem-terminal-station .panem-program-content .arena-sponsor-presentation {
   display:grid;
   gap:12px;
-  padding:clamp(14px,2vw,22px);
+  padding:clamp(14px,2.8cqw,22px);
   border:1px solid rgba(196,161,106,.32);
   background:linear-gradient(145deg,#263126,#101811);
 }
 .panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading { padding-bottom:10px; border-bottom:1px solid rgba(196,161,106,.27); text-align:left; }
-.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading h2 { margin:7px 0; color:#f0e4ce; font:500 clamp(24px,3vw,36px) Georgia,serif; }
+.panem-terminal-station .panem-program-content .arena-sponsor-presentation-heading h2 { margin:7px 0; color:#f0e4ce; font:500 clamp(20px,3.2cqw,36px) Georgia,serif; }
 .panem-terminal-station .panem-program-content .arena-sponsor-presentation-columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
 .panem-terminal-station .panem-program-content .arena-sponsor-jury,
 .panem-terminal-station .panem-program-content .arena-sponsor-decisions { display:grid; align-content:start; gap:8px; padding:12px; border:1px solid rgba(196,161,106,.23); background:rgba(7,13,8,.4); }
@@ -163,12 +192,12 @@
   display:grid;
   place-items:center;
   min-height:100%;
-  padding:20px;
+  padding:clamp(8px,2cqw,20px);
   color:#f0e5d1;
   background:radial-gradient(ellipse at 50% 40%,rgba(126,89,52,.35),transparent 62%),#0d150f;
 }
 .panem-terminal-station .panem-program-content .arena-countdown-stage { display:grid; justify-items:center; gap:13px; text-align:center; }
-.panem-terminal-station .panem-program-content .arena-countdown-dial { display:grid; place-items:center; width:min(42vw,220px); aspect-ratio:1; border:2px solid #c4a16a; border-radius:50%; color:#f3e5cb; font:500 clamp(50px,8vw,86px) Georgia,serif; box-shadow:inset 0 0 0 10px rgba(196,161,106,.06),0 0 36px rgba(193,151,82,.12); }
+.panem-terminal-station .panem-program-content .arena-countdown-dial { display:grid; place-items:center; width:min(42cqw,220px); aspect-ratio:1; border:2px solid #c4a16a; border-radius:50%; color:#f3e5cb; font:500 clamp(40px,6.5cqw,86px) Georgia,serif; box-shadow:inset 0 0 0 10px rgba(196,161,106,.06),0 0 36px rgba(193,151,82,.12); }
 .panem-terminal-station .panem-program-content .arena-countdown-title { color:#e8d7b8; font:700 11px "Courier New",monospace; letter-spacing:.16em; }
 .panem-terminal-station .panem-program-content .arena-countdown-reveal { display:grid; gap:7px; color:#f2e4ce; text-align:center; }
 .panem-terminal-station .panem-program-content .arena-countdown-reveal strong { font:500 27px Georgia,serif; }

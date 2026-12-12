@@ -210,7 +210,7 @@
 .panem-network-heading > strong {
   overflow: hidden;
   color: #fff3da !important;
-  font: 700 clamp(18px,2.4vw,25px)/1.1 Georgia,serif;
+  font: 700 clamp(18px,3.2cqw,25px)/1.1 Georgia,serif;
   text-overflow: ellipsis;
 }
 .panem-network-heading > small {
@@ -256,7 +256,7 @@
   align-content: start;
   gap: 12px;
   min-width: 0;
-  padding: clamp(10px,1.8vw,18px);
+  padding: clamp(10px,2.5cqw,18px);
   background:
     repeating-linear-gradient(0deg,rgba(71,61,43,.025) 0 1px,transparent 1px 5px),
     #e8dfca;
@@ -269,7 +269,7 @@
 .panem-network-body .multiplayer-tribute-form {
   min-width: 0;
   margin: 0;
-  padding: clamp(11px,1.6vw,16px);
+  padding: clamp(11px,2.2cqw,16px);
   border: 1px solid #b09a6c;
   border-top: 3px solid #7d443a;
   border-radius: 0;
@@ -443,7 +443,7 @@
 }
 .panem-network-body .multiplayer-wallet-balance strong {
   color: #34402f !important;
-  font: 700 clamp(24px,4vw,38px) "Courier New",monospace;
+  font: 700 clamp(24px,5.4cqw,38px) "Courier New",monospace;
 }
 .panem-network-body .multiplayer-wallet-balance span {
   color: #6a5a40 !important;
@@ -510,7 +510,7 @@
 }
 .panem-network-offline {
   max-width: 680px;
-  padding: clamp(18px,3vw,30px);
+  padding: clamp(18px,4.2cqw,30px);
   border: 1px solid #b09a6c;
   border-left: 6px solid #8a4c42;
   background: #f6efdf;
@@ -560,7 +560,7 @@
   width: min(100%, 900px);
   min-width: 0;
   margin: 0 auto;
-  padding: clamp(10px,2vw,20px);
+  padding: clamp(10px,2.8cqw,20px);
   border: 1px solid #8f7951;
   border-top: 5px solid #7d443a;
   background: linear-gradient(180deg,#f1e8d4,#ded1b5);
@@ -714,7 +714,7 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: clamp(12px,2vw,20px);
+  padding: clamp(12px,2.8cqw,20px);
   border: 1px solid #a48a5e !important;
   border-top: 5px solid #7d443a !important;
   background:
@@ -739,7 +739,7 @@
 .pixi-launch-screen .creative-mentor-selection-heading h2 {
   margin: 8px 0;
   color: #393329 !important;
-  font: 500 clamp(23px,3vw,34px)/1.08 Georgia,"Times New Roman",serif !important;
+  font: 500 clamp(23px,4.2cqw,34px)/1.08 Georgia,"Times New Roman",serif !important;
 }
 
 .pixi-launch-screen .creative-mentor-selection-heading p {
@@ -854,7 +854,7 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: clamp(12px,2vw,20px);
+  padding: clamp(12px,2.8cqw,20px);
   border: 1px solid #a48a5e;
   border-top: 5px solid #7d443a;
   border-radius: 2px;
@@ -878,7 +878,7 @@
 .pixi-launch-screen .arena-sponsor-presentation-heading h2 {
   margin: 7px 0;
   color: #393329;
-  font: 500 clamp(23px,3vw,35px)/1.08 Georgia,"Times New Roman",serif;
+  font: 500 clamp(23px,4.2cqw,35px)/1.08 Georgia,"Times New Roman",serif;
 }
 
 .pixi-launch-screen .arena-sponsor-presentation-heading p,
@@ -976,7 +976,7 @@
   display: grid;
   min-height: 240px;
   place-items: center;
-  padding: clamp(12px,3vw,30px);
+  padding: clamp(12px,4.2cqw,30px);
   border: 1px solid #a48a5e;
   background:
     radial-gradient(ellipse at 50% 40%,rgba(195,170,126,.38),transparent 60%),
@@ -993,7 +993,7 @@
 
 .pixi-launch-screen .arena-countdown-dial {
   display: grid;
-  width: min(40vw,220px);
+  width: min(40cqw,220px);
   aspect-ratio: 1;
   place-items: center;
   border: 4px double #927649;
@@ -1001,7 +1001,7 @@
   color: #373126;
   background: radial-gradient(circle,#f3ead6 0 66%,#d1bd95 67% 100%);
   box-shadow: inset 0 0 0 9px rgba(121,89,51,.1),0 8px 20px rgba(55,42,24,.18);
-  font: 500 clamp(48px,8vw,82px) Georgia,"Times New Roman",serif;
+  font: 500 clamp(48px,10cqw,82px) Georgia,"Times New Roman",serif;
 }
 
 .pixi-launch-screen .arena-countdown-title {
@@ -1027,11 +1027,269 @@
   font: 700 10px "Courier New",monospace;
 }
 
-@media (max-width:760px) {
+@container panem-crt (max-width:760px) {
   .pixi-launch-screen .creative-mentor-district-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .pixi-launch-screen .creative-mentor-tribute-grid,
   .pixi-launch-screen .arena-sponsor-presentation-columns { grid-template-columns: minmax(0,1fr); }
   .pixi-launch-screen .arena-sponsor-jury,
   .pixi-launch-screen .arena-sponsor-decisions { max-height: none; }
-  .pixi-launch-screen .arena-countdown-dial { width: min(50vw,180px); }
+  .pixi-launch-screen .arena-countdown-dial { width: min(50cqw,180px); }
+}
+
+/* ==========================================================================
+   INTRO CRT — mise à l'échelle sur la vitre 4:3 de Panem PC
+   L'introduction est rendue à l'intérieur de .panem-computer-screen-overlay.
+   Elle doit remplir exactement la vitre et se dimensionner en fonction d'elle,
+   jamais de la fenêtre du navigateur (vw/vh/svh). Les vidéos sont en 4:3 :
+   elles remplissent la vitre sans être rognées. Les textes utilisent les
+   unités de conteneur (cqw/cqh) pour rester proportionnés à l'écran.
+   ========================================================================== */
+.panem-terminal-station .panem-computer-screen-overlay > .intro-screen.crt-intro {
+  display: block !important;
+  place-items: stretch !important;
+  padding: 0 !important;
+  background: #020703 !important;
+  container-type: size;
+  container-name: panem-crt-intro;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-tube {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #020703 !important;
+  box-shadow: none !important;
+  grid-template-rows: none !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-tube::before,
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-tube::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-tube > .crt-broadcast,
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-tube > .crt-title-screen {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Le démarrage est un flux vertical centré : ne pas écraser son display:flex. */
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-tube > .panem-boot-sequence {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Les vidéos sont conservées entières dans la vitre : contain évite tout rognage,
+   y compris pour les sources légèrement plus larges que 4:3 (972×720). */
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-broadcast-video,
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-video {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #020703 !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-video {
+  z-index: 0;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-shade {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-layout {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2;
+  display: block !important;
+  padding: 0 !important;
+  pointer-events: none;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-title-identity {
+  position: absolute !important;
+  top: 11% !important;
+  left: 7% !important;
+  width: 78% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-title-slogan {
+  font-size: clamp(9px, 2.35cqw, 22px) !important;
+  line-height: 1.5 !important;
+  letter-spacing: .14em !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-title-ornament {
+  width: min(150px, 42%) !important;
+  margin: clamp(5px, 1.4cqw, 10px) 0 !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-title-identity h1 {
+  display: block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  font-size: clamp(20px, 4.1cqw, 52px) !important;
+  line-height: 1.18 !important;
+  letter-spacing: .06em !important;
+  padding-left: .06em !important;
+  transform: none !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-entry-image-button,
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-entry-image-button:hover,
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-entry-image-button:hover:not(:active) {
+  position: absolute !important;
+  left: 7% !important;
+  bottom: 7% !important;
+  top: auto !important;
+  width: clamp(72px, 11cqw, 128px) !important;
+  height: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  pointer-events: auto;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-entry-image,
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-title-screen .crt-entry-image-button:hover .crt-entry-image {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-play-button {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  z-index: 6;
+  min-height: clamp(30px, 11cqh, 44px) !important;
+  padding: 0 clamp(10px, 2.4cqw, 18px) !important;
+  transform: translate(-50%, -50%) !important;
+  font-size: clamp(8px, 1.6cqw, 12px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-skip-button {
+  right: clamp(8px, 2.4cqw, 18px) !important;
+  bottom: clamp(8px, 2.4cqw, 18px) !important;
+  min-width: clamp(64px, 8cqw, 96px) !important;
+  min-height: clamp(28px, 7cqh, 38px) !important;
+  padding: 4px clamp(7px, 1.6cqw, 12px) !important;
+  font-size: clamp(7px, 1.35cqw, 10px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-broadcast-fallback {
+  font-size: clamp(9px, 2.2cqw, 14px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-broadcast-fallback small {
+  font-size: clamp(7px, 1.7cqw, 11px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-broadcast-header {
+  top: clamp(7px, 2cqh, 14px) !important;
+  right: clamp(8px, 2.4cqw, 18px) !important;
+  left: clamp(8px, 2.4cqw, 18px) !important;
+  font-size: clamp(7px, 1.2cqw, 12px) !important;
+  letter-spacing: .1em !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .crt-broadcast-controls {
+  right: clamp(8px, 2.4cqw, 18px) !important;
+  bottom: clamp(8px, 2.4cqw, 18px) !important;
+  left: clamp(8px, 2.4cqw, 18px) !important;
+}
+
+/* Démarrage : même logique de proportion que l'écran, pas la fenêtre. */
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-sequence {
+  padding: clamp(12px, 4.2cqw, 42px) !important;
+  gap: clamp(8px, 2.1cqh, 20px) !important;
+  font-size: clamp(8px, 1.15cqw, 12px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-lines {
+  gap: clamp(6px, 1.1cqh, 10px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-heading strong {
+  font-size: clamp(11px, 1.7cqw, 17px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-heading span {
+  font-size: clamp(6px, .95cqw, 9px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-line {
+  font-size: clamp(7px, 1.05cqw, 11px) !important;
+  gap: clamp(5px, 1.1cqw, 10px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-progress {
+  height: clamp(4px, .9cqh, 8px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-footer {
+  font-size: clamp(6px, .8cqw, 9px) !important;
+}
+
+.panem-terminal-station .panem-computer-screen-overlay .intro-screen.crt-intro .panem-boot-prompt {
+  font-size: clamp(8px, 1.2cqw, 11px) !important;
 }

@@ -3,7 +3,7 @@ import test from "node:test";
 import { advanceSimulation, EVENT_LIBRARY, getNextEventIntervalSeconds, startSimulation } from "../lib/narrative.ts";
 import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
 import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
-import { INTRO_VIDEO_PATHS, chooseIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
+import { INTRO_VIDEO_PATHS, PC_INTRO_VIDEO_PATHS, chooseIntroVideo, choosePcIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
 import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
@@ -304,6 +304,15 @@ test("les sept vidéos MP4 d'introduction sont toutes candidates au tirage aléa
   assert.equal(chooseIntroVideo(() => 0.999999), INTRO_VIDEO_PATHS[6]);
   assert.equal(chooseIntroVideo(() => -1), INTRO_VIDEO_PATHS[0]);
   assert.equal(chooseIntroVideo(() => Number.NaN), INTRO_VIDEO_PATHS[0]);
+});
+
+test("le tirage PC écarte la vidéo verticale Panem.mp4", () => {
+  assert.equal(PC_INTRO_VIDEO_PATHS.length, 6);
+  assert.ok(!PC_INTRO_VIDEO_PATHS.includes("/media/Intro/Panem.mp4"));
+  const selected = PC_INTRO_VIDEO_PATHS.map((_, index) =>
+    choosePcIntroVideo(() => index / PC_INTRO_VIDEO_PATHS.length)
+  );
+  assert.deepEqual(selected, [...PC_INTRO_VIDEO_PATHS]);
 });
 
 test("les six vidéos Mort du verrouillage sont candidates au tirage aléatoire", () => {
