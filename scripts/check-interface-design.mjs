@@ -124,6 +124,18 @@ excludes(canvas, [
   "HP "
 ], "Réalisme du point de vue mentor");
 
+includes(canvas, [
+  "mobileMenuItems",
+  "mobileMenuPageCount",
+  "mobileArchiveEvents",
+  "mobileArchiveDetailOpen",
+  "archiveControlY",
+  "desktopMenuItems",
+  "desktopMenuOpen",
+  "desktopArchiveEvents",
+  "visibleDesktopMemorials"
+], "Navigation PC/Android et chroniques d'archives");
+
 includes(page, [
   'import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";',
   "<PanemPixiWorkspace",
