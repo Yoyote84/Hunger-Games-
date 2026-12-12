@@ -229,6 +229,120 @@ function hasRelationship(
   );
 }
 
+
+export function getRelationshipDynamicsForPair(
+  state: SimulationState,
+  firstId: string,
+  secondId: string
+): RelationshipDynamics {
+  const key = relationshipPairKey(firstId, secondId);
+  return state.relationshipDynamics?.find((entry) =>
+    relationshipPairKey(entry.memberIds[0], entry.memberIds[1]) === key
+  ) ?? getInitialRelationshipDynamics(state.participantTributes, firstId, secondId);
+}
+
+function matchesRelationshipCondition(
+  state: SimulationState,
+  firstId: string,
+  secondId: string,
+  condition: RelationshipCondition
+): boolean {
+  const bond = getRelationshipDynamicsForPair(state, firstId, secondId);
+  if (condition === "proche") return bond.trust >= 25 && bond.tension < 70;
+  if (condition === "tendue") return bond.tension >= 30;
+  return bond.trust <= -20 || bond.tension >= 65;
+}
+
+function applyRelationshipEffect(
+  state: SimulationState,
+  firstId: string,
+  secondId: string,
+  effect: RelationshipEffect,
+  sequence: number
+): { dynamics: RelationshipDynamics[]; change: NonNullable<SimulationEventLog["relationshipChange"]> } {
+  const deltas: Record<RelationshipEffect, { trust: number; tension: number; familiarity: number }> = {
+    confiance: { trust: 12, tension: -4, familiarity: 12 },
+    solidarite: { trust: 18, tension: -10, familiarity: 9 },
+    trahison: { trust: -42, tension: 48, familiarity: 5 },
+    agression: { trust: -20, tension: 28, familiarity: 4 },
+    reconciliation: { trust: 22, tension: -26, familiarity: 8 }
+  };
+  const key = relationshipPairKey(firstId, secondId);
+  const previous = getRelationshipDynamicsForPair(state, firstId, secondId);
+  const delta = deltas[effect];
+  const next: RelationshipDynamics = {
+    ...previous,
+    memberIds: [...previous.memberIds].sort() as [string, string],
+    trust: Math.max(-100, Math.min(100, previous.trust + delta.trust)),
+    tension: Math.max(0, Math.min(100, previous.tension + delta.tension)),
+    familiarity: Math.max(0, Math.min(100, previous.familiarity + delta.familiarity)),
+    sharedActs: previous.sharedActs + 1,
+    lastInteractionSequence: sequence,
+    lastEffect: effect
+  };
+  const base = state.relationshipDynamics ?? createInitialRelationshipDynamics(state.participantTributes);
+  const dynamics = [...base.filter((entry) =>
+    relationshipPairKey(entry.memberIds[0], entry.memberIds[1]) !== key
+  ), next].sort((left, right) =>
+    relationshipPairKey(left.memberIds[0], left.memberIds[1]).localeCompare(
+      relationshipPairKey(right.memberIds[0], right.memberIds[1])
+    )
+  );
+  return {
+    dynamics,
+    change: {
+      memberIds: next.memberIds,
+      effect,
+      trustBefore: previous.trust,
+      trustAfter: next.trust,
+      tensionBefore: previous.tension,
+      tensionAfter: next.tension,
+      familiarityBefore: previous.familiarity,
+      familiarityAfter: next.familiarity
+    }
+  };
+}
+
+function normalizedTraitNames(tribute: Tribute): string[] {
+  return tribute.traits.map((trait) =>
+    trait.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("fr")
+  );
+}
+
+function getTraitEventAffinity(tribute: Tribute, definition: EventDefinition): number {
+  const traits = normalizedTraitNames(tribute);
+  const has = (...names: string[]) => traits.some((trait) => names.some((name) => trait.includes(name)));
+  const id = definition.id.toLocaleLowerCase("fr");
+  const social = /(pact|confession|memory|shared|reconcil|watch_rescue|support)/.test(id);
+  const discreet = /(hide|escape|shelter|watch|tracks|decoy|confession)/.test(id);
+  const aggressive = /(duel|clash|ambush|attack|betrayal|rival|sabotage)/.test(id);
+  const inventive = /(cache|resource|decoy|forage|water|food)/.test(id);
+  if (social && has("solidaire", "protect", "empath", "diplomat", "loyal")) return 1.18;
+  if (social && has("méfiant", "mefiant", "farouche", "indépendant", "independant")) return 0.88;
+  if (discreet && has("discret", "observ", "patient", "calme", "prudent")) return 1.16;
+  if (aggressive && has("impulsif", "farouche", "fier", "courageux", "obstiné", "obstine")) return 1.14;
+  if (aggressive && has("pacif", "empath", "réservé", "reserve")) return 0.88;
+  if (inventive && has("inventif", "ingénieux", "ingenieux", "rusé", "ruse", "curieux", "méthodique", "methodique")) return 1.16;
+  if (/(recovery|first_aid|rescue)/.test(id) && has("protect", "solidaire", "méthodique", "methodique", "patient")) return 1.12;
+  return 1;
+}
+
+function getNeedEventAffinity(entry: SimulatedTribute, definition: EventDefinition): number {
+  const needs = entry.needs ?? { hunger: 0, thirst: 0, fatigue: 0, health: 100, morale: 65, exposure: 0 };
+  const id = definition.id.toLocaleLowerCase("fr");
+  let affinity = 1;
+  if (/(water|find_water)/.test(id)) affinity *= 1 + needs.thirst / 260;
+  if (/(food|find_food)/.test(id)) affinity *= 1 + needs.hunger / 280;
+  if (/(recovery|first_aid|rescue|shelter)/.test(id)) {
+    affinity *= 1 + Math.max(needs.fatigue, needs.exposure) / 400;
+  }
+  if (/(confession|memory|pact|support|reconcil)/.test(id) && needs.morale < 55) {
+    affinity *= 1 + (55 - needs.morale) / 220;
+  }
+  if (definition.effect === "soin" && (entry.wounds?.length ?? 0) > 0) affinity *= 1.15;
+  return Math.max(0.65, Math.min(1.55, affinity));
+}
+
 function isEventAvailable(
   definition: EventDefinition,
   state: SimulationState,
