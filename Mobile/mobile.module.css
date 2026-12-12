@@ -159,10 +159,11 @@
   touch-action:manipulation;
 }
 .scope :global(.hg-mobile-orientation-lock) {
+  /* Le verrou est un avertissement de paysage, jamais un écran de démarrage. */
+  display:none;
   position:fixed;
   z-index:10000;
   inset:0;
-  display:grid;
   place-items:center;
   padding:24px;
   color:#eee4d0;

@@ -294,6 +294,22 @@ includes(mobile, [
   "min-height:44px",
   "overflow-y:auto"
 ], "Adaptation Android portrait et tactile");
+const orientationBaseStart = mobile.indexOf(".scope :global(.hg-mobile-orientation-lock) {");
+const orientationBaseEnd = mobile.indexOf("\n}", orientationBaseStart);
+const orientationBase = orientationBaseStart >= 0 && orientationBaseEnd >= 0
+  ? mobile.slice(orientationBaseStart, orientationBaseEnd)
+  : "";
+if (!orientationBase.includes("display:none;")) {
+  errors.push("L'avertissement d'orientation doit être masqué par défaut en mode portrait.");
+}
+const landscapeStart = mobile.indexOf("@media (orientation:landscape)");
+const landscapeEnd = mobile.indexOf("\n}", landscapeStart);
+const landscapeRule = landscapeStart >= 0 && landscapeEnd >= 0
+  ? mobile.slice(landscapeStart, landscapeEnd)
+  : "";
+if (!landscapeRule.includes(".hg-mobile-orientation-lock") || !landscapeRule.includes("display:grid")) {
+  errors.push("L'avertissement d'orientation doit apparaître uniquement en paysage.");
+}
 
 includes(launch, ["creative-mentor-selection", "arena-sponsor-presentation"], "Sélection mentor et sponsors");
 includes(multiplayer, ["onMentorDistrict", "onSponsorsPrepared", "district_representative_vote"], "Contrats du multijoueur");
