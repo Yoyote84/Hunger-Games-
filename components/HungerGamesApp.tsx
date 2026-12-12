@@ -2470,6 +2470,34 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             ? setCreativeAutoPaused((value) => !value)
             : setAutoPaused((value) => !value)}
           onResetCreative={resetCreativeSimulation}
+          onToggleAutomatic={() => {
+            if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
+            setGame((current) => ({
+              ...current,
+              settings: { ...current.settings, automaticProgression: !current.settings.automaticProgression }
+            }));
+          }}
+          onCycleEventInterval={() => {
+            if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
+            const intervals = [5, 10, 15, 20, 30, 45, 60];
+            setGame((current) => {
+              const currentIndex = intervals.indexOf(current.settings.eventIntervalSeconds);
+              return {
+                ...current,
+                settings: {
+                  ...current.settings,
+                  eventIntervalSeconds: intervals[(currentIndex < 0 ? 1 : currentIndex + 1) % intervals.length]
+                }
+              };
+            });
+          }}
+          onToggleWeather={() => {
+            if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
+            setGame((current) => ({
+              ...current,
+              settings: { ...current.settings, weather: !current.settings.weather }
+            }));
+          }}
           overlay={
             <>
               {activeTab === "multiplayer" && deviceStoragePrepared && (
