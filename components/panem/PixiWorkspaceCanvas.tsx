@@ -369,26 +369,26 @@ function MobileWorkspaceScene({
 
       {activeTab === "tributes" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={52}
+          <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
             detail={selectedTribute?.name || "Aucun tribut personnel enregistré"} />
-          <CanvasButton x={10} y={contentY + 58} width={48} height={44} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 49} width={48} height={44} label="‹" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
-          <CanvasButton x={66} y={contentY + 58} width={48} height={44} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 49} width={48} height={44} label="›" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
-          <CanvasButton x={122} y={contentY + 58} width={Math.max(120, width - 134)} height={44}
+          <CanvasButton x={122} y={contentY + 49} width={Math.max(120, screenWidth - 134)} height={44}
             label="CRÉER / MODIFIER" compact variant="burgundy" onPress={() => onCreateTribute(selectedDistrict)} />
         </>
       )}
 
       {activeTab === "districts" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={50}
+          <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="DOSSIERS PERSONNELS"
             detail={game.tributes.length + game.unassignedTributes.length + " fiche(s) enregistrée(s)"} />
-          {game.tributes.concat(game.unassignedTributes).slice(0, 2).map((tribute, index) => (
-            <CanvasButton key={tribute.id} x={10} y={contentY + 56 + index * 48}
-              width={buttonWidth} height={44} label={tribute.name || "TRIBUT SANS NOM"}
+          {game.tributes.concat(game.unassignedTributes).slice(0, 1).map((tribute) => (
+            <CanvasButton key={tribute.id} x={10} y={contentY + 47}
+              width={buttonWidth} height={42} label={tribute.name || "TRIBUT SANS NOM"}
               compact variant="paper" onPress={() => onEditTribute(tribute)} />
           ))}
         </>
@@ -421,28 +421,26 @@ function MobileWorkspaceScene({
 
       {activeTab === "creative" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={49}
+          <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) enregistré(s)"} />
-          <CanvasButton x={10} y={contentY + 56} width={buttonWidth} height={44}
+          <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={42}
             label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-          <CanvasButton x={10} y={contentY + 105} width={buttonWidth} height={44}
+          <CanvasButton x={10} y={contentY + 95} width={buttonWidth} height={42}
             label="REGISTRE ET RÉSERVE" compact variant="paper" onPress={() => onNavigate("creative-records")} />
-          <CanvasButton x={10} y={contentY + 154} width={buttonWidth} height={44}
-            label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
-          {firstCreative ? <pixiText text={"DERNIÈRE FICHE · " + firstCreative.name.slice(0, 30)}
-            x={12} y={contentY + 207} style={{ fontFamily: "Georgia", fontSize: 11, fill: palette.paperLight }} /> : null}
         </>
       )}
 
       {activeTab === "creative-records" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={48}
+          <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
-          {game.creativeTributes.slice(0, 2).map((tribute, index) => (
-            <CanvasButton key={tribute.id} x={10} y={contentY + 54 + index * 48}
-              width={buttonWidth} height={44} label={tribute.name || "TRIBUT SANS NOM"}
+          {game.creativeTributes.slice(0, 1).map((tribute) => (
+            <CanvasButton key={tribute.id} x={10} y={contentY + 47}
+              width={buttonWidth} height={42} label={tribute.name || "TRIBUT SANS NOM"}
               compact variant="paper" onPress={() => onEditTribute(tribute)} />
           ))}
+          <CanvasButton x={10} y={contentY + 94} width={buttonWidth} height={42}
+            label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
         </>
       )}
 
@@ -499,7 +497,7 @@ function MobileWorkspaceScene({
       )}
 
       {activeTab === "settings" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(70, height - contentY - 4)}
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(70, screenHeight - contentY - 26)}
           title="PRÉFÉRENCES"
           detail={game.settings.automaticProgression ? "PROGRESSION AUTOMATIQUE" : "AVANCEMENT MANUEL"}
           lines={[
@@ -510,18 +508,18 @@ function MobileWorkspaceScene({
       )}
 
       {activeTab === "district-guide" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, height - contentY - 4)}
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, screenHeight - contentY - 26)}
           title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
           detail="DOSSIER DOCUMENTAIRE" />
       )}
 
       {activeTab === "arena-guide" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, height - contentY - 4)}
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, screenHeight - contentY - 26)}
           title="ATLAS DES ARÈNES" detail="Biomes, ressources, dangers et météo connus." />
       )}
 
       {activeTab === "sponsors-guide" && (
-        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, height - contentY - 4)}
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, screenHeight - contentY - 26)}
           title="REGISTRE DES SPONSORS" detail="Catalogue, prix, contributions et livraisons." />
       )}
 
