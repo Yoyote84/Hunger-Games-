@@ -350,10 +350,12 @@ function MobileWorkspaceScene({
 
       {activeTab === "dashboard" && (
         <>
-          <CanvasButton x={9} y={contentY} width={navWidth + 3} height={48} label="SOLO" compact variant="olive" onPress={() => onSwitchMode("solo")} />
-          <CanvasButton x={navWidth + 18} y={contentY} width={navWidth + 3} height={48} label="MULTI" compact variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
-          <CanvasButton x={(navWidth + 9) * 2} y={contentY} width={navWidth + 3} height={48} label="CRÉA" compact variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
-          <CanvasButton x={9} y={contentY + 53} width={buttonWidth} height={44} label="COMMÉMORATION" compact variant="paper" onPress={() => onNavigate("memorial")} />
+          <CanvasButton x={9} y={contentY} width={navWidth + 3} height={42} label="SOLO" compact variant="olive" onPress={() => onSwitchMode("solo")} />
+          <CanvasButton x={navWidth + 18} y={contentY} width={navWidth + 3} height={42} label="MULTI" compact variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY} width={navWidth + 3} height={42} label="CRÉA" compact variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
+          <CanvasButton x={9} y={contentY + 47} width={navWidth + 3} height={42} label="RÈGLES" compact variant="paper" onPress={() => onNavigate("rules")} />
+          <CanvasButton x={navWidth + 18} y={contentY + 47} width={navWidth + 3} height={42} label="ARCH." compact variant="paper" onPress={() => onNavigate("foundation")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 47} width={navWidth + 3} height={42} label="MÉMO." compact variant="paper" onPress={() => onNavigate("memorial")} />
         </>
       )}
 
