@@ -2446,8 +2446,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         appearanceStyle={appearanceStyle}
         screenOverlay={introOverlay}
       >
-        {activeTab !== "home" && !isArenaFormatTerminal && !isCreativeArenaFormatTerminal && !isSimulationNavigationLocked && !isArenaBroadcastActive && (
-
         <PanemPixiWorkspace
           edition={edition}
           activeTab={activeTab}
