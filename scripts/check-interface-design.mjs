@@ -91,6 +91,17 @@ if (!layout.includes("./interfaces/game-interface-redesign.css") ||
     gameInterfaceRequirements.some((token) => !gameInterface.includes(token))) {
   errors.push("La refonte doit couvrir les rubriques du jeu, les formulaires et les fenêtres dans une feuille dédiée chargée dans la vitre.");
 }
+const gameMonitorStyles = gameInterface;
+for (const token of [
+  ".panem-game-monitor-layer",
+  ".panem-game-monitor-content",
+  ".panem-command-view",
+  ".panem-lin-chat-window",
+  ".panem-tribute-dossiers",
+  "font-size: 11px"
+]) {
+  if (!gameMonitorStyles.includes(token)) errors.push("Moniteur mentor TRIBUT/LIN et lisibilité de son contenu incomplets : " + token + ".");
+}
 if (!arenaBroadcastSource.includes("CELLULE DU MENTOR") ||
     !arenaBroadcastSource.includes("mentorDistrict") ||
     !arenaBroadcastSource.includes("JOURNAL DES FAITS PUBLICS") ||
@@ -1002,7 +1013,7 @@ if (!page.includes('import ArenaBroadcast from "@/components/panem/ArenaBroadcas
     !page.includes('modeLabel="ÉDITION CRÉATIVE"') ||
     !page.includes('simulation.origin === "multijoueur" ? "ÉDITION MULTIJOUEUR" : "ÉDITION SOLO"') ||
     !page.includes("mentorDistrict={multiplayerSession?.mentorDistrict") ||
-    !page.includes("mentorDistrict={mentorDistrict ?? game.creativeSimulation.participantTributes[0]?.district")) {
+    !page.includes("mentorDistrict={mentorDistrict ?? null}")) {
   errors.push("Les trois modes doivent partager la cellule de mentor et lui transmettre le district réellement suivi.");
 }
 for (const token of [
