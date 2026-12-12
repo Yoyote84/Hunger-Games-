@@ -245,15 +245,6 @@ export function getEligibleSponsorTributes(current: SimulationState, tributes: r
   );
 }
 
-export function getTransferRecipientDistricts(current: SimulationState, tributes: readonly Tribute[], mentorDistrict: number): number[] {
-  if (!isMentorDistrictEliminated(current, tributes, mentorDistrict)) return [];
-  // Tout mentor inscrit à la partie peut recevoir un transfert, même si son district est déjà éliminé.
-  return Object.keys(current.sponsorship.fundsByDistrict)
-    .map(Number)
-    .filter((district) => Number.isInteger(district) && district !== mentorDistrict)
-    .sort((a, b) => a - b);
-}
-
 /** Soutien quotidien calculé séparément pour chaque district encore représenté dans l'arène. */
 export function getDailySponsorFunding(current: SimulationState, tributes: readonly Tribute[], district: number): number {
   if (current.status !== "running") return 0;
@@ -298,44 +289,6 @@ export function applyDailySponsorFunding(
 export function getAvailableSponsorGifts(current: SimulationState, mentorDistrict: number): SponsorGiftDefinition[] {
   const balance = getSponsorDistrictFund(current, mentorDistrict)?.balance ?? 0;
   return SPONSOR_GIFTS.filter((gift) => getSponsorGiftPrice(gift.id, current.day) <= balance);
-}
-
-/** Le mentor éliminé peut transférer ses crédits vers le fonds d'un autre district vivant. */
-export function transferSponsorCredits(
-  current: SimulationState,
-  tributes: readonly Tribute[],
-  fromDistrict: number,
-  toDistrict: number,
-  amount: number,
-  now = new Date()
-): SimulationState {
-  if (current.status !== "running") throw new Error("Les crédits ne peuvent être transférés qu'avant la fin des Jeux.");
-  if (!isMentorDistrictEliminated(current, tributes, fromDistrict)) {
-    throw new Error("Le dernier tribut de ton district est encore vivant : les crédits restent réservés à ton district.");
-  }
-  if (fromDistrict === toDistrict) {
-    throw new Error("Choisis un autre mentor de la partie.");
-  }
-  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Indique un montant de crédits valide.");
-  const source = getSponsorDistrictFund(current, fromDistrict);
-  const destination = getSponsorDistrictFund(current, toDistrict);
-  if (!source || !destination) throw new Error("Le fonds du mentor choisi n'existe pas.");
-  if (amount > source.balance) throw new Error("Le transfert dépasse les crédits disponibles du District " + fromDistrict + ".");
-  const timestamp = now.toISOString();
-  const transfer = { id: createId(), fromDistrict, toDistrict, amount, day: current.day, createdAt: timestamp };
-  return {
-    ...current,
-    updatedAt: timestamp,
-    sponsorship: {
-      ...current.sponsorship,
-      fundsByDistrict: {
-        ...current.sponsorship.fundsByDistrict,
-        [String(fromDistrict)]: { ...source, balance: source.balance - amount, transferredOut: source.transferredOut + amount },
-        [String(toDistrict)]: { ...destination, balance: destination.balance + amount, transferredIn: destination.transferredIn + amount }
-      },
-      transfers: [...current.sponsorship.transfers, transfer]
-    }
-  };
 }
 
 export function sendSponsorGift(
