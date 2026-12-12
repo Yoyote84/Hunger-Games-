@@ -302,6 +302,13 @@ function MobileWorkspaceScene({
   const mobileDistrictInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
   const mobileBiome = BIOME_LIBRARY[mobileBiomeIndex % BIOME_LIBRARY.length];
   const mobileSponsorGift = SPONSOR_GIFTS[mobileSponsorIndex % SPONSOR_GIFTS.length];
+  const mobileDistrictRecords = game.tributes.concat(game.unassignedTributes);
+  const [mobileDistrictRecordIndex, setMobileDistrictRecordIndex] = useState(0);
+  const [mobileCreativeRecordIndex, setMobileCreativeRecordIndex] = useState(0);
+  const [mobileMemorialIndex, setMobileMemorialIndex] = useState(0);
+  const mobileDistrictRecord = mobileDistrictRecords[mobileDistrictRecordIndex % Math.max(1, mobileDistrictRecords.length)];
+  const mobileCreativeRecord = game.creativeTributes[mobileCreativeRecordIndex % Math.max(1, game.creativeTributes.length)];
+  const mobileMemorialRecord = game.memorial[mobileMemorialIndex % Math.max(1, game.memorial.length)];
   const mobileGuideSectionOrder: DistrictGuideSectionId[] = ["identity", "territory", "society", "games", "history", "figures", "sources"];
   const mobileDistrictLines = mobileDistrictSection === "identity"
     ? [mobileDistrictInfo?.summary ?? "Dossier non disponible.", "Spécialité : " + (mobileDistrictInfo?.specialty ?? "Non renseignée")]
@@ -411,12 +418,24 @@ function MobileWorkspaceScene({
         <>
           <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="DOSSIERS PERSONNELS"
-            detail={game.tributes.length + game.unassignedTributes.length + " fiche(s) enregistrée(s)"} />
-          {game.tributes.concat(game.unassignedTributes).slice(0, 1).map((tribute) => (
-            <CanvasButton key={tribute.id} x={10} y={contentY + 47}
-              width={buttonWidth} height={42} label={tribute.name || "TRIBUT SANS NOM"}
-              compact variant="paper" onPress={() => onEditTribute(tribute)} />
-          ))}
+            detail={mobileDistrictRecords.length + " fiche(s) enregistrée(s)"} />
+          {mobileDistrictRecord ? (
+            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={42}
+              label={mobileDistrictRecord.name || "TRIBUT SANS NOM"}
+              detail={"DISTRICT " + String(mobileDistrictRecord.district).padStart(2, "0")}
+              compact variant="paper" onPress={() => onEditTribute(mobileDistrictRecord)} />
+          ) : (
+            <Panel x={10} y={contentY + 47} width={buttonWidth} height={42}
+              title="REGISTRE VIDE" detail="Aucune fiche enregistrée." />
+          )}
+          {mobileDistrictRecords.length > 1 && (
+            <>
+              <CanvasButton x={10} y={contentY + 94} width={48} height={38} label="‹" compact variant="paper"
+                onPress={() => setMobileDistrictRecordIndex((index) => index <= 0 ? mobileDistrictRecords.length - 1 : index - 1)} />
+              <CanvasButton x={66} y={contentY + 94} width={48} height={38} label="›" compact variant="paper"
+                onPress={() => setMobileDistrictRecordIndex((index) => (index + 1) % mobileDistrictRecords.length)} />
+            </>
+          )}
         </>
       )}
 
@@ -460,13 +479,25 @@ function MobileWorkspaceScene({
         <>
           <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
-          {game.creativeTributes.slice(0, 1).map((tribute) => (
-            <CanvasButton key={tribute.id} x={10} y={contentY + 47}
-              width={buttonWidth} height={42} label={tribute.name || "TRIBUT SANS NOM"}
-              compact variant="paper" onPress={() => onEditTribute(tribute)} />
-          ))}
+          {mobileCreativeRecord ? (
+            <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={42}
+              label={mobileCreativeRecord.name || "TRIBUT SANS NOM"}
+              detail={"DISTRICT " + String(mobileCreativeRecord.district).padStart(2, "0")}
+              compact variant="paper" onPress={() => onEditTribute(mobileCreativeRecord)} />
+          ) : (
+            <Panel x={10} y={contentY + 47} width={buttonWidth} height={42}
+              title="AUCUNE FICHE" detail="Créez un personnage dans l'atelier." />
+          )}
           <CanvasButton x={10} y={contentY + 86} width={buttonWidth} height={42}
             label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
+          {game.creativeTributes.length > 1 && (
+            <>
+              <CanvasButton x={10} y={contentY + 133} width={48} height={36} label="‹" compact variant="paper"
+                onPress={() => setMobileCreativeRecordIndex((index) => index <= 0 ? game.creativeTributes.length - 1 : index - 1)} />
+              <CanvasButton x={66} y={contentY + 133} width={48} height={36} label="›" compact variant="paper"
+                onPress={() => setMobileCreativeRecordIndex((index) => (index + 1) % game.creativeTributes.length)} />
+            </>
+          )}
         </>
       )}
 
@@ -513,12 +544,24 @@ function MobileWorkspaceScene({
 
       {activeTab === "memorial" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={52}
+          <Panel x={10} y={contentY} width={buttonWidth} height={42}
             title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
-          {game.memorial.slice(-1).reverse().map((record) => (
-            <Panel key={record.id} x={10} y={contentY + 58} width={buttonWidth} height={56}
-              title={record.tribute.name} detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day} />
-          ))}
+          {mobileMemorialRecord ? (
+            <Panel key={mobileMemorialRecord.id} x={10} y={contentY + 47} width={buttonWidth} height={55}
+              title={mobileMemorialRecord.tribute.name}
+              detail={"DISTRICT " + String(mobileMemorialRecord.district).padStart(2, "0") + " · JOUR " + mobileMemorialRecord.day} />
+          ) : (
+            <Panel x={10} y={contentY + 47} width={buttonWidth} height={55}
+              title="AUCUNE COMMÉMORATION" detail="Les histoires s'ajoutent à la fin des éditions." />
+          )}
+          {game.memorial.length > 1 && (
+            <>
+              <CanvasButton x={10} y={contentY + 108} width={48} height={38} label="‹" compact variant="paper"
+                onPress={() => setMobileMemorialIndex((index) => index <= 0 ? game.memorial.length - 1 : index - 1)} />
+              <CanvasButton x={66} y={contentY + 108} width={48} height={38} label="›" compact variant="paper"
+                onPress={() => setMobileMemorialIndex((index) => (index + 1) % game.memorial.length)} />
+            </>
+          )}
         </>
       )}
 
