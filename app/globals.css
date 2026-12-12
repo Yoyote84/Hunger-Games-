@@ -1,4 +1,4 @@
-/* Base technique commune. Toute l'identité visuelle du jeu est définie dans capitol-game-ui.css. */
+/* Base technique commune : PixiJS dessine l'application ; React DOM gère les formulaires accessibles. */
 :root {
   color-scheme: dark;
   --capitol-ink: #e9e1d1;
