@@ -46,6 +46,7 @@ type Props = {
   onOpenProgram: () => void;
   onSwitchMode: (mode: GameMode, destination?: WorkspaceTab) => void;
   onOpenArena: () => void;
+  onSelectDistrict: (district: number) => void;
   onCreateTribute: (district: number) => void;
   onAddCreativeTribute: (district: number) => void;
   onEditTribute: (tribute: Tribute) => void;
@@ -263,6 +264,269 @@ function Background({ width, height }: { width: number; height: number }) {
     }
   }, [height, width]);
   return <pixiGraphics draw={draw} />;
+}
+
+function MobileWorkspaceScene({
+  edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
+  paused, canControlSimulation, onNavigate, onOpenProgram, onSwitchMode,
+  onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
+  onEditTribute, onAdvance, onTogglePause, onResetCreative
+}: Props & { width: number; height: number }) {
+  const width = Math.max(280, (arguments[0] as Props & { width: number }).width);
+  const height = Math.max(210, (arguments[0] as Props & { height: number }).height);
+  const navGap = 5;
+  const navX = 9;
+  const navWidth = Math.max(54, (width - navX * 2 - navGap * 3) / 4);
+  const navY = 64;
+  const titleY = 117;
+  const copyY = 140;
+  const contentY = Math.max(158, height * 0.64);
+  const buttonWidth = width - 24;
+  const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
+  const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
+  const eliminated = (simulation?.roster.length ?? 0) - living;
+  const lastEvent = simulation?.events[simulation.events.length - 1];
+  const selectedTribute = game.tributes.find((tribute) => tribute.district === selectedDistrict);
+  const firstCreative = game.creativeTributes.find((tribute) => tribute.district === selectedDistrict);
+  const showDescription = (pageDescriptions[activeTab] ?? "Programme personnel · édition Panem.").slice(0, 64);
+
+  const mobileNav = [
+    { label: "JEUX", tab: "dashboard" as WorkspaceTab },
+    { label: "TRIBUTS", tab: "tributes" as WorkspaceTab },
+    { label: "ARÈNE", tab: "simulation" as WorkspaceTab },
+    { label: "BUREAU", tab: "home" as WorkspaceTab }
+  ];
+
+  return (
+    <pixiContainer>
+      <Background width={width} height={height} />
+      <pixiText
+        text={activeTab === "home" ? "PANEM PC · BUREAU PERSONNEL" : "PANEM PC  /  L'EXPIATION"}
+        x={10}
+        y={10}
+        style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 0.7 }}
+      />
+      <pixiText
+        text={activeTab === "home" ? "SYSTÈME LOCAL" : "PROGRAMME PERSONNEL"}
+        x={10}
+        y={34}
+        style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.brassLight }}
+      />
+      {mobileNav.map((item, index) => (
+        <CanvasButton
+          key={item.tab}
+          x={navX + index * (navWidth + navGap)}
+          y={navY}
+          width={navWidth}
+          height={44}
+          label={item.label}
+          compact
+          variant={activeTab === item.tab || (item.tab === "simulation" && activeTab === "creative-simulation") ? "burgundy" : "olive"}
+          onPress={() => onNavigate(item.tab)}
+        />
+      ))}
+      <pixiText
+        text={labels[activeTab].toUpperCase()}
+        x={11}
+        y={titleY}
+        style={{ fontFamily: "Georgia", fontSize: 18, fontWeight: "bold", fill: palette.paperLight }}
+      />
+      <pixiText
+        text={showDescription}
+        x={11}
+        y={copyY}
+        style={{ fontFamily: "Georgia", fontSize: 11, fill: 0xd4c7ad }}
+      />
+
+      {activeTab === "home" && (
+        <>
+          <CanvasButton x={12} y={contentY} width={buttonWidth} height={48}
+            label="OUVRIR L'EXPIATION" variant="burgundy" compact onPress={onOpenProgram} />
+          <pixiText text="Votre ordinateur personnel · vos programmes · vos dossiers"
+            x={12} y={contentY + 53} style={{ fontFamily: "Georgia", fontSize: 11, fill: palette.paperLight }} />
+        </>
+      )}
+
+      {activeTab === "dashboard" && (
+        <>
+          <CanvasButton x={9} y={contentY} width={navWidth + 3} height={48} label="SOLO" compact variant="olive" onPress={() => onSwitchMode("solo")} />
+          <CanvasButton x={navWidth + 18} y={contentY} width={navWidth + 3} height={48} label="MULTI" compact variant="burgundy" onPress={() => onSwitchMode("multijoueur")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY} width={navWidth + 3} height={48} label="CRÉA" compact variant="olive" onPress={() => onSwitchMode("solo", "creative")} />
+          <CanvasButton x={9} y={contentY + 53} width={buttonWidth} height={44} label="COMMÉMORATION" compact variant="paper" onPress={() => onNavigate("memorial")} />
+        </>
+      )}
+
+      {activeTab === "rules" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(66, height - contentY - 5)}
+            title="LE MENTOR" detail="Soutenir son district, sans contrôler chaque geste du tribut."
+            tone="paper" lines={["Les faits et décisions influencent réellement l'édition."]} />
+        </>
+      )}
+
+      {activeTab === "tributes" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={52}
+            title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
+            detail={selectedTribute?.name || "Aucun tribut personnel enregistré"} />
+          <CanvasButton x={10} y={contentY + 58} width={48} height={44} label="‹" compact variant="paper"
+            onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
+          <CanvasButton x={66} y={contentY + 58} width={48} height={44} label="›" compact variant="paper"
+            onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
+          <CanvasButton x={122} y={contentY + 58} width={Math.max(120, width - 134)} height={44}
+            label="CRÉER / MODIFIER" compact variant="burgundy" onPress={() => onCreateTribute(selectedDistrict)} />
+        </>
+      )}
+
+      {activeTab === "districts" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={50}
+            title="DOSSIERS PERSONNELS"
+            detail={game.tributes.length + game.unassignedTributes.length + " fiche(s) enregistrée(s)"} />
+          {game.tributes.concat(game.unassignedTributes).slice(0, 2).map((tribute, index) => (
+            <CanvasButton key={tribute.id} x={10} y={contentY + 56 + index * 48}
+              width={buttonWidth} height={44} label={tribute.name || "TRIBUT SANS NOM"}
+              compact variant="paper" onPress={() => onEditTribute(tribute)} />
+          ))}
+        </>
+      )}
+
+      {activeTab === "simulation" && (
+        <>
+          {!simulation ? (
+            <CanvasButton x={10} y={contentY} width={buttonWidth} height={50}
+              label="PRÉPARER L'ARÈNE" compact variant="burgundy" onPress={onOpenArena} />
+          ) : (
+            <>
+              <Panel x={10} y={contentY} width={buttonWidth} height={52}
+                title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
+                detail={"JOUR " + simulation.day + " · " + simulation.phase + " · " + living + " EN JEU · " + eliminated + " ÉLIMINATION(S)"} />
+              <pixiText text={lastEvent?.title ?? "Aucune transmission récente"}
+                x={12} y={contentY + 60} style={{ fontFamily: "Georgia", fontSize: 12, fill: palette.paperLight }} />
+              {canControlSimulation && simulation.status === "running" && (
+                <>
+                  <CanvasButton x={10} y={contentY + 80} width={(buttonWidth - 8) / 2} height={44}
+                    label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + 80} width={(buttonWidth - 8) / 2} height={44}
+                    label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {activeTab === "creative" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={49}
+            title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) enregistré(s)"} />
+          <CanvasButton x={10} y={contentY + 56} width={buttonWidth} height={44}
+            label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
+          <CanvasButton x={10} y={contentY + 105} width={buttonWidth} height={44}
+            label="REGISTRE ET RÉSERVE" compact variant="paper" onPress={() => onNavigate("creative-records")} />
+          <CanvasButton x={10} y={contentY + 154} width={buttonWidth} height={44}
+            label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
+          {firstCreative ? <pixiText text={"DERNIÈRE FICHE · " + firstCreative.name.slice(0, 30)}
+            x={12} y={contentY + 207} style={{ fontFamily: "Georgia", fontSize: 11, fill: palette.paperLight }} /> : null}
+        </>
+      )}
+
+      {activeTab === "creative-records" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={48}
+            title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
+          {game.creativeTributes.slice(0, 2).map((tribute, index) => (
+            <CanvasButton key={tribute.id} x={10} y={contentY + 54 + index * 48}
+              width={buttonWidth} height={44} label={tribute.name || "TRIBUT SANS NOM"}
+              compact variant="paper" onPress={() => onEditTribute(tribute)} />
+          ))}
+        </>
+      )}
+
+      {(activeTab === "creative-simulation") && (
+        <>
+          {!simulation ? (
+            <CanvasButton x={10} y={contentY} width={buttonWidth} height={48}
+              label="AUCUNE ÉDITION CRÉATIVE" compact variant="paper" onPress={() => onNavigate("creative")} />
+          ) : (
+            <>
+              <Panel x={10} y={contentY} width={buttonWidth} height={52}
+                title={simulation.status === "finished" ? "ÉDITION TERMINÉE" : "ÉDITION EN COURS"}
+                detail={"JOUR " + simulation.day + " · " + living + " ENCORE EN JEU · " + eliminated + " ÉLIMINATION(S)"} />
+              {canControlSimulation && simulation.status === "running" && (
+                <>
+                  <CanvasButton x={10} y={contentY + 58} width={(buttonWidth - 8) / 2} height={44}
+                    label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + 58} width={(buttonWidth - 8) / 2} height={44}
+                    label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
+                </>
+              )}
+              {simulation.status === "finished" && (
+                <CanvasButton x={10} y={contentY + 58} width={buttonWidth} height={44}
+                  label="EFFACER L'ÉDITION" compact variant="burgundy" onPress={onResetCreative} />
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {activeTab === "multiplayer" && (
+        <Panel x={10} y={contentY} width={buttonWidth} height={60}
+          title="RÉSEAU DES MENTORS" detail="Ouvrez la salle de participants et les votes." />
+      )}
+
+      {activeTab === "foundation" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={55}
+            title="ARCHIVES NATIONALES" detail={(game.completedEditions?.length ?? 0) + " édition(s) conservée(s)"} />
+          <CanvasButton x={10} y={contentY + 62} width={buttonWidth} height={44}
+            label="COMMÉMORATIONS" compact variant="burgundy" onPress={() => onNavigate("memorial")} />
+        </>
+      )}
+
+      {activeTab === "memorial" && (
+        <>
+          <Panel x={10} y={contentY} width={buttonWidth} height={52}
+            title="REGISTRE COMMÉMORATIF" detail={game.memorial.length + " histoire(s) conservée(s)"} />
+          {game.memorial.slice(-1).reverse().map((record) => (
+            <Panel key={record.id} x={10} y={contentY + 58} width={buttonWidth} height={56}
+              title={record.tribute.name} detail={"DISTRICT " + String(record.district).padStart(2, "0") + " · JOUR " + record.day} />
+          ))}
+        </>
+      )}
+
+      {activeTab === "settings" && (
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(70, height - contentY - 4)}
+          title="PRÉFÉRENCES"
+          detail={game.settings.automaticProgression ? "PROGRESSION AUTOMATIQUE" : "AVANCEMENT MANUEL"}
+          lines={[
+            "Événements : " + game.settings.eventIntervalSeconds + " secondes.",
+            "Météo dynamique : " + (game.settings.weather ? "activée" : "désactivée") + ".",
+            "Mode : " + gameMode.toUpperCase() + "."
+          ]} />
+      )}
+
+      {activeTab === "district-guide" && (
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, height - contentY - 4)}
+          title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
+          detail="DOSSIER DOCUMENTAIRE" />
+      )}
+
+      {activeTab === "arena-guide" && (
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, height - contentY - 4)}
+          title="ATLAS DES ARÈNES" detail="Biomes, ressources, dangers et météo connus." />
+      )}
+
+      {activeTab === "sponsors-guide" && (
+        <Panel x={10} y={contentY} width={buttonWidth} height={Math.max(65, height - contentY - 4)}
+          title="REGISTRE DES SPONSORS" detail="Catalogue, prix, contributions et livraisons." />
+      )}
+
+      <pixiText text={notice ? notice.slice(0, 56) : "PANEM PC · APPLICATION LOCALE"}
+        x={10} y={height - 15}
+        style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
+    </pixiContainer>
+  );
 }
 
 function WorkspaceScene({
