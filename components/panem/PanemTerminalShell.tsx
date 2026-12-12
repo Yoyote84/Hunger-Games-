@@ -13,6 +13,7 @@ type Props = {
   gameHardwareStatus?: ReactNode;
   gameHardwareSide?: ReactNode;
   mentorExpansion?: ReactNode;
+  stationMode?: boolean;
   activeChannel: ComputerWorkspace;
   gameExperience: boolean;
   gameHardwareEnabled: boolean;
@@ -30,19 +31,37 @@ type Props = {
 };
 
 export default function PanemTerminalShell({
-  children, screenOverlay, gameHardwareStatus, gameHardwareSide, mentorExpansion, activeChannel, gameExperience, gameHardwareEnabled, soundEnabled, onToggleSound,
+  children, screenOverlay, gameHardwareStatus, gameHardwareSide, mentorExpansion, stationMode = false, activeChannel, gameExperience, gameHardwareEnabled, soundEnabled, onToggleSound,
   volumePercent, onVolumeDown, onVolumeUp,
   computerPoweredOn, onPowerToggle, gameMonitorView, onToggleGameMonitor, gameMonitorOverlay, appearanceStyle
 }: Props) {
   return (
     <main
-      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareEnabled ? " has-game-hardware" : "") + (mentorExpansion ? " has-mentor-expansion" : "") + " scene-interface scene-interface--" + activeChannel}
+      className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareEnabled ? " has-game-hardware" : "") + (mentorExpansion ? " has-mentor-expansion" : "") + (stationMode ? " is-station-panem" : "") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-interface-mode={gameExperience ? "game" : "terminal"}
       data-scene={activeChannel}
       data-powered-on={computerPoweredOn ? "true" : "false"}
       style={appearanceStyle}
     >
+      {stationMode && (
+        <header className="panem-station-masthead" aria-label="Station Panem — poste de commandement du mentor">
+          <div className="panem-station-identity">
+            <span className="panem-station-overline">RÉPUBLIQUE DE PANEM · SERVICE DES JEUX</span>
+            <strong>STATION PANEM</strong>
+            <small>POSTE DE COMMANDEMENT DU MENTOR · SÉRIE 01</small>
+          </div>
+          <div className="panem-station-bus" aria-label="Périphériques raccordés en permanence">
+            <span><i className={computerPoweredOn ? "is-live" : ""} /> ALIMENTATION</span>
+            <span><i className="is-live" /> BUS E-08</span>
+            <span><i className="is-live" /> RACK SPONSORS</span>
+          </div>
+          <div className="panem-station-state">
+            <small>{gameExperience ? "POSTE MENTOR" : "SYSTÈME PANEM"}</small>
+            <strong>{computerPoweredOn ? "EN LIGNE" : "HORS TENSION"}</strong>
+          </div>
+        </header>
+      )}
       {(gameHardwareStatus || gameHardwareSide) && (
         <aside className="panem-computer-sidecar" aria-label="Console physique des sponsors">
           {gameHardwareStatus && (
