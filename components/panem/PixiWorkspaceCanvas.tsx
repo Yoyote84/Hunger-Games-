@@ -261,6 +261,59 @@ function CanvasButton({
   );
 }
 
+function TributePortrait({
+  source, name, x, y, size
+}: {
+  source?: string; name: string; x: number; y: number; size: number;
+}) {
+  const [texture, setTexture] = useState<Texture | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (!source) {
+      setTexture(null);
+      return () => { active = false; };
+    }
+    Assets.load<Texture>(source).then((loaded) => {
+      if (active) setTexture(loaded);
+    }).catch(() => {
+      if (active) setTexture(null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [source]);
+
+  const draw = useCallback((g: Graphics) => {
+    drawBox(g, size, size, palette.paperDark, palette.brass, 2);
+    g.rect(3, 3, size - 6, size - 6).stroke({ color: palette.olive, width: 1 });
+  }, [size]);
+
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase() || "—";
+  return (
+    <pixiContainer x={x} y={y}>
+      <pixiGraphics draw={draw} />
+      {texture ? (
+        <pixiSprite texture={texture} x={4} y={4} width={size - 8} height={size - 8} />
+      ) : (
+        <>
+          <pixiGraphics draw={(g) => {
+            g.clear();
+            g.rect(4, 4, size - 8, size - 8).fill({ color: palette.olive });
+            g.circle(size / 2, size * 0.39, size * 0.16).fill({ color: palette.paperDark, alpha: 0.88 });
+            g.roundRect(size * 0.22, size * 0.57, size * 0.56, size * 0.27, size * 0.12).fill({ color: palette.paperDark, alpha: 0.88 });
+          }} />
+          <pixiText
+            text={initials}
+            x={size / 2 - 12}
+            y={size - 18}
+            style={{ fontFamily: "Courier New", fontSize: Math.min(13, size * 0.22), fill: palette.brassLight, fontWeight: "bold" }}
+          />
+        </>
+      )}
+    </pixiContainer>
+  );
+}
+
 function DistrictPoster({
   district, x, y, width, height
 }: {
