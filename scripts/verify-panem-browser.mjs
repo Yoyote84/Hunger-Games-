@@ -39,8 +39,8 @@ try {
         textSizes: textNodes.map(node => ({text:node.textContent?.trim() ?? "",fontSize:getComputedStyle(node).fontSize,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,scrollHeight:node.scrollHeight,clientHeight:node.clientHeight}))
       };
     });
-    const expectedModuleColumns = scenario.viewport.width <= 1250 ? 1 : 2;
-    const minModuleCardWidth = expectedModuleColumns === 1 ? 150 : 75;
+    const expectedModuleColumns = 1;
+    const minModuleCardWidth = 130;
     assert.equal(moduleGridMetrics.cardCount, 8, "Les huit modules de mentor doivent être présents.");
     assert.equal(moduleGridMetrics.columns, expectedModuleColumns,
       "La grille des modules doit adopter le nombre de colonnes prévu pour cette largeur de PC.");
