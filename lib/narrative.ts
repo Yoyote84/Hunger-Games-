@@ -774,6 +774,7 @@ export function startSimulation(
       : createSponsorshipState(namedTributes, options.sponsorPresentation),
     ...(options.sponsorPresentation && origin !== "multijoueur" ? { sponsorPresentation: options.sponsorPresentation } : {}),
     alliances: initialAlliances,
+    relationshipDynamics: createInitialRelationshipDynamics(namedTributes),
     events: [prologue],
     winnerTributeId: null,
     randomSeed: seed,
@@ -841,7 +842,10 @@ export function advanceSimulation(
           getEquippedSponsorStatBonus(entry, selected.actorStat)) + 1
       : 1;
     const strategy = person ? current.mentorStrategies?.[String(person.district)] : undefined;
-    return aptitudeWeight * getMentorStrategyAffinity(strategy, selected.id, selected.effect);
+    return aptitudeWeight *
+      getMentorStrategyAffinity(strategy, selected.id, selected.effect) *
+      (person ? getTraitEventAffinity(person, selected) : 1) *
+      getNeedEventAffinity(entry, selected);
   });
   const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, rng)
@@ -934,13 +938,35 @@ export function advanceSimulation(
     outcome = eliminatedTributeId ? "elimination" : causedInjury ? "blessure" : "neutre";
   }
 
-  const actorName = tributes.find((item) => item.id === actor.tributeId)?.name ?? "Un tribut";
-  const targetName = target ? tributes.find((item) => item.id === target.tributeId)?.name ?? "un autre tribut" : undefined;
+  const actorTribute = tributes.find((item) => item.id === actor.tributeId);
+  const targetTribute = target ? tributes.find((item) => item.id === target.tributeId) : undefined;
+  const actorName = actorTribute?.name ?? "Un tribut";
+  const targetName = targetTribute?.name ?? "un autre tribut";
   const affectedNames = affectedTributeIds
     .map((id) => tributes.find((item) => item.id === id)?.name ?? "un tribut")
     .join(", ");
-  const narrativeVariants = selected.variations?.length ? selected.variations : [selected.template];
-  const narrativeTemplate = weightedPick(narrativeVariants, rng, () => 1);
+  const relationshipBefore = target
+    ? getRelationshipDynamicsForPair(current, actor.tributeId, target.tributeId)
+    : { trust: 0, tension: 0 };
+  const narrativeVariants = getContextualNarrativeVariants(
+    selected.id,
+    selected.variations?.length ? selected.variations : [selected.template],
+    {
+      day: current.day,
+      actorTraits: actorTribute?.traits ?? [],
+      actorNeeds: actorEntry?.needs ?? { hunger: 0, thirst: 0, fatigue: 0, health: 100, morale: 65, exposure: 0 },
+      actorWoundCount: actorEntry?.wounds?.length ?? 0,
+      targetTraits: targetTribute?.traits ?? [],
+      targetWoundCount: targetEntry?.wounds?.length ?? 0,
+      relationshipTrust: relationshipBefore.trust,
+      relationshipTension: relationshipBefore.tension
+    }
+  );
+  const narrativeTemplate = weightedPick(narrativeVariants, rng, (variant) => variant.weight).text;
+  const relationshipEffect = selected.relationshipEffect ?? (outcome === "alliance" ? "solidarite" : undefined);
+  const relationshipUpdate = target && relationshipEffect
+    ? applyRelationshipEffect(current, actor.tributeId, target.tributeId, relationshipEffect, current.sequence + 1)
+    : null;
   const eventId = stableSimulationId(current.randomSeed ?? 1, "event:" + (current.sequence + 1));
   const event: SimulationEventLog = {
     id: eventId,
@@ -957,6 +983,7 @@ export function advanceSimulation(
       ? affectedTributeIds
       : target ? [actor.tributeId, target.tributeId] : [actor.tributeId],
     outcome,
+    ...(relationshipUpdate ? { relationshipChange: relationshipUpdate.change } : {}),
     ...(eliminatedTributeId ? { eliminatedTributeId } : {}),
     ...(resourceId ? { resourceId } : {}),
     ...(selectedHazard ? { hazardId: selectedHazard.id } : {}),
@@ -979,6 +1006,7 @@ export function advanceSimulation(
       return tribute ? advanceTributeNeeds(entry, tribute, current.phase, current.arena.weather) : entry;
     }),
     alliances,
+    ...(relationshipUpdate ? { relationshipDynamics: relationshipUpdate.dynamics } : {}),
     sponsorship: acquiredGift
       ? {
           ...current.sponsorship,
