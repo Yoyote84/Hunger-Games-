@@ -294,6 +294,13 @@ includes(hardware, [
   "[data-powered-on=\"false\"] .panem-computer-glass::after"
 ], "Restitution permanente du tube cathodique analogique");
 includes(hardware, [
+  "La surface active du tube physique est réellement 4:3.",
+  ".panem-terminal-station.is-station-panem.has-game-hardware .panem-computer-bezel > .panem-computer-glass",
+  "aspect-ratio: 4 / 3 !important",
+  "align-items: center !important",
+  "justify-content: center !important"
+], "Vitre active de la Station Panem contrainte à un vrai ratio 4:3");
+includes(hardware, [
   "La règle historique .intro-screen.crt-intro .crt-tube",
   ".panem-terminal-station .panem-computer-screen-overlay > .crt-intro .crt-tube",
   "height: 100% !important",
