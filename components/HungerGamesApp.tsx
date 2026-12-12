@@ -314,7 +314,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [creativeAutoPaused, setCreativeAutoPaused] = useState(false);
-  const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | "observation" | "strategy" | null>(null);
+  const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive" | null>(null);
   const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
   const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
   const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
@@ -2232,6 +2232,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         multiplayerSession={multiplayerSession}
         canChangeStrategy={!multiplayerSession || multiplayerSession.role !== "spectateur"}
         onStrategyChange={changeMentorStrategy}
+        archives={game.completedEditions ?? []}
         onClose={() => setGameMonitorView(null)}
       />
     )

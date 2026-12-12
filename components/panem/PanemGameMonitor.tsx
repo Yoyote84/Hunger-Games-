@@ -3,17 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
-import type { MentorStrategyId, SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
-import { PanemMentorObservation, PanemMentorStrategy } from "@/components/panem/PanemCommandModules";
+import type { EditionArchiveRecord, MentorStrategyId, SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
+import { PanemMentorArchive, PanemMentorArena, PanemMentorEquipment, PanemMentorEvents, PanemMentorHealth, PanemMentorJournal, PanemMentorObservation, PanemMentorStrategy } from "@/components/panem/PanemCommandModules";
 import { getPhaseLabel } from "@/lib/narrative";
 
 type Props = {
-  view: "tributes" | "live" | "observation" | "strategy";
+  view: "tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive";
   canChangeStrategy: boolean;
   onStrategyChange: (strategy: MentorStrategyId) => void;
   simulation: SimulationState | null;
   mentorDistrict: number | null;
   multiplayerSession: MultiplayerSession | null;
+  archives: EditionArchiveRecord[];
   onClose: () => void;
 };
 
@@ -361,23 +362,36 @@ function LiveArenaView({
   );
 }
 
-function PanemMonitorStandby({ view }: { view: "tributes" | "live" | "observation" | "strategy" }) {
+function PanemMonitorStandby({ view }: { view: Props["view"] }) {
   return (
     <section className="panem-game-monitor-content panem-monitor-standby">
       <span className="panem-game-monitor-eyebrow">MONITEUR DE L’ARÈNE · PANEM</span>
-      <h2>{view === "live" ? "LIN · MESSAGERIE DES MENTORS" : view === "observation" ? "OBSERVATION · CAMÉRAS DE L’ARÈNE" : view === "strategy" ? "STRATÉGIE · CELLULE DE PLANIFICATION" : "TRIBUTS · DOSSIERS DE DISTRICT"}</h2>
+      <h2>{({
+  live: "LIN · MESSAGERIE DES MENTORS",
+  observation: "OBSERVATION · CAMÉRAS DE L’ARÈNE",
+  health: "SANTÉ · FAITS OBSERVÉS",
+  equipment: "ÉQUIPE · COLIS ENVOYÉS",
+  strategy: "STRATÉGIE · CELLULE DE PLANIFICATION",
+  arena: "ARÈNE · CONDITIONS",
+  events: "ÉVÉN. · ÉVÉNEMENTS CONDITIONNELS",
+  journal: "JOURNAL · CHRONOLOGIE",
+  archive: "ARCH. · ÉDITIONS CONSERVÉES",
+  tributes: "TRIBUTS · DOSSIERS DE DISTRICT"
+} as Record<Props["view"], string>)[view]}</h2>
       <div className="panem-monitor-standby-signal"><i /> SIGNAL EN ATTENTE</div>
-      <p>{view === "live" ? "Le salon GLOBAL est réservé au multijoueur. Le salon DISTRICT apparaît lorsqu’un mentor et une partie sont connectés." : "Aucune arène active n'est reliée à ce moniteur. Lancez une partie pour afficher les dossiers des tributs de votre district."}</p>
+      <p>{view === "live"
+  ? "Le salon GLOBAL est réservé au multijoueur. Le salon DISTRICT apparaît lorsqu’un mentor et une partie sont connectés."
+  : "Aucune édition active n’est reliée à ce module. Lancez une partie pour afficher les transmissions et données publiques."}</p>
       <small>TERMINAL DISPONIBLE · SURVEILLANCE EN VEILLE</small>
     </section>
   );
 }
 
-export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, canChangeStrategy, onStrategyChange, onClose }: Props) {
+export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, canChangeStrategy, onStrategyChange, archives, onClose }: Props) {
   return (
-    <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "LIN · Messagerie des mentors" : view === "observation" ? "Observation des tributs" : view === "strategy" ? "Stratégie du mentor" : "Dossiers des tributs du district"}>
+    <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "LIN · Messagerie des mentors" : view === "observation" ? "Observation des tributs" : view === "health" ? "Santé observée" : view === "equipment" ? "Colis sponsor envoyés" : view === "strategy" ? "Stratégie du mentor" : view === "arena" ? "Conditions de l’arène" : view === "events" ? "Événements conditionnels" : view === "journal" ? "Journal de l’édition" : view === "archive" ? "Archives de l’édition" : "Dossiers des tributs du district"}>
       <header className="panem-game-monitor-topbar">
-        <span className="panem-game-monitor-brand"><i /> {view === "live" ? "LIN · RÉSEAU DES MENTORS" : view === "observation" ? "OBSERVATION · PANEM" : view === "strategy" ? "STRATÉGIE · PANEM" : "DOSSIERS DE TRIBUTS · PANEM"}</span>
+        <span className="panem-game-monitor-brand"><i /> {view === "live" ? "LIN · RÉSEAU DES MENTORS" : view === "observation" ? "OBSERVATION · PANEM" : view === "health" ? "SANTÉ · PANEM" : view === "equipment" ? "ÉQUIPE · PANEM" : view === "strategy" ? "STRATÉGIE · PANEM" : view === "arena" ? "ARÈNE · PANEM" : view === "events" ? "ÉVÉN. · PANEM" : view === "journal" ? "JOURNAL · PANEM" : view === "archive" ? "ARCHIVES · PANEM" : "DOSSIERS DE TRIBUTS · PANEM"}</span>
         <button type="button" onClick={onClose} aria-label="Fermer le panneau de suivi">FERMER ×</button>
       </header>
       {!simulation
@@ -386,9 +400,21 @@ export default function PanemGameMonitor({ view, simulation, mentorDistrict, mul
           ? <LiveArenaView simulation={simulation} mentorDistrict={mentorDistrict} multiplayerSession={multiplayerSession} />
           : view === "observation"
             ? <PanemMentorObservation simulation={simulation} mentorDistrict={mentorDistrict} />
-            : view === "strategy"
-              ? <PanemMentorStrategy simulation={simulation} mentorDistrict={mentorDistrict} canChangeStrategy={canChangeStrategy} onChooseStrategy={onStrategyChange} />
-              : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
+            : view === "health"
+              ? <PanemMentorHealth simulation={simulation} mentorDistrict={mentorDistrict} />
+              : view === "equipment"
+                ? <PanemMentorEquipment simulation={simulation} mentorDistrict={mentorDistrict} />
+                : view === "strategy"
+                  ? <PanemMentorStrategy simulation={simulation} mentorDistrict={mentorDistrict} canChangeStrategy={canChangeStrategy} onChooseStrategy={onStrategyChange} />
+                  : view === "arena"
+                    ? <PanemMentorArena simulation={simulation} />
+                    : view === "events"
+                      ? <PanemMentorEvents simulation={simulation} />
+                      : view === "journal"
+                        ? <PanemMentorJournal simulation={simulation} mentorDistrict={mentorDistrict} />
+                        : view === "archive"
+                          ? <PanemMentorArchive archives={archives} simulation={simulation} />
+                          : <TributeDistrictView simulation={simulation} mentorDistrict={mentorDistrict} />}
     </section>
   );
 }

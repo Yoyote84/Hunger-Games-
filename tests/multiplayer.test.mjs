@@ -184,6 +184,13 @@ test("OBSERVATION ne divulgue pas le sac ni les paramètres privés du tribut", 
   assert.match(commandModules, /Ce que les caméras ont vu/i);
   assert.match(commandModules, /ne révèle ni le sac/i);
   assert.match(commandModules, /simulation\.mentorStrategies/);
+  assert.match(commandModules, /export function PanemMentorHealth/);
+  assert.match(commandModules, /export function PanemMentorEquipment/);
+  assert.match(commandModules, /export function PanemMentorArena/);
+  assert.match(commandModules, /export function PanemMentorEvents/);
+  assert.match(commandModules, /export function PanemMentorJournal/);
+  assert.match(commandModules, /export function PanemMentorArchive/);
+  assert.match(commandModules, /sponsorship\.deliveries/);
   assert.doesNotMatch(commandModules, /entry\.inventory|entry\.resources|entry\.equipment|entry\.needs|entry\.wounds/);
 });
 

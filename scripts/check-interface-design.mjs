@@ -25,6 +25,7 @@ const sponsorHardware = readFileSync("components/panem/SponsorHardwareConsole.ts
 const sponsorHardwareStyles = readFileSync("app/interfaces/sponsor-hardware.css", "utf8");
 const arenaCss = readFileSync("app/interfaces/arena.css", "utf8");
 const gameMonitor = readFileSync("components/panem/PanemGameMonitor.tsx", "utf8");
+const commandModules = readFileSync("components/panem/PanemCommandModules.tsx", "utf8");
 const arenaBroadcastSource = readFileSync("components/panem/ArenaBroadcast.tsx", "utf8");
 const narrative = readFileSync("lib/narrative.ts", "utf8");
 const multiplayerChatMigration = readFileSync("supabase/migrations/20261211143948_multiplayer_human_chat.sql", "utf8");
@@ -47,6 +48,28 @@ const gameMonitorChecks = [
   [mobileStyles.includes("max-width: 430px") && mobileStyles.includes("panem-computer-drive-slot") && mobileStyles.includes("panem-computer-volume-readout") && mobileStyles.includes("@media (orientation: landscape)") && page.includes("MODE PORTRAIT UNIQUEMENT"), "La façade Android doit rester tactile en portrait et bloquer l'interface en paysage."]
 ];
 for (const [passed, message] of gameMonitorChecks) if (!passed) errors.push(message);
+
+const mentorModuleLabels = ["OBSERV.", "SANTÉ", "ÉQUIPE", "STRATÉGIE", "ARÈNE", "ÉVÉN.", "JOURNAL", "ARCH."];
+if (!terminalShell.includes("8 MODULES") ||
+    mentorModuleLabels.some(label => !terminalShell.includes('label: "' + label + '"')) ||
+    !gameMonitor.includes('view === "observation"') ||
+    !gameMonitor.includes('view === "strategy"') ||
+    !commandModules.includes("PanemMentorObservation") ||
+    !commandModules.includes("PanemMentorHealth") ||
+    !commandModules.includes("PanemMentorEquipment") ||
+    !commandModules.includes("PanemMentorArena") ||
+    !commandModules.includes("PanemMentorEvents") ||
+    !commandModules.includes("PanemMentorJournal") ||
+    !commandModules.includes("PanemMentorArchive") ||
+    terminalShell.includes('label: "SAC"') ||
+    terminalShell.includes('label: "ORDRE"')) {
+  errors.push("L'extension Panem doit proposer huit modules de mentor, dont OBSERVATION et STRATÉGIE, sans SAC ni ORDRE.");
+}
+if (commandModules.includes("entry.inventory") || commandModules.includes("entry.needs") ||
+    commandModules.includes("entry.wounds") || commandModules.includes("entry.equipment")) {
+  errors.push("Les modules du mentor ne doivent pas exposer l'inventaire, les besoins ou l'équipement privé du tribut.");
+}
+
 
 const screens = [
   { id: "foundation", name: "Archives nationales", wrapper: "archive-station", marker: ".archive-film-reel", file: "app/interfaces/archives.css" },

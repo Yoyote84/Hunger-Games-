@@ -5356,9 +5356,9 @@
   right: 0;
   bottom: calc(100% + 7px);
   display: grid;
-  grid-template-columns: repeat(2,minmax(112px,1fr));
+  grid-template-columns: repeat(4,minmax(104px,1fr));
   gap: 6px;
-  min-width: 260px;
+  width: min(94vw, 520px);
   padding: 8px;
   border: 2px solid #877f6d;
   border-radius: 3px;
@@ -5706,7 +5706,7 @@
     right: -54px;
     grid-template-columns: repeat(2,minmax(104px,1fr));
     min-width: 0;
-    width: min(94vw,300px);
+    width: min(94vw,320px);
   }
   .panem-terminal-station .panem-command-heading {
     align-items: flex-start;

@@ -3,6 +3,17 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
+const MENTOR_MODULES = [
+  { view: "observation", label: "OBSERV.", description: "Caméras et comportements publics" },
+  { view: "health", label: "SANTÉ", description: "Blessures visibles à l'écran" },
+  { view: "equipment", label: "ÉQUIPE", description: "Colis sponsor envoyés" },
+  { view: "strategy", label: "STRATÉGIE", description: "Doctrine comportementale du district" },
+  { view: "arena", label: "ARÈNE", description: "Climat, terrain et dangers" },
+  { view: "events", label: "ÉVÉN.", description: "Événements conditionnels actifs" },
+  { view: "journal", label: "JOURNAL", description: "Chronologie publique du district" },
+  { view: "archive", label: "ARCH.", description: "Chroniques des éditions terminées" }
+] as const;
+
 export type ComputerWorkspace =
   | "dashboard" | "foundation" | "districts" | "tributes"
   | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings"
@@ -23,8 +34,8 @@ type Props = {
   onVolumeUp: () => void;
   computerPoweredOn: boolean;
   onPowerToggle: () => void;
-  gameMonitorView: "tributes" | "live" | "observation" | "strategy" | null;
-  onToggleGameMonitor: (view: "tributes" | "live" | "observation" | "strategy" | null) => void;
+  gameMonitorView: "tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive" | null;
+  onToggleGameMonitor: (view: "tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive" | null) => void;
   gameMonitorOverlay?: ReactNode;
   appearanceStyle: CSSProperties;
 };
@@ -119,18 +130,16 @@ export default function PanemTerminalShell({
               <strong>EXT.</strong>
             </button>
             {extensionOpen && (
-              <div className="panem-command-extension-bank" aria-label="Modules de mentor">
-                <span className="panem-command-extension-title">EXTENSION · CELLULE DU MENTOR</span>
-                <button type="button" className={gameMonitorView === "observation" ? "is-active" : ""}
-                  aria-pressed={gameMonitorView === "observation"}
-                  onClick={() => { onToggleGameMonitor("observation"); setExtensionOpen(false); }}>
-                  <strong>OBSERVATION</strong><small>Ce que les caméras montrent</small>
-                </button>
-                <button type="button" className={gameMonitorView === "strategy" ? "is-active" : ""}
-                  aria-pressed={gameMonitorView === "strategy"}
-                  onClick={() => { onToggleGameMonitor("strategy"); setExtensionOpen(false); }}>
-                  <strong>STRATÉGIE</strong><small>Adapter la doctrine du district</small>
-                </button>
+              <div className="panem-command-extension-bank" aria-label="Huit modules de mentor">
+                <span className="panem-command-extension-title">EXTENSION · CELLULE DU MENTOR · 8 MODULES</span>
+                {MENTOR_MODULES.map((module) => (
+                  <button type="button" key={module.view}
+                    className={gameMonitorView === module.view ? "is-active" : ""}
+                    aria-pressed={gameMonitorView === module.view}
+                    onClick={() => { onToggleGameMonitor(module.view); setExtensionOpen(false); }}>
+                    <strong>{module.label}</strong><small>{module.description}</small>
+                  </button>
+                ))}
               </div>
             )}
           </div>

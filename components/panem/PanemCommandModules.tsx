@@ -1,6 +1,7 @@
 "use client";
 
-import type { MentorStrategyId, SimulationEventLog, SimulationState, Tribute } from "@/lib/model";
+import type { EditionArchiveRecord, MentorStrategyId, SimulationEventLog, SimulationState, Tribute } from "@/lib/model";
+import { buildEditionChronicle } from "@/lib/edition-archive";
 
 type MentorProps = {
   simulation: SimulationState;
@@ -69,7 +70,7 @@ export function PanemMentorObservation({ simulation, mentorDistrict }: MentorPro
   const events = getDistrictEvents(simulation, mentorDistrict);
   const categories = ["AFFRONTEMENT", "COOPÉRATION", "DISCRÉTION", "RESSOURCES", "RÉCUPÉRATION", "DANGER"];
   const counts = categories.map((label) => ({ label, count: events.filter((event) => eventCategory(event) === label).length }));
-  const visibleEvents = [...events].reverse().slice(0, 12);
+  const visibleEvents = [...simulation.events].reverse().slice(0, 12);
   const rosterById = new Map(simulation.roster.map((entry) => [entry.tributeId, entry]));
 
   return (
@@ -234,6 +235,151 @@ export function PanemMentorStrategy({ simulation, mentorDistrict, canChangeStrat
           </div>
         </>
       )}
+    </section>
+  );
+}
+
+
+export function PanemMentorHealth({ simulation, mentorDistrict }: MentorProps) {
+  const events = getDistrictEvents(simulation, mentorDistrict)
+    .filter((event) => event.outcome === "blessure" || event.outcome === "soin")
+    .reverse();
+  return (
+    <section className="panem-command-view" aria-label="Alertes de santé publiquement observées">
+      <header className="panem-command-heading">
+        <div><span className="panem-command-eyebrow">SIGNAUX VISIBLES · JOURNAL DES CAMÉRAS</span><h2>SANTÉ · FAITS OBSERVÉS</h2></div>
+        <span className="panem-command-counter">{events.length} ALERTE(S)</span>
+      </header>
+      <div className="panem-command-observation-notice">
+        <strong>ÉTAT VISIBLE UNIQUEMENT</strong>
+        <p>Cette console relève les blessures et les soins montrés à l'écran. Elle ne donne pas accès aux points de vie, à la douleur, aux besoins, aux diagnostics ni aux blessures cachées.</p>
+      </div>
+      {events.length === 0 ? <p className="panem-command-empty">Aucune blessure ni intervention médicale publique n'a été retransmise pour ce district.</p> :
+        events.map((event) => <article className="panem-command-event" key={event.id}>
+          <span className="panem-command-event-sequence">#{String(event.sequence).padStart(2, "0")}</span>
+          <div><small>JOUR {event.day} · {event.outcome === "blessure" ? "BLESSURE OBSERVÉE" : "SOINS OBSERVÉS"}</small><strong>{event.title}</strong><p>{event.text}</p></div>
+        </article>)}
+    </section>
+  );
+}
+
+export function PanemMentorEquipment({ simulation, mentorDistrict }: MentorProps) {
+  const districtTributes = getDistrictTributes(simulation, mentorDistrict);
+  const names = new Map(districtTributes.map((tribute) => [tribute.id, tribute.name]));
+  const knownIds = new Set(districtTributes.map((tribute) => tribute.id));
+  const parcels = simulation.sponsorship.deliveries
+    .filter((delivery) => knownIds.has(delivery.tributeId))
+    .sort((left, right) => right.day - left.day || right.createdAt.localeCompare(left.createdAt));
+  return (
+    <section className="panem-command-view" aria-label="Colis sponsor officiellement envoyés">
+      <header className="panem-command-heading">
+        <div><span className="panem-command-eyebrow">REGISTRE DES MÉCÈNES · TRANSMISSIONS VALIDÉES</span><h2>ÉQUIPE · COLIS ENVOYÉS</h2></div>
+        <span className="panem-command-counter">{parcels.length} COLIS</span>
+      </header>
+      <div className="panem-command-observation-notice">
+        <strong>CE QUE LE MENTOR SAIT</strong>
+        <p>Seuls les colis officiellement envoyés sont listés. Cela ne révèle pas ce qui reste dans le sac, ce qui a été consommé, perdu, échangé ou équipé par le tribut.</p>
+      </div>
+      {parcels.length === 0 ? <p className="panem-command-empty">Aucun colis sponsor n'a encore été envoyé à un tribut de ce district.</p> :
+        parcels.map((parcel) => <article className="panem-command-event" key={parcel.id}>
+          <span className="panem-command-event-sequence">J{String(parcel.day).padStart(2, "0")}</span>
+          <div><small>DESTINATAIRE · {names.get(parcel.tributeId) ?? "TRIBUT DU DISTRICT"} · {parcel.mentorName}</small><strong>{parcel.giftName}</strong><p>Colis validé et expédié. Aucun état de possession actuel n'est déduit.</p></div>
+        </article>)}
+    </section>
+  );
+}
+
+export function PanemMentorArena({ simulation }: { simulation: SimulationState }) {
+  const arena = simulation.arena;
+  return (
+    <section className="panem-command-view" aria-label="Conditions publiques de l'arène">
+      <header className="panem-command-heading">
+        <div><span className="panem-command-eyebrow">INFORMATIONS PUBLIQUES · RÉGIE DE L'ARÈNE</span><h2>ARÈNE · CONDITIONS</h2></div>
+        <span className="panem-command-counter">JOUR {String(simulation.day).padStart(2, "0")}</span>
+      </header>
+      <div className="panem-command-current-strategy">
+        <span>ENVIRONNEMENT GÉNÉRAL</span><strong>{arena.arenaName} · {arena.biomeName}</strong><p>{arena.description}</p><p>Climat : {arena.climate}. {arena.weatherEnabled ? "Météo : " + arena.weather.label + "." : "Météo dynamique désactivée."}</p>
+      </div>
+      <section className="panem-command-doctrines">
+        <header><strong>DANGERS SIGNALÉS</strong><small>RISQUES DE L'ENVIRONNEMENT</small></header>
+        {arena.hazards.map((hazard) => <article className="panem-command-event" key={hazard.id}>
+          <span className="panem-command-event-sequence">!</span><div><small>GRAVITÉ · {hazard.severity.toUpperCase()}</small><strong>{hazard.label}</strong><p>{hazard.description}</p></div>
+        </article>)}
+      </section>
+      <section className="panem-command-doctrines">
+        <header><strong>RESSOURCES DE L'ARÈNE</strong><small>DISPONIBILITÉ GÉNÉRALE · PAS UN INVENTAIRE</small></header>
+        {arena.resources.map((resource) => <article className="panem-command-event" key={resource.id}>
+          <span className="panem-command-event-sequence">+</span><div><small>ABONDANCE · {resource.abundance.toUpperCase()}</small><strong>{resource.label}</strong><p>{resource.description}</p></div>
+        </article>)}
+      </section>
+    </section>
+  );
+}
+
+export function PanemMentorEvents({ simulation }: { simulation: SimulationState }) {
+  const events = simulation.customEvents ?? [];
+  const phaseNames: Record<string, string> = { bain_de_sang: "BAIN DE SANG", jour: "JOUR", nuit: "NUIT", ravitaillement: "RAVITAILLEMENT", finale: "FINALE" };
+  const effectNames: Record<string, string> = { neutre: "NEUTRE", elimination: "ÉLIMINATION", alliance: "ALLIANCE", blessure: "BLESSURE", soin: "SOIN", ressource: "RESSOURCE" };
+  return (
+    <section className="panem-command-view" aria-label="Événements conditionnels de l'édition">
+      <header className="panem-command-heading">
+        <div><span className="panem-command-eyebrow">BIBLIOTHÈQUE DE L'ÉDITION · RÈGLES VALIDÉES</span><h2>ÉVÉN. · ÉVÉNEMENTS</h2></div>
+        <span className="panem-command-counter">{events.length} PERSONNALISÉ(S)</span>
+      </header>
+      <div className="panem-command-observation-notice">
+        <strong>ÉVÉNEMENTS CONDITIONNELS</strong>
+        <p>Cette vue indique les événements personnalisés intégrés à l'édition. Le moteur vérifie leurs conditions avant de les proposer ; aucun script libre n'est exécuté depuis cette console.</p>
+      </div>
+      {events.length === 0 ? <p className="panem-command-empty">Aucun événement personnalisé n'a été ajouté à cette édition. La bibliothèque narrative standard reste active.</p> :
+        events.map((event) => <article className="panem-command-event" key={event.id}>
+          <span className="panem-command-event-sequence">×{event.weight}</span>
+          <div><small>{phaseNames[event.phase] ?? event.phase.toUpperCase()} · {effectNames[event.effect] ?? event.effect.toUpperCase()}</small><strong>{event.title}</strong><p>{event.template}</p>
+            {event.conditions && <p>Conditions : {Object.entries(event.conditions).map(([key, value]) => key + " = " + (Array.isArray(value) ? value.join(", ") : String(value))).join(" · ")}</p>}
+          </div>
+        </article>)}
+    </section>
+  );
+}
+
+export function PanemMentorJournal({ simulation, mentorDistrict }: MentorProps) {
+  const events = getDistrictEvents(simulation, mentorDistrict).slice().reverse();
+  return (
+    <section className="panem-command-view" aria-label="Journal public de l'édition">
+      <header className="panem-command-heading">
+        <div><span className="panem-command-eyebrow">CHRONOLOGIE COMPLÈTE · ÉVÉNEMENTS PUBLICS</span><h2>JOURNAL · DISTRICT {mentorDistrict === null ? "—" : String(mentorDistrict).padStart(2, "0")}</h2></div>
+        <span className="panem-command-counter">{events.length} ENTRÉE(S)</span>
+      </header>
+      {events.length === 0 ? <p className="panem-command-empty">Aucun événement public n'est encore associé à ce district.</p> :
+        events.map((event) => <article className="panem-command-event" key={event.id}>
+          <span className="panem-command-event-sequence">#{String(event.sequence).padStart(2, "0")}</span>
+          <div><small>JOUR {event.day} · {event.phase.toUpperCase()} · {outcomeLabel(event)}</small><strong>{event.title}</strong><p>{event.text}</p></div>
+        </article>)}
+    </section>
+  );
+}
+
+export function PanemMentorArchive({ archives, simulation }: { archives: EditionArchiveRecord[]; simulation: SimulationState }) {
+  const entries = [...archives];
+  if (simulation.status === "finished" && !entries.some((entry) => entry.id === simulation.id)) {
+    entries.push({ id: simulation.id, archivedAt: simulation.updatedAt, simulation });
+  }
+  entries.sort((left, right) => right.archivedAt.localeCompare(left.archivedAt));
+  return (
+    <section className="panem-command-view" aria-label="Archives des éditions terminées">
+      <header className="panem-command-heading">
+        <div><span className="panem-command-eyebrow">ARCHIVES NATIONALES · CHRONIQUES CONSERVÉES</span><h2>ARCH. · ÉDITIONS</h2></div>
+        <span className="panem-command-counter">{entries.length} ÉDITION(S)</span>
+      </header>
+      {entries.length === 0 ? <p className="panem-command-empty">Aucune édition terminée n'est encore archivée sur cet appareil.</p> :
+        entries.map((entry) => {
+          const chronicle = buildEditionChronicle(entry.simulation);
+          return <article className="panem-command-tribute" key={entry.id}>
+            <strong>{chronicle.arenaName} · {chronicle.biomeName}</strong>
+            <small>CLÔTURÉE LE {new Date(entry.archivedAt).toLocaleString("fr-FR")} · {chronicle.days.length} JOUR(S)</small>
+            <p>{chronicle.winnerName ? "Vainqueur : " + chronicle.winnerName : "Édition terminée sans vainqueur enregistré."}</p>
+            <p>{chronicle.days.reduce((sum, day) => sum + day.events.length, 0)} événement(s) conservé(s) dans la chronique complète.</p>
+          </article>;
+        })}
     </section>
   );
 }
