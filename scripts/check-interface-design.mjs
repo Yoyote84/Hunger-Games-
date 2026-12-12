@@ -294,6 +294,13 @@ includes(hardware, [
   "[data-powered-on=\"false\"] .panem-computer-glass::after"
 ], "Restitution permanente du tube cathodique analogique");
 includes(hardware, [
+  "La règle historique .intro-screen.crt-intro .crt-tube",
+  ".panem-terminal-station .panem-computer-screen-overlay > .crt-intro .crt-tube",
+  "height: 100% !important",
+  "--intro-tube-footer: 0px",
+  "grid-template-rows: minmax(0, 1fr) !important"
+], "Tube d'introduction calé sur la vitre physique 4:3");
+includes(hardware, [
   "container-name: panem-screen",
   "container-type: inline-size",
   ".crt-title-layout",
