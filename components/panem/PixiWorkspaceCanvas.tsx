@@ -468,12 +468,12 @@ function MobileWorkspaceScene({
 
       {activeTab === "creative" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={44}
-            title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) enregistré(s)"} />
-          <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={44}
+          <CanvasButton x={10} y={contentY} width={buttonWidth} height={44}
             label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-          <CanvasButton x={10} y={contentY + 95} width={buttonWidth} height={44}
+          <CanvasButton x={10} y={contentY + 47} width={buttonWidth} height={44}
             label="REGISTRE ET RÉSERVE" compact variant="paper" onPress={() => onNavigate("creative-records")} />
+          <CanvasButton x={10} y={contentY + 94} width={buttonWidth} height={44}
+            label="PRÉPARER UNE ÉDITION" compact variant="burgundy" onPress={onOpenArena} />
         </>
       )}
 
@@ -637,9 +637,7 @@ function MobileWorkspaceScene({
         </>
       )}
 
-      <pixiText text="PANEM PC · APPLICATION LOCALE"
-        x={10} y={screenHeight - 10}
-        style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.paperLight }} />
+
     </pixiContainer>
   );
 }
