@@ -237,11 +237,11 @@ function CanvasButton({
       <pixiGraphics draw={draw} />
       <pixiText
         text={label}
-        x={compact ? 10 : 14}
-        y={detail ? 9 : Math.max(8, height / 2 - 12)}
+        x={compact ? 8 : 14}
+        y={detail ? (height > 56 ? 9 : 3) : Math.max(3, height / 2 - (compact ? 6 : 12))}
         style={{
           fontFamily: "Courier New",
-          fontSize: compact ? 15 : 17,
+          fontSize: compact ? (height < 40 ? 11 : height < 48 ? 12 : 15) : 17,
           fontWeight: "bold",
           fill: foreground
         }}
@@ -250,8 +250,8 @@ function CanvasButton({
         <pixiText
           text={detail}
           x={compact ? 10 : 14}
-          y={height > 56 ? 36 : 31}
-          style={{ fontFamily: "Georgia", fontSize: 15, fill: foreground }}
+          y={height > 56 ? 36 : Math.max(18, height - 12)}
+          style={{ fontFamily: "Georgia", fontSize: compact ? (height < 40 ? 8 : 10) : 15, fill: foreground }}
         />
       ) : null}
     </pixiContainer>
@@ -271,6 +271,34 @@ function Background({ width, height }: { width: number; height: number }) {
     }
   }, [height, width]);
   return <pixiGraphics draw={draw} />;
+}
+
+
+function MobilePanel({
+  x, y, width, height, title, detail, tone = "paper"
+}: {
+  x: number; y: number; width: number; height: number; title: string;
+  detail?: string; tone?: "paper" | "olive" | "burgundy";
+}) {
+  const fill = tone === "olive" ? palette.oliveRaised : tone === "burgundy" ? palette.burgundyDark : palette.paper;
+  const foreground = tone === "paper" ? palette.ink : palette.paperLight;
+  const muted = tone === "paper" ? palette.mutedInk : 0xd7c8a9;
+  const draw = useCallback((g: Graphics) => {
+    drawBox(g, width, height, fill, tone === "paper" ? palette.line : palette.brass, 2);
+    g.rect(0, 0, width, 3).fill({ color: tone === "burgundy" ? palette.brassLight : palette.brass });
+  }, [fill, height, tone, width]);
+
+  return (
+    <pixiContainer x={x} y={y}>
+      <pixiGraphics draw={draw} />
+      <pixiText text={title} x={8} y={height < 40 ? 4 : 7}
+        style={{ fontFamily: "Georgia", fontSize: height < 40 ? 10 : 12, fontWeight: "bold", fill: foreground, wordWrap: true, wordWrapWidth: width - 16 }} />
+      {detail ? (
+        <pixiText text={detail} x={8} y={height < 40 ? 20 : 26}
+          style={{ fontFamily: "Courier New", fontSize: 8, fill: muted, wordWrap: true, wordWrapWidth: width - 16 }} />
+      ) : null}
+    </pixiContainer>
+  );
 }
 
 function MobileWorkspaceScene({
@@ -305,7 +333,8 @@ function MobileWorkspaceScene({
   const navY = 38;
   const titleY = 82;
   const copyY = 101;
-  const contentY = 120;
+  const contentY = 114;
+  const pageControlY = screenHeight - 39;
   const buttonWidth = screenWidth - 20;
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
@@ -319,23 +348,23 @@ function MobileWorkspaceScene({
   const currentGift = sponsorGifts[sponsorIndex % sponsorGifts.length];
 
   const allTributeRecords = game.tributes.concat(game.unassignedTributes);
-  const recordPageCount = Math.max(1, Math.ceil(allTributeRecords.length / 2));
-  const visibleTributeRecords = allTributeRecords.slice(recordsPage * 2, recordsPage * 2 + 2);
-  const creativePageCount = Math.max(1, Math.ceil(game.creativeTributes.length / 2));
-  const visibleCreativeRecords = game.creativeTributes.slice(recordsPage * 2, recordsPage * 2 + 2);
+  const recordPageCount = Math.max(1, allTributeRecords.length);
+  const visibleTributeRecords = allTributeRecords.slice(recordsPage, recordsPage + 1);
+  const creativePageCount = Math.max(1, game.creativeTributes.length);
+  const visibleCreativeRecords = game.creativeTributes.slice(recordsPage, recordsPage + 1);
   const archives = [...(game.completedEditions ?? [])].reverse();
-  const archivePageCount = Math.max(1, Math.ceil(archives.length / 2));
-  const visibleArchives = archives.slice(archivePage * 2, archivePage * 2 + 2);
+  const archivePageCount = Math.max(1, archives.length);
+  const visibleArchives = archives.slice(archivePage, archivePage + 1);
   const selectedArchive = archives.find((entry) => entry.id === selectedArchiveId) ?? null;
   const archivedEvents = selectedArchive?.simulation.events ?? [];
-  const archiveEventPageCount = Math.max(1, Math.ceil(archivedEvents.length / 2));
-  const visibleArchivedEvents = archivedEvents.slice(archiveEventPage * 2, archiveEventPage * 2 + 2);
+  const archiveEventPageCount = Math.max(1, archivedEvents.length);
+  const visibleArchivedEvent = archivedEvents[archiveEventPage] ?? null;
   const memorials = [...game.memorial].reverse();
-  const memorialPageCount = Math.max(1, Math.ceil(memorials.length / 2));
-  const visibleMemorials = memorials.slice(memorialPage * 2, memorialPage * 2 + 2);
-  const archiveWinner = selectedArchive?.simulation.participantTributes.find(
-    (tribute) => tribute.id === selectedArchive.simulation.winnerTributeId
-  )?.name ?? "Vainqueur non renseigné";
+  const memorialPageCount = Math.max(1, memorials.length);
+  const visibleMemorial = memorials[memorialPage] ?? null;
+  const archiveWinner = selectedArchive
+    ? selectedArchive.simulation.participantTributes.find((tribute) => tribute.id === selectedArchive.simulation.winnerTributeId)?.name ?? "Vainqueur non renseigné"
+    : "Vainqueur non renseigné";
 
   const menuItems: Array<{ label: string; tab: WorkspaceTab }> = [
     { label: "BUREAU", tab: "home" },
@@ -362,7 +391,7 @@ function MobileWorkspaceScene({
     { label: "TRIB.", tab: "tributes" },
     { label: "ARÈNE", tab: "simulation" },
     { label: "DOS.", tab: "districts" },
-    { label: menuOpen ? "FERMER" : "MENU", tab: activeTab, menu: true }
+    { label: "MENU", tab: activeTab, menu: true }
   ];
 
   const changeRecordsPage = (delta: number, count: number) =>
@@ -435,7 +464,7 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "rules" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={58}
+          <MobilePanel x={10} y={contentY} width={buttonWidth} height={58}
             title="LE MENTOR" detail="Conseiller, soutenir et défendre les intérêts de son district."
             tone="paper" />
           <pixiText text="Les tributs agissent selon leur état, leurs traits et leurs relations. Les décisions et blessures persistent."
@@ -459,11 +488,11 @@ function MobileWorkspaceScene({
 
       {!menuOpen && activeTab === "districts" && (
         <>
-          <pixiText text={allTributeRecords.length + " fiche(s) · " + (recordsPage + 1) + "/" + recordPageCount}
+          <pixiText text={allTributeRecords.length + " dossier(s) · " + (recordsPage + 1) + "/" + recordPageCount}
             x={11} y={contentY + 2} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
           {visibleTributeRecords.map((tribute, index) => (
-            <CanvasButton key={tribute.id} x={10} y={contentY + 17 + index * 36}
-              width={buttonWidth} height={33}
+            <CanvasButton key={tribute.id} x={10} y={contentY + 19}
+              width={buttonWidth} height={34}
               label={short(tribute.name || "TRIBUT SANS NOM", 26)}
               detail={"DIST. " + String(tribute.district).padStart(2, "0") + " · " + tribute.age + " ANS"}
               compact variant="paper" onPress={() => onEditTribute(tribute)} />
@@ -474,9 +503,9 @@ function MobileWorkspaceScene({
           )}
           {recordPageCount > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
+              <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                 label="PRÉCÉDENT" compact variant="olive" onPress={() => changeRecordsPage(-1, recordPageCount)} />
-              <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 91} width={(buttonWidth - 6) / 2} height={30}
+              <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                 label="SUIVANT" compact variant="olive" onPress={() => changeRecordsPage(1, recordPageCount)} />
             </>
           )}
@@ -499,9 +528,9 @@ function MobileWorkspaceScene({
                 x={12} y={contentY + 64} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.brassLight }} />
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + 81} width={(buttonWidth - 6) / 2} height={32}
+                  <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                     label="ÉVÉNEMENT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 81} width={(buttonWidth - 6) / 2} height={32}
+                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
@@ -522,10 +551,10 @@ function MobileWorkspaceScene({
             title="ATELIER CRÉATIF" detail={game.creativeTributes.length + " personnage(s) enregistré(s)"} />
           <CanvasButton x={10} y={contentY + 48} width={buttonWidth} height={35}
             label="CRÉER UN PERSONNAGE" compact variant="olive" onPress={() => onAddCreativeTribute(selectedDistrict)} />
-          <CanvasButton x={10} y={contentY + 88} width={buttonWidth} height={35}
+          <CanvasButton x={10} y={contentY + 87} width={buttonWidth} height={35}
             label="REGISTRE ET RÉSERVE" compact variant="paper" onPress={() => onNavigate("creative-records")} />
           {firstCreative ? <pixiText text={"DERNIÈRE FICHE · " + short(firstCreative.name, 32)}
-            x={12} y={contentY + 130} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight }} /> : null}
+            x={12} y={contentY + 64} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight }} /> : null}
         </>
       )}
 
@@ -534,7 +563,7 @@ function MobileWorkspaceScene({
           <pixiText text={game.creativeTributes.length + " personnage(s) · " + (recordsPage + 1) + "/" + creativePageCount}
             x={11} y={contentY + 2} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
           {visibleCreativeRecords.map((tribute, index) => (
-            <CanvasButton key={tribute.id} x={10} y={contentY + 17 + index * 36}
+            <CanvasButton key={tribute.id} x={10} y={contentY + 19}
               width={buttonWidth} height={33} label={short(tribute.name || "TRIBUT SANS NOM", 25)}
               detail={"DIST. " + String(tribute.district).padStart(2, "0") + (tribute.selectedForGame ? " · SÉLECTIONNÉ" : " · RÉSERVE")}
               compact variant="paper" onPress={() => onEditTribute(tribute)} />
@@ -568,9 +597,9 @@ function MobileWorkspaceScene({
                 detail={"JOUR " + simulation.day + " · " + living + " ENCORE EN JEU"} />
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + 49} width={(buttonWidth - 6) / 2} height={32}
+                  <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                     label="ÉVÉNEMENT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 49} width={(buttonWidth - 6) / 2} height={32}
+                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
@@ -602,25 +631,23 @@ function MobileWorkspaceScene({
               ))}
               {archiveEventPageCount > 1 && (
                 <>
-                  <CanvasButton x={10} y={contentY + 111} width={(buttonWidth - 6) / 2} height={29}
+                  <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                     label="FAITS −" compact variant="olive" onPress={() => setArchiveEventPage((page) => Math.max(0, page - 1))} />
-                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 111} width={(buttonWidth - 6) / 2} height={29}
+                  <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
                     label="FAITS +" compact variant="olive" onPress={() => setArchiveEventPage((page) => Math.min(archiveEventPageCount - 1, page + 1))} />
                 </>
               )}
-              <CanvasButton x={10} y={contentY + 145} width={buttonWidth} height={29}
-                label="RETOUR AUX ARCHIVES" compact variant="paper"
-                onPress={() => { setSelectedArchiveId(null); setArchiveEventPage(0); }} />
+              <CanvasButton 
             </>
           ) : (
             <>
               <pixiText text={archives.length + " édition(s) · " + (archivePage + 1) + "/" + archivePageCount}
                 x={11} y={contentY + 2} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
-              {visibleArchives.map((entry, index) => {
+              {visibleArchives.map((entry) => {
                 const snapshot = entry.simulation;
                 const winner = snapshot.participantTributes.find((tribute) => tribute.id === snapshot.winnerTributeId)?.name ?? "Vainqueur inconnu";
                 return (
-                  <CanvasButton key={entry.id} x={10} y={contentY + 17 + index * 37}
+                  <CanvasButton key={entry.id} x={10} y={contentY + 19}
                     width={buttonWidth} height={34}
                     label={short(snapshot.arena.arenaName || "ÉDITION ARCHIVÉE", 27)}
                     detail={"J" + snapshot.day + " · " + short(winner, 28)}
@@ -651,9 +678,9 @@ function MobileWorkspaceScene({
             x={11} y={contentY + 2} style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
           {visibleMemorials.map((record, index) => (
             <Panel key={record.id} x={10} y={contentY + 17 + index * 38} width={buttonWidth} height={35}
-              title={short(record.tribute.name, 28)}
-              detail={"DIST. " + String(record.district).padStart(2, "0") + " · JOUR " + record.day} tone="paper" />
-          ))}
+              title={short(visibleMemorial.tribute.name, 28)}
+              detail={"DIST. " + String(visibleMemorial.district).padStart(2, "0") + " · JOUR " + visibleMemorial.day} tone="paper" />
+          ) : null}
           {memorials.length === 0 && (
             <pixiText text="Aucune commémoration enregistrée." x={12} y={contentY + 29}
               style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight }} />
@@ -677,11 +704,11 @@ function MobileWorkspaceScene({
           <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY} width={(buttonWidth - 6) / 2} height={34}
             label={game.settings.weather ? "MÉTÉO · OUI" : "MÉTÉO · NON"}
             compact variant="paper" onPress={onToggleWeather} />
-          <CanvasButton x={10} y={contentY + 40} width={buttonWidth} height={34}
+          <CanvasButton x={10} y={contentY + 39} width={buttonWidth} height={34}
             label={"INTERVALLE · " + game.settings.eventIntervalSeconds + " S"}
             compact variant="burgundy" onPress={onCycleEventInterval} />
           <pixiText text={"MODE · " + gameMode.toUpperCase()}
-            x={12} y={contentY + 82}
+            x={12} y={contentY + 80}
             style={{ fontFamily: "Courier New", fontSize: 9, fill: palette.paperLight }} />
         </>
       )}
@@ -694,10 +721,10 @@ function MobileWorkspaceScene({
           <pixiText text={short(districtInfo?.summary ?? "Dossier documentaire non disponible.", 108)}
             x={12} y={contentY + 62}
             style={{ fontFamily: "Georgia", fontSize: 10, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
-          <CanvasButton x={10} y={contentY + 94} width={(buttonWidth - 6) / 2} height={30}
+          <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="DIST. −" compact variant="olive"
             onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
-          <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 94} width={(buttonWidth - 6) / 2} height={30}
+          <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="DIST. +" compact variant="olive"
             onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
         </>
@@ -711,10 +738,10 @@ function MobileWorkspaceScene({
             x={12} y={contentY + 48} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
           <pixiText text={short("CLIMAT · " + currentBiome.climate + " · RESSOURCES · " +
             currentBiome.resources.slice(0, 2).map((item) => item.label).join(", "), 76)}
-            x={12} y={contentY + 77} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
-          <CanvasButton x={10} y={contentY + 97} width={(buttonWidth - 6) / 2} height={30}
+            x={12} y={contentY + 76} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
+          <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="PRÉCÉDENT" compact variant="olive" onPress={() => setBiomeIndex((index) => (index - 1 + BIOME_LIBRARY.length) % BIOME_LIBRARY.length)} />
-          <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 97} width={(buttonWidth - 6) / 2} height={30}
+          <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="SUIVANT" compact variant="olive" onPress={() => setBiomeIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
         </>
       )}
@@ -727,9 +754,9 @@ function MobileWorkspaceScene({
             x={12} y={contentY + 48} style={{ fontFamily: "Georgia", fontSize: 9, fill: palette.paperLight, wordWrap: true, wordWrapWidth: buttonWidth - 12 }} />
           <pixiText text={"PRIX DE BASE · " + currentGift.basePrice.toLocaleString("fr-FR") + " CRÉDITS"}
             x={12} y={contentY + 77} style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.brassLight }} />
-          <CanvasButton x={10} y={contentY + 97} width={(buttonWidth - 6) / 2} height={30}
+          <CanvasButton x={10} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="PRÉCÉDENT" compact variant="olive" onPress={() => setSponsorIndex((index) => (index - 1 + sponsorGifts.length) % sponsorGifts.length)} />
-          <CanvasButton x={16 + (buttonWidth - 6) / 2} y={contentY + 97} width={(buttonWidth - 6) / 2} height={30}
+          <CanvasButton x={16 + (buttonWidth - 6) / 2} y={pageControlY} width={(buttonWidth - 6) / 2} height={26}
             label="SUIVANT" compact variant="olive" onPress={() => setSponsorIndex((index) => (index + 1) % sponsorGifts.length)} />
         </>
       )}
@@ -741,7 +768,7 @@ function MobileWorkspaceScene({
             detail="Sélection, mentorat et présentation aux sponsors." />
           <CanvasButton x={10} y={contentY + 62} width={buttonWidth} height={36}
             label="OUVRIR LA PRÉPARATION" compact variant="burgundy" onPress={onOpenArena} />
-          <CanvasButton x={10} y={contentY + 103} width={buttonWidth} height={32}
+          <CanvasButton x={10} y={pageControlY} width={buttonWidth} height={26}
             label="RETOUR À L'ATELIER" compact variant="paper" onPress={() => onNavigate("creative")} />
         </>
       )}
@@ -759,22 +786,22 @@ function MobileWorkspaceScene({
               <CanvasButton key={item.tab} x={12 + column * (cellWidth + 6)} y={103 + row * 31}
                 width={cellWidth} height={28} label={item.label}
                 compact variant={activeTab === item.tab ? "burgundy" : "olive"}
-                onPress={() => { setMenuOpen(false); onNavigate(item.tab); }} />
+                onPress={() => { setMenuOpen(false); if (item.tab === "foundation") setSelectedArchiveId(null); onNavigate(item.tab); }} />
             );
           })}
           {menuPageCount > 1 && (
             <>
               <CanvasButton x={12} y={screenHeight - 35} width={(screenWidth - 30) / 2} height={26}
                 label="PAGE −" compact variant="paper" onPress={() => setMenuPage((page) => (page - 1 + menuPageCount) % menuPageCount)} />
-              <CanvasButton x={18 + (screenWidth - 30) / 2} y={screenHeight - 35} width={(screenWidth - 30) / 2} height={26}
+              <CanvasButton x={18 + (screenWidth - 30) / 2} y={screenHeight - 34} width={(screenWidth - 30) / 2} height={26}
                 label="PAGE +" compact variant="paper" onPress={() => setMenuPage((page) => (page + 1) % menuPageCount)} />
             </>
           )}
         </>
       )}
 
-      <pixiText text={notice ? short(notice, 55) : "PANEM PC · SYSTÈME PERSONNEL"}
-        x={9} y={screenHeight - 10}
+      <pixiText text={notice ? short(notice, 55) : ""}
+        x={9} y={screenHeight - 7}
         style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.paperLight }}
       />
     </pixiContainer>
