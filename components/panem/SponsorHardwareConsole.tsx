@@ -148,17 +148,10 @@ type SponsorHardwarePreparationRailProps = {
   selectedGiftName: string | null;
   selectedGiftPrice: number | null;
   canDispatch: boolean;
-  transferRecipientDistricts: number[];
-  selectedTransferDistrict: number;
-  transferAmount: string;
-  canTransfer: boolean;
   onActivateSlot: (slot: number, giftId: string) => void;
   onCatalogPageChange: (page: number) => void;
   onRecipientChange: (tributeId: string) => void;
   onDispatch: () => void;
-  onTransferTargetChange: (district: string) => void;
-  onTransferAmountChange: (amount: string) => void;
-  onTransfer: () => void;
 };
 
 export function SponsorHardwarePreparationRail({
@@ -175,17 +168,10 @@ export function SponsorHardwarePreparationRail({
   selectedGiftName,
   selectedGiftPrice,
   canDispatch,
-  transferRecipientDistricts,
-  selectedTransferDistrict,
-  transferAmount,
-  canTransfer,
   onActivateSlot,
   onCatalogPageChange,
   onRecipientChange,
   onDispatch,
-  onTransferTargetChange,
-  onTransferAmountChange,
-  onTransfer
 }: SponsorHardwarePreparationRailProps) {
   const affordableGifts = [...availableGifts].sort((a, b) =>
     getSponsorGiftPrice(a.id, day) - getSponsorGiftPrice(b.id, day)
@@ -317,37 +303,6 @@ export function SponsorHardwarePreparationRail({
         </button>
       </section>
 
-      {transferRecipientDistricts.length > 0 && (
-        <section className="panem-credit-transfer-controls" aria-label="Transfert extérieur de crédits">
-          <strong>TRANSFERT DE CRÉDITS</strong>
-          <select
-            aria-label="District mentor destinataire du transfert"
-            value={String(selectedTransferDistrict)}
-            onChange={(event) => onTransferTargetChange(event.target.value)}
-            disabled={disabled}
-          >
-            {transferRecipientDistricts.map((district) => (
-              <option value={district} key={district}>
-                MENTOR DISTRICT {String(district).padStart(2, "0")}
-              </option>
-            ))}
-          </select>
-          <div>
-            <input
-              aria-label="Montant des crédits à transférer"
-              type="number"
-              min="1"
-              step="1"
-              value={transferAmount}
-              onChange={(event) => onTransferAmountChange(event.target.value)}
-              disabled={disabled}
-            />
-            <button type="button" onClick={onTransfer} disabled={!canTransfer || disabled}>
-              TRANSFÉRER
-            </button>
-          </div>
-        </section>
-      )}
 
     </section>
   );
