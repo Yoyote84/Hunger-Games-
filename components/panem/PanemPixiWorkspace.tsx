@@ -74,14 +74,10 @@ export default function PanemPixiWorkspace({ overlay, ...props }: Props) {
           className="panem-pixi-react-overlay"
           style={{
             position: "absolute",
-            inset: 12,
+            inset: 0,
             zIndex: 5,
-            display: "grid",
-            alignContent: "start",
-            overflow: "auto",
-            background: "#e6dcc2",
-            border: "2px solid #a88e5d",
-            boxShadow: "0 8px 26px rgba(0,0,0,.4)"
+            overflow: "hidden",
+            pointerEvents: "none"
           }}
         >
           {overlay}
