@@ -540,12 +540,21 @@ function MobileWorkspaceScene({
 
       {activeTab === "rules" && (
         <>
-          <Panel x={10} y={contentY} width={buttonWidth} height={52}
-            title="LE MENTOR" detail="Soutenir son district, sans contrôler chaque geste du tribut."
-            tone="paper" lines={["Le jeu ne révèle que les faits observés et transmis."]} />
-          <CanvasButton x={10} y={contentY + 58} width={navWidth + 3} height={44} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
-          <CanvasButton x={navWidth + 18} y={contentY + 58} width={navWidth + 3} height={44} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
-          <CanvasButton x={(navWidth + 9) * 2} y={contentY + 58} width={navWidth + 3} height={44} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
+          <Panel x={10} y={contentY} width={buttonWidth} height={compactViewport ? 45 : 55}
+            title="01 · LE RÔLE DU MENTOR"
+            detail="Préparer, conseiller et soutenir son district."
+            lines={["Le mentor ne dirige pas directement les gestes du tribut."]} />
+          <Panel x={10} y={contentY + (compactViewport ? 49 : 61)} width={buttonWidth} height={compactViewport ? 45 : 55}
+            title="02 · SURVIE ET INVENTAIRE"
+            detail="Eau, nourriture, fatigue, santé et équipement."
+            lines={["Les objets transportés et les besoins influencent les possibilités de survie."]} />
+          <Panel x={10} y={contentY + (compactViewport ? 98 : 122)} width={buttonWidth} height={compactViewport ? 45 : 55}
+            title="03 · RELATIONS ET CONSÉQUENCES"
+            detail="Alliances, rivalités, blessures et événements."
+            lines={["Une décision et une rencontre peuvent modifier durablement une édition."]} />
+          <CanvasButton x={10} y={contentY + (compactViewport ? 150 : 185)} width={navWidth + 3} height={compactViewport ? 34 : 42} label="DIST." compact variant="olive" onPress={() => onNavigate("district-guide")} />
+          <CanvasButton x={navWidth + 18} y={contentY + (compactViewport ? 150 : 185)} width={navWidth + 3} height={compactViewport ? 34 : 42} label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
+          <CanvasButton x={(navWidth + 9) * 2} y={contentY + (compactViewport ? 150 : 185)} width={navWidth + 3} height={compactViewport ? 34 : 42} label="SPONS." compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
         </>
       )}
 
@@ -1260,21 +1269,34 @@ function WorkspaceScene({
 
               {activeTab === "rules" && (
                 <>
-                  <Panel x={18} y={104} width={contentWidth - 36} height={92}
-                    title="01 · LE RÔLE DU MENTOR"
-                    lines={["Soutenir les tributs de son district, observer les transmissions et décider des soutiens possibles."]} />
-                  <Panel x={18} y={206} width={contentWidth - 36} height={92}
-                    title="02 · LES PHASES"
-                    lines={["Bain de sang, journée, nuit, ravitaillement et finale. Les blessures, relations et besoins évoluent dans le moteur."]} />
-                  <Panel x={18} y={308} width={contentWidth - 36} height={92}
-                    title="03 · LES INFORMATIONS"
-                    lines={["Le mentor ne voit que les faits publics, les observations et les transmissions réellement disponibles."]} />
-                  <CanvasButton x={18} y={412} width={(contentWidth - 46) / 3} height={44}
+                  <Panel x={18} y={104} width={(contentWidth - 46) / 2} height={92}
+                    title="01 · VOTRE MISSION"
+                    detail="Un mentor, un district, une édition."
+                    lines={["Préparer les tributs, observer les nouvelles et décider des soutiens autorisés."]} />
+                  <Panel x={28 + (contentWidth - 46) / 2} y={104} width={(contentWidth - 46) / 2} height={92}
+                    title="02 · SURVIE"
+                    detail="Les ressources ont un poids et une utilité."
+                    lines={["Faim, soif, fatigue, santé, exposition et moral évoluent au fil des jours."]} />
+                  <Panel x={18} y={206} width={(contentWidth - 46) / 2} height={92}
+                    title="03 · RELATIONS"
+                    detail="Les liens façonnent les décisions."
+                    lines={["Les traits, alliances, rivalités et histoires partagées modifient les conséquences possibles."]} />
+                  <Panel x={28 + (contentWidth - 46) / 2} y={206} width={(contentWidth - 46) / 2} height={92}
+                    title="04 · ÉVÉNEMENTS"
+                    detail="Une édition n'est jamais un simple récit prédéfini."
+                    lines={["Les événements dépendent du jour, du lieu, de l'état des tributs et des conditions rencontrées."]} />
+                  <Panel x={18} y={308} width={contentWidth - 36} height={82}
+                    title="05 · TRANSMISSIONS ET ARCHIVES"
+                    detail="La simulation conserve la chronologie de l'édition."
+                    lines={["Le mentor n'accède qu'aux informations disponibles. Les événements et conséquences restent consignés dans les archives."]} />
+                  <CanvasButton x={18} y={402} width={(contentWidth - 46) / 3} height={44}
                     label="DISTRICTS" compact variant="olive" onPress={() => onNavigate("district-guide")} />
-                  <CanvasButton x={28 + (contentWidth - 46) / 3} y={412} width={(contentWidth - 46) / 3} height={44}
+                  <CanvasButton x={28 + (contentWidth - 46) / 3} y={402} width={(contentWidth - 46) / 3} height={44}
                     label="ARÈNES" compact variant="olive" onPress={() => onNavigate("arena-guide")} />
-                  <CanvasButton x={38 + 2 * (contentWidth - 46) / 3} y={412} width={(contentWidth - 46) / 3} height={44}
+                  <CanvasButton x={38 + 2 * (contentWidth - 46) / 3} y={402} width={(contentWidth - 46) / 3} height={44}
                     label="SPONSORS" compact variant="olive" onPress={() => onNavigate("sponsors-guide")} />
+                  <pixiText text="Les règles décrivent les systèmes de la simulation, pas une promesse de résultat."
+                    x={18} y={462} style={{ fontFamily: "Georgia", fontSize: 13, fill: palette.mutedInk }} />
                 </>
               )}
 
