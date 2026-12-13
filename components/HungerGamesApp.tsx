@@ -343,7 +343,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [multiplayerMemorial, setMultiplayerMemorial] = useState<MemorialRecord[]>([]);
   const gameRef = useRef(game);
   const interfaceAudioContext = useRef<AudioContext | null>(null);
-  const activeGameAudioContexts = useRef<Set<AudioContext>>(new Set());
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
 
@@ -1140,29 +1139,72 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     gameSoundEnabledRef.current = nextEnabled;
     setGameSoundEnabled(nextEnabled);
 
+    if (!nextEnabled) {
+      if (interfaceAudioContext.current?.state === "running") {
+        void interfaceAudioContext.current.suspend();
+      }
+      return;
+    }
+
+    // Unlock Web Audio directly inside the user's tap/click. Resuming only
+    // from an effect is too late on browsers that enforce autoplay policies.
+    if (computerPoweredOnRef.current && gameVolumeRef.current > 0 && typeof window.AudioContext !== "undefined") {
+      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
+      const playActivationTone = () => {
+        if (!gameSoundEnabledRef.current || !computerPoweredOnRef.current || gameVolumeRef.current <= 0) return;
+        const now = context.currentTime;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(660, now);
+        oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035 * (gameVolumeRef.current / 100), now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.21);
+      };
+
+      if (context.state === "suspended") {
+        void context.resume().then(playActivationTone).catch(() => undefined);
+      } else {
+        playActivationTone();
+      }
+    }
+
+    // Prime the cannon's HTMLAudioElement on the same user gesture too.
+    // Keep it silent during priming so enabling sound never fires a cannon.
     const audio = cannonAudio.current;
-    if (nextEnabled && computerPoweredOnRef.current && gameVolumeRef.current > 0 && audio) {
+    if (audio) {
       cannonAudioUnlocking.current = true;
       audio.pause();
       audio.currentTime = 0;
       audio.muted = true;
       audio.volume = 0;
-      const unlock = audio.play();
-      if (unlock) {
-        void unlock.then(() => {
-          audio.pause();
-          audio.currentTime = 0;
+      try {
+        const unlock = audio.play();
+        if (unlock) {
+          void unlock.then(() => {
+            audio.pause();
+            audio.currentTime = 0;
+            cannonAudioUnlocking.current = false;
+            const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
+            audio.muted = !canPlaySound;
+            audio.volume = gameVolumeRef.current / 100;
+          }).catch(() => {
+            cannonAudioUnlocking.current = false;
+            const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
+            audio.muted = !canPlaySound;
+            audio.volume = gameVolumeRef.current / 100;
+          });
+        } else {
           cannonAudioUnlocking.current = false;
-          const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
-          audio.muted = !canPlaySound;
+          audio.muted = !(computerPoweredOnRef.current && gameVolumeRef.current > 0);
           audio.volume = gameVolumeRef.current / 100;
-        }).catch(() => {
-          cannonAudioUnlocking.current = false;
-          const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
-          audio.muted = !canPlaySound;
-          audio.volume = gameVolumeRef.current / 100;
-        });
-      } else {
+        }
+      } catch {
         cannonAudioUnlocking.current = false;
       }
     }
@@ -1656,28 +1698,34 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   function playParachuteSound() {
     if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
     try {
-      const context = new window.AudioContext();
-      activeGameAudioContexts.current.add(context);
-      void context.resume();
-      const notes = [1174.66, 1567.98, 1975.53];
-      notes.forEach((frequency, index) => {
-        const start = context.currentTime + index * 0.16;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(frequency, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.16 * (gameVolume / 100), start + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(start);
-        oscillator.stop(start + 0.5);
-      });
-      window.setTimeout(() => {
-        activeGameAudioContexts.current.delete(context);
-        void context.close();
-      }, 1200);
+      // Reuse the audio context unlocked by the physical SON control.
+      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
+      const playNotes = () => {
+        if (!gameSoundEnabledRef.current || !computerPoweredOnRef.current || gameVolumeRef.current <= 0) return;
+        const notes = [1174.66, 1567.98, 1975.53];
+        notes.forEach((frequency, index) => {
+          const start = context.currentTime + index * 0.16;
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.16 * (gameVolumeRef.current / 100), start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(start);
+          oscillator.stop(start + 0.5);
+        });
+      };
+
+      if (context.state === "suspended") {
+        void context.resume().then(playNotes).catch(() => {
+          setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
+        });
+      } else {
+        playNotes();
+      }
     } catch {
       setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
     }
@@ -2052,8 +2100,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
 
     if (!canPlaySound) {
-      for (const context of activeGameAudioContexts.current) void context.close();
-      activeGameAudioContexts.current.clear();
       if (interfaceAudioContext.current?.state === "running") {
         void interfaceAudioContext.current.suspend();
       }
