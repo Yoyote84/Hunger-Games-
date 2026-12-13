@@ -267,7 +267,8 @@ includes(shell, [
   "panem-computer-glass",
   "panem-computer-base",
   "panem-computer-controls",
-  "panem-power-switch-track",
+  "panem-power-switch-assembly--vintage",
+  "panem-power-switch-pusher--vintage",
   "ORDINATEUR PERSONNEL",
   "SYSTÈME LOCAL",
   "PROPRIÉTÉ PERSONNELLE"
