@@ -345,7 +345,9 @@ export function SponsorHardwarePreparationRail({
           <span className="panem-sponsor-dispatch-summary-label">COLIS PRÉPARÉ</span>
           <div className="panem-sponsor-dispatch-screen" role="status" aria-live="polite">
             <strong>{selectedGiftName ?? "AUCUN COLIS"}</strong>
-            <small>{selectedGiftPrice === null ? "SÉLECTIONNE UN ÉCRAN" : selectedGiftPrice.toLocaleString("fr-FR") + " CRÉDITS"}</small>
+            {selectedGiftPrice !== null && (
+              <small>{selectedGiftPrice.toLocaleString("fr-FR") + " CRÉDITS"}</small>
+            )}
           </div>
         </div>
         <button

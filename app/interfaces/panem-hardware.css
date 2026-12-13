@@ -6323,6 +6323,7 @@ transition:none
 .panem-terminal-station.is-station-panem.has-game-hardware .panem-sponsor-dispatch-screen {
   display: grid;
   grid-template-rows: auto auto;
+  align-content: center;
   gap: 1px;
   min-width: 0;
   min-height: 32px;
