@@ -236,3 +236,34 @@
   }
   .scope :global(.hg-edition--pc .panem-station-bus) { display: none; }
 }
+
+/* Barre de commandes : garder le châssis stable d'une largeur de fenêtre à l'autre. */
+@media (min-width: 901px) {
+  .scope :global(.hg-edition--pc .panem-station-masthead) {
+    display: flex !important;
+    align-items: center;
+  }
+
+  .scope :global(.hg-edition--pc .panem-station-identity) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .scope :global(.hg-edition--pc .panem-station-bus),
+  .scope :global(.hg-edition--pc .panem-station-state),
+  .scope :global(.hg-edition--pc .panem-station-decals) {
+    flex: 0 0 auto;
+  }
+
+  /* La barre de commandes doit tenir dans sa rangée : sinon elle recouvre le bas du rail sponsors. */
+  .scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware) {
+    --terminal-base-height: clamp(80px, 9.5vh, 96px) !important;
+  }
+
+  .scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware > .panem-computer-base) {
+    position: relative !important;
+    bottom: auto !important;
+    min-height: 0 !important;
+    padding: 6px 14px !important;
+  }
+}

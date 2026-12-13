@@ -182,6 +182,16 @@ export function SponsorHardwarePreparationRail({
     firstGiftIndex + SPONSOR_HARDWARE_SLOT_COUNT
   );
 
+  const selectedRecipientIndex = recipients.findIndex((tribute) => tribute.id === selectedRecipientId);
+  const currentRecipient = selectedRecipientIndex >= 0 ? recipients[selectedRecipientIndex] : null;
+
+  const stepRecipient = (direction: 1 | -1) => {
+    if (disabled || recipients.length === 0) return;
+    const baseIndex = selectedRecipientIndex >= 0 ? selectedRecipientIndex : direction > 0 ? -1 : 0;
+    const nextIndex = (baseIndex + direction + recipients.length) % recipients.length;
+    onRecipientChange(recipients[nextIndex].id);
+  };
+
   return (
     <section
       className="panem-sponsor-hardware-rail"
@@ -223,14 +233,14 @@ export function SponsorHardwarePreparationRail({
                       <SponsorGiftArtwork giftId={gift.id} />
                     </span>
                   ) : (
-                    <span className="panem-sponsor-mini-screen-standby">VEILLE</span>
+                    <span className="panem-sponsor-mini-screen-standby">AUCUNE OFFRE</span>
+                  )}
+                  {gift && (
+                    <span className="panem-sponsor-mini-screen-caption">{gift.name}</span>
                   )}
                   <span className="panem-sponsor-mini-screen-glass-reflection" aria-hidden="true" />
                 </span>
                 <span className="panem-sponsor-mini-screen-front">
-                  <span className="panem-sponsor-mini-screen-caption">
-                    {gift ? gift.name : "AUCUNE OFFRE"}
-                  </span>
                   {gift && (
                     <span className="panem-sponsor-mini-screen-price">
                       {price?.toLocaleString("fr-FR")} CR
@@ -272,26 +282,71 @@ export function SponsorHardwarePreparationRail({
         </div>
       )}
       <section className="panem-sponsor-dispatch-controls" aria-label="Commandes de livraison extérieure">
-        <label>
-          <span>DESTINATAIRE DU COLIS</span>
-          <select
-            value={selectedRecipientId}
-            onChange={(event) => onRecipientChange(event.target.value)}
-            disabled={disabled || recipients.length === 0}
-          >
-            {recipients.length === 0
-              ? <option value="">Aucun tribut éligible</option>
-              : recipients.map((tribute) => (
-                <option value={tribute.id} key={tribute.id}>
-                  D{String(tribute.district).padStart(2, "0")} · {tribute.name}
-                </option>
-              ))}
-          </select>
-        </label>
+        <div className="panem-sponsor-recipient" role="group" aria-label="Destinataire du colis">
+          <span className="panem-sponsor-recipient-label">DESTINATAIRE DU COLIS</span>
+          <div className="panem-sponsor-recipient-dial">
+            <button
+              type="button"
+              className="panem-sponsor-recipient-step"
+              onClick={() => stepRecipient(-1)}
+              disabled={disabled || recipients.length === 0}
+              aria-label="Tribut précédent"
+            >
+              ◂
+            </button>
+            <button
+              type="button"
+              className="panem-sponsor-recipient-window"
+              onClick={() => stepRecipient(1)}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  stepRecipient(-1);
+                } else if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  stepRecipient(1);
+                }
+              }}
+              disabled={disabled || recipients.length === 0}
+              aria-label={
+                currentRecipient
+                  ? "Destinataire sélectionné : district " + currentRecipient.district + ", " + currentRecipient.name + ". Cliquer pour le tribut suivant."
+                  : "Aucun tribut sélectionné. Cliquer pour choisir le premier tribut."
+              }
+            >
+              <span className="panem-sponsor-recipient-index">
+                {currentRecipient ? "D" + String(currentRecipient.district).padStart(2, "0") : "--"}
+              </span>
+              <strong>
+                {currentRecipient
+                  ? currentRecipient.name
+                  : recipients.length === 0
+                    ? "AUCUN TRIBUT"
+                    : "SÉLECTIONNER"}
+              </strong>
+              <small>
+                {currentRecipient && recipients.length > 1
+                  ? selectedRecipientIndex + 1 + " / " + recipients.length
+                  : ""}
+              </small>
+            </button>
+            <button
+              type="button"
+              className="panem-sponsor-recipient-step"
+              onClick={() => stepRecipient(1)}
+              disabled={disabled || recipients.length === 0}
+              aria-label="Tribut suivant"
+            >
+              ▸
+            </button>
+          </div>
+        </div>
         <div className="panem-sponsor-dispatch-summary">
-          <span>COLIS PRÉPARÉ</span>
-          <strong>{selectedGiftName ?? "AUCUN COLIS"}</strong>
-          <small>{selectedGiftPrice === null ? "Sélectionne un écran" : selectedGiftPrice.toLocaleString("fr-FR") + " CRÉDITS"}</small>
+          <span className="panem-sponsor-dispatch-summary-label">COLIS PRÉPARÉ</span>
+          <div className="panem-sponsor-dispatch-screen" role="status" aria-live="polite">
+            <strong>{selectedGiftName ?? "AUCUN COLIS"}</strong>
+            <small>{selectedGiftPrice === null ? "SÉLECTIONNE UN ÉCRAN" : selectedGiftPrice.toLocaleString("fr-FR") + " CRÉDITS"}</small>
+          </div>
         </div>
         <button
           type="button"
@@ -302,7 +357,6 @@ export function SponsorHardwarePreparationRail({
           ENVOYER LE PARACHUTE →
         </button>
       </section>
-
 
     </section>
   );
