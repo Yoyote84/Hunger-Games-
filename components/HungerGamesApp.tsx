@@ -1185,7 +1185,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     if (!nextEnabled) {
       document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
         media.muted = true;
-        media.pause();
+        if (media instanceof HTMLAudioElement) media.pause();
       });
       if (interfaceAudioContext.current?.state === "running") {
         void interfaceAudioContext.current.suspend();
