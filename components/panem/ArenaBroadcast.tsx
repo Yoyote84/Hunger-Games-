@@ -83,7 +83,7 @@ export default function ArenaBroadcast({
       <section className="arena-mentor-stage" aria-label="Dernière situation publique de l'arène">
         <div className="arena-mentor-stage-visual" data-biome={simulation.arena.biomeId}>
           {simulation.arena.biomeId === "foret_boreale" && (
-            <video className="arena-broadcast-footage" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+            <video className="arena-broadcast-footage" autoPlay loop playsInline preload="metadata" aria-hidden="true">
               <source src="/media/panem/arena-forest.mp4" type="video/mp4" />
             </video>
           )}
