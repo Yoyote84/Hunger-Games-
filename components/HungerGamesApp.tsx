@@ -1134,48 +1134,69 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     reader.readAsText(file);
   }
 
+  function playAudioConfirmationTone(context: AudioContext) {
+    if (context.state !== "running" || gameVolumeRef.current <= 0) return;
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(660, now);
+    oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045 * (gameVolumeRef.current / 100), now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.23);
+  }
+
+  function unlockGameAudioFromGesture(playConfirmation = false) {
+    if (typeof window === "undefined" || typeof window.AudioContext === "undefined") return;
+    const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
+    const resume = context.state === "suspended" ? context.resume() : Promise.resolve();
+    void resume.then(() => {
+      if (playConfirmation && gameSoundEnabledRef.current) playAudioConfirmationTone(context);
+    }).catch(() => {
+      setNotice("Le navigateur n’a pas autorisé la sortie audio. Vérifie le volume multimédia et réessaie avec le bouton SON.");
+    });
+
+    // The SON control is a real user gesture: apply it immediately to every
+    // audio/video element already mounted, including MP4 soundtracks.
+    const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
+    if (canPlaySound) {
+      document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
+        media.volume = gameVolumeRef.current / 100;
+        media.defaultMuted = false;
+        media.muted = false;
+        media.removeAttribute("muted");
+        if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
+          void media.play().catch(() => undefined);
+        }
+      });
+    }
+  }
+
   function toggleGameSound() {
     const nextEnabled = !gameSoundEnabledRef.current;
     gameSoundEnabledRef.current = nextEnabled;
     setGameSoundEnabled(nextEnabled);
 
     if (!nextEnabled) {
+      document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
+        media.muted = true;
+        media.pause();
+      });
       if (interfaceAudioContext.current?.state === "running") {
         void interfaceAudioContext.current.suspend();
       }
       return;
     }
 
-    // Unlock Web Audio directly inside the user's tap/click. Resuming only
-    // from an effect is too late on browsers that enforce autoplay policies.
-    if (computerPoweredOnRef.current && gameVolumeRef.current > 0 && typeof window.AudioContext !== "undefined") {
-      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
-      const playActivationTone = () => {
-        if (!gameSoundEnabledRef.current || !computerPoweredOnRef.current || gameVolumeRef.current <= 0) return;
-        const now = context.currentTime;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(660, now);
-        oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.035 * (gameVolumeRef.current / 100), now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(now);
-        oscillator.stop(now + 0.21);
-      };
+    // Always unlock the Web Audio output on the SON click, even if the
+    // computer is currently off. Power-on performs a second unlock gesture.
+    unlockGameAudioFromGesture(true);
 
-      if (context.state === "suspended") {
-        void context.resume().then(playActivationTone).catch(() => undefined);
-      } else {
-        playActivationTone();
-      }
-    }
-
-    // Prime the cannon's HTMLAudioElement on the same user gesture too.
-    // Keep it silent during priming so enabling sound never fires a cannon.
     const audio = cannonAudio.current;
     if (audio) {
       cannonAudioUnlocking.current = true;
@@ -1201,15 +1222,12 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           });
         } else {
           cannonAudioUnlocking.current = false;
-          audio.muted = !(computerPoweredOnRef.current && gameVolumeRef.current > 0);
-          audio.volume = gameVolumeRef.current / 100;
         }
       } catch {
         cannonAudioUnlocking.current = false;
       }
     }
   }
-
   function changeGameVolume(delta: number) {
     const nextVolume = Math.max(0, Math.min(100, gameVolumeRef.current + delta));
     gameVolumeRef.current = nextVolume;
@@ -1228,6 +1246,11 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     resetComputerViewport();
     computerPoweredOnRef.current = true;
     setComputerPoweredOn(true);
+    if (gameSoundEnabledRef.current && gameVolumeRef.current > 0) {
+      // The physical power switch is also a trusted user gesture. Unlock
+      // output here so the startup MP4 soundtrack can play on mobile browsers.
+      unlockGameAudioFromGesture(true);
+    }
     setIntroLeaving(false);
     setPcLockVideoSrc(choosePcLockVideo());
     if (!shouldRunComputerStartupIntro(gameRef.current.simulation, introEnabled)) {
@@ -2081,7 +2104,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       for (const media of mediaElements) {
         media.volume = gameVolume / 100;
         media.muted = !canPlaySound;
-        if (!computerPoweredOn) {
+        media.defaultMuted = !canPlaySound;
+        if (!canPlaySound) {
           media.pause();
         } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
           void media.play().catch(() => undefined);
