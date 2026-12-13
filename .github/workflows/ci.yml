@@ -55,6 +55,8 @@ jobs:
           for intro_video in Intro_HungerGames Panem Panem2 Panem3 Panem4 Panem5 Panem6; do
             test -s "out/media/Intro/${intro_video}.mp4"
           done
+          test -s "out/audio/arena/hunger-games-countdown.mp3"
+          test -s "out/audio/canon/The_Hunger_Games_Canon.mp3"
           for district in $(seq -w 1 12); do
             test -s "out/media/panem/district-${district}.webp"
           done
