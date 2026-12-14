@@ -140,10 +140,10 @@ export default function PanemCommandCenter({
   const heroY = 76;
   const heroWidth = contentWidth * 0.56;
   const sideWidth = contentWidth - heroWidth - 12;
-  const tileGap = 9;
-  const tileWidth = (contentWidth - tileGap * 3) / 4;
-  const tileHeight = 83;
+  const tileGap = 8;
   const tileY = 350;
+  const tileHeight = Math.max(42, Math.min(78, (safeHeight - tileY - 56) / 3));
+  const tileWidth = (contentWidth - tileGap * 3) / 4;
 
   return (
     <pixiContainer>
