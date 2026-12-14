@@ -20,6 +20,8 @@ const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archi
 const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
 const commandCenter = readFileSync(new URL("../../components/panem/os/PanemCommandCenter.tsx", import.meta.url), "utf8");
 const mentorDesk = readFileSync(new URL("../../components/panem/os/PanemMentorDesk.tsx", import.meta.url), "utf8");
+const arenaControlRoom = readFileSync(new URL("../../components/panem/os/PanemArenaControlRoom.tsx", import.meta.url), "utf8");
+const navigation = readFileSync(new URL("../../components/navigation/usePanemNavigation.ts", import.meta.url), "utf8");
 const arenaAtlas = readFileSync(new URL("../../components/panem/os/PanemArenaAtlas.tsx", import.meta.url), "utf8");
 const sponsorOffice = readFileSync(new URL("../../components/panem/os/PanemSponsorOffice.tsx", import.meta.url), "utf8");
 const archiveOffice = readFileSync(new URL("../../components/panem/os/PanemArchiveOffice.tsx", import.meta.url), "utf8");
@@ -111,6 +113,7 @@ test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ou
     "REGISTRE DES TRIBUTS",
     "ADMINISTRATION DES DISTRICTS",
     "POSTE DU MENTOR",
+    "RÉGIE DES ARÈNES",
     "ATLAS DES ARÈNES",
     "RÉSEAU DES MENTORS",
     "ARCHIVES NATIONALES",
@@ -121,7 +124,9 @@ test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ou
   }
   assert.match(commandCenter, /moduleStart = nav/);
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "dashboard")') && pixiWorkspaceScene.includes("<PanemEditionOffice"));
-  assert.ok(pixiWorkspaceScene.includes('activeTab === "simulation" || activeTab === "creative-simulation"') && pixiWorkspaceScene.includes("<PanemMentorDesk"));
+  assert.ok(pixiWorkspaceScene.includes('activeTab === "simulation" || activeTab === "creative-simulation"') && pixiWorkspaceScene.includes("<PanemArenaControlRoom"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "mentor")') && pixiWorkspaceScene.includes("<PanemMentorDesk"));
+  assert.ok(navigation.includes('"mentor"') && navigation.includes('"creative-simulation"'));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "tributes")') && pixiWorkspaceScene.includes("<PanemDistrictAdministration"));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "districts")') && pixiWorkspaceScene.includes("<PanemTributeRegistry"));
   assert.match(editionOffice, /onSwitchMode\("solo"\)/);
@@ -145,6 +150,8 @@ test("tous les modules natifs PANEM OS sont raccordés aux fonctions existantes"
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "foundation")') && pixiWorkspaceScene.includes("<PanemArchiveOffice"));
   assert.ok(pixiWorkspaceScene.includes('activeTab === "creative" || activeTab === "creative-records"') && pixiWorkspaceScene.includes("<PanemCreativeWorkshop"));
   assert.ok(arenaAtlas.includes("BIOME_LIBRARY") && arenaAtlas.includes("onOpenArena"));
+  assert.ok(arenaControlRoom.includes("onToggleAutomatic") && arenaControlRoom.includes("onCycleEventInterval") && arenaControlRoom.includes("onToggleWeather"));
+  assert.ok(arenaControlRoom.includes("event.participantIds.some") && arenaControlRoom.includes("visibleRoster"));
   assert.ok(sponsorOffice.includes("sponsorOffice.onSelectGift") && sponsorOffice.includes("sponsorOffice.onSelectRecipient") && sponsorOffice.includes("sponsorOffice.onDispatch"));
   assert.ok(archiveOffice.includes("game.completedEditions") && archiveOffice.includes("winner?.name"));
   assert.ok(creativeWorkshop.includes("game.creativeTributes") && creativeWorkshop.includes("onAddCreativeTribute(district)"));
