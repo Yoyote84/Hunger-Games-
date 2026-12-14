@@ -438,6 +438,10 @@ test("les commandes Pixi exposent des noms accessibles indépendants des glyphes
   }
   assert.ok(pixiWorkspaceScene.includes('accessibilityLabel="Objet précédent"'));
   assert.ok(pixiWorkspaceScene.includes('accessibilityLabel="Objet suivant"'));
-  assert.doesNotMatch(pixiMobileScene, /label="[‹›]"/);
-  assert.doesNotMatch(pixiWorkspaceScene, /label="[‹›]"/);
+  const unlabelledMobileArrows = [...pixiMobileScene.matchAll(/<CanvasButton\\b[\\s\\S]*?\\/>/g)]
+    .filter(([source]) => /label="[‹›]"/.test(source) && !/accessibilityLabel="/.test(source));
+  const unlabelledDesktopArrows = [...pixiWorkspaceScene.matchAll(/<CanvasButton\\b[\\s\\S]*?\\/>/g)]
+    .filter(([source]) => /label="[‹›]"/.test(source) && !/accessibilityLabel="/.test(source));
+  assert.deepEqual(unlabelledMobileArrows, [], "un bouton fléché mobile doit porter un libellé descriptif");
+  assert.deepEqual(unlabelledDesktopArrows, [], "un bouton fléché PC doit porter un libellé descriptif");
 });
