@@ -107,7 +107,7 @@ function formatHistoryTimestamp(value: string): string {
     : new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-export default function MultiplayerPanel({ active, mode, game, availableSavedTributes, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared, onCreateTribute }: Props) {
+export default function MultiplayerPanel({ active, mode, game, availableSavedTributes, onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onMentorActionRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared, onCreateTribute }: Props) {
   const [client, setClient] = useState<SupabaseClient | null>(null);
   const [userId, setUserId] = useState("");
   const [displayName, setDisplayName] = useState("");
