@@ -17,7 +17,8 @@
     "test:scope": "node --test tests/change-scope.test.mjs",
     "test:panem-computer": "node --test tests/panem-computer-contract.test.mjs",
     "test:arena-countdown": "node --test tests/arena-countdown-contract.test.mjs",
-    "test:arena-preparation": "node --test tests/arena-preparation-contract.test.mjs"
+    "test:arena-preparation": "node --test tests/arena-preparation-contract.test.mjs",
+    "test:pixi-workspace": "node --test tests/pixi-workspace-contract.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",
