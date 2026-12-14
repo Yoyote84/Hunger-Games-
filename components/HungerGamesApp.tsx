@@ -1411,8 +1411,46 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     toggleGameSound,
     gameVolume,
     changeGameVolume,
-    computerPoweredOn,
-    onPowerToggle: toggleComputerPower
+    selectedDistrict,
+    paused: activeTab === "creative-simulation" ? creativeAutoPaused : autoPaused,
+    canControlSimulation: !multiplayerSession || multiplayerSession.role === "organisateur",
+    canControlMentorInventory: Boolean(gameMonitorSimulation?.status === "running" && gameMonitorDistrict !== null &&
+      (!multiplayerSession || multiplayerSession.role === "joueur" || multiplayerSession.role === "organisateur")),
+    onMentorInventoryAction: handleMentorInventoryAction,
+    onSelectDistrict: setSelectedDistrict,
+    onCreateTribute: createTributeInDistrict,
+    onAddCreativeTribute: (district: number) => addCreativeTribute(district),
+    onEditTribute: openEditor,
+    onAdvance: () => activeTab === "creative-simulation" ? advanceCreativeGame() : advanceGame(),
+    onTogglePause: () => activeTab === "creative-simulation"
+      ? setCreativeAutoPaused((value) => !value)
+      : setAutoPaused((value) => !value),
+    onResetCreative: resetCreativeSimulation,
+    onToggleAutomatic: () => {
+      if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
+      setGame((current) => ({
+        ...current,
+        settings: { ...current.settings, automaticProgression: !current.settings.automaticProgression }
+      }));
+    },
+    onCycleEventInterval: () => {
+      if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
+      const intervals = [5, 10, 15, 20, 30, 45, 60];
+      setGame((current) => {
+        const currentIndex = intervals.indexOf(current.settings.eventIntervalSeconds);
+        return { ...current, settings: { ...current.settings, eventIntervalSeconds: intervals[(currentIndex < 0 ? 1 : currentIndex + 1) % intervals.length] } };
+      });
+    },
+    onToggleWeather: () => {
+      if (multiplayerSession && multiplayerSession.role !== "organisateur") return;
+      setGame((current) => ({
+        ...current,
+        settings: { ...current.settings, weather: !current.settings.weather }
+      }));
+    },
+    onOpenArena: () => activeTab === "creative" ? navigateTo("creative-arena") : openArenaEntry(),
+    onOpenProgram: openHungerGamesProgram,
+    computerPoweredOn
   };
 
   return (
@@ -1481,7 +1519,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         appearanceStyle={appearanceStyle}
         screenOverlay={introOverlay}
       >
-        {computerPoweredOn && !introVisible ? (
+        {edition === "pc" && computerPoweredOn && !introVisible ? (
           <PanemOsDesktop bridge={osBridge} />
         ) : (
           <PanemPixiWorkspace
