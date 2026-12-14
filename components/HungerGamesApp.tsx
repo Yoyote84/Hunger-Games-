@@ -54,7 +54,7 @@ import useGamepadNavigation from "@/components/input/useGamepadNavigation";
 import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "@/lib/mentors/mentor-commands";
 import { PanemOsDesktop } from "@/components/panem/os/PanemOsDesktop";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
-import type { GameBridge, SponsorOfficeControl } from "@/components/panem/os/types";
+import type { GameBridge, MentorMonitorView, SponsorOfficeControl } from "@/components/panem/os/types";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MentorActionRequest, MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
@@ -1336,10 +1336,18 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const hasSponsorSimulation = sponsorSimulation !== null;
   const gameMonitorSimulation = activeTab === "creative-simulation"
     ? game.creativeSimulation
-    : activeTab === "simulation" ? game.simulation : null;
+    : activeTab === "mentor"
+      ? (game.creativeSimulation?.status === "running" && game.simulation?.status !== "running"
+        ? game.creativeSimulation
+        : game.simulation)
+      : activeTab === "simulation" ? game.simulation : null;
   const gameMonitorAvailable = Boolean(gameMonitorSimulation && !arenaPreflightOpen &&
-    (activeTab === "simulation" || activeTab === "creative-simulation"));
-  useEffect(() => { if (gameMonitorAvailable && gameMonitorView === null) setGameMonitorView("live"); }, [gameMonitorSimulation?.id, gameMonitorAvailable]);
+    (activeTab === "simulation" || activeTab === "creative-simulation" || activeTab === "mentor"));
+  useEffect(() => {
+    if (gameMonitorAvailable && gameMonitorView === null && activeTab !== "mentor") {
+      setGameMonitorView("live");
+    }
+  }, [gameMonitorSimulation?.id, gameMonitorAvailable, gameMonitorView, activeTab]);
   const soloMentorTributeId = gameMonitorSimulation?.memorialEligibleTributeIds[0];
   const soloMentorDistrict = gameMonitorSimulation?.origin === "solo"
     ? gameMonitorSimulation.participantTributes.find((tribute) => tribute.id === soloMentorTributeId)?.district
@@ -1423,6 +1431,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
   const osBridge: GameBridge = {
     overlay: gameMonitorOverlay,
+    openMentorMonitor: (view: MentorMonitorView) => setGameMonitorView(view),
     game,
     setGame,
     activeTab,
@@ -1571,6 +1580,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             canControlMentorInventory={Boolean(gameMonitorSimulation?.status === "running" && gameMonitorDistrict !== null &&
               (!multiplayerSession || multiplayerSession.role === "joueur" || multiplayerSession.role === "organisateur"))}
             sponsorOffice={sponsorOfficeControl}
+            onOpenMentorMonitor={setGameMonitorView}
             gameSoundEnabled={gameSoundEnabled}
             gameVolume={gameVolume}
             onToggleGameSound={toggleGameSound}
