@@ -44,6 +44,7 @@ const persistence = read("components/persistence/useGamePersistence.ts");
 const navigation = read("components/navigation/usePanemNavigation.ts");
 const tributeEditor = read("components/tributes/useTributeEditor.ts");
 const panemComputer = read("components/panem/usePanemComputer.ts");
+const arenaCountdown = read("components/panem/useArenaCountdown.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -449,6 +450,17 @@ includes(tributeEditor, [
   "submit_hg_tribute",
   "setPortraitFile(null)"
 ], "Gestion des fiches de tributs isolée");
+
+includes(arenaCountdown, [
+  "LAUNCH_AT_SECONDS = 50",
+  "DEFAULT_AUDIO_DURATION = 55.2",
+  "audio.readyState < 3",
+  "audio.volume = Math.max(0, Math.min(1, gameVolume / 100))",
+  "simulationNavigationLockedRef.current = true",
+  "onCountdownFinishedRef.current()",
+  "handleAudioError",
+  "resetAfterLaunch"
+], "Compte à rebours audio isolé avec transitions protégées");
 
 includes(navigation, [
   'window.addEventListener("popstate", handleBrowserBack)',
