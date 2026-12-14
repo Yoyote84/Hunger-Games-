@@ -27,9 +27,9 @@ export default function PanemEditionOffice({
     const innerWidth = safeWidth - margin * 2;
     const top = 70;
     const tileGap = 8;
-    const tileHeight = safeHeight < 560 ? 56 : 64;
+    const tileHeight = safeHeight < 480 ? 46 : safeHeight < 620 ? 56 : 64;
     const tileWidth = innerWidth;
-    const quickY = top + tileHeight * 3 + tileGap * 3 + 12;
+    const quickY = top + 84 + tileHeight * 3 + tileGap * 3 + 12;
 
     return (
       <pixiContainer>
