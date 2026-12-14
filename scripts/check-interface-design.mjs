@@ -50,12 +50,13 @@ const pixiShared = read("components/pixi/scenes/PixiWorkspaceShared.tsx");
 const pixiMobile = read("components/pixi/scenes/PixiMobileWorkspaceScene.tsx");
 const pixiScene = read("components/pixi/scenes/PixiWorkspaceScene.tsx");
 const commandCenter = read("components/panem/os/PanemCommandCenter.tsx");
+const mentorDesk = read("components/panem/os/PanemMentorDesk.tsx");
 const editionOffice = read("components/panem/os/PanemEditionOffice.tsx");
 const districtAdministration = read("components/panem/os/PanemDistrictAdministration.tsx");
 const tributeRegistry = read("components/panem/os/PanemTributeRegistry.tsx");
 const osVisuals = read("components/panem/os/PanemOsVisuals.tsx");
 const manifest = read("app/manifest.ts");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, osVisuals].join("\n");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, osVisuals].join("\n");
 
 includes(layout, [
   'title: "PANEM OS — Station des Jeux de Panem"',
@@ -81,10 +82,18 @@ includes(editionOffice, [
   "ÉDITION SOLO",
   "RÉSEAU MULTIJOUEUR",
   "ATELIER DE CRÉATION",
-  'onSwitchMode("solo")',
-  'onSwitchMode("multijoueur")',
+  'onSwitchMode("solo", "tributes")',
+  'onSwitchMode("multijoueur", "multiplayer")',
   'onSwitchMode("solo", "creative")'
 ], "Bureau des éditions et parcours de jeu");
+includes(mentorDesk, [
+  "simulation.participantTributes",
+  "event.participantIds.some",
+  "canControlMentorInventory",
+  "onMentorInventoryAction",
+  "simulation.arena.weather.label"
+], "Poste du mentor limité à son district et à ses permissions");
+
 includes(districtAdministration, [
   "DISTRICT_PROFILES",
   "onSelectDistrict(district)",
