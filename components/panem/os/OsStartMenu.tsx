@@ -17,7 +17,7 @@ interface OsStartMenuProps {
 
 /**
  * Menu démarrer Panem OS — style 1980s.
- * Liste des applications, réglages rapides (thème, volume, son).
+ * Liste des utilitaires intégrés et réglages rapides de la station.
  * S'affiche en overlay au clic sur "DÉMARRER".
  */
 export function OsStartMenu({
@@ -81,7 +81,7 @@ export function OsStartMenu({
       </div>
 
       <div className="os-start-menu-apps" style={{ padding: "6px 10px", flex: 1, overflowY: "auto", maxHeight: 260 }}>
-        <div style={{ fontSize: 9, color: `rgba(${t},${t2},${t3},0.5)`, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.1 }}>APPLICATIONS</div>
+        <div style={{ fontSize: 9, color: `rgba(${t},${t2},${t3},0.5)`, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.1 }}>OUTILS INTÉGRÉS</div>
         {apps.map((app) => (
           <button
             key={app.id}
