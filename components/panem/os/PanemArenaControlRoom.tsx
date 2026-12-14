@@ -35,12 +35,13 @@ export default function PanemArenaControlRoom({
   const simulation = creative ? game.creativeSimulation : game.simulation;
   const margin = mobile ? 12 : 24;
   const innerWidth = safeWidth - margin * 2;
-  const districtIsKnown = Number.isInteger(mentorDistrict) && (mentorDistrict ?? 0) >= 1 && (mentorDistrict ?? 0) <= 12;
+  const effectiveMentorDistrict = mentorDistrict ?? simulation?.mentorDistrict ?? null;
+  const districtIsKnown = Number.isInteger(effectiveMentorDistrict) && (effectiveMentorDistrict ?? 0) >= 1 && (effectiveMentorDistrict ?? 0) <= 12;
   const participantIds = useMemo(() => new Set(
     simulation?.participantTributes
-      .filter((tribute) => canControlSimulation || (districtIsKnown && tribute.district === mentorDistrict))
+      .filter((tribute) => canControlSimulation || (districtIsKnown && tribute.district === effectiveMentorDistrict))
       .map((tribute) => tribute.id) ?? []
-  ), [simulation?.participantTributes, canControlSimulation, districtIsKnown, mentorDistrict]);
+  ), [simulation?.participantTributes, canControlSimulation, districtIsKnown, effectiveMentorDistrict]);
   const visibleTributes = useMemo(
     () => simulation?.participantTributes.filter((tribute) => participantIds.has(tribute.id)) ?? [],
     [simulation?.participantTributes, participantIds]
@@ -177,7 +178,9 @@ export default function PanemArenaControlRoom({
   const rightWidth = mobile ? innerWidth : innerWidth - leftWidth - 10;
   const rightX = mobile ? margin : margin + leftWidth + 10;
   const eventsY = mobile ? 330 : rosterTop;
-  const eventsHeight = mobile ? Math.max(90, controlsTop - eventsY - 8) : Math.max(150, controlsTop - rosterTop - 8);
+  const eventsHeight = mobile
+    ? Math.max(72, controlsTop - eventsY - (finished ? 58 : 8))
+    : Math.max(120, controlsTop - rosterTop - (finished ? 70 : 8));
 
   return (
     <pixiContainer>
@@ -195,33 +198,52 @@ export default function PanemArenaControlRoom({
         style={{ fontFamily: "Courier New", fontSize: mobile ? 7 : 10, fill: 0xc9b98f }}
       />
 
-      <PanemOsPanel
-        x={margin}
-        y={statusY}
-        width={leftWidth}
-        height={statusHeight}
-        title={simulation?.arena.arenaName.toUpperCase() ?? "DIRECT"}
-        detail={
-          "JOUR " + simulation?.day + " · " + phaseLabel.toUpperCase() +
-          "\n" + simulation?.arena.biomeName + " · " + simulation?.arena.weather.label +
-          "\n" + (simulation?.arena.weather.temperatureC ?? 0) + " °C"
-        }
-      />
-      <PanemOsPanel
-        x={rightX}
-        y={statusY}
-        width={rightWidth}
-        height={statusHeight}
-        title={canControlSimulation ? "ÉTAT DU DIRECT" : "VOTRE PÉRIMÈTRE"}
-        detail={
-          "TRIBUTS · " + visibleRoster.length +
-          "\nEN JEU · " + livingCount +
-          "\nÉLIMINÉS · " + eliminatedCount
-        }
-        tone="dark"
-      />
+      {mobile ? (
+        <PanemOsPanel
+          x={margin}
+          y={statusY}
+          width={innerWidth}
+          height={statusHeight}
+          title={simulation?.arena.arenaName.toUpperCase() ?? "DIRECT"}
+          detail={
+            "J" + simulation?.day + " · " + phaseLabel.toUpperCase() +
+            " · " + simulation?.arena.biomeName + "\n" +
+            (canControlSimulation ? "TRIBUTS · " + visibleRoster.length : "VOTRE DISTRICT · " + visibleRoster.length) +
+            " · EN JEU · " + livingCount + " · ÉLIMINÉS · " + eliminatedCount
+          }
+          tone="paper"
+        />
+      ) : (
+        <>
+          <PanemOsPanel
+            x={margin}
+            y={statusY}
+            width={leftWidth}
+            height={statusHeight}
+            title={simulation?.arena.arenaName.toUpperCase() ?? "DIRECT"}
+            detail={
+              "JOUR " + simulation?.day + " · " + phaseLabel.toUpperCase() +
+              "\n" + simulation?.arena.biomeName + " · " + simulation?.arena.weather.label +
+              "\n" + (simulation?.arena.weather.temperatureC ?? 0) + " °C"
+            }
+          />
+          <PanemOsPanel
+            x={rightX}
+            y={statusY}
+            width={rightWidth}
+            height={statusHeight}
+            title={canControlSimulation ? "ÉTAT DU DIRECT" : "VOTRE PÉRIMÈTRE"}
+            detail={
+              "TRIBUTS · " + visibleRoster.length +
+              "\nEN JEU · " + livingCount +
+              "\nÉLIMINÉS · " + eliminatedCount
+            }
+            tone="dark"
+          />
+        </>
+      )}
 
-      <PanemOsPanel
+      <PanemOsPanel      <PanemOsPanel
         x={margin}
         y={rosterTop}
         width={leftWidth}
@@ -310,7 +332,7 @@ export default function PanemArenaControlRoom({
           <PanemCommandTile
             x={margin}
             y={controlsTop + 46}
-            width={(innerWidth - 6) / 2}
+            width={(innerWidth - 12) / 3}
             height={36}
             code="AUTOMATIQUE"
             title={automatic ? "ON" : "OFF"}
@@ -319,15 +341,26 @@ export default function PanemArenaControlRoom({
             onPress={onToggleAutomatic}
           />
           <PanemCommandTile
-            x={margin + (innerWidth - 6) / 2 + 6}
+            x={margin + (innerWidth - 12) / 3 + 6}
             y={controlsTop + 46}
-            width={(innerWidth - 6) / 2}
+            width={(innerWidth - 12) / 3}
             height={36}
             code="INTERVALLE"
             title={intervalLabel}
             detail=""
             tone="paper"
             onPress={onCycleEventInterval}
+          />
+          <PanemCommandTile
+            x={margin + 2 * ((innerWidth - 12) / 3 + 6)}
+            y={controlsTop + 46}
+            width={(innerWidth - 12) / 3}
+            height={36}
+            code="MÉTÉO"
+            title={weatherEnabled ? "ON" : "OFF"}
+            detail=""
+            tone="paper"
+            onPress={onToggleWeather}
           />
         </>
       ) : null}
@@ -365,10 +398,10 @@ export default function PanemArenaControlRoom({
         tone="paper"
         onPress={() => onNavigate("arena-guide")}
       />
-      {active && canControlSimulation ? (
+      {active && canControlSimulation && !mobile ? (
         <PanemCommandTile
           x={margin}
-          y={safeHeight - (mobile ? 109 : 126)}
+          y={safeHeight - 126}
           width={innerWidth}
           height={38}
           code="CLIMAT"
