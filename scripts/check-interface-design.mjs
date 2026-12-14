@@ -429,7 +429,10 @@ includes(audio, [
   "MutationObserver",
   "defaultMuted",
   "cannonAudioUnlocking.current",
-  "requestAnimationFrame"
+  'document.addEventListener("click", playSignal, true)',
+  "oscillator.frequency.setValueAtTime(660",
+  "oscillator.frequency.setValueAtTime(720",
+  "computerPoweredOnRef.current"
 ], "Système audio Panem isolé et pistes synchronisées");
 
 includes(gamepad, [
