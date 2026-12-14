@@ -134,7 +134,7 @@ export function unequipMentorInventoryItem(
     (current.backpackItemId === itemId ||
       current.weaponItemId === itemId ||
       current.protectionItemId === itemId ||
-      current.toolItemIds.includes(itemId))
+      (current.toolItemIds ?? []).includes(itemId))
   );
   if (!isEquipped) throw new Error("Cet objet n'est pas actuellement équipé.");
 
