@@ -33,6 +33,7 @@ const systemAdministration = readFileSync(new URL("../../components/panem/os/Pan
 const mentorNetwork = readFileSync(new URL("../../components/panem/os/PanemMentorNetwork.tsx", import.meta.url), "utf8");
 const arenaPreparation = readFileSync(new URL("../../components/panem/os/PanemArenaPreparation.tsx", import.meta.url), "utf8");
 const tributeDossierEditor = readFileSync(new URL("../../components/panem/TributeDossierEditor.tsx", import.meta.url), "utf8");
+const arenaLaunchTerminal = readFileSync(new URL("../../components/panem/ArenaLaunchTerminal.tsx", import.meta.url), "utf8");
 const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
 const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
 const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
@@ -187,6 +188,15 @@ test("les formulaires de tribut sont des dossiers administratifs natifs de PANEM
   assert.ok(tributeDossierEditor.includes("DOSSIER DE TRIBUT"));
   assert.ok(tributeDossierEditor.includes("INSCRIPTION AU REGISTRE"));
   assert.ok(!tributeDossierEditor.includes("ORDINATEUR PERSONNEL"));
+});
+
+test("le compte à rebours et la présentation des sponsors appartiennent à la régie PANEM OS", () => {
+  assert.ok(arenaLaunchTerminal.includes("PANEM OS · RÉGIE CENTRALE DU CAPITOLE"));
+  assert.ok(arenaLaunchTerminal.includes("PROCÉDURE OFFICIELLE AVANT LE DÉPART"));
+  assert.ok(arenaLaunchTerminal.includes("LANCER LE COMPTE À REBOURS"));
+  assert.ok(arenaLaunchTerminal.includes("onStartCountdown"));
+  assert.ok(!arenaLaunchTerminal.includes("PANEM · ARÈNE CENTRALE"));
+  assert.ok(!arenaLaunchTerminal.includes("RETOUR AUX FORMATS"));
 });
 
 test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
