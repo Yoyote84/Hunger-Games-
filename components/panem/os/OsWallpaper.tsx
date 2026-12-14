@@ -32,11 +32,7 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
       setHeight(h);
       canvas!.width = w;
       canvas!.height = h;
-      draw();
     };
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
 
     // Génération des étoiles fixes
     const starCount = 60;
@@ -131,7 +127,10 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
       requestAnimationFrame(draw);
     }
 
+    resize();
+    window.addEventListener("resize", resize);
     draw();
+    return () => window.removeEventListener("resize", resize);
   }, [palette, theme]);
 
   return (
