@@ -51,12 +51,16 @@ const pixiMobile = read("components/pixi/scenes/PixiMobileWorkspaceScene.tsx");
 const pixiScene = read("components/pixi/scenes/PixiWorkspaceScene.tsx");
 const commandCenter = read("components/panem/os/PanemCommandCenter.tsx");
 const mentorDesk = read("components/panem/os/PanemMentorDesk.tsx");
+const arenaAtlas = read("components/panem/os/PanemArenaAtlas.tsx");
+const sponsorOffice = read("components/panem/os/PanemSponsorOffice.tsx");
+const archiveOffice = read("components/panem/os/PanemArchiveOffice.tsx");
+const creativeWorkshop = read("components/panem/os/PanemCreativeWorkshop.tsx");
 const editionOffice = read("components/panem/os/PanemEditionOffice.tsx");
 const districtAdministration = read("components/panem/os/PanemDistrictAdministration.tsx");
 const tributeRegistry = read("components/panem/os/PanemTributeRegistry.tsx");
 const osVisuals = read("components/panem/os/PanemOsVisuals.tsx");
 const manifest = read("app/manifest.ts");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, osVisuals].join("\n");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, arenaAtlas, sponsorOffice, archiveOffice, creativeWorkshop, osVisuals].join("\n");
 
 includes(layout, [
   'title: "PANEM OS — Station des Jeux de Panem"',
@@ -86,6 +90,29 @@ includes(editionOffice, [
   'onSwitchMode("multijoueur", "multiplayer")',
   'onSwitchMode("solo", "creative")'
 ], "Bureau des éditions et parcours de jeu");
+includes(arenaAtlas, [
+  "BIOME_LIBRARY",
+  "RESSOURCES",
+  "DANGERS",
+  "onOpenArena"
+], "Atlas des arènes fondé sur la bibliothèque des biomes");
+includes(sponsorOffice, [
+  "sponsorOffice.onSelectGift",
+  "sponsorOffice.onSelectRecipient",
+  "sponsorOffice.onDispatch"
+], "Bureau sponsor relié aux actions réelles du jeu");
+includes(archiveOffice, [
+  "game.completedEditions",
+  "winner?.name",
+  "game.memorial"
+], "Archives nationales et mémorial");
+includes(creativeWorkshop, [
+  "game.creativeTributes",
+  "onAddCreativeTribute",
+  "onEditTribute",
+  "creative-arena"
+], "Atelier de création relié aux dossiers existants");
+
 includes(mentorDesk, [
   "simulation.participantTributes",
   "event.participantIds.some",
