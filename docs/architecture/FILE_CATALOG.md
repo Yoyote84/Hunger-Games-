@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été vérifié sur le commit `ea15e7cfdedb1a5743ca1d5530c4b34d4e847072` et énumère individuellement les **255 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire a été vérifié sur le commit `ea15e7cfdedb1a5743ca1d5530c4b34d4e847072` et énumère individuellement les **257 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
@@ -70,6 +70,8 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/PanemMemorialOffice.tsx` | Mémorial natif : notices des tributs, événements, jours et archives associées. |
 | `components/panem/os/PanemRulesLibrary.tsx` | Bibliothèque réglementaire native des protocoles de préparation, direct, mentorat, sponsors et archives. |
 | `components/panem/os/PanemSystemAdministration.tsx` | Administration native de la station : audio, volume, progression automatique, intervalle et météo. |
+| `components/panem/os/PanemMentorNetwork.tsx` | Réseau natif des mentors : console de salon, rôles, synchronisation et présence réelle via la session active. |
+| `components/panem/os/PanemArenaPreparation.tsx` | Préparation native d’une arène : roster, mentorat, biome, sponsors, audio et compte à rebours. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
 | `components/panem/os/OsGameWorkspace.tsx` | Pont du moteur métier vers l’espace natif PixiJS de PANEM OS. |
