@@ -56,6 +56,9 @@ export function OsStartMenu({
 
   return (
     <div
+      id="panem-os-start-menu"
+      role="region"
+      aria-label="Menu des outils intégrés de PANEM OS"
       className="os-start-menu"
       style={{
         position: "absolute",
@@ -75,7 +78,7 @@ export function OsStartMenu({
       }}
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="os-start-menu-header" style={{ padding: "8px 10px", borderBottom: `1px solid ${borderColor}`, background: `rgba(${g},${gr2},${gr3},0.10)` }}>
+      <div id="panem-os-start-menu-title" className="os-start-menu-header" style={{ padding: "8px 10px", borderBottom: `1px solid ${borderColor}`, background: `rgba(${g},${gr2},${gr3},0.10)` }}>
         <div style={{ fontWeight: "bold", letterSpacing: 0.1, textShadow: `0 0 8px rgba(${g},${gr2},${gr3},0.35)` }}>PANEM OS</div>
         <div style={{ fontSize: 9, color: `rgba(${t},${t2},${t3},0.6)`, marginTop: 2 }}>CAPITOLE · RÉSEAU ADMINISTRATIF v1.0</div>
       </div>
@@ -129,6 +132,7 @@ export function OsStartMenu({
           <span style={{ width: 52 }}>THÈME</span>
           <select
             value={theme}
+            aria-label="Thème visuel de PANEM OS"
             onChange={(e) => setTheme(e.target.value)}
             style={{
               flex: 1,
@@ -153,6 +157,8 @@ export function OsStartMenu({
         <div style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 8, fontSize: 10, color: textColor }}>
           <span style={{ width: 52 }}>SON</span>
           <button
+            aria-label={soundEnabled ? "Désactiver le son de la station" : "Activer le son de la station"}
+            aria-pressed={soundEnabled}
             onClick={() => setSoundEnabled(!soundEnabled)}
             style={{
               background: `rgba(${g},${gr2},${gr3},0.12)`,
@@ -176,7 +182,9 @@ export function OsStartMenu({
             min="0"
             max="100"
             value={volume}
-            onChange={(e) => setVolume(Number(e.target.value))}
+            aria-label="Volume audio de la station"
+            aria-valuetext={`${volume}%`}
+            onChange={(e) => setVolume(Number(e.target.value))
             style={{
               flex: 1,
               accentColor: `rgb(${g},${gr2},${gr3})`,
