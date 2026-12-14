@@ -372,7 +372,7 @@ export default function PixiWorkspaceScene({
               <>
                 <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={legacyActiveTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
                 <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={legacyActiveTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
-                <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={activeTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
+                <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={legacyActiveTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
                 <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={activeTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
                 <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={activeTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
                 <CanvasButton x={653} y={74} width={129} height={58} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
@@ -525,7 +525,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {(activeTab === "simulation" || activeTab === "creative-simulation") && (
+              {(legacyActiveTab === "simulation" || legacyActiveTab === "creative-simulation") && (
                 <>
                   {!simulation ? (
                     <>
@@ -645,7 +645,7 @@ export default function PixiWorkspaceScene({
                           <CanvasButton x={28 + (contentWidth - 46) / 2} y={477} width={(contentWidth - 46) / 2} height={34}
                             label={paused ? "REPRENDRE" : "PAUSE"} compact onPress={onTogglePause} variant="olive" />
                         </>
-                      ) : activeTab === "creative-simulation" && simulation.status === "finished" ? (
+                      ) : legacyActiveTab === "creative-simulation" && simulation.status === "finished" ? (
                         <CanvasButton x={18} y={477} width={contentWidth - 36} height={34}
                           label="EFFACER L'ÉDITION CRÉATIVE" compact onPress={onResetCreative} variant="burgundy" />
                       ) : (
