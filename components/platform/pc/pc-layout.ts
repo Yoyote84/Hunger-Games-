@@ -1,5 +1,6 @@
 export const PANEM_PC_DESIGN_WIDTH = 1600;
 export const PANEM_PC_DESIGN_HEIGHT = 900;
+/** Le PC peut s'agrandir légèrement, mais ne s'étire jamais au-delà de 125 %. */
 export const PANEM_PC_MAX_SCALE = 1.25;
 
 /**
