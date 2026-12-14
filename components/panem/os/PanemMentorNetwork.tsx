@@ -81,10 +81,10 @@ export default function PanemMentorNetwork({
         width={innerWidth}
         height={mobile ? 44 : 52}
         code="SESSION"
-        title="OUVRIR LA CONSOLE DE SALON"
-        detail="Les commandes de création, de connexion et de synchronisation sont chargées dans la console active."
+        title="RETOURNER AU BUREAU DES ÉDITIONS"
+        detail="Créer ou rejoindre un salon depuis la liaison multijoueur active."
         tone="burgundy"
-        onPress={() => onNavigate("multiplayer")}
+        onPress={() => onNavigate("dashboard")}
       />
       <PanemCommandTile
         x={margin}
