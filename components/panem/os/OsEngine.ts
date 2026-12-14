@@ -153,7 +153,7 @@ function osReducer(state: OsState, action: OsAction): OsState {
       return {
         ...state,
         openWindows: state.openWindows.map((w) =>
-          w.id === id ? { ...w, focused: true, zIndex: state.nextZIndex + 1 } : { ...w, focused: false }
+          w.id === id ? { ...w, focused: true, minimized: false, zIndex: state.nextZIndex + 1 } : { ...w, focused: false }
         ),
         focusedWindowId: id,
         nextZIndex: state.nextZIndex + 1
@@ -271,7 +271,7 @@ type OsAction =
 /* ------------------------------------------------------------------ */
 
 export function usePanemOs(bridge?: GameBridge): OsContextValue {
-  const [state, dispatch] = useReducer(osReducer, initialState);
+  const [state, dispatch] = useReducer(osReducer, { ...initialState, soundEnabled: bridge?.gameSoundEnabled ?? false });
 
   const openWindow = useCallback(
     (appId: string, props?: Record<string, unknown>) => {
@@ -336,7 +336,7 @@ export function usePanemOs(bridge?: GameBridge): OsContextValue {
 
   const setSoundEnabled = useCallback((enabled: boolean) => {
     dispatch({ type: "SET_SOUND_ENABLED", enabled });
-    if (bridge) bridge.toggleGameSound();
+    if (bridge && bridge.gameSoundEnabled !== enabled) bridge.toggleGameSound();
   }, [bridge]);
 
   const actions: OsActions = {
@@ -368,7 +368,9 @@ export function usePanemOsContext(): OsContextValue {
 export const APP_REGISTRY: OsAppDefinition[] = [];
 
 export function registerApp(app: OsAppDefinition) {
-  APP_REGISTRY.push(app);
+  const existingIndex = APP_REGISTRY.findIndex((entry) => entry.id === app.id);
+  if (existingIndex === -1) APP_REGISTRY.push(app);
+  else APP_REGISTRY[existingIndex] = app;
 }
 
 export function getApp(appId: string): OsAppDefinition | undefined {
