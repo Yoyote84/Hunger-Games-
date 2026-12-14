@@ -73,7 +73,7 @@ export function MobileWorkspaceScene({
     mobileMentorEquipment.backpackItemId === selectedMobileMentorItem.itemId ||
     mobileMentorEquipment.weaponItemId === selectedMobileMentorItem.itemId ||
     mobileMentorEquipment.protectionItemId === selectedMobileMentorItem.itemId ||
-    mobileMentorEquipment.toolItemIds.includes(selectedMobileMentorItem.itemId)
+    (mobileMentorEquipment.toolItemIds ?? []).includes(selectedMobileMentorItem.itemId)
   ));
   const mobileMentorItemCanUse = Boolean(selectedMobileMentorItem && (
     ["eau", "nourriture", "medecine"].includes(selectedMobileMentorItem.category) ||
@@ -354,6 +354,7 @@ export function MobileWorkspaceScene({
                     detail={mobileMentorTribute && mobileMentorState
                       ? "DIST. " + String(mentorDistrict).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S) · " + ((mobileMentorState.inventory ?? []).length) + " OBJET(S)"
                       : "Aucun dossier de mentorat n'est disponible."} />
+                  {mobileMentorInventoryControls}
                 </>
               )}
               {canControlSimulation && simulation.status === "running" && (
@@ -435,6 +436,7 @@ export function MobileWorkspaceScene({
                     detail={mobileMentorTribute && mobileMentorState
                       ? "DIST. " + String(mobileMentorTribute.district).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S)"
                       : "Le dossier du mentor apparaîtra ici."} />
+                  {mobileMentorInventoryControls}
                 </>
               )}
               {canControlSimulation && simulation.status === "running" && (
