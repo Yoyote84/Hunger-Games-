@@ -35,6 +35,7 @@ import {
   type Props,
   type WorkspaceTab
 } from "./pixi/PixiWorkspaceShared";
+import { MobileWorkspaceScene } from "./pixi/PixiMobileWorkspaceScene";
 
 extend({ Container, Graphics, LayoutContainer, Sprite, Text });
 
@@ -83,8 +84,6 @@ function useYogaReady(): boolean {
 
   return ready;
 }
-
-import { MobileWorkspaceScene } from "./pixi/PixiMobileWorkspaceScene";
 
 
 function WorkspaceScene({
