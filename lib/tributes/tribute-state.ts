@@ -92,6 +92,7 @@ const ITEM_PROFILES: Record<string, ItemProfile> = {
   chocolate: { category: "nourriture", weightKg: 0.08 },
   milk_carafe: { category: "nourriture", weightKg: 1.2 },
   glass_goblet: { category: "outil", weightKg: 0.35, equipmentSlot: "toolItemIds" },
+  goblet_rainwater: { category: "eau", weightKg: 0.3 },
   burn_ointment: { category: "medecine", weightKg: 0.15 },
   fog_ointment: { category: "protection", weightKg: 0.18 },
   sleep_syrup: { category: "medecine", weightKg: 0.25 },

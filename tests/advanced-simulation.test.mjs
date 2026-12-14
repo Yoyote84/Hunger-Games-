@@ -150,7 +150,7 @@ test("consommer un outil retire sa quantité, sa référence de ressource et son
   assert.equal(exhausted.sponsorItems.length, 0);
 });
 
-function prepareToolEvent(eventId, phase, biomeId, itemId, needs = {}) {
+function prepareToolEvent(eventId, phase, biomeId, itemId, needs = {}, weatherId) {
   const tributes = makeTributes();
   const date = new Date("2026-12-14T12:00:00.000Z");
   const started = startSimulation(tributes, date, undefined, true, {
@@ -171,9 +171,12 @@ function prepareToolEvent(eventId, phase, biomeId, itemId, needs = {}) {
     arena: {
       ...started.arena,
       biomeId,
-      weather: phase === "nuit"
-        ? { ...started.arena.weather, id: "gel", label: "Gel", temperatureC: -5, intensity: "forte" }
-        : { ...started.arena.weather, id: "clair", label: "Temps clair", temperatureC: 18, intensity: "faible" }
+      weatherEnabled: true,
+      weather: weatherId === "pluie"
+        ? { ...started.arena.weather, id: "pluie", label: "Pluie", temperatureC: 14, intensity: "moderee" }
+        : phase === "nuit"
+          ? { ...started.arena.weather, id: "gel", label: "Gel", temperatureC: -5, intensity: "forte" }
+          : { ...started.arena.weather, id: "clair", label: "Temps clair", temperatureC: 18, intensity: "faible" }
     },
     roster: started.roster.map((entry) => entry.tributeId === tributes[0].id ? equipped : entry)
   };
@@ -213,6 +216,23 @@ test("une bobine de fil permet de piéger un adversaire et disparaît après usa
   assert.ok(event.consequences.some((entry) => entry.includes("bobine")));
   assert.ok(tributes.some((tribute) => tribute.id === target.tributeId));
 });
+
+test("le gobelet en verre recueille de l'eau pendant la pluie sans être consommé", () => {
+  const { advanced, tributes, event } = prepareToolEvent(
+    "day_goblet_rainwater", "jour", "littoral", "glass_goblet", { thirst: 65 }, "pluie"
+  );
+  const collector = advanced.roster.find((entry) => entry.tributeId === tributes[0].id);
+  const water = collector.inventory.find((item) => item.itemId === "goblet_rainwater");
+  assert.equal(event.outcome, "ressource");
+  assert.equal(event.resourceId, "goblet_rainwater");
+  assert.equal(water.quantity, 1);
+  assert.equal(water.category, "eau");
+  assert.equal(water.unitWeightKg, 0.3);
+  assert.equal(hasEquippedTool(collector, "glass_goblet"), true, "le gobelet doit rester équipé");
+  assert.ok(collector.inventory.some((item) => item.itemId === "glass_goblet"), "le récipient ne doit pas être consommé");
+  assert.ok(event.consequences.some((entry) => entry.includes("réutilisable")));
+});
+
 
 test("le robinet d'arbre rapporte deux unités d'eau dans les biomes boisés", () => {
   const { advanced, tributes, event } = prepareToolEvent(
