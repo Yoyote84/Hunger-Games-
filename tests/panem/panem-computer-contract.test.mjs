@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { getPanemPcScale } from "../../components/platform/pc/pc-layout.ts";
 
 const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
 const computer = readFileSync(new URL("../../components/panem/usePanemComputer.ts", import.meta.url), "utf8");
+const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", import.meta.url), "utf8");
+const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
+const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
 
 test("l'orchestration principale délègue l'alimentation et l'introduction à Panem", () => {
   assert.match(app, /import usePanemComputer from "@\/components\/panem\/usePanemComputer"/);
@@ -34,4 +38,28 @@ test("l'extinction remet les références, médias et états de l'introduction d
   assert.match(computer, /introVideo\.current\?\.pause\(\)/);
   assert.match(computer, /audio\.pause\(\)[\s\S]*audio\.currentTime = 0/);
   assert.match(computer, /setIntroPhase\("blackout"\)/);
+});
+
+test("le PC est un châssis 16:9 unique réduit avec un seul facteur uniforme", () => {
+  assert.match(pcGame, /ResizeObserver/);
+  assert.match(pcGame, /getPanemPcScale\(width, height\)/);
+  assert.match(pcGame, /--panem-pc-scale/);
+  assert.match(pcLayout, /PANEM_PC_DESIGN_WIDTH = 1600/);
+  assert.match(pcLayout, /PANEM_PC_DESIGN_HEIGHT = 900/);
+  assert.match(pcStyles, /width: 1600px !important/);
+  assert.match(pcStyles, /height: 900px !important/);
+  assert.match(pcStyles, /transform: scale\(var\(--panem-pc-scale, 1\)\)/);
+  assert.match(pcStyles, /"masthead masthead masthead"/);
+  assert.match(pcStyles, /"side display expansion"/);
+  assert.match(pcStyles, /"controls controls controls"/);
+  assert.doesNotMatch(pcStyles, /clamp\([^)]*(?:vw|vh)/);
+});
+
+test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {
+  assert.equal(getPanemPcScale(800, 450), 0.5);
+  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1.2);
+  assert.equal(getPanemPcScale(3840, 2160), 1.25);
+  assert.equal(getPanemPcScale(320, 900), 0.2);
+  assert.equal(getPanemPcScale(0, 900), 1);
 });

@@ -17,6 +17,7 @@ test("les domaines canoniques existent à leur emplacement spécialisé", () => 
     "lib/arenas/arena.ts",
     "lib/archives/edition-archive.ts",
     "lib/mentors/mentor-commands.ts",
+    "components/platform/pc/pc-layout.ts",
     "lib/simulation/narrative.ts",
     "lib/tributes/tribute-state.ts",
     "lib/persistence/supabase.ts",
