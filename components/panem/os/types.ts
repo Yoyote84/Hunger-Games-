@@ -263,7 +263,7 @@ export interface OsContextValue {
   actions: OsActions;
 }
 
-// Application bridge: Panem OS can call into the existing Hunger Games engine
+// Pont du moteur : l'espace de jeu natif et les outils PANEM OS partagent le moteur des Jeux.
 export interface GameBridge {
   game: GameState;
   setGame: (next: GameState | ((prev: GameState) => GameState)) => void;
