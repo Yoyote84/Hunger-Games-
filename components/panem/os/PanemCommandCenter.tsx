@@ -39,12 +39,15 @@ export default function PanemCommandCenter({
   }> = [
     { code: "01", title: "REGISTRE DES TRIBUTS", detail: tributeCount + " DOSSIER(S)", tab: "districts", tone: "paper" },
     { code: "02", title: "ADMINISTRATION DES DISTRICTS", detail: "12 SECTEURS · CRÉATION DES DOSSIERS", tab: "tributes" },
-    { code: "03", title: "POSTE DU MENTOR", detail: "OBSERVATION & DÉCISIONS", tab: "simulation", tone: "burgundy" },
-    { code: "04", title: "ATLAS DES ARÈNES", detail: "BIOMES & DANGERS", tab: "arena-guide" },
-    { code: "05", title: "RÉSEAU DES MENTORS", detail: "SALONS & SYNCHRONISATION", tab: "multiplayer", tone: "burgundy" },
-    { code: "06", title: "ARCHIVES NATIONALES", detail: archiveCount + " ÉDITION(S)", tab: "foundation", tone: "paper" },
-    { code: "07", title: "ATELIER DE CRÉATION", detail: game.creativeTributes.length + " PERSONNAGE(S)", tab: "creative" },
-    { code: "08", title: "BUREAU DES SPONSORS", detail: "CATALOGUE · FONDS · LIVRAISONS", tab: "sponsors-guide" }
+    { code: "03", title: "POSTE DU MENTOR", detail: "OBSERVATION & DÉCISIONS", tab: "mentor", tone: "burgundy" },
+    { code: "04", title: "RÉGIE DES ARÈNES", detail: "DIRECT & PROGRESSION", tab: "simulation" },
+    { code: "05", title: "ATLAS DES ARÈNES", detail: "BIOMES & DANGERS", tab: "arena-guide" },
+    { code: "06", title: "RÉSEAU DES MENTORS", detail: "SALONS & SYNCHRONISATION", tab: "multiplayer", tone: "burgundy" },
+    { code: "07", title: "ARCHIVES NATIONALES", detail: archiveCount + " ÉDITION(S)", tab: "foundation", tone: "paper" },
+    { code: "08", title: "ATELIER DE CRÉATION", detail: game.creativeTributes.length + " PERSONNAGE(S)", tab: "creative" },
+    { code: "09", title: "BUREAU DES SPONSORS", detail: "CATALOGUE · FONDS · LIVRAISONS", tab: "sponsors-guide" },
+    { code: "10", title: "BIBLIOTHÈQUE", detail: "RÈGLEMENT & PROTOCOLES", tab: "rules", tone: "paper" },
+    { code: "11", title: "ATLAS DE PANEM", detail: "DOUZE DISTRICTS", tab: "district-guide" }
   ];
 
   if (mobile) {
