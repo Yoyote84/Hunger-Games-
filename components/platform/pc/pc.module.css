@@ -40,8 +40,8 @@
   --terminal-display-height: 737px !important;
 
   position: absolute !important;
-  left: 50% !important;
-  top: 50% !important;
+  left: 0 !important;
+  top: 0 !important;
   display: grid !important;
   box-sizing: border-box !important;
   grid-template-columns: var(--terminal-side-width) var(--terminal-display-width) var(--terminal-expansion-width) !important;
@@ -59,8 +59,8 @@
   margin: 0 !important;
   padding: var(--terminal-case-pad) !important;
   overflow: hidden !important;
-  transform: translate(-50%, -50%) scale(var(--panem-pc-scale, 1)) !important;
-  transform-origin: center center;
+  transform: scaleX(var(--panem-pc-scale-x)) scaleY(var(--panem-pc-scale-y)) !important;
+  transform-origin: top left !important;
 }
 
 /* Le CRT garde ses dimensions fixes dans le canevas de référence. */
