@@ -26,6 +26,10 @@ const arenaAtlas = readFileSync(new URL("../../components/panem/os/PanemArenaAtl
 const sponsorOffice = readFileSync(new URL("../../components/panem/os/PanemSponsorOffice.tsx", import.meta.url), "utf8");
 const archiveOffice = readFileSync(new URL("../../components/panem/os/PanemArchiveOffice.tsx", import.meta.url), "utf8");
 const creativeWorkshop = readFileSync(new URL("../../components/panem/os/PanemCreativeWorkshop.tsx", import.meta.url), "utf8");
+const districtAtlas = readFileSync(new URL("../../components/panem/os/PanemDistrictAtlas.tsx", import.meta.url), "utf8");
+const memorialOffice = readFileSync(new URL("../../components/panem/os/PanemMemorialOffice.tsx", import.meta.url), "utf8");
+const rulesLibrary = readFileSync(new URL("../../components/panem/os/PanemRulesLibrary.tsx", import.meta.url), "utf8");
+const systemAdministration = readFileSync(new URL("../../components/panem/os/PanemSystemAdministration.tsx", import.meta.url), "utf8");
 const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
 const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
 const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
@@ -156,6 +160,19 @@ test("tous les modules natifs PANEM OS sont raccordés aux fonctions existantes"
   assert.ok(archiveOffice.includes("game.completedEditions") && archiveOffice.includes("winner?.name"));
   assert.ok(creativeWorkshop.includes("game.creativeTributes") && creativeWorkshop.includes("onAddCreativeTribute(district)"));
   assert.ok(app.includes("sponsorOfficeControl") && app.includes("dispatchSponsorGift") && app.includes("request_hg_sponsor_action"));
+});
+
+test("les écrans de référence, mémorial et administration sont des modules natifs PANEM OS", () => {
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "rules")') && pixiWorkspaceScene.includes("<PanemRulesLibrary"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "district-guide")') && pixiWorkspaceScene.includes("<PanemDistrictAtlas"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "memorial")') && pixiWorkspaceScene.includes("<PanemMemorialOffice"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "settings")') && pixiWorkspaceScene.includes("<PanemSystemAdministration"));
+  assert.ok(districtAtlas.includes("DISTRICT_ENCYCLOPEDIA") && districtAtlas.includes("DISTRICT_GUIDE_SECTIONS"));
+  assert.ok(memorialOffice.includes("game.memorial") && memorialOffice.includes("eventTitle"));
+  assert.ok(rulesLibrary.includes("CONSTITUTION D'UNE ÉDITION") && rulesLibrary.includes("OBSERVATION DU MENTOR"));
+  assert.ok(systemAdministration.includes("onToggleGameSound") && systemAdministration.includes("onChangeGameVolume"));
+  assert.ok(systemAdministration.includes("onToggleAutomatic") && systemAdministration.includes("onCycleEventInterval") && systemAdministration.includes("onToggleWeather"));
+  assert.ok(pixiWorkspaceScene.includes("gameSoundEnabled={gameSoundEnabled}") && pixiWorkspaceScene.includes("onChangeGameVolume={onChangeGameVolume}"));
 });
 
 test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
