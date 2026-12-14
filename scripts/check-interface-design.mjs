@@ -45,6 +45,7 @@ const navigation = read("components/navigation/usePanemNavigation.ts");
 const tributeEditor = read("components/tributes/useTributeEditor.ts");
 const panemComputer = read("components/panem/usePanemComputer.ts");
 const arenaCountdown = read("components/panem/useArenaCountdown.ts");
+const arenaPreparation = read("components/panem/useArenaPreparation.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -450,6 +451,17 @@ includes(tributeEditor, [
   "submit_hg_tribute",
   "setPortraitFile(null)"
 ], "Gestion des fiches de tributs isolée");
+
+includes(arenaPreparation, [
+  "generateQuickSoloRoster(player, generatedTributes)",
+  "generateCreativeRoster(creativeTributes, generatedCount)",
+  "getSelectedCreativeTributes(creativeTributes)",
+  "updateMentorDistrict",
+  "updateMentorTribute",
+  "prepareCreativeSponsorPresentation",
+  "createSponsorPresentation(current.participants)",
+  "preparedRef"
+], "Préparation des arènes isolée des règles de lancement");
 
 includes(arenaCountdown, [
   "LAUNCH_AT_SECONDS = 50",
