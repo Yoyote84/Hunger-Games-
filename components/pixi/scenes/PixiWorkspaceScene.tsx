@@ -491,7 +491,7 @@ export default function PixiWorkspaceScene({
           style={{ fontFamily: "Courier New", fontSize: 17, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 2 }}
         />
         <pixiText
-          text={"SYSTÈME NATIF · " + (labels[activeTab] ?? "CENTRE DE COMMANDEMENT").toUpperCase()}
+          text={"SYSTÈME NATIF · " + (labels[legacyActiveTab] ?? "CENTRE DE COMMANDEMENT").toUpperCase()}
           x={18}
           y={36}
           style={{ fontFamily: "Courier New", fontSize: 12, fill: 0xc9bea3, letterSpacing: 1 }}
