@@ -55,7 +55,6 @@ import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE
 import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
-import type { SponsorPresentationState } from "@/lib/model";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation } from "@/lib/computer-power";
 
@@ -132,52 +131,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const navigationIndexRef = useRef(0);
   const activeTabRef = useRef<Tab>("home");
   const simulationNavigationLockedRef = useRef(false);
-  const {
-    status: arenaCountdownStatus,
-    countdownValue: arenaCountdownValue,
-    audioReady: arenaCountdownAudioReady,
-    audioRef: arenaCountdownAudioRef,
-    launchTargetRef: arenaCountdownLaunchRef,
-    prepareForEntry: prepareArenaCountdownForEntry,
-    clearSelection: clearArenaCountdownSelection,
-    stop: stopArenaCountdownController,
-    start: startArenaCountdownController,
-    updateFromAudio: updateArenaCountdownFromAudio,
-    handleAudioLoadStart: handleArenaCountdownAudioLoadStart,
-    handleAudioCanPlay: handleArenaCountdownAudioCanPlay,
-    handleAudioLoadedMetadata: handleArenaCountdownAudioLoadedMetadata,
-    handleAudioPlay: handleArenaCountdownAudioPlay,
-    handleAudioError: handleArenaCountdownAudioError,
-    markLaunching: markArenaCountdownLaunching,
-    failLaunch: failArenaCountdown,
-    resetAfterLaunch: resetArenaCountdownAfterLaunch
-  } = useArenaCountdown({
-    simulationNavigationLockedRef,
-    onCountdownFinished: finishArenaCountdown,
-    onNotice: setNotice
-  });
-  const {
-    prepared: localArenaPreparation,
-    preparedRef: localArenaPreparationRef,
-    clear: clearPreparedLocalArena,
-    prepareSolo: prepareSoloArena,
-    prepareCreative: prepareCreativeArena,
-    updateMentorDistrict: updatePreparedMentorDistrict,
-    updateMentorTribute: updatePreparedMentorTribute,
-    prepareCreativeSponsorPresentation: prepareCreativeSponsorPresentationController,
-    changeCreativeMentorSelection
-  } = useArenaPreparation({ onNotice: setNotice });
-
-  function clearLocalArenaPreparation() {
-    clearPreparedLocalArena();
-    clearArenaCountdownSelection();
-  }
-
-  function stopArenaCountdown() {
-    stopArenaCountdownController();
-    clearPreparedLocalArena();
-  }
-
   function navigateTo(nextTab: Tab) {
     const currentTab = activeTabRef.current;
     if (simulationNavigationLockedRef.current && currentTab === "simulation" && nextTab !== "simulation") return;
@@ -345,6 +298,52 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
   const importInput = useRef<HTMLInputElement | null>(null);
+  const {
+    status: arenaCountdownStatus,
+    countdownValue: arenaCountdownValue,
+    audioReady: arenaCountdownAudioReady,
+    audioRef: arenaCountdownAudioRef,
+    launchTargetRef: arenaCountdownLaunchRef,
+    prepareForEntry: prepareArenaCountdownForEntry,
+    clearSelection: clearArenaCountdownSelection,
+    stop: stopArenaCountdownController,
+    start: startArenaCountdownController,
+    updateFromAudio: updateArenaCountdownFromAudio,
+    handleAudioLoadStart: handleArenaCountdownAudioLoadStart,
+    handleAudioCanPlay: handleArenaCountdownAudioCanPlay,
+    handleAudioLoadedMetadata: handleArenaCountdownAudioLoadedMetadata,
+    handleAudioPlay: handleArenaCountdownAudioPlay,
+    handleAudioError: handleArenaCountdownAudioError,
+    markLaunching: markArenaCountdownLaunching,
+    failLaunch: failArenaCountdown,
+    resetAfterLaunch: resetArenaCountdownAfterLaunch
+  } = useArenaCountdown({
+    simulationNavigationLockedRef,
+    onCountdownFinished: finishArenaCountdown,
+    onNotice: setNotice
+  });
+  const {
+    prepared: localArenaPreparation,
+    preparedRef: localArenaPreparationRef,
+    clear: clearPreparedLocalArena,
+    prepareSolo: prepareSoloArena,
+    prepareCreative: prepareCreativeArena,
+    updateMentorDistrict: updatePreparedMentorDistrict,
+    updateMentorTribute: updatePreparedMentorTribute,
+    prepareCreativeSponsorPresentation: prepareCreativeSponsorPresentationController,
+    changeCreativeMentorSelection
+  } = useArenaPreparation({ onNotice: setNotice });
+
+  function clearLocalArenaPreparation() {
+    clearPreparedLocalArena();
+    clearArenaCountdownSelection();
+  }
+
+  function stopArenaCountdown() {
+    stopArenaCountdownController();
+    clearPreparedLocalArena();
+  }
+
   const {
     computerPoweredOn,
     computerPoweredOnRef,
