@@ -5,7 +5,6 @@ import { usePanemOsContext } from "./OsContext";
 import { APP_REGISTRY } from "./OsEngine";
 import type { OsWindow, OsColorPalette, OsTheme, GameBridge } from "./types";
 import { OS_PALETTES, toCss } from "./types";
-import { OsIcon } from "./OsIcon";
 import { OsWindowComponent } from "./OsWindow";
 import { OsGameWorkspace } from "./OsGameWorkspace";
 import { OsTaskbar } from "./OsTaskbar";
