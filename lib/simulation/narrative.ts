@@ -679,6 +679,75 @@ function nextPhase(state: SimulationState, aliveCount: number): Pick<SimulationS
   return { phase: "jour", day: state.day + 1, phaseEventCount: 0, status: "running", winnerTributeId: null };
 }
 
+/**
+ * Une santé arrivée à zéro est fatale. Cette résolution est aussi appliquée
+ * aux anciennes sauvegardes afin qu'un tribut déjà à zéro ne puisse pas agir
+ * ni être soigné après le chargement.
+ */
+function resolveFatalNeeds(state: SimulationState, tributes: readonly Tribute[], now: Date): SimulationState {
+  const fallen = state.roster.filter((entry) => entry.alive && (entry.needs?.health ?? 100) <= 0);
+  if (fallen.length === 0) return state;
+
+  let sequence = state.sequence;
+  const events: SimulationEventLog[] = fallen.map((entry) => {
+    sequence += 1;
+    const tribute = tributes.find((person) => person.id === entry.tributeId)
+      ?? state.participantTributes.find((person) => person.id === entry.tributeId);
+    const needs = entry.needs ?? { hunger: 0, thirst: 0, fatigue: 0, health: 0, morale: 0, exposure: 0 };
+    const causes: string[] = [];
+    if (needs.hunger >= 78) causes.push("faim");
+    if (needs.thirst >= 68) causes.push("déshydratation");
+    if (needs.exposure >= 82) causes.push("exposition");
+    if (needs.fatigue >= 96) causes.push("épuisement");
+    if ((entry.wounds?.length ?? 0) > 0) causes.push("blessures");
+    const causeText = causes.length > 0 ? causes.join(", ") : "défaillance physique";
+    const needsText = "Faim " + Math.round(needs.hunger) + "/100 · Soif " + Math.round(needs.thirst) +
+      "/100 · Fatigue " + Math.round(needs.fatigue) + "/100 · Exposition " + Math.round(needs.exposure) + "/100.";
+    const name = tribute?.name?.trim() || "Un tribut";
+    return {
+      id: stableSimulationId(state.randomSeed ?? 1, "event:" + sequence),
+      definitionId: "survival_deprivation",
+      title: "Les privations deviennent fatales",
+      text: name + " succombe dans l'arène après l'effondrement de son état de santé. Facteurs relevés : " + causeText + ".",
+      day: state.day,
+      phase: state.phase as PlayableSimulationPhase,
+      sequence,
+      participantIds: [entry.tributeId],
+      outcome: "elimination",
+      eliminatedTributeId: entry.tributeId,
+      createdAt: now.toISOString(),
+      consequences: ["Santé : 0/100. Élimination irréversible.", needsText]
+    };
+  });
+
+  const fallenIds = new Set(fallen.map((entry) => entry.tributeId));
+  return {
+    ...state,
+    sequence,
+    updatedAt: now.toISOString(),
+    roster: state.roster.map((entry) => fallenIds.has(entry.tributeId) ? { ...entry, alive: false } : entry),
+    events: [...state.events, ...events]
+  };
+}
+
+function finalizeSimulationStep(
+  state: SimulationState,
+  previousDay: number,
+  tributes: readonly Tribute[],
+  random: RandomSource,
+  getRandomCursor: () => number
+): SimulationState {
+  const nextState = { ...state, ...nextPhase(state, livingRoster(state).length) };
+  if (nextState.status === "running" && nextState.day > previousDay) {
+    const fundedState = nextState.origin === "multijoueur"
+      ? nextState
+      : applyDailySponsorFunding(nextState, tributes, nextState.day);
+    const advancedArena = advanceArenaWeather(fundedState.arena, fundedState.day, random);
+    return { ...fundedState, arena: advancedArena, randomCursor: getRandomCursor() };
+  }
+  return { ...nextState, randomCursor: getRandomCursor() };
+}
+
 export function getPhaseLabel(phase: SimulationPhase): string {
   return SIMULATION_PHASE_LABELS[phase];
 }
@@ -796,6 +865,16 @@ export function advanceSimulation(
   if (current.status !== "running" || current.phase === "terminee") return current;
   const stream = random ? null : mulberry32(current.randomSeed ?? 1, current.randomCursor ?? 0);
   const rng = random ?? stream!.next;
+  const previouslyFallen = resolveFatalNeeds(current, tributes, now);
+  if (previouslyFallen !== current) {
+    return finalizeSimulationStep(
+      previouslyFallen,
+      current.day,
+      tributes,
+      rng,
+      () => stream?.cursor ?? previouslyFallen.randomCursor ?? 0
+    );
+  }
   const living = livingRoster(current);
   if (living.length <= 1) {
     const winner = living[0]?.tributeId ?? null;
@@ -1034,17 +1113,12 @@ export function advanceSimulation(
     events: [...current.events, event],
     randomCursor: stream?.cursor ?? current.randomCursor ?? 0
   };
-  const nextState = { ...afterEvent, ...nextPhase(afterEvent, roster.filter((entry) => entry.alive).length) };
-  if (nextState.status === "running" && nextState.day > current.day) {
-    const fundedState = nextState.origin === "multijoueur"
-      ? nextState
-      : applyDailySponsorFunding(nextState, tributes, nextState.day);
-    const advancedArena = advanceArenaWeather(fundedState.arena, fundedState.day, rng);
-    return {
-      ...fundedState,
-      arena: advancedArena,
-      randomCursor: stream?.cursor ?? fundedState.randomCursor ?? 0
-    };
-  }
-  return nextState;
+  const withFatalities = resolveFatalNeeds(afterEvent, tributes, now);
+  return finalizeSimulationStep(
+    withFatalities,
+    current.day,
+    tributes,
+    rng,
+    () => stream?.cursor ?? withFatalities.randomCursor ?? 0
+  );
 }
