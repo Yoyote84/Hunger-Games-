@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import type { Props as WorkspaceProps } from "@/components/pixi/scenes/PixiWorkspaceShared";
 import { PanemCommandTile, PanemOsPanel, drawPanemOsFrame } from "./PanemOsVisuals";
@@ -23,11 +23,6 @@ export default function PanemArenaAtlas({
     : game.simulation?.status === "running"
       ? game.simulation
       : null;
-  const activeBiome = useMemo(
-    () => BIOME_LIBRARY.find((entry) => entry.id === simulation?.arena.biomeId) ?? null,
-    [simulation?.arena.biomeId]
-  );
-
   const margin = mobile ? 12 : 24;
   const innerWidth = safeWidth - margin * 2;
   const titleSize = mobile ? Math.max(9, Math.min(12, innerWidth * 0.035)) : 17;
