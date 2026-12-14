@@ -780,9 +780,9 @@ export default function PixiWorkspaceScene({
                       />
                       {mentorItemHasNavigation && (
                         <>
-                          <CanvasButton x={mentorPanelX} y={394} width={34} height={30} label="‹" compact variant="paper"
+                          <CanvasButton x={mentorPanelX} y={394} width={34} height={30} label="‹" accessibilityLabel="Objet précédent" compact variant="paper"
                             onPress={() => setSelectedMentorInventoryIndex((index) => index <= 0 ? mentorInventory.length - 1 : index - 1)} />
-                          <CanvasButton x={mentorPanelX + mentorPanelWidth - 34} y={394} width={34} height={30} label="›" compact variant="paper"
+                          <CanvasButton x={mentorPanelX + mentorPanelWidth - 34} y={394} width={34} height={30} label="›" accessibilityLabel="Objet suivant" compact variant="paper"
                             onPress={() => setSelectedMentorInventoryIndex((index) => (index + 1) % mentorInventory.length)} />
                         </>
                       )}
