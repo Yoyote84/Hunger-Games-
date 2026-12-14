@@ -30,6 +30,10 @@ import PanemEditionOffice from "@/components/panem/os/PanemEditionOffice";
 import PanemDistrictAdministration from "@/components/panem/os/PanemDistrictAdministration";
 import PanemTributeRegistry from "@/components/panem/os/PanemTributeRegistry";
 import PanemMentorDesk from "@/components/panem/os/PanemMentorDesk";
+import PanemArenaAtlas from "@/components/panem/os/PanemArenaAtlas";
+import PanemSponsorOffice from "@/components/panem/os/PanemSponsorOffice";
+import PanemArchiveOffice from "@/components/panem/os/PanemArchiveOffice";
+import PanemCreativeWorkshop from "@/components/panem/os/PanemCreativeWorkshop";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
@@ -241,6 +245,59 @@ export default function PixiWorkspaceScene({
         onToggleWeather={onToggleWeather}
         onOpenArena={onOpenArena}
         creative={activeTab === "creative-simulation"}
+      />
+    );
+  }
+
+  if (activeTab === "arena-guide") {
+    return (
+      <PanemArenaAtlas
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onOpenArena={onOpenArena}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "sponsors-guide") {
+    return (
+      <PanemSponsorOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        selectedDistrict={selectedDistrict}
+        mentorDistrict={mentorDistrict}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "foundation") {
+    return (
+      <PanemArchiveOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "creative" || activeTab === "creative-records") {
+    return (
+      <PanemCreativeWorkshop
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={onSelectDistrict}
+        onAddCreativeTribute={onAddCreativeTribute}
+        onEditTribute={onEditTribute}
+        onSwitchMode={onSwitchMode}
+        recordsOnly={activeTab === "creative-records"}
       />
     );
   }
