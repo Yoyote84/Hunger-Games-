@@ -126,7 +126,7 @@ includes(archiveOffice, [
 includes(districtAtlas, [
   "DISTRICT_ENCYCLOPEDIA",
   "DISTRICT_GUIDE_SECTIONS",
-  "SOURCES ET FIABILITÉ"
+  "Sources et fiabilité"
 ], "Atlas documentaire des douze districts");
 includes(memorialOffice, [
   "game.memorial",
@@ -299,7 +299,7 @@ includes(pixiWorkspaceAll, [
   "desktopMenuOpen",
   "desktopArchiveEvents",
   "visibleDesktopMemorials",
-  "Registres, modules et archives de la Station Panem.",
+  "PANEM OS · STATION CENTRALE",
   "DOSSIER DE MENTORAT",
   "BLESSURES",
   "INVENTAIRE",
@@ -597,7 +597,7 @@ includes(tributeEditor, [
   "setPortraitFile(null)"
 ], "Gestion des fiches de tributs isolée");
 
-includes(arenaPreparation, [
+includes(arenaPreparationHook, [
   "generateQuickSoloRoster(player, generatedTributes)",
   "generateCreativeRoster(creativeTributes, generatedCount)",
   "getSelectedCreativeTributes(creativeTributes)",
@@ -607,6 +607,12 @@ includes(arenaPreparation, [
   "createSponsorPresentation(current.participants)",
   "preparedRef"
 ], "Préparation des arènes isolée des règles de lancement");
+includes(app, [
+  "useArenaPreparation({ onNotice: setNotice })",
+  "prepareCreativeSponsorPresentationController()",
+  "prepareSolo(",
+  "prepareCreative("
+], "Orchestration des préparations via le hook dédié");
 
 includes(arenaCountdown, [
   "LAUNCH_AT_SECONDS = 50",
