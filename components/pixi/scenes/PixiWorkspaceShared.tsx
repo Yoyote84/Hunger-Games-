@@ -25,6 +25,10 @@ export type Props = {
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
   sponsorOffice: SponsorOfficeControl;
+  gameSoundEnabled: boolean;
+  gameVolume: number;
+  onToggleGameSound: () => void;
+  onChangeGameVolume: (volume: number) => void;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   multiplayerContent?: React.ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
