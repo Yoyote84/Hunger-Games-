@@ -1,19 +1,14 @@
 export const PANEM_PC_DESIGN_WIDTH = 1600;
 export const PANEM_PC_DESIGN_HEIGHT = 900;
-/** Le PC peut s'agrandir légèrement, mais ne s'étire jamais au-delà de 125 %. */
+/** Le châssis peut s'agrandir sur les grands écrans sans dépasser 125 %. */
 export const PANEM_PC_MAX_SCALE = 1.25;
-/**
- * Réserve une marge de sécurité autour du châssis pour les barres du navigateur,
- * les arrondis de viewport et les zones réellement visibles sur Chromebook.
- * Le châssis entier conserve toujours son unique facteur d'échelle.
- */
+/** Part du viewport conservée pour le châssis, en laissant une marge visible. */
 export const PANEM_PC_VIEWPORT_WIDTH_USAGE = 0.96;
 export const PANEM_PC_VIEWPORT_HEIGHT_USAGE = 0.90;
 
 /**
- * Calcule un facteur uniforme à partir de la zone réellement disponible.
- * La marge évite que le boîtier ou ses extensions touchent/coupent les bords
- * lorsque le navigateur Chromebook réduit la hauteur utile de la fenêtre.
+ * Calcule une échelle unique à partir de la zone réellement disponible.
+ * Le même facteur s'applique au boîtier, au CRT, aux extensions et aux commandes.
  */
 export function getPanemPcScale(width: number, height: number): number {
   if (

@@ -1,9 +1,16 @@
 .scope {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   display: grid;
   place-items: center;
-  width: 100%;
+  box-sizing: border-box;
+  width: 100vw;
   height: 100dvh;
-  min-height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100vw;
+  max-height: 100dvh;
   overflow: hidden;
   background: #080b08;
 }
@@ -11,57 +18,28 @@
 .scope :global(.hg-edition--pc) {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 100%;
-  height: 100dvh;
+  height: 100%;
+  min-width: 0;
   min-height: 0;
-  max-height: 100dvh;
+  max-width: 100%;
+  max-height: 100%;
   overflow: hidden;
+}
+
+@supports not (height: 100dvh) {
+  .scope {
+    height: 100vh;
+    max-height: 100vh;
+  }
 }
 
 /*
  * Le PC est conçu une seule fois dans un canevas 1600 × 900.
- * Le facteur calculé sur le conteneur est appliqué au châssis entier :
- * masthead, console latérale, CRT, extension mentor et commandes physiques.
- * Aucun breakpoint ne change séparément la taille des pièces.
+ * Le facteur calculé sur le viewport visible est appliqué au châssis entier.
+ * Aucun élément physique n'est redimensionné indépendamment.
  */
-.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion) {
-  --terminal-case-pad: 14px !important;
-  --terminal-display-pad-top: 11px !important;
-  --terminal-display-pad-x: 11px !important;
-  --terminal-bezel-pad: 11px !important;
-  --terminal-base-height: 86px !important;
-  --terminal-side-width: 292px !important;
-  --terminal-side-gap: 17px !important;
-  --terminal-expansion-width: 238px !important;
-  --terminal-expansion-gap: 17px !important;
-  --station-header-height: 47px !important;
-  --terminal-screen-height: 671px !important;
-  --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + 58px) !important;
-  --terminal-display-height: 737px !important;
-
-  position: relative;
-  display: grid !important;
-  box-sizing: border-box !important;
-  grid-template-columns: var(--terminal-side-width) var(--terminal-display-width) var(--terminal-expansion-width) !important;
-  grid-template-rows: var(--station-header-height) minmax(0, 1fr) var(--terminal-base-height) !important;
-  grid-template-areas:
-    "masthead masthead masthead"
-    "side display expansion"
-    "controls controls controls" !important;
-  column-gap: var(--terminal-expansion-gap) !important;
-  row-gap: 0 !important;
-  justify-content: center !important;
-  align-content: stretch !important;
-  width: 1600px !important;
-  height: 900px !important;
-  min-height: 900px !important;
-  max-height: 900px !important;
-  margin: 0 !important;
-  padding: var(--terminal-case-pad) !important;
-  overflow: hidden !important;
-  transform: scale(var(--panem-pc-scale, 1));
-  transform-origin: center center;
-}
 
 /* Le CRT garde ses dimensions fixes dans le canevas de référence. */
 .scope :global(.hg-edition--pc .panem-computer-display) {
