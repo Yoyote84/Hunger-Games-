@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const canvas = readFileSync(new URL("../components/panem/PixiWorkspaceCanvas.tsx", import.meta.url), "utf8");
-const shared = readFileSync(new URL("../components/panem/pixi/PixiWorkspaceShared.tsx", import.meta.url), "utf8");
-const mobile = readFileSync(new URL("../components/panem/pixi/PixiMobileWorkspaceScene.tsx", import.meta.url), "utf8");
-const scene = readFileSync(new URL("../components/panem/pixi/PixiWorkspaceScene.tsx", import.meta.url), "utf8");
-const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
-const multiplayer = readFileSync(new URL("../components/multiplayer/MultiplayerPanel.tsx", import.meta.url), "utf8");
-const mentorCommands = readFileSync(new URL("../lib/panem/mentor-commands.ts", import.meta.url), "utf8");
+const canvas = readFileSync(new URL("../../components/pixi/PixiWorkspaceCanvas.tsx", import.meta.url), "utf8");
+const shared = readFileSync(new URL("../../components/pixi/scenes/PixiWorkspaceShared.tsx", import.meta.url), "utf8");
+const mobile = readFileSync(new URL("../../components/pixi/scenes/PixiMobileWorkspaceScene.tsx", import.meta.url), "utf8");
+const scene = readFileSync(new URL("../../components/pixi/scenes/PixiWorkspaceScene.tsx", import.meta.url), "utf8");
+const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const multiplayer = readFileSync(new URL("../../components/multiplayer/MultiplayerPanel.tsx", import.meta.url), "utf8");
+const mentorCommands = readFileSync(new URL("../../lib/mentors/mentor-commands.ts", import.meta.url), "utf8");
 
 test("le canvas principal délègue ses briques graphiques au module partagé", () => {
-  assert.ok(canvas.includes('from "./pixi/PixiWorkspaceScene"'));
+  assert.ok(canvas.includes('from "./scenes/PixiWorkspaceScene"'));
   assert.ok(scene.includes('from "./PixiWorkspaceShared"'));
   assert.ok(scene.includes('from "./PixiMobileWorkspaceScene"'));
   for (const component of ["Panel", "CanvasButton", "TributePortrait", "DistrictPoster", "Background"]) {

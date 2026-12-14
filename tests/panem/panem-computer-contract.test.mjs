@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
-const computer = readFileSync(new URL("../components/panem/usePanemComputer.ts", import.meta.url), "utf8");
+const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const computer = readFileSync(new URL("../../components/panem/usePanemComputer.ts", import.meta.url), "utf8");
 
 test("l'orchestration principale délègue l'alimentation et l'introduction à Panem", () => {
   assert.match(app, /import usePanemComputer from "@\/components\/panem\/usePanemComputer"/);

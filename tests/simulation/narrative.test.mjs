@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceSimulation, EVENT_LIBRARY, getNextEventIntervalSeconds, startSimulation } from "../lib/narrative.ts";
-import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../lib/arena.ts";
-import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../lib/model.ts";
-import { INTRO_VIDEO_PATHS, PC_INTRO_VIDEO_PATHS, chooseIntroVideo, choosePcIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../lib/intro.ts";
-import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "../lib/sponsorship.ts";
+import { advanceSimulation, EVENT_LIBRARY, getNextEventIntervalSeconds, startSimulation } from "../../lib/narrative.ts";
+import { BIOME_LIBRARY, advanceArenaWeather, generateArena } from "../../lib/arena.ts";
+import { createInitialGame, createMultiplayerRoomGame, DEFAULT_SETTINGS, DISTRICT_COUNT, emptyTribute, getGameStorageKey, parseGame, registerPlayerTribute, STORAGE_KEY } from "../../lib/model.ts";
+import { INTRO_VIDEO_PATHS, PC_INTRO_VIDEO_PATHS, chooseIntroVideo, choosePcIntroVideo, PC_LOCK_VIDEO_PATHS, choosePcLockVideo } from "../../lib/intro.ts";
+import { SPONSOR_GIFTS, applyDailySponsorFunding, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getSponsorDistrictFund, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "../../lib/sponsorship.ts";
 
 function makeTributes(count = 12) {
   return Array.from({ length: count }, (_, index) => ({
@@ -277,7 +277,7 @@ test("les ressources découvertes rejoignent l'inventaire du tribut", () => {
 });
 
 test("une ancienne sauvegarde de simulation sans arène est conservée et migrée", async () => {
-  const { createInitialGame, parseGame } = await import("../lib/model.ts");
+  const { createInitialGame, parseGame } = await import("../../lib/model.ts");
   const tributes = makeTributes(2);
   const oldSimulation = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"));
   const oldValue = JSON.parse(JSON.stringify({

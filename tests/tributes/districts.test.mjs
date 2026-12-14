@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DISTRICT_PROFILES, getDistrictProfile } from "../lib/districts.ts";
-import { generateTributeBiography } from "../lib/tribute-biography.ts";
-import { createInitialGame, emptyTribute, parseGame } from "../lib/model.ts";
+import { DISTRICT_PROFILES, getDistrictProfile } from "../../lib/districts.ts";
+import { generateTributeBiography } from "../../lib/tribute-biography.ts";
+import { createInitialGame, emptyTribute, parseGame } from "../../lib/model.ts";
 
 test("les douze districts disposent d'une identité complète et ordonnée", () => {
   assert.equal(DISTRICT_PROFILES.length, 12);

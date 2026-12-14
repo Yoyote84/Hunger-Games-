@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
-const hook = readFileSync(new URL("../components/simulation/useGameProgression.ts", import.meta.url), "utf8");
+const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const hook = readFileSync(new URL("../../components/simulation/useGameProgression.ts", import.meta.url), "utf8");
 
 test("l'orchestration délègue les horloges solo et créative au module de progression", () => {
   assert.match(app, /import useGameProgression from "@\/components\/simulation\/useGameProgression"/);

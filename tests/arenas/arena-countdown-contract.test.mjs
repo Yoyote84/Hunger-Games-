@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
-const countdown = readFileSync(new URL("../components/panem/useArenaCountdown.ts", import.meta.url), "utf8");
+const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const countdown = readFileSync(new URL("../../components/panem/useArenaCountdown.ts", import.meta.url), "utf8");
 
 test("l'orchestrateur délègue le chronomètre audio à son module dédié", () => {
   assert.match(app, /import useArenaCountdown, \{ type ArenaCountdownLaunchTarget \} from "@\/components\/panem\/useArenaCountdown"/);
