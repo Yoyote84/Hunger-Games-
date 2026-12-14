@@ -57,9 +57,7 @@ export default function usePanemAudio({
         media.defaultMuted = false;
         media.muted = false;
         media.removeAttribute("muted");
-        if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
-          void media.play().catch(() => undefined);
-        }
+        // Ne jamais démarrer, arrêter ou mettre en pause un média depuis SON.
       });
     }
   }
@@ -71,8 +69,8 @@ export default function usePanemAudio({
 
     if (!nextEnabled) {
       document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
+        // SON ne commande que le mute : la lecture des pistes reste intacte.
         media.muted = true;
-        if (media instanceof HTMLAudioElement) media.pause();
       });
       if (interfaceAudioContext.current?.state === "running") {
         void interfaceAudioContext.current.suspend();
@@ -190,11 +188,7 @@ export default function usePanemAudio({
         media.volume = gameVolume / 100;
         media.muted = !canPlaySound;
         media.defaultMuted = !canPlaySound;
-        if (!canPlaySound) {
-          media.pause();
-        } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
-          void media.play().catch(() => undefined);
-        }
+        // Le réglage sonore ne modifie jamais l'état de lecture des médias.
       }
     };
 
