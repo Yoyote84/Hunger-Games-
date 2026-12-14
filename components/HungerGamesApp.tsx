@@ -1571,6 +1571,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             canControlMentorInventory={Boolean(gameMonitorSimulation?.status === "running" && gameMonitorDistrict !== null &&
               (!multiplayerSession || multiplayerSession.role === "joueur" || multiplayerSession.role === "organisateur"))}
             sponsorOffice={sponsorOfficeControl}
+            gameSoundEnabled={gameSoundEnabled}
+            gameVolume={gameVolume}
+            onToggleGameSound={toggleGameSound}
+            onChangeGameVolume={(volume) => changeGameVolume(volume - gameVolume)}
             onMentorInventoryAction={handleMentorInventoryAction}
             onNavigate={navigateTo}
           onBack={navigateBack}
