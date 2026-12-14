@@ -42,10 +42,10 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/PanemCommandModules.tsx` | Modules et commandes fonctionnels du bureau personnel Panem. |
 | `components/panem/PanemGameMonitor.tsx` | Moniteur de suivi des tributs, événements et état des Jeux. |
 | `components/panem/PanemMentorExpansion.tsx` | Extension matérielle et fonctionnelle dédiée au poste de mentor. |
-| `components/panem/PanemPixiWorkspace.tsx` | Adaptateur Panem vers le bureau PixiJS ; transmet propriétés et actions. |
-| `components/panem/PanemTerminalShell.tsx` | Coque visuelle et structure de la station/ordinateur personnel Panem. |
+| `components/panem/PanemPixiWorkspace.tsx` | Adaptateur de l’interface native PANEM OS vers les scènes PixiJS ; transmet propriétés et actions. |
+| `components/panem/PanemTerminalShell.tsx` | Châssis physique de la Station Panem : CRT, commandes, audio et périphériques. |
 | `components/panem/os/OsContext.tsx` | Contexte partagé de l'environnement PANEM OS et de ses états. |
-| `components/panem/os/OsDesktop.tsx` | Bureau virtuel, surface de travail et organisation des icônes. |
+| `components/panem/os/OsDesktop.tsx` | Surface de travail et environnement natif de PANEM OS. |
 | `components/panem/os/OsEngine.ts` | Moteur de gestion des fenêtres, applications et commandes du système. |
 | `components/panem/os/OsIcon.tsx` | Icône interactive d'application ou de dossier du bureau. |
 | `components/panem/os/OsNotificationList.tsx` | Liste des notifications et messages système du bureau. |
@@ -55,9 +55,10 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/OsWindow.tsx` | Fenêtre applicative, déplacement, réduction et fermeture. |
 | `components/panem/os/os.module.css` | Mise en page responsive du bureau, des fenêtres et du canvas PixiJS de PANEM OS. |
 | `components/panem/os/PanemOsDesktop.tsx` | Point d'entrée de PANEM OS intégré à la Station Panem. |
+| `components/panem/os/PanemCommandCenter.tsx` | Centre de commandement principal de PANEM OS et accès direct aux modules natifs. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
-| `components/panem/os/OsGameWorkspace.tsx` | Espace de jeu PixiJS natif affiché directement sur le bureau PANEM OS. |
+| `components/panem/os/OsGameWorkspace.tsx` | Pont du moteur métier vers l’espace natif PixiJS de PANEM OS. |
 | `components/panem/os/apps/Media.tsx` | Application de consultation et lecture des médias. |
 | `components/panem/os/apps/Settings.tsx` | Application des réglages et préférences du système. |
 | `components/panem/os/apps/Terminal.tsx` | Terminal de commandes et console de diagnostic du système. |
@@ -70,9 +71,9 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/usePanemComputer.ts` | Hook d'alimentation, allumage, extinction et séquences du PC Panem. |
 | `components/persistence/useGamePersistence.ts` | Hook de chargement, normalisation et sauvegarde des états du jeu. |
 | `components/pixi/PixiWorkspaceCanvas.tsx` | Canvas PixiJS React, charge Yoga et installe le renderer et la scène. |
-| `components/pixi/scenes/PixiMobileWorkspaceScene.tsx` | Scène de bureau PixiJS adaptée au format mobile tactile. |
-| `components/pixi/scenes/PixiWorkspaceScene.tsx` | Scène principale PixiJS du bureau et de ses interactions. |
-| `components/pixi/scenes/PixiWorkspaceShared.tsx` | Types, palette, libellés, dimensions et composants graphiques partagés. |
+| `components/pixi/scenes/PixiMobileWorkspaceScene.tsx` | Scènes des modules PANEM OS adaptées à Android portrait et aux interactions tactiles. |
+| `components/pixi/scenes/PixiWorkspaceScene.tsx` | Orchestration PixiJS des modules natifs PANEM OS et de leurs interactions. |
+| `components/pixi/scenes/PixiWorkspaceShared.tsx` | Contrats, palette, navigation et primitives graphiques partagées des modules PANEM OS. |
 | `components/platform/mobile/Game.tsx` | Composition de l'écran du jeu pour mobile et Android. |
 | `components/platform/mobile/mobile.module.css` | Styles propres à l'écran mobile et à l'ergonomie tactile. |
 | `components/platform/pc/Game.tsx` | Composition de l'écran PC et mise à l'échelle uniforme du châssis complet selon la fenêtre. |
