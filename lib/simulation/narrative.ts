@@ -22,7 +22,7 @@ import type {
 import { advanceArenaWeather, generateArena } from "../arena.ts";
 import { hashString, mulberry32, normalizeSeed, stableSimulationId } from "../random.ts";
 import { normalizeCustomEvents } from "../custom-events.ts";
-import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, healWounds } from "../tribute-state.ts";
+import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, doesWeaponOvercomeProtection, getEffectiveStat, getEquippedProtectionPower, healWounds } from "../tribute-state.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "../sponsorship.ts";
 import { createInitialRelationshipDynamics, getInitialRelationshipDynamics, relationshipPairKey } from "../relationships.ts";
 import { getContextualNarrativeVariants } from "../narrative-library.ts";
@@ -522,6 +522,10 @@ function customEventDefinition(event: CustomSimulationEvent): EventDefinition {
   };
 }
 
+export function resolveCombatOutcome(actor: SimulatedTribute, defender: SimulatedTribute): "elimination" | "blessure" {
+  return doesWeaponOvercomeProtection(actor, defender) ? "elimination" : "blessure";
+}
+
 function chooseTarget(
   definition: EventDefinition,
   state: SimulationState,
@@ -569,7 +573,8 @@ function chooseTarget(
     const defence = Math.min(10, getEffectiveStat(tribute, defender ?? entry, "agilite") + getEquippedSponsorStatBonus(defender ?? entry, "agilite"))
       + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "survie") + getEquippedSponsorStatBonus(defender ?? entry, "survie"))
       + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "discretion") + getEquippedSponsorStatBonus(defender ?? entry, "discretion"));
-    const baseWeight = Math.max(1, 31 - defence + (entry.condition === "blesse" ? 4 : 0));
+    const protection = getEquippedProtectionPower(defender ?? entry);
+    const baseWeight = Math.max(1, 31 - defence - protection * 1.15 + (entry.condition === "blesse" ? 4 : 0));
     const actorTribute = tributes.find((item) => item.id === actor.tributeId);
     const relationTypes = [
       ...(actorTribute?.relations.filter((relation) => relation.targetId === entry.tributeId).map((relation) => relation.type) ?? []),
@@ -628,8 +633,10 @@ function chooseCatastropheVictims(
       const tribute = tributes.find((item) => item.id === entry.tributeId);
       const survival = tribute ? getEffectiveStat(tribute, entry, "survie") : 5;
       const agility = tribute ? getEffectiveStat(tribute, entry, "agilite") : 5;
-      const protection = getEquippedSponsorStatBonus(entry, "survie");
-      return Math.max(1, 17 - survival - agility * 0.35 - protection * 1.8 + (entry.condition === "blesse" ? 5 : 0));
+      const equippedSurvivalBonus = getEquippedSponsorStatBonus(entry, "survie");
+      const protectionPower = getEquippedProtectionPower(entry);
+      return Math.max(1, 17 - survival - agility * 0.35 - equippedSurvivalBonus * 1.8 - protectionPower * 1.25 +
+        (entry.condition === "blesse" ? 5 : 0));
     });
     selected.push(victim);
     remaining.splice(remaining.findIndex((entry) => entry.tributeId === victim.tributeId), 1);
@@ -959,17 +966,31 @@ export function advanceSimulation(
   let alliances = [...current.alliances];
   let eliminatedTributeId: string | undefined;
   let resourceId: string | undefined;
+  let protectedByEquipment = false;
 
   let affectedTributeIds: string[] = [];
   if (selected.effect === "elimination" && targetEntry) {
-    targetEntry.alive = false;
-    if (actorEntry) actorEntry.kills += 1;
-    outcome = "elimination";
-    eliminatedTributeId = targetEntry.tributeId;
-    if (selected.breakAlliance) {
-      alliances = alliances.filter((alliance) =>
-        !alliance.memberIds.includes(actor.tributeId) || !alliance.memberIds.includes(targetEntry.tributeId)
-      );
+    if (resolveCombatOutcome(actorEntry ?? actor, targetEntry) === "blessure") {
+      const protectionPower = getEquippedProtectionPower(targetEntry);
+      Object.assign(targetEntry, addWound(
+        targetEntry,
+        stableSimulationId(current.randomSeed ?? 1, "wound:" + (current.sequence + 1)),
+        rng,
+        undefined,
+        protectionPower
+      ));
+      protectedByEquipment = true;
+      outcome = "blessure";
+    } else {
+      targetEntry.alive = false;
+      if (actorEntry) actorEntry.kills += 1;
+      outcome = "elimination";
+      eliminatedTributeId = targetEntry.tributeId;
+      if (selected.breakAlliance) {
+        alliances = alliances.filter((alliance) =>
+          !alliance.memberIds.includes(actor.tributeId) || !alliance.memberIds.includes(targetEntry.tributeId)
+        );
+      }
     }
   } else if (selected.effect === "alliance" && targetEntry) {
     const pair = [actor.tributeId, targetEntry.tributeId].sort() as [string, string];
@@ -979,7 +1000,9 @@ export function advanceSimulation(
     Object.assign(targetEntry, addWound(
       targetEntry,
       stableSimulationId(current.randomSeed ?? 1, "wound:" + (current.sequence + 1)),
-      rng
+      rng,
+      undefined,
+      getEquippedProtectionPower(targetEntry)
     ));
     outcome = "blessure";
   } else if (selected.effect === "soin" && actorEntry) {
@@ -1002,8 +1025,10 @@ export function advanceSimulation(
       if (!victimEntry || !victimEntry.alive) continue;
       const tribute = tributes.find((entry) => entry.id === victim.tributeId);
       const survival = tribute ? getEffectiveStat(tribute, victimEntry, "survie") : 5;
-      const fatalRisk = (victimEntry.condition === "blesse" ? 0.34 : 0.06) +
-        Math.max(0, 4 - survival) * 0.035 + (selected.catastrophe === "mutts" ? 0.12 : 0);
+      const protectionPower = getEquippedProtectionPower(victimEntry);
+      const fatalRisk = Math.max(0.01, (victimEntry.condition === "blesse" ? 0.34 : 0.06) +
+        Math.max(0, 4 - survival) * 0.035 + (selected.catastrophe === "mutts" ? 0.12 : 0) -
+        Math.min(0.2, protectionPower * 0.035));
       if (!eliminatedTributeId && safeRandom(rng) < fatalRisk) {
         victimEntry.alive = false;
         eliminatedTributeId = victim.tributeId;
@@ -1011,7 +1036,9 @@ export function advanceSimulation(
         Object.assign(victimEntry, addWound(
           victimEntry,
           stableSimulationId(current.randomSeed ?? 1, "catastrophe-wound:" + (current.sequence + 1) + ":" + victim.tributeId),
-          rng
+          rng,
+          undefined,
+          protectionPower
         ));
         causedInjury = true;
       }
@@ -1056,14 +1083,18 @@ export function advanceSimulation(
     ? applyRelationshipEffect(current, actor.tributeId, target.tributeId, relationshipEffect, current.sequence + 1)
     : null;
   const eventId = stableSimulationId(current.randomSeed ?? 1, "event:" + (current.sequence + 1));
+  const eventText = protectedByEquipment
+    ? actorName + " attaque " + targetName + ", mais son équipement de protection amortit le coup. " +
+      targetName + " est blessé et survit à la confrontation."
+    : interpolate(
+      narrativeTemplate, actorName, targetName, current, acquiredResource, selectedHazard,
+      affectedNames, acquiredGift?.name
+    );
   const event: SimulationEventLog = {
     id: eventId,
     definitionId: selected.id,
     title: selected.title,
-    text: interpolate(
-      narrativeTemplate, actorName, targetName, current, acquiredResource, selectedHazard,
-      affectedNames, acquiredGift?.name
-    ),
+    text: eventText,
     day: current.day,
     phase: current.phase as PlayableSimulationPhase,
     sequence: current.sequence + 1,
@@ -1078,6 +1109,7 @@ export function advanceSimulation(
     ...(acquiredGift ? { giftId: acquiredGift.id, giftCost: 0, sponsorName: "Mécènes du Capitole" } : {}),
     createdAt: now.toISOString(),
     consequences: [
+      ...(protectedByEquipment ? ["Protection : l'équipement porté bloque le coup fatal ; la blessure est enregistrée."] : []),
       ...(outcome === "blessure" ? ["Une blessure et ses effets durables sont enregistrés."] : []),
       ...(resourceId ? ["Inventaire : +" + (acquiredResource?.label ?? resourceId) + " (poids pris en compte)."] : []),
       ...(acquiredGift ? ["Colis reçu et conservé ; aucune utilisation automatique."] : [])
