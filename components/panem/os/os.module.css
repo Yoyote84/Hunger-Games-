@@ -156,6 +156,28 @@
   letter-spacing: 0.12em;
 }
 
+.root :global(.os-native-workspace) {
+  position: absolute;
+  inset: 42px 10px 38px;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(201, 173, 115, 0.66);
+  background: #20291f;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 0 18px rgba(0, 0, 0, 0.32);
+}
+
+.root :global(.os-native-workspace .os-game-container) {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
 .root :global(.os-desktop-icons) {
   position: absolute;
   inset: 46px 12px 42px;
@@ -384,17 +406,6 @@
   touch-action: none;
 }
 
-.root :global(.os-game-app) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
 .root :global(.os-game-container) {
   position: relative;
   flex: 1 1 0;
@@ -439,8 +450,7 @@
 .root :global(.os-terminal-input),
 .root :global(.os-explorer-toolbar),
 .root :global(.os-archives-header),
-.root :global(.os-media-header),
-.root :global(.os-game-header) {
+.root :global(.os-media-header) {
   border-color: rgba(201, 173, 115, 0.52) !important;
   background: linear-gradient(100deg, rgba(201, 173, 115, 0.13), rgba(17, 29, 45, 0.72)) !important;
 }
