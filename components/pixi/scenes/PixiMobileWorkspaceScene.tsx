@@ -180,21 +180,21 @@ export function MobileWorkspaceScene({
   const showDescription = (notice || pageDescriptions[activeTab] || "Programme personnel · édition Panem.").slice(0, descriptionMaxChars);
 
   const mobileNav: Array<{ label: string; tab: WorkspaceTab; menu?: boolean }> = [
-    { label: "JEUX", tab: "dashboard" },
-    { label: "TRIB.", tab: "tributes" },
-    { label: "ARÈNE", tab: "simulation" },
-    { label: "CRÉA", tab: "creative" },
-    { label: "MENU", tab: activeTab, menu: true }
+    { label: "ÉDIT.", tab: "dashboard" },
+    { label: "DIST.", tab: "tributes" },
+    { label: "DIRECT", tab: "simulation" },
+    { label: "ATEL.", tab: "creative" },
+    { label: "MODULES", tab: activeTab, menu: true }
   ];
   const mobileMenuItems: Array<{ tab: WorkspaceTab; label: string }> = [
-    { tab: "home", label: "BUREAU" }, { tab: "dashboard", label: "JEUX" }, { tab: "rules", label: "RÈGLES" },
-    { tab: "tributes", label: "DISTRICTS" }, { tab: "districts", label: "DOSSIERS" }, { tab: "creative", label: "ATELIER" },
-    { tab: "creative-records", label: "REGISTRE CRÉA" }, { tab: "simulation", label: "ARÈNE" },
-    { tab: "creative-simulation", label: "DIRECT CRÉA" }, { tab: "creative-arena", label: "PRÉPARATION" },
-    { tab: "multiplayer", label: "RÉSEAU" }, { tab: "foundation", label: "ARCHIVES" },
-    { tab: "memorial", label: "MÉMOIRE" }, { tab: "district-guide", label: "GUIDE DIST." },
-    { tab: "arena-guide", label: "ATLAS" }, { tab: "sponsors-guide", label: "SPONSORS" },
-    { tab: "settings", label: "RÉGLAGES" }
+    { tab: "home", label: "CENTRE PANEM" }, { tab: "dashboard", label: "ÉDITIONS" }, { tab: "rules", label: "RÈGLEMENT" },
+    { tab: "tributes", label: "DISTRICTS" }, { tab: "districts", label: "REGISTRE TRIBUTS" }, { tab: "creative", label: "ATELIER" },
+    { tab: "creative-records", label: "RÉSERVE CRÉATIVE" }, { tab: "simulation", label: "POSTE MENTOR" },
+    { tab: "creative-simulation", label: "DIRECT CRÉATIF" }, { tab: "creative-arena", label: "PRÉPARATION" },
+    { tab: "multiplayer", label: "RÉSEAU MENTORS" }, { tab: "foundation", label: "ARCHIVES" },
+    { tab: "memorial", label: "MÉMORIAL" }, { tab: "district-guide", label: "ATLAS DISTRICTS" },
+    { tab: "arena-guide", label: "ATLAS ARÈNES" }, { tab: "sponsors-guide", label: "SPONSORS" },
+    { tab: "settings", label: "SYSTÈME" }
   ];
   const mobileMenuPageCount = Math.ceil(mobileMenuItems.length / 4);
   const visibleMobileMenuItems = mobileMenuItems.slice(mobileMenuPage * 4, mobileMenuPage * 4 + 4);
@@ -203,13 +203,13 @@ export function MobileWorkspaceScene({
     <pixiContainer>
       <Background width={screenWidth} height={screenHeight} />
       <pixiText
-        text={activeTab === "home" ? "PANEM PC · BUREAU PERSONNEL" : "PANEM PC  /  L'EXPIATION"}
+        text="PANEM OS · STATION CENTRALE"
         x={10}
         y={10}
         style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 0.7 }}
       />
       <pixiText
-        text={activeTab === "home" ? "SYSTÈME LOCAL" : "PROGRAMME PERSONNEL"}
+        text={"MODULE NATIF · " + labels[activeTab].toUpperCase()}
         x={10}
         y={34}
         style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.brassLight }}
@@ -244,7 +244,7 @@ export function MobileWorkspaceScene({
       {activeTab === "home" && (
         <>
           <CanvasButton x={12} y={contentY} width={buttonWidth} height={48}
-            label="OUVRIR L'EXPIATION" variant="burgundy" compact onPress={onOpenProgram} />
+            label="OUVRIR LE CENTRE DE COMMANDEMENT" variant="burgundy" compact onPress={onOpenProgram} />
           <CanvasButton x={12} y={contentY + 54} width={(buttonWidth - 8) / 2} height={44}
             label="ARCHIVES" variant="paper" compact onPress={() => onNavigate("foundation")} />
           <CanvasButton x={20 + (buttonWidth - 8) / 2} y={contentY + 54} width={(buttonWidth - 8) / 2} height={44}
