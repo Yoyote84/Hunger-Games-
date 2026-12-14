@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EVENT_LIBRARY, startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect } from "../lib/narrative.ts";
+import { EVENT_LIBRARY, startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect, resolveCombatOutcome } from "../lib/narrative.ts";
 import { NARRATIVE_SCENE_LIBRARY, getContextualNarrativeVariants } from "../lib/narrative-library.ts";
 import { mulberry32 } from "../lib/random.ts";
-import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds } from "../lib/tribute-state.ts";
+import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds, getEquippedWeaponCombatPower, getEquippedProtectionPower } from "../lib/tribute-state.ts";
 import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
 import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "../lib/mentor-commands.ts";
 import { archiveCompletedEdition, buildEditionChronicle } from "../lib/edition-archive.ts";
@@ -87,6 +87,37 @@ test("la capacité de portage et les aptitudes dépendent des caractéristiques,
   assert.ok(getInventoryMetrics(strong, injured).capacityKg < getInventoryMetrics(strong, clean).capacityKg);
   assert.ok(getEffectiveStat(tributes[2], createInitialSimulatedTribute(tributes[2].id), "discretion") > tributes[2].stats.discretion - 1);
 });
+
+test("les armes et protections équipées changent réellement l'issue d'un affrontement", () => {
+  const tribute = makeTributes()[0];
+  const base = createInitialSimulatedTribute(tribute.id);
+  const knifeInventory = addInventoryItem(base, "knife", "Couteau de survie", 1, "sponsor", 1);
+  const knife = { ...knifeInventory, equipment: { ...knifeInventory.equipment, weaponItemId: "knife" } };
+  const tridentInventory = addInventoryItem(base, "golden_trident", "Trident doré", 1, "sponsor", 2);
+  const trident = { ...tridentInventory, equipment: { ...tridentInventory.equipment, weaponItemId: "golden_trident" } };
+  const vestInventory = addInventoryItem(base, "protective_vest", "Gilet renforcé", 1, "sponsor", 3);
+  const vest = { ...vestInventory, equipment: { ...vestInventory.equipment, protectionItemId: "protective_vest" } };
+
+  assert.equal(getEquippedWeaponCombatPower(knife), 3);
+  assert.equal(getEquippedWeaponCombatPower(trident), 5);
+  assert.equal(getEquippedProtectionPower(vest), 3.5);
+  assert.equal(resolveCombatOutcome(base, vest), "blessure", "une cible protégée doit pouvoir survivre à un assaillant désarmé");
+  assert.equal(resolveCombatOutcome(knife, vest), "blessure", "un couteau ne doit pas traverser le gilet renforcé");
+  assert.equal(resolveCombatOutcome(trident, vest), "elimination", "une arme plus puissante doit pouvoir vaincre la protection");
+});
+
+
+test("une protection réduit la gravité, la douleur et les dégâts d'une blessure", () => {
+  const tribute = makeTributes()[0];
+  const base = createInitialSimulatedTribute(tribute.id);
+  const unprotected = addWound(base, "wound-unprotected", () => 0.1, "bras");
+  const protectedState = addWound(base, "wound-protected", () => 0.1, "bras", 3.5);
+  assert.equal(unprotected.wounds[0].severity, "grave");
+  assert.equal(protectedState.wounds[0].severity, "moderee");
+  assert.ok(protectedState.wounds[0].pain < unprotected.wounds[0].pain);
+  assert.ok(protectedState.needs.health > unprotected.needs.health);
+});
+
 
 test("les besoins évoluent avec la météo et la récupération nocturne traite progressivement les blessures", () => {
   const tribute = makeTributes()[0];
