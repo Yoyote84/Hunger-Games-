@@ -60,12 +60,14 @@ const districtAtlas = read("components/panem/os/PanemDistrictAtlas.tsx");
 const memorialOffice = read("components/panem/os/PanemMemorialOffice.tsx");
 const rulesLibrary = read("components/panem/os/PanemRulesLibrary.tsx");
 const systemAdministration = read("components/panem/os/PanemSystemAdministration.tsx");
+const mentorNetwork = read("components/panem/os/PanemMentorNetwork.tsx");
+const arenaPreparation = read("components/panem/os/PanemArenaPreparation.tsx");
 const editionOffice = read("components/panem/os/PanemEditionOffice.tsx");
 const districtAdministration = read("components/panem/os/PanemDistrictAdministration.tsx");
 const tributeRegistry = read("components/panem/os/PanemTributeRegistry.tsx");
 const osVisuals = read("components/panem/os/PanemOsVisuals.tsx");
 const manifest = read("app/manifest.ts");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, arenaControlRoom, arenaAtlas, sponsorOffice, archiveOffice, creativeWorkshop, districtAtlas, memorialOffice, rulesLibrary, systemAdministration, osVisuals].join("\n");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, arenaControlRoom, arenaAtlas, sponsorOffice, archiveOffice, creativeWorkshop, districtAtlas, memorialOffice, rulesLibrary, systemAdministration, mentorNetwork, arenaPreparation, osVisuals].join("\n");
 
 includes(layout, [
   'title: "PANEM OS — Station des Jeux de Panem"',
@@ -136,6 +138,18 @@ includes(rulesLibrary, [
   "OBSERVATION DU MENTOR",
   "SPONSORS ET LIVRAISONS"
 ], "Bibliothèque réglementaire intégrée");
+includes(mentorNetwork, [
+  "RÉSEAU CENTRAL DES MENTORS",
+  "présence proviennent de la salle réellement connectée",
+  "onNavigate(\"mentor\")"
+], "Réseau des mentors et présence réelle");
+includes(arenaPreparation, [
+  "PROTOCOLE DE PRÉPARATION DE L'ARÈNE",
+  "selectedForGame",
+  "onOpenArena",
+  "compte à rebours"
+], "Préparation native des arènes et lancement");
+
 includes(systemAdministration, [
   "onToggleGameSound",
   "onChangeGameVolume",
