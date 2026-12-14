@@ -9,6 +9,7 @@ const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", imp
 const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
 const osDesktop = readFileSync(new URL("../../components/panem/os/OsDesktop.tsx", import.meta.url), "utf8");
+const osStartMenu = readFileSync(new URL("../../components/panem/os/OsStartMenu.tsx", import.meta.url), "utf8");
 const osRegistry = readFileSync(new URL("../../components/panem/os/apps/registry.ts", import.meta.url), "utf8");
 const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", import.meta.url), "utf8");
 const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
@@ -115,6 +116,12 @@ test("PANEM OS reste un système dédié et le jeu occupe directement le bureau"
 });
 
 test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ouvrir", () => {
+  assert.ok(osDesktop.includes("SYSTÈME CENTRAL D’ADMINISTRATION DES JEUX"));
+  assert.ok(osDesktop.includes('className="os-native-workspace"'));
+  assert.ok(osStartMenu.includes("OUTILS INTÉGRÉS"));
+  assert.ok(osStartMenu.includes("RÉGLAGES RAPIDES"));
+  assert.doesNotMatch(osStartMenu, />APPLICATIONS<\/div>/);
+
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "home")') && pixiWorkspaceScene.includes("<PanemCommandCenter"));
   assert.ok(pixiMobileScene.includes('activeTab === "home" &&') && pixiMobileScene.includes("<PanemCommandCenter"));
   assert.match(commandCenter, /CENTRE DE COMMANDEMENT/);
