@@ -632,10 +632,22 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
         <strong>Réseau des mentors · Station Panem</strong>
         <small>{session ? "Salon partagé · " + members.length + " participant(s) relié(s)" : "Ouvrir un salon privé ou rejoindre une édition existante."}</small>
       </div>
-      <div className="panem-network-status" data-status="online">
+      <div
+        className="panem-network-status"
+        data-status={session ? "online" : client ? "ready" : "offline"}
+        aria-live="polite"
+      >
         <span className="panem-network-status-light" aria-hidden="true" />
-        <strong>EN LIGNE</strong>
-        <small>{session ? "Liaison établie" : "Service prêt"}</small>
+        <strong>{session ? "LIAISON ÉTABLIE" : client ? "SERVICE PRÊT" : isSupabaseConfigured() ? "INITIALISATION" : "HORS LIGNE"}</strong>
+        <small>
+          {session
+            ? "Salon actif · " + session.role
+            : client
+              ? "En attente d'un salon"
+              : isSupabaseConfigured()
+                ? "Connexion au service sécurisé"
+                : "Supabase non configuré"}
+        </small>
       </div>
     </header>
     
