@@ -353,24 +353,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
   const importInput = useRef<HTMLInputElement | null>(null);
-  const panemComputer = usePanemComputer({
-    edition,
-    appearanceReady,
-    introEnabled,
-    gameRef,
-    onReturnHome: () => {
-      activeTabRef.current = "home";
-      setActiveTab("home");
-      navigationHistoryRef.current = [];
-      navigationPathRef.current = ["home"];
-      navigationIndexRef.current = 0;
-      simulationNavigationLockedRef.current = false;
-      setArenaPreflightOpen(false);
-      if (typeof window !== "undefined") {
-        window.history.replaceState({ ...(window.history.state ?? {}), panemTab: "home", panemIndex: 0 }, "");
-      }
-    }
-  });
   const {
     computerPoweredOn,
     computerPoweredOnRef,
@@ -389,7 +371,24 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     closeIntro,
     skipIntro,
     toggleComputerPower: togglePanemComputerPower
-  } = panemComputer;
+  } = usePanemComputer({
+    edition,
+    appearanceReady,
+    introEnabled,
+    gameRef,
+    onReturnHome: () => {
+      activeTabRef.current = "home";
+      setActiveTab("home");
+      navigationHistoryRef.current = [];
+      navigationPathRef.current = ["home"];
+      navigationIndexRef.current = 0;
+      simulationNavigationLockedRef.current = false;
+      setArenaPreflightOpen(false);
+      if (typeof window !== "undefined") {
+        window.history.replaceState({ ...(window.history.state ?? {}), panemTab: "home", panemIndex: 0 }, "");
+      }
+    }
+  });
   const panemAudio = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
   const {
     gameSoundEnabled,
