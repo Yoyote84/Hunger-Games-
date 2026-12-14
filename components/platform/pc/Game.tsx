@@ -7,7 +7,7 @@ import styles from "./pc.module.css";
 
 export default function PCGame() {
   const stageRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState({ sx: 1, sy: 1 });
+  const [scale, setScale] = useState(1);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -21,37 +21,18 @@ export default function PCGame() {
       animationFrame = window.requestAnimationFrame(() => {
         animationFrame = 0;
 
-        const visualViewport = window.visualViewport;
         const stageRect = stage.getBoundingClientRect();
         const root = document.documentElement;
 
-        // Le châssis doit remplir la plus grande zone réellement visible,
-        // qu'elle vienne du conteneur, du viewport CSS ou du visual viewport.
-        const availableWidths = [
-          stage.clientWidth || stageRect.width,
-          root.clientWidth,
-          window.innerWidth,
-          visualViewport?.width ?? 0
-        ].filter((value) => Number.isFinite(value) && value > 0);
+        // Le conteneur PC est la référence : ne pas mélanger plusieurs viewports
+        // avec Math.max, ce qui ferait déborder le châssis dans certaines fenêtres.
+        const width = stage.clientWidth || stageRect.width || root.clientWidth || window.innerWidth;
+        const height = stage.clientHeight || stageRect.height || root.clientHeight || window.innerHeight;
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
 
-        const availableHeights = [
-          stage.clientHeight || stageRect.height,
-          root.clientHeight,
-          window.innerHeight,
-          visualViewport?.height ?? 0
-        ].filter((value) => Number.isFinite(value) && value > 0);
-
-        if (!availableWidths.length || !availableHeights.length) return;
-
-        const width = Math.max(...availableWidths);
-        const height = Math.max(...availableHeights);
         const nextScale = getPanemPcScale(width, height);
-
         setScale((current) => (
-          Math.abs(current.sx - nextScale.sx) < 0.001 &&
-          Math.abs(current.sy - nextScale.sy) < 0.001
-            ? current
-            : nextScale
+          Math.abs(current - nextScale) < 0.001 ? current : nextScale
         ));
       });
     };
@@ -83,11 +64,9 @@ export default function PCGame() {
       ref={stageRef}
       className={styles.scope}
       style={{
-        "--panem-pc-scale-x": scale.sx,
-        "--panem-pc-scale-y": scale.sy
+        "--panem-pc-scale": scale
       } as CSSProperties}
-      data-panem-pc-scale-x={scale.sx.toFixed(3)}
-      data-panem-pc-scale-y={scale.sy.toFixed(3)}
+      data-panem-pc-scale={scale.toFixed(3)}
     >
       <HungerGamesApp edition="pc" />
     </div>

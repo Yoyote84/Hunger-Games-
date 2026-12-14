@@ -19,6 +19,7 @@ Le dépôt est organisé par responsabilité. Les dossiers canoniques contiennen
 - `components/HungerGamesApp.tsx` : composition principale et orchestration générale du jeu.
 - `components/pixi/` : canvas PixiJS et scènes partagées PC/mobile ; ce dossier ne dépend pas de Panem.
 - `components/panem/` : modules fonctionnels de la Station Panem et intégration du bureau PixiJS.
+- `components/panem/os/` : système d'exploitation virtuel PANEM OS, moteur de fenêtres, bureau, barre des tâches et applications (archives, explorateur, jeu, médias, réglages et terminal).
 - `components/mentors/` : hooks d'état et de réconciliation du district du mentor.
 - `components/multiplayer/` : salons, membres, rôles, chat et synchronisation.
 - `components/tributes/` : édition des fiches et recadrage des portraits.

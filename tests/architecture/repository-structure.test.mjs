@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 
 const read = (path) => readFileSync(path, "utf8");
 
@@ -45,7 +46,8 @@ test("les anciens emplacements déplacés ne redeviennent pas des implémentatio
     "lib/persistence/edition-archive.ts",
     "lib/panem/mentor-commands.ts",
     "tests/narrative.test.mjs",
-    "tests/advanced-simulation.test.mjs"
+    "tests/advanced-simulation.test.mjs",
+    "PC/pc.module.css"
   ];
   for (const path of retired) assert.equal(existsSync(path), false, "ancien chemin encore présent : " + path);
 });
@@ -121,4 +123,23 @@ test("le catalogue décrit explicitement les domaines et les nouveaux points d'e
     "lib/mentors/mentor-commands.ts",
     "tests/architecture/repository-structure.test.mjs"
   ]) assert.ok(catalog.includes(path), "chemin absent du catalogue : " + path);
+});
+
+
+test("le catalogue couvre chaque fichier suivi par Git sans entrée périmée", () => {
+  const catalog = read("docs/architecture/FILE_CATALOG.md");
+  const entries = [...catalog.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
+  const uniqueEntries = new Set(entries);
+  assert.equal(uniqueEntries.size, entries.length, "le catalogue contient des chemins en double");
+
+  const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
+    .split("\0")
+    .filter(Boolean);
+  const trackedSet = new Set(tracked);
+  const catalogSet = new Set(entries);
+  const missing = tracked.filter((path) => !catalogSet.has(path));
+  const stale = entries.filter((path) => !trackedSet.has(path));
+  assert.deepEqual(missing, [], "fichiers suivis absents du catalogue");
+  assert.deepEqual(stale, [], "chemins du catalogue qui ne sont plus suivis");
+  assert.match(catalog, new RegExp("énumère individuellement les \\*\\*" + tracked.length + " fichiers"));
 });
