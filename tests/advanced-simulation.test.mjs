@@ -440,3 +440,45 @@ test("changer la formulation d'une scène ne décale pas les tirages mécaniques
   }
   assert.ok(matched, "une graine doit permettre de vérifier une scène partagée réelle");
 });
+
+
+test("les événements de collecte ajoutent réellement leurs trouvailles à l'inventaire", () => {
+  const tributes = makeTributes();
+  const date = new Date("2026-12-11T12:00:00.000Z");
+  const scenarios = [
+    { phase: "bain_de_sang", day: 1, definitionId: "cornucopia_loot" },
+    { phase: "jour", day: 1, definitionId: "day_forage" },
+    { phase: "ravitaillement", day: 2, definitionId: "supply_loot" }
+  ];
+
+  scenarios.forEach((scenario, index) => {
+    const started = startSimulation(tributes, date, undefined, true, {
+      origin: "solo",
+      mentorDistrict: 1,
+      seed: 8100 + index
+    });
+    const prepared = {
+      ...started,
+      phase: scenario.phase,
+      day: scenario.day,
+      phaseEventCount: 0
+    };
+    const advanced = advanceSimulation(
+      prepared,
+      tributes,
+      () => 0,
+      new Date(date.getTime() + (index + 1) * 1000)
+    );
+    const event = advanced.events.at(-1);
+    assert.equal(event?.definitionId, scenario.definitionId);
+    assert.equal(event?.outcome, "ressource");
+    assert.ok(event?.resourceId, "la collecte doit identifier l'objet acquis");
+    const collector = advanced.roster.find((entry) => entry.tributeId === event?.participantIds[0]);
+    const stack = collector?.inventory?.find((item) =>
+      item.itemId === event?.resourceId && item.source === "arena"
+    );
+    assert.ok(stack, "l'objet annoncé doit être présent dans le sac du tribut");
+    assert.equal(stack.quantity, 1);
+    assert.ok(event?.consequences.some((consequence) => consequence.includes("Inventaire")));
+  });
+});
