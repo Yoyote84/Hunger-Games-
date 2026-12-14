@@ -8,7 +8,7 @@ import type { SponsorOfficeControl } from "@/components/panem/os/types";
 export type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
   | "sponsors-guide" | "foundation" | "districts" | "tributes"
-  | "simulation" | "multiplayer" | "creative" | "creative-records"
+  | "simulation" | "mentor" | "multiplayer" | "creative" | "creative-records"
   | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 
 export type Edition = "pc" | "mobile";
@@ -110,6 +110,7 @@ export const navItems: Array<{ tab: WorkspaceTab; label: string; group: string }
   { tab: "tributes", label: "DISTRICTS", group: "REGISTRES" },
   { tab: "districts", label: "TRIBUTS", group: "REGISTRES" },
   { tab: "simulation", label: "DIRECT", group: "RÉGIE" },
+  { tab: "mentor", label: "MENTOR", group: "RÉGIE" },
   { tab: "multiplayer", label: "RÉSEAU", group: "LIAISONS" },
   { tab: "foundation", label: "ARCHIVES", group: "MÉMOIRE" },
   { tab: "settings", label: "SYSTÈME", group: "ADMINISTRATION" }
