@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
-const client = await read("../components/MultiplayerPanel.tsx");
+const client = await read("../components/multiplayer/MultiplayerPanel.tsx");
 const monitor = await read("../components/panem/PanemGameMonitor.tsx");
 const page = await read("../components/HungerGamesApp.tsx");
 const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");

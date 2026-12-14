@@ -30,13 +30,13 @@ const peripheral = read("app/interfaces/panem-peripheral-ui.css");
 const overlays = read("app/interfaces/pixi-game-overlays.css");
 const pc = read("components/platform/pc/pc.module.css");
 const mobile = read("components/platform/mobile/mobile.module.css");
-const multiplayer = read("components/MultiplayerPanel.tsx");
+const multiplayer = read("components/multiplayer/MultiplayerPanel.tsx");
 const launch = read("components/panem/ArenaLaunchTerminal.tsx");
 const dossierEditor = read("components/panem/TributeDossierEditor.tsx");
 const dossierCss = read("app/interfaces/panem-dossier-editor.css");
 const monitor = read("components/panem/PanemGameMonitor.tsx");
 const commands = read("components/panem/PanemCommandModules.tsx");
-const cropper = read("components/TributePortraitCropper.tsx");
+const cropper = read("components/tributes/TributePortraitCropper.tsx");
 
 includes(layout, [
   '"./globals.css"',
