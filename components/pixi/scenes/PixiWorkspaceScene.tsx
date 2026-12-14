@@ -37,7 +37,7 @@ import PanemCreativeWorkshop from "@/components/panem/os/PanemCreativeWorkshop";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, sponsorOffice, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
   onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -270,6 +270,7 @@ export default function PixiWorkspaceScene({
         gameMode={gameMode}
         selectedDistrict={selectedDistrict}
         mentorDistrict={mentorDistrict}
+        sponsorOffice={sponsorOffice}
         onNavigate={onNavigate}
       />
     );
