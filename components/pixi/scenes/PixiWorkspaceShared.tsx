@@ -269,10 +269,10 @@ export function Panel({
 }
 
 export function CanvasButton({
-  x, y, width, height, label, detail, onPress, variant = "olive", compact = false
+  x, y, width, height, label, detail, accessibilityLabel, onPress, variant = "olive", compact = false
 }: {
   x: number; y: number; width: number; height: number; label: string;
-  detail?: string; onPress: () => void; variant?: "olive" | "paper" | "burgundy";
+  detail?: string; accessibilityLabel?: string; onPress: () => void; variant?: "olive" | "paper" | "burgundy";
   compact?: boolean;
 }) {
   const ref = useRef<Container>(null);
@@ -314,13 +314,13 @@ export function CanvasButton({
     node.hitArea = new Rectangle(0, 0, width, height);
     node.accessible = true;
     node.accessibleType = "button";
-    node.accessibleTitle = label;
+    node.accessibleTitle = accessibilityLabel ?? label;
     const onTap = () => callbackRef.current();
     node.on("pointertap", onTap);
     return () => {
       node.off("pointertap", onTap);
     };
-  }, [height, label, width]);
+  }, [accessibilityLabel, height, label, width]);
 
   return (
     <pixiContainer ref={ref} x={x} y={y} eventMode="static">
