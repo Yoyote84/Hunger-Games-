@@ -46,7 +46,7 @@ export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
   paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, sponsorOffice, gameSoundEnabled, gameVolume, onToggleGameSound, onChangeGameVolume, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
-  onTogglePause, onResetCreative,
+  onTogglePause, onResetCreative, onOpenMentorMonitor,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
 }: Props) {
   const { app, isInitialised } = useApplication();
@@ -267,6 +267,7 @@ export default function PixiWorkspaceScene({
         canControlSimulation={canControlSimulation}
         canControlMentorInventory={canControlMentorInventory}
         onMentorInventoryAction={onMentorInventoryAction}
+        onOpenMentorMonitor={onOpenMentorMonitor}
         onNavigate={onNavigate}
         onAdvance={onAdvance}
         onTogglePause={onTogglePause}
