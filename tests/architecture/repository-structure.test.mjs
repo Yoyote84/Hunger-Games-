@@ -128,12 +128,12 @@ test("le catalogue décrit explicitement les domaines et les nouveaux points d'e
 
 test("le catalogue couvre chaque fichier suivi par Git sans entrée périmée", () => {
   const catalog = read("docs/architecture/FILE_CATALOG.md");
-  const entries = [...catalog.matchAll(/^\\| `([^`]+)` \\|/gm)].map((match) => match[1]);
+  const entries = [...catalog.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
   const uniqueEntries = new Set(entries);
   assert.equal(uniqueEntries.size, entries.length, "le catalogue contient des chemins en double");
 
   const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
-    .split("\\0")
+    .split("\0")
     .filter(Boolean);
   const trackedSet = new Set(tracked);
   const catalogSet = new Set(entries);
