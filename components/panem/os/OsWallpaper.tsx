@@ -45,7 +45,10 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
     }));
 
     let t = 0;
+    let animationFrame = 0;
+    let disposed = false;
     function draw() {
+      if (disposed) return;
       if (!ctx || !canvas) return;
       const w = canvas.width;
       const h = canvas.height;
@@ -124,13 +127,17 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, w, h);
 
-      requestAnimationFrame(draw);
+      animationFrame = window.requestAnimationFrame(draw);
     }
 
     resize();
     window.addEventListener("resize", resize);
-    draw();
-    return () => window.removeEventListener("resize", resize);
+    animationFrame = window.requestAnimationFrame(draw);
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("resize", resize);
+    };
   }, [palette, theme]);
 
   return (
