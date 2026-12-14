@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { GameState, Tribute, GameMode } from "@/lib/model";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
+import type { SponsorGiftDefinition } from "@/lib/sponsorship";
 
 export type OsTheme = "capitol" | "phosphor-green" | "amber" | "cyan" | "orange" | "midnight" | "ivory" | "pearl" | "gold" | "chrome";
 
@@ -265,6 +266,20 @@ export interface OsContextValue {
 }
 
 // Pont du moteur : l'espace de jeu natif et les outils PANEM OS partagent le moteur des Jeux.
+export interface SponsorOfficeControl {
+  availableGiftIds: string[];
+  recipients: Tribute[];
+  day: number;
+  balance: number | null;
+  selectedGiftId: string | null;
+  selectedRecipientId: string;
+  disabled: boolean;
+  canDispatch: boolean;
+  onSelectGift: (giftId: string) => void;
+  onSelectRecipient: (tributeId: string) => void;
+  onDispatch: () => void;
+}
+
 export interface GameBridge {
   /** Overlay de suivi Panem affiché au-dessus du jeu, si un moniteur est ouvert. */
   overlay?: ReactNode;
@@ -291,6 +306,7 @@ export interface GameBridge {
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
+  sponsorOffice: SponsorOfficeControl;
   onOpenProgram: () => void;
   onOpenArena: () => void;
   onSelectDistrict: (district: number) => void;
