@@ -80,12 +80,14 @@ function CommandTile({
         y={Math.max(14, height * 0.27)}
         style={{ fontFamily: "Georgia", fontSize: titleSize, fontWeight: "bold", fill: colors.ink }}
       />
-      <pixiText
-        text={detail}
-        x={10}
-        y={Math.max(30, height * 0.60)}
-        style={{ fontFamily: "Courier New", fontSize: detailSize, fill: colors.ink, alpha: 0.84 }}
-      />
+      {height >= 44 && detail ? (
+        <pixiText
+          text={detail}
+          x={10}
+          y={Math.max(30, height * 0.60)}
+          style={{ fontFamily: "Courier New", fontSize: detailSize, fill: colors.ink, alpha: 0.84 }}
+        />
+      ) : null}
     </pixiContainer>
   );
 }
@@ -252,12 +254,14 @@ export default function PanemCommandCenter({
             />
           );
         })}
-        <pixiText
-          text={"MODE ACTUEL · " + gameMode.toUpperCase() + "    /    " + tributeCount + " TRIBUT(S) · " + archiveCount + " ARCHIVE(S)"}
-          x={margin + 2}
-          y={footerY}
-          style={{ fontFamily: "Courier New", fontSize: 8, fill: 0xd3c5a5 }}
-        />
+        {footerY < safeHeight - 12 ? (
+          <pixiText
+            text={"MODE ACTUEL · " + gameMode.toUpperCase() + "    /    " + tributeCount + " TRIBUT(S) · " + archiveCount + " ARCHIVE(S)"}
+            x={margin + 2}
+            y={footerY}
+            style={{ fontFamily: "Courier New", fontSize: 8, fill: 0xd3c5a5 }}
+          />
+        ) : null}
       </pixiContainer>
     );
   }
@@ -357,7 +361,7 @@ export default function PanemCommandCenter({
         );
       })}
       <pixiText
-        text="PANEM OS · LES JEUX SONT LE SYSTÈME · AUCUNE APPLICATION SÉPARÉE"
+        text="PANEM OS · CENTRE DE COMMANDEMENT DU CAPITOLE"
         x={margin + 2}
         y={safeHeight - 17}
         style={{ fontFamily: "Courier New", fontSize: 9, fill: 0xc9b98f, letterSpacing: 0.6 }}
