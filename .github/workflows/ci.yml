@@ -34,6 +34,8 @@ jobs:
         run: npm run typecheck
       - name: Tester le contrôle du périmètre de modification
         run: npm run test:scope
+      - name: Tester l'isolation des commandes de la station Panem
+        run: npm run test:panem-computer
       - name: Vérifier les interfaces de l’ordinateur Panem
         run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
