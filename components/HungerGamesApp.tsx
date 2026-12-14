@@ -6,15 +6,16 @@ import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
-import { generateCreativeRoster, generateQuickSoloRoster } from "@/lib/tribute-roster";
 import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import IntroOverlay from "@/components/intro/IntroOverlay";
+import useArenaCountdown, { type ArenaCountdownLaunchTarget } from "@/components/panem/useArenaCountdown";
+import useArenaPreparation, { type PreparedLocalArenaLaunch } from "@/components/panem/useArenaPreparation";
 import usePanemAudio from "@/components/audio/usePanemAudio";
 import usePanemComputer from "@/components/panem/usePanemComputer";
-import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -60,20 +61,6 @@ import { getHungerGamesProgramDestination, isLiveSoloSimulation } from "@/lib/co
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
-type ArenaCountdownLaunchTarget =
-  | { kind: "solo"; generatedTributes: 23 | 47 }
-  | { kind: "creative"; totalLimit: 24 | 48 | null }
-  | { kind: "multiplayer" };
-
-type LocalArenaLaunchTarget = Extract<ArenaCountdownLaunchTarget, { kind: "solo" | "creative" }>;
-
-interface PreparedLocalArenaLaunch {
-  target: LocalArenaLaunchTarget;
-  participants: Tribute[];
-  sponsorPresentation: SponsorPresentationState | null;
-  mentorDistrict?: number | null;
-  mentorTributeId?: string | null;
-}
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -138,48 +125,57 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [arenaPreflightOpen, setArenaPreflightOpen] = useState(false);
-  const [arenaCountdownStatus, setArenaCountdownStatus] = useState<"idle" | "starting" | "playing" | "launching" | "error">("idle");
-  const [arenaCountdownValue, setArenaCountdownValue] = useState(50);
-  const [arenaAudioRemaining, setArenaAudioRemaining] = useState(55.2);
-  const [arenaCountdownAudioReady, setArenaCountdownAudioReady] = useState(false);
-  const [arenaCountdownAudioLoading, setArenaCountdownAudioLoading] = useState(true);
-  const arenaCountdownAudioRef = useRef<HTMLAudioElement>(null);
-  const arenaCountdownLaunchRef = useRef<ArenaCountdownLaunchTarget | null>(null);
-  const [localArenaPreparation, setLocalArenaPreparationState] = useState<PreparedLocalArenaLaunch | null>(null);
-  const localArenaPreparationRef = useRef<PreparedLocalArenaLaunch | null>(null);
   const [arenaGameEntryFade, setArenaGameEntryFade] = useState(false);
-
-  function setPreparedLocalArenaLaunch(prepared: PreparedLocalArenaLaunch | null) {
-    localArenaPreparationRef.current = prepared;
-    setLocalArenaPreparationState(prepared);
-  }
-
-  function clearLocalArenaPreparation() {
-    setPreparedLocalArenaLaunch(null);
-    arenaCountdownLaunchRef.current = null;
-    setArenaCountdownStatus("idle");
-    setArenaCountdownValue(50);
-  }
 
   const navigationHistoryRef = useRef<Tab[]>([]);
   const navigationPathRef = useRef<Tab[]>(["home"]);
   const navigationIndexRef = useRef(0);
   const activeTabRef = useRef<Tab>("home");
   const simulationNavigationLockedRef = useRef(false);
+  const {
+    status: arenaCountdownStatus,
+    countdownValue: arenaCountdownValue,
+    audioReady: arenaCountdownAudioReady,
+    audioRef: arenaCountdownAudioRef,
+    launchTargetRef: arenaCountdownLaunchRef,
+    prepareForEntry: prepareArenaCountdownForEntry,
+    clearSelection: clearArenaCountdownSelection,
+    stop: stopArenaCountdownController,
+    start: startArenaCountdownController,
+    updateFromAudio: updateArenaCountdownFromAudio,
+    handleAudioLoadStart: handleArenaCountdownAudioLoadStart,
+    handleAudioCanPlay: handleArenaCountdownAudioCanPlay,
+    handleAudioLoadedMetadata: handleArenaCountdownAudioLoadedMetadata,
+    handleAudioPlay: handleArenaCountdownAudioPlay,
+    handleAudioError: handleArenaCountdownAudioError,
+    markLaunching: markArenaCountdownLaunching,
+    failLaunch: failArenaCountdown,
+    resetAfterLaunch: resetArenaCountdownAfterLaunch
+  } = useArenaCountdown({
+    simulationNavigationLockedRef,
+    onCountdownFinished: finishArenaCountdown,
+    onNotice: setNotice
+  });
+  const {
+    prepared: localArenaPreparation,
+    preparedRef: localArenaPreparationRef,
+    clear: clearPreparedLocalArena,
+    prepareSolo: prepareSoloArena,
+    prepareCreative: prepareCreativeArena,
+    updateMentorDistrict: updatePreparedMentorDistrict,
+    updateMentorTribute: updatePreparedMentorTribute,
+    prepareCreativeSponsorPresentation: prepareCreativeSponsorPresentationController,
+    changeCreativeMentorSelection
+  } = useArenaPreparation({ onNotice: setNotice });
+
+  function clearLocalArenaPreparation() {
+    clearPreparedLocalArena();
+    clearArenaCountdownSelection();
+  }
 
   function stopArenaCountdown() {
-    const audio = arenaCountdownAudioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
-    setArenaCountdownStatus("idle");
-    setArenaCountdownValue(50);
-    setArenaAudioRemaining(55.2);
-    setArenaCountdownAudioReady(false);
-    setArenaCountdownAudioLoading(true);
-    arenaCountdownLaunchRef.current = null;
-    setPreparedLocalArenaLaunch(null);
+    stopArenaCountdownController();
+    clearPreparedLocalArena();
   }
 
   function navigateTo(nextTab: Tab) {
@@ -218,11 +214,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   function openArenaEntry() {
     if ((gameMode === "solo" && !multiplayerSession) || multiplayerSession) {
       setArenaPreflightOpen(true);
-      setArenaCountdownStatus("idle");
-      setArenaCountdownValue(50);
-      setArenaAudioRemaining(55.2);
-      setArenaCountdownAudioReady(false);
-      setArenaCountdownAudioLoading(true);
+      prepareArenaCountdownForEntry();
     }
     navigateTo("simulation");
   }
@@ -1144,19 +1136,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     setNotice(`Configuration enregistrée : ${tributeLimit} tributs. Les personnages non retenus sont conservés en réserve. Les 12 districts restent disponibles.`);
   }
 
-  function updateArenaCountdownFromAudio() {
-    const audio = arenaCountdownAudioRef.current;
-    if (!audio) return;
-    const elapsed = Math.max(0, audio.currentTime || 0);
-    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2;
-    setArenaCountdownValue(Math.max(0, Math.ceil(50 - elapsed)));
-    setArenaAudioRemaining(Math.max(0, duration - elapsed));
-    // Le signal du compte à rebours est la seule condition de départ : aucun écran vidéo ne s'intercale.
-    if (elapsed >= 50 && arenaCountdownLaunchRef.current && arenaCountdownStatus !== "launching") {
-      finishArenaCountdown();
-    }
-  }
-
   function beginArenaCountdown(target: ArenaCountdownLaunchTarget) {
     if (["starting", "playing", "launching"].includes(arenaCountdownStatus)) return;
     if (target.kind === "solo" && !hasPersonalSoloTribute) {
@@ -1197,132 +1176,36 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       }
     }
 
-    const audio = arenaCountdownAudioRef.current;
-    if (!audio) {
-      setArenaCountdownStatus("error");
-      setNotice("Le fichier audio du départ est introuvable.");
-      return;
-    }
-    if (!arenaCountdownAudioReady || audio.readyState < 3) {
-      setNotice(arenaCountdownAudioLoading ? "Préparation de la bande audio en cours." : "La bande audio n’est pas encore prête.");
-      return;
-    }
-
-    arenaCountdownLaunchRef.current = target;
+    const started = startArenaCountdownController(target, gameVolume);
+    if (!started) return;
     setArenaGameEntryFade(false);
     if (target.kind === "solo") setQuickGeneratedCount(target.generatedTributes);
-    setArenaCountdownValue(50);
-    setArenaAudioRemaining(Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 55.2);
-    simulationNavigationLockedRef.current = true;
-    setArenaCountdownStatus("starting");
-    audio.pause();
-    audio.currentTime = 0;
-    audio.muted = false;
-    audio.volume = Math.max(0, Math.min(1, gameVolume / 100));
-    void audio.play().then(() => {
-      setArenaCountdownStatus("playing");
-      updateArenaCountdownFromAudio();
-    }).catch(() => {
-      simulationNavigationLockedRef.current = false;
-      setArenaCountdownStatus("error");
-      setNotice("La lecture du compte à rebours a été bloquée. Appuie à nouveau sur le format choisi pour réessayer.");
-    });
   }
 
   function startArenaCountdown(generatedTributes: 23 | 47) {
-    try {
-      const player = game.tributes[0];
-      if (!player?.name.trim()) throw new Error("Crée d’abord ton personnage dans un district avant de lancer les Jeux.");
-      const participants = generateQuickSoloRoster(player, generatedTributes);
-      const sponsorPresentation = createSponsorPresentation(participants);
-      setPreparedLocalArenaLaunch({
-        target: { kind: "solo", generatedTributes },
-        participants,
-        sponsorPresentation
-      });
+    if (prepareSoloArena(game.tributes[0], generatedTributes)) {
       setQuickGeneratedCount(generatedTributes);
       setArenaGameEntryFade(false);
-      setNotice("La présentation aux sponsors est prête. Le chrono ne commencera qu’après ta validation.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
     }
   }
 
   function startCreativeArenaCountdown(totalLimit: 24 | 48 | null) {
-    try {
-      if (game.creativeSimulation?.status === "running") {
-        throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
-      }
-      const createdParticipants = getSelectedCreativeTributes(game.creativeTributes);
-      if (createdParticipants.length < 2) throw new Error("Sélectionne au moins deux personnages créés dans le registre Créatif.");
-      if (createdParticipants.length > 48 || (totalLimit !== null && createdParticipants.length > totalLimit)) {
-        throw new Error("Le format choisi est trop petit pour les personnages créés retenus.");
-      }
-      if (new Set(createdParticipants.map((tribute) => tribute.id)).size !== createdParticipants.length) {
-        throw new Error("Chaque personnage doit avoir une identité unique.");
-      }
-      const generatedCount = totalLimit === null ? 0 : totalLimit - createdParticipants.length;
-      const participants = generateCreativeRoster(game.creativeTributes, generatedCount);
-      const expectedTotal = totalLimit ?? createdParticipants.length;
-      if (participants.length !== expectedTotal || participants.length > 48) {
-        throw new Error("Le total de participants ne respecte pas le format choisi.");
-      }
-      setPreparedLocalArenaLaunch({
-        target: { kind: "creative", totalLimit },
-        participants,
-        sponsorPresentation: null,
-        mentorDistrict: null,
-        mentorTributeId: null
-      });
+    if (prepareCreativeArena(game.creativeTributes, game.creativeSimulation?.status === "running", totalLimit)) {
       setArenaGameEntryFade(false);
-      setNotice("Choisis d’abord ton district mentor, puis le tribut que tu souhaites accompagner auprès des sponsors.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de préparer le roster Créatif.");
     }
   }
 
   function updateCreativeMentorDistrict(district: number) {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation) return;
-    if (!prepared.participants.some((tribute) => tribute.district === district)) return;
-    setPreparedLocalArenaLaunch({ ...prepared, mentorDistrict: district, mentorTributeId: null });
+    updatePreparedMentorDistrict(district);
   }
 
   function updateCreativeMentorTribute(tributeId: string) {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation || prepared.mentorDistrict === null || prepared.mentorDistrict === undefined) return;
-    if (!prepared.participants.some((tribute) => tribute.id === tributeId && tribute.district === prepared.mentorDistrict)) return;
-    setPreparedLocalArenaLaunch({ ...prepared, mentorTributeId: tributeId });
+    updatePreparedMentorTribute(tributeId);
   }
 
   function prepareCreativeSponsorPresentation() {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation) return;
-    if (prepared.mentorDistrict === null || prepared.mentorDistrict === undefined || !prepared.mentorTributeId) {
-      setNotice("Choisis un district puis un tribut de ce district avant la présentation aux sponsors.");
-      return;
-    }
-    const selectedMentorTribute = prepared.participants.find((tribute) =>
-      tribute.id === prepared.mentorTributeId && tribute.district === prepared.mentorDistrict
-    );
-    if (!selectedMentorTribute) {
-      setNotice("Le tribut choisi ne fait pas partie du district mentor sélectionné.");
-      return;
-    }
-    try {
-      const sponsorPresentation = createSponsorPresentation(prepared.participants);
-      setPreparedLocalArenaLaunch({ ...prepared, sponsorPresentation });
-      setSelectedSponsorRecipientId(selectedMentorTribute.id);
-      setNotice("District " + prepared.mentorDistrict + " confirmé. " + selectedMentorTribute.name + " est ton tribut à accompagner auprès des sponsors.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
-    }
-  }
-
-  function changeCreativeMentorSelection() {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative") return;
-    setPreparedLocalArenaLaunch({ ...prepared, sponsorPresentation: null });
+    const selectedMentorTributeId = prepareCreativeSponsorPresentationController();
+    if (selectedMentorTributeId) setSelectedSponsorRecipientId(selectedMentorTributeId);
   }
 
   function startMultiplayerArenaCountdown() {
@@ -1330,13 +1213,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   }
 
   function finishArenaCountdown() {
-    setArenaCountdownValue(0);
-    setArenaAudioRemaining(0);
-    setArenaCountdownStatus("launching");
-    const launchTarget = arenaCountdownLaunchRef.current;
+    const launchTarget = markArenaCountdownLaunching();
     if (!launchTarget) {
-      simulationNavigationLockedRef.current = false;
-      setArenaCountdownStatus("error");
+      failArenaCountdown();
       setNotice("Le format de départ a été perdu. Sélectionne à nouveau une option.");
       return;
     }
@@ -1348,20 +1227,11 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     if (!prepared || !prepared.sponsorPresentation || prepared.target.kind !== launchTarget.kind ||
         (launchTarget.kind === "solo" && prepared.target.kind === "solo" && prepared.target.generatedTributes !== launchTarget.generatedTributes) ||
         (launchTarget.kind === "creative" && prepared.target.kind === "creative" && prepared.target.totalLimit !== launchTarget.totalLimit)) {
-      simulationNavigationLockedRef.current = false;
-      setArenaCountdownStatus("error");
+      failArenaCountdown();
       setNotice("La présentation des sponsors ne correspond plus au format préparé. Recommence la préparation.");
       return;
     }
     launchPreparedLocalSimulation(prepared);
-  }
-
-  function handleArenaCountdownAudioError() {
-    simulationNavigationLockedRef.current = false;
-    setArenaCountdownAudioReady(false);
-    setArenaCountdownAudioLoading(false);
-    setArenaCountdownStatus("error");
-    setNotice("Impossible de lire le fichier audio du départ.");
   }
 
   function launchPreparedLocalSimulation(prepared: PreparedLocalArenaLaunch) {
@@ -1405,11 +1275,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       setArenaGameEntryFade(true);
       setAutoPaused(false);
       setCreativeAutoPaused(false);
-      setArenaCountdownStatus("idle");
-      setArenaCountdownValue(50);
+      resetArenaCountdownAfterLaunch();
       setArenaPreflightOpen(false);
-      arenaCountdownLaunchRef.current = null;
-      setPreparedLocalArenaLaunch(null);
+      clearPreparedLocalArena();
       if (target.kind === "solo") {
         navigateTo("simulation");
         setNotice("Les Jeux commencent avec " + participants.length + " tributs. Les dons annoncés sont intégrés aux portefeuilles de leurs districts.");
@@ -1423,8 +1291,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             generatedCount + " adversaire(s) généré(s), soit " + participants.length + " tributs au total.");
       }
     } catch (error) {
-      simulationNavigationLockedRef.current = false;
-      setArenaCountdownStatus("error");
+      failArenaCountdown();
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la partie préparée.");
     }
   }
@@ -1455,14 +1322,12 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       setGame((current) => ({ ...current, simulation: nextSimulation }));
       setArenaGameEntryFade(true);
       setAutoPaused(false);
-      setArenaCountdownStatus("idle");
+      resetArenaCountdownAfterLaunch({ resetValue: false });
       setArenaPreflightOpen(false);
-      arenaCountdownLaunchRef.current = null;
       navigateTo("simulation");
       setNotice("Les Jeux commencent avec " + participants.length + " tributs apportés par les mentors.");
     } catch (error) {
-      simulationNavigationLockedRef.current = false;
-      setArenaCountdownStatus("error");
+      failArenaCountdown();
       setNotice(error instanceof Error ? error.message : "Impossible de lancer la simulation multijoueur.");
     }
   }
@@ -2195,18 +2060,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                         status={arenaCountdownStatus}
                         countdownValue={arenaCountdownValue}
                         onBack={navigateBack}
-                        onAudioLoadStart={() => {
-                          setArenaCountdownAudioReady(false);
-                          setArenaCountdownAudioLoading(true);
-                        }}
-                        onAudioCanPlay={() => {
-                          setArenaCountdownAudioReady(true);
-                          setArenaCountdownAudioLoading(false);
-                        }}
-                        onAudioLoadedMetadata={(duration) => {
-                          if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
-                        }}
-                        onAudioPlay={() => setArenaCountdownStatus("playing")}
+                        onAudioLoadStart={handleArenaCountdownAudioLoadStart}
+                        onAudioCanPlay={handleArenaCountdownAudioCanPlay}
+                        onAudioLoadedMetadata={handleArenaCountdownAudioLoadedMetadata}
+                        onAudioPlay={handleArenaCountdownAudioPlay}
                         onAudioTimeUpdate={updateArenaCountdownFromAudio}
                         onAudioEnded={finishArenaCountdown}
                         onAudioError={handleArenaCountdownAudioError}
@@ -2249,18 +2106,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                             status={arenaCountdownStatus}
                             countdownValue={arenaCountdownValue}
                             onBack={navigateBack}
-                            onAudioLoadStart={() => {
-                              setArenaCountdownAudioReady(false);
-                              setArenaCountdownAudioLoading(true);
-                            }}
-                            onAudioCanPlay={() => {
-                              setArenaCountdownAudioReady(true);
-                              setArenaCountdownAudioLoading(false);
-                            }}
-                            onAudioLoadedMetadata={(duration) => {
-                              if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
-                            }}
-                            onAudioPlay={() => setArenaCountdownStatus("playing")}
+                            onAudioLoadStart={handleArenaCountdownAudioLoadStart}
+                        onAudioCanPlay={handleArenaCountdownAudioCanPlay}
+                        onAudioLoadedMetadata={handleArenaCountdownAudioLoadedMetadata}
+                        onAudioPlay={handleArenaCountdownAudioPlay}
                             onAudioTimeUpdate={updateArenaCountdownFromAudio}
                             onAudioEnded={finishArenaCountdown}
                             onAudioError={handleArenaCountdownAudioError}
@@ -2291,18 +2140,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
                       status={arenaCountdownStatus}
                       countdownValue={arenaCountdownValue}
                       onBack={navigateBack}
-                      onAudioLoadStart={() => {
-                        setArenaCountdownAudioReady(false);
-                        setArenaCountdownAudioLoading(true);
-                      }}
-                      onAudioCanPlay={() => {
-                        setArenaCountdownAudioReady(true);
-                        setArenaCountdownAudioLoading(false);
-                      }}
-                      onAudioLoadedMetadata={(duration) => {
-                        if (Number.isFinite(duration) && duration > 0) setArenaAudioRemaining(duration);
-                      }}
-                      onAudioPlay={() => setArenaCountdownStatus("playing")}
+                      onAudioLoadStart={handleArenaCountdownAudioLoadStart}
+                        onAudioCanPlay={handleArenaCountdownAudioCanPlay}
+                        onAudioLoadedMetadata={handleArenaCountdownAudioLoadedMetadata}
+                        onAudioPlay={handleArenaCountdownAudioPlay}
                       onAudioTimeUpdate={updateArenaCountdownFromAudio}
                       onAudioEnded={finishArenaCountdown}
                       onAudioError={handleArenaCountdownAudioError}
