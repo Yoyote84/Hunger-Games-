@@ -104,12 +104,12 @@ export function MobileWorkspaceScene({
       {mobileMentorTributes.length > 1 && (
         <>
           <CanvasButton x={10} y={mobileMentorTributeNavY} width={34} height={compactViewport ? 20 : 28}
-            label="‹" compact variant="paper"
+            label="‹" accessibilityLabel="Tribut précédent" compact variant="paper"
             onPress={() => setMobileMentorTributeIndex((index) => index <= 0 ? mobileMentorTributes.length - 1 : index - 1)} />
           <Panel x={48} y={mobileMentorTributeNavY} width={buttonWidth - 96} height={compactViewport ? 20 : 28}
             title={mobileMentorTribute.name + " · " + (mobileMentorTributeIndex % mobileMentorTributes.length + 1) + "/" + mobileMentorTributes.length} />
           <CanvasButton x={buttonWidth - 24} y={mobileMentorTributeNavY} width={34} height={compactViewport ? 20 : 28}
-            label="›" compact variant="paper"
+            label="›" accessibilityLabel="Tribut suivant" compact variant="paper"
             onPress={() => setMobileMentorTributeIndex((index) => (index + 1) % mobileMentorTributes.length)} />
         </>
       )}
@@ -122,10 +122,10 @@ export function MobileWorkspaceScene({
           : "Aucun objet actuellement transporté."} />
       {mobileMentorItemHasNavigation && (
         <>
-          <CanvasButton x={10} y={mobileMentorActionY} width={34} height={compactViewport ? 22 : 30} label="‹"
+          <CanvasButton x={10} y={mobileMentorActionY} width={34} height={compactViewport ? 22 : 30} label="‹" accessibilityLabel="Objet précédent"
             compact variant="paper"
             onPress={() => setMobileMentorInventoryIndex((index) => index <= 0 ? mobileMentorInventory.length - 1 : index - 1)} />
-          <CanvasButton x={buttonWidth - 24} y={mobileMentorActionY} width={34} height={compactViewport ? 22 : 30} label="›"
+          <CanvasButton x={buttonWidth - 24} y={mobileMentorActionY} width={34} height={compactViewport ? 22 : 30} label="›" accessibilityLabel="Objet suivant"
             compact variant="paper"
             onPress={() => setMobileMentorInventoryIndex((index) => (index + 1) % mobileMentorInventory.length)} />
         </>
@@ -290,9 +290,9 @@ export function MobileWorkspaceScene({
           <Panel x={10} y={contentY} width={buttonWidth} height={44}
             title={"DISTRICT " + String(selectedDistrict).padStart(2, "0")}
             detail={selectedTribute?.name || "Aucun tribut personnel enregistré"} />
-          <CanvasButton x={10} y={contentY + 49} width={48} height={44} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 49} width={48} height={44} label="‹" accessibilityLabel="District précédent" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
-          <CanvasButton x={66} y={contentY + 49} width={48} height={44} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 49} width={48} height={44} label="›" accessibilityLabel="District suivant" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
           <CanvasButton x={122} y={contentY + 49} width={Math.max(120, screenWidth - 134)} height={44}
             label="CRÉER / MODIFIER" compact variant="burgundy" onPress={() => onCreateTribute(selectedDistrict)} />
@@ -319,9 +319,9 @@ export function MobileWorkspaceScene({
           )}
           {mobileDistrictRecords.length > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" compact variant="paper"
+              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" accessibilityLabel="Dossier de tribut précédent" compact variant="paper"
                 onPress={() => setMobileDistrictRecordIndex((index) => index <= 0 ? mobileDistrictRecords.length - 1 : index - 1)} />
-              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" compact variant="paper"
+              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" accessibilityLabel="Dossier de tribut suivant" compact variant="paper"
                 onPress={() => setMobileDistrictRecordIndex((index) => (index + 1) % mobileDistrictRecords.length)} />
             </>
           )}
@@ -402,9 +402,9 @@ export function MobileWorkspaceScene({
 
           {game.creativeTributes.length > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" compact variant="paper"
+              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" accessibilityLabel="Personnage créatif précédent" compact variant="paper"
                 onPress={() => setMobileCreativeRecordIndex((index) => index <= 0 ? game.creativeTributes.length - 1 : index - 1)} />
-              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" compact variant="paper"
+              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" accessibilityLabel="Personnage créatif suivant" compact variant="paper"
                 onPress={() => setMobileCreativeRecordIndex((index) => (index + 1) % game.creativeTributes.length)} />
             </>
           )}
@@ -481,9 +481,9 @@ export function MobileWorkspaceScene({
               )}
               {mobileArchiveEvents.length > 1 && (
                 <>
-                  <CanvasButton x={10} y={archiveControlY} width={48} height={archiveControlHeight} label="‹" compact variant="paper"
+                  <CanvasButton x={10} y={archiveControlY} width={48} height={archiveControlHeight} label="‹" accessibilityLabel="Événement d’archive précédent" compact variant="paper"
                     onPress={() => setMobileArchiveEventIndex((index) => index <= 0 ? mobileArchiveEvents.length - 1 : index - 1)} />
-                  <CanvasButton x={66} y={archiveControlY} width={48} height={archiveControlHeight} label="›" compact variant="paper"
+                  <CanvasButton x={66} y={archiveControlY} width={48} height={archiveControlHeight} label="›" accessibilityLabel="Événement d’archive suivant" compact variant="paper"
                     onPress={() => setMobileArchiveEventIndex((index) => (index + 1) % mobileArchiveEvents.length)} />
                 </>
               )}
@@ -508,9 +508,9 @@ export function MobileWorkspaceScene({
               )}
               {mobileArchives.length > 1 && (
                 <>
-                  <CanvasButton x={10} y={archiveControlY} width={48} height={archiveControlHeight} label="‹" compact variant="paper"
+                  <CanvasButton x={10} y={archiveControlY} width={48} height={archiveControlHeight} label="‹" accessibilityLabel="Édition archivée précédente" compact variant="paper"
                     onPress={() => setMobileArchiveIndex((index) => index <= 0 ? mobileArchives.length - 1 : index - 1)} />
-                  <CanvasButton x={66} y={archiveControlY} width={48} height={archiveControlHeight} label="›" compact variant="paper"
+                  <CanvasButton x={66} y={archiveControlY} width={48} height={archiveControlHeight} label="›" accessibilityLabel="Édition archivée suivante" compact variant="paper"
                     onPress={() => setMobileArchiveIndex((index) => (index + 1) % mobileArchives.length)} />
                   <pixiText text={(mobileArchiveIndex + 1) + " / " + mobileArchives.length}
                     x={126} y={archiveControlY + (compactViewport ? 8 : 10)}
@@ -536,9 +536,9 @@ export function MobileWorkspaceScene({
           )}
           {game.memorial.length > 1 && (
             <>
-              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" compact variant="paper"
+              <CanvasButton x={10} y={contentY + 94} width={48} height={44} label="‹" accessibilityLabel="Dossier commémoratif précédent" compact variant="paper"
                 onPress={() => setMobileMemorialIndex((index) => index <= 0 ? game.memorial.length - 1 : index - 1)} />
-              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" compact variant="paper"
+              <CanvasButton x={66} y={contentY + 94} width={48} height={44} label="›" accessibilityLabel="Dossier commémoratif suivant" compact variant="paper"
                 onPress={() => setMobileMemorialIndex((index) => (index + 1) % game.memorial.length)} />
             </>
           )}
@@ -570,9 +570,9 @@ export function MobileWorkspaceScene({
             title={mobileDistrictInfo?.title ?? ("DISTRICT " + String(selectedDistrict).padStart(2, "0"))}
             detail={mobileDistrictSection.toUpperCase()}
             tone="paper" lines={mobileDistrictLines.slice(0, 1).map((line) => line.slice(0, 38))} />
-          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" accessibilityLabel="District précédent" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict <= 1 ? 12 : selectedDistrict - 1)} />
-          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" accessibilityLabel="District suivant" compact variant="paper"
             onPress={() => onSelectDistrict(selectedDistrict >= 12 ? 1 : selectedDistrict + 1)} />
           <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label={"RUBRIQUE · " + mobileDistrictSection.toUpperCase().slice(0, 10)} compact variant="burgundy"
@@ -590,9 +590,9 @@ export function MobileWorkspaceScene({
               "RESSOURCES · " + mobileBiome.resources.slice(0, 2).map((resource) => resource.label).join(" / ").slice(0, 45),
               "DANGERS · " + mobileBiome.hazards.slice(0, 2).map((hazard) => hazard.label).join(" / ").slice(0, 45)
             ]} />
-          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" accessibilityLabel="Biome d’arène précédent" compact variant="paper"
             onPress={() => setMobileBiomeIndex((index) => index <= 0 ? BIOME_LIBRARY.length - 1 : index - 1)} />
-          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" accessibilityLabel="Biome d’arène suivant" compact variant="paper"
             onPress={() => setMobileBiomeIndex((index) => (index + 1) % BIOME_LIBRARY.length)} />
           <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label="AUTRE ENVIRONNEMENT" compact variant="olive"
@@ -607,9 +607,9 @@ export function MobileWorkspaceScene({
             detail={mobileSponsorGift.category + " · " + mobileSponsorGift.basePrice.toLocaleString("fr-FR") + " crédits"}
             tone="paper"
             lines={[mobileSponsorGift.description.slice(0, 52), "SOURCE · " + mobileSponsorGift.source.slice(0, 44)]} />
-          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" compact variant="paper"
+          <CanvasButton x={10} y={contentY + 84} width={48} height={44} label="‹" accessibilityLabel="Article sponsor précédent" compact variant="paper"
             onPress={() => setMobileSponsorIndex((index) => index <= 0 ? SPONSOR_GIFTS.length - 1 : index - 1)} />
-          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" compact variant="paper"
+          <CanvasButton x={66} y={contentY + 84} width={48} height={44} label="›" accessibilityLabel="Article sponsor suivant" compact variant="paper"
             onPress={() => setMobileSponsorIndex((index) => (index + 1) % SPONSOR_GIFTS.length)} />
           <CanvasButton x={122} y={contentY + 84} width={Math.max(120, screenWidth - 134)} height={44}
             label="CADEAU SUIVANT" compact variant="burgundy"
