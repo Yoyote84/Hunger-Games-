@@ -58,7 +58,7 @@ export default function PanemMentorDesk({
   const canEquip = Boolean(itemProfile?.equipmentSlot);
   const inventoryAction = canUse ? "use" : itemIsEquipped ? "unequip" : "equip";
   const inventoryActionLabel = canUse ? "UTILISER" : itemIsEquipped ? "RETIRER" : "ÉQUIPER";
-  const canCommandInventory = Boolean(canControlMentorInventory && simulation?.status === "running" && selected?.state.alive === true);
+  const canCommandInventory = Boolean(canControlMentorInventory && simulation?.status === "running" && selected?.state?.alive === true);
   const ownTributeIds = new Set(ownTributes.map((entry) => entry.tribute.id));
   const visibleEvents = (simulation?.events ?? [])
     .filter((event) => event.participantIds.some((id) => ownTributeIds.has(id)))
