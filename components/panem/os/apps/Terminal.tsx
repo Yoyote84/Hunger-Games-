@@ -33,7 +33,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
   ]);
   const [input, setInput] = useState("");
   const [inputIdx, setInputIdx] = useState(0);
-  const history: string[] = [];
+  const history = useRef<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -58,14 +58,14 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
   const addPrompt = useCallback(() => {
     setLines((prev) => [...prev, { text: "PANEM OS > ", type: "prompt" }]);
     setInput("");
-    setInputIdx(history.length);
+    setInputIdx(history.current.length);
   }, []);
 
   const runCommand = useCallback((cmd: string) => {
     const trimmed = cmd.trim();
     if (!trimmed) { addPrompt(); return; }
-    history.push(trimmed);
-    setInputIdx(history.length);
+    history.current.push(trimmed);
+    setInputIdx(history.current.length);
 
     const parts = trimmed.split(/\s+/);
     const command = parts[0].toLowerCase();
@@ -85,7 +85,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
         addLine("  volume     — règle le volume (0-100)");
         addLine("  sound      — active/désactive le son");
         addLine("  reboot     — redémarre l'environnement");
-        addLine("  shutdown   — éteint l'ordinateur");
+        addLine("  shutdown   — arrêt réservé au carré physique ALIMENTATION");
         addLine("  game       — lance l'application Hunger Games");
         break;
       case "ls": {
@@ -147,8 +147,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
         }, 1200);
         break;
       case "shutdown":
-        if (bridge?.onPowerToggle) bridge.onPowerToggle();
-        addLine("Extinction de l'ordinateur...", "system");
+        addLine("Arrêt logiciel désactivé. Utilisez uniquement le carré physique ALIMENTATION.", "system");
         break;
       default:
         addLine(`Commande inconnue : ${command}`, "error");
@@ -163,14 +162,14 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (inputIdx > 0) setInputIdx(inputIdx - 1);
-        setInput(history[inputIdx - 1] ?? "");
+        setInput(history.current[inputIdx - 1] ?? "");
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        if (inputIdx < history.length) setInputIdx(inputIdx + 1);
-        setInput(history[inputIdx] ?? "");
+        if (inputIdx < history.current.length) setInputIdx(inputIdx + 1);
+        setInput(history.current[inputIdx] ?? "");
       }
     },
-    [input, runCommand, history, inputIdx]
+    [input, runCommand, inputIdx]
   );
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
