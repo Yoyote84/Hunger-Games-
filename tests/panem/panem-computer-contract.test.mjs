@@ -58,8 +58,9 @@ test("le PC utilise toute la zone de viewport disponible sans dépasser les écr
   assert.ok(pcStyles.includes("inset: 0"));
   assert.ok(pcStyles.includes("width: 100vw"));
   assert.ok(pcStyles.includes("height: 100dvh"));
-  assert.ok(pcStyles.includes("width: var(--terminal-display-width) !important"));
-  assert.ok(pcStyles.includes("height: var(--terminal-display-height) !important"));
+  assert.ok(pcStyles.includes("width: 1600px !important"));
+  assert.ok(pcStyles.includes("height: 900px !important"));
+  assert.ok(pcStyles.includes("transform: scale(var(--panem-pc-scale, 1))"));
   assert.ok(pcStyles.includes("transform: scale(var(--panem-pc-scale, 1))"));
   assert.ok(pcStyles.includes('"masthead masthead masthead"'));
   assert.ok(pcStyles.includes('"side display expansion"'));
