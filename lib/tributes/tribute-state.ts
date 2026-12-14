@@ -33,6 +33,8 @@ interface ItemProfile {
   weightKg: number;
   equipmentSlot?: keyof EquipmentLoadout;
   capacityBonusKg?: number;
+  combatPower?: number;
+  protectionPower?: number;
 }
 
 const ITEM_PROFILES: Record<string, ItemProfile> = {
@@ -97,8 +99,11 @@ const ITEM_PROFILES: Record<string, ItemProfile> = {
   wire_coil: { category: "outil", weightKg: 0.45, equipmentSlot: "toolItemIds" },
   matches: { category: "outil", weightKg: 0.08, equipmentSlot: "toolItemIds" },
   binoculars: { category: "outil", weightKg: 0.65, equipmentSlot: "toolItemIds" },
-  knife: { category: "arme", weightKg: 0.35, equipmentSlot: "weaponItemId" },
-  golden_trident: { category: "arme", weightKg: 1.4, equipmentSlot: "weaponItemId" },
+  knife: { category: "arme", weightKg: 0.35, equipmentSlot: "weaponItemId", combatPower: 3 },
+  golden_trident: { category: "arme", weightKg: 1.4, equipmentSlot: "weaponItemId", combatPower: 5 },
+  protective_vest: { category: "protection", weightKg: 1.6, equipmentSlot: "protectionItemId", protectionPower: 3.5 },
+  armure_legere: { category: "protection", weightKg: 2.2, equipmentSlot: "protectionItemId", protectionPower: 2.5 },
+  armure_lourde: { category: "protection", weightKg: 4.5, equipmentSlot: "protectionItemId", protectionPower: 4.5 },
   backpack: { category: "equipement", weightKg: 0.9, equipmentSlot: "backpackItemId", capacityBonusKg: 5 }
 };
 
@@ -113,9 +118,33 @@ export function getItemProfile(itemId: string, label = ""): ItemProfile {
   if (/eau|water|source|gourde/.test(text)) return { category: "eau", weightKg: 0.7 };
   if (/nourriture|nourrit|fruit|baie|pain|ration|aliment|food|conserve/.test(text)) return { category: "nourriture", weightKg: 0.3 };
   if (/soin|medic|onguent|pommade|trousse|herbe/.test(text)) return { category: "medecine", weightKg: 0.25 };
-  if (/arme|couteau|lame|trident/.test(text)) return { category: "arme", weightKg: 0.6, equipmentSlot: "weaponItemId" };
-  if (/protection|armure|gilet/.test(text)) return { category: "protection", weightKg: 1.2, equipmentSlot: "protectionItemId" };
+  if (/arme|couteau|lame|trident|dague|hache|spear|epee|sword/.test(text)) {
+    const heavyWeapon = /trident|lance|hache|spear|epee|sword/.test(text);
+    return { category: "arme", weightKg: 0.6, equipmentSlot: "weaponItemId", combatPower: heavyWeapon ? 4.5 : 2 };
+  }
+  if (/protection|armure|gilet|vest|armor/.test(text)) {
+    const heavyProtection = /lourd|heavy|pare.?balle/.test(text);
+    return { category: "protection", weightKg: 1.2, equipmentSlot: "protectionItemId", protectionPower: heavyProtection ? 4.5 : 2.5 };
+  }
   return { category: "materiau", weightKg: 0.4 };
+}
+
+function getEquippedItemProfile(simulated: SimulatedTribute, itemId: string | null | undefined): ItemProfile | undefined {
+  if (!itemId) return undefined;
+  const stack = simulated.inventory?.find((item) => item.itemId === itemId);
+  return getItemProfile(itemId, stack?.label ?? "");
+}
+
+export function getEquippedWeaponCombatPower(simulated: SimulatedTribute): number {
+  return getEquippedItemProfile(simulated, simulated.equipment?.weaponItemId)?.combatPower ?? 0;
+}
+
+export function getEquippedProtectionPower(simulated: SimulatedTribute): number {
+  return getEquippedItemProfile(simulated, simulated.equipment?.protectionItemId)?.protectionPower ?? 0;
+}
+
+export function doesWeaponOvercomeProtection(attacker: SimulatedTribute, defender: SimulatedTribute): boolean {
+  return getEquippedWeaponCombatPower(attacker) >= getEquippedProtectionPower(defender);
 }
 
 export function createInitialSimulatedTribute(tributeId: string): SimulatedTribute {
@@ -299,10 +328,12 @@ export function addWound(
   simulated: SimulatedTribute,
   id: string,
   random: () => number,
-  preferredLocation?: string
+  preferredLocation?: string,
+  protectionPower = 0
 ): SimulatedTribute {
-  const severe = Math.min(0.999999, Math.max(0, random()));
-  const severity: TributeWound["severity"] = severe < 0.13 ? "grave" : severe < 0.56 ? "moderee" : "legere";
+  const mitigation = Math.max(0, Math.min(5, Number.isFinite(protectionPower) ? protectionPower : 0));
+  const severityRoll = Math.min(0.999999, Math.max(0, random()) + Math.min(0.22, mitigation * 0.045));
+  const severity: TributeWound["severity"] = severityRoll < 0.13 ? "grave" : severityRoll < 0.56 ? "moderee" : "legere";
   const locations = ["bras", "jambe", "torse", "epaule", "main"];
   const location = preferredLocation || locations[Math.floor(Math.min(0.999999, Math.max(0, random())) * locations.length)];
   const wound: TributeWound = {
@@ -310,10 +341,12 @@ export function addWound(
     kind: "traumatisme",
     location,
     severity,
-    pain: severity === "grave" ? 85 : severity === "moderee" ? 55 : 25,
+    pain: Math.max(8, (severity === "grave" ? 85 : severity === "moderee" ? 55 : 25) - Math.round(mitigation * 4)),
     recovery: 0
   };
-  return syncCondition({ ...simulated, wounds: [...(simulated.wounds ?? []), wound], needs: { ...(simulated.needs ?? DEFAULT_TRIBUTE_NEEDS), health: Math.max(1, (simulated.needs?.health ?? 100) - (severity === "grave" ? 28 : severity === "moderee" ? 16 : 7)) } });
+  const baseDamage = severity === "grave" ? 28 : severity === "moderee" ? 16 : 7;
+  const healthDamage = Math.max(3, baseDamage - Math.round(mitigation * 1.2));
+  return syncCondition({ ...simulated, wounds: [...(simulated.wounds ?? []), wound], needs: { ...(simulated.needs ?? DEFAULT_TRIBUTE_NEEDS), health: Math.max(1, (simulated.needs?.health ?? 100) - healthDamage) } });
 }
 
 export function healWounds(simulated: SimulatedTribute, amount = 1, healthBonus = 12): SimulatedTribute {
