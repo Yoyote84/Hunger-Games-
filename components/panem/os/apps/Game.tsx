@@ -120,28 +120,28 @@ export function Game({ bridge, window, onClose }: GameProps) {
             activeTab={pixiTab as any}
             game={bridge.game}
             gameMode={bridge.gameMode}
-            selectedDistrict={12}
+            selectedDistrict={bridge.selectedDistrict}
             mentorDistrict={bridge.mentorDistrict ?? null}
             notice={bridge.notice ?? ""}
-            paused={false}
-            canControlSimulation={!bridge.multiplayerSession || bridge.multiplayerSession.role === "organisateur"}
-            canControlMentorInventory={false}
-            onMentorInventoryAction={(_action, _tributeId, _itemId) => {}}
+            paused={bridge.paused}
+            canControlSimulation={bridge.canControlSimulation}
+            canControlMentorInventory={bridge.canControlMentorInventory}
+            onMentorInventoryAction={bridge.onMentorInventoryAction}
             onNavigate={bridge.navigateTo}
             onBack={bridge.navigateBack}
-            onOpenProgram={() => bridge.navigateTo("dashboard")}
+            onOpenProgram={bridge.onOpenProgram}
             onSwitchMode={bridge.setGameMode}
-            onOpenArena={() => bridge.navigateTo("simulation")}
-            onSelectDistrict={() => {}}
-            onCreateTribute={() => {}}
-            onAddCreativeTribute={() => {}}
-            onEditTribute={() => {}}
-            onAdvance={() => {}}
-            onTogglePause={() => {}}
-            onResetCreative={() => {}}
-            onToggleAutomatic={() => {}}
-            onCycleEventInterval={() => {}}
-            onToggleWeather={() => {}}
+            onOpenArena={bridge.onOpenArena}
+            onSelectDistrict={bridge.onSelectDistrict}
+            onCreateTribute={bridge.onCreateTribute}
+            onAddCreativeTribute={bridge.onAddCreativeTribute}
+            onEditTribute={bridge.onEditTribute}
+            onAdvance={bridge.onAdvance}
+            onTogglePause={bridge.onTogglePause}
+            onResetCreative={bridge.onResetCreative}
+            onToggleAutomatic={bridge.onToggleAutomatic}
+            onCycleEventInterval={bridge.onCycleEventInterval}
+            onToggleWeather={bridge.onToggleWeather}
           />
         )}
       </div>
