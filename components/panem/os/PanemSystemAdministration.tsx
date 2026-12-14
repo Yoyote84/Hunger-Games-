@@ -33,8 +33,24 @@ export default function PanemSystemAdministration({
   const weather = game.settings.weather;
   const liveSimulation = game.simulation?.status === "running" || game.creativeSimulation?.status === "running";
   const cardY = 70;
+  const compact = safeHeight < 540;
   const gap = 8;
   const halfWidth = (innerWidth - gap) / 2;
+  const statusHeight = mobile ? (compact ? 50 : 60) : 72;
+  const audioPanelY = cardY + statusHeight + 8;
+  const audioPanelHeight = mobile ? (compact ? 50 : 60) : 68;
+  const audioControlY = audioPanelY + audioPanelHeight + 6;
+  const audioControlHeight = mobile ? (compact ? 30 : 36) : 40;
+  const volumeControlY = audioControlY + audioControlHeight + 6;
+  const volumeControlHeight = mobile ? (compact ? 28 : 32) : 36;
+  const simulationPanelY = volumeControlY + volumeControlHeight + 8;
+  const simulationPanelHeight = mobile ? (compact ? 50 : 60) : 72;
+  const simulationControlY = simulationPanelY + simulationPanelHeight + 6;
+  const simulationControlHeight = mobile ? (compact ? 30 : 34) : 40;
+  const weatherY = simulationControlY + simulationControlHeight + 6;
+  const weatherHeight = mobile ? (compact ? 30 : 34) : 40;
+  const returnHeight = mobile ? (compact ? 34 : 42) : 50;
+  const returnY = safeHeight - returnHeight - 14;
 
   const changeVolume = (delta: number) => {
     onChangeGameVolume(Math.max(0, Math.min(100, volume + delta)));
@@ -60,7 +76,7 @@ export default function PanemSystemAdministration({
         x={margin}
         y={cardY}
         width={innerWidth}
-        height={mobile ? 72 : 90}
+        height={statusHeight}
         title="ÉTAT DE LA STATION"
         detail={
           "MODE · " + gameMode.toUpperCase() +
@@ -73,18 +89,18 @@ export default function PanemSystemAdministration({
 
       <PanemOsPanel
         x={margin}
-        y={148}
+        y={audioPanelY}
         width={innerWidth}
-        height={64}
+        height={audioPanelHeight}
         title="CIRCUIT AUDIO"
         detail={"SON " + (gameSoundEnabled ? "ACTIVÉ" : "COUPÉ") + " · VOLUME " + volume + "% · COMMANDES PHYSIQUES CONSERVÉES"}
         tone="dark"
       />
       <PanemCommandTile
         x={margin}
-        y={220}
+        y={audioControlY}
         width={halfWidth}
-        height={38}
+        height={audioControlHeight}
         code="AUDIO"
         title={gameSoundEnabled ? "COUPER LE SON" : "ACTIVER LE SON"}
         detail=""
@@ -93,20 +109,20 @@ export default function PanemSystemAdministration({
       />
       <PanemCommandTile
         x={margin + halfWidth + gap}
-        y={mobile ? 242 : 300}
+        y={audioControlY}
         width={halfWidth}
-        height={mobile ? 44 : 52}
+        height={audioControlHeight}
         code="NIVEAU"
-        title="VOLUME · " + volume + "%"
+        title={"VOLUME · " + volume + "%"}
         detail=""
         tone="paper"
         onPress={() => changeVolume(volume < 50 ? 10 : -10)}
       />
       <PanemCommandTile
         x={margin}
-        y={264}
+        y={volumeControlY}
         width={halfWidth}
-        height={32}
+        height={volumeControlHeight}
         code="—"
         title="DIMINUER DE 5%"
         detail=""
@@ -115,9 +131,9 @@ export default function PanemSystemAdministration({
       />
       <PanemCommandTile
         x={margin + halfWidth + gap}
-        y={mobile ? 294 : 360}
+        y={volumeControlY}
         width={halfWidth}
-        height={mobile ? 38 : 46}
+        height={volumeControlHeight}
         code="+"
         title="AUGMENTER DE 5%"
         detail=""
@@ -127,9 +143,9 @@ export default function PanemSystemAdministration({
 
       <PanemOsPanel
         x={margin}
-        y={304}
+        y={simulationPanelY}
         width={innerWidth}
-        height={68}
+        height={simulationPanelHeight}
         title="PARAMÈTRES DE LA SIMULATION"
         detail={
           "PROGRESSION AUTOMATIQUE · " + (automatic ? "ACTIVÉE" : "DÉSACTIVÉE") +
@@ -139,9 +155,9 @@ export default function PanemSystemAdministration({
       />
       <PanemCommandTile
         x={margin}
-        y={380}
+        y={simulationControlY}
         width={halfWidth}
-        height={38}
+        height={simulationControlHeight}
         code="PROGRESSION"
         title={automatic ? "AUTOMATIQUE · ON" : "AUTOMATIQUE · OFF"}
         detail=""
@@ -150,9 +166,9 @@ export default function PanemSystemAdministration({
       />
       <PanemCommandTile
         x={margin + halfWidth + gap}
-        y={mobile ? 424 : 520}
+        y={simulationControlY}
         width={halfWidth}
-        height={42}
+        height={simulationControlHeight}
         code="INTERVALLE"
         title={interval + " SECONDES"}
         detail={intervalIndex < 0 ? "Valeur personnalisée" : "Cycle de " + INTERVALS.length + " valeurs"}
@@ -161,9 +177,9 @@ export default function PanemSystemAdministration({
       />
       <PanemCommandTile
         x={margin}
-        y={422}
+        y={weatherY}
         width={innerWidth}
-        height={38}
+        height={weatherHeight}
         code="ENVIRONNEMENT"
         title={weather ? "MÉTÉO ACTIVE" : "MÉTÉO DÉSACTIVÉE"}
         detail=""
@@ -173,9 +189,9 @@ export default function PanemSystemAdministration({
 
       <PanemCommandTile
         x={margin}
-        y={safeHeight - 56}
+        y={returnY}
         width={innerWidth}
-        height={mobile ? 42 : 50}
+        height={returnHeight}
         code="PANEM OS"
         title="RETOUR AU CENTRE DE COMMANDEMENT"
         detail=""
