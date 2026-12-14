@@ -422,6 +422,46 @@
   overflow: hidden;
 }
 
+/* Les applications intégrées reprennent la finition institutionnelle du shell. */
+.root :global(.os-terminal),
+.root :global(.os-explorer),
+.root :global(.os-media),
+.root :global(.os-archives),
+.root :global(.os-game-app) {
+  border-color: rgba(201, 173, 115, 0.48) !important;
+  box-shadow: none !important;
+}
+
+.root :global(.os-terminal-screen) {
+  background: linear-gradient(145deg, rgba(20, 31, 48, 0.98), rgba(6, 12, 22, 0.99));
+}
+
+.root :global(.os-terminal-input),
+.root :global(.os-explorer-toolbar),
+.root :global(.os-archives-header),
+.root :global(.os-media-header),
+.root :global(.os-game-header) {
+  border-color: rgba(201, 173, 115, 0.52) !important;
+  background: linear-gradient(100deg, rgba(201, 173, 115, 0.13), rgba(17, 29, 45, 0.72)) !important;
+}
+
+.root :global(.os-explorer-sidebar),
+.root :global(.os-archives-tabs),
+.root :global(.os-media-list) {
+  border-color: rgba(201, 173, 115, 0.35) !important;
+}
+
+.root :global(.os-media-audio),
+.root :global(.os-media-video),
+.root :global(.os-media-controls) {
+  border-radius: 0 !important;
+}
+
+.root :global(.os-media-controls),
+.root :global(.os-explorer-preview) {
+  border-color: rgba(201, 173, 115, 0.48) !important;
+}
+
 .root :global(.os-taskbar) {
   z-index: 1000;
   border-top: 1px solid rgba(201, 173, 115, 0.72) !important;

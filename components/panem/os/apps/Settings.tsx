@@ -26,7 +26,10 @@ export function Settings({ bridge, window, onClose }: SettingsProps) {
   const t3 = palette.text & 255;
   const textColor = `rgb(${t},${t2},${t3})`;
   const greenColor = `rgb(${g},${gr2},${gr3})`;
-  const borderColor = `rgba(${g},${gr2},${gr3},0.35)`;
+  const b = (palette.border >> 16) & 255;
+  const b2 = (palette.border >> 8) & 255;
+  const b3 = palette.border & 255;
+  const borderColor = `rgba(${b},${b2},${b3},0.45)`;
 
   const themes: Array<{ id: string; label: string }> = [
     { id: "capitol", label: "CAPITOLE · IVOIRE & OR" },
