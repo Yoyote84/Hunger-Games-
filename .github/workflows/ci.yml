@@ -16,14 +16,24 @@ jobs:
     steps:
       - name: Recuperer le depot
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Vérifier le périmètre strict de la PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check-change-scope.mjs
       - name: Installer les dependances
         run: npm install
       - name: Verifier TypeScript
         run: npm run typecheck
+      - name: Tester le contrôle du périmètre de modification
+        run: npm run test:scope
       - name: Vérifier les interfaces de l’ordinateur Panem
         run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
