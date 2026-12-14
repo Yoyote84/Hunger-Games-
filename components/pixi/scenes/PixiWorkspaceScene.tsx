@@ -35,10 +35,14 @@ import PanemArenaAtlas from "@/components/panem/os/PanemArenaAtlas";
 import PanemSponsorOffice from "@/components/panem/os/PanemSponsorOffice";
 import PanemArchiveOffice from "@/components/panem/os/PanemArchiveOffice";
 import PanemCreativeWorkshop from "@/components/panem/os/PanemCreativeWorkshop";
+import PanemDistrictAtlas from "@/components/panem/os/PanemDistrictAtlas";
+import PanemMemorialOffice from "@/components/panem/os/PanemMemorialOffice";
+import PanemRulesLibrary from "@/components/panem/os/PanemRulesLibrary";
+import PanemSystemAdministration from "@/components/panem/os/PanemSystemAdministration";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, sponsorOffice, onNavigate, onBack, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, sponsorOffice, gameSoundEnabled, gameVolume, onToggleGameSound, onChangeGameVolume, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
   onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -320,6 +324,60 @@ export default function PixiWorkspaceScene({
         onEditTribute={onEditTribute}
         onSwitchMode={onSwitchMode}
         recordsOnly={activeTab === "creative-records"}
+      />
+    );
+  }
+
+  if (activeTab === "rules") {
+    return (
+      <PanemRulesLibrary
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "district-guide") {
+    return (
+      <PanemDistrictAtlas
+        width={viewport.width}
+        height={viewport.height}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={onSelectDistrict}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "memorial") {
+    return (
+      <PanemMemorialOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "settings") {
+    return (
+      <PanemSystemAdministration
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        gameSoundEnabled={gameSoundEnabled}
+        gameVolume={gameVolume}
+        onToggleGameSound={onToggleGameSound}
+        onChangeGameVolume={onChangeGameVolume}
+        onToggleAutomatic={onToggleAutomatic}
+        onCycleEventInterval={onCycleEventInterval}
+        onToggleWeather={onToggleWeather}
+        onNavigate={onNavigate}
       />
     );
   }
