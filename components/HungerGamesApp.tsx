@@ -10,17 +10,17 @@ import usePanemNavigation, { type PanemTab } from "@/components/navigation/usePa
 import useTributeEditor from "@/components/tributes/useTributeEditor";
 import usePanemComputer from "@/components/panem/usePanemComputer";
 import useArenaCountdown, { type ArenaCountdownLaunchTarget } from "@/components/panem/useArenaCountdown";
+import useArenaPreparation, { type PreparedLocalArenaLaunch } from "@/components/panem/useArenaPreparation";
 import { readRetiredPersonalTributeIds, RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY } from "@/lib/persistence/personal-tribute-storage";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
 import { generateTributeBiography } from "@/lib/tribute-biography";
-import { generateCreativeRoster, generateQuickSoloRoster } from "@/lib/tribute-roster";
 import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -54,18 +54,8 @@ import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE
 import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/multiplayer/MultiplayerPanel";
 import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
-import type { SponsorPresentationState } from "@/lib/model";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation } from "@/lib/computer-power";
 
-type LocalArenaLaunchTarget = Extract<ArenaCountdownLaunchTarget, { kind: "solo" | "creative" }>;
-
-interface PreparedLocalArenaLaunch {
-  target: LocalArenaLaunchTarget;
-  participants: Tribute[];
-  sponsorPresentation: SponsorPresentationState | null;
-  mentorDistrict?: number | null;
-  mentorTributeId?: string | null;
-}
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -89,17 +79,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   });
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [arenaPreflightOpen, setArenaPreflightOpen] = useState(false);
-  const [localArenaPreparation, setLocalArenaPreparationState] = useState<PreparedLocalArenaLaunch | null>(null);
-  const localArenaPreparationRef = useRef<PreparedLocalArenaLaunch | null>(null);
   const [arenaGameEntryFade, setArenaGameEntryFade] = useState(false);
 
-  function setPreparedLocalArenaLaunch(prepared: PreparedLocalArenaLaunch | null) {
-    localArenaPreparationRef.current = prepared;
-    setLocalArenaPreparationState(prepared);
-  }
-
   function clearLocalArenaPreparation() {
-    setPreparedLocalArenaLaunch(null);
+    clearArenaPreparation();
     clearArenaCountdownSelection();
   }
 
@@ -107,7 +90,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
   function stopArenaCountdown() {
     stopArenaCountdownAudio();
-    setPreparedLocalArenaLaunch(null);
+    clearArenaPreparation();
   }
 
   const {
@@ -246,6 +229,17 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     onCountdownFinished: finishArenaCountdown,
     onNotice: setNotice
   });
+  const {
+    prepared: localArenaPreparation,
+    preparedRef: localArenaPreparationRef,
+    clear: clearArenaPreparation,
+    prepareSolo: prepareSoloArenaRoster,
+    prepareCreative: prepareCreativeArenaRoster,
+    updateMentorDistrict: updatePreparedMentorDistrict,
+    updateMentorTribute: updatePreparedMentorTribute,
+    prepareCreativeSponsorPresentation: prepareCreativeArenaSponsorPresentation,
+    changeCreativeMentorSelection: clearCreativeArenaSponsorPresentation
+  } = useArenaPreparation({ onNotice: setNotice });
   const {
     ready,
     appearanceReady,
@@ -748,99 +742,31 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   }
 
   function startArenaCountdown(generatedTributes: 23 | 47) {
-    try {
-      const player = game.tributes[0];
-      if (!player?.name.trim()) throw new Error("Crée d’abord ton personnage dans un district avant de lancer les Jeux.");
-      const participants = generateQuickSoloRoster(player, generatedTributes);
-      const sponsorPresentation = createSponsorPresentation(participants);
-      setPreparedLocalArenaLaunch({
-        target: { kind: "solo", generatedTributes },
-        participants,
-        sponsorPresentation
-      });
-      setQuickGeneratedCount(generatedTributes);
-      setArenaGameEntryFade(false);
-      setNotice("La présentation aux sponsors est prête. Le chrono ne commencera qu’après ta validation.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
-    }
+    if (!prepareSoloArenaRoster(game.tributes[0], generatedTributes)) return;
+    setQuickGeneratedCount(generatedTributes);
+    setArenaGameEntryFade(false);
   }
 
   function startCreativeArenaCountdown(totalLimit: 24 | 48 | null) {
-    try {
-      if (game.creativeSimulation?.status === "running") {
-        throw new Error("Une partie Créative est déjà en cours. Reprends le direct existant.");
-      }
-      const createdParticipants = getSelectedCreativeTributes(game.creativeTributes);
-      if (createdParticipants.length < 2) throw new Error("Sélectionne au moins deux personnages créés dans le registre Créatif.");
-      if (createdParticipants.length > 48 || (totalLimit !== null && createdParticipants.length > totalLimit)) {
-        throw new Error("Le format choisi est trop petit pour les personnages créés retenus.");
-      }
-      if (new Set(createdParticipants.map((tribute) => tribute.id)).size !== createdParticipants.length) {
-        throw new Error("Chaque personnage doit avoir une identité unique.");
-      }
-      const generatedCount = totalLimit === null ? 0 : totalLimit - createdParticipants.length;
-      const participants = generateCreativeRoster(game.creativeTributes, generatedCount);
-      const expectedTotal = totalLimit ?? createdParticipants.length;
-      if (participants.length !== expectedTotal || participants.length > 48) {
-        throw new Error("Le total de participants ne respecte pas le format choisi.");
-      }
-      setPreparedLocalArenaLaunch({
-        target: { kind: "creative", totalLimit },
-        participants,
-        sponsorPresentation: null,
-        mentorDistrict: null,
-        mentorTributeId: null
-      });
-      setArenaGameEntryFade(false);
-      setNotice("Choisis d’abord ton district mentor, puis le tribut que tu souhaites accompagner auprès des sponsors.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de préparer le roster Créatif.");
-    }
+    if (!prepareCreativeArenaRoster(game.creativeTributes, game.creativeSimulation?.status === "running", totalLimit)) return;
+    setArenaGameEntryFade(false);
   }
 
   function updateCreativeMentorDistrict(district: number) {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation) return;
-    if (!prepared.participants.some((tribute) => tribute.district === district)) return;
-    setPreparedLocalArenaLaunch({ ...prepared, mentorDistrict: district, mentorTributeId: null });
+    updatePreparedMentorDistrict(district);
   }
 
   function updateCreativeMentorTribute(tributeId: string) {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation || prepared.mentorDistrict === null || prepared.mentorDistrict === undefined) return;
-    if (!prepared.participants.some((tribute) => tribute.id === tributeId && tribute.district === prepared.mentorDistrict)) return;
-    setPreparedLocalArenaLaunch({ ...prepared, mentorTributeId: tributeId });
+    updatePreparedMentorTribute(tributeId);
   }
 
   function prepareCreativeSponsorPresentation() {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative" || prepared.sponsorPresentation) return;
-    if (prepared.mentorDistrict === null || prepared.mentorDistrict === undefined || !prepared.mentorTributeId) {
-      setNotice("Choisis un district puis un tribut de ce district avant la présentation aux sponsors.");
-      return;
-    }
-    const selectedMentorTribute = prepared.participants.find((tribute) =>
-      tribute.id === prepared.mentorTributeId && tribute.district === prepared.mentorDistrict
-    );
-    if (!selectedMentorTribute) {
-      setNotice("Le tribut choisi ne fait pas partie du district mentor sélectionné.");
-      return;
-    }
-    try {
-      const sponsorPresentation = createSponsorPresentation(prepared.participants);
-      setPreparedLocalArenaLaunch({ ...prepared, sponsorPresentation });
-      setSelectedSponsorRecipientId(selectedMentorTribute.id);
-      setNotice("District " + prepared.mentorDistrict + " confirmé. " + selectedMentorTribute.name + " est ton tribut à accompagner auprès des sponsors.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de préparer la présentation aux sponsors.");
-    }
+    const selectedTributeId = prepareCreativeArenaSponsorPresentation();
+    if (selectedTributeId) setSelectedSponsorRecipientId(selectedTributeId);
   }
 
   function changeCreativeMentorSelection() {
-    const prepared = localArenaPreparationRef.current;
-    if (!prepared || prepared.target.kind !== "creative") return;
-    setPreparedLocalArenaLaunch({ ...prepared, sponsorPresentation: null });
+    clearCreativeArenaSponsorPresentation();
   }
 
   function startMultiplayerArenaCountdown() {
@@ -912,7 +838,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       setCreativeAutoPaused(false);
       resetArenaCountdownAfterLaunch();
       setArenaPreflightOpen(false);
-      setPreparedLocalArenaLaunch(null);
+      clearArenaPreparation();
       if (target.kind === "solo") {
         navigateTo("simulation");
         setNotice("Les Jeux commencent avec " + participants.length + " tributs. Les dons annoncés sont intégrés aux portefeuilles de leurs districts.");
