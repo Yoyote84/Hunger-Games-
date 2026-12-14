@@ -25,7 +25,7 @@ export function OsGameWorkspace({ bridge }: OsGameWorkspaceProps) {
       <main
         className="os-game-container os-game-native"
         data-os-native-module="game"
-        aria-label="Espace de jeu de PANEM OS"
+        aria-label="Poste central d’administration des Hunger Games"
         role="status"
         style={{
           display: "grid",
@@ -51,7 +51,7 @@ export function OsGameWorkspace({ bridge }: OsGameWorkspaceProps) {
     <main
       className="os-game-container os-game-native"
       data-os-native-module="game"
-      aria-label="Espace de jeu natif de PANEM OS"
+      aria-label="Poste central des Jeux · PANEM OS"
       style={{
         position: "relative",
         display: "flex",
