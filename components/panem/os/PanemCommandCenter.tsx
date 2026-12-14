@@ -8,7 +8,7 @@ import {
   type WorkspaceTab
 } from "@/components/pixi/scenes/PixiWorkspaceShared";
 
-type PanemCommandCenterProps = WorkspaceProps & {
+type PanemCommandCenterProps = Pick<WorkspaceProps, "game" | "gameMode" | "onNavigate" | "onOpenProgram"> & {
   width: number;
   height: number;
 };
@@ -142,7 +142,7 @@ function HubPanel({
 }
 
 export default function PanemCommandCenter({
-  width, height, game, gameMode, onNavigate, onOpenProgram, onSwitchMode
+  width, height, game, gameMode, onNavigate, onOpenProgram
 }: PanemCommandCenterProps) {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
