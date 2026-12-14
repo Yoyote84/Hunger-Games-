@@ -129,8 +129,8 @@ test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ou
   assert.ok(navigation.includes('"mentor"') && navigation.includes('"creative-simulation"'));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "tributes")') && pixiWorkspaceScene.includes("<PanemDistrictAdministration"));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "districts")') && pixiWorkspaceScene.includes("<PanemTributeRegistry"));
-  assert.match(editionOffice, /onSwitchMode\("solo"\)/);
-  assert.match(editionOffice, /onSwitchMode\("multijoueur"\)/);
+  assert.match(editionOffice, /onSwitchMode\("solo", "tributes"\)/);
+  assert.match(editionOffice, /onSwitchMode\("multijoueur", "multiplayer"\)/);
   assert.match(editionOffice, /onSwitchMode\("solo", "creative"\)/);
   assert.match(districtAdministration, /onCreateTribute\(district\)/);
   assert.match(tributeRegistry, /onEditTribute\(tribute\)/);
