@@ -53,9 +53,9 @@ const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene].join("\n");
 
 includes(layout, [
   '"./globals.css"',
-  '"./interfaces/panem-hardware.css"',
-  '"./interfaces/panem-peripheral-ui.css"',
-  '"./interfaces/pixi-game-overlays.css"',
+  '"./styles/panem/hardware.css"',
+  '"./styles/panem/peripherals.css"',
+  '"./styles/pixi/game-overlays.css"',
   "\"./interfaces/panem-dossier-editor.css\""
 ], "Chargement de l'architecture graphique");
 
@@ -78,7 +78,7 @@ excludes(layout, [
   "game-interface-redesign.css"
 ], "Import de feuilles d'interface historiques");
 
-if (existsSync("app/interfaces/capitol-game-ui.css")) {
+if (existsSync("app/styles/capitol-game-ui.css")) {
   errors.push("L'ancienne feuille générale capitol-game-ui.css doit être supprimée.");
 }
 
