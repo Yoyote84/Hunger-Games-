@@ -30,7 +30,7 @@ export default function PanemArchiveOffice({
   const visible = archives.slice(safePage * pageSize, safePage * pageSize + pageSize);
   const margin = mobile ? 12 : 24;
   const innerWidth = safeWidth - margin * 2;
-  const selectedDetail = selectedSimulation
+  const selectedDetail = selected && selectedSimulation
     ? [
         "CLÔTURE · " + new Date(selected.archivedAt).toLocaleString("fr-FR"),
         "ORIGINE · " + selectedSimulation.origin.toUpperCase(),
