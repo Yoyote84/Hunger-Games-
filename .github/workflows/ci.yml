@@ -36,6 +36,8 @@ jobs:
         run: npm run test:scope
       - name: Tester l'isolation des commandes de la station Panem
         run: npm run test:panem-computer
+      - name: Tester l'isolation du compte à rebours des arènes
+        run: npm run test:arena-countdown
       - name: Vérifier les interfaces de l’ordinateur Panem
         run: node scripts/check-interface-design.mjs
       - name: Tester le moteur narratif
