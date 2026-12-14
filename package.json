@@ -15,7 +15,7 @@
     "test:offline-progress": "node --experimental-strip-types --test tests/simulation/offline-simulation.test.mjs",
     "test:advanced": "node --experimental-strip-types --test tests/simulation/advanced-simulation.test.mjs",
     "test:scope": "node --test tests/architecture/change-scope.test.mjs",
-    "test:panem-computer": "node --test tests/panem/panem-computer-contract.test.mjs",
+    "test:panem-computer": "node --experimental-strip-types --test tests/panem/panem-computer-contract.test.mjs",
     "test:arena-countdown": "node --test tests/arenas/arena-countdown-contract.test.mjs",
     "test:arena-preparation": "node --test tests/arenas/arena-preparation-contract.test.mjs",
     "test:pixi-workspace": "node --test tests/pixi/pixi-workspace-contract.test.mjs",

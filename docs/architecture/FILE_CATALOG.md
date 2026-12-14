@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été généré à partir de l'arbre Git `9b3658f49654`. Il énumère individuellement les **219 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire a été généré à partir de l'arbre Git `296bd3044ebd`. Il énumère individuellement les **220 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
@@ -56,7 +56,8 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/pixi/scenes/PixiWorkspaceShared.tsx` | Types, palette, libellés, dimensions et composants graphiques partagés. |
 | `components/platform/mobile/Game.tsx` | Composition de l'écran du jeu pour mobile et Android. |
 | `components/platform/mobile/mobile.module.css` | Styles propres à l'écran mobile et à l'ergonomie tactile. |
-| `components/platform/pc/Game.tsx` | Composition de l'écran du jeu pour ordinateur PC. |
+| `components/platform/pc/Game.tsx` | Composition de l'écran PC et mise à l'échelle uniforme du châssis complet selon la fenêtre. |
+| `components/platform/pc/pc-layout.ts` | Dimensions de référence 1600 × 900 et calcul d'un facteur unique pour adapter tout le PC sans déformer ses composants. |
 | `components/platform/pc/pc.module.css` | Styles propres à l'expérience PC et à la vitre CRT 4:3. |
 | `components/simulation/useGameProgression.ts` | Hook des horloges et de la progression automatique Solo/créative. |
 | `components/tributes/TributePortraitCropper.tsx` | Outil de cadrage et recadrage des portraits. |
