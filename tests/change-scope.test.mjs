@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isAllowedPath } from "../scripts/check-change-scope.mjs";
+import { isAllowedPath } from "../scripts/change-scope-utils.mjs";
 
 test("autorise un fichier précisément listé", () => {
   assert.equal(isAllowedPath("components/panem/ArenaBroadcast.tsx", [
@@ -36,4 +36,9 @@ test("refuse les motifs qui sortent du dépôt", () => {
   assert.equal(isAllowedPath("../autre-projet/file.ts", [
     "../autre-projet/**"
   ]), false);
+});
+
+test("refuse une autorisation globale qui ouvrirait tout le dépôt", () => {
+  assert.equal(isAllowedPath("components/panem/ArenaBroadcast.tsx", ["**"]), false);
+  assert.equal(isAllowedPath("components/panem/ArenaBroadcast.tsx", ["**/*"]), false);
 });
