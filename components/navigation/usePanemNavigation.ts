@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 
 export type PanemTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide"
-  | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative"
+  | "foundation" | "districts" | "tributes" | "simulation" | "mentor" | "multiplayer" | "creative"
   | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 
 interface UsePanemNavigationOptions {
@@ -87,7 +87,7 @@ export default function usePanemNavigation({
       const nextIndex = typeof event.state?.panemIndex === "number" && Number.isInteger(event.state.panemIndex)
         ? Math.max(0, event.state.panemIndex)
         : 0;
-      const validTabs: PanemTab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
+      const validTabs: PanemTab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "mentor", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
       const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as PanemTab : "home";
       if (simulationNavigationLockedRef.current && (
         (activeTabRef.current === "simulation" && nextTab !== "simulation") ||
