@@ -175,7 +175,7 @@ export default function PanemCommandCenter({
             ? "DOSSIERS PRÉSERVÉS\nLA STATION EST PRÊTE POUR UNE NOUVELLE ÉDITION"
             : "STATION OPÉRATIONNELLE\nAUCUNE ÉDITION ACTIVE · TOUS LES REGISTRES SONT DISPONIBLES"}
       />
-      <CommandTile
+      <PanemCommandTile
         x={margin + 13}
         y={heroY + 150}
         width={heroWidth - 26}
@@ -186,7 +186,7 @@ export default function PanemCommandCenter({
         tone="burgundy"
         onPress={primaryAction}
       />
-      <HubPanel
+      <PanemOsPanel
         x={margin + heroWidth + 12}
         y={heroY}
         width={sideWidth}
@@ -211,7 +211,7 @@ export default function PanemCommandCenter({
         const column = index % 4;
         const row = Math.floor(index / 4);
         return (
-          <CommandTile
+          <PanemCommandTile
             key={item.code}
             x={margin + column * (tileWidth + tileGap)}
             y={tileY + row * (tileHeight + tileGap)}
