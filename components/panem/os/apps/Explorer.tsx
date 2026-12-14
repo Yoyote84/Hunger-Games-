@@ -70,7 +70,7 @@ export function Explorer({ bridge, window, onClose }: ExplorerProps) {
   const handleDelete = useCallback(() => {
     if (!selectedId) return;
     if (!selected) return;
-    if (!window.confirm(`Supprimer "${selected.name}" ?`)) return;
+    if (typeof globalThis.confirm === "function" && !globalThis.confirm(`Supprimer "${selected.name}" ?`)) return;
     actions.deleteFile(selectedId);
     setSelectedId(null);
     actions.notify("EXPLORATEUR", "Fichier supprimé.", "explorer");
