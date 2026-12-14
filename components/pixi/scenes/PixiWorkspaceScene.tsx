@@ -30,6 +30,7 @@ import PanemEditionOffice from "@/components/panem/os/PanemEditionOffice";
 import PanemDistrictAdministration from "@/components/panem/os/PanemDistrictAdministration";
 import PanemTributeRegistry from "@/components/panem/os/PanemTributeRegistry";
 import PanemMentorDesk from "@/components/panem/os/PanemMentorDesk";
+import PanemArenaControlRoom from "@/components/panem/os/PanemArenaControlRoom";
 import PanemArenaAtlas from "@/components/panem/os/PanemArenaAtlas";
 import PanemSponsorOffice from "@/components/panem/os/PanemSponsorOffice";
 import PanemArchiveOffice from "@/components/panem/os/PanemArchiveOffice";
@@ -225,6 +226,29 @@ export default function PixiWorkspaceScene({
 
   if (activeTab === "simulation" || activeTab === "creative-simulation") {
     return (
+      <PanemArenaControlRoom
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        mentorDistrict={mentorDistrict}
+        notice={notice}
+        paused={paused}
+        canControlSimulation={canControlSimulation}
+        onNavigate={onNavigate}
+        onOpenArena={onOpenArena}
+        onAdvance={onAdvance}
+        onTogglePause={onTogglePause}
+        onToggleAutomatic={onToggleAutomatic}
+        onCycleEventInterval={onCycleEventInterval}
+        onToggleWeather={onToggleWeather}
+        creative={activeTab === "creative-simulation"}
+      />
+    );
+  }
+
+  if (activeTab === "mentor") {
+    return (
       <PanemMentorDesk
         width={viewport.width}
         height={viewport.height}
@@ -244,7 +268,7 @@ export default function PixiWorkspaceScene({
         onCycleEventInterval={onCycleEventInterval}
         onToggleWeather={onToggleWeather}
         onOpenArena={onOpenArena}
-        creative={activeTab === "creative-simulation"}
+        creative={Boolean(game.creativeSimulation?.status === "running" && game.simulation?.status !== "running")}
       />
     );
   }
@@ -271,6 +295,7 @@ export default function PixiWorkspaceScene({
         selectedDistrict={selectedDistrict}
         mentorDistrict={mentorDistrict}
         sponsorOffice={sponsorOffice}
+        creative={Boolean(game.creativeSimulation?.status === "running" && game.simulation?.status !== "running")}
         onNavigate={onNavigate}
       />
     );
