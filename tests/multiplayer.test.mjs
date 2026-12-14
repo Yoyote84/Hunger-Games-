@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
-const client = await read("../components/MultiplayerPanel.tsx");
+const client = await read("../components/multiplayer/MultiplayerPanel.tsx");
 const monitor = await read("../components/panem/PanemGameMonitor.tsx");
 const page = await read("../components/HungerGamesApp.tsx");
 const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
@@ -11,8 +11,8 @@ const privileged = await read("../supabase/migrations/20261209012307_move_privil
 const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
 const sponsorship = await read("../supabase/migrations/20261211053715_multiplayer_shared_district_sponsorship.sql");
 const model = await read("../lib/model.ts");
-const sponsorLogic = await read("../lib/sponsorship.ts");
-const narrative = await read("../lib/narrative.ts");
+const sponsorLogic = await read("../lib/simulation/sponsorship.ts");
+const narrative = await read("../lib/simulation/narrative.ts");
 const chatMigration = await read("../supabase/migrations/20261211143948_multiplayer_human_chat.sql");
 const strategyMigration = await read("../supabase/migrations/20261212010255_panem_mentor_strategy_control.sql");
 const commandModules = await read("../components/panem/PanemCommandModules.tsx");
