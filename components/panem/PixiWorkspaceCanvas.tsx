@@ -11,6 +11,7 @@ import { loadYoga } from "yoga-layout/load";
 import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 import PixiWorkspaceScene from "./pixi/PixiWorkspaceScene";
+import { palette, type Props } from "./pixi/PixiWorkspaceShared";
 
 extend({ Container, Graphics, LayoutContainer, Sprite, Text });
 
