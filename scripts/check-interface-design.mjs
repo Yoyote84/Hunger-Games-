@@ -41,6 +41,7 @@ const intro = read("components/intro/IntroOverlay.tsx");
 const gamepad = read("components/input/useGamepadNavigation.ts");
 const audio = read("components/audio/usePanemAudio.ts");
 const persistence = read("components/persistence/useGamePersistence.ts");
+const navigation = read("components/navigation/usePanemNavigation.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -158,6 +159,9 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
+  'import usePanemNavigation from "@/components/navigation/usePanemNavigation";',
+  "usePanemNavigation({",
+  "resetNavigationToHome()",
   'import useGamePersistence from "@/components/persistence/useGamePersistence";',
   "useGamePersistence({",
   "setSoloTributesForMultiplayer,",
@@ -423,6 +427,16 @@ includes(overlays, [
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+includes(navigation, [
+  'window.addEventListener("popstate", handleBrowserBack)',
+  "window.history.back()",
+  "simulationNavigationLockedRef.current",
+  "navigationHistoryRef.current",
+  "navigationPathRef.current",
+  "resetNavigationToHome()",
+  "creative-simulation"
+], "Navigation Panem isolée avec protections de simulation");
 
 includes(persistence, [
   "catchUpSoloSimulationAfterShutdown",
