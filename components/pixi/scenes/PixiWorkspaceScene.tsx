@@ -115,7 +115,7 @@ export default function PixiWorkspaceScene({
     ...(mentorItemCanEquip ? [{ action: mentorItemIsEquipped ? "unequip" as const : "equip" as const, label: mentorItemIsEquipped ? "RETIRER" : "ÉQUIPER" }] : [])
   ];
   const mentorItemCanBeCommanded = canControlMentorInventory && simulation?.status === "running" && selectedMentorRecord?.state.alive === true;
-  const currentTitle = labels[activeTab] ?? "L'Expiation";
+  const currentTitle = labels[activeTab] ?? "PANEM OS";
   const districtInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
   const selectedBiome = BIOME_LIBRARY[arenaGuideIndex % BIOME_LIBRARY.length];
   const selectedSponsorGift = SPONSOR_GIFTS[sponsorGuideIndex % SPONSOR_GIFTS.length];
@@ -267,91 +267,14 @@ export default function PixiWorkspaceScene({
         />
 
         {activeTab === "home" ? (
-          <>
-            <pixiText
-              text="BUREAU PERSONNEL"
-              x={42}
-              y={102}
-              style={{ fontFamily: "Georgia", fontSize: 35, fontWeight: "bold", fill: palette.ink }}
-            />
-            <pixiText
-              text="Vos applications, vos dossiers et vos archives."
-              x={44}
-              y={145}
-              style={{ fontFamily: "Georgia", fontSize: 18, fill: palette.mutedInk }}
-            />
-            <pixiText
-              text="PROGRAMMES INSTALLÉS"
-              x={44}
-              y={177}
-              style={{ fontFamily: "Courier New", fontSize: 11, fontWeight: "bold", fill: palette.burgundy, letterSpacing: 1.2 }}
-            />
-            <CanvasButton
-              x={42} y={198} width={158} height={72}
-              label="CENTRE DE COMMANDEMENT" detail="Modules natifs des Jeux"
-              variant="burgundy" onPress={onOpenProgram}
-            />
-            <CanvasButton
-              x={211} y={198} width={158} height={72}
-              label="FICHES" detail={game.tributes.length + game.unassignedTributes.length + " dossier(s)"}
-              variant="paper" onPress={() => onNavigate("districts")}
-            />
-            <CanvasButton
-              x={380} y={198} width={158} height={72}
-              label="DISTRICTS" detail="Registre des 12 districts"
-              variant="olive" onPress={() => onNavigate("tributes")}
-            />
-            <CanvasButton
-              x={42} y={283} width={158} height={72}
-              label="ENCYCLOPÉDIE" detail="Histoire de Panem"
-              variant="paper" onPress={() => onNavigate("district-guide")}
-            />
-            <CanvasButton
-              x={211} y={283} width={158} height={72}
-              label="ATLAS DES ARÈNES" detail="Biomes et dangers"
-              variant="olive" onPress={() => onNavigate("arena-guide")}
-            />
-            <CanvasButton
-              x={380} y={283} width={158} height={72}
-              label="RÉSEAU" detail="Salle des mentors"
-              variant="burgundy" onPress={() => onNavigate("multiplayer")}
-            />
-            <CanvasButton
-              x={42} y={368} width={158} height={72}
-              label="ARCHIVES" detail={(game.completedEditions?.length ?? 0) + " édition(s)"}
-              variant="paper" onPress={() => onNavigate("foundation")}
-            />
-            <CanvasButton
-              x={211} y={368} width={158} height={72}
-              label="COMMÉMORATION" detail={game.memorial.length + " histoire(s)"}
-              variant="paper" onPress={() => onNavigate("memorial")}
-            />
-            <CanvasButton
-              x={380} y={368} width={158} height={72}
-              label="PRÉFÉRENCES" detail="Système et sauvegardes"
-              variant="olive" onPress={() => onNavigate("settings")}
-            />
-
-            <Panel
-              x={556} y={198} width={200} height={242}
-              title="ÉTAT DU POSTE"
-              detail="PANEM PC · LOCAL"
-              tone="olive"
-              lines={[
-                "Programme : installé",
-                "Tributs : " + game.tributes.length,
-                "Réserve : " + game.unassignedTributes.length,
-                "Atelier : " + game.creativeTributes.length,
-                "Archives : " + (game.completedEditions?.length ?? 0)
-              ]}
-            />
-            <Panel
-              x={42} y={458} width={714} height={78}
-              title="ESPACE PERSONNEL"
-              detail="Les dossiers et préférences sont conservés sur cet appareil."
-              lines={["Ouvrez une application depuis le bureau. Vos éditions restent indépendantes des autres mentors."]}
-            />
-          </>
+          <PanemCommandCenter
+            width={viewport.width}
+            height={viewport.height}
+            game={game}
+            gameMode={gameMode}
+            onNavigate={onNavigate}
+            onOpenProgram={onOpenProgram}
+          />
         ) : (
           <>
             {!mobile ? (
@@ -396,7 +319,7 @@ export default function PixiWorkspaceScene({
                 g.rect(0, 7, contentWidth, 2).fill({ color: palette.brass });
               }} />
               <pixiText text={currentTitle.toUpperCase()} x={18} y={19} style={{ fontFamily: "Georgia", fontSize: 28, fontWeight: "bold", fill: palette.ink }} />
-              <pixiText text={pageDescriptions[activeTab] ?? "Programme personnel · édition Panem"} x={18} y={55} style={{ fontFamily: "Georgia", fontSize: 16, fill: palette.mutedInk }} />
+              <pixiText text={pageDescriptions[activeTab] ?? "Module natif de PANEM OS"} x={18} y={55} style={{ fontFamily: "Georgia", fontSize: 16, fill: palette.mutedInk }} />
 
               {activeTab === "dashboard" && (
                 <>
