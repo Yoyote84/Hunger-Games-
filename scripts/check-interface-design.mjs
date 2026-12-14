@@ -49,7 +49,9 @@ const arenaPreparation = read("components/panem/useArenaPreparation.ts");
 const pixiShared = read("components/pixi/scenes/PixiWorkspaceShared.tsx");
 const pixiMobile = read("components/pixi/scenes/PixiMobileWorkspaceScene.tsx");
 const pixiScene = read("components/pixi/scenes/PixiWorkspaceScene.tsx");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene].join("\n");
+const commandCenter = read("components/panem/os/PanemCommandCenter.tsx");
+const manifest = read("app/manifest.ts");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter].join("\n");
 
 includes(layout, [
   '"./globals.css"',
@@ -158,13 +160,13 @@ includes(pixiWorkspaceAll, [
   "desktopMenuOpen",
   "desktopArchiveEvents",
   "visibleDesktopMemorials",
-  "Vos applications, vos dossiers et vos archives.",
+  "Registres, modules et archives de la Station Panem.",
   "DOSSIER DE MENTORAT",
   "BLESSURES",
   "INVENTAIRE",
   "mobileMentorTribute",
   "compactViewport"
-], "Navigation PC/Android, bureau personnel et suivi des tributs");
+], "Navigation native PC/Android et suivi des tributs");
 
 includes(page, [
   'import useTributeEditor from "@/components/tributes/useTributeEditor";',
@@ -231,7 +233,7 @@ includes(page, [
   "PanemMentorExpansion",
   "SponsorHardwarePreparationRail",
   "PanemTerminalShell"
-], "Montage des extensions physiques du PC personnel");
+], "Montage des périphériques physiques de la Station Panem");
 includes(monitor, [
   "PanemGameMonitor",
   "panem-game-monitor"
@@ -300,10 +302,10 @@ includes(shell, [
   "panem-computer-controls",
   "panem-power-switch-assembly--vintage",
   "panem-power-switch-pusher--vintage",
-  "ORDINATEUR PERSONNEL",
-  "SYSTÈME LOCAL",
-  "PROPRIÉTÉ PERSONNELLE"
-], "Identité et commandes du PC personnel Panem");
+  "PANEM OS · SYSTÈME CENTRAL",
+  "STATION PANEM · ADMINISTRATION DES JEUX",
+  "Station Panem du Capitole"
+], "Identité et commandes de la Station Panem");
 
 includes(hardware, [
   ".panem-station-masthead",
