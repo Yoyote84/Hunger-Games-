@@ -75,7 +75,7 @@ export default function PanemTributeRegistry({
             height={tileHeight}
             code={"D" + String(tribute.district).padStart(2, "0") + " · " + String(safePage * pageSize + index + 1).padStart(2, "0")}
             title={tribute.name.toUpperCase()}
-            detail={tribute.age + " ANS · " + (tribute.gender === "female" ? "FÉMININ" : tribute.gender === "male" ? "MASCULIN" : "NON PRÉCISÉ")}
+            detail={tribute.age + " ANS · " + (tribute.pronouns || "PRONOMS NON RENSEIGNÉS").toUpperCase()}
             tone={index % 3 === 0 ? "paper" : "olive"}
             onPress={() => onEditTribute(tribute)}
           />
@@ -109,10 +109,10 @@ export default function PanemTributeRegistry({
         width={Math.max(120, (innerWidth - tileGap) / 2)}
         height={mobile ? 48 : 54}
         code="PAGE"
-        title={pageCount > 1 ? "PAGE " + (safePage + 1) + " / " + pageCount : records.length + " DOSSIER(S)"}
+        title={pageCount > 1 ? "PAGE PRÉCÉDENTE" : "ADMINISTRER DISTRICTS"}
         detail=""
         tone="paper"
-        onPress={() => setPage(0)}
+        onPress={() => pageCount > 1 ? setPage((current) => (current <= 0 ? pageCount - 1 : current - 1)) : onNavigate("tributes")}
       />
       <PanemCommandTile
         x={margin + (innerWidth - tileGap) / 2 + tileGap}
@@ -120,7 +120,7 @@ export default function PanemTributeRegistry({
         width={(innerWidth - tileGap) / 2}
         height={mobile ? 48 : 54}
         code={pageCount > 1 ? "SUIVANT" : "CRÉER"}
-        title={pageCount > 1 ? "PAGE SUIVANTE" : "NOUVEAU TRIBUT"}
+        title={pageCount > 1 ? "PAGE SUIVANTE · " + (safePage + 1) + "/" + pageCount : "NOUVEAU TRIBUT"}
         detail=""
         tone="burgundy"
         onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onNavigate("tributes")}
