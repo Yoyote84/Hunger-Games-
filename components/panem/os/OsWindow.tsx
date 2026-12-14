@@ -106,8 +106,14 @@ export function OsWindowComponent({
     top: win.y,
     width: win.width,
     height: win.height,
-    zIndex: win.zIndex,
-    display: win.minimized ? "none" : "block"
+    maxWidth: "calc(100% - 16px)",
+    maxHeight: "calc(100% - 46px)",
+    minWidth: 0,
+    minHeight: 0,
+    boxSizing: "border-box" as const,
+    display: win.minimized ? "none" : "flex",
+    flexDirection: "column" as const,
+    overflow: "hidden"
   };
 
   const borderCss = toCss(palette.border);

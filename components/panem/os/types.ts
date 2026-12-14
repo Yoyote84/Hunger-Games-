@@ -206,4 +206,21 @@ export interface GameBridge {
   changeGameVolume: (delta: number) => void;
   computerPoweredOn: boolean;
   onPowerToggle: () => void;
+  selectedDistrict: number;
+  paused: boolean;
+  canControlSimulation: boolean;
+  canControlMentorInventory: boolean;
+  onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
+  onOpenProgram: () => void;
+  onOpenArena: () => void;
+  onSelectDistrict: (district: number) => void;
+  onCreateTribute: (district: number) => void;
+  onAddCreativeTribute: (district: number) => void;
+  onEditTribute: (tribute: Tribute) => void;
+  onAdvance: () => void;
+  onTogglePause: () => void;
+  onResetCreative: () => void;
+  onToggleAutomatic: () => void;
+  onCycleEventInterval: () => void;
+  onToggleWeather: () => void;
 }

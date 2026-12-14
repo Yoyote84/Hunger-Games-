@@ -1,0 +1,207 @@
+/*
+ * Mise en page dédiée aux fenêtres Panem OS.
+ * Le bureau est monté dans la vitre CRT : les fenêtres et leurs contenus
+ * doivent disposer d'une hauteur calculable pour que PixiJS puisse mesurer
+ * son conteneur et créer correctement son canvas.
+ */
+
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.root :global(.os-desktop-icons) {
+  position: absolute;
+  inset: 12px 12px 42px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 64px);
+  grid-auto-rows: 82px;
+  align-content: start;
+  justify-content: start;
+  gap: 7px;
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+}
+
+.root :global(.os-window) {
+  display: flex !important;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 46px);
+  overflow: hidden;
+  border: 1px solid rgba(77, 255, 136, 0.55);
+  background: rgba(3, 6, 7, 0.98);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48), 0 0 12px rgba(77, 255, 136, 0.08);
+}
+
+.root :global(.os-window-titlebar) {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 28px;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 28px;
+  padding: 0 7px;
+  cursor: move;
+  user-select: none;
+}
+
+.root :global(.os-window-titlebar-icon) {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.root :global(.os-window-title) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 700 10px/1.2 "Courier New", monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root :global(.os-window-controls) {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.root :global(.os-window-control) {
+  display: grid;
+  width: 21px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid currentColor;
+  background: rgba(0, 0, 0, 0.28);
+  font: 700 14px/1 "Courier New", monospace;
+  cursor: pointer;
+}
+
+.root :global(.os-window-content) {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.root :global(.os-window-statusbar) {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 18px;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 18px;
+  padding: 0 8px;
+  border-top: 1px solid rgba(77, 255, 136, 0.28);
+  background: rgba(3, 6, 7, 0.92);
+  font: 8px/1 "Courier New", monospace;
+}
+
+.root :global(.os-window-status) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root :global(.os-window-resize-handle) {
+  position: absolute;
+  right: 1px;
+  bottom: 19px;
+  z-index: 4;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.root :global(.os-game-app) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.root :global(.os-game-container) {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.root :global(.os-game-container > section),
+.root :global(.os-game-container [data-interface-engine="pixijs"]) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.root :global(.os-terminal),
+.root :global(.os-explorer) {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.root :global(.os-start-menu),
+.root :global(.os-notifications) {
+  z-index: 2000;
+}
+
+.root :global(.os-desktop-icon) {
+  min-width: 0;
+  max-width: 64px;
+}
+
+@media (max-width: 560px) {
+  .root :global(.os-window) {
+    max-width: calc(100% - 8px);
+    max-height: calc(100% - 38px);
+  }
+
+  .root :global(.os-desktop-icons) {
+    inset: 6px 6px 38px;
+    grid-template-columns: repeat(auto-fill, 58px);
+    grid-auto-rows: 74px;
+    gap: 5px;
+  }
+
+  .root :global(.os-desktop-icon) {
+    width: 58px !important;
+    height: 74px !important;
+    font-size: 9px !important;
+  }
+}

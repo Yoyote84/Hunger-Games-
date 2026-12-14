@@ -8,6 +8,12 @@ const computer = readFileSync(new URL("../../components/panem/usePanemComputer.t
 const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", import.meta.url), "utf8");
 const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
+const osDesktop = readFileSync(new URL("../../components/panem/os/OsDesktop.tsx", import.meta.url), "utf8");
+const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", import.meta.url), "utf8");
+const osGame = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
+const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
+const osBridgeTypes = readFileSync(new URL("../../components/panem/os/types.ts", import.meta.url), "utf8");
+const fileCatalog = readFileSync(new URL("../../docs/architecture/FILE_CATALOG.md", import.meta.url), "utf8");
 
 test("l'orchestration principale delegue l'environnement a Panem OS", () => {
   // L'alimentation et l'intro sont deleguees au hook usePanemComputer.
@@ -39,6 +45,39 @@ test("l'extinction remet les références, médias et états de l'introduction d
   assert.match(computer, /introVideo\.current\?\.pause\(\)/);
   assert.match(computer, /audio\.pause\(\)[\s\S]*audio\.currentTime = 0/);
   assert.match(computer, /setIntroPhase\("blackout"\)/);
+});
+
+test("le nouveau style PANEM OS reste déclaré dans le catalogue du dépôt", () => {
+  assert.match(fileCatalog, /\`components\/panem\/os\/os\.module\.css\`/);
+});
+
+test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () => {
+  assert.match(osDesktop, /import styles from "\.\/os\.module\.css"/);
+  assert.match(osDesktop, /className=.*styles\.root/);
+  assert.match(osWindow, /display: win\.minimized \? "none" : "flex"/);
+  assert.match(osWindow, /flexDirection: "column"/);
+  assert.match(osWindow, /maxHeight: "calc\(100% - 46px\)"/);
+  assert.ok(osStyles.includes(".os-window-content"));
+  assert.ok(osStyles.includes(".os-game-container"));
+  assert.ok(osStyles.includes("display: flex;"));
+  assert.ok(osStyles.includes("flex: 1 1 0;"));
+  assert.ok(osStyles.includes("min-height: 0;"));
+  assert.ok(osStyles.includes("grid-template-columns: repeat(auto-fill, 64px)"));
+});
+
+test("l'application Hunger Games dans PANEM OS utilise les commandes réelles du moteur", () => {
+  assert.match(osBridgeTypes, /onAdvance: \(\) => void/);
+  assert.match(osBridgeTypes, /onCreateTribute: \(district: number\) => void/);
+  assert.match(osBridgeTypes, /onMentorInventoryAction:/);
+  assert.match(osGame, /selectedDistrict=\{bridge\.selectedDistrict\}/);
+  assert.match(osGame, /paused=\{bridge\.paused\}/);
+  assert.match(osGame, /canControlMentorInventory=\{bridge\.canControlMentorInventory\}/);
+  assert.match(osGame, /onMentorInventoryAction=\{bridge\.onMentorInventoryAction\}/);
+  assert.match(osGame, /onCreateTribute=\{bridge\.onCreateTribute\}/);
+  assert.match(osGame, /onEditTribute=\{bridge\.onEditTribute\}/);
+  assert.match(osGame, /onAdvance=\{bridge\.onAdvance\}/);
+  assert.match(osGame, /onTogglePause=\{bridge\.onTogglePause\}/);
+  assert.doesNotMatch(osGame, /on(?:MentorInventoryAction|SelectDistrict|CreateTribute|AddCreativeTribute|EditTribute|Advance|TogglePause|ResetCreative|ToggleAutomatic|CycleEventInterval|ToggleWeather)=\{\([^)]*\) => \{\}\}/);
 });
 
 test("le PC conserve un châssis 16:9 avec une échelle unique", () => {

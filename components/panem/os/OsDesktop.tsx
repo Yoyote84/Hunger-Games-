@@ -11,6 +11,7 @@ import { OsTaskbar } from "./OsTaskbar";
 import { OsStartMenu } from "./OsStartMenu";
 import { OsWallpaper } from "./OsWallpaper";
 import { OsNotificationList } from "./OsNotificationList";
+import styles from "./os.module.css";
 
 // Enregistre les applications Panem OS (effet de bord : remplit APP_REGISTRY)
 import "./apps/registry";
@@ -80,7 +81,7 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
   return (
     <div
       ref={desktopRef}
-      className="os-desktop"
+      className={`os-desktop ${styles.root}`}
       style={{
         position: "relative",
         width: "100%",

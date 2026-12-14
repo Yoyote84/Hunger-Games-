@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été vérifié sur le commit `ed30a9c4afac` et énumère individuellement les **238 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire a été vérifié sur le commit `ed30a9c4afac` et énumère individuellement les **239 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
@@ -53,6 +53,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/OsTaskbar.tsx` | Barre des tâches et accès aux fenêtres ouvertes. |
 | `components/panem/os/OsWallpaper.tsx` | Fond d'écran du bureau PANEM OS. |
 | `components/panem/os/OsWindow.tsx` | Fenêtre applicative, déplacement, réduction et fermeture. |
+| `components/panem/os/os.module.css` | Mise en page responsive du bureau, des fenêtres et du canvas PixiJS de PANEM OS. |
 | `components/panem/os/PanemOsDesktop.tsx` | Point d'entrée de PANEM OS intégré à la Station Panem. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
