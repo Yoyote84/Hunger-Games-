@@ -55,6 +55,10 @@ Un dossier dédié explique comment personnaliser ou ajouter manuellement des é
 
 [Ouvrir le guide des modifications manuelles en français](./docs/guides/modifications-manuelles-fr/README.md)
 
+## Architecture du dépôt
+
+L'arborescence détaillée et l'inventaire des fonctions de chaque fichier sont documentés dans [docs/architecture/REPOSITORY_STRUCTURE.md](./docs/architecture/REPOSITORY_STRUCTURE.md) et [docs/architecture/FILE_CATALOG.md](./docs/architecture/FILE_CATALOG.md).
+
 ## Architecture de l'interface
 
 **Panem PC est l'ordinateur personnel du propriétaire** : bureau local, boîtier beige-gris, écran CRT 4:3, commandes et extensions physiques. Il n'appartient pas au Capitole.

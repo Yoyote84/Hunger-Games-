@@ -9,3 +9,11 @@
 - Ne pas modifier simultanément les compositions PC et mobile si la demande ne concerne qu'une plateforme.
 - Respecter les dimensions, animations, sons, vidéos, ordre d'affichage, raccourcis et comportements déjà présents.
 - Toute extraction d'un composant doit garder exactement les mêmes props, événements, ordre DOM utile et valeurs par défaut ; ajouter un contrôle de non-régression.
+
+
+## Domaines d'interface
+
+- `components/pixi/` possède le rendu PixiJS générique et ses scènes ; `components/panem/PanemPixiWorkspace.tsx` ne fait que l'intégrer à la Station Panem.
+- `components/mentors/` regroupe les hooks de réconciliation et d'état propres aux mentors.
+- `components/panem/`, `components/multiplayer/`, `components/tributes/`, `components/audio/`, `components/input/` et `components/platform/` restent séparés par domaine.
+- Les fichiers de compatibilité à la racine de `components/` sont conservés lorsqu'ils préservent un ancien chemin d'import ; ne pas recopier leur implémentation.

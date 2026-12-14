@@ -1,39 +1,61 @@
 # Organisation du dépôt
 
-Le dépôt est organisé par responsabilité afin de rendre les fonctionnalités faciles à localiser sans mélanger le moteur, l'interface, les médias et l'exploitation.
+Le dépôt est organisé par responsabilité. Les dossiers canoniques contiennent les implémentations ; les façades historiques restent en place uniquement pour préserver les chemins d'import existants. Cette organisation ne change ni les routes publiques, ni les formats de sauvegarde, ni les URL des médias.
 
-## Racine
-Les fichiers conservés à la racine sont les points d'entrée et fichiers attendus par l'écosystème : README, consignes agents, dépendances, configuration Next.js/TypeScript, variables d'environnement d'exemple et mentions tierces.
+## Racine et outillage
+
+- Racine : points d'entrée requis par Next.js, TypeScript, npm, consignes agents et variables d'environnement d'exemple.
+- `.github/` : modèles de PR et workflows CI / import des médias.
+- `config/` : manifeste Cloudflare Pages et catalogue des sources médias.
+- `scripts/` : scripts de build, contrôles d'architecture et garde-fous CI.
+- `supabase/migrations/` : historique SQL versionné ; chaque migration reste ordonnée par horodatage.
+- `tests/` : tests regroupés par domaine (voir `tests/README.md`).
 
 ## Application et interface
-- `app/` : routes Next.js et feuilles de style globales / interfaces.
-- `components/` : composants React, organisés par domaine fonctionnel.
-- `components/multiplayer/` : panneau de salons, membres, rôles, mentors, chat et synchronisation multijoueur.
-- `components/tributes/` : outils d'édition et de préparation des portraits des tributs.
-- `components/panem/` : modules de la Station Panem, bureau personnel, PixiJS et périphériques.
-- `components/platform/mobile/` et `components/platform/pc/` : compositions propres aux deux plateformes.
-- `components/HungerGamesApp.tsx` : composition principale qui relie les écrans, le moteur et les périphériques.
-- `public/` : fichiers servis tels quels par le site. Les chemins des médias sont conservés pour ne pas casser les lecteurs et les animations.
 
-## Moteur (`lib/`)
-- `simulation/` : arène, événements, narration, graine aléatoire, simulation hors ligne et sponsoring.
-- `tributes/` : modèles, districts, biographies, rosters, relations, états et encyclopédie des tributs.
-- `panem/` : alimentation du PC, intro, mémorial et commandes des mentors.
-- `persistence/` : archives et client Supabase.
-- `shared/` : utilitaires communs, dont les images.
+- `app/` : routes Next.js, layout, manifeste PWA et CSS global de base.
+- `app/styles/panem/` : styles globaux spécifiques au matériel Panem, aux périphériques et au dossier de tribut.
+- `app/styles/pixi/` : styles des overlays DOM associés au bureau PixiJS.
+- `components/HungerGamesApp.tsx` : composition principale et orchestration générale du jeu.
+- `components/pixi/` : canvas PixiJS et scènes partagées PC/mobile ; ce dossier ne dépend pas de Panem.
+- `components/panem/` : modules fonctionnels de la Station Panem et intégration du bureau PixiJS.
+- `components/mentors/` : hooks d'état et de réconciliation du district du mentor.
+- `components/multiplayer/` : salons, membres, rôles, chat et synchronisation.
+- `components/tributes/` : édition des fiches et recadrage des portraits.
+- `components/platform/pc/` et `components/platform/mobile/` : compositions et CSS Modules propres aux plateformes.
+- `components/audio/`, `input/`, `intro/`, `navigation/`, `persistence/` et `simulation/` : contrôleurs spécialisés.
+- Les petits fichiers racine `components/MultiplayerPanel.tsx` et `components/TributePortraitCropper.tsx` sont des points d'entrée de compatibilité, pas des copies des composants réels.
 
-Les anciens chemins `@/lib/*.ts` restent disponibles comme points d'entrée de compatibilité. Les implémentations réelles se trouvent dans les sous-dossiers ci-dessus ; cela évite de casser les importations existantes pendant le rangement.
+## Moteur et domaines métier (`lib/`)
 
-## Configuration et données
-- `config/` : manifeste Cloudflare Pages et catalogue des sources médias.
-- `supabase/migrations/` : migrations SQL versionnées.
-- `scripts/` : tâches d'automatisation et vérifications.
-- `tests/` : tests du moteur, des districts, des rosters, des archives et du multijoueur.
+- `lib/simulation/` : règles du déroulement des Jeux, narration, événements, graine aléatoire, sponsoring et rattrapage hors ligne.
+- `lib/arenas/` : génération des arènes, biomes, météo, ressources et dangers.
+- `lib/tributes/` : types, districts, biographies, sélection, relations, besoins, blessures et inventaire.
+- `lib/mentors/` : commandes et autorisations des mentors.
+- `lib/archives/` : archivage des éditions et construction des chroniques.
+- `lib/panem/` : alimentation de la station, introduction et mémorial.
+- `lib/persistence/` : stockage local des fiches et client Supabase.
+- `lib/shared/` : fonctions partagées.
+- Les fichiers `lib/*.ts` à la racine sont des façades de compatibilité volontairement maintenues. Les implémentations ne doivent pas y être dupliquées.
 
-## Documentation
-- `docs/project/` : état, feuille de route et journal des changements.
+## Données, médias et documentation
+
+- `public/audio/` : musiques et sons servis directement par le site.
+- `public/icons/` : icônes PWA et attribution.
+- `public/media/` : vidéos et images d'introduction, de verrouillage et de Panem ; les sous-dossiers séparent les séquences et thèmes.
+- Les chemins `/audio/...` et `/media/...` sont des URL d'exécution. Ils restent stables même si le code source est réorganisé.
+- `docs/architecture/` : limites de modification, spécification technique, structure et inventaire fichier par fichier.
 - `docs/design/` : direction artistique, interfaces et Station Panem.
-- `docs/architecture/` : spécifications techniques et organisation du dépôt.
+- `docs/guides/` : guides de personnalisation manuelle en français.
+- `docs/media/` : provenance et règles d'emploi des médias.
 - `docs/operations/` : déploiement et exploitation.
-- `docs/media/` : consignes et provenance des médias.
-- `docs/guides/` : guides pratiques destinés aux modifications manuelles.
+- `docs/project/` : état, feuille de route et changelog.
+- `docs/superpowers/` : plans et spécifications de travail.
+
+## Règles de déplacement
+
+1. Un fichier métier va dans son domaine canonique, pas dans un dossier choisi uniquement selon son consommateur principal.
+2. Les points d'entrée Next.js et les fichiers de configuration attendus à la racine restent à la racine.
+3. Les chemins sous `public/` sont conservés tant que toutes leurs références externes, persistées et d'exécution ne sont pas prouvées compatibles avec un changement.
+4. Les façades de compatibilité ne sont pas des doublons supprimables : elles protègent les imports historiques.
+5. Tout déplacement doit inclure la mise à jour des imports, scripts, tests, contrôles CI et documentation concernés.
