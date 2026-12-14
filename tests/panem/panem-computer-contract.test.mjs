@@ -40,27 +40,59 @@ test("l'extinction remet les références, médias et états de l'introduction d
   assert.match(computer, /setIntroPhase\("blackout"\)/);
 });
 
-test("le PC est un châssis 16:9 unique réduit avec un seul facteur uniforme", () => {
-  assert.match(pcGame, /ResizeObserver/);
-  assert.match(pcGame, /getPanemPcScale\(width, height\)/);
-  assert.match(pcGame, /--panem-pc-scale/);
-  assert.match(pcLayout, /PANEM_PC_DESIGN_WIDTH = 1600/);
-  assert.match(pcLayout, /PANEM_PC_DESIGN_HEIGHT = 900/);
-  assert.match(pcStyles, /width: 1600px !important/);
-  assert.match(pcStyles, /height: 900px !important/);
-  assert.match(pcStyles, /transform: scale\(var\(--panem-pc-scale, 1\)\)/);
-  assert.match(pcStyles, /"masthead masthead masthead"/);
-  assert.match(pcStyles, /"side display expansion"/);
-  assert.match(pcStyles, /"controls controls controls"/);
+test("le PC utilise toute la zone de viewport disponible sans dépasser les écrans", () => {
+  for (const token of [
+    "ResizeObserver",
+    "document.documentElement",
+    "window.innerWidth",
+    "window.innerHeight",
+    "window.visualViewport",
+    "orientationchange",
+    "getPanemPcScale(width, height)",
+    "--panem-pc-scale"
+  ]) assert.ok(pcGame.includes(token), "Mesure viewport manquante : " + token);
+
+  assert.ok(pcLayout.includes("PANEM_PC_DESIGN_WIDTH = 1600"));
+  assert.ok(pcLayout.includes("PANEM_PC_DESIGN_HEIGHT = 900"));
+  assert.ok(pcStyles.includes("position: fixed"));
+  assert.ok(pcStyles.includes("inset: 0"));
+  assert.ok(pcStyles.includes("width: 100vw"));
+  assert.ok(pcStyles.includes("height: 100dvh"));
+  assert.ok(pcStyles.includes("width: 1600px !important"));
+  assert.ok(pcStyles.includes("height: 900px !important"));
+  assert.ok(pcStyles.includes("transform: scale(var(--panem-pc-scale, 1))"));
+  assert.ok(pcStyles.includes("transform: scale(var(--panem-pc-scale, 1))"));
+  assert.ok(pcStyles.includes('"masthead masthead masthead"'));
+  assert.ok(pcStyles.includes('"side display expansion"'));
+  assert.ok(pcStyles.includes('"controls controls controls"'));
   assert.ok(pcStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"));
   assert.ok(pcStyles.includes("grid-template-rows: repeat(4, minmax(0, 1fr)) !important"));
-  assert.match(pcStyles, /panem-sponsor-hardware-grid/);
-  assert.match(pcStyles, /panem-mentor-expansion-modules/);
-  assert.doesNotMatch(pcStyles, /clamp\([^)]*(?:vw|vh)/);
-  assert.doesNotMatch(pcStyles, /@media/);
+  assert.ok(pcStyles.includes("panem-sponsor-hardware-grid"));
+  assert.ok(pcStyles.includes("panem-mentor-expansion-modules"));
+  assert.ok(!pcStyles.includes("@media"));
 });
 
-test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {
+test("l'échelle uniforme garantit une marge sur des écrans de tailles et de formats différents", () => {
+  const viewports = [
+    [320, 900],
+    [800, 450],
+    [1024, 768],
+    [1280, 720],
+    [1366, 768],
+    [1920, 1080],
+    [2560, 1440],
+    [3840, 2160]
+  ];
+
+  for (const [width, height] of viewports) {
+    const scale = getPanemPcScale(width, height);
+    assert.ok(scale > 0 && scale <= 1.25, "Échelle invalide pour " + width + "×" + height);
+    assert.ok(1600 * scale <= width * 0.96 + 0.001, "Débordement horizontal pour " + width + "×" + height);
+    assert.ok(900 * scale <= height * 0.90 + 0.001, "Débordement vertical pour " + width + "×" + height);
+  }
+});
+
+test("les rapports restent uniformes et les dimensions invalides sont gérées", () => {
   assert.equal(getPanemPcScale(800, 450), 0.45);
   assert.equal(getPanemPcScale(1366, 768), (768 * 0.9) / 900);
   assert.equal(getPanemPcScale(1920, 1080), 1.08);
