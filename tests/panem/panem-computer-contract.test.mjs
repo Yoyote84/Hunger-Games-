@@ -176,7 +176,7 @@ test("les écrans de référence, mémorial et administration sont des modules n
   assert.ok(rulesLibrary.includes("CONSTITUTION D'UNE ÉDITION") && rulesLibrary.includes("OBSERVATION DU MENTOR"));
   assert.ok(systemAdministration.includes("onToggleGameSound") && systemAdministration.includes("onChangeGameVolume"));
   assert.ok(systemAdministration.includes("onToggleAutomatic") && systemAdministration.includes("onCycleEventInterval") && systemAdministration.includes("onToggleWeather"));
-  assert.ok(mentorNetwork.includes("participants réels") && mentorNetwork.includes("onNavigate("));
+  assert.ok(mentorNetwork.includes("présence proviennent de la salle réellement connectée") && mentorNetwork.includes("onNavigate("));
   assert.ok(arenaPreparation.includes("selectedForGame") && arenaPreparation.includes("onOpenArena"));
   assert.ok(pixiWorkspaceScene.includes("gameSoundEnabled={gameSoundEnabled}") && pixiWorkspaceScene.includes("onChangeGameVolume={onChangeGameVolume}"));
 });
