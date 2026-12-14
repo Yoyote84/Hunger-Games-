@@ -10,6 +10,7 @@
 .scope :global(.hg-edition--pc) {
   display: grid;
   place-items: center;
+  position: relative !important;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -38,7 +39,9 @@
   --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + 58px) !important;
   --terminal-display-height: 737px !important;
 
-  position: relative;
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
   display: grid !important;
   box-sizing: border-box !important;
   grid-template-columns: var(--terminal-side-width) var(--terminal-display-width) var(--terminal-expansion-width) !important;
@@ -49,8 +52,6 @@
     "controls controls controls" !important;
   column-gap: var(--terminal-expansion-gap) !important;
   row-gap: 0 !important;
-  justify-content: center !important;
-  align-content: stretch !important;
   width: 1600px !important;
   height: 900px !important;
   min-height: 900px !important;
@@ -58,7 +59,7 @@
   margin: 0 !important;
   padding: var(--terminal-case-pad) !important;
   overflow: hidden !important;
-  transform: scale(var(--panem-pc-scale, 1));
+  transform: translate(-50%, -50%) scale(var(--panem-pc-scale, 1)) !important;
   transform-origin: center center;
 }
 

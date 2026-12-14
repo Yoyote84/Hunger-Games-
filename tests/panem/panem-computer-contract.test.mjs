@@ -49,7 +49,7 @@ test("le PC est un châssis 16:9 unique réduit avec un seul facteur uniforme", 
   assert.match(pcLayout, /PANEM_PC_DESIGN_HEIGHT = 900/);
   assert.match(pcStyles, /width: 1600px !important/);
   assert.match(pcStyles, /height: 900px !important/);
-  assert.match(pcStyles, /transform: scale\(var\(--panem-pc-scale, 1\)\)/);
+  assert.match(pcStyles, /transform: translate\(-50%,\s*-50%\)\s*scale\(var\(--panem-pc-scale, 1\)\)/);
   assert.match(pcStyles, /transform-origin: center center/);
   assert.match(pcStyles, /"masthead masthead masthead"/);
   assert.match(pcStyles, /"side display expansion"/);
@@ -67,10 +67,14 @@ test("le scope centre le PC horizontalement et verticalement dans le viewport", 
   assert.match(pcStyles, /\.scope\s*\{[\s\S]*?place-items:\s*center/);
   assert.match(pcStyles, /height:\s*100dvh/);
   assert.doesNotMatch(pcStyles, /\.scope\s*\{[\s\S]*?min-height:\s*100dvh/);
-  // L'edition PC remplit le scope et centre le chassis a l'interieur.
-  // Le selecteur est prefixe par .scope :global(...) dans ce fichier CSS module.
+  // L'edition PC est un conteneur de positionnement pour le chassis centre.
+  assert.match(pcStyles, /\.scope\s*:\s*global\([\s\S]*?\.hg-edition--pc[\s\S]*?\)\s*\{[\s\S]*?position:\s*relative/);
   assert.match(pcStyles, /\.scope\s*:\s*global\([\s\S]*?\.hg-edition--pc[\s\S]*?\)\s*\{[\s\S]*?place-items:\s*center/);
   assert.match(pcStyles, /\.scope\s*:\s*global\([\s\S]*?\.hg-edition--pc[\s\S]*?\)\s*\{[\s\S]*?height:\s*100%/);
+  // Le chassis est positionne en absolute et centre par translate(-50%,-50%).
+  assert.match(pcStyles, /\.panem-terminal-station[\s\S]*?position:\s*absolute/);
+  assert.match(pcStyles, /\.panem-terminal-station[\s\S]*?left:\s*50%/);
+  assert.match(pcStyles, /\.panem-terminal-station[\s\S]*?top:\s*50%/);
 });
 
 test("le chassis conserve son origine de centrage pour le scale sur toutes les resolutions", () => {
