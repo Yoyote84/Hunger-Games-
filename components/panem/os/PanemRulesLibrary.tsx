@@ -70,11 +70,14 @@ export default function PanemRulesLibrary({
   ].join("\n"), [game, gameMode]);
   const margin = mobile ? 12 : 24;
   const innerWidth = safeWidth - margin * 2;
-  const rowHeight = mobile ? 34 : 43;
+  const rowHeight = 43;
   const rowGap = 5;
-  const listWidth = mobile ? innerWidth : innerWidth * 0.38;
-  const rightX = mobile ? margin : margin + listWidth + 12;
-  const rightWidth = mobile ? innerWidth : innerWidth - listWidth - 12;
+  const listWidth = innerWidth * 0.38;
+  const rightX = margin + listWidth + 12;
+  const rightWidth = innerWidth - listWidth - 12;
+  const mobileTileGap = 6;
+  const mobileTileWidth = (innerWidth - mobileTileGap) / 2;
+  const mobileDetailsHeight = Math.max(100, safeHeight - 322);
 
   return (
     <pixiContainer>
@@ -91,38 +94,68 @@ export default function PanemRulesLibrary({
         y={mobile ? 40 : 45}
         style={{ fontFamily: "Courier New", fontSize: mobile ? 7 : 10, fill: 0xc9b98f }}
       />
-      {protocols.map((protocol, index) => (
-        <PanemCommandTile
-          key={protocol.code}
-          x={margin}
-          y={(mobile ? 62 : 76) + index * (rowHeight + rowGap)}
-          width={listWidth}
-          height={rowHeight}
-          code={protocol.code}
-          title={protocol.title}
-          detail=""
-          tone={selectedIndex === index ? "burgundy" : index % 2 ? "paper" : "olive"}
-          onPress={() => setSelectedIndex(index)}
-        />
-      ))}
-      <PanemOsPanel
-        x={rightX}
-        y={mobile ? 62 : 76}
-        width={rightWidth}
-        height={mobile ? safeHeight - 230 : 340}
-        title={selected.title}
-        detail={selected.detail}
-        tone="paper"
-      />
-      <PanemOsPanel
-        x={rightX}
-        y={mobile ? safeHeight - 156 : 430}
-        width={rightWidth}
-        height={mobile ? 88 : 118}
-        title="ÉTAT DES REGISTRES"
-        detail={summary}
-        tone="dark"
-      />
+      {mobile ? (
+        <>
+          {protocols.map((protocol, index) => (
+            <PanemCommandTile
+              key={protocol.code}
+              x={margin + (index % 2) * (mobileTileWidth + mobileTileGap)}
+              y={62 + Math.floor(index / 2) * 36}
+              width={mobileTileWidth}
+              height={30}
+              code={protocol.code}
+              title={protocol.title}
+              detail=""
+              tone={selectedIndex === index ? "burgundy" : index % 2 ? "paper" : "olive"}
+              onPress={() => setSelectedIndex(index)}
+            />
+          ))}
+          <PanemOsPanel
+            x={margin}
+            y={212}
+            width={innerWidth}
+            height={mobileDetailsHeight}
+            title={selected.title}
+            detail={selected.detail + "\\n\\nÉTAT DES REGISTRES\\n" + summary}
+            tone="paper"
+          />
+        </>
+      ) : (
+        <>
+          {protocols.map((protocol, index) => (
+            <PanemCommandTile
+              key={protocol.code}
+              x={margin}
+              y={76 + index * (rowHeight + rowGap)}
+              width={listWidth}
+              height={rowHeight}
+              code={protocol.code}
+              title={protocol.title}
+              detail=""
+              tone={selectedIndex === index ? "burgundy" : index % 2 ? "paper" : "olive"}
+              onPress={() => setSelectedIndex(index)}
+            />
+          ))}
+          <PanemOsPanel
+            x={rightX}
+            y={76}
+            width={rightWidth}
+            height={340}
+            title={selected.title}
+            detail={selected.detail}
+            tone="paper"
+          />
+          <PanemOsPanel
+            x={rightX}
+            y={430}
+            width={rightWidth}
+            height={118}
+            title="ÉTAT DES REGISTRES"
+            detail={summary}
+            tone="dark"
+          />
+        </>
+      )}
       <PanemCommandTile
         x={margin}
         y={safeHeight - (mobile ? 68 : 72)}
