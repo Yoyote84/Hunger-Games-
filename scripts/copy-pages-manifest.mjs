@@ -2,7 +2,7 @@ import { copyFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = process.cwd();
-const source = resolve(root, "pages-manifest.json");
+const source = resolve(root, "config/pages-manifest.json");
 const outputDirectory = resolve(root, "out");
 const destination = resolve(outputDirectory, "pages-manifest.json");
 

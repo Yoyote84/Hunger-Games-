@@ -1,4 +1,4 @@
-import PCGame from "@/PC/Game";
+import PCGame from "@/components/platform/pc/Game";
 
 export default function PCPage() {
   return <PCGame />;

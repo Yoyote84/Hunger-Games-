@@ -1,4 +1,4 @@
-import MobileGame from "@/Mobile/Game";
+import MobileGame from "@/components/platform/mobile/Game";
 
 export default function MobilePage() {
   return <MobileGame />;

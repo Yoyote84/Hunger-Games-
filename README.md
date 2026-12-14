@@ -47,13 +47,13 @@ https://hunger-games-multiplayer.pages.dev
 Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
 ## État réel
-Consulter `PROJECT_STATUS.md`, `ROADMAP.md` et `CHANGELOG.md`. La version applicative de travail est 0.8.0 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
+Consulter `docs/project/PROJECT_STATUS.md`, `docs/project/ROADMAP.md` et `docs/project/CHANGELOG.md`. La version applicative de travail est 0.8.0 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
 ## Guide de modification manuelle
 
 Un dossier dédié explique comment personnaliser ou ajouter manuellement des éléments visuels, des textes et des médias sans modifier les règles du jeu :
 
-[Ouvrir le guide des modifications manuelles en français](./MODIFICATIONS_MANUELLES_FR/README.md)
+[Ouvrir le guide des modifications manuelles en français](./docs/guides/modifications-manuelles-fr/README.md)
 
 ## Architecture de l'interface
 
@@ -63,7 +63,7 @@ Un dossier dédié explique comment personnaliser ou ajouter manuellement des é
 
 L'interface des rubriques est dessinée par PixiJS 8 avec React 19 et @pixi/layout. React DOM reste utilisé pour les formulaires accessibles, le recadrage des portraits, la salle multijoueur et certaines séquences interactives. Le PC conserve une composition 4:3 ; Android dispose d'une composition portrait tactile distincte. Le moteur de simulation, les sauvegardes, les médias et les commandes matérielles de Panem restent séparés de cette couche graphique.
 
-La charte complète est définie dans [INTERFACE_DESIGN.md](./INTERFACE_DESIGN.md) et [DESIGN-GUIDELINES-PANEM-PC.md](./DESIGN-GUIDELINES-PANEM-PC.md). Les jeux rétro et projets ouverts étudiés sont listés dans [GAME_UI_REDESIGN_REFERENCES.md](./GAME_UI_REDESIGN_REFERENCES.md).
+La charte complète est définie dans [docs/design/INTERFACE_DESIGN.md](./docs/design/INTERFACE_DESIGN.md) et [docs/design/DESIGN-GUIDELINES-PANEM-PC.md](./docs/design/DESIGN-GUIDELINES-PANEM-PC.md). Les jeux rétro et projets ouverts étudiés sont listés dans [docs/design/GAME_UI_REDESIGN_REFERENCES.md](./docs/design/GAME_UI_REDESIGN_REFERENCES.md).
 
 
 ## Étape 3 — Moteur narratif
@@ -96,5 +96,5 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 
 ## Hébergement Cloudflare Pages
 
-Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
+Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `docs/operations/DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
 
