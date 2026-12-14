@@ -126,8 +126,8 @@ test("trois événements du bain de sang font passer à la journée", () => {
 });
 test("une simulation aléatoire complète se termine avec un seul vainqueur", () => {
   const tributes = makeTributes();
-  let state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"));
   const random = seededRandom(20261208);
+  let state = startSimulation(tributes, new Date("2026-12-08T12:00:00.000Z"), random);
   let advances = 0;
   while (state.status === "running" && advances < 150) {
     state = advanceSimulation(state, tributes, random, new Date("2026-12-08T12:00:00.000Z"));
