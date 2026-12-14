@@ -211,3 +211,15 @@ test("la doctrine est réservée au district du mentor et appliquée par la rég
   assert.match(narrative, /getMentorStrategyAffinity/);
   assert.match(narrative, /mentorStrategies\?\.\[String\(person\.district\)\]/);
 });
+
+
+test("la console de liaison affiche un état Supabase réel et le vocabulaire PANEM OS", () => {
+  assert.match(client, /data-status=\{session \? "online" : client \? "ready" : isSupabaseConfigured\(\) \? "connecting" : "offline"\}/);
+  assert.match(client, /LIAISON ÉTABLIE/);
+  assert.match(client, /INITIALISATION/);
+  assert.match(client, /HORS LIGNE/);
+  assert.match(client, /PANEM OS · LIAISON INTERDISTRICT DU CAPITOLE/);
+  assert.match(client, /Créer le salon/);
+  assert.match(client, /Rejoindre le salon/);
+  assert.doesNotMatch(client, /<strong>EN LIGNE<\/strong>/);
+});
