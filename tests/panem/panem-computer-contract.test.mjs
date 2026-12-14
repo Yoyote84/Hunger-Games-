@@ -32,6 +32,7 @@ const rulesLibrary = readFileSync(new URL("../../components/panem/os/PanemRulesL
 const systemAdministration = readFileSync(new URL("../../components/panem/os/PanemSystemAdministration.tsx", import.meta.url), "utf8");
 const mentorNetwork = readFileSync(new URL("../../components/panem/os/PanemMentorNetwork.tsx", import.meta.url), "utf8");
 const arenaPreparation = readFileSync(new URL("../../components/panem/os/PanemArenaPreparation.tsx", import.meta.url), "utf8");
+const tributeDossierEditor = readFileSync(new URL("../../components/panem/TributeDossierEditor.tsx", import.meta.url), "utf8");
 const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
 const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
 const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
@@ -179,6 +180,13 @@ test("les écrans de référence, mémorial et administration sont des modules n
   assert.ok(mentorNetwork.includes("présence proviennent de la salle réellement connectée") && mentorNetwork.includes("onNavigate("));
   assert.ok(arenaPreparation.includes("selectedForGame") && arenaPreparation.includes("onOpenArena"));
   assert.ok(pixiWorkspaceScene.includes("gameSoundEnabled={gameSoundEnabled}") && pixiWorkspaceScene.includes("onChangeGameVolume={onChangeGameVolume}"));
+});
+
+test("les formulaires de tribut sont des dossiers administratifs natifs de PANEM OS", () => {
+  assert.ok(tributeDossierEditor.includes("PANEM OS · REGISTRE CENTRAL DES TRIBUTS"));
+  assert.ok(tributeDossierEditor.includes("DOSSIER DE TRIBUT"));
+  assert.ok(tributeDossierEditor.includes("INSCRIPTION AU REGISTRE"));
+  assert.ok(!tributeDossierEditor.includes("ORDINATEUR PERSONNEL"));
 });
 
 test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
