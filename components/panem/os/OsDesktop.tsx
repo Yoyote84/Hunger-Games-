@@ -74,8 +74,7 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
     { id: "explorer", label: "EXPLORATEUR" },
     { id: "settings", label: "PARAMÈTRES" },
     { id: "media", label: "LECTEUR" },
-    { id: "archives", label: "ARCHIVES" },
-    { id: "game", label: "HUNGER GAMES" }
+    { id: "archives", label: "ARCHIVES" }
   ];
 
   return (

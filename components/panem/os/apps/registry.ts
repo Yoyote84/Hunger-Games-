@@ -89,20 +89,6 @@ const APPS: OsAppDefinition[] = [
     resizable: true,
     movable: true,
     closable: true
-  },
-  {
-    id: "game",
-    name: "Hunger Games",
-    icon: "▲",
-    category: "game",
-    component: Game,
-    defaultWidth: 760,
-    defaultHeight: 560,
-    minWidth: 320,
-    minHeight: 240,
-    resizable: true,
-    movable: true,
-    closable: true
   }
 ];
 

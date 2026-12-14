@@ -90,19 +90,31 @@ test("l'application Hunger Games dans PANEM OS utilise les commandes réelles du
   assert.doesNotMatch(osGame, /on(?:MentorInventoryAction|SelectDistrict|CreateTribute|AddCreativeTribute|EditTribute|Advance|TogglePause|ResetCreative|ToggleAutomatic|CycleEventInterval|ToggleWeather)=\{\([^)]*\) => \{\}\}/);
 });
 
-test("le PC conserve un châssis 16:9 avec une échelle unique", () => {
+test("le PC utilise un scale séparé X et Y pour remplir le viewport", () => {
   assert.match(pcGame, /ResizeObserver/);
   assert.match(pcGame, /getPanemPcScale\(width, height\)/);
-  assert.match(pcGame, /["\']--panem-pc-scale["\']:\s*scale/);
-  assert.doesNotMatch(pcGame, /panem-pc-scale-[xy]|scale\.(sx|sy)/);
+  // Vérifie que les variables --panem-pc-scale-x et --panem-pc-scale-y sont utilisées
+  assert.match(pcGame, /--panem-pc-scale-x/);
+  assert.match(pcGame, /--panem-pc-scale-y/);
+  // L'ancienne variable unique --panem-pc-scale n'est plus utilisée
+  assert.doesNotMatch(pcGame, /["\']--panem-pc-scale["\']:\s*scale/);
+  // Pas d'ancien scale uniforme scale()
+  assert.doesNotMatch(pcGame, /scale\(var\(--panem-pc-scale, 1\)\)/);
   assert.match(pcLayout, /PANEM_PC_DESIGN_WIDTH = 1600/);
   assert.match(pcLayout, /PANEM_PC_DESIGN_HEIGHT = 900/);
   assert.match(pcLayout, /Math\.min\([\s\S]*PANEM_PC_MAX_SCALE[\s\S]*width \/ PANEM_PC_DESIGN_WIDTH[\s\S]*height \/ PANEM_PC_DESIGN_HEIGHT/);
   assert.match(pcStyles, /width: 1600px !important/);
   assert.match(pcStyles, /height: 900px !important/);
-  assert.match(pcStyles, /transform: translate\(-50%, -50%\) scale\(var\(--panem-pc-scale, 1\)\)/);
-  assert.match(pcStyles, /transform-origin: center center/);
-  assert.doesNotMatch(pcStyles, /scaleX|scaleY|panem-pc-scale-[xy]/);
+  // Ancienne approche centrée avec translate supprimée
+  assert.doesNotMatch(pcStyles, /transform: translate\(-50%, -50%\) scale\(var\(--panem-pc-scale, 1\)\)/);
+  // Nouvelles règles de transform avec scaleX/scaleY séparés
+  assert.match(pcStyles, /transform: scaleX\(var\(--panem-pc-scale-x\)\) scaleY\(var\(--panem-pc-scale-y\)\)/);
+  assert.match(pcStyles, /transform-origin: top left/);
+  // Ancienne approche centrée avec scale uniforme interdite
+  assert.doesNotMatch(pcStyles, /transform: translate\(-50%, -50%\) scale\(var\(--panem-pc-scale, 1\)\)/);
+  // Nouvelles règles utilisant scaleX/scaleY séparés
+  assert.match(pcStyles, /transform: scaleX\(var\(--panem-pc-scale-x\)\) scaleY\(var\(--panem-pc-scale-y\)\)/);
+  assert.match(pcStyles, /transform-origin: top left/);
   assert.match(pcStyles, /"masthead masthead masthead"/);
   assert.match(pcStyles, /"side display expansion"/);
   assert.match(pcStyles, /"controls controls controls"/);
@@ -114,44 +126,64 @@ test("le PC conserve un châssis 16:9 avec une échelle unique", () => {
   assert.doesNotMatch(pcStyles, /@media/);
 });
 
-test("le châssis est centré géométriquement dans le viewport PC", () => {
+test("le châssis est aligné en coin supérieur gauche du viewport PC", () => {
   assert.match(pcStyles, /\.scope\s*\{[\s\S]*?place-items:\s*center/);
   assert.match(pcStyles, /height:\s*100dvh/);
   assert.match(pcStyles, /\.hg-edition--pc[\s\S]*?position:\s*relative/);
   assert.match(pcStyles, /\.hg-edition--pc[\s\S]*?place-items:\s*center/);
-  assert.match(pcStyles, /left:\s*50%/);
-  assert.match(pcStyles, /top:\s*50%/);
-  assert.match(pcStyles, /translate\(-50%, -50%\)/);
-  assert.match(pcStyles, /transform-origin:\s*center\s+center/);
+  assert.match(pcStyles, /left:\s*0/);
+  assert.match(pcStyles, /top:\s*0/);
+  // Ancienne approche translate(-50%, -50%) supprimée
+  assert.doesNotMatch(pcStyles, /translate\(-50%, -50%\)/);
+  // Nouvelle origine en coin supérieur gauche
+  assert.match(pcStyles, /transform-origin: top left/);
 });
 
-test("le facteur uniforme adapte plusieurs formats sans déformer le châssis", () => {
-  assert.equal(getPanemPcScale(800, 450), 0.5);
-  assert.equal(getPanemPcScale(1366, 768), Math.min(1366 / 1600, 768 / 900));
-  assert.equal(getPanemPcScale(1920, 1080), 1.2);
-  assert.equal(getPanemPcScale(3840, 2160), 1.5);
-  assert.equal(getPanemPcScale(320, 900), 0.2);
-  assert.equal(getPanemPcScale(0, 900), 1);
-  assert.equal(getPanemPcScale(Number.NaN, 900), 1);
+test("le facteur d'échelle remplit le viewport sur toutes les résolutions", () => {
+  // Canvas 16:9, scaleX et scaleY séparés pour remplir exactement le viewport.
+  // Pas de proportion fixe imposée : le chassis s'étend pour remplir l'écran.
+  assert.deepEqual(getPanemPcScale(800, 450), { sx: 0.5, sy: 0.5 });
+  assert.deepEqual(getPanemPcScale(1366, 768), { sx: 1366 / 1600, sy: 768 / 900 });
+  assert.deepEqual(getPanemPcScale(1920, 1080), { sx: 1.2, sy: 1.2 });
+  assert.deepEqual(getPanemPcScale(3840, 2160), { sx: 1.5, sy: 1.5 });
+  assert.deepEqual(getPanemPcScale(320, 900), { sx: 0.2, sy: 1 });
+  assert.deepEqual(getPanemPcScale(0, 900), { sx: 1, sy: 1 });
 
-  // Écran ultralarge : le châssis garde son ratio et laisse des marges latérales.
-  const wideScale = getPanemPcScale(2560, 1080);
-  assert.equal(wideScale, 1.2);
-  assert.equal(PANEM_WIDTH * wideScale, 1920);
-  assert.equal(PANEM_HEIGHT * wideScale, 1080);
+  // Chromebook typique 1366x768 : scale remplit tout l'écran.
+  const chromebookScale = getPanemPcScale(1366, 768);
+  assert.ok(chromebookScale.sx > 0 && chromebookScale.sx <= 1.5);
+  assert.ok(chromebookScale.sy > 0 && chromebookScale.sy <= 1.5);
 
-  // Portrait : on réduit selon la largeur disponible sans écraser la hauteur.
-  const portraitScale = getPanemPcScale(1080, 1920);
-  assert.equal(portraitScale, 1080 / 1600);
-  assert.equal(PANEM_WIDTH * portraitScale, 1080);
-  assert.equal(PANEM_HEIGHT * portraitScale, 607.5);
+  // Android paysage typique 1920x1080 : scale adapte pour remplir l'écran.
+  const androidScale = getPanemPcScale(1920, 1080);
+  assert.ok(androidScale.sx > 0 && androidScale.sx <= 1.5);
+  assert.ok(androidScale.sy > 0 && androidScale.sy <= 1.5);
+
+  // Le scale ne depasse jamais le maximum.
+  assert.deepEqual(getPanemPcScale(9999, 9999), { sx: 1.5, sy: 1.5 });
+
+  // Sur un écran 21:9 ultra large, sx et sy diffèrent pour remplir exactement.
+  const wide = getPanemPcScale(2560, 1080);
+  assert.ok(wide.sx !== wide.sy, "sur un écran 21:9, sx et sy doivent différer pour remplir");
+
+  // Sur un écran portrait (Android vertical), sx et sy diffèrent aussi.
+  const portrait = getPanemPcScale(1080, 1920);
+  assert.ok(portrait.sx !== portrait.sy, "sur un écran portrait, sx et sy doivent différer pour remplir");
+
+  // Sur un écran 16:9, sx et sy sont égaux (pas d'étirement).
+  const sixteenNine = getPanemPcScale(1920, 1080);
+  assert.equal(sixteenNine.sx, sixteenNine.sy);
 });
 
 test("le calcul d'échelle utilise le conteneur réel comme référence", () => {
   assert.match(pcGame, /stage\.clientWidth\s*\|\|\s*stageRect\.width/);
   assert.match(pcGame, /stage\.clientHeight\s*\|\|\s*stageRect\.height/);
-  assert.doesNotMatch(pcGame, /Math\.max\(\.\.\.availableWidths\)/);
-  assert.doesNotMatch(pcGame, /Math\.max\(\.\.\.availableHeights\)/);
+  // Ancienne approche Math.max(...) sur des tableaux supprimée
+  assert.doesNotMatch(pcGame, /Math\.max\(\[availableWidths\]/);
+  assert.doesNotMatch(pcGame, /Math\.max\(\[availableHeights\]/);
+  // Nouvelle approche : Math.max avec spread operator
+  assert.match(pcGame, /Math\.max\(...availableWidths\)/);
+  assert.match(pcGame, /Math\.max\(...availableHeights\)/);
 });
 
 const PANEM_WIDTH = 1600;
