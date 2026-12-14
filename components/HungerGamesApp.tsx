@@ -5,6 +5,8 @@ import TributePortraitCropper from "@/components/tributes/TributePortraitCropper
 import IntroOverlay from "@/components/intro/IntroOverlay";
 import useGamepadNavigation from "@/components/input/useGamepadNavigation";
 import usePanemAudio from "@/components/audio/usePanemAudio";
+import useGamePersistence from "@/components/persistence/useGamePersistence";
+import { readRetiredPersonalTributeIds, RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY } from "@/lib/persistence/personal-tribute-storage";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
@@ -76,45 +78,6 @@ type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victo
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
 
-const MULTIPLAYER_MEMORIAL_STORAGE_KEY = "hunger-games-multiplayer:personal-memorial:v1";
-const RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY = "hunger-games-multiplayer:retired-personal-tributes:v1";
-
-function mergeNormalizedGamePortraits(current: GameState, normalized: GameState): GameState {
-  const records = [
-    ...normalized.tributes, ...normalized.unassignedTributes, ...normalized.creativeTributes,
-    ...(normalized.simulation?.participantTributes ?? []),
-    ...(normalized.creativeSimulation?.participantTributes ?? []),
-    ...normalized.memorial.map((entry) => entry.tribute)
-  ];
-  const portraits = new Map<string, string>(records.map((tribute): [string, string] => [tribute.id, tribute.portrait]));
-  const mergePortrait = (tribute: Tribute): Tribute => {
-    const portrait = portraits.get(tribute.id);
-    return portrait === undefined ? tribute : { ...tribute, portrait };
-  };
-  return {
-    ...current,
-    tributes: current.tributes.map(mergePortrait),
-    unassignedTributes: current.unassignedTributes.map(mergePortrait),
-    creativeTributes: current.creativeTributes.map(mergePortrait),
-    memorial: current.memorial.map((entry) => ({ ...entry, tribute: mergePortrait(entry.tribute) })),
-    simulation: current.simulation ? { ...current.simulation, participantTributes: current.simulation.participantTributes.map(mergePortrait) } : null,
-    creativeSimulation: current.creativeSimulation ? { ...current.creativeSimulation, participantTributes: current.creativeSimulation.participantTributes.map(mergePortrait) } : null
-  };
-}
-
-function readRetiredPersonalTributeIds(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const stored = window.localStorage.getItem(RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY);
-    const parsed: unknown = stored ? JSON.parse(stored) : [];
-    return Array.isArray(parsed)
-      ? Array.from(new Set(parsed.filter((id): id is string => typeof id === "string" && id.trim().length > 0))).slice(-1000)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   // Purge before any child can restore an old local room or district session.
   const [deviceStoragePrepared] = useState(() => {
@@ -133,7 +96,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     return true;
   });
   const [game, setGame] = useState<GameState>(() => createInitialGame());
-  const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [arenaPreflightOpen, setArenaPreflightOpen] = useState(false);
   const [arenaCountdownStatus, setArenaCountdownStatus] = useState<"idle" | "starting" | "playing" | "launching" | "error">("idle");
@@ -315,7 +277,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [notice, setNotice] = useState("");
   const [formError, setFormError] = useState("");
   const [introEnabled, setIntroEnabled] = useState(true);
-  const [appearanceReady, setAppearanceReady] = useState(false);
   const appearanceStyle = { "--user-accent": "#b9a16f" } as CSSProperties;
   const [introVisible, setIntroVisible] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
@@ -336,8 +297,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [multiplayerSponsorsPrepared, setMultiplayerSponsorsPrepared] = useState(false);
   const [multiplayerDistrictWallet, setMultiplayerDistrictWallet] = useState<SponsorDistrictWallet | null>(null);
   const [playerTribute, setPlayerTribute] = useState<Tribute | null>(null);
-  const [soloTributesForMultiplayer, setSoloTributesForMultiplayer] = useState<Tribute[]>([]);
-  const [multiplayerMemorial, setMultiplayerMemorial] = useState<MemorialRecord[]>([]);
   const gameRef = useRef(game);
   const {
     gameSoundEnabled,
@@ -349,6 +308,23 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     playCannonSound,
     playParachuteSound
   } = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
+  const {
+    ready,
+    appearanceReady,
+    soloTributesForMultiplayer,
+    setSoloTributesForMultiplayer,
+    multiplayerMemorial,
+    setMultiplayerMemorial
+  } = useGamePersistence({
+    edition,
+    game,
+    setGame,
+    gameMode,
+    multiplayerRoomId: multiplayerSession?.roomId,
+    introEnabled,
+    setIntroEnabled,
+    onNotice: setNotice
+  });
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
 
@@ -371,83 +347,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const introVideo = useRef<HTMLVideoElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const restored = removeTributesFromSoloRegistry(
-          normalizeSoloGame(parseGame(JSON.parse(stored))),
-          readRetiredPersonalTributeIds()
-        );
-        const addBiographies = (records: Tribute[]) => records.map((tribute) => tribute.biography?.length
-          ? tribute
-          : { ...tribute, biography: generateTributeBiography(tribute, getDistrictProfile(tribute.district), Math.random, records) });
-        const restoredWithBiographies = {
-          ...restored,
-          tributes: addBiographies(restored.tributes),
-          unassignedTributes: addBiographies(restored.unassignedTributes),
-          creativeTributes: addBiographies(restored.creativeTributes)
-        };
-        const resumedGame = catchUpSoloSimulationAfterShutdown(restoredWithBiographies).game;
-        const updateSavedSoloTributes = (sourceGame: GameState) => {
-          const uniqueSoloTributes = new Map<string, Tribute>();
-          [...sourceGame.tributes, ...sourceGame.unassignedTributes]
-            .filter((tribute) => tribute.name.trim())
-            .forEach((tribute) => uniqueSoloTributes.set(tribute.id, tribute));
-          setSoloTributesForMultiplayer(Array.from(uniqueSoloTributes.values()));
-        };
-        setGame(resumedGame);
-        updateSavedSoloTributes(resumedGame);
-        void normalizePortraitsToSquare(resumedGame).then((squareGame) => {
-          setGame((current) => mergeNormalizedGamePortraits(current, squareGame));
-          updateSavedSoloTributes(squareGame);
-        }).catch(() => {
-          setNotice("Certains portraits sauvegardés n'ont pas pu être normalisés automatiquement.");
-        });
-      }
 
-      try {
-        const savedMultiplayerMemorial = window.localStorage.getItem(MULTIPLAYER_MEMORIAL_STORAGE_KEY);
-        if (savedMultiplayerMemorial) {
-          const rawRecords = JSON.parse(savedMultiplayerMemorial);
-          const normalized = parseGame({
-            ...createInitialGame(),
-            tributes: [],
-            memorial: Array.isArray(rawRecords) ? rawRecords : []
-          });
-          setMultiplayerMemorial(normalized.memorial);
-          void normalizePortraitsToSquare(normalized.memorial).then(setMultiplayerMemorial).catch(() => {
-            setNotice("Certains portraits commémoratifs n'ont pas pu être normalisés automatiquement.");
-          });
-        }
-      } catch {
-        setNotice("Les commémorations multijoueur n'ont pas pu être lues. Les autres sauvegardes restent intactes.");
-      }
 
-      const savedAppearance = window.localStorage.getItem("hunger-games-appearance:v1");
-      if (savedAppearance) {
-        const appearance = JSON.parse(savedAppearance) as {
-          introEnabled?: boolean;
-        };
-        if (typeof appearance.introEnabled === "boolean") {
-          setIntroEnabled(appearance.introEnabled);
-        }
-      }
-    } catch {
-      setNotice("Une sauvegarde locale n'a pas pu etre lue. Les valeurs par defaut sont chargees.");
-    }
-    setReady(true);
-    setAppearanceReady(true);
-  }, [edition]);
 
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      window.localStorage.setItem(MULTIPLAYER_MEMORIAL_STORAGE_KEY, JSON.stringify(multiplayerMemorial));
-    } catch {
-      setNotice("Impossible de sauvegarder les commémorations multijoueur sur cet appareil.");
-    }
-  }, [ready, multiplayerMemorial]);
 
   useEffect(() => {
     setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
@@ -522,28 +424,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     }
   }, [ready, activeTab, game.simulation?.id, game.creativeSimulation?.id, multiplayerSession]);
 
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      // En multijoueur, aucune sauvegarde n'est écrite tant qu'aucun salon n'est rejoint.
-      const storageKey = getGameStorageKey(gameMode, multiplayerSession?.roomId);
-      if (!storageKey) return;
-      const keepSoloSimulation = game.simulation?.origin === "solo";
-      if (game.settings.autoSave || keepSoloSimulation) window.localStorage.setItem(storageKey, JSON.stringify(game));
-      else window.localStorage.removeItem(storageKey);
-    } catch {
-      setNotice("Stockage local plein : exporte tes tributs pour conserver une copie.");
-    }
-  }, [game, ready, gameMode, multiplayerSession?.roomId]);
 
-  useEffect(() => {
-    if (!appearanceReady) return;
-    try {
-      window.localStorage.setItem("hunger-games-appearance:v1", JSON.stringify({ introEnabled }));
-    } catch {
-      setNotice("Impossible de sauvegarder les preferences d'apparence sur cet appareil.");
-    }
-  }, [appearanceReady, introEnabled]);
+
+
 
   function switchGameMode(nextMode: GameMode, destination?: Tab) {
     if (nextMode === "solo") {
