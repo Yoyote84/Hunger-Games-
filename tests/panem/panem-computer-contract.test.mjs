@@ -10,13 +10,13 @@ const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
 
 test("l'orchestration principale delegue l'environnement a Panem OS", () => {
+  // L'alimentation et l'intro sont deleguees au hook usePanemComputer.
+  assert.match(app, /import usePanemComputer from "@\/components\/panem\/usePanemComputer"/);
+  // L'environnement OS est rendue via PanemOsDesktop.
   assert.match(app, /import \{ PanemOsDesktop \} from "@\/components\/panem\/os\/PanemOsDesktop"/);
+  assert.match(app, /PanemOsDesktop/);
+  // Le pont GameBridge relie le moteur de jeu aux applications Panem OS.
   assert.match(app, /import type \{ GameBridge \} from "@\/components\/panem\/os\/types"/);
-  assert.match(app, /PanemOsDesktop bridge=\{osBridge\} \/>/);
-  // L'alimentation et l'intro restent geres par HungerGamesApp (pont vers Panem OS).
-  assert.match(app, /const \[computerPoweredOn, setComputerPoweredOn\]/);
-  assert.match(app, /function powerOnComputer\(/);
-  assert.match(app, /function powerOffComputer\(/);
 });
 
 test("le module Panem conserve les délais et le ciblage de l'écran d'ordinateur", () => {
@@ -85,25 +85,29 @@ test("le chassis conserve son origine de centrage pour le scale sur toutes les r
 
 test("le facteur de scale conserve les proportions sur plusieurs resolutions", () => {
   // 16:9 design canvas, scale uniforme pour ne jamais etirer.
-  assert.equal(getPanemPcScale(800, 450), 0.5);
-  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
-  assert.equal(getPanemPcScale(1920, 1080), 1.2);
+  // Marge visible : 96% de la largeur et 90% de la hauteur du viewport sont utilises.
+  assert.equal(getPanemPcScale(800, 450), 0.45);
+  assert.equal(getPanemPcScale(1366, 768), 768 * 0.9 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1080 * 0.9 / 900);
   assert.equal(getPanemPcScale(3840, 2160), 1.25);
-  assert.equal(getPanemPcScale(320, 900), 0.2);
+  assert.equal(getPanemPcScale(320, 900), 320 * 0.96 / 1600);
   assert.equal(getPanemPcScale(0, 900), 1);
-  // Chromebook typique 1366x768 : scale <= 1, chassis reduit mais proportionnel.
+  // Chromebook typique 1366x768 : scale <= 1, chassis reduit mais proportionnel avec marge.
   const chromebookScale = getPanemPcScale(1366, 768);
   assert.ok(chromebookScale <= 1 && chromebookScale > 0);
-  // Android paysage typique 1920x1080 : scale > 1 possible, chassis agrandit proportionnel.
+  // Android paysage typique 1920x1080 : scale adapte avec marge visible.
   const androidScale = getPanemPcScale(1920, 1080);
-  assert.ok(androidScale > 0);
+  assert.ok(androidScale > 0 && androidScale <= 1.25);
+  // Le scale ne depasse jamais le maximum.
+  assert.ok(getPanemPcScale(9999, 9999) === 1.25);
 });
 
 test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {
-  assert.equal(getPanemPcScale(800, 450), 0.5);
-  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
-  assert.equal(getPanemPcScale(1920, 1080), 1.2);
+  // Marge visible : 96% de la largeur et 90% de la hauteur du viewport sont utilisés.
+  assert.equal(getPanemPcScale(800, 450), 0.45);
+  assert.equal(getPanemPcScale(1366, 768), 768 * 0.9 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1080 * 0.9 / 900);
   assert.equal(getPanemPcScale(3840, 2160), 1.25);
-  assert.equal(getPanemPcScale(320, 900), 0.2);
+  assert.equal(getPanemPcScale(320, 900), 320 * 0.96 / 1600);
   assert.equal(getPanemPcScale(0, 900), 1);
 });
