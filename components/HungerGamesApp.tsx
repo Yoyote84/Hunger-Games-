@@ -44,7 +44,7 @@ import {
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import { equipMentorInventoryItem, unequipMentorInventoryItem, useMentorInventoryItem } from "@/lib/mentor-commands";
 import useGameProgression from "@/components/simulation/useGameProgression";
-import useMentorDistrict from "@/components/simulation/useMentorDistrict";
+import useMentorDistrict from "@/components/mentors/useMentorDistrict";
 import MultiplayerPanel from "@/components/multiplayer/MultiplayerPanel";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";

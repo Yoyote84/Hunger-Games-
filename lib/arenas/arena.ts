@@ -5,7 +5,7 @@ import type {
   ArenaState,
   ArenaWeatherId,
   ArenaWeatherState
-} from "../model.ts";
+} from "../tributes/model.ts";
 
 export type RandomSource = () => number;
 

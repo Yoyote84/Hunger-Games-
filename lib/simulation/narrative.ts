@@ -19,7 +19,7 @@ import type {
   RelationshipDynamics,
   RelationshipEffect
 } from "../model.ts";
-import { advanceArenaWeather, generateArena } from "../arena.ts";
+import { advanceArenaWeather, generateArena } from "../arenas/arena.ts";
 import { hashString, mulberry32, normalizeSeed, stableSimulationId } from "../random.ts";
 import { normalizeCustomEvents } from "../custom-events.ts";
 import { addInventoryItem, addWound, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, doesWeaponOvercomeProtection, getEffectiveStat, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool, healWounds } from "../tribute-state.ts";

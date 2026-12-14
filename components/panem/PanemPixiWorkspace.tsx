@@ -40,7 +40,7 @@ type Props = {
   onToggleWeather: () => void;
 };
 
-const PixiWorkspaceCanvas = dynamic(() => import("./PixiWorkspaceCanvas"), {
+const PixiWorkspaceCanvas = dynamic(() => import("../pixi/PixiWorkspaceCanvas"), {
   ssr: false,
   loading: () => (
     <div style={{

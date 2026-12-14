@@ -1,7 +1,7 @@
 import type { GameState } from "../model.ts";
 import { advanceSimulation, getNextEventIntervalSeconds } from "../narrative.ts";
 import { recordEliminationInMemorial } from "../memorial.ts";
-import { archiveCompletedEdition } from "../edition-archive.ts";
+import { archiveCompletedEdition } from "../archives/edition-archive.ts";
 
 export interface OfflineCatchUpResult {
   game: GameState;

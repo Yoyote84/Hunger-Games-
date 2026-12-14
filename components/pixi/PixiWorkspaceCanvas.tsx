@@ -10,8 +10,8 @@ import { LayoutContainer } from "@pixi/layout/components";
 import { loadYoga } from "yoga-layout/load";
 import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
-import PixiWorkspaceScene from "./pixi/PixiWorkspaceScene";
-import { palette, type Props } from "./pixi/PixiWorkspaceShared";
+import PixiWorkspaceScene from "./scenes/PixiWorkspaceScene";
+import { palette, type Props } from "./scenes/PixiWorkspaceShared";
 
 extend({ Container, Graphics, LayoutContainer, Sprite, Text });
 
