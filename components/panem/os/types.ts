@@ -3,6 +3,10 @@ import type { GameState, Tribute, GameMode } from "@/lib/model";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 
+export type MentorMonitorView =
+  | "tributes" | "live" | "observation" | "health" | "equipment"
+  | "strategy" | "arena" | "events" | "journal" | "archive";
+
 export type OsTheme = "capitol" | "phosphor-green" | "amber" | "cyan" | "orange" | "midnight" | "ivory" | "pearl" | "gold" | "chrome";
 
 export interface OsColorPalette {
@@ -306,6 +310,7 @@ export interface GameBridge {
   canControlMentorInventory: boolean;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   sponsorOffice: SponsorOfficeControl;
+  openMentorMonitor: (view: MentorMonitorView) => void;
   onOpenProgram: () => void;
   onOpenArena: () => void;
   onSelectDistrict: (district: number) => void;
