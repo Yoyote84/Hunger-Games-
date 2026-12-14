@@ -127,17 +127,20 @@ export default function PanemTerminalShell({
             <span className="panem-computer-control-lamp" aria-hidden="true" />
             <strong>LIN</strong>
           </button>
-          <button type="button" role="switch" aria-checked={computerPoweredOn}
+          <div
             className={"panem-computer-control panem-computer-control--power panem-computer-control--power--vintage" + (computerPoweredOn ? " is-switch-on" : " is-switch-off")}
-            onClick={onPowerToggle} aria-pressed={computerPoweredOn}
-            aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>
+            aria-label="Bloc d’alimentation de l’ordinateur">
             <span className="panem-computer-control-lamp panem-computer-control-lamp--power" aria-hidden="true" />
-            <span className="panem-power-switch-assembly panem-power-switch-assembly--vintage" aria-hidden="true">
+            <button type="button" role="switch" aria-checked={computerPoweredOn}
+              className="panem-power-switch-assembly panem-power-switch-assembly--vintage"
+              onClick={onPowerToggle}
+              aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}
+              title={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>
               <span className="panem-power-switch-pusher panem-power-switch-pusher--vintage" />
               <span className="panem-power-switch-pusher-glow panem-power-switch-pusher-glow--vintage" />
-            </span>
+            </button>
             <span className="panem-power-switch-label"><strong>ALIMENTATION</strong><small>{computerPoweredOn ? "ON · CIRCUIT ACTIF" : "OFF · CIRCUIT COUPÉ"}</small></span>
-          </button>
+          </div>
         </div>
       </footer>
     </main>
