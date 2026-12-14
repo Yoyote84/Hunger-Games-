@@ -51,7 +51,7 @@ export function PanemCommandTile({
     node.accessibleTitle = title;
     const handleTap = () => callbackRef.current();
     node.on("pointertap", handleTap);
-    return () => node.off("pointertap", handleTap);
+    return () => { node.off("pointertap", handleTap); };
   }, [height, title, width]);
 
   const titleSize = Math.max(9, Math.min(15, width * 0.075));
@@ -64,7 +64,7 @@ export function PanemCommandTile({
         text={code}
         x={width - 27}
         y={7}
-        style={{ fontFamily: "Courier New", fontSize: 8, fill: colors.ink, alpha: 0.7 }}
+        style={{ fontFamily: "Courier New", fontSize: 8, fill: colors.ink }}
       />
       <pixiText
         text={title}
@@ -77,7 +77,7 @@ export function PanemCommandTile({
           text={detail}
           x={10}
           y={Math.max(30, height * 0.60)}
-          style={{ fontFamily: "Courier New", fontSize: detailSize, fill: colors.ink, alpha: 0.84 }}
+          style={{ fontFamily: "Courier New", fontSize: detailSize, fill: colors.ink }}
         />
       ) : null}
     </pixiContainer>
