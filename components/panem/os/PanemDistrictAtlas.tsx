@@ -55,7 +55,7 @@ export default function PanemDistrictAtlas({
   if (mobile) {
     const selectorGap = 5;
     const selectorWidth = (innerWidth - selectorGap * 3) / 4;
-    const sectionWidth = (innerWidth - selectorGap * 2) / 3;
+    const sectionWidth = (innerWidth - selectorGap * 3) / 4;
     return (
       <pixiContainer>
         <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
@@ -88,11 +88,11 @@ export default function PanemDistrictAtlas({
             />
           );
         })}
-        {DISTRICT_GUIDE_SECTIONS.slice(0, 6).map((item, index) => (
+        {DISTRICT_GUIDE_SECTIONS.map((item, index) => (
           <PanemCommandTile
             key={item.id}
-            x={margin + (index % 3) * (sectionWidth + selectorGap)}
-            y={160 + Math.floor(index / 3) * 33}
+            x={margin + (index % 4) * (sectionWidth + selectorGap)}
+            y={160 + Math.floor(index / 4) * 33}
             width={sectionWidth}
             height={28}
             code={String(index + 1).padStart(2, "0")}
