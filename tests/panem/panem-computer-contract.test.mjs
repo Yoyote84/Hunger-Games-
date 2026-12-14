@@ -13,6 +13,7 @@ const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", 
 const osGame = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
 const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
 const osBridgeTypes = readFileSync(new URL("../../components/panem/os/types.ts", import.meta.url), "utf8");
+const fileCatalog = readFileSync(new URL("../../docs/architecture/FILE_CATALOG.md", import.meta.url), "utf8");
 
 test("l'orchestration principale delegue l'environnement a Panem OS", () => {
   // L'alimentation et l'intro sont deleguees au hook usePanemComputer.
@@ -44,6 +45,10 @@ test("l'extinction remet les références, médias et états de l'introduction d
   assert.match(computer, /introVideo\.current\?\.pause\(\)/);
   assert.match(computer, /audio\.pause\(\)[\s\S]*audio\.currentTime = 0/);
   assert.match(computer, /setIntroPhase\("blackout"\)/);
+});
+
+test("le nouveau style PANEM OS reste déclaré dans le catalogue du dépôt", () => {
+  assert.match(fileCatalog, /\`components\/panem\/os\/os\.module\.css\`/);
 });
 
 test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () => {
