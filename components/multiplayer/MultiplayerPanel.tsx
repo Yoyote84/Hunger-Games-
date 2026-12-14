@@ -89,7 +89,8 @@ interface Props {
   onSessionChange: (session: MultiplayerSession | null) => void;
   onMentorDistrict: (district: number | null) => void;
   onSponsorRequest: (request: SponsorRequest) => void;
-  onMentorStrategyRequest: (request: MentorStrategyRequest) => void;\n  onMentorActionRequest: (request: MentorActionRequest) => void;
+  onMentorStrategyRequest: (request: MentorStrategyRequest) => void;
+  onMentorActionRequest: (request: MentorActionRequest) => void;
   onPlayerTribute: (tribute: Tribute) => void;
   onOwnTribute: (tribute: Tribute | null) => void;
   onDistrictWallet: (wallet: SponsorDistrictWallet | null) => void;
@@ -126,14 +127,16 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
   const lastRemoteState = useRef("");
   const importedTributes = useRef(new Map<string, string>());
   const processedRequests = useRef(new Set<string>());
-  const processedStrategyRequests = useRef(new Set<string>());\n  const processedMentorActionRequests = useRef(new Set<string>());
+  const processedStrategyRequests = useRef(new Set<string>());
+  const processedMentorActionRequests = useRef(new Set<string>());
   const activeRoomId = session?.roomId ?? null;
   const callbacks = useRef({ onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onMentorActionRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared });
   useEffect(() => { callbacks.current = { onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onMentorActionRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared }; }, [onGameState, onSessionChange, onMentorDistrict, onSponsorRequest, onMentorStrategyRequest, onMentorActionRequest, onPlayerTribute, onOwnTribute, onDistrictWallet, onSponsorsPrepared]);
   useEffect(() => {
     importedTributes.current.clear();
     processedRequests.current.clear();
-    processedStrategyRequests.current.clear();\n    processedMentorActionRequests.current.clear();
+    processedStrategyRequests.current.clear();
+    processedMentorActionRequests.current.clear();
     setSelectedSavedTributeId("");
   }, [activeRoomId]);
 
