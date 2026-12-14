@@ -438,10 +438,14 @@ test("les commandes Pixi exposent des noms accessibles indépendants des glyphes
   }
   assert.ok(pixiWorkspaceScene.includes('accessibilityLabel="Objet précédent"'));
   assert.ok(pixiWorkspaceScene.includes('accessibilityLabel="Objet suivant"'));
-  const unlabelledMobileArrows = [...pixiMobileScene.matchAll(/<CanvasButton\\b[\\s\\S]*?\\/>/g)]
-    .filter(([source]) => /label="[‹›]"/.test(source) && !/accessibilityLabel="/.test(source));
-  const unlabelledDesktopArrows = [...pixiWorkspaceScene.matchAll(/<CanvasButton\\b[\\s\\S]*?\\/>/g)]
-    .filter(([source]) => /label="[‹›]"/.test(source) && !/accessibilityLabel="/.test(source));
+  const mobileCanvasButtons = pixiMobileScene.split("<CanvasButton").slice(1).map((source) => source.split("/>")[0]);
+  const desktopCanvasButtons = pixiWorkspaceScene.split("<CanvasButton").slice(1).map((source) => source.split("/>")[0]);
+  const unlabelledMobileArrows = mobileCanvasButtons.filter((source) =>
+    (source.includes('label="‹"') || source.includes('label="›"')) && !source.includes("accessibilityLabel=")
+  );
+  const unlabelledDesktopArrows = desktopCanvasButtons.filter((source) =>
+    (source.includes('label="‹"') || source.includes('label="›"')) && !source.includes("accessibilityLabel=")
+  );
   assert.deepEqual(unlabelledMobileArrows, [], "un bouton fléché mobile doit porter un libellé descriptif");
   assert.deepEqual(unlabelledDesktopArrows, [], "un bouton fléché PC doit porter un libellé descriptif");
 });
