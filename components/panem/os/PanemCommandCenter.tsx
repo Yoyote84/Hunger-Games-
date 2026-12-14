@@ -3,13 +3,13 @@
 import type { Props as WorkspaceProps, WorkspaceTab } from "@/components/pixi/scenes/PixiWorkspaceShared";
 import { PanemCommandTile, PanemOsPanel, drawPanemOsFrame, type PanemCommandTone } from "./PanemOsVisuals";
 
-type PanemCommandCenterProps = Pick<WorkspaceProps, "game" | "gameMode" | "onNavigate" | "onOpenProgram"> & {
+type PanemCommandCenterProps = Pick<WorkspaceProps, "game" | "gameMode" | "onNavigate"> & {
   width: number;
   height: number;
 };
 
 export default function PanemCommandCenter({
-  width, height, game, gameMode, onNavigate, onOpenProgram
+  width, height, game, gameMode, onNavigate
 }: PanemCommandCenterProps) {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
@@ -31,7 +31,7 @@ export default function PanemCommandCenter({
       ? "PRÉPARER LA PROCHAINE ÉDITION"
       : "OUVRIR LA PRÉPARATION";
   const primaryAction = activeSimulation
-    ? onOpenProgram
+    ? () => onNavigate("simulation")
     : () => onNavigate("dashboard");
 
   const nav: Array<{
@@ -105,7 +105,7 @@ export default function PanemCommandCenter({
           const column = index % 2;
           const row = Math.floor(index / 2);
           return (
-            <CommandTile
+            <PanemCommandTile
               key={item.code}
               x={margin + column * (tileWidth + gap)}
               y={moduleY + row * (tileHeight + rowGap)}
@@ -144,7 +144,7 @@ export default function PanemCommandCenter({
 
   return (
     <pixiContainer>
-      <pixiGraphics draw={(g) => drawHubFrame(g, safeWidth, safeHeight)} />
+      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
       <pixiText
         text="PANEM OS"
         x={margin}
@@ -163,7 +163,7 @@ export default function PanemCommandCenter({
         y={20}
         style={{ fontFamily: "Courier New", fontSize: 9, fill: 0xc9b98f, letterSpacing: 0.5 }}
       />
-      <HubPanel
+      <PanemOsPanel
         x={margin}
         y={heroY}
         width={heroWidth}
