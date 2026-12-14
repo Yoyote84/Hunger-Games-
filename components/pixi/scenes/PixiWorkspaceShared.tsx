@@ -85,32 +85,32 @@ export const labels: Record<WorkspaceTab, string> = {
 };
 
 export const pageDescriptions: Partial<Record<WorkspaceTab, string>> = {
-  dashboard: "Choisissez votre mode de participation.",
-  rules: "Règlement et déroulement d'une édition.",
-  "district-guide": "Dossiers documentaires des douze districts.",
-  "arena-guide": "Environnements, ressources et dangers connus.",
-  "sponsors-guide": "Catalogue des soutiens et des livraisons.",
-  foundation: "Chroniques et éditions conservées.",
-  districts: "Registres personnels et fiches en réserve.",
-  tributes: "Choisissez le district de votre personnage.",
-  simulation: "Suivi de l'édition et des transmissions publiques.",
-  multiplayer: "Une salle de mentors, avec les participants réellement présents.",
-  creative: "Créez les personnages et composez votre propre édition.",
-  "creative-records": "Personnages créés et fiches en réserve.",
-  "creative-arena": "Format, mentorat et présentation avant le départ.",
-  "creative-simulation": "Suivi des faits publics de votre édition.",
-  memorial: "Histoire individuelle des tributs éliminés.",
-  settings: "Préférences du programme et de la simulation."
+  dashboard: "Créer, préparer et gérer les éditions de Panem.",
+  rules: "Protocoles officiels, règlements et procédures des Jeux.",
+  "district-guide": "Atlas documentaire des douze districts.",
+  "arena-guide": "Biomes, conditions, ressources et dangers des arènes.",
+  "sponsors-guide": "Catalogue, fonds, soutiens et livraisons du Capitole.",
+  foundation: "Chroniques, éditions terminées et dossiers conservés.",
+  districts: "Registre, sélection et gestion des dossiers de tributs.",
+  tributes: "Administration des districts et désignation du mentor.",
+  simulation: "Direct, observations et commandes autorisées du mentor.",
+  multiplayer: "Salons, rôles, votes et communications entre mentors humains.",
+  creative: "Créer des personnages et composer une édition personnalisée.",
+  "creative-records": "Registre et réserve des personnages personnalisés.",
+  "creative-arena": "Constitution du roster et préparation avant le départ.",
+  "creative-simulation": "Direct et suivi de l’édition personnalisée.",
+  memorial: "Dossiers commémoratifs et histoire des tributs.",
+  settings: "Paramètres de la station et de l’édition."
 };
 
 export const navItems: Array<{ tab: WorkspaceTab; label: string; group: string }> = [
-  { tab: "dashboard", label: "JEUX", group: "PROGRAMME" },
-  { tab: "tributes", label: "DISTRICTS", group: "PROGRAMME" },
-  { tab: "districts", label: "DOSSIERS", group: "PROGRAMME" },
-  { tab: "simulation", label: "ARÈNE", group: "PROGRAMME" },
-  { tab: "multiplayer", label: "RÉSEAU", group: "PROGRAMME" },
-  { tab: "foundation", label: "ARCHIVES", group: "CONSULTATION" },
-  { tab: "settings", label: "RÉGLAGES", group: "SYSTÈME" }
+  { tab: "dashboard", label: "ÉDITIONS", group: "COMMANDES" },
+  { tab: "tributes", label: "DISTRICTS", group: "REGISTRES" },
+  { tab: "districts", label: "TRIBUTS", group: "REGISTRES" },
+  { tab: "simulation", label: "DIRECT", group: "RÉGIE" },
+  { tab: "multiplayer", label: "RÉSEAU", group: "LIAISONS" },
+  { tab: "foundation", label: "ARCHIVES", group: "MÉMOIRE" },
+  { tab: "settings", label: "SYSTÈME", group: "ADMINISTRATION" }
 ];
 
 export function drawBox(
