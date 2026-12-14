@@ -46,6 +46,8 @@ const tributeEditor = read("components/tributes/useTributeEditor.ts");
 const panemComputer = read("components/panem/usePanemComputer.ts");
 const arenaCountdown = read("components/panem/useArenaCountdown.ts");
 const arenaPreparation = read("components/panem/useArenaPreparation.ts");
+const pixiShared = read("components/panem/pixi/PixiWorkspaceShared.tsx");
+const pixiMobile = read("components/panem/pixi/PixiMobileWorkspaceScene.tsx");
 
 includes(layout, [
   '"./globals.css"',
@@ -473,6 +475,24 @@ includes(arenaCountdown, [
   "handleAudioError",
   "resetAfterLaunch"
 ], "Compte à rebours audio isolé avec transitions protégées");
+
+includes(pixiShared, [
+  "export function Panel(",
+  "export function CanvasButton(",
+  "export function TributePortrait(",
+  "export function DistrictPoster(",
+  "export function Background(",
+  "export const palette",
+  "export const labels",
+  "export const pageDescriptions",
+  "export const navItems"
+], "Composants et paramètres PixiJS partagés extraits");
+includes(pixiMobile, [
+  "export function MobileWorkspaceScene(",
+  "mobileMenuItems",
+  "mobileArchiveEvents",
+  "mobileMentorTribute"
+], "Scène mobile PixiJS extraite");
 
 includes(navigation, [
   'window.addEventListener("popstate", handleBrowserBack)',
