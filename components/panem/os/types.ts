@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { GameState, Tribute, GameMode } from "@/lib/model";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
-import type { SponsorGiftDefinition } from "@/lib/sponsorship";
 
 export type OsTheme = "capitol" | "phosphor-green" | "amber" | "cyan" | "orange" | "midnight" | "ivory" | "pearl" | "gold" | "chrome";
 
