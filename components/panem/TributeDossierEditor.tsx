@@ -82,7 +82,7 @@ export default function TributeDossierEditor({
         <header className="panem-dossier-titlebar">
           <div className="panem-dossier-window-mark" aria-hidden="true">P</div>
           <div className="panem-dossier-title-copy">
-            <span>PANEM PC · REGISTRE PERSONNEL</span>
+            <span>ORDINATEUR PERSONNEL · REGISTRE PERSONNEL</span>
             <strong id="panem-dossier-title">{draft.name || "Nouveau dossier de tribut"}</strong>
           </div>
           <span className="panem-dossier-edition-stamp">{isPlayer ? "INSCRIPTION JOUEUR" : "FICHE INDIVIDUELLE"}</span>
