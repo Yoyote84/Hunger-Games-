@@ -607,11 +607,14 @@ includes(arenaPreparationHook, [
   "createSponsorPresentation(current.participants)",
   "preparedRef"
 ], "Préparation des arènes isolée des règles de lancement");
-includes(app, [
+includes(page, [
   "useArenaPreparation({ onNotice: setNotice })",
-  "prepareCreativeSponsorPresentationController()",
-  "prepareSolo(",
-  "prepareCreative("
+  "prepareSolo: prepareSoloArena",
+  "prepareCreative: prepareCreativeArena",
+  "updateMentorDistrict: updatePreparedMentorDistrict",
+  "updateMentorTribute: updatePreparedMentorTribute",
+  "prepareCreativeSponsorPresentation: prepareCreativeSponsorPresentationController",
+  "prepareCreativeSponsorPresentationController()"
 ], "Orchestration des préparations via le hook dédié");
 
 includes(arenaCountdown, [
