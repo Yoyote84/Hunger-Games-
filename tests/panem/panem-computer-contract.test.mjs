@@ -86,7 +86,7 @@ test("PANEM OS reste un système dédié sans application Hunger Games dans son 
   assert.equal(desktopApps.includes("HUNGER GAMES"), false);
 });
 
-test("l'application Hunger Games dans PANEM OS utilise les commandes réelles du moteur", () => {
+test("le module de compatibilité conserve les commandes réelles du moteur sans être exposé au bureau", () => {
   assert.match(osBridgeTypes, /onAdvance: \(\) => void/);
   assert.match(osBridgeTypes, /onCreateTribute: \(district: number\) => void/);
   assert.match(osBridgeTypes, /onMentorInventoryAction:/);
