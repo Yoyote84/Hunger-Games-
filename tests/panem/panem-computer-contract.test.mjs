@@ -97,6 +97,8 @@ test("le workspace de jeu natif conserve toutes les commandes réelles du moteur
   assert.ok(osDesktop.includes("<OsGameWorkspace bridge={bridge} />"));
   assert.ok(osGameWorkspace.includes('data-os-native-module="game"'));
   assert.ok(osGameWorkspace.includes("<PanemPixiWorkspace"));
+  assert.ok(osGameWorkspace.includes("overlay={bridge.overlay}"));
+  assert.ok(app.includes("overlay: gameMonitorOverlay"));
   const forwardedCommands = [
     "selectedDistrict={bridge.selectedDistrict}",
     "paused={bridge.paused}",
