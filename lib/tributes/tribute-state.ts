@@ -271,23 +271,23 @@ export function getEffectiveStat(tribute: Tribute, simulated: SimulatedTribute, 
   let value = (tribute.stats[stat] ?? 5) + getTraitStatBonus(tribute, stat);
   if (stat === "survie") {
     value -= Math.floor(Math.max(0, needs.hunger - 60) / 25) + Math.floor(Math.max(0, needs.thirst - 50) / 20);
-    value -= Math.min(2, torsoLoad * 0.75);
+    value -= Math.min(0.75, torsoLoad * 0.25);
   }
   if (stat === "force") {
     value -= Math.floor(Math.max(0, needs.fatigue - 55) / 25);
-    value -= Math.min(2, armLoad * 0.65);
+    value -= Math.min(0.75, armLoad * 0.25);
   }
   if (stat === "agilite") {
     value -= Math.floor(Math.max(0, metrics.loadRatio - 0.75) * 4);
-    value -= Math.min(2.5, legLoad * 1.1 + armLoad * 0.2);
+    value -= Math.min(1.25, legLoad * 0.5 + armLoad * 0.15);
   }
   if (stat === "discretion") {
     value -= Math.floor(Math.max(0, metrics.loadRatio - 0.65) * 3);
-    value -= Math.min(2, Math.floor(totalPain / 90));
+    value -= Math.min(1, totalPain / 450);
   }
   if (stat === "intelligence") {
     value -= needs.fatigue >= 90 ? 2 : needs.fatigue >= 75 ? 1 : 0;
-    value -= Math.min(2, Math.floor(totalPain / 70));
+    value -= Math.min(1, totalPain / 300);
   }
   if (wounds.length && (stat === "force" || stat === "agilite")) {
     value -= Math.min(3, wounds.reduce((total, wound) => total + getWoundSeverityWeight(wound), 0));
@@ -358,10 +358,10 @@ export function advanceTributeNeeds(
   needs.hunger = clampNeed(needs.hunger + hungerRate);
   needs.thirst = clampNeed(needs.thirst + thirstRate);
   needs.fatigue = clampNeed(needs.fatigue + (atNight ? -5 : 3.2) +
-    (metrics.loadRatio > 1 ? 2.4 : 0) + painBurden * 0.25);
+    (metrics.loadRatio > 1 ? 2.4 : 0) + painBurden * 0.1);
   needs.exposure = clampNeed(needs.exposure + (hot ? 3.2 : cold ? 3.8 : weather.intensity === "forte" ? 1.4 : -1.2));
   needs.morale = clampNeed(needs.morale -
-    (needs.hunger > 75 || needs.thirst > 75 ? 1.3 : 0.35) - painBurden * 0.3);
+    (needs.hunger > 75 || needs.thirst > 75 ? 1.3 : 0.35) - painBurden * 0.15);
 
   if (needs.hunger > 78) needs.health -= 1.2;
   if (needs.thirst > 68) needs.health -= 2.1;
