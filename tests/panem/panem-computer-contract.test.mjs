@@ -13,6 +13,11 @@ const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", 
 const osGame = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
 const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
 const osBridgeTypes = readFileSync(new URL("../../components/panem/os/types.ts", import.meta.url), "utf8");
+const osTerminalApp = readFileSync(new URL("../../components/panem/os/apps/Terminal.tsx", import.meta.url), "utf8");
+const osExplorerApp = readFileSync(new URL("../../components/panem/os/apps/Explorer.tsx", import.meta.url), "utf8");
+const osMediaApp = readFileSync(new URL("../../components/panem/os/apps/Media.tsx", import.meta.url), "utf8");
+const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archives.tsx", import.meta.url), "utf8");
+const osGameApp = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
 const osEngine = readFileSync(new URL("../../components/panem/os/OsEngine.ts", import.meta.url), "utf8");
 const osWallpaper = readFileSync(new URL("../../components/panem/os/OsWallpaper.tsx", import.meta.url), "utf8");
 const osSettings = readFileSync(new URL("../../components/panem/os/apps/Settings.tsx", import.meta.url), "utf8");
@@ -183,4 +188,27 @@ test("le fond PANEM OS utilise un cadran orbital discret au lieu de la grille sy
 test("la barre des tâches garde un libellé lisible pour la palette du Capitole", () => {
   assert.match(osTaskbar, /themeLabel/);
   assert.match(osTaskbar, /CAPITOLE/);
+});
+
+test("toutes les applications PANEM OS lisent la palette centrale du Capitole", () => {
+  for (const app of [osTerminalApp, osExplorerApp, osMediaApp, osArchivesApp, osGameApp]) {
+    assert.match(app, /OS_PALETTES\[state\.theme\]/);
+    assert.doesNotMatch(app, /themes\[state\.theme\]\s*\?\?\s*themes\["phosphor-green"\]/);
+  }
+  assert.match(osTerminalApp, /"capitol",\s*"phosphor-green"/);
+  assert.match(osTerminalApp, /TERMINAL ADMINISTRATIF/);
+  assert.match(osTerminalApp, /palette\.border/);
+  assert.match(osExplorerApp, /palette\.border/);
+  assert.match(osMediaApp, /palette\.border/);
+  assert.match(osArchivesApp, /palette\.border/);
+  assert.match(osGameApp, /palette\.border/);
+});
+
+test("les sous-applications gardent leur apparence dans le langage du Capitole", () => {
+  assert.match(osStyles, /\.os-terminal-screen/);
+  assert.match(osStyles, /\.os-explorer-toolbar/);
+  assert.match(osStyles, /\.os-archives-header/);
+  assert.match(osStyles, /\.os-media-controls/);
+  assert.match(osStyles, /\.os-game-header/);
+  assert.match(osStyles, /border-radius: 0 !important/);
 });
