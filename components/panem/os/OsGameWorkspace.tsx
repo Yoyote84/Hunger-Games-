@@ -79,6 +79,7 @@ export function OsGameWorkspace({ bridge }: OsGameWorkspaceProps) {
           canControlSimulation={bridge.canControlSimulation}
           canControlMentorInventory={bridge.canControlMentorInventory}
           onMentorInventoryAction={bridge.onMentorInventoryAction}
+          sponsorOffice={bridge.sponsorOffice}
           onNavigate={bridge.navigateTo}
           onBack={bridge.navigateBack}
           onOpenProgram={bridge.onOpenProgram}
