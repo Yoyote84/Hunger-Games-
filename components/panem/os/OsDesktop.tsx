@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePanemOsContext } from "./OsContext";
-import { APP_REGISTRY } from "./OsEngine";
+import { APP_REGISTRY, registerOsApps } from "./OsEngine";
 import type { OsWindow, OsColorPalette, OsTheme } from "./types";
 import { OS_PALETTES, toCss } from "./types";
 import { OsIcon } from "./OsIcon";
@@ -30,6 +30,20 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
   const palette = OS_PALETTES[state.theme];
   const [startMenuOpen, setStartMenuOpen] = useState(false);
   const desktopRef = useRef<HTMLDivElement>(null);
+
+  // Le PC démarre directement sur l'interface du jeu : les commandes de tributs
+  // restent immédiatement accessibles, tandis que le bureau OS reste disponible.
+  useEffect(() => {
+    registerOsApps();
+    if (!state.openWindows.some((item) => item.appId === "game")) {
+      actions.openWindow("game");
+    }
+  }, []);
+
+  useEffect(() => {
+    const gameWindow = state.openWindows.find((item) => item.appId === "game");
+    if (gameWindow && !gameWindow.maximized) actions.maximizeWindow(gameWindow.id);
+  }, [state.openWindows]);
 
   // Ouvrir une application depuis une icône de bureau ou le menu démarrer
   const openApp = useCallback(
