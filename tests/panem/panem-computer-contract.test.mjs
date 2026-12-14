@@ -9,6 +9,7 @@ const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", imp
 const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
 const osDesktop = readFileSync(new URL("../../components/panem/os/OsDesktop.tsx", import.meta.url), "utf8");
+const osRegistry = readFileSync(new URL("../../components/panem/os/apps/registry.ts", import.meta.url), "utf8");
 const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", import.meta.url), "utf8");
 const osGame = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
 const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
@@ -73,6 +74,13 @@ test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () =
   assert.ok(osStyles.includes("flex: 1 1 0;"));
   assert.ok(osStyles.includes("min-height: 0;"));
   assert.ok(osStyles.includes("grid-template-columns: repeat(auto-fill, 64px)"));
+});
+
+test("PANEM OS reste un système dédié sans application Hunger Games dans son bureau", () => {
+  assert.doesNotMatch(osRegistry, /id:\\s*"game"/);
+  const desktopApps = osDesktop.match(/const desktopApps = \\[([\\s\\S]*?)\\];/);
+  assert.ok(desktopApps, "la liste des applications du bureau doit exister");
+  assert.doesNotMatch(desktopApps[1], /id:\\s*"game"|HUNGER GAMES/i);
 });
 
 test("l'application Hunger Games dans PANEM OS utilise les commandes réelles du moteur", () => {
@@ -192,6 +200,11 @@ const PANEM_HEIGHT = 900;
 test("PANEM OS adopte la charte du Capitole par défaut sans supprimer les thèmes historiques", () => {
   assert.match(osBridgeTypes, /"capitol"/);
   assert.match(osBridgeTypes, /capitol:\s*\{/);
+  for (const theme of ["midnight", "ivory", "pearl", "gold", "chrome"]) {
+    assert.match(osBridgeTypes, new RegExp(theme + ":\\s*\\{"));
+    assert.match(osSettings, new RegExp('id: "' + theme + '"'));
+    assert.match(osStartMenu, new RegExp('id: "' + theme + '"'));
+  }
   assert.match(osEngine, /theme:\s*"capitol"/);
   assert.match(osStartMenu, /CAPITOLE · IVOIRE & OR/);
   assert.match(osSettings, /OS_PALETTES\[state\.theme\]/);
