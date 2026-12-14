@@ -42,6 +42,7 @@ const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTri
 const osVisuals = readFileSync(new URL("../../components/panem/os/PanemOsVisuals.tsx", import.meta.url), "utf8");
 const pixiWorkspaceScene = readFileSync(new URL("../../components/pixi/scenes/PixiWorkspaceScene.tsx", import.meta.url), "utf8");
 const pixiMobileScene = readFileSync(new URL("../../components/pixi/scenes/PixiMobileWorkspaceScene.tsx", import.meta.url), "utf8");
+const pixiSharedControls = readFileSync(new URL("../../components/pixi/scenes/PixiWorkspaceShared.tsx", import.meta.url), "utf8");
 const appLayout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
 const appManifest = readFileSync(new URL("../../app/manifest.ts", import.meta.url), "utf8");
 const osEngine = readFileSync(new URL("../../components/panem/os/OsEngine.ts", import.meta.url), "utf8");
@@ -409,4 +410,26 @@ test("les sous-applications gardent leur apparence dans le langage du Capitole",
   assert.match(osStyles, /\.os-native-workspace/);
   assert.match(osStyles, /\.os-game-container/);
   assert.match(osStyles, /border-radius: 0 !important/);
+});
+
+
+test("les commandes Pixi exposent des noms accessibles indépendants des glyphes", () => {
+  assert.match(pixiSharedControls, /accessibilityLabel\\?: string/);
+  assert.match(pixiSharedControls, /node\\.accessibleTitle = accessibilityLabel \\?\\? label/);
+  for (const label of [
+    "Tribut précédent", "Tribut suivant", "Objet précédent", "Objet suivant",
+    "District précédent", "District suivant", "Dossier de tribut précédent",
+    "Dossier de tribut suivant", "Personnage créatif précédent",
+    "Personnage créatif suivant", "Événement d’archive précédent",
+    "Événement d’archive suivant", "Édition archivée précédente",
+    "Édition archivée suivante", "Dossier commémoratif précédent",
+    "Dossier commémoratif suivant", "Biome d’arène précédent",
+    "Biome d’arène suivant", "Article sponsor précédent", "Article sponsor suivant"
+  ]) {
+    assert.ok(pixiMobileScene.includes('accessibilityLabel="' + label + '"'), "libellé mobile absent : " + label);
+  }
+  assert.ok(pixiWorkspaceScene.includes('accessibilityLabel="Objet précédent"'));
+  assert.ok(pixiWorkspaceScene.includes('accessibilityLabel="Objet suivant"'));
+  assert.doesNotMatch(pixiMobileScene, /label="[‹›]"/);
+  assert.doesNotMatch(pixiWorkspaceScene, /label="[‹›]"/);
 });
