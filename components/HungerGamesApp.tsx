@@ -1366,6 +1366,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         onStrategyChange={changeMentorStrategy}
         archives={game.completedEditions ?? []}
         onClose={() => setGameMonitorView(null)}
+        onChangeView={setGameMonitorView}
       />
     )
     : null;
