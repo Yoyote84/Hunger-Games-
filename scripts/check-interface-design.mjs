@@ -40,6 +40,7 @@ const cropper = read("components/tributes/TributePortraitCropper.tsx");
 const intro = read("components/intro/IntroOverlay.tsx");
 const gamepad = read("components/input/useGamepadNavigation.ts");
 const audio = read("components/audio/usePanemAudio.ts");
+const persistence = read("components/persistence/useGamePersistence.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -157,6 +158,9 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
+  'import useGamePersistence from "@/components/persistence/useGamePersistence";',
+  "useGamePersistence({",
+  "setSoloTributesForMultiplayer,",
   'import usePanemAudio from "@/components/audio/usePanemAudio";',
   "usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice })",
   "ref={cannonAudioRef}",
@@ -419,6 +423,18 @@ includes(overlays, [
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+includes(persistence, [
+  "catchUpSoloSimulationAfterShutdown",
+  "normalizePortraitsToSquare",
+  "getGameStorageKey(gameMode, multiplayerRoomId)",
+  "MULTIPLAYER_MEMORIAL_STORAGE_KEY",
+  "hunger-games-appearance:v1",
+  "setReady(true)",
+  "setMultiplayerMemorial",
+  "setAppearanceReady(true)",
+  "mergeNormalizedGamePortraits"
+], "Restauration et sauvegardes locales isolées");
 
 includes(audio, [
   "toggleGameSound",

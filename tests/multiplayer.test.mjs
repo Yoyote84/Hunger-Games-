@@ -6,6 +6,7 @@ const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 const client = await read("../components/multiplayer/MultiplayerPanel.tsx");
 const monitor = await read("../components/panem/PanemGameMonitor.tsx");
 const page = await read("../components/HungerGamesApp.tsx");
+const persistence = await read("../components/persistence/useGamePersistence.ts");
 const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
 const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
 const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
@@ -135,11 +136,12 @@ test("les RPC privilégiées sont isolées dans private et les archives restent 
   assert.match(history, /using \(private\.is_hg_room_member\(room_id\)\)/i);
 });
 
+// Le registre Solo est restauré par useGamePersistence, séparément de la logique d’interface.
 test("les joueurs et le créateur peuvent réutiliser les fiches Solo et la mort les archive", () => {
   assert.match(page, /availableSavedTributes=\{soloTributesForMultiplayer\}/);
-  assert.match(page, /updateSavedSoloTributes\((?:restoredWithBiographies|resumedGame)\)/);
-  assert.match(page, /sourceGame\.unassignedTributes/);
-  assert.match(page, /removeTributesFromSoloRegistry/);
+  assert.match(persistence, /updateSavedSoloTributes\((?:restoredWithBiographies|resumedGame)\)/);
+  assert.match(persistence, /sourceGame\.unassignedTributes/);
+  assert.match(persistence, /removeTributesFromSoloRegistry/);
   assert.match(page, /retireMultiplayerTributeFromRoster/);
   assert.match(page, /RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY/);
   assert.match(client, /selectableSavedTributes\.map\(\(tribute\)/);
