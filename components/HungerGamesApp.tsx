@@ -181,10 +181,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   useEffect(() => { gameRef.current = game; }, [game]);
 
   useEffect(() => {
-    setGameMonitorView(null);
-  }, [activeTab]);
-
-  useEffect(() => {
     if (!sponsorGiftPageOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSponsorGiftPageOpen(false);
@@ -244,6 +240,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     stopArenaCountdown,
     setArenaPreflightOpen
   });
+
+  useEffect(() => {
+    setGameMonitorView(null);
+  }, [activeTab]);
 
   const {
     computerPoweredOn,
