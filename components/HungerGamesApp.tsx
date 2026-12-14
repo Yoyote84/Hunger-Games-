@@ -48,12 +48,13 @@ import PanemMentorExpansion from "@/components/panem/PanemMentorExpansion";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
 import useMentorDistrict from "@/components/mentors/useMentorDistrict";
+import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "@/lib/mentors/mentor-commands";
 import { PanemOsDesktop } from "@/components/panem/os/PanemOsDesktop";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
 import type { GameBridge } from "@/components/panem/os/types";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
-import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
+import type { MentorActionRequest, MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
 import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
@@ -1557,6 +1558,105 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     setNotice(result);
   }
 
+  function applyMentorInventoryCommand(
+    activeSimulation: NonNullable<GameState["simulation"]>,
+    action: "use" | "equip" | "unequip",
+    tributeId: string,
+    itemId: string,
+    district: number
+  ) {
+    const target = activeSimulation.participantTributes.find((tribute) => tribute.id === tributeId);
+    if (!target) throw new Error("Ce tribut ne figure plus dans l’édition active.");
+    if (action === "use") {
+      return useMentorInventoryItem(activeSimulation, target, itemId, district, activeSimulation.participantTributes);
+    }
+    if (action === "equip") {
+      return equipMentorInventoryItem(activeSimulation, target, itemId, district, activeSimulation.participantTributes);
+    }
+    return unequipMentorInventoryItem(activeSimulation, target, itemId, district, activeSimulation.participantTributes);
+  }
+
+  async function handleMentorInventoryAction(action: "use" | "equip" | "unequip", tributeId: string, itemId: string) {
+    try {
+      if (multiplayerSession) {
+        if (multiplayerSession.role === "spectateur") {
+          throw new Error("Les spectateurs ne peuvent pas commander l’inventaire des tributs.");
+        }
+        const { error } = await multiplayerSession.client.rpc("request_hg_mentor_action", {
+          p_room_id: multiplayerSession.roomId,
+          p_action: action,
+          p_payload: { tribute_id: tributeId, item_id: itemId }
+        });
+        if (error) throw error;
+        setNotice("Commande transmise à la régie. L’organisateur doit la confirmer avant son application.");
+        return;
+      }
+
+      const current = gameRef.current;
+      const creative = activeTab === "creative-simulation";
+      const activeSimulation = creative ? current.creativeSimulation : current.simulation;
+      if (!activeSimulation || activeSimulation.status !== "running") {
+        throw new Error("Aucune simulation active ne permet cette commande.");
+      }
+      const district = mentorDistrict ?? activeSimulation.mentorDistrict ??
+        (activeSimulation.origin === "solo"
+          ? activeSimulation.participantTributes.find((tribute) => activeSimulation.memorialEligibleTributeIds.includes(tribute.id))?.district
+            ?? activeSimulation.participantTributes[0]?.district ?? null
+          : null);
+      if (district === null) throw new Error("Le district mentor n’est pas identifié pour cette partie.");
+      const nextSimulation = applyMentorInventoryCommand(activeSimulation, action, tributeId, itemId, district);
+      const nextGame = creative
+        ? { ...current, creativeSimulation: nextSimulation }
+        : { ...current, simulation: nextSimulation };
+      gameRef.current = nextGame;
+      setGame(nextGame);
+      setNotice(action === "use" ? "Objet utilisé par le tribut." : action === "equip" ? "Équipement attribué au tribut." : "Équipement retiré.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "La commande d’inventaire n’a pas pu être appliquée.");
+    }
+  }
+
+  async function processMentorActionRequest(request: MentorActionRequest) {
+    if (!multiplayerSession || multiplayerSession.role !== "organisateur") return;
+    let status: "accepte" | "refuse" = "accepte";
+    let result = "Commande d’inventaire appliquée.";
+    try {
+      const current = gameRef.current;
+      const activeSimulation = current.simulation;
+      if (!activeSimulation || activeSimulation.status !== "running" || activeSimulation.origin !== "multijoueur") {
+        throw new Error("Aucune simulation multijoueur active.");
+      }
+      const tributeId = typeof request.payload.tribute_id === "string" ? request.payload.tribute_id : "";
+      const itemId = typeof request.payload.item_id === "string" ? request.payload.item_id : "";
+      if (!tributeId || !itemId) throw new Error("Tribut et objet doivent être identifiés.");
+      const nextSimulation = applyMentorInventoryCommand(activeSimulation, request.action, tributeId, itemId, request.district);
+      const nextGame = { ...current, simulation: nextSimulation };
+      gameRef.current = nextGame;
+      setGame(nextGame);
+      result = "Commande " + request.action + " appliquée au tribut du District " + String(request.district).padStart(2, "0") + ".";
+    } catch (error) {
+      status = "refuse";
+      result = error instanceof Error ? error.message : "La commande mentor a été refusée.";
+    }
+
+    const { error } = await multiplayerSession.client.rpc("resolve_hg_mentor_action_request", {
+      p_request_id: request.id,
+      p_status: status,
+      p_result: result
+    });
+    if (error) {
+      setNotice("Commande traitée localement, mais confirmation à la régie échouée : " + error.message);
+      return;
+    }
+    setNotice(result);
+  }
+
+  function queueMentorActionRequest(request: MentorActionRequest) {
+    sponsorQueue.current = sponsorQueue.current.then(() => processMentorActionRequest(request)).catch((error) => {
+      setNotice(error instanceof Error ? error.message : "Erreur lors du traitement de la commande d’inventaire.");
+    });
+  }
+
   function queueMentorStrategyRequest(request: MentorStrategyRequest) {
     sponsorQueue.current = sponsorQueue.current.then(() => processMentorStrategyRequest(request)).catch((error) => {
       setNotice(error instanceof Error ? error.message : "Erreur lors du traitement de la doctrine du mentor.");
@@ -1952,8 +2052,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             notice={notice}
             paused={activeTab === "creative-simulation" ? creativeAutoPaused : autoPaused}
             canControlSimulation={!multiplayerSession || multiplayerSession.role === "organisateur"}
-            canControlMentorInventory={false}
-            onMentorInventoryAction={(_action, _tributeId, _itemId) => {}}
+            canControlMentorInventory={Boolean(gameMonitorSimulation?.status === "running" && gameMonitorDistrict !== null &&
+              (!multiplayerSession || multiplayerSession.role === "joueur" || multiplayerSession.role === "organisateur"))}
+            onMentorInventoryAction={handleMentorInventoryAction}
             onNavigate={navigateTo}
           onBack={navigateBack}
           onOpenProgram={openHungerGamesProgram}
@@ -2011,7 +2112,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
           onMentorStrategyRequest={queueMentorStrategyRequest}
-          onMentorActionRequest={(_request) => {}}
+          onMentorActionRequest={queueMentorActionRequest}
           onDistrictWallet={setMultiplayerDistrictWallet}
           onSponsorsPrepared={setMultiplayerSponsorsPrepared}
           onPlayerTribute={(tribute) => {
