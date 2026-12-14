@@ -311,6 +311,8 @@ export default function PixiWorkspaceScene({
     );
   }
 
+  const legacyActiveTab = activeTab as WorkspaceTab;
+
   return (
     <pixiContainer x={offsetX} y={offsetY} scale={scale}>
       <layoutContainer layout={{ width: W, height: H, flexDirection: "column" }}>
@@ -333,7 +335,7 @@ export default function PixiWorkspaceScene({
           onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }}
         />
 
-        {activeTab === "home" ? (
+        {legacyActiveTab === "home" ? (
           <PanemCommandCenter
             width={viewport.width}
             height={viewport.height}
@@ -368,8 +370,8 @@ export default function PixiWorkspaceScene({
               </>
             ) : (
               <>
-                <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={activeTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
-                <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={activeTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
+                <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={legacyActiveTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
+                <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={legacyActiveTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
                 <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={activeTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
                 <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={activeTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
                 <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={activeTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
@@ -387,7 +389,7 @@ export default function PixiWorkspaceScene({
               <pixiText text={currentTitle.toUpperCase()} x={18} y={19} style={{ fontFamily: "Georgia", fontSize: 28, fontWeight: "bold", fill: palette.ink }} />
               <pixiText text={pageDescriptions[activeTab] ?? "Module natif de PANEM OS"} x={18} y={55} style={{ fontFamily: "Georgia", fontSize: 16, fill: palette.mutedInk }} />
 
-              {activeTab === "dashboard" && (
+              {legacyActiveTab === "dashboard" && (
                 <>
                   <CanvasButton x={18} y={108} width={(contentWidth - 58) / 3} height={78}
                     label="SOLO" detail="Partie locale." variant="olive" onPress={() => onSwitchMode("solo")} />
@@ -443,7 +445,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "tributes" && (
+              {legacyActiveTab === "tributes" && (
                 <>
                   {Array.from({ length: 12 }, (_, index) => {
                     const district = index + 1;
@@ -468,7 +470,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "districts" && (
+              {legacyActiveTab === "districts" && (
                 <>
                   {visibleDistrictRecords.map((tribute, index) => (
                     <pixiContainer key={tribute.id}>
