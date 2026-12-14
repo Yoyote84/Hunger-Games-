@@ -194,7 +194,7 @@ export default function PanemMentorDesk({
         detail={
           (paused ? "PAUSE" : "DIRECT ACTIF") +
           "\n" + (canControlSimulation ? "COMMANDE AUTORISÉE" : "CONSULTATION SEULE") +
-          "\nMÉTÉO · " + (simulation.arena.weather?.name ?? "VARIABLE")
+          "\nMÉTÉO · " + (simulation.arena.weather.label)
         }
         tone="dark"
       />
