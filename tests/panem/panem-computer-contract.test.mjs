@@ -13,6 +13,11 @@ const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", 
 const osGame = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
 const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
 const osBridgeTypes = readFileSync(new URL("../../components/panem/os/types.ts", import.meta.url), "utf8");
+const osEngine = readFileSync(new URL("../../components/panem/os/OsEngine.ts", import.meta.url), "utf8");
+const osWallpaper = readFileSync(new URL("../../components/panem/os/OsWallpaper.tsx", import.meta.url), "utf8");
+const osSettings = readFileSync(new URL("../../components/panem/os/apps/Settings.tsx", import.meta.url), "utf8");
+const osStartMenu = readFileSync(new URL("../../components/panem/os/OsStartMenu.tsx", import.meta.url), "utf8");
+const osTaskbar = readFileSync(new URL("../../components/panem/os/OsTaskbar.tsx", import.meta.url), "utf8");
 const fileCatalog = readFileSync(new URL("../../docs/architecture/FILE_CATALOG.md", import.meta.url), "utf8");
 
 test("l'orchestration principale delegue l'environnement a Panem OS", () => {
@@ -146,3 +151,36 @@ test("le calcul d'échelle utilise le conteneur réel comme référence", () => 
 
 const PANEM_WIDTH = 1600;
 const PANEM_HEIGHT = 900;
+
+test("PANEM OS adopte la charte du Capitole par défaut sans supprimer les thèmes historiques", () => {
+  assert.match(osBridgeTypes, /"capitol"/);
+  assert.match(osBridgeTypes, /capitol:\s*\{/);
+  assert.match(osEngine, /theme:\s*"capitol"/);
+  assert.match(osStartMenu, /CAPITOLE · IVOIRE & OR/);
+  assert.match(osSettings, /OS_PALETTES\[state\.theme\]/);
+  assert.match(osSettings, /CAPITOLE · IVOIRE & OR/);
+  assert.match(osSettings, /VERT PHOSPHORE CRT/);
+  assert.match(osSettings, /AMBRE MONOCHROME/);
+});
+
+test("l’identité du Capitole est confinée au bureau PANEM OS", () => {
+  assert.match(osDesktop, /data-os-theme=\{state\.theme\}/);
+  assert.match(osDesktop, /CAPITOLE DE PANEM · ADMINISTRATION CENTRALE/);
+  assert.match(osDesktop, /DIRECTION DES JEUX/);
+  assert.match(osStyles, /\.os-command-header/);
+  assert.match(osStyles, /--capitol-gold/);
+  assert.match(osStyles, /@media \(max-width: 560px\)/);
+  assert.match(osStyles, /prefers-reduced-motion/);
+});
+
+test("le fond PANEM OS utilise un cadran orbital discret au lieu de la grille synthwave", () => {
+  assert.match(osWallpaper, /ctx\.arc\(0, 0, radius/);
+  assert.match(osWallpaper, /prefers-reduced-motion/);
+  assert.match(osWallpaper, /pointerEvents: "none"/);
+  assert.doesNotMatch(osWallpaper, /Grille tridimensionnelle en fil de fer/);
+});
+
+test("la barre des tâches garde un libellé lisible pour la palette du Capitole", () => {
+  assert.match(osTaskbar, /themeLabel/);
+  assert.match(osTaskbar, /CAPITOLE/);
+});

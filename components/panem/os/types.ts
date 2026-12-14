@@ -2,7 +2,7 @@ import type { GameState, Tribute, GameMode } from "@/lib/model";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 
-export type OsTheme = "phosphor-green" | "amber" | "cyan" | "orange";
+export type OsTheme = "capitol" | "phosphor-green" | "amber" | "cyan" | "orange";
 
 export interface OsColorPalette {
   bg: number;
@@ -20,6 +20,12 @@ export interface OsColorPalette {
 }
 
 export const OS_PALETTES: Record<OsTheme, OsColorPalette> = {
+  capitol: {
+    bg: 0x080d18, panel: 0x101a29, panelRaised: 0x1b2939,
+    green: 0x79c6b5, greenDim: 0x315e58, amber: 0xd8b875,
+    orange: 0xc76c58, cyan: 0x84c8d7, turquoise: 0xa2d7ca,
+    text: 0xf2ecdf, border: 0xb69b67, scanline: 0x9ca9b4
+  },
   "phosphor-green": {
     bg: 0x020204,
     panel: 0x070b08,
