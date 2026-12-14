@@ -135,6 +135,37 @@ const palette = {
   white: 0xf5eddc
 };
 
+// Palette direction artistique 1980s Retro-Futurism / CRT Phosphor.
+// Appliquée uniquement aux menus (le PC Panem reste inchangé).
+const retroPalette = {
+  bg: 0x020204,
+  panel: 0x070b08,
+  panelRaised: 0x0c1410,
+  green: 0x4dff88,
+  greenDim: 0x1d5c3a,
+  amber: 0xffb000,
+  orange: 0xff4d2e,
+  cyan: 0x00e5ff,
+  turquoise: 0x00ffcc,
+  text: 0xcfeee0
+};
+
+function drawScanlines(
+  graphics: Graphics,
+  width: number,
+  height: number,
+  options: { step?: number; alpha?: number } = {}
+) {
+  const step = options.step ?? 4;
+  const alpha = options.alpha ?? 0.05;
+  for (let y = step; y < height; y += step) {
+    graphics.lineStyle(1, retroPalette.green, alpha);
+    graphics.moveTo(0, y);
+    graphics.lineTo(width, y);
+    graphics.stroke();
+  }
+}
+
 const labels: Record<WorkspaceTab, string> = {
   home: "Bureau personnel",
   dashboard: "L'Expiation",
@@ -250,14 +281,21 @@ function wrapCanvasRows(paragraphs: string[], maxChars: number, maxLines: number
 }
 
 function Panel({
-  x, y, width, height, title, detail, lines = [], tone = "paper"
+  x, y, width, height, title, detail, lines = [], tone = "paper", retro = false
 }: {
   x: number; y: number; width: number; height: number; title: string;
-  detail?: string; lines?: string[]; tone?: "paper" | "olive" | "burgundy";
+  detail?: string; lines?: string[]; tone?: "paper" | "olive" | "burgundy"; retro?: boolean;
 }) {
   const fill = tone === "olive" ? palette.oliveRaised : tone === "burgundy" ? palette.burgundyDark : palette.paper;
   const text = tone === "paper" ? palette.ink : palette.paperLight;
   const muted = tone === "paper" ? palette.mutedInk : 0xd7c8a9;
+  const retroFill = retro ? retroPalette.panel : fill;
+  const retroBorder = retro ? retroPalette.green : (tone === "paper" ? palette.line : palette.brass);
+  const retroText = retro ? retroPalette.text : text;
+  const retroMuted = retro ? retroPalette.cyan : muted;
+  const retroTitleFont = retro ? "Courier New" : "Georgia";
+  const retroBodyFont = retro ? "Courier New" : "Georgia";
+  const retroTopBar = retro ? retroPalette.cyan : (tone === "burgundy" ? palette.brassLight : palette.brass);
   const compact = height < 74;
   const titleFontSize = Math.max(compact ? 10 : 12, Math.min(24, width * 0.06, height * 0.28));
   const titleY = compact ? 7 : 12;
@@ -280,9 +318,10 @@ function Panel({
   const bodyRows = wrapCanvasRows(lines, bodyCapacity, bodyMaxLines);
 
   const draw = useCallback((g: Graphics) => {
-    drawBox(g, width, height, fill, tone === "paper" ? palette.line : palette.brass, 3);
-    g.rect(0, 0, width, 5).fill({ color: tone === "burgundy" ? palette.brassLight : palette.brass });
-  }, [fill, height, tone, width]);
+    drawBox(g, width, height, retroFill, retroBorder, 3);
+    g.rect(0, 0, width, 5).fill({ color: retroTopBar });
+    if (retro) drawScanlines(g, width, height);
+  }, [retroFill, retroBorder, retro, retroTopBar, width, height]);
 
   return (
     <pixiContainer x={x} y={y}>
@@ -292,10 +331,10 @@ function Panel({
         x={16}
         y={titleY}
         style={{
-          fontFamily: "Georgia",
+          fontFamily: retroTitleFont,
           fontSize: titleFontSize,
           lineHeight: titleFontSize * 1.15,
-          fill: text,
+          fill: retroText,
           fontWeight: "bold"
         }}
       />
@@ -308,7 +347,7 @@ function Panel({
             fontFamily: "Courier New",
             fontSize: detailFontSize,
             lineHeight: detailFontSize * 1.2,
-            fill: muted
+            fill: retroMuted
           }}
         />
       ) : null}
@@ -318,10 +357,10 @@ function Panel({
           x={16}
           y={bodyY}
           style={{
-            fontFamily: "Georgia",
+            fontFamily: retroBodyFont,
             fontSize: bodyFontSize,
             lineHeight: bodyLineHeight,
-            fill: text
+            fill: retroText
           }}
         />
       ) : null}
@@ -330,11 +369,11 @@ function Panel({
 }
 
 function CanvasButton({
-  x, y, width, height, label, detail, onPress, variant = "olive", compact = false
+  x, y, width, height, label, detail, onPress, variant = "olive", compact = false, retro = false
 }: {
   x: number; y: number; width: number; height: number; label: string;
   detail?: string; onPress: () => void; variant?: "olive" | "paper" | "burgundy";
-  compact?: boolean;
+  compact?: boolean; retro?: boolean;
 }) {
   const ref = useRef<Container>(null);
   const callbackRef = useRef(onPress);
@@ -345,6 +384,10 @@ function CanvasButton({
     : variant === "burgundy" ? palette.burgundy : palette.olive;
   const foreground = variant === "paper" ? palette.ink : palette.paperLight;
   const border = variant === "paper" ? palette.brass : palette.brassLight;
+  const effBackground = retro ? retroPalette.panelRaised : background;
+  const effForeground = retro ? retroPalette.text : foreground;
+  const effBorder = retro ? retroPalette.green : border;
+  const effDetailFont = retro ? "Courier New" : "Georgia";
 
   const labelFontSize = Math.max(8, Math.min(compact ? 15 : 17, (width - 20) / Math.max(1, Array.from(label).length * 0.62)));
   const labelCapacity = Math.max(4, Math.floor((width - 20) / (labelFontSize * 0.62)));
@@ -362,10 +405,10 @@ function CanvasButton({
   const detailLineHeight = detailFontSize * 1.2;
 
   const draw = useCallback((g: Graphics) => {
-    drawBox(g, width, height, background, border, 3);
-    g.rect(2, 2, width - 4, 2).fill({ color: 0xffffff, alpha: 0.12 });
-    g.rect(2, height - 4, width - 4, 2).fill({ color: 0x000000, alpha: 0.12 });
-  }, [background, border, height, width]);
+    drawBox(g, width, height, effBackground, effBorder, 3);
+    g.rect(2, 2, width - 4, 2).fill({ color: retro ? retroPalette.green : 0xffffff, alpha: 0.15 });
+    g.rect(2, height - 4, width - 4, 2).fill({ color: retro ? retroPalette.cyan : 0x000000, alpha: 0.15 });
+  }, [effBackground, effBorder, height, retro, width]);
 
   useEffect(() => {
     const node = ref.current;
@@ -395,7 +438,7 @@ function CanvasButton({
           fontSize: labelFontSize,
           lineHeight: labelLineHeight,
           fontWeight: "bold",
-          fill: foreground
+          fill: effForeground
         }}
       />
       {detailRows.length > 0 ? (
@@ -404,10 +447,10 @@ function CanvasButton({
           x={10}
           y={Math.max(30, height - detailRows.length * detailLineHeight - 6)}
           style={{
-            fontFamily: "Georgia",
+            fontFamily: effDetailFont,
             fontSize: detailFontSize,
             lineHeight: detailLineHeight,
-            fill: foreground
+            fill: retro ? retroPalette.cyan : foreground
           }}
         />
       ) : null}
@@ -1052,7 +1095,7 @@ function MobileWorkspaceScene({
           <Panel x={8} y={84} width={screenWidth - 16} height={screenHeight - 94}
             title="MENU DU POSTE"
             detail={"APPLICATIONS · PAGE " + (mobileMenuPage + 1) + "/" + mobileMenuPageCount}
-            tone="paper" />
+            tone="paper" retro />
           {visibleMobileMenuItems.map((item, index) => {
             const column = index % 2;
             const row = Math.floor(index / 2);
@@ -1064,6 +1107,7 @@ function MobileWorkspaceScene({
                 width={cellWidth} height={compactMenu ? 26 : 44}
                 label={item.label} compact
                 variant={activeTab === item.tab ? "burgundy" : "olive"}
+                retro
                 onPress={() => {
                   setMobileMenuOpen(false);
                   if (item.tab === "foundation") setMobileArchiveDetailOpen(false);
@@ -1074,10 +1118,10 @@ function MobileWorkspaceScene({
           {mobileMenuPageCount > 1 && (
             <>
               <CanvasButton x={12} y={screenHeight - (screenHeight < 250 ? 27 : 39)} width={(screenWidth - 30) / 2}
-                height={screenHeight < 250 ? 22 : 28} label="PAGE −" compact variant="paper"
+                height={screenHeight < 250 ? 22 : 28} label="PAGE −" compact variant="paper" retro
                 onPress={() => setMobileMenuPage((page) => page <= 0 ? mobileMenuPageCount - 1 : page - 1)} />
               <CanvasButton x={18 + (screenWidth - 30) / 2} y={screenHeight - (screenHeight < 250 ? 27 : 39)} width={(screenWidth - 30) / 2}
-                height={screenHeight < 250 ? 22 : 28} label="PAGE +" compact variant="paper"
+                height={screenHeight < 250 ? 22 : 28} label="PAGE +" compact variant="paper" retro
                 onPress={() => setMobileMenuPage((page) => (page + 1) % mobileMenuPageCount)} />
             </>
           )}
@@ -1854,16 +1898,17 @@ function WorkspaceScene({
               )}
               {desktopMenuOpen && (
                 <pixiContainer>
-                  <pixiGraphics draw={(g) => drawBox(g, contentWidth, contentHeight, palette.paper, palette.brass, 3)} />
+                  <pixiGraphics draw={(g) => drawBox(g, contentWidth, contentHeight, retroPalette.bg, retroPalette.green, 3)} />
                   <pixiGraphics draw={(g) => {
                     g.clear();
-                    g.rect(0, 0, contentWidth, 8).fill({ color: palette.burgundy });
-                    g.rect(0, 8, contentWidth, 2).fill({ color: palette.brass });
+                    g.rect(0, 0, contentWidth, 8).fill({ color: retroPalette.green });
+                    g.rect(0, 8, contentWidth, 2).fill({ color: retroPalette.cyan });
                   }} />
+                  <pixiGraphics draw={(g) => drawScanlines(g, contentWidth, contentHeight)} />
                   <pixiText text="MENU DU POSTE" x={18} y={20}
-                    style={{ fontFamily: "Georgia", fontSize: 29, fontWeight: "bold", fill: palette.ink }} />
+                    style={{ fontFamily: "Courier New", fontSize: 29, fontWeight: "bold", fill: retroPalette.green }} />
                   <pixiText text="ORDINATEUR PERSONNEL · APPLICATIONS ET DOSSIERS"
-                    x={18} y={58} style={{ fontFamily: "Courier New", fontSize: 12, fill: palette.mutedInk }} />
+                    x={18} y={58} style={{ fontFamily: "Courier New", fontSize: 12, fill: retroPalette.cyan }} />
                   {desktopMenuItems.map((item, index) => {
                     const column = index % 3;
                     const row = Math.floor(index / 3);
@@ -1893,6 +1938,7 @@ function WorkspaceScene({
                         width={cellWidth} height={58}
                         label={conciseLabels[item.tab]} detail={item.detail}
                         compact variant={activeTab === item.tab ? "burgundy" : (row % 2 === 0 ? "olive" : "paper")}
+                        retro
                         onPress={() => {
                           setDesktopMenuOpen(false);
                           if (item.tab === "foundation") {
