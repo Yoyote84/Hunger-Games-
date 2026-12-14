@@ -38,13 +38,13 @@ export default function PanemCommandCenter({
     code: string; title: string; detail: string; tab: WorkspaceTab; tone?: PanemCommandTone;
   }> = [
     { code: "01", title: "REGISTRE DES TRIBUTS", detail: tributeCount + " DOSSIER(S)", tab: "districts", tone: "paper" },
-    { code: "02", title: "DISTRICTS DE PANEM", detail: "12 DOSSIERS OFFICIELS", tab: "district-guide" },
+    { code: "02", title: "ADMINISTRATION DES DISTRICTS", detail: "12 SECTEURS · CRÉATION DES DOSSIERS", tab: "tributes" },
     { code: "03", title: "POSTE DU MENTOR", detail: "OBSERVATION & DÉCISIONS", tab: "simulation", tone: "burgundy" },
     { code: "04", title: "ATLAS DES ARÈNES", detail: "BIOMES & DANGERS", tab: "arena-guide" },
     { code: "05", title: "RÉSEAU DES MENTORS", detail: "SALONS & SYNCHRONISATION", tab: "multiplayer", tone: "burgundy" },
     { code: "06", title: "ARCHIVES NATIONALES", detail: archiveCount + " ÉDITION(S)", tab: "foundation", tone: "paper" },
     { code: "07", title: "ATELIER DE CRÉATION", detail: game.creativeTributes.length + " PERSONNAGE(S)", tab: "creative" },
-    { code: "08", title: "BIBLIOTHÈQUE", detail: "RÈGLES & DOCUMENTATION", tab: "rules" }
+    { code: "08", title: "BUREAU DES SPONSORS", detail: "CATALOGUE · FONDS · LIVRAISONS", tab: "sponsors-guide" }
   ];
 
   if (mobile) {
