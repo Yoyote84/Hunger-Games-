@@ -170,7 +170,7 @@ export default function PanemArenaControlRoom({
     );
   }
 
-  const rosterTop = mobile ? 208 : 198;
+  const rosterTop = mobile ? 208 : 210;
   const controlsTop = mobile ? safeHeight - 160 : safeHeight - 184;
   const statusY = mobile ? 70 : 82;
   const statusHeight = mobile ? 104 : 118;
