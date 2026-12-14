@@ -173,7 +173,7 @@ export default function PanemCommandCenter({
     { code: "01", title: "REGISTRE DES TRIBUTS", detail: tributeCount + " DOSSIER(S)", tab: "districts", tone: "paper" },
     { code: "02", title: "DISTRICTS DE PANEM", detail: "12 DOSSIERS OFFICIELS", tab: "district-guide" },
     { code: "03", title: "POSTE DU MENTOR", detail: "OBSERVATION & DÉCISIONS", tab: "simulation", tone: "burgundy" },
-    { code: "04", title: "RÉGIE DES ARÈNES", detail: "BIOMES & PRÉPARATION", tab: "arena-guide" },
+    { code: "04", title: "ATLAS DES ARÈNES", detail: "BIOMES & DANGERS", tab: "arena-guide" },
     { code: "05", title: "RÉSEAU DES MENTORS", detail: "SALONS & SYNCHRONISATION", tab: "multiplayer", tone: "burgundy" },
     { code: "06", title: "ARCHIVES NATIONALES", detail: archiveCount + " ÉDITION(S)", tab: "foundation", tone: "paper" },
     { code: "07", title: "ATELIER DE CRÉATION", detail: game.creativeTributes.length + " PERSONNAGE(S)", tab: "creative" },
@@ -191,10 +191,10 @@ export default function PanemCommandCenter({
     const actionY = top + heroHeight + 9;
     const actionHeight = 43;
     const moduleY = actionY + actionHeight + 12;
-    const tileHeight = safeHeight < 560 ? 47 : 54;
+    const tileHeight = safeHeight < 500 ? 38 : safeHeight < 650 ? 46 : 54;
     const rowGap = 7;
-    const moduleStart = nav.slice(0, 6);
-    const footerY = Math.min(safeHeight - 28, moduleY + Math.ceil(moduleStart.length / 2) * (tileHeight + rowGap) + 8);
+    const moduleStart = nav;
+    const footerY = moduleY + Math.ceil(moduleStart.length / 2) * (tileHeight + rowGap) + 3;
 
     return (
       <pixiContainer>
