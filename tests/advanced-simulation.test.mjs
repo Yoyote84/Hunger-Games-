@@ -107,6 +107,57 @@ test("les besoins évoluent avec la météo et la récupération nocturne traite
   assert.equal(healWounds(recovery).wounds.length, 0);
 });
 
+test("la localisation d'une blessure pénalise la bonne aptitude et sa douleur gêne la concentration", () => {
+  const tribute = { ...makeTributes()[0], stats: {
+    force: 8, agilite: 8, intelligence: 8, survie: 8, charisme: 8, discretion: 8
+  }, traits: [] };
+  const clean = createInitialSimulatedTribute(tribute.id);
+  const wound = (id, location, severity = "moderee", pain = 55) => ({
+    id, kind: "traumatisme", location, severity, pain, recovery: 0
+  });
+  const leg = { ...clean, wounds: [wound("leg", "jambe")] };
+  const arm = { ...clean, wounds: [wound("arm", "bras")] };
+  const torso = { ...clean, wounds: [wound("torso", "torse")] };
+  const painful = { ...clean, wounds: [wound("pain", "bras", "grave", 90)] };
+
+  assert.ok(getEffectiveStat(tribute, leg, "agilite") < getEffectiveStat(tribute, arm, "agilite"),
+    "une blessure à la jambe doit davantage gêner les déplacements qu'une blessure au bras");
+  assert.ok(getEffectiveStat(tribute, arm, "force") < getEffectiveStat(tribute, leg, "force"),
+    "une blessure au bras doit davantage réduire la force utilisable");
+  assert.ok(getEffectiveStat(tribute, torso, "survie") < getEffectiveStat(tribute, leg, "survie"),
+    "une blessure au torse doit gêner l'endurance et la survie");
+  assert.ok(getEffectiveStat(tribute, painful, "intelligence") < getEffectiveStat(tribute, arm, "intelligence"),
+    "une douleur aiguë doit réduire la concentration même à gravité comparable");
+  assert.ok(getEffectiveStat(tribute, painful, "discretion") < getEffectiveStat(tribute, arm, "discretion"),
+    "une douleur aiguë doit aussi rendre plus difficile de rester discret");
+});
+
+test("la douleur augmente la fatigue, pèse sur le moral et diminue pendant une vraie récupération", () => {
+  const tribute = { ...makeTributes()[0], traits: [] };
+  const weather = { id: "clair", label: "Temps clair", icon: "☀", description: "", temperatureC: 18, intensity: "faible" };
+  const clean = createInitialSimulatedTribute(tribute.id);
+  const painful = {
+    ...clean,
+    wounds: [{ id: "painful", kind: "traumatisme", location: "torse", severity: "grave", pain: 85, recovery: 0 }]
+  };
+  const daytimeClean = advanceTributeNeeds(clean, tribute, "jour", weather);
+  const daytimePainful = advanceTributeNeeds(painful, tribute, "jour", weather);
+  assert.ok(daytimePainful.needs.fatigue > daytimeClean.needs.fatigue);
+  assert.ok(daytimePainful.needs.morale < daytimeClean.needs.morale);
+
+  const rested = {
+    ...painful,
+    needs: { hunger: 20, thirst: 20, fatigue: 40, health: 80, morale: 55, exposure: 0 }
+  };
+  const recovery = advanceTributeNeeds(rested, tribute, "nuit", weather);
+  assert.ok(recovery.wounds[0].recovery > rested.wounds[0].recovery);
+  assert.ok(recovery.wounds[0].pain < rested.wounds[0].pain);
+  assert.equal(advanceTributeNeeds({
+    ...rested, needs: { ...rested.needs, hunger: 90 }
+  }, tribute, "nuit", weather).wounds[0].pain, rested.wounds[0].pain,
+  "un tribut trop affamé ne récupère pas artificiellement de la douleur");
+});
+
 test("les commandes du mentor consomment un objet seulement sur ordre et refusent un autre district", () => {
   const tributes = makeTributes();
   let simulation = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
