@@ -45,6 +45,7 @@ export default function useTributeEditor({
   setPlayerTribute,
   onNotice
 }: UseTributeEditorOptions) {
+  const setNotice = onNotice;
   const [draftCollection, setDraftCollection] = useState<DraftCollection>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
   const [portraitFile, setPortraitFile] = useState<File | null>(null);
