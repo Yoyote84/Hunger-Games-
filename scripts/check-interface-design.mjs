@@ -37,6 +37,7 @@ const dossierCss = read("app/interfaces/panem-dossier-editor.css");
 const monitor = read("components/panem/PanemGameMonitor.tsx");
 const commands = read("components/panem/PanemCommandModules.tsx");
 const cropper = read("components/tributes/TributePortraitCropper.tsx");
+const intro = read("components/intro/IntroOverlay.tsx");
 
 includes(layout, [
   '"./globals.css"',
@@ -154,6 +155,9 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
+  'import IntroOverlay from "@/components/intro/IntroOverlay";',
+  "<IntroOverlay",
+  "onVideoError",
   'import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";',
   "<PanemPixiWorkspace",
   "onOpenProgram={openHungerGamesProgram}",
@@ -408,6 +412,21 @@ includes(overlays, [
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+includes(intro, [
+  "crt-intro",
+  "crt-broadcast-video",
+  "crt-play-button",
+  "crt-skip-button",
+  "panem-boot-sequence",
+  "crt-title-video",
+  "crt-entry-image-button",
+  "muted={!soundEnabled}",
+  "PC_LOCK_VIDEO_PATHS[0]",
+  "onPlaybackStarted",
+  "onChannelChange",
+  "onVideoError"
+], "Introduction isolée sans modification du parcours visuel");
 
 for (const token of [
   'Intro_HungerGames',
