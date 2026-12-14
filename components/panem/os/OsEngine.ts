@@ -74,7 +74,7 @@ const initialFiles: OsFile[] = [
 ];
 
 const initialState: OsState = {
-  theme: "phosphor-green",
+  theme: "capitol",
   desktopIcons: ["fs-004", "fs-001", "fs-002", "fs-003", "fs-005"],
   openWindows: [],
   focusedWindowId: null,

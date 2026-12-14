@@ -22,7 +22,7 @@ interface OsDesktopProps {
 }
 
 /**
- * Bureau Panem OS — environnement informatique virtuel 1980s.
+ * Bureau PANEM OS — poste administratif rétrofuturiste du Capitole.
  * Rendu dans la vitre 4:3 du PC Panem, après le clic sur le logo d'entrée.
  * Le châssis physique, les vidéos d'intro et les sons restent intacts.
  */
@@ -82,6 +82,8 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
     <div
       ref={desktopRef}
       className={`os-desktop ${styles.root}`}
+      data-os-theme={state.theme}
+      aria-label="Bureau PANEM OS du Capitole"
       style={{
         position: "relative",
         width: "100%",
@@ -93,6 +95,22 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
     >
       {/* Fond d'écran 1980s (grille fil de fer, étoiles, scanlines) */}
       <OsWallpaper palette={palette} theme={state.theme} />
+
+      {/* Identité de l'ordinateur : institutionnelle, sans toucher au châssis physique. */}
+      <div className="os-command-header" aria-label="Identité de la station du Capitole">
+        <span className="os-command-seal" aria-hidden="true">
+          <span className="os-command-seal-core" />
+        </span>
+        <div className="os-command-identity">
+          <span className="os-command-kicker">CAPITOLE DE PANEM · ADMINISTRATION CENTRALE</span>
+          <strong>PANEM OS</strong>
+          <span className="os-command-subtitle">SYSTÈME INFORMATIQUE DE SUPERVISION</span>
+        </div>
+        <div className="os-command-station">
+          <span>DIRECTION DES JEUX</span>
+          <strong>STATION PANEM</strong>
+        </div>
+      </div>
 
       {/* Notifications (coin supérieur droit) */}
       <OsNotificationList

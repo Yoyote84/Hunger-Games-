@@ -42,6 +42,7 @@ export function OsStartMenu({
   const textColor = `rgb(${t},${t2},${t3})`;
 
   const themes: Array<{ id: string; label: string }> = [
+    { id: "capitol", label: "CAPITOLE · IVOIRE & OR" },
     { id: "phosphor-green", label: "VERT PHOSPHORE" },
     { id: "amber", label: "AMBRE" },
     { id: "cyan", label: "CYAN" },
@@ -71,7 +72,7 @@ export function OsStartMenu({
     >
       <div className="os-start-menu-header" style={{ padding: "8px 10px", borderBottom: `1px solid ${borderColor}`, background: `rgba(${g},${gr2},${gr3},0.10)` }}>
         <div style={{ fontWeight: "bold", letterSpacing: 0.1, textShadow: `0 0 8px rgba(${g},${gr2},${gr3},0.35)` }}>PANEM OS</div>
-        <div style={{ fontSize: 9, color: `rgba(${t},${t2},${t3},0.6)`, marginTop: 2 }}>SYSTÈME EXPÉRIMENTAL v1.0</div>
+        <div style={{ fontSize: 9, color: `rgba(${t},${t2},${t3},0.6)`, marginTop: 2 }}>CAPITOLE · RÉSEAU ADMINISTRATIF v1.0</div>
       </div>
 
       <div className="os-start-menu-apps" style={{ padding: "6px 10px", flex: 1, overflowY: "auto", maxHeight: 260 }}>
