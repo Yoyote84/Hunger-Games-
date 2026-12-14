@@ -9,8 +9,7 @@ type PanemMentorDeskProps = Pick<
   WorkspaceProps,
   | "game" | "gameMode" | "selectedDistrict" | "mentorDistrict" | "notice" | "paused"
   | "canControlSimulation" | "canControlMentorInventory" | "onMentorInventoryAction"
-  | "onNavigate" | "onAdvance" | "onTogglePause" | "onToggleAutomatic"
-  | "onCycleEventInterval" | "onToggleWeather" | "onOpenArena"
+  | "onNavigate" | "onAdvance" | "onTogglePause"
 > & {
   width: number;
   height: number;
@@ -20,8 +19,7 @@ type PanemMentorDeskProps = Pick<
 export default function PanemMentorDesk({
   width, height, game, gameMode, selectedDistrict, mentorDistrict, notice, paused,
   canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate,
-  onAdvance, onTogglePause, onToggleAutomatic, onCycleEventInterval, onToggleWeather,
-  onOpenArena, creative = false
+  onAdvance, onTogglePause, creative = false
 }: PanemMentorDeskProps) {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
@@ -157,7 +155,7 @@ export default function PanemMentorDesk({
       : simulation.phase === "nuit" ? "NUIT"
         : simulation.phase === "ravitaillement" ? "RAVITAILLEMENT"
           : simulation.phase === "finale" ? "FINALE" : "TERMINÉ";
-  const itemActionWidth = mobile ? (innerWidth - 8) / 2 : (innerWidth - 20) / 3;
+  const itemActionWidth = (innerWidth - 8) / 3;
 
   return (
     <pixiContainer>
@@ -312,39 +310,6 @@ export default function PanemMentorDesk({
         x={pageMargin + 2}
         y={safeHeight - 12}
         style={{ fontFamily: "Courier New", fontSize: 8, fill: 0xc9b98f }}
-      />
-      <PanemCommandTile
-        x={pageMargin}
-        y={top + rosterHeight + (mobile ? 146 : 156)}
-        width={itemActionWidth}
-        height={mobile ? 38 : 44}
-        code="ARÈNE"
-        title="DOSSIER DE L'ARÈNE"
-        detail=""
-        tone="paper"
-        onPress={onOpenArena}
-      />
-      <PanemCommandTile
-        x={pageMargin + itemActionWidth + 4}
-        y={top + rosterHeight + (mobile ? 146 : 156)}
-        width={itemActionWidth}
-        height={mobile ? 38 : 44}
-        code="SPONSORS"
-        title="BUREAU DES SPONSORS"
-        detail=""
-        tone="paper"
-        onPress={() => onNavigate("sponsors-guide")}
-      />
-      <PanemCommandTile
-        x={pageMargin + (itemActionWidth + 4) * 2}
-        y={top + rosterHeight + (mobile ? 146 : 156)}
-        width={itemActionWidth}
-        height={mobile ? 38 : 44}
-        code="RÉSEAU"
-        title="RÉSEAU DES MENTORS"
-        detail=""
-        tone="paper"
-        onPress={() => onNavigate("multiplayer")}
       />
     </pixiContainer>
   );
