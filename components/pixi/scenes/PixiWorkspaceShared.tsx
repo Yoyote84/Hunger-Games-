@@ -65,23 +65,23 @@ export const palette = {
 };
 
 export const labels: Record<WorkspaceTab, string> = {
-  home: "Bureau personnel",
-  dashboard: "L'Expiation",
-  rules: "Règlement des Jeux",
-  "district-guide": "Encyclopédie de Panem",
+  home: "Centre de commandement",
+  dashboard: "Bureau des éditions",
+  rules: "Bibliothèque réglementaire",
+  "district-guide": "Atlas des districts",
   "arena-guide": "Atlas des arènes",
-  "sponsors-guide": "Registre des sponsors",
+  "sponsors-guide": "Bureau des sponsors",
   foundation: "Archives nationales",
-  districts: "Dossiers des tributs",
-  tributes: "Choix du district",
-  simulation: "Édition en cours",
-  multiplayer: "Salle multijoueur",
-  creative: "Atelier créatif",
-  "creative-records": "Registre créatif",
+  districts: "Registre des tributs",
+  tributes: "Administration des districts",
+  simulation: "Régie et poste du mentor",
+  multiplayer: "Réseau des mentors",
+  creative: "Atelier de création",
+  "creative-records": "Réserve créative",
   "creative-arena": "Préparation de l'arène",
-  "creative-simulation": "Édition créative",
-  memorial: "Commémoration",
-  settings: "Préférences"
+  "creative-simulation": "Direct de l’édition créative",
+  memorial: "Mémorial des tributs",
+  settings: "Administration système"
 };
 
 export const pageDescriptions: Partial<Record<WorkspaceTab, string>> = {
