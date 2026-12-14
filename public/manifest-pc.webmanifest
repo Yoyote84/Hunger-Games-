@@ -1,8 +1,8 @@
 {
   "id": "/pc",
-  "name": "L’Expiation — PC",
-  "short_name": "Expiation PC",
-  "description": "L’Expiation : les Jeux de Panem, dans un écran PC au format 4:3.",
+  "name": "PANEM OS — Station Panem",
+  "short_name": "PANEM OS",
+  "description": "PANEM OS : station centrale des Jeux de Panem, format PC.",
   "start_url": "/pc",
   "scope": "/pc",
   "display": "standalone",
