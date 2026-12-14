@@ -314,7 +314,6 @@ export default function PixiWorkspaceScene({
             game={game}
             gameMode={gameMode}
             onNavigate={onNavigate}
-            onOpenProgram={onOpenProgram}
           />
         ) : (
           <>
