@@ -485,7 +485,7 @@ test("les événements de collecte ajoutent réellement leurs trouvailles à l'i
 
 
 test("une santé déjà nulle dans une sauvegarde entraîne une élimination déterministe et archivée", () => {
-  const tributes = makeTributes();
+  const tributes = makeTributes().slice(0, 2);
   const date = new Date("2026-12-11T12:00:00.000Z");
   const started = startSimulation(tributes, date, undefined, true, {
     origin: "solo",
@@ -509,6 +509,10 @@ test("une santé déjà nulle dans une sauvegarde entraîne une élimination dé
   assert.equal(first.events.at(-1)?.eliminatedTributeId, victimId);
   assert.deepEqual(first.events.at(-1)?.participantIds, [victimId]);
   assert.ok(first.events.at(-1)?.consequences?.some((entry) => entry.includes("Santé : 0/100")));
+  assert.equal(first.status, "finished");
+  const archive = archiveCompletedEdition([], first, date);
+  const chronicle = buildEditionChronicle(archive[0].simulation);
+  assert.ok(chronicle.days.some((day) => day.events.some((entry) => entry.definitionId === "survival_deprivation")));
 });
 
 test("les besoins qui font tomber la santé à zéro éliminent le tribut pendant le même événement", () => {
