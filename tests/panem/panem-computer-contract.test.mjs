@@ -387,13 +387,13 @@ test("la barre des tâches et le menu PANEM OS exposent leurs commandes aux lect
   assert.match(osTaskbar, /aria-expanded=\{startMenuOpen\}/);
   assert.match(osTaskbar, /aria-controls="panem-os-start-menu"/);
   assert.match(osTaskbar, /aria-label="Menu des outils intégrés de PANEM OS"/);
-  assert.match(osTaskbar, /aria-label=\{\x60\$\{w.title\}/);
+  assert.ok(osTaskbar.includes("aria-label={`${w.title}"));
   assert.match(osStartMenu, /id="panem-os-start-menu"/);
   assert.match(osStartMenu, /role="region"/);
   assert.match(osStartMenu, /aria-label="Thème visuel de PANEM OS"/);
   assert.match(osStartMenu, /aria-pressed=\{soundEnabled\}/);
   assert.match(osStartMenu, /aria-label="Volume audio de la station"/);
-  assert.match(osStartMenu, /aria-valuetext=\{\x60\$\{volume\}%\x60\}/);
+  assert.ok(osStartMenu.includes("aria-valuetext={`${volume}%`"));
 });
 
 test("toutes les applications PANEM OS lisent la palette centrale du Capitole", () => {
