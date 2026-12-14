@@ -97,7 +97,7 @@ export default function PixiWorkspaceScene({
     mentorEquipment.backpackItemId === selectedMentorInventoryItem.itemId ||
     mentorEquipment.weaponItemId === selectedMentorInventoryItem.itemId ||
     mentorEquipment.protectionItemId === selectedMentorInventoryItem.itemId ||
-    mentorEquipment.toolItemIds.includes(selectedMentorInventoryItem.itemId)
+    (mentorEquipment.toolItemIds ?? []).includes(selectedMentorInventoryItem.itemId)
   ));
   const mentorItemCanUse = Boolean(selectedMentorInventoryItem && (
     ["eau", "nourriture", "medecine"].includes(selectedMentorInventoryItem.category) ||
@@ -109,13 +109,6 @@ export default function PixiWorkspaceScene({
     ...(mentorItemCanUse ? [{ action: "use" as const, label: "UTILISER" }] : []),
     ...(mentorItemCanEquip ? [{ action: mentorItemIsEquipped ? "unequip" as const : "equip" as const, label: mentorItemIsEquipped ? "RETIRER" : "ÉQUIPER" }] : [])
   ];
-  const mentorPanelX = Math.max(255, contentWidth * 0.46);
-  const mentorPanelWidth = contentWidth - Math.max(273, contentWidth * 0.46 + 18);
-  const mentorItemHasNavigation = mentorInventory.length > 1;
-  const mentorItemNavigationWidth = mentorItemHasNavigation ? 34 : 0;
-  const mentorItemActionX = mentorPanelX + mentorItemNavigationWidth + (mentorItemHasNavigation ? 4 : 0);
-  const mentorItemActionWidth = mentorPanelWidth - mentorItemNavigationWidth * 2 - (mentorItemHasNavigation ? 8 : 0);
-  const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
   const mentorItemCanBeCommanded = canControlMentorInventory && simulation?.status === "running" && selectedMentorRecord?.state.alive === true;
   const currentTitle = labels[activeTab] ?? "L'Expiation";
   const districtInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
@@ -208,6 +201,14 @@ export default function PixiWorkspaceScene({
   const contentY = mobile ? 164 : 92;
   const contentWidth = mobile ? W - 36 : W - 210;
   const contentHeight = mobile ? H - 190 : H - 122;
+  const mentorPanelX = Math.max(255, contentWidth * 0.46);
+  const mentorPanelWidth = contentWidth - Math.max(273, contentWidth * 0.46 + 18);
+  const mentorItemHasNavigation = mentorInventory.length > 1;
+  const mentorItemNavigationWidth = mentorItemHasNavigation ? 34 : 0;
+  const mentorItemActionX = mentorPanelX + mentorItemNavigationWidth + (mentorItemHasNavigation ? 4 : 0);
+  const mentorItemActionWidth = mentorPanelWidth - mentorItemNavigationWidth * 2 - (mentorItemHasNavigation ? 8 : 0);
+  const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
+
 
   if (mobile) {
     return (
