@@ -225,9 +225,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const {
     status: arenaCountdownStatus,
     countdownValue: arenaCountdownValue,
-    audioRemaining: arenaAudioRemaining,
     audioReady: arenaCountdownAudioReady,
-    audioLoading: arenaCountdownAudioLoading,
     audioRef: arenaCountdownAudioRef,
     launchTargetRef: arenaCountdownLaunchRef,
     prepareForEntry: prepareArenaCountdownForEntry,
