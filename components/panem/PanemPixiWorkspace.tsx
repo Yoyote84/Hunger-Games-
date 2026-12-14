@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
+import type { SponsorOfficeControl } from "@/components/panem/os/types";
 
 type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
@@ -21,6 +22,7 @@ type Props = {
   paused: boolean;
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
+  sponsorOffice: SponsorOfficeControl;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   overlay?: ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
