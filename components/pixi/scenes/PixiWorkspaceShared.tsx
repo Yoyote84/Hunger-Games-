@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
-import type { SponsorOfficeControl } from "@/components/panem/os/types";
+import type { MentorMonitorView, SponsorOfficeControl } from "@/components/panem/os/types";
 
 export type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
@@ -25,6 +25,7 @@ export type Props = {
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
   sponsorOffice: SponsorOfficeControl;
+  onOpenMentorMonitor: (view: MentorMonitorView) => void;
   gameSoundEnabled: boolean;
   gameVolume: number;
   onToggleGameSound: () => void;
