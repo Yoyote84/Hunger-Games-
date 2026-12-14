@@ -184,7 +184,7 @@ export function OsStartMenu({
             value={volume}
             aria-label="Volume audio de la station"
             aria-valuetext={`${volume}%`}
-            onChange={(e) => setVolume(Number(e.target.value))
+            onChange={(e) => setVolume(Number(e.target.value))}
             style={{
               flex: 1,
               accentColor: `rgb(${g},${gr2},${gr3})`,
