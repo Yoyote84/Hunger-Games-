@@ -43,6 +43,7 @@ const audio = read("components/audio/usePanemAudio.ts");
 const persistence = read("components/persistence/useGamePersistence.ts");
 const navigation = read("components/navigation/usePanemNavigation.ts");
 const tributeEditor = read("components/tributes/useTributeEditor.ts");
+const panemComputer = read("components/panem/usePanemComputer.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -519,7 +520,10 @@ for (const token of [
   'hunger-games-countdown.mp3',
   'The_Hunger_Games_Canon.mp3'
 ]) {
-  if (!page.includes(token) && !launch.includes(token)) errors.push("Vidéo ou son historique non préservé : " + token);
+  const historicalMediaSources = [page, panemComputer, launch];
+  if (!historicalMediaSources.some((source) => source.includes(token))) {
+    errors.push("Vidéo ou son historique non préservé : " + token);
+  }
 }
 
 if (errors.length) {
