@@ -38,6 +38,7 @@ const monitor = read("components/panem/PanemGameMonitor.tsx");
 const commands = read("components/panem/PanemCommandModules.tsx");
 const cropper = read("components/tributes/TributePortraitCropper.tsx");
 const intro = read("components/intro/IntroOverlay.tsx");
+const gamepad = read("components/input/useGamepadNavigation.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -155,6 +156,8 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
+  'import useGamepadNavigation from "@/components/input/useGamepadNavigation";',
+  "useGamepadNavigation(() => {",
   'import IntroOverlay from "@/components/intro/IntroOverlay";',
   "<IntroOverlay",
   "onVideoError",
@@ -412,6 +415,17 @@ includes(overlays, [
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+includes(gamepad, [
+  "navigator.getGamepads()",
+  "gamepadconnected",
+  "gamepaddisconnected",
+  "previousButtons",
+  "onBackRef.current()",
+  "requestAnimationFrame",
+  ".crt-intro button:not(:disabled)",
+  ".main-panel button:not(:disabled)"
+], "Navigation manette isolée et retour délégué");
 
 includes(intro, [
   "crt-intro",
