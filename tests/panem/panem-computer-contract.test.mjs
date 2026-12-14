@@ -30,6 +30,8 @@ const districtAtlas = readFileSync(new URL("../../components/panem/os/PanemDistr
 const memorialOffice = readFileSync(new URL("../../components/panem/os/PanemMemorialOffice.tsx", import.meta.url), "utf8");
 const rulesLibrary = readFileSync(new URL("../../components/panem/os/PanemRulesLibrary.tsx", import.meta.url), "utf8");
 const systemAdministration = readFileSync(new URL("../../components/panem/os/PanemSystemAdministration.tsx", import.meta.url), "utf8");
+const mentorNetwork = readFileSync(new URL("../../components/panem/os/PanemMentorNetwork.tsx", import.meta.url), "utf8");
+const arenaPreparation = readFileSync(new URL("../../components/panem/os/PanemArenaPreparation.tsx", import.meta.url), "utf8");
 const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
 const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
 const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
@@ -167,11 +169,15 @@ test("les écrans de référence, mémorial et administration sont des modules n
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "district-guide")') && pixiWorkspaceScene.includes("<PanemDistrictAtlas"));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "memorial")') && pixiWorkspaceScene.includes("<PanemMemorialOffice"));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "settings")') && pixiWorkspaceScene.includes("<PanemSystemAdministration"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "multiplayer")') && pixiWorkspaceScene.includes("<PanemMentorNetwork"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "creative-arena")') && pixiWorkspaceScene.includes("<PanemArenaPreparation"));
   assert.ok(districtAtlas.includes("DISTRICT_ENCYCLOPEDIA") && districtAtlas.includes("DISTRICT_GUIDE_SECTIONS"));
   assert.ok(memorialOffice.includes("game.memorial") && memorialOffice.includes("eventTitle"));
   assert.ok(rulesLibrary.includes("CONSTITUTION D'UNE ÉDITION") && rulesLibrary.includes("OBSERVATION DU MENTOR"));
   assert.ok(systemAdministration.includes("onToggleGameSound") && systemAdministration.includes("onChangeGameVolume"));
   assert.ok(systemAdministration.includes("onToggleAutomatic") && systemAdministration.includes("onCycleEventInterval") && systemAdministration.includes("onToggleWeather"));
+  assert.ok(mentorNetwork.includes("participants réels") && mentorNetwork.includes("onNavigate("));
+  assert.ok(arenaPreparation.includes("selectedForGame") && arenaPreparation.includes("onOpenArena"));
   assert.ok(pixiWorkspaceScene.includes("gameSoundEnabled={gameSoundEnabled}") && pixiWorkspaceScene.includes("onChangeGameVolume={onChangeGameVolume}"));
 });
 
