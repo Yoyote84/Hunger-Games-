@@ -8,7 +8,7 @@ import type { SponsorOfficeControl } from "@/components/panem/os/types";
 type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
   | "sponsors-guide" | "foundation" | "districts" | "tributes"
-  | "simulation" | "multiplayer" | "creative" | "creative-records"
+  | "simulation" | "mentor" | "multiplayer" | "creative" | "creative-records"
   | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 
 type Props = {
