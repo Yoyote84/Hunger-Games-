@@ -6,6 +6,9 @@ const canvas = readFileSync(new URL("../components/panem/PixiWorkspaceCanvas.tsx
 const shared = readFileSync(new URL("../components/panem/pixi/PixiWorkspaceShared.tsx", import.meta.url), "utf8");
 const mobile = readFileSync(new URL("../components/panem/pixi/PixiMobileWorkspaceScene.tsx", import.meta.url), "utf8");
 const scene = readFileSync(new URL("../components/panem/pixi/PixiWorkspaceScene.tsx", import.meta.url), "utf8");
+const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const multiplayer = readFileSync(new URL("../components/multiplayer/MultiplayerPanel.tsx", import.meta.url), "utf8");
+const mentorCommands = readFileSync(new URL("../lib/panem/mentor-commands.ts", import.meta.url), "utf8");
 
 test("le canvas principal délègue ses briques graphiques au module partagé", () => {
   assert.ok(canvas.includes('from "./pixi/PixiWorkspaceScene"'));
@@ -57,4 +60,21 @@ test("les dimensions et paramètres Pixi du bureau restent inchangés", () => {
   assert.ok(canvas.includes('powerPreference="high-performance"'));
   assert.ok(canvas.includes("resizeTo={hostRef}"));
   assert.ok(scene.includes("resize"));
+});
+
+test("les commandes d'inventaire du mentor sont raccordées au moteur sur PC, mobile et en multijoueur", () => {
+  for (const token of ["mentorItemActions", "onMentorInventoryAction", "selectedMentorInventoryItem"]) {
+    assert.ok(scene.includes(token), "commande PC absente : " + token);
+  }
+  for (const token of ["mobileMentorInventoryControls", "onMentorInventoryAction", "selectedMobileMentorItem"]) {
+    assert.ok(mobile.includes(token), "commande mobile absente : " + token);
+  }
+  assert.ok(app.includes("handleMentorInventoryAction"));
+  assert.ok(app.includes('request_hg_mentor_action'));
+  assert.ok(app.includes('resolve_hg_mentor_action_request'));
+  assert.ok(multiplayer.includes('table: "hg_mentor_action_requests"'));
+  assert.ok(multiplayer.includes("onMentorActionRequest"));
+  assert.ok(mentorCommands.includes("export function useMentorInventoryItem"));
+  assert.ok(mentorCommands.includes("export function equipMentorInventoryItem"));
+  assert.ok(mentorCommands.includes("export function unequipMentorInventoryItem"));
 });
