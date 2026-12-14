@@ -121,6 +121,8 @@ export function Game({ bridge, window, onClose }: GameProps) {
             notice={bridge.notice ?? ""}
             paused={false}
             canControlSimulation={!bridge.multiplayerSession || bridge.multiplayerSession.role === "organisateur"}
+            canControlMentorInventory={false}
+            onMentorInventoryAction={(_action, _tributeId, _itemId) => {}}
             onNavigate={bridge.navigateTo}
             onBack={bridge.navigateBack}
             onOpenProgram={() => bridge.navigateTo("dashboard")}

@@ -2471,15 +2471,17 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         ) : (
           <PanemPixiWorkspace
             edition={edition}
-          activeTab={activeTab}
-          game={game}
-          gameMode={gameMode}
-          selectedDistrict={selectedDistrict}
-          mentorDistrict={multiplayerSession?.mentorDistrict ?? mentorDistrict ?? soloMentorDistrict ?? null}
-          notice={notice}
-          paused={activeTab === "creative-simulation" ? creativeAutoPaused : autoPaused}
-          canControlSimulation={!multiplayerSession || multiplayerSession.role === "organisateur"}
-          onNavigate={navigateTo}
+            activeTab={activeTab}
+            game={game}
+            gameMode={gameMode}
+            selectedDistrict={selectedDistrict}
+            mentorDistrict={multiplayerSession?.mentorDistrict ?? mentorDistrict ?? soloMentorDistrict ?? null}
+            notice={notice}
+            paused={activeTab === "creative-simulation" ? creativeAutoPaused : autoPaused}
+            canControlSimulation={!multiplayerSession || multiplayerSession.role === "organisateur"}
+            canControlMentorInventory={false}
+            onMentorInventoryAction={(_action, _tributeId, _itemId) => {}}
+            onNavigate={navigateTo}
           onBack={navigateBack}
           onOpenProgram={openHungerGamesProgram}
           onSwitchMode={switchGameMode}
@@ -2536,6 +2538,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
           onMentorDistrict={setMentorDistrict}
           onSponsorRequest={queueSponsorRequest}
           onMentorStrategyRequest={queueMentorStrategyRequest}
+          onMentorActionRequest={(_request) => {}}
           onDistrictWallet={setMultiplayerDistrictWallet}
           onSponsorsPrepared={setMultiplayerSponsorsPrepared}
           onPlayerTribute={(tribute) => {

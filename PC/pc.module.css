@@ -1,12 +1,18 @@
 .scope {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 100dvh;
   background: #080b08;
 }
 
 .scope :global(.hg-edition--pc) {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 100dvh;
   overflow-x: clip;
@@ -34,9 +40,9 @@
   column-gap: var(--terminal-side-gap) !important;
   row-gap: 0 !important;
   width: min(100vw, calc(var(--terminal-side-width) + var(--terminal-side-gap) + var(--terminal-display-width) + (2 * var(--terminal-case-pad)) + 2px)) !important;
-  height: 100dvh !important;
-  min-height: 0 !important;
   max-height: 100dvh !important;
+  height: auto !important;
+  min-height: 0 !important;
   margin-inline: auto !important;
   overflow: hidden !important;
 }
