@@ -668,7 +668,7 @@ display:grid;gap:3px;min-width:0
 
 .panem-terminal-station.is-station-panem .panem-station-overline
 {
-color:var(--sp-brass-light);font:800 8px/1.1 "Courier New",monospace;letter-spacing:.2em
+color:#5e4c2e;font:800 6px/1.1 "Courier New",monospace;letter-spacing:.1em;text-shadow:0 1px 0 rgba(255,255,255,.55)
 }
 
 .panem-terminal-station.is-station-panem .panem-station-identity>strong
@@ -678,7 +678,7 @@ color:#f4ead4;font:900 clamp(18px,2vw,27px)/.95 Georgia,serif;letter-spacing:.13
 
 .panem-terminal-station.is-station-panem .panem-station-identity>small
 {
-color:#c0b59e;font:700 7px/1.2 "Courier New",monospace;letter-spacing:.11em
+color:#b9df9e;font:700 7px/1.2 "Courier New",monospace;letter-spacing:.1em;text-shadow:0 0 4px rgba(150,220,160,.4)
 }
 
 .panem-terminal-station.is-station-panem .panem-station-bus
