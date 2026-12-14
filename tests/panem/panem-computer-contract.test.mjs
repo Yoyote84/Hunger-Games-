@@ -20,6 +20,7 @@ const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archi
 const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
 const commandCenter = readFileSync(new URL("../../components/panem/os/PanemCommandCenter.tsx", import.meta.url), "utf8");
 const mentorDesk = readFileSync(new URL("../../components/panem/os/PanemMentorDesk.tsx", import.meta.url), "utf8");
+const mentorMonitor = readFileSync(new URL("../../components/panem/PanemGameMonitor.tsx", import.meta.url), "utf8");
 const arenaControlRoom = readFileSync(new URL("../../components/panem/os/PanemArenaControlRoom.tsx", import.meta.url), "utf8");
 const navigation = readFileSync(new URL("../../components/navigation/usePanemNavigation.ts", import.meta.url), "utf8");
 const arenaAtlas = readFileSync(new URL("../../components/panem/os/PanemArenaAtlas.tsx", import.meta.url), "utf8");
@@ -197,6 +198,19 @@ test("le compte à rebours et la présentation des sponsors appartiennent à la 
   assert.ok(arenaLaunchTerminal.includes("onStartCountdown"));
   assert.ok(!arenaLaunchTerminal.includes("PANEM · ARÈNE CENTRALE"));
   assert.ok(!arenaLaunchTerminal.includes("RETOUR AUX FORMATS"));
+});
+
+test("le poste mentor ouvre le moniteur et ses dix modules restent navigables sur mobile", () => {
+  assert.ok(pixiWorkspaceScene.includes("onOpenMentorMonitor={onOpenMentorMonitor}"));
+  assert.ok(mentorDesk.includes('onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")'));
+  assert.ok(mentorMonitor.includes('aria-label="Modules de consultation du mentor"'));
+  for (const view of ["tributes", "live", "observation", "health", "equipment", "strategy", "arena", "events", "journal", "archive"]) {
+    assert.ok(mentorMonitor.includes('["' + view + '"'), "vue du moniteur absente : " + view);
+  }
+  assert.ok(mentorMonitor.includes('onChangeView(target)'));
+  assert.ok(mentorMonitor.includes('onChangeView: (view: MentorMonitorView) => void'));
+  assert.ok(app.includes("openMentorMonitor: (view: MentorMonitorView) => setGameMonitorView(view)"));
+  assert.ok(app.includes("onChangeView={setGameMonitorView}"));
 });
 
 test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
