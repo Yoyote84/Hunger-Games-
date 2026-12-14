@@ -136,6 +136,7 @@ test("les RPC privilégiées sont isolées dans private et les archives restent 
   assert.match(history, /using \(private\.is_hg_room_member\(room_id\)\)/i);
 });
 
+// Le registre Solo est restauré par useGamePersistence, séparément de la logique d’interface.
 test("les joueurs et le créateur peuvent réutiliser les fiches Solo et la mort les archive", () => {
   assert.match(page, /availableSavedTributes=\{soloTributesForMultiplayer\}/);
   assert.match(persistence, /updateSavedSoloTributes\((?:restoredWithBiographies|resumedGame)\)/);
