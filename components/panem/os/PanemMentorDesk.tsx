@@ -285,7 +285,7 @@ export default function PanemMentorDesk({
             />
           ) : null}
         </>
-      ) : null}
+      )}
       <PanemCommandTile
         x={pageMargin}
         y={safeHeight - (mobile ? 60 : 70)}
