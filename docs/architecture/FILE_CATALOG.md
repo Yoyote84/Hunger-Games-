@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été généré à partir de l'arbre Git `296bd3044ebd`. Il énumère individuellement les **220 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire a été vérifié sur le commit `ed30a9c4afac` et énumère individuellement les **238 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
@@ -44,6 +44,24 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/PanemMentorExpansion.tsx` | Extension matérielle et fonctionnelle dédiée au poste de mentor. |
 | `components/panem/PanemPixiWorkspace.tsx` | Adaptateur Panem vers le bureau PixiJS ; transmet propriétés et actions. |
 | `components/panem/PanemTerminalShell.tsx` | Coque visuelle et structure de la station/ordinateur personnel Panem. |
+| `components/panem/os/OsContext.tsx` | Contexte partagé de l'environnement PANEM OS et de ses états. |
+| `components/panem/os/OsDesktop.tsx` | Bureau virtuel, surface de travail et organisation des icônes. |
+| `components/panem/os/OsEngine.ts` | Moteur de gestion des fenêtres, applications et commandes du système. |
+| `components/panem/os/OsIcon.tsx` | Icône interactive d'application ou de dossier du bureau. |
+| `components/panem/os/OsNotificationList.tsx` | Liste des notifications et messages système du bureau. |
+| `components/panem/os/OsStartMenu.tsx` | Menu de démarrage et accès aux applications du système. |
+| `components/panem/os/OsTaskbar.tsx` | Barre des tâches et accès aux fenêtres ouvertes. |
+| `components/panem/os/OsWallpaper.tsx` | Fond d'écran du bureau PANEM OS. |
+| `components/panem/os/OsWindow.tsx` | Fenêtre applicative, déplacement, réduction et fermeture. |
+| `components/panem/os/PanemOsDesktop.tsx` | Point d'entrée de PANEM OS intégré à la Station Panem. |
+| `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
+| `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
+| `components/panem/os/apps/Game.tsx` | Application PANEM OS donnant accès à l'environnement de jeu. |
+| `components/panem/os/apps/Media.tsx` | Application de consultation et lecture des médias. |
+| `components/panem/os/apps/Settings.tsx` | Application des réglages et préférences du système. |
+| `components/panem/os/apps/Terminal.tsx` | Terminal de commandes et console de diagnostic du système. |
+| `components/panem/os/apps/registry.ts` | Registre et déclaration des applications disponibles dans PANEM OS. |
+| `components/panem/os/types.ts` | Types et contrats partagés des fenêtres, applications et événements OS. |
 | `components/panem/SponsorHardwareConsole.tsx` | Console de gestion des périphériques et opérations de sponsoring. |
 | `components/panem/TributeDossierEditor.tsx` | Éditeur DOM accessible du dossier d'un tribut. |
 | `components/panem/useArenaCountdown.ts` | Hook du compte à rebours, du signal audio et du lancement de l'arène. |
