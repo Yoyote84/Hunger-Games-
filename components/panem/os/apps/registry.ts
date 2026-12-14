@@ -7,7 +7,6 @@ import { Explorer } from "./Explorer";
 import { Settings } from "./Settings";
 import { Media } from "./Media";
 import { Archives } from "./Archives";
-import { Game } from "./Game";
 
 /**
  * Registre des applications Panem OS.
