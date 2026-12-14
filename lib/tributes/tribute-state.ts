@@ -358,10 +358,10 @@ export function advanceTributeNeeds(
   needs.hunger = clampNeed(needs.hunger + hungerRate);
   needs.thirst = clampNeed(needs.thirst + thirstRate);
   needs.fatigue = clampNeed(needs.fatigue + (atNight ? -5 : 3.2) +
-    (metrics.loadRatio > 1 ? 2.4 : 0) + painBurden * 0.6);
+    (metrics.loadRatio > 1 ? 2.4 : 0) + painBurden * 0.25);
   needs.exposure = clampNeed(needs.exposure + (hot ? 3.2 : cold ? 3.8 : weather.intensity === "forte" ? 1.4 : -1.2));
   needs.morale = clampNeed(needs.morale -
-    (needs.hunger > 75 || needs.thirst > 75 ? 1.3 : 0.35) - painBurden * 0.6);
+    (needs.hunger > 75 || needs.thirst > 75 ? 1.3 : 0.35) - painBurden * 0.3);
 
   if (needs.hunger > 78) needs.health -= 1.2;
   if (needs.thirst > 68) needs.health -= 2.1;
