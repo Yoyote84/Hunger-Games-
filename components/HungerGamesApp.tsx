@@ -39,7 +39,6 @@ import {
   Tribute,
   STORAGE_KEY,
   GameMode,
-  getGameStorageKey
 } from "@/lib/model";
 import { advanceSimulation, getNextEventIntervalSeconds, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import MultiplayerPanel from "@/components/multiplayer/MultiplayerPanel";
@@ -55,7 +54,6 @@ import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, 
 import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import type { SponsorPresentationState } from "@/lib/model";
-import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
