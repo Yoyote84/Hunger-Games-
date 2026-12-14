@@ -440,11 +440,12 @@ export function MobileWorkspaceScene({
                   {mobileMentorInventoryControls}
                 </>
               )}
+              {compactViewport && mobileMentorInventoryControls}
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
+                  <CanvasButton x={10} y={mobileSimulationControlY} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={mobileSimulationControlY} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
