@@ -7,9 +7,12 @@ Les fichiers conservés à la racine sont les points d'entrée et fichiers atten
 
 ## Application et interface
 - `app/` : routes Next.js et feuilles de style globales / interfaces.
-- `components/` : composants React.
-- `components/panem/` : modules de la Station Panem et de ses périphériques.
+- `components/` : composants React, organisés par domaine fonctionnel.
+- `components/multiplayer/` : panneau de salons, membres, rôles, mentors, chat et synchronisation multijoueur.
+- `components/tributes/` : outils d'édition et de préparation des portraits des tributs.
+- `components/panem/` : modules de la Station Panem, bureau personnel, PixiJS et périphériques.
 - `components/platform/mobile/` et `components/platform/pc/` : compositions propres aux deux plateformes.
+- `components/HungerGamesApp.tsx` : composition principale qui relie les écrans, le moteur et les périphériques.
 - `public/` : fichiers servis tels quels par le site. Les chemins des médias sont conservés pour ne pas casser les lecteurs et les animations.
 
 ## Moteur (`lib/`)

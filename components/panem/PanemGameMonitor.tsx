@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { MultiplayerSession } from "@/components/MultiplayerPanel";
+import type { MultiplayerSession } from "@/components/multiplayer/MultiplayerPanel";
 import type { EditionArchiveRecord, MentorStrategyId, SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
 import { PanemMentorArchive, PanemMentorArena, PanemMentorEquipment, PanemMentorEvents, PanemMentorHealth, PanemMentorJournal, PanemMentorObservation, PanemMentorStrategy } from "@/components/panem/PanemCommandModules";
 import { getPhaseLabel } from "@/lib/narrative";

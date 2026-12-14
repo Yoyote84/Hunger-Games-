@@ -40,7 +40,7 @@ Les fichiers suivants contrôlent le fonctionnement du jeu et non son apparence 
 - `lib/narrative.ts` ;
 - `lib/arena.ts` ;
 - `lib/sponsorship.ts` ;
-- `components/MultiplayerPanel.tsx` ;
+- `components/multiplayer/MultiplayerPanel.tsx` ;
 - `lib/supabase.ts` ;
 - `supabase/migrations/`.
 

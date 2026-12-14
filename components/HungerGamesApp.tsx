@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import TributePortraitCropper from "@/components/TributePortraitCropper";
+import TributePortraitCropper from "@/components/tributes/TributePortraitCropper";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
@@ -37,7 +37,7 @@ import {
   getGameStorageKey
 } from "@/lib/model";
 import { advanceSimulation, getNextEventIntervalSeconds, getPhaseLabel, startSimulation } from "@/lib/narrative";
-import MultiplayerPanel from "@/components/MultiplayerPanel";
+import MultiplayerPanel from "@/components/multiplayer/MultiplayerPanel";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemMentorExpansion from "@/components/panem/PanemMentorExpansion";
@@ -46,7 +46,7 @@ import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
-import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
+import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/multiplayer/MultiplayerPanel";
 import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import type { SponsorPresentationState } from "@/lib/model";
