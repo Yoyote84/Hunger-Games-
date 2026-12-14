@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
+import type { SponsorOfficeControl } from "@/components/panem/os/types";
 
 export type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
@@ -23,6 +24,7 @@ export type Props = {
   paused: boolean;
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
+  sponsorOffice: SponsorOfficeControl;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   multiplayerContent?: React.ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
