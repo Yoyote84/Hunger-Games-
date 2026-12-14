@@ -634,7 +634,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       </div>
       <div
         className="panem-network-status"
-        data-status={session ? "online" : client ? "ready" : "offline"}
+        data-status={session ? "online" : client ? "ready" : isSupabaseConfigured() ? "connecting" : "offline"}
         aria-live="polite"
       >
         <span className="panem-network-status-light" aria-hidden="true" />
@@ -657,7 +657,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
  <label className="multiplayer-field">Pseudo<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
         <div className="network-control-bank">
           <form className="network-control-module network-open-module" onSubmit={createRoom}><h2>Établir une liaison</h2><label className="multiplayer-field">Nom<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Créer le salon</button></form>
-          <form className="network-control-module network-join-module" onSubmit={joinRoom}><h2>Rejoindre un salon</h2><label className="multiplayer-field">Code<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><p className="multiplayer-message">Tu rejoins la partie en tant que mentor.</p><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre le salon</button></form>
+          <form className="network-control-module network-join-module" onSubmit={joinRoom}><h2>Rejoindre un salon</h2><label className="multiplayer-field">Code<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><p className="multiplayer-message">Tu rejoins ce salon en tant que mentor.</p><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre le salon</button></form>
         </div>
       </section>
     </> : <>
