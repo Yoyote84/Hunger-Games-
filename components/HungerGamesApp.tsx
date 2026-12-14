@@ -11,7 +11,9 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { chooseIntroVideo, choosePcIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
+import IntroOverlay from "@/components/intro/IntroOverlay";
+import usePanemAudio from "@/components/audio/usePanemAudio";
+import usePanemComputer from "@/components/panem/usePanemComputer";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
@@ -54,7 +56,7 @@ import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import type { SponsorPresentationState } from "@/lib/model";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
-import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
+import { getHungerGamesProgramDestination, isLiveSoloSimulation } from "@/lib/computer-power";
 
 type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 type DraftCollection = "solo" | "reserve" | "creative" | "multiplayer";
@@ -302,13 +304,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [sponsorGuideGiftId, setSponsorGuideGiftId] = useState("water_bottle");
   const [sponsorGiftPageOpen, setSponsorGiftPageOpen] = useState(false);
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
-  const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
-  const [gameVolume, setGameVolume] = useState(70);
-  const [computerPoweredOn, setComputerPoweredOn] = useState(false);
-  const gameSoundEnabledRef = useRef(false);
-  const gameVolumeRef = useRef(70);
-  const computerPoweredOnRef = useRef(false);
-  const cannonAudioUnlocking = useRef(false);
   const [gamepadConnected, setGamepadConnected] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
@@ -323,16 +318,9 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [introEnabled, setIntroEnabled] = useState(true);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const appearanceStyle = { "--user-accent": "#b9a16f" } as CSSProperties;
-  const [introVisible, setIntroVisible] = useState(false);
-  const [introLeaving, setIntroLeaving] = useState(false);
-  const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "boot" | "title">("blackout");
-  const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [creativeAutoPaused, setCreativeAutoPaused] = useState(false);
   const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive" | null>(null);
-  const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
-  const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
-  const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
   const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>(() => Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
   const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
   const [selectedSponsorRecipientId, setSelectedSponsorRecipientId] = useState("");
@@ -345,8 +333,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [soloTributesForMultiplayer, setSoloTributesForMultiplayer] = useState<Tribute[]>([]);
   const [multiplayerMemorial, setMultiplayerMemorial] = useState<MemorialRecord[]>([]);
   const gameRef = useRef(game);
-  const interfaceAudioContext = useRef<AudioContext | null>(null);
-  const activeGameAudioContexts = useRef<Set<AudioContext>>(new Set());
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
 
@@ -366,10 +352,64 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
-  const introVideo = useRef<HTMLVideoElement | null>(null);
-  const introTitle = "L’EXPIATION";
-  const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
+  const panemComputer = usePanemComputer({
+    edition,
+    appearanceReady,
+    introEnabled,
+    gameRef,
+    onReturnHome: () => {
+      activeTabRef.current = "home";
+      setActiveTab("home");
+      navigationHistoryRef.current = [];
+      navigationPathRef.current = ["home"];
+      navigationIndexRef.current = 0;
+      simulationNavigationLockedRef.current = false;
+      setArenaPreflightOpen(false);
+      if (typeof window !== "undefined") {
+        window.history.replaceState({ ...(window.history.state ?? {}), panemTab: "home", panemIndex: 0 }, "");
+      }
+    }
+  });
+  const {
+    computerPoweredOn,
+    computerPoweredOnRef,
+    introVisible,
+    introLeaving,
+    introPhase,
+    introPlaybackStarted,
+    introVideoUnavailable,
+    introVideoSrc,
+    pcLockVideoSrc,
+    introVideo,
+    setIntroPlaybackStarted,
+    setIntroVideoSrc,
+    setIntroVideoUnavailable,
+    startChannelChange,
+    closeIntro,
+    skipIntro,
+    toggleComputerPower: togglePanemComputerPower
+  } = panemComputer;
+  const panemAudio = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
+  const {
+    gameSoundEnabled,
+    gameVolume,
+    cannonAudioRef,
+    toggleGameSound,
+    changeGameVolume,
+    unlockGameAudioFromGesture,
+    playCannonSound,
+    playParachuteSound
+  } = panemAudio;
+
+  function toggleComputerPower() {
+    togglePanemComputerPower({
+      gameSoundEnabled,
+      gameVolume,
+      unlockGameAudioFromGesture,
+      cannonAudioRef
+    });
+  }
 
   useEffect(() => {
     try {
@@ -448,24 +488,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       setNotice("Impossible de sauvegarder les commémorations multijoueur sur cet appareil.");
     }
   }, [ready, multiplayerMemorial]);
-
-  useEffect(() => {
-    setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
-  }, []);
-
-  useEffect(() => {
-    if (!appearanceReady || !computerPoweredOn || !introEnabled || !introVisible) return;
-
-    if (introPhase === "blackout") {
-      const timeout = window.setTimeout(() => setIntroPhase("broadcast"), 3000);
-      return () => window.clearTimeout(timeout);
-    }
-
-    if (introPhase === "boot") {
-      const timeout = window.setTimeout(() => setIntroPhase("title"), 5200);
-      return () => window.clearTimeout(timeout);
-    }
-  }, [appearanceReady, computerPoweredOn, introEnabled, introVisible, introPhase]);
 
   useMentorDistrict({ ready, activeTab, game, multiplayerSession, setMentorDistrict, setGame });
 
@@ -1086,126 +1108,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     reader.readAsText(file);
   }
 
-  function toggleGameSound() {
-    const nextEnabled = !gameSoundEnabledRef.current;
-    gameSoundEnabledRef.current = nextEnabled;
-    setGameSoundEnabled(nextEnabled);
-
-    const audio = cannonAudio.current;
-    if (nextEnabled && gameVolumeRef.current > 0 && audio) {
-      cannonAudioUnlocking.current = true;
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = true;
-      audio.volume = 0;
-      const unlock = audio.play();
-      if (unlock) {
-        void unlock.then(() => {
-          audio.pause();
-          audio.currentTime = 0;
-          cannonAudioUnlocking.current = false;
-          const canPlaySound = gameSoundEnabledRef.current && gameVolumeRef.current > 0;
-          audio.muted = !canPlaySound;
-          audio.volume = gameVolumeRef.current / 100;
-        }).catch(() => {
-          cannonAudioUnlocking.current = false;
-          const canPlaySound = gameSoundEnabledRef.current && gameVolumeRef.current > 0;
-          audio.muted = !canPlaySound;
-          audio.volume = gameVolumeRef.current / 100;
-        });
-      } else {
-        cannonAudioUnlocking.current = false;
-      }
-    }
-  }
-
-  function changeGameVolume(delta: number) {
-    const nextVolume = Math.max(0, Math.min(100, gameVolumeRef.current + delta));
-    gameVolumeRef.current = nextVolume;
-    setGameVolume(nextVolume);
-  }
-
-  function resetComputerViewport() {
-    const viewport = document.querySelector<HTMLElement>(".panem-terminal-station .panem-computer-viewport");
-    if (!viewport) return;
-    viewport.scrollTop = 0;
-    viewport.scrollLeft = 0;
-  }
-
-  function powerOnComputer() {
-    if (computerPoweredOnRef.current) return;
-    resetComputerViewport();
-    computerPoweredOnRef.current = true;
-    setComputerPoweredOn(true);
-    setIntroLeaving(false);
-    setPcLockVideoSrc(choosePcLockVideo());
-    if (!shouldRunComputerStartupIntro(gameRef.current.simulation, introEnabled)) {
-      setIntroVisible(false);
-      return;
-    }
-    setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
-    setIntroVideoUnavailable(false);
-    setIntroPlaybackStarted(false);
-    setIntroPhase("blackout");
-    setIntroVisible(true);
-  }
-
-  function powerOffComputer() {
-    if (!computerPoweredOnRef.current) return;
-    computerPoweredOnRef.current = false;
-    setComputerPoweredOn(false);
-    if (shouldReturnToHomeAfterPowerOff(gameRef.current.simulation)) {
-      activeTabRef.current = "home";
-      setActiveTab("home");
-      navigationHistoryRef.current = [];
-      navigationPathRef.current = ["home"];
-      navigationIndexRef.current = 0;
-      simulationNavigationLockedRef.current = false;
-      setArenaPreflightOpen(false);
-      if (typeof window !== "undefined") {
-        window.history.replaceState({ ...(window.history.state ?? {}), panemTab: "home", panemIndex: 0 }, "");
-      }
-    }
-    introVideo.current?.pause();
-    const audio = cannonAudio.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
-    setIntroVisible(false);
-    setIntroLeaving(false);
-    setIntroPhase("blackout");
-    setIntroPlaybackStarted(false);
-    setIntroVideoUnavailable(false);
-  }
-
-  function toggleComputerPower() {
-    if (computerPoweredOnRef.current) powerOffComputer();
-    else powerOnComputer();
-  }
-
-  function startChannelChange() {
-    if (introPhase !== "broadcast") return;
-    introVideo.current?.pause();
-    setIntroPhase("boot");
-  }
-
-  function closeIntro() {
-    if (introLeaving) return;
-    resetComputerViewport();
-    if (introVideo.current) introVideo.current.pause();
-    setIntroLeaving(true);
-    window.setTimeout(() => {
-      setIntroVisible(false);
-      setIntroLeaving(false);
-    }, 480);
-  }
-
-  function skipIntro() {
-    startChannelChange();
-  }
-
-
   function updateSetting<K extends keyof GameState["settings"]>(key: K, value: GameState["settings"][K]) {
     setGame((current) => ({ ...current, settings: { ...current.settings, [key]: value } }));
   }
@@ -1591,49 +1493,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     setNotice("La simulation Créative a été effacée. Le registre Créatif est conservé.");
   }
 
-  function playCannonSound() {
-    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0 || cannonAudioUnlocking.current) return;
-    const audio = cannonAudio.current;
-    if (!audio) return;
-    audio.pause();
-    audio.currentTime = 0;
-    audio.muted = false;
-    audio.volume = gameVolume / 100;
-    void audio.play().catch(() => {
-      setNotice("Le navigateur a bloqué le son du canon. Réactive le son avec le bouton SON de la coque.");
-    });
-  }
-
-  function playParachuteSound() {
-    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
-    try {
-      const context = new window.AudioContext();
-      activeGameAudioContexts.current.add(context);
-      void context.resume();
-      const notes = [1174.66, 1567.98, 1975.53];
-      notes.forEach((frequency, index) => {
-        const start = context.currentTime + index * 0.16;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(frequency, start);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(0.16 * (gameVolume / 100), start + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(start);
-        oscillator.stop(start + 0.5);
-      });
-      window.setTimeout(() => {
-        activeGameAudioContexts.current.delete(context);
-        void context.close();
-      }, 1200);
-    } catch {
-      setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
-    }
-  }
-
   function activateSponsorSlot(slot: number, giftId: string) {
     const safeSlot = Math.max(0, Math.min(SPONSOR_HARDWARE_SLOT_COUNT - 1, slot));
     setActiveSponsorSlot(safeSlot);
@@ -1966,81 +1825,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   }, [ready, activeTab, game.settings.automaticProgression, game.settings.eventIntervalSeconds, creativeAutoPaused, game.creativeSimulation]);
 
   useEffect(() => {
-    gameSoundEnabledRef.current = gameSoundEnabled;
-    const canPlaySound = gameSoundEnabled && gameVolume > 0;
-    const audio = cannonAudio.current;
-    if (audio) {
-      audio.muted = !canPlaySound || cannonAudioUnlocking.current;
-      audio.volume = gameVolume / 100;
-      if (!computerPoweredOn || !gameSoundEnabled || gameVolume === 0) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-    }
-
-    const applyMediaSettings = (root: ParentNode) => {
-      const mediaElements = Array.from(root.querySelectorAll<HTMLMediaElement>("video, audio"));
-      if (root instanceof HTMLMediaElement) mediaElements.unshift(root);
-      for (const media of mediaElements) {
-        media.volume = gameVolume / 100;
-        media.muted = !canPlaySound;
-        if (!computerPoweredOn) {
-          media.pause();
-        } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
-          void media.play().catch(() => undefined);
-        }
-      }
-    };
-
-    applyMediaSettings(document);
-    const mediaObserver = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node instanceof HTMLElement) applyMediaSettings(node);
-        }
-      }
-    });
-    mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
-
-    if (!canPlaySound) {
-      for (const context of activeGameAudioContexts.current) void context.close();
-      activeGameAudioContexts.current.clear();
-      if (interfaceAudioContext.current?.state === "running") {
-        void interfaceAudioContext.current.suspend();
-      }
-    } else if (interfaceAudioContext.current?.state === "suspended") {
-      void interfaceAudioContext.current.resume();
-    }
-
-    return () => mediaObserver.disconnect();
-  }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
-
-  useEffect(() => {
-    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
-    const playSignal = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const control = event.target.closest("button:not(:disabled), a[href], input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), select:not(:disabled)");
-      if (!control || typeof window.AudioContext === "undefined") return;
-      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
-      if (context.state === "suspended") void context.resume();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "triangle";
-      oscillator.frequency.setValueAtTime(720, context.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(510, context.currentTime + 0.045);
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.018 * (gameVolume / 100), context.currentTime + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.065);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.07);
-    };
-    document.addEventListener("click", playSignal, true);
-    return () => document.removeEventListener("click", playSignal, true);
-  }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
-
-  useEffect(() => {
     if (typeof navigator.getGamepads !== "function") return;
     let animationFrame = 0;
     let connected = false;
@@ -2178,151 +1962,33 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     )
     : null;
 
-  const introOverlay = introEnabled && introVisible ? (
-        <section
-          className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Introduction de L’Expiation"
-        >
-          <div className="crt-tube">
-            {introPhase === "broadcast" && (
-              <>
-                <div className="crt-broadcast">
-                {introVideoSrc && !introVideoUnavailable ? (
-                  <video
-                    key={introVideoSrc}
-                    ref={introVideo}
-                    className="crt-broadcast-video"
-                    autoPlay
-                    muted={!gameSoundEnabled}
-                    playsInline
-                    preload="auto"
-                    onPlay={() => setIntroPlaybackStarted(true)}
-                    onEnded={startChannelChange}
-                    onError={() => {
-                      if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
-                        setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
-                        setIntroPlaybackStarted(false);
-                      } else {
-                        setIntroVideoUnavailable(true);
-                      }
-                    }}
-                  >
-                    <source src={introVideoSrc} type="video/mp4" />
-                  </video>
-                ) : (
-                  <div className="crt-broadcast-fallback" role="status">
-                    <span>SÉQUENCE INTROUVABLE</span>
-                    <small>Les archives locales ne peuvent pas être lues sur cet appareil.</small>
-                  </div>
-                )}
-
-                {!introPlaybackStarted && !introVideoUnavailable && (
-                  <button
-                    className="crt-play-button"
-                    type="button"
-                    onClick={() => {
-                      const playback = introVideo.current?.play();
-                      if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
-                    }}
-                  >
-                    Lancer la séquence
-                  </button>
-                )}
-
-              </div>
-              <button
-                className="crt-skip-button"
-                type="button"
-                onClick={skipIntro}
-                aria-label="Passer la vidéo et démarrer le PC"
-                title="Passer la vidéo et démarrer le PC"
-              >
-                  PASSER <span aria-hidden="true">›</span>
-                </button>
-              </>
-            )}
-
-            {introPhase === "boot" && (
-              <div className="panem-boot-sequence" role="status" aria-live="polite">
-                <div className="panem-boot-heading">
-                  <strong>DÉMARRAGE DU SYSTÈME</strong>
-                  <span>PANEM / TERMINAL CENTRAL</span>
-                </div>
-                <div className="panem-boot-lines">
-                  <div className="panem-boot-line"><span>NOYAU PANEM.SYS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>INDEX DES ARCHIVES</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>REGISTRE DES 12 DISTRICTS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>FICHIER DES TRIBUTS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>MODULE DE L’ARÈNE</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>CONSOLE DU CAPITOLE</span><b>[ OK ]</b></div>
-                </div>
-                <div className="panem-boot-progress" aria-hidden="true"><i /></div>
-                <div className="panem-boot-footer">
-                  <span>CHARGEMENT DES MODULES SYSTÈME</span>
-                  <span>EN COURS</span>
-                </div>
-                <div className="panem-boot-prompt" aria-hidden="true">
-                  <span>PANEM &gt;</span><i className="panem-boot-cursor" />
-                </div>
-              </div>
-            )}
-
-            {introPhase === "title" && (
-              <div className="crt-title-screen">
-                <video
-                  key={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
-                  className="crt-title-video"
-                  src={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
-                  autoPlay
-                  loop
-                  muted={!gameSoundEnabled}
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                />
-                <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-layout">
-                  <div className="crt-title-identity">
-                    <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
-                    <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
-                    <h1>{introTitle}</h1>
-
-
-                  </div>
-                  <button
-                    className="crt-entry-image-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.currentTarget.blur();
-                      closeIntro();
-                    }}
-                    aria-label="Entrer dans L’Expiation"
-                    title="Entrer dans L’Expiation"
-                  >
-                    <img
-                      className="crt-entry-image"
-                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
-                      alt=""
-                      width="2500"
-                      height="2345"
-                      draggable={false}
-                      fetchPriority="high"
-                    />
-                  </button>
-                </div>
-
-              </div>
-            )}
-          </div>
-
-          <div className="crt-glass-reflection" aria-hidden="true" />
-          <div className="crt-scanlines" aria-hidden="true" />
-          <div className="crt-rgb-fringe" aria-hidden="true" />
-          <div className="crt-vignette" aria-hidden="true" />
-        </section>
-  ) : null;
+  const introOverlay = (
+    <IntroOverlay
+      enabled={introEnabled}
+      visible={introVisible}
+      phase={introPhase}
+      leaving={introLeaving}
+      videoSrc={introVideoSrc}
+      videoUnavailable={introVideoUnavailable}
+      soundEnabled={gameSoundEnabled}
+      playbackStarted={introPlaybackStarted}
+      videoRef={introVideo}
+      pcLockVideoSrc={pcLockVideoSrc}
+      onPlaybackStarted={() => setIntroPlaybackStarted(true)}
+      onPlaybackFailed={() => setIntroPlaybackStarted(false)}
+      onChannelChange={startChannelChange}
+      onVideoError={() => {
+        if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
+          setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
+          setIntroPlaybackStarted(false);
+        } else {
+          setIntroVideoUnavailable(true);
+        }
+      }}
+      onSkip={skipIntro}
+      onClose={closeIntro}
+    />
+  );
 
   /* ========================================================================
      Panem OS — environnement informatique virtuel (1980s)
@@ -2745,7 +2411,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         </div>
       )}
 
-      <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
+      <audio ref={cannonAudioRef} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
 
     </div>
   );
