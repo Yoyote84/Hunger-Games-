@@ -20,7 +20,7 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,
@@ -43,6 +43,7 @@ import {
 } from "@/lib/model";
 import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
 import useGameProgression from "@/components/simulation/useGameProgression";
+import useMentorDistrict from "@/components/simulation/useMentorDistrict";
 import MultiplayerPanel from "@/components/multiplayer/MultiplayerPanel";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
@@ -318,60 +319,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
 
 
-  useEffect(() => {
-    if (!ready) return;
-    if (multiplayerSession) {
-      setMentorDistrict(multiplayerSession.mentorDistrict);
-      return;
-    }
-    const currentMentorSimulation = activeTab === "creative-simulation"
-      ? game.creativeSimulation
-      : game.simulation;
-    if (!currentMentorSimulation) {
-      setMentorDistrict(null);
-      return;
-    }
-    if (currentMentorSimulation.origin === "solo") {
-      const personalTributeId = currentMentorSimulation.memorialEligibleTributeIds[0];
-      const personalTribute = game.tributes.find((tribute) => tribute.id === personalTributeId)
-        ?? currentMentorSimulation.participantTributes.find((tribute) => tribute.id === personalTributeId)
-        ?? game.tributes[0];
-      const district = personalTribute?.district ?? NaN;
-      const represented = currentMentorSimulation.participantTributes.some((tribute) =>
-        tribute.district === district && currentMentorSimulation.roster.some((entry) => entry.tributeId === tribute.id)
-      );
-      const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented;
-      setMentorDistrict(validDistrict ? district : null);
-      if (validDistrict && currentMentorSimulation.sponsorship.legacyReserve) {
-        setGame((current) => current.simulation
-          ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
-          : current);
-      }
-      return;
-    }
-    try {
-      const stored = window.localStorage.getItem("hunger-games-mentor-district:" + currentMentorSimulation.id);
-      const district = stored ? Number(stored) : NaN;
-      const represented = new Set(currentMentorSimulation.roster.map((entry) =>
-        currentMentorSimulation.participantTributes.find((tribute) => tribute.id === entry.tributeId)?.district
-      ));
-      const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented.has(district);
-      setMentorDistrict(validDistrict ? district : null);
-      if (validDistrict && currentMentorSimulation.sponsorship.legacyReserve) {
-        const creativeSimulationActive = activeTab === "creative-simulation";
-        setGame((current) => {
-          const selectedSimulation = creativeSimulationActive ? current.creativeSimulation : current.simulation;
-          if (!selectedSimulation) return current;
-          const claimed = claimLegacySponsorReserve(selectedSimulation, district);
-          return creativeSimulationActive
-            ? { ...current, creativeSimulation: claimed }
-            : { ...current, simulation: claimed };
-        });
-      }
-    } catch {
-      setMentorDistrict(null);
-    }
-  }, [ready, activeTab, game.simulation?.id, game.creativeSimulation?.id, multiplayerSession]);
+  useMentorDistrict({ ready, activeTab, game, multiplayerSession, setMentorDistrict, setGame });
+
 
 
 

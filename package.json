@@ -19,7 +19,8 @@
     "test:arena-countdown": "node --test tests/arena-countdown-contract.test.mjs",
     "test:arena-preparation": "node --test tests/arena-preparation-contract.test.mjs",
     "test:pixi-workspace": "node --test tests/pixi-workspace-contract.test.mjs",
-    "test:game-progression": "node --test tests/game-progression-contract.test.mjs"
+    "test:game-progression": "node --test tests/game-progression-contract.test.mjs",
+    "test:mentor-district": "node --test tests/mentor-district-contract.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",
