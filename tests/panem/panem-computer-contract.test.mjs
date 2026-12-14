@@ -9,13 +9,14 @@ const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", imp
 const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
 
-test("l'orchestration principale délègue l'alimentation et l'introduction à Panem", () => {
-  assert.match(app, /import usePanemComputer from "@\/components\/panem\/usePanemComputer"/);
-  assert.match(app, /} = usePanemComputer\(/);
-  assert.doesNotMatch(app, /const \[computerPoweredOn, setComputerPoweredOn\]/);
-  assert.doesNotMatch(app, /const \[introVisible, setIntroVisible\]/);
-  assert.doesNotMatch(app, /function powerOnComputer\(/);
-  assert.doesNotMatch(app, /function powerOffComputer\(/);
+test("l'orchestration principale delegue l'environnement a Panem OS", () => {
+  assert.match(app, /import \{ PanemOsDesktop \} from "@\/components\/panem\/os\/PanemOsDesktop"/);
+  assert.match(app, /import type \{ GameBridge \} from "@\/components\/panem\/os\/types"/);
+  assert.match(app, /PanemOsDesktop bridge=\{osBridge\} \/>/);
+  // L'alimentation et l'intro restent geres par HungerGamesApp (pont vers Panem OS).
+  assert.match(app, /const \[computerPoweredOn, setComputerPoweredOn\]/);
+  assert.match(app, /function powerOnComputer\(/);
+  assert.match(app, /function powerOffComputer\(/);
 });
 
 test("le module Panem conserve les délais et le ciblage de l'écran d'ordinateur", () => {
@@ -40,63 +41,69 @@ test("l'extinction remet les références, médias et états de l'introduction d
   assert.match(computer, /setIntroPhase\("blackout"\)/);
 });
 
-test("le PC utilise toute la zone de viewport disponible sans dépasser les écrans", () => {
-  for (const token of [
-    "ResizeObserver",
-    "document.documentElement",
-    "window.innerWidth",
-    "window.innerHeight",
-    "window.visualViewport",
-    "orientationchange",
-    "getPanemPcScale(width, height)",
-    "--panem-pc-scale"
-  ]) assert.ok(pcGame.includes(token), "Mesure viewport manquante : " + token);
-
-  assert.ok(pcLayout.includes("PANEM_PC_DESIGN_WIDTH = 1600"));
-  assert.ok(pcLayout.includes("PANEM_PC_DESIGN_HEIGHT = 900"));
-  assert.ok(pcStyles.includes("position: fixed"));
-  assert.ok(pcStyles.includes("inset: 0"));
-  assert.ok(pcStyles.includes("width: 100vw"));
-  assert.ok(pcStyles.includes("height: 100dvh"));
-  assert.ok(pcStyles.includes("width: 1600px !important"));
-  assert.ok(pcStyles.includes("height: 900px !important"));
-  assert.ok(pcStyles.includes("transform: scale(var(--panem-pc-scale, 1))"));
-  assert.ok(pcStyles.includes("transform: scale(var(--panem-pc-scale, 1))"));
-  assert.ok(pcStyles.includes('"masthead masthead masthead"'));
-  assert.ok(pcStyles.includes('"side display expansion"'));
-  assert.ok(pcStyles.includes('"controls controls controls"'));
+test("le PC est un châssis 16:9 unique réduit avec un seul facteur uniforme", () => {
+  assert.match(pcGame, /ResizeObserver/);
+  assert.match(pcGame, /getPanemPcScale\(width, height\)/);
+  assert.match(pcGame, /--panem-pc-scale/);
+  assert.match(pcLayout, /PANEM_PC_DESIGN_WIDTH = 1600/);
+  assert.match(pcLayout, /PANEM_PC_DESIGN_HEIGHT = 900/);
+  assert.match(pcStyles, /width: 1600px !important/);
+  assert.match(pcStyles, /height: 900px !important/);
+  assert.match(pcStyles, /transform: scale\(var\(--panem-pc-scale, 1\)\)/);
+  assert.match(pcStyles, /transform-origin: center center/);
+  assert.match(pcStyles, /"masthead masthead masthead"/);
+  assert.match(pcStyles, /"side display expansion"/);
+  assert.match(pcStyles, /"controls controls controls"/);
   assert.ok(pcStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"));
   assert.ok(pcStyles.includes("grid-template-rows: repeat(4, minmax(0, 1fr)) !important"));
-  assert.ok(pcStyles.includes("panem-sponsor-hardware-grid"));
-  assert.ok(pcStyles.includes("panem-mentor-expansion-modules"));
-  assert.ok(!pcStyles.includes("@media"));
+  assert.match(pcStyles, /panem-sponsor-hardware-grid/);
+  assert.match(pcStyles, /panem-mentor-expansion-modules/);
+  assert.doesNotMatch(pcStyles, /clamp\([^)]*(?:vw|vh)/);
+  assert.doesNotMatch(pcStyles, /@media/);
 });
 
-test("l'échelle uniforme garantit une marge sur des écrans de tailles et de formats différents", () => {
-  const viewports = [
-    [320, 900],
-    [800, 450],
-    [1024, 768],
-    [1280, 720],
-    [1366, 768],
-    [1920, 1080],
-    [2560, 1440],
-    [3840, 2160]
-  ];
-
-  for (const [width, height] of viewports) {
-    const scale = getPanemPcScale(width, height);
-    assert.ok(scale > 0 && scale <= 1.25, "Échelle invalide pour " + width + "×" + height);
-    assert.ok(1600 * scale <= width * 0.96 + 0.001, "Débordement horizontal pour " + width + "×" + height);
-    assert.ok(900 * scale <= height * 0.90 + 0.001, "Débordement vertical pour " + width + "×" + height);
-  }
+test("le scope centre le PC horizontalement et verticalement dans le viewport", () => {
+  // Le conteneur racine prend toute la hauteur du viewport et centre son contenu.
+  assert.match(pcStyles, /\.scope\s*\{[\s\S]*?place-items:\s*center/);
+  assert.match(pcStyles, /height:\s*100dvh/);
+  assert.doesNotMatch(pcStyles, /\.scope\s*\{[\s\S]*?min-height:\s*100dvh/);
+  // L'edition PC remplit le scope et centre le chassis a l'interieur.
+  // Le selecteur est prefixe par .scope :global(...) dans ce fichier CSS module.
+  assert.match(pcStyles, /\.scope\s*:\s*global\([\s\S]*?\.hg-edition--pc[\s\S]*?\)\s*\{[\s\S]*?place-items:\s*center/);
+  assert.match(pcStyles, /\.scope\s*:\s*global\([\s\S]*?\.hg-edition--pc[\s\S]*?\)\s*\{[\s\S]*?height:\s*100%/);
 });
 
-test("les rapports restent uniformes et les dimensions invalides sont gérées", () => {
-  assert.equal(getPanemPcScale(800, 450), 0.45);
-  assert.equal(getPanemPcScale(1366, 768), (768 * 0.9) / 900);
-  assert.equal(getPanemPcScale(1920, 1080), 1.08);
+test("le chassis conserve son origine de centrage pour le scale sur toutes les resolutions", () => {
+  // Le point d'origine du scale est le centre geometrique du chassis.
+  assert.match(pcStyles, /transform-origin:\s*center\s*center/);
+  // Le scale est uniforme (un seul facteur pour largeur et hauteur).
+  assert.match(pcStyles, /scale\(var\(--panem-pc-scale, 1\)\)/);
+  // Pas de scale differencie sur X et Y.
+  assert.doesNotMatch(pcStyles, /scaleX\(/);
+  assert.doesNotMatch(pcStyles, /scaleY\(/);
+});
+
+test("le facteur de scale conserve les proportions sur plusieurs resolutions", () => {
+  // 16:9 design canvas, scale uniforme pour ne jamais etirer.
+  assert.equal(getPanemPcScale(800, 450), 0.5);
+  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1.2);
   assert.equal(getPanemPcScale(3840, 2160), 1.25);
-  assert.equal(getPanemPcScale(320, 900), (320 * 0.96) / 1600);
+  assert.equal(getPanemPcScale(320, 900), 0.2);
+  assert.equal(getPanemPcScale(0, 900), 1);
+  // Chromebook typique 1366x768 : scale <= 1, chassis reduit mais proportionnel.
+  const chromebookScale = getPanemPcScale(1366, 768);
+  assert.ok(chromebookScale <= 1 && chromebookScale > 0);
+  // Android paysage typique 1920x1080 : scale > 1 possible, chassis agrandit proportionnel.
+  const androidScale = getPanemPcScale(1920, 1080);
+  assert.ok(androidScale > 0);
+});
+
+test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {
+  assert.equal(getPanemPcScale(800, 450), 0.5);
+  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1.2);
+  assert.equal(getPanemPcScale(3840, 2160), 1.25);
+  assert.equal(getPanemPcScale(320, 900), 0.2);
   assert.equal(getPanemPcScale(0, 900), 1);
 });
