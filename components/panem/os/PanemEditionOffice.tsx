@@ -111,6 +111,19 @@ export default function PanemEditionOffice({
             y={quickY + 56}
             width={innerWidth}
             height={44}
+            code="DIRECT"
+            title="REPRENDRE L'ÉDITION EN COURS"
+            detail=""
+            tone="burgundy"
+            onPress={() => onNavigate("simulation")}
+          />
+        ) : null}
+        {simulation ? (
+          <PanemCommandTile
+            x={margin}
+            y={quickY + 56}
+            width={innerWidth}
+            height={44}
             code="LIVE"
             title="RETOURNER AU POSTE DU MENTOR"
             detail=""
