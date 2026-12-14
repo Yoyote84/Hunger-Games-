@@ -50,8 +50,59 @@ const pixiShared = read("components/pixi/scenes/PixiWorkspaceShared.tsx");
 const pixiMobile = read("components/pixi/scenes/PixiMobileWorkspaceScene.tsx");
 const pixiScene = read("components/pixi/scenes/PixiWorkspaceScene.tsx");
 const commandCenter = read("components/panem/os/PanemCommandCenter.tsx");
+const editionOffice = read("components/panem/os/PanemEditionOffice.tsx");
+const districtAdministration = read("components/panem/os/PanemDistrictAdministration.tsx");
+const tributeRegistry = read("components/panem/os/PanemTributeRegistry.tsx");
+const osVisuals = read("components/panem/os/PanemOsVisuals.tsx");
 const manifest = read("app/manifest.ts");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter].join("\n");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, osVisuals].join("\n");
+
+includes(layout, [
+  'title: "PANEM OS — Station des Jeux de Panem"',
+  'applicationName: "PANEM OS"'
+], "Identité de PANEM OS dans les métadonnées");
+includes(manifest, [
+  'name: "PANEM OS — Station Panem"',
+  'short_name: "PANEM OS"',
+  'orientation: "portrait"'
+], "Manifeste PANEM OS");
+includes(commandCenter, [
+  "CENTRE DE COMMANDEMENT",
+  "REGISTRE DES TRIBUTS",
+  "ADMINISTRATION DES DISTRICTS",
+  "POSTE DU MENTOR",
+  "ATLAS DES ARÈNES",
+  "RÉSEAU DES MENTORS",
+  "ARCHIVES NATIONALES",
+  "ATELIER DE CRÉATION",
+  "BUREAU DES SPONSORS"
+], "Centre de commandement et accès aux modules natifs");
+includes(editionOffice, [
+  "ÉDITION SOLO",
+  "RÉSEAU MULTIJOUEUR",
+  "ATELIER DE CRÉATION",
+  'onSwitchMode("solo")',
+  'onSwitchMode("multijoueur")',
+  'onSwitchMode("solo", "creative")'
+], "Bureau des éditions et parcours de jeu");
+includes(districtAdministration, [
+  "DISTRICT_PROFILES",
+  "onSelectDistrict(district)",
+  "onCreateTribute(district)"
+], "Administration des douze districts");
+includes(tributeRegistry, [
+  "game.tributes",
+  "game.unassignedTributes",
+  "onEditTribute(tribute)",
+  "PAGE SUIVANTE"
+], "Registre des tributs et édition des dossiers");
+includes(osVisuals, [
+  "PanemCommandTile",
+  "PanemOsPanel",
+  "drawPanemOsFrame",
+  'node.on("pointertap", handleTap)',
+  'node.accessible = true'
+], "Système visuel commun de PANEM OS");
 
 includes(layout, [
   '"./globals.css"',
