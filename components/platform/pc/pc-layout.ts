@@ -2,9 +2,10 @@ export const PANEM_PC_DESIGN_WIDTH = 1600;
 export const PANEM_PC_DESIGN_HEIGHT = 900;
 /** Le châssis peut s'agrandir sur les grands écrans sans dépasser 125 %. */
 export const PANEM_PC_MAX_SCALE = 1.25;
-/** Part du viewport conservée pour le châssis, en laissant une marge visible. */
-export const PANEM_PC_VIEWPORT_WIDTH_USAGE = 0.96;
-export const PANEM_PC_VIEWPORT_HEIGHT_USAGE = 0.90;
+/** Le châssis occupe toute la largeur du viewport disponible. */
+export const PANEM_PC_VIEWPORT_WIDTH_USAGE = 1.0;
+/** Le châssis occupe toute la hauteur du viewport disponible. */
+export const PANEM_PC_VIEWPORT_HEIGHT_USAGE = 1.0;
 
 /**
  * Calcule une échelle unique à partir de la zone réellement disponible.

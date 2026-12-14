@@ -87,31 +87,31 @@ test("le chassis conserve son origine de centrage pour le scale sur toutes les r
   assert.doesNotMatch(pcStyles, /scaleY\(/);
 });
 
-test("le facteur de scale conserve les proportions sur plusieurs resolutions", () => {
-  // 16:9 design canvas, scale uniforme pour ne jamais etirer.
-  // Marge visible : 96% de la largeur et 90% de la hauteur du viewport sont utilises.
-  assert.equal(getPanemPcScale(800, 450), 0.45);
-  assert.equal(getPanemPcScale(1366, 768), 768 * 0.9 / 900);
-  assert.equal(getPanemPcScale(1920, 1080), 1080 * 0.9 / 900);
+test("le facteur de scale occupe tout l'ecran disponible sans depasser 1.25", () => {
+  // Canvas 16:9, scale uniforme pour ne jamais etirer.
+  // Occupation complete : 100% de la largeur et 100% de la hauteur du viewport.
+  assert.equal(getPanemPcScale(800, 450), 0.5);
+  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1.2);
   assert.equal(getPanemPcScale(3840, 2160), 1.25);
-  assert.equal(getPanemPcScale(320, 900), 320 * 0.96 / 1600);
+  assert.equal(getPanemPcScale(320, 900), 0.2);
   assert.equal(getPanemPcScale(0, 900), 1);
-  // Chromebook typique 1366x768 : scale <= 1, chassis reduit mais proportionnel avec marge.
+  // Chromebook typique 1366x768 : scale <= 1, chassis reduit mais proportionnel, plein ecran.
   const chromebookScale = getPanemPcScale(1366, 768);
   assert.ok(chromebookScale <= 1 && chromebookScale > 0);
-  // Android paysage typique 1920x1080 : scale adapte avec marge visible.
+  // Android paysage typique 1920x1080 : scale adapte pour remplir l'ecran.
   const androidScale = getPanemPcScale(1920, 1080);
   assert.ok(androidScale > 0 && androidScale <= 1.25);
   // Le scale ne depasse jamais le maximum.
   assert.ok(getPanemPcScale(9999, 9999) === 1.25);
 });
 
-test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {
-  // Marge visible : 96% de la largeur et 90% de la hauteur du viewport sont utilisés.
-  assert.equal(getPanemPcScale(800, 450), 0.45);
-  assert.equal(getPanemPcScale(1366, 768), 768 * 0.9 / 900);
-  assert.equal(getPanemPcScale(1920, 1080), 1080 * 0.9 / 900);
+test("la reduction du PC conserve les proportions du chassis et de chaque peripherique", () => {
+  // Occupation complete : 100% de la largeur et 100% de la hauteur du viewport.
+  assert.equal(getPanemPcScale(800, 450), 0.5);
+  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 1.2);
   assert.equal(getPanemPcScale(3840, 2160), 1.25);
-  assert.equal(getPanemPcScale(320, 900), 320 * 0.96 / 1600);
+  assert.equal(getPanemPcScale(320, 900), 0.2);
   assert.equal(getPanemPcScale(0, 900), 1);
 });
