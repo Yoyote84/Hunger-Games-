@@ -237,6 +237,10 @@
   background: #9da36c;
   box-shadow: 0 0 5px rgba(193,204,139,.45);
 }
+.panem-network-status[data-status="connecting"] .panem-network-status-light {
+  background: #c79b50;
+  box-shadow: 0 0 5px rgba(199,155,80,.35);
+}
 .panem-network-status[data-status="offline"] .panem-network-status-light {
   background: #96584e;
   box-shadow: none;
