@@ -59,7 +59,7 @@ export default function PanemEditionOffice({
           title="ÉDITION SOLO"
           detail="Votre district · votre tribut · votre parcours"
           tone="olive"
-          onPress={() => onSwitchMode("solo")}
+          onPress={() => onSwitchMode("solo", "tributes")}
         />
         <PanemCommandTile
           x={margin}
@@ -70,7 +70,7 @@ export default function PanemEditionOffice({
           title="RÉSEAU MULTIJOUEUR"
           detail="Mentors humains · salon partagé · décisions synchronisées"
           tone="burgundy"
-          onPress={() => onSwitchMode("multijoueur")}
+          onPress={() => onSwitchMode("multijoueur", "multiplayer")}
         />
         <PanemCommandTile
           x={margin}
@@ -192,7 +192,7 @@ export default function PanemEditionOffice({
         title="ÉDITION SOLO"
         detail="Un district. Un mentor. Une histoire qui vous appartient."
         tone="olive"
-        onPress={() => onSwitchMode("solo")}
+        onPress={() => onSwitchMode("solo", "tributes")}
       />
       <PanemCommandTile
         x={margin + tileWidth + gap}
@@ -203,7 +203,7 @@ export default function PanemEditionOffice({
         title="RÉSEAU MULTIJOUEUR"
         detail="Des mentors humains, des districts et des décisions partagées."
         tone="burgundy"
-        onPress={() => onSwitchMode("multijoueur")}
+        onPress={() => onSwitchMode("multijoueur", "multiplayer")}
       />
       <PanemCommandTile
         x={margin + (tileWidth + gap) * 2}
