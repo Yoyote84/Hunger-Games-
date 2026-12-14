@@ -65,7 +65,6 @@ export function OsTaskbar({
 
   // Applications ouvertes (groupées par appId, une entrée par fenêtre)
   const windowButtons = openWindows
-    .filter((w) => !w.minimized)
     .map((w) => {
       const isFocused = w.id === focusedWindowId;
       return (
@@ -90,7 +89,7 @@ export function OsTaskbar({
             textShadow: isFocused ? `0 0 6px rgba(${g},${gr2},${gr3},0.35)` : "none"
           }}
         >
-          {w.title.length > 14 ? w.title.slice(0, 12) + "…" : w.title}
+          {w.minimized ? "□ " : ""}{w.title.length > 14 ? w.title.slice(0, 12) + "…" : w.title}
         </button>
       );
     });
