@@ -54,7 +54,7 @@ import useGamepadNavigation from "@/components/input/useGamepadNavigation";
 import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "@/lib/mentors/mentor-commands";
 import { PanemOsDesktop } from "@/components/panem/os/PanemOsDesktop";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
-import type { GameBridge } from "@/components/panem/os/types";
+import type { GameBridge, SponsorOfficeControl } from "@/components/panem/os/types";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MentorActionRequest, MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
@@ -1394,6 +1394,33 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
      Panem OS — environnement informatique virtuel (1980s)
      Le bridge relie le moteur au workspace natif et aux outils de PANEM OS.
      ======================================================================== */
+  const sponsorOfficeControl: SponsorOfficeControl = {
+    availableGiftIds: availableSponsorGifts.map((gift) => gift.id),
+    recipients: mentorEligibleTributes,
+    day: sponsorSimulation?.day ?? 1,
+    balance: mentorFund?.balance ?? null,
+    selectedGiftId: selectedSponsorGift?.id ?? null,
+    selectedRecipientId: selectedSponsorRecipientIdForDispatch,
+    disabled: !hasSponsorSimulation || sponsorSimulation?.status !== "running" ||
+      mentorDistrict === null || multiplayerSession?.role === "spectateur",
+    canDispatch: Boolean(
+      hasSponsorSimulation &&
+      sponsorSimulation?.status === "running" &&
+      mentorDistrict !== null &&
+      multiplayerSession?.role !== "spectateur" &&
+      selectedSponsorGift &&
+      selectedSponsorGiftAvailable &&
+      selectedSponsorRecipientIdForDispatch
+    ),
+    onSelectGift: (giftId: string) => activateSponsorSlot(0, giftId),
+    onSelectRecipient: setSelectedSponsorRecipientId,
+    onDispatch: () => {
+      if (selectedSponsorRecipientIdForDispatch) {
+        void dispatchSponsorGift(selectedSponsorRecipientIdForDispatch);
+      }
+    }
+  };
+
   const osBridge: GameBridge = {
     overlay: gameMonitorOverlay,
     game,
@@ -1420,6 +1447,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     canControlMentorInventory: Boolean(gameMonitorSimulation?.status === "running" && gameMonitorDistrict !== null &&
       (!multiplayerSession || multiplayerSession.role === "joueur" || multiplayerSession.role === "organisateur")),
     onMentorInventoryAction: handleMentorInventoryAction,
+    sponsorOffice: sponsorOfficeControl,
     onOpenProgram: openHungerGamesProgram,
     onOpenArena: () => activeTab === "creative" ? navigateTo("creative-arena") : openArenaEntry(),
     onSelectDistrict: setSelectedDistrict,
@@ -1542,6 +1570,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             canControlSimulation={!multiplayerSession || multiplayerSession.role === "organisateur"}
             canControlMentorInventory={Boolean(gameMonitorSimulation?.status === "running" && gameMonitorDistrict !== null &&
               (!multiplayerSession || multiplayerSession.role === "joueur" || multiplayerSession.role === "organisateur"))}
+            sponsorOffice={sponsorOfficeControl}
             onMentorInventoryAction={handleMentorInventoryAction}
             onNavigate={navigateTo}
           onBack={navigateBack}
