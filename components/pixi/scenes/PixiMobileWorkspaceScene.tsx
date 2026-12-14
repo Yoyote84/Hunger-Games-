@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getItemProfile } from "@/lib/tributes/tribute-state";
+import PanemCommandCenter from "@/components/panem/os/PanemCommandCenter";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_ENCYCLOPEDIA } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
