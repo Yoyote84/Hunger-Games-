@@ -437,7 +437,7 @@ export default function PixiWorkspaceScene({
       <MobileWorkspaceScene
         {...{
           edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-          paused, canControlSimulation, canControlMentorInventory, sponsorOffice, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
+          paused, canControlSimulation, canControlMentorInventory, sponsorOffice, gameSoundEnabled, gameVolume, onToggleGameSound, onChangeGameVolume, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
           onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
           onEditTribute, onAdvance, onTogglePause, onResetCreative,
           onToggleAutomatic, onCycleEventInterval, onToggleWeather
