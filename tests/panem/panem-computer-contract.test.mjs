@@ -19,6 +19,7 @@ const osMediaApp = readFileSync(new URL("../../components/panem/os/apps/Media.ts
 const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archives.tsx", import.meta.url), "utf8");
 const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
 const commandCenter = readFileSync(new URL("../../components/panem/os/PanemCommandCenter.tsx", import.meta.url), "utf8");
+const mentorDesk = readFileSync(new URL("../../components/panem/os/PanemMentorDesk.tsx", import.meta.url), "utf8");
 const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
 const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
 const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
@@ -116,6 +117,7 @@ test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ou
   }
   assert.match(commandCenter, /moduleStart = nav/);
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "dashboard")') && pixiWorkspaceScene.includes("<PanemEditionOffice"));
+  assert.ok(pixiWorkspaceScene.includes('activeTab === "simulation" || activeTab === "creative-simulation"') && pixiWorkspaceScene.includes("<PanemMentorDesk"));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "tributes")') && pixiWorkspaceScene.includes("<PanemDistrictAdministration"));
   assert.ok(pixiWorkspaceScene.includes('if (activeTab === "districts")') && pixiWorkspaceScene.includes("<PanemTributeRegistry"));
   assert.match(editionOffice, /onSwitchMode\("solo"\)/);
