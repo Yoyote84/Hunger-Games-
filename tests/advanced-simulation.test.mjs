@@ -449,7 +449,7 @@ test("les événements de collecte ajoutent réellement leurs trouvailles à l'i
     { phase: "bain_de_sang", day: 1, definitionId: "cornucopia_loot" },
     { phase: "jour", day: 1, definitionId: "day_forage" },
     { phase: "ravitaillement", day: 2, definitionId: "supply_loot" }
-  ] as const;
+  ];
 
   scenarios.forEach((scenario, index) => {
     const started = startSimulation(tributes, date, undefined, true, {
