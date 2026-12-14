@@ -27,6 +27,8 @@ import {
 import { MobileWorkspaceScene } from "./PixiMobileWorkspaceScene";
 import PanemCommandCenter from "@/components/panem/os/PanemCommandCenter";
 import PanemEditionOffice from "@/components/panem/os/PanemEditionOffice";
+import PanemDistrictAdministration from "@/components/panem/os/PanemDistrictAdministration";
+import PanemTributeRegistry from "@/components/panem/os/PanemTributeRegistry";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
@@ -215,6 +217,31 @@ export default function PixiWorkspaceScene({
   const mentorItemActionWidth = mentorPanelWidth - mentorItemNavigationWidth * 2 - (mentorItemHasNavigation ? 8 : 0);
   const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
 
+
+  if (activeTab === "tributes") {
+    return (
+      <PanemDistrictAdministration
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={onSelectDistrict}
+        onCreateTribute={onCreateTribute}
+      />
+    );
+  }
+
+  if (activeTab === "districts") {
+    return (
+      <PanemTributeRegistry
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onEditTribute={onEditTribute}
+        onNavigate={onNavigate}
+      />
+    );
+  }
 
   if (activeTab === "dashboard") {
     return (
