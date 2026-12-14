@@ -18,6 +18,11 @@ const osExplorerApp = readFileSync(new URL("../../components/panem/os/apps/Explo
 const osMediaApp = readFileSync(new URL("../../components/panem/os/apps/Media.tsx", import.meta.url), "utf8");
 const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archives.tsx", import.meta.url), "utf8");
 const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
+const commandCenter = readFileSync(new URL("../../components/panem/os/PanemCommandCenter.tsx", import.meta.url), "utf8");
+const pixiWorkspaceScene = readFileSync(new URL("../../components/pixi/scenes/PixiWorkspaceScene.tsx", import.meta.url), "utf8");
+const pixiMobileScene = readFileSync(new URL("../../components/pixi/scenes/PixiMobileWorkspaceScene.tsx", import.meta.url), "utf8");
+const appLayout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
+const appManifest = readFileSync(new URL("../../app/manifest.ts", import.meta.url), "utf8");
 const osEngine = readFileSync(new URL("../../components/panem/os/OsEngine.ts", import.meta.url), "utf8");
 const osWallpaper = readFileSync(new URL("../../components/panem/os/OsWallpaper.tsx", import.meta.url), "utf8");
 const osSettings = readFileSync(new URL("../../components/panem/os/apps/Settings.tsx", import.meta.url), "utf8");
@@ -87,6 +92,32 @@ test("PANEM OS reste un système dédié et le jeu occupe directement le bureau"
   assert.equal(desktopApps.includes("HUNGER GAMES"), false);
   assert.ok(osDesktop.includes("<OsGameWorkspace bridge={bridge} />"));
   assert.ok(osGameWorkspace.includes("data-os-native-module"));
+});
+
+test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ouvrir", () => {
+  assert.match(pixiWorkspaceScene, /activeTab === "home"[\\s\\S]*?<PanemCommandCenter/);
+  assert.match(pixiMobileScene, /activeTab === "home"[\\s\\S]*?<PanemCommandCenter/);
+  assert.match(commandCenter, /CENTRE DE COMMANDEMENT/);
+  for (const moduleName of [
+    "REGISTRE DES TRIBUTS",
+    "DISTRICTS DE PANEM",
+    "POSTE DU MENTOR",
+    "ATLAS DES ARÈNES",
+    "RÉSEAU DES MENTORS",
+    "ARCHIVES NATIONALES",
+    "ATELIER DE CRÉATION",
+    "BIBLIOTHÈQUE"
+  ]) {
+    assert.ok(commandCenter.includes(moduleName), "module natif absent du centre : " + moduleName);
+  }
+  assert.match(commandCenter, /moduleStart = nav/);
+  assert.match(pixiWorkspaceScene, /PANEM OS  \/  STATION CENTRALE DES JEUX/);
+  assert.match(pixiMobileScene, /PANEM OS · STATION CENTRALE/);
+  assert.match(appLayout, /title: "PANEM OS — Station des Jeux de Panem"/);
+  assert.match(appLayout, /applicationName: "PANEM OS"/);
+  assert.match(appManifest, /name: "PANEM OS — Station Panem"/);
+  assert.doesNotMatch(appLayout, /L’Expiation/);
+  assert.doesNotMatch(appManifest, /L’Expiation/);
 });
 
 test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
