@@ -61,10 +61,10 @@ test("le PC est un châssis 16:9 unique réduit avec un seul facteur uniforme", 
 });
 
 test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {
-  assert.equal(getPanemPcScale(800, 450), 0.5);
-  assert.equal(getPanemPcScale(1366, 768), 768 / 900);
-  assert.equal(getPanemPcScale(1920, 1080), 1.2);
+  assert.equal(getPanemPcScale(800, 450), 0.45);
+  assert.equal(getPanemPcScale(1366, 768), (768 * 0.9) / 900);
+  assert.equal(getPanemPcScale(1920, 1080), 0.96);
   assert.equal(getPanemPcScale(3840, 2160), 1.25);
-  assert.equal(getPanemPcScale(320, 900), 0.2);
+  assert.equal(getPanemPcScale(320, 900), (320 * 0.96) / 1600);
   assert.equal(getPanemPcScale(0, 900), 1);
 });
