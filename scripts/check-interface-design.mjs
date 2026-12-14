@@ -39,6 +39,7 @@ const commands = read("components/panem/PanemCommandModules.tsx");
 const cropper = read("components/tributes/TributePortraitCropper.tsx");
 const intro = read("components/intro/IntroOverlay.tsx");
 const gamepad = read("components/input/useGamepadNavigation.ts");
+const audio = read("components/audio/usePanemAudio.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -156,6 +157,9 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
+  'import usePanemAudio from "@/components/audio/usePanemAudio";',
+  "usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice })",
+  "ref={cannonAudioRef}",
   'import useGamepadNavigation from "@/components/input/useGamepadNavigation";',
   "useGamepadNavigation(() => {",
   'import IntroOverlay from "@/components/intro/IntroOverlay";',
@@ -415,6 +419,18 @@ includes(overlays, [
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+includes(audio, [
+  "toggleGameSound",
+  "changeGameVolume",
+  "unlockGameAudioFromGesture",
+  "playCannonSound",
+  "playParachuteSound",
+  "MutationObserver",
+  "defaultMuted",
+  "cannonAudioUnlocking.current",
+  "requestAnimationFrame"
+], "Système audio Panem isolé et pistes synchronisées");
 
 includes(gamepad, [
   "navigator.getGamepads()",

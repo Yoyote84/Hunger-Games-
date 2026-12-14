@@ -4,6 +4,7 @@ import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from
 import TributePortraitCropper from "@/components/tributes/TributePortraitCropper";
 import IntroOverlay from "@/components/intro/IntroOverlay";
 import useGamepadNavigation from "@/components/input/useGamepadNavigation";
+import usePanemAudio from "@/components/audio/usePanemAudio";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
@@ -301,13 +302,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [sponsorGuideGiftId, setSponsorGuideGiftId] = useState("water_bottle");
   const [sponsorGiftPageOpen, setSponsorGiftPageOpen] = useState(false);
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
-  const [gameSoundEnabled, setGameSoundEnabled] = useState(false);
-  const [gameVolume, setGameVolume] = useState(70);
   const [computerPoweredOn, setComputerPoweredOn] = useState(false);
-  const gameSoundEnabledRef = useRef(false);
-  const gameVolumeRef = useRef(70);
   const computerPoweredOnRef = useRef(false);
-  const cannonAudioUnlocking = useRef(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
   const [portraitFile, setPortraitFile] = useState<File | null>(null);
@@ -343,7 +339,16 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [soloTributesForMultiplayer, setSoloTributesForMultiplayer] = useState<Tribute[]>([]);
   const [multiplayerMemorial, setMultiplayerMemorial] = useState<MemorialRecord[]>([]);
   const gameRef = useRef(game);
-  const interfaceAudioContext = useRef<AudioContext | null>(null);
+  const {
+    gameSoundEnabled,
+    gameVolume,
+    cannonAudioRef,
+    toggleGameSound,
+    changeGameVolume,
+    unlockGameAudioFromGesture,
+    playCannonSound,
+    playParachuteSound
+  } = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
 
@@ -364,7 +369,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
   const introVideo = useRef<HTMLVideoElement | null>(null);
-  const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -1134,106 +1138,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     reader.readAsText(file);
   }
 
-  function playAudioConfirmationTone(context: AudioContext) {
-    if (context.state !== "running" || gameVolumeRef.current <= 0) return;
-    const now = context.currentTime;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(660, now);
-    oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.045 * (gameVolumeRef.current / 100), now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.23);
-  }
-
-  function unlockGameAudioFromGesture(playConfirmation = false) {
-    if (typeof window === "undefined" || typeof window.AudioContext === "undefined") return;
-    const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
-    const resume = context.state === "suspended" ? context.resume() : Promise.resolve();
-    void resume.then(() => {
-      if (playConfirmation && gameSoundEnabledRef.current) playAudioConfirmationTone(context);
-    }).catch(() => {
-      setNotice("Le navigateur n’a pas autorisé la sortie audio. Vérifie le volume multimédia et réessaie avec le bouton SON.");
-    });
-
-    // The SON control is a real user gesture: apply it immediately to every
-    // audio/video element already mounted, including MP4 soundtracks.
-    const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
-    if (canPlaySound) {
-      document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
-        media.volume = gameVolumeRef.current / 100;
-        media.defaultMuted = false;
-        media.muted = false;
-        media.removeAttribute("muted");
-        if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
-          void media.play().catch(() => undefined);
-        }
-      });
-    }
-  }
-
-  function toggleGameSound() {
-    const nextEnabled = !gameSoundEnabledRef.current;
-    gameSoundEnabledRef.current = nextEnabled;
-    setGameSoundEnabled(nextEnabled);
-
-    if (!nextEnabled) {
-      document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
-        media.muted = true;
-        if (media instanceof HTMLAudioElement) media.pause();
-      });
-      if (interfaceAudioContext.current?.state === "running") {
-        void interfaceAudioContext.current.suspend();
-      }
-      return;
-    }
-
-    // Always unlock the Web Audio output on the SON click, even if the
-    // computer is currently off. Power-on performs a second unlock gesture.
-    unlockGameAudioFromGesture(true);
-
-    const audio = cannonAudio.current;
-    if (audio) {
-      cannonAudioUnlocking.current = true;
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = true;
-      audio.volume = 0;
-      try {
-        const unlock = audio.play();
-        if (unlock) {
-          void unlock.then(() => {
-            audio.pause();
-            audio.currentTime = 0;
-            cannonAudioUnlocking.current = false;
-            const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
-            audio.muted = !canPlaySound;
-            audio.volume = gameVolumeRef.current / 100;
-          }).catch(() => {
-            cannonAudioUnlocking.current = false;
-            const canPlaySound = gameSoundEnabledRef.current && computerPoweredOnRef.current && gameVolumeRef.current > 0;
-            audio.muted = !canPlaySound;
-            audio.volume = gameVolumeRef.current / 100;
-          });
-        } else {
-          cannonAudioUnlocking.current = false;
-        }
-      } catch {
-        cannonAudioUnlocking.current = false;
-      }
-    }
-  }
-  function changeGameVolume(delta: number) {
-    const nextVolume = Math.max(0, Math.min(100, gameVolumeRef.current + delta));
-    gameVolumeRef.current = nextVolume;
-    setGameVolume(nextVolume);
-  }
-
   function resetComputerViewport() {
     const viewport = document.querySelector<HTMLElement>(".panem-terminal-station .panem-computer-viewport");
     if (!viewport) return;
@@ -1246,7 +1150,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     resetComputerViewport();
     computerPoweredOnRef.current = true;
     setComputerPoweredOn(true);
-    if (gameSoundEnabledRef.current && gameVolumeRef.current > 0) {
+    if (gameSoundEnabled && gameVolume > 0) {
       // The physical power switch is also a trusted user gesture. Unlock
       // output here so the startup MP4 soundtrack can play on mobile browsers.
       unlockGameAudioFromGesture(true);
@@ -1281,7 +1185,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
       }
     }
     introVideo.current?.pause();
-    const audio = cannonAudio.current;
+    const audio = cannonAudioRef.current;
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
@@ -1705,55 +1609,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     setNotice("La simulation Créative a été effacée. Le registre Créatif est conservé.");
   }
 
-  function playCannonSound() {
-    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0 || cannonAudioUnlocking.current) return;
-    const audio = cannonAudio.current;
-    if (!audio) return;
-    audio.pause();
-    audio.currentTime = 0;
-    audio.muted = false;
-    audio.volume = gameVolume / 100;
-    void audio.play().catch(() => {
-      setNotice("Le navigateur a bloqué le son du canon. Réactive le son avec le bouton SON de la coque.");
-    });
-  }
-
-  function playParachuteSound() {
-    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
-    try {
-      // Reuse the audio context unlocked by the physical SON control.
-      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
-      const playNotes = () => {
-        if (!gameSoundEnabledRef.current || !computerPoweredOnRef.current || gameVolumeRef.current <= 0) return;
-        const notes = [1174.66, 1567.98, 1975.53];
-        notes.forEach((frequency, index) => {
-          const start = context.currentTime + index * 0.16;
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(frequency, start);
-          gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.exponentialRampToValueAtTime(0.16 * (gameVolumeRef.current / 100), start + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
-          oscillator.connect(gain);
-          gain.connect(context.destination);
-          oscillator.start(start);
-          oscillator.stop(start + 0.5);
-        });
-      };
-
-      if (context.state === "suspended") {
-        void context.resume().then(playNotes).catch(() => {
-          setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
-        });
-      } else {
-        playNotes();
-      }
-    } catch {
-      setNotice("Le colis est livré. Le navigateur n'a pas autorisé le son du parachute.");
-    }
-  }
-
   function activateSponsorSlot(slot: number, giftId: string) {
     const safeSlot = Math.max(0, Math.min(SPONSOR_HARDWARE_SLOT_COUNT - 1, slot));
     setActiveSponsorSlot(safeSlot);
@@ -2084,80 +1939,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     const timer = window.setTimeout(advanceCreativeGame, intervalMs);
     return () => window.clearTimeout(timer);
   }, [ready, activeTab, game.settings.automaticProgression, game.settings.eventIntervalSeconds, creativeAutoPaused, game.creativeSimulation]);
-
-  useEffect(() => {
-    gameSoundEnabledRef.current = gameSoundEnabled;
-    const canPlaySound = gameSoundEnabled && computerPoweredOn && gameVolume > 0;
-    const audio = cannonAudio.current;
-    if (audio) {
-      audio.muted = !canPlaySound || cannonAudioUnlocking.current;
-      audio.volume = gameVolume / 100;
-      if (!computerPoweredOn || !gameSoundEnabled || gameVolume === 0) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-    }
-
-    const applyMediaSettings = (root: ParentNode) => {
-      const mediaElements = Array.from(root.querySelectorAll<HTMLMediaElement>("video, audio"));
-      if (root instanceof HTMLMediaElement) mediaElements.unshift(root);
-      for (const media of mediaElements) {
-        media.volume = gameVolume / 100;
-        media.muted = !canPlaySound;
-        media.defaultMuted = !canPlaySound;
-        if (!canPlaySound) {
-          media.pause();
-        } else if (media instanceof HTMLVideoElement && media.autoplay && media.paused) {
-          void media.play().catch(() => undefined);
-        }
-      }
-    };
-
-    applyMediaSettings(document);
-    const mediaObserver = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of mutation.addedNodes) {
-          if (node instanceof HTMLElement) applyMediaSettings(node);
-        }
-      }
-    });
-    mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
-
-    if (!canPlaySound) {
-      if (interfaceAudioContext.current?.state === "running") {
-        void interfaceAudioContext.current.suspend();
-      }
-    } else if (interfaceAudioContext.current?.state === "suspended") {
-      void interfaceAudioContext.current.resume();
-    }
-
-    return () => mediaObserver.disconnect();
-  }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
-
-  useEffect(() => {
-    if (!gameSoundEnabled || !computerPoweredOn || gameVolume === 0) return;
-    const playSignal = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const control = event.target.closest("button:not(:disabled), a[href], input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled), select:not(:disabled)");
-      if (!control || typeof window.AudioContext === "undefined") return;
-      const context = interfaceAudioContext.current ?? (interfaceAudioContext.current = new window.AudioContext());
-      if (context.state === "suspended") void context.resume();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "triangle";
-      oscillator.frequency.setValueAtTime(720, context.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(510, context.currentTime + 0.045);
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.018 * (gameVolume / 100), context.currentTime + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.065);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.07);
-    };
-    document.addEventListener("click", playSignal, true);
-    return () => document.removeEventListener("click", playSignal, true);
-  }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
 
   const gamepadConnected = useGamepadNavigation(() => {
     if (draft) setDraft(null);
@@ -2640,7 +2421,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         </div>
       )}
 
-      <audio ref={cannonAudio} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
+      <audio ref={cannonAudioRef} src="/audio/canon/The_Hunger_Games_Canon.mp3" preload="auto" />
 
     </div>
   );
