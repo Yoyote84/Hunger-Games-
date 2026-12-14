@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { getItemProfile } from "@/lib/tribute-state";
 import type { Props as WorkspaceProps } from "@/components/pixi/scenes/PixiWorkspaceShared";
-import type { MentorMonitorView } from "./types";
 import { PanemCommandTile, PanemOsPanel, drawPanemOsFrame } from "./PanemOsVisuals";
 
 type PanemMentorDeskProps = Pick<
@@ -146,7 +145,7 @@ export default function PanemMentorDesk({
   const top = mobile ? 80 : 92;
   const rosterHeight = mobile ? 128 : 150;
   const eventY = mobile ? 346 : 365;
-  const actionY = safeHeight - (mobile ? 116 : 132);
+  const actionY = mobile ? safeHeight - 112 : safeHeight - 70;
   const tributeCols = mobile ? 2 : 4;
   const tributeGap = 7;
   const tributeWidth = (innerWidth - tributeGap * (tributeCols - 1)) / tributeCols;
@@ -156,7 +155,10 @@ export default function PanemMentorDesk({
       : simulation.phase === "nuit" ? "NUIT"
         : simulation.phase === "ravitaillement" ? "RAVITAILLEMENT"
           : simulation.phase === "finale" ? "FINALE" : "TERMINÉ";
-  const itemActionWidth = (innerWidth - 8) / 3;
+  const itemActionWidth = mobile ? (innerWidth - 8) / 3 : (innerWidth * 0.42 - 16) / 3;
+  const inventoryPanelX = mobile ? pageMargin : pageMargin + innerWidth * 0.58 + 8;
+  const inventoryPanelWidth = mobile ? innerWidth : innerWidth * 0.42 - 8;
+  const eventPanelWidth = mobile ? innerWidth : innerWidth * 0.58;
 
   return (
     <pixiContainer>
@@ -203,7 +205,7 @@ export default function PanemMentorDesk({
         y={top + rosterHeight + 12}
         style={{ fontFamily: "Courier New", fontSize: mobile ? 8 : 10, fontWeight: "bold", fill: 0xc9b98f }}
       />
-      {ownTributes.slice(0, mobile ? 4 : 8).map((entry, index) => {
+      {ownTributes.slice(0, 4).map((entry, index) => {
         const col = index % tributeCols;
         const row = Math.floor(index / tributeCols);
         return (
@@ -224,31 +226,31 @@ export default function PanemMentorDesk({
       <PanemOsPanel
         x={pageMargin}
         y={eventY}
-        width={innerWidth}
-        height={mobile ? 74 : 92}
+        width={eventPanelWidth}
+        height={mobile ? 74 : 160}
         title="TRANSMISSIONS CONCERNANT VOTRE DISTRICT"
         detail={visibleEvents.length
-          ? visibleEvents.slice(0, mobile ? 1 : 2).map((event) => "J" + event.day + " · " + event.text).join("\n")
+          ? visibleEvents.slice(0, mobile ? 1 : 4).map((event) => "J" + event.day + " · " + event.text).join("\n")
           : "Aucune transmission associée à vos tributs dans les derniers événements."}
         tone="paper"
       />
-      {selected ? (
-        <PanemOsPanel
-          x={pageMargin}
-          y={eventY + (mobile ? 82 : 100)}
-          width={innerWidth}
-          height={mobile ? 58 : 78}
-          title={"SAC DE " + selected.tribute.name.toUpperCase()}
-          detail={selectedItem
-            ? selectedItem.label + " · " + selectedItem.quantity + " · " + selectedItem.category.toUpperCase()
-            : "Aucun équipement à consulter."}
-          tone="dark"
-        />
-      ) : null}
-      {selected && selectedItem ? (
+      <PanemOsPanel
+        x={inventoryPanelX}
+        y={mobile ? eventY + 82 : eventY}
+        width={inventoryPanelWidth}
+        height={mobile ? 58 : 112}
+        title={selected ? "SAC DE " + selected.tribute.name.toUpperCase() : "INVENTAIRE DU DISTRICT"}
+        detail={selectedItem
+          ? selectedItem.label + " · " + selectedItem.quantity + " · " + selectedItem.category.toUpperCase()
+          : canControlMentorInventory
+            ? "Aucun équipement à consulter pour le moment."
+            : "Aucune commande d'inventaire n'est autorisée à ce rôle."}
+        tone="dark"
+      />
+      {selected && selectedItem && (
         <>
           <PanemCommandTile
-            x={pageMargin}
+            x={mobile ? pageMargin : inventoryPanelX}
             y={actionY}
             width={itemActionWidth}
             height={mobile ? 42 : 48}
@@ -259,7 +261,7 @@ export default function PanemMentorDesk({
             onPress={() => setInventoryIndex((current) => (current <= 0 ? inventory.length - 1 : current - 1))}
           />
           <PanemCommandTile
-            x={pageMargin + itemActionWidth + 4}
+            x={(mobile ? pageMargin : inventoryPanelX) + itemActionWidth + 4}
             y={actionY}
             width={itemActionWidth}
             height={mobile ? 42 : 48}
@@ -271,7 +273,7 @@ export default function PanemMentorDesk({
           />
           {canControlMentorInventory && (canUse || canEquip) ? (
             <PanemCommandTile
-              x={pageMargin + (itemActionWidth + 4) * 2}
+              x={(mobile ? pageMargin : inventoryPanelX) + (itemActionWidth + 4) * 2}
               y={actionY}
               width={itemActionWidth}
               height={mobile ? 42 : 48}
