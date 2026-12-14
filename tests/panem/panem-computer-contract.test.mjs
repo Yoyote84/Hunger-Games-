@@ -44,7 +44,7 @@ test("l'extinction remet les références, médias et états de l'introduction d
 test("le PC conserve un châssis 16:9 avec une échelle unique", () => {
   assert.match(pcGame, /ResizeObserver/);
   assert.match(pcGame, /getPanemPcScale\(width, height\)/);
-  assert.match(pcGame, /--panem-pc-scale:\s*scale/);
+  assert.match(pcGame, /["\']--panem-pc-scale["\']:\s*scale/);
   assert.doesNotMatch(pcGame, /panem-pc-scale-[xy]|scale\.(sx|sy)/);
   assert.match(pcLayout, /PANEM_PC_DESIGN_WIDTH = 1600/);
   assert.match(pcLayout, /PANEM_PC_DESIGN_HEIGHT = 900/);
