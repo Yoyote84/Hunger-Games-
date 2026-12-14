@@ -20,7 +20,7 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { SPONSOR_GIFTS, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
+import { SPONSOR_GIFTS, claimLegacySponsorReserve, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
   createInitialGame,

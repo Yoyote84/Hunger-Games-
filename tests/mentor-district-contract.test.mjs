@@ -9,7 +9,8 @@ test("l'application délègue la réconciliation du mentor au hook dédié", () 
   assert.ok(app.includes('import useMentorDistrict from "@/components/simulation/useMentorDistrict";'));
   assert.ok(app.includes("useMentorDistrict({ ready, activeTab, game, multiplayerSession, setMentorDistrict, setGame });"));
   assert.equal(app.includes("hunger-games-mentor-district:"), false);
-  assert.equal(app.includes("claimLegacySponsorReserve"), false);
+  assert.equal(app.includes("currentMentorSimulation"), false);
+  assert.ok(app.includes("claimLegacySponsorReserve(currentSimulation, district)"));
 });
 
 test("une session multijoueur conserve la priorité du district du membre", () => {
