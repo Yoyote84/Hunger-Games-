@@ -77,10 +77,13 @@ test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () =
 });
 
 test("PANEM OS reste un système dédié sans application Hunger Games dans son bureau", () => {
-  assert.doesNotMatch(osRegistry, /id:\\s*"game"/);
-  const desktopApps = osDesktop.match(/const desktopApps = \\[([\\s\\S]*?)\\];/);
-  assert.ok(desktopApps, "la liste des applications du bureau doit exister");
-  assert.doesNotMatch(desktopApps[1], /id:\\s*"game"|HUNGER GAMES/i);
+  assert.equal(osRegistry.includes('id: "game"'), false);
+  const desktopStart = osDesktop.indexOf("const desktopApps = [");
+  const desktopEnd = osDesktop.indexOf("\n  ];", desktopStart);
+  assert.ok(desktopStart >= 0 && desktopEnd > desktopStart, "la liste des applications du bureau doit exister");
+  const desktopApps = osDesktop.slice(desktopStart, desktopEnd);
+  assert.equal(desktopApps.includes('id: "game"'), false);
+  assert.equal(desktopApps.includes("HUNGER GAMES"), false);
 });
 
 test("l'application Hunger Games dans PANEM OS utilise les commandes réelles du moteur", () => {
@@ -201,9 +204,9 @@ test("PANEM OS adopte la charte du Capitole par défaut sans supprimer les thèm
   assert.match(osBridgeTypes, /"capitol"/);
   assert.match(osBridgeTypes, /capitol:\s*\{/);
   for (const theme of ["midnight", "ivory", "pearl", "gold", "chrome"]) {
-    assert.match(osBridgeTypes, new RegExp(theme + ":\\s*\\{"));
-    assert.match(osSettings, new RegExp('id: "' + theme + '"'));
-    assert.match(osStartMenu, new RegExp('id: "' + theme + '"'));
+    assert.equal(osBridgeTypes.includes(theme + ": {"), true);
+    assert.equal(osSettings.includes('id: "' + theme + '"'), true);
+    assert.equal(osStartMenu.includes('id: "' + theme + '"'), true);
   }
   assert.match(osEngine, /theme:\s*"capitol"/);
   assert.match(osStartMenu, /CAPITOLE · IVOIRE & OR/);
