@@ -42,6 +42,8 @@ jobs:
         run: npm run test:arena-preparation
       - name: Tester l'isolation de la progression automatique
         run: npm run test:game-progression
+      - name: Tester l'isolation du district du mentor
+        run: npm run test:mentor-district
       - name: Tester le découpage des scènes PixiJS
         run: npm run test:pixi-workspace
       - name: Vérifier les interfaces de l’ordinateur Panem
