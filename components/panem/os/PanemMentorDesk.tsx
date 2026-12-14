@@ -43,12 +43,21 @@ export default function PanemMentorDesk({
   const [inventoryIndex, setInventoryIndex] = useState(0);
   const selectedItem = inventory[inventory.length ? inventoryIndex % inventory.length : 0] ?? null;
   const itemProfile = selectedItem ? getItemProfile(selectedItem.itemId, selectedItem.label) : null;
+  const equipment = selected?.state?.equipment;
+  const itemIsEquipped = Boolean(selectedItem && equipment && (
+    equipment.backpackItemId === selectedItem.itemId ||
+    equipment.weaponItemId === selectedItem.itemId ||
+    equipment.protectionItemId === selectedItem.itemId ||
+    (equipment.toolItemIds ?? []).includes(selectedItem.itemId)
+  ));
   const canUse = Boolean(selectedItem && (
     ["eau", "nourriture", "medecine"].includes(selectedItem.category) ||
     selectedItem.itemId === "sleep_syrup" ||
     selectedItem.itemId === "fog_ointment"
   ));
   const canEquip = Boolean(itemProfile?.equipmentSlot);
+  const inventoryAction = canUse ? "use" : itemIsEquipped ? "unequip" : "equip";
+  const inventoryActionLabel = canUse ? "UTILISER" : itemIsEquipped ? "RETIRER" : "ÉQUIPER";
   const ownTributeIds = new Set(ownTributes.map((entry) => entry.tribute.id));
   const visibleEvents = (simulation?.events ?? [])
     .filter((event) => event.participantIds.some((id) => ownTributeIds.has(id)))
@@ -278,10 +287,10 @@ export default function PanemMentorDesk({
               width={itemActionWidth}
               height={mobile ? 42 : 48}
               code="ACTION"
-              title={canUse ? "UTILISER" : "ÉQUIPER"}
+              title={inventoryActionLabel}
               detail=""
               tone="burgundy"
-              onPress={() => onMentorInventoryAction(canUse ? "use" : "equip", selected.tribute.id, selectedItem.itemId)}
+              onPress={() => onMentorInventoryAction(inventoryAction, selected.tribute.id, selectedItem.itemId)}
             />
           ) : null}
         </>
