@@ -264,10 +264,6 @@ export default function PixiWorkspaceScene({
         onNavigate={onNavigate}
         onAdvance={onAdvance}
         onTogglePause={onTogglePause}
-        onToggleAutomatic={onToggleAutomatic}
-        onCycleEventInterval={onCycleEventInterval}
-        onToggleWeather={onToggleWeather}
-        onOpenArena={onOpenArena}
         creative={Boolean(game.creativeSimulation?.status === "running" && game.simulation?.status !== "running")}
       />
     );
@@ -982,6 +978,7 @@ export default function PixiWorkspaceScene({
                       creative: "ATELIER",
                       "creative-records": "REGISTRE CRÉA",
                       simulation: "DIRECT",
+                      mentor: "POSTE MENTOR",
                       multiplayer: "RÉSEAU",
                       foundation: "ARCHIVES",
                       memorial: "MÉMORIAL",
