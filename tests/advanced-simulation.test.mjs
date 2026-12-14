@@ -482,3 +482,66 @@ test("les événements de collecte ajoutent réellement leurs trouvailles à l'i
     assert.ok(event?.consequences.some((consequence) => consequence.includes("Inventaire")));
   });
 });
+
+
+test("une santé déjà nulle dans une sauvegarde entraîne une élimination déterministe et archivée", () => {
+  const tributes = makeTributes();
+  const date = new Date("2026-12-11T12:00:00.000Z");
+  const started = startSimulation(tributes, date, undefined, true, {
+    origin: "solo",
+    mentorDistrict: 1,
+    seed: 551
+  });
+  const victimId = tributes[0].id;
+  const legacyState = {
+    ...started,
+    phase: "jour",
+    roster: started.roster.map((entry) => entry.tributeId === victimId
+      ? { ...entry, needs: { ...entry.needs, health: 0, hunger: 100, thirst: 100 } }
+      : entry)
+  };
+  const first = advanceSimulation(legacyState, tributes, () => 0, date);
+  const repeated = advanceSimulation(legacyState, tributes, () => 0, date);
+  assert.deepEqual(first, repeated);
+  assert.equal(first.roster.find((entry) => entry.tributeId === victimId)?.alive, false);
+  assert.equal(first.events.at(-1)?.definitionId, "survival_deprivation");
+  assert.equal(first.events.at(-1)?.outcome, "elimination");
+  assert.equal(first.events.at(-1)?.eliminatedTributeId, victimId);
+  assert.deepEqual(first.events.at(-1)?.participantIds, [victimId]);
+  assert.ok(first.events.at(-1)?.consequences?.some((entry) => entry.includes("Santé : 0/100")));
+});
+
+test("les besoins qui font tomber la santé à zéro éliminent le tribut pendant le même événement", () => {
+  const tributes = makeTributes();
+  const date = new Date("2026-12-11T12:00:00.000Z");
+  const started = startSimulation(tributes, date, undefined, true, {
+    origin: "solo",
+    mentorDistrict: 1,
+    seed: 552
+  });
+  const victimId = tributes[0].id;
+  const critical = {
+    ...started,
+    roster: started.roster.map((entry) => entry.tributeId === victimId
+      ? {
+          ...entry,
+          needs: { ...entry.needs, hunger: 100, thirst: 100, health: 1 }
+        }
+      : entry)
+  };
+  const advanced = advanceSimulation(
+    critical,
+    tributes,
+    () => 0,
+    new Date(date.getTime() + 1000)
+  );
+  const eventIndex = advanced.events.findIndex((entry) =>
+    entry.sequence === critical.sequence + 1 && entry.definitionId === "cornucopia_loot"
+  );
+  const fatalEvent = advanced.events.find((entry) => entry.definitionId === "survival_deprivation");
+  assert.ok(eventIndex >= 0, "l'événement de collecte initial doit être conservé");
+  assert.ok(fatalEvent, "l'effondrement de santé doit produire un événement d'élimination");
+  assert.equal(fatalEvent.eliminatedTributeId, victimId);
+  assert.equal(fatalEvent.sequence, critical.sequence + 2);
+  assert.equal(advanced.roster.find((entry) => entry.tributeId === victimId)?.alive, false);
+});
