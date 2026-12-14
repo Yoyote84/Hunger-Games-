@@ -567,6 +567,17 @@ export default function PixiWorkspaceScene({
                             title="AUCUN DOSSIER DANS CE DISTRICT"
                             detail="Aucun tribut de votre district n'est présent dans cette édition." />
                         )}
+                        {mentorTributePageCount > 1 && (
+                          <>
+                            <CanvasButton x={18} y={398} width={Math.max(80, (contentWidth * 0.43 - 12) / 2)} height={26}
+                              label="‹ PRÉCÉDENT" compact variant="paper"
+                              onPress={() => setMentorTributePage((page) => page <= 0 ? mentorTributePageCount - 1 : page - 1)} />
+                            <CanvasButton x={24 + Math.max(80, (contentWidth * 0.43 - 12) / 2)} y={398}
+                              width={Math.max(80, (contentWidth * 0.43 - 12) / 2)} height={26}
+                              label="SUIVANT ›" compact variant="paper"
+                              onPress={() => setMentorTributePage((page) => (page + 1) % mentorTributePageCount)} />
+                          </>
+                        )}
                       </pixiContainer>
                       <Panel
                         x={mentorPanelX} y={202}
