@@ -7,7 +7,6 @@ import { Explorer } from "./Explorer";
 import { Settings } from "./Settings";
 import { Media } from "./Media";
 import { Archives } from "./Archives";
-import { Game } from "./Game";
 
 /**
  * Registre des applications Panem OS.
@@ -85,20 +84,6 @@ const APPS: OsAppDefinition[] = [
     defaultWidth: 560,
     defaultHeight: 420,
     minWidth: 300,
-    minHeight: 240,
-    resizable: true,
-    movable: true,
-    closable: true
-  },
-  {
-    id: "game",
-    name: "Hunger Games",
-    icon: "▲",
-    category: "game",
-    component: Game,
-    defaultWidth: 760,
-    defaultHeight: 560,
-    minWidth: 320,
     minHeight: 240,
     resizable: true,
     movable: true,

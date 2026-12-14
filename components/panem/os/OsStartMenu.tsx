@@ -46,7 +46,12 @@ export function OsStartMenu({
     { id: "phosphor-green", label: "VERT PHOSPHORE" },
     { id: "amber", label: "AMBRE" },
     { id: "cyan", label: "CYAN" },
-    { id: "orange", label: "ORANGE" }
+    { id: "orange", label: "ORANGE" },
+    { id: "midnight", label: "MINUIT DIGITAL" },
+    { id: "ivory", label: "IVOIRE" },
+    { id: "pearl", label: "NACRE" },
+    { id: "gold", label: "OR CAPITOLE" },
+    { id: "chrome", label: "CHROME MÉTALLIQUE" }
   ];
 
   return (

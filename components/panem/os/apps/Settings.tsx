@@ -36,7 +36,12 @@ export function Settings({ bridge, window, onClose }: SettingsProps) {
     { id: "phosphor-green", label: "VERT PHOSPHORE CRT" },
     { id: "amber", label: "AMBRE MONOCHROME" },
     { id: "cyan", label: "CYAN TECHNIQUE" },
-    { id: "orange", label: "ORANGE ALERTE" }
+    { id: "orange", label: "ORANGE ALERTE" },
+    { id: "midnight", label: "MINUIT DIGITAL" },
+    { id: "ivory", label: "IVOIRE" },
+    { id: "pearl", label: "NACRE" },
+    { id: "gold", label: "OR CAPITOLE" },
+    { id: "chrome", label: "CHROME MÉTALLIQUE" }
   ];
 
   const handleSetTheme = useCallback(
