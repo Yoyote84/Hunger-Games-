@@ -43,7 +43,9 @@ import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemMentorExpansion from "@/components/panem/PanemMentorExpansion";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
+import { PanemOsDesktop } from "@/components/panem/os/PanemOsDesktop";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
+import type { GameBridge } from "@/components/panem/os/types";
 import ArenaLaunchTerminalContents from "@/components/panem/ArenaLaunchTerminal";
 import { SponsorHardwarePreparationRail, SponsorHardwareStatus, SPONSOR_HARDWARE_SLOT_COUNT } from "@/components/panem/SponsorHardwareConsole";
 import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, SponsorRequest } from "@/components/MultiplayerPanel";
@@ -2373,6 +2375,31 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         </section>
   ) : null;
 
+  /* ========================================================================
+     Panem OS — environnement informatique virtuel (1980s)
+     Le bridge expose le moteur de jeu existant aux applications de Panem OS.
+     ======================================================================== */
+  const osBridge: GameBridge = {
+    game,
+    setGame,
+    activeTab,
+    navigateTo: (tab: string) => navigateTo(tab as Tab),
+    navigateBack,
+    gameMode,
+    setGameMode,
+    multiplayerSession,
+    mentorDistrict,
+    setMentorDistrict,
+    notice,
+    setNotice,
+    gameSoundEnabled,
+    toggleGameSound,
+    gameVolume,
+    changeGameVolume,
+    computerPoweredOn,
+    onPowerToggle: toggleComputerPower
+  };
+
   return (
     <div className={`hg-edition hg-edition--${edition}`}>
       <PanemTerminalShell
@@ -2439,8 +2466,11 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         appearanceStyle={appearanceStyle}
         screenOverlay={introOverlay}
       >
-        <PanemPixiWorkspace
-          edition={edition}
+        {computerPoweredOn && !introVisible ? (
+          <PanemOsDesktop bridge={osBridge} />
+        ) : (
+          <PanemPixiWorkspace
+            edition={edition}
           activeTab={activeTab}
           game={game}
           gameMode={gameMode}
@@ -2750,6 +2780,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
             </>
           }
         />
+        )}
       </PanemTerminalShell>
 
       {edition === "mobile" && (
