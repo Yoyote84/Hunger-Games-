@@ -80,6 +80,10 @@ export function OsGameWorkspace({ bridge }: OsGameWorkspaceProps) {
           canControlMentorInventory={bridge.canControlMentorInventory}
           onMentorInventoryAction={bridge.onMentorInventoryAction}
           sponsorOffice={bridge.sponsorOffice}
+          gameSoundEnabled={bridge.gameSoundEnabled}
+          gameVolume={bridge.gameVolume}
+          onToggleGameSound={bridge.toggleGameSound}
+          onChangeGameVolume={(volume) => bridge.changeGameVolume(volume - bridge.gameVolume)}
           onNavigate={bridge.navigateTo}
           onBack={bridge.navigateBack}
           onOpenProgram={bridge.onOpenProgram}
