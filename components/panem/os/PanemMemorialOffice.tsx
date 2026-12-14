@@ -22,7 +22,7 @@ export default function PanemMemorialOffice({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const selected = records.find((record) => record.id === selectedId) ?? records[0] ?? null;
-  const pageSize = mobile ? 5 : 8;
+  const pageSize = mobile ? 4 : 6;
   const pageCount = Math.max(1, Math.ceil(records.length / pageSize));
   const safePage = Math.min(page, pageCount - 1);
   const visible = records.slice(safePage * pageSize, safePage * pageSize + pageSize);
