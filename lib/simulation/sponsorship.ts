@@ -2,7 +2,7 @@ import { createId } from "../model.ts";
 import { addInventoryItem } from "../tribute-state.ts";
 import type { SimulationEventLog, SimulationState, SponsorDistrictFund, SponsorPresentationState, StatKey, Tribute } from "../model.ts";
 
-export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme";
+export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme" | "Protection";
 export type SponsorGiftEffect = "eau" | "vivres" | "soin" | "protection" | "outil" | "arme";
 
 export interface SponsorGiftDefinition {
@@ -46,7 +46,8 @@ export const SPONSOR_GIFTS: readonly SponsorGiftDefinition[] = [
   { id: "matches", name: "Boîte d'allumettes", category: "Outil", basePrice: 650, description: "De quoi allumer un feu et préparer un abri.", source: "Exemples d'outils de sponsor", effect: "outil", statBonus: { survie: 1 } },
   { id: "binoculars", name: "Jumelles", category: "Outil", basePrice: 2100, description: "Permettent d'observer les alentours sans s'exposer.", source: "Lever de soleil sur la moisson · Équipement décrit", effect: "outil", statBonus: { discretion: 1, intelligence: 1 } },
   { id: "knife", name: "Couteau de survie", category: "Arme", basePrice: 4200, description: "Une lame compacte pour se défendre ou couper des matériaux.", source: "Exemples d'armes de sponsor", effect: "arme", statBonus: { force: 2 } },
-  { id: "golden_trident", name: "Trident doré", category: "Arme", basePrice: 18000, description: "Une arme exceptionnelle, envoyée à un tribut particulièrement soutenu.", source: "65e Jeux · Finnick Odair", effect: "arme", statBonus: { force: 4 } }
+  { id: "golden_trident", name: "Trident doré", category: "Arme", basePrice: 18000, description: "Une arme exceptionnelle, envoyée à un tribut particulièrement soutenu.", source: "65e Jeux · Finnick Odair", effect: "arme", statBonus: { force: 4 } },
+  { id: "protective_vest", name: "Gilet renforcé", category: "Protection", basePrice: 6800, description: "Un gilet léger qui amortit les coups et peut éviter qu'une attaque ne soit fatale.", source: "Équipement de protection de l'arène", effect: "protection", statBonus: { survie: 1 } }
 ];
 
 export function getSponsorGift(giftId: string): SponsorGiftDefinition | undefined {
