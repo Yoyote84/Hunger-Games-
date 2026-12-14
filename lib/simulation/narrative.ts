@@ -22,7 +22,7 @@ import type {
 import { advanceArenaWeather, generateArena } from "../arena.ts";
 import { hashString, mulberry32, normalizeSeed, stableSimulationId } from "../random.ts";
 import { normalizeCustomEvents } from "../custom-events.ts";
-import { addInventoryItem, addWound, advanceTributeNeeds, createInitialSimulatedTribute, doesWeaponOvercomeProtection, getEffectiveStat, getEquippedProtectionPower, healWounds } from "../tribute-state.ts";
+import { addInventoryItem, addWound, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, doesWeaponOvercomeProtection, getEffectiveStat, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool, healWounds } from "../tribute-state.ts";
 import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "../sponsorship.ts";
 import { createInitialRelationshipDynamics, getInitialRelationshipDynamics, relationshipPairKey } from "../relationships.ts";
 import { getContextualNarrativeVariants } from "../narrative-library.ts";
@@ -51,6 +51,7 @@ interface EventDefinition {
   conditions?: CustomEventConditions;
   resourceId?: string;
   resourceLabel?: string;
+  requiredToolId?: string;
   relationshipEffect?: RelationshipEffect;
   relationshipCondition?: RelationshipCondition;
 }
@@ -156,6 +157,9 @@ export const EVENT_LIBRARY: readonly EventDefinition[] = [
   { id: "day_shared_fire", title: "Une confiance fragile", phase: "jour", weight: 9, effect: "neutre", relationshipEffect: "solidarite", targetRequired: true, actorStat: "charisme", variations: ["{{actor}} partage son dernier morceau de nourriture avec {{target}}. Les caméras captent ce geste, et le Capitole commence à s'intéresser à leur lien.", "{{actor}} accepte de faire halte avec {{target}}. Ils échangent quelques mots à voix basse avant de reprendre leur route ensemble."] , template: "{{actor}} partage un moment de répit avec {{target}}." },
   { id: "day_family_memory", title: "Un souvenir du district", phase: "jour", weight: 7, effect: "neutre", relationshipEffect: "confiance", targetRequired: true, actorStat: "charisme", variations: ["{{actor}} raconte à {{target}} un souvenir de son district. Pour quelques instants, l'arène semble loin.", "{{actor}} évoque sa famille devant {{target}}. Le silence qui suit en dit plus long que les mots."] , template: "{{actor}} se confie à {{target}}." },
   { id: "day_hidden_cache", title: "Une cache oubliée", phase: "jour", weight: 10, effect: "ressource", actorStat: "intelligence", variations: ["{{actor}} repère une cache dissimulée dans la {{biome}} et récupère {{resource}} avant que les caméras ne changent d'angle.", "Sous des pierres déplacées, {{actor}} découvre {{resource}}. Une trouvaille qui pourrait prolonger sa présence dans l'arène."] , template: "{{actor}} trouve {{resource}}." },
+  { id: "day_spile_water", title: "L'eau cachée dans les arbres", phase: "jour", weight: 7, effect: "ressource", actorStat: "survie", biomeIds: ["foret_boreale", "jungle"], requiredToolId: "spile", resourceId: "spile_water", resourceLabel: "Eau recueillie au robinet d'arbre", conditions: { minThirst: 25 }, template: "{{actor}} installe son robinet d'arbre sur un tronc adapté et recueille une réserve d'eau potable dans la {{biome}}." },
+  { id: "day_wire_trap", title: "Le piège de fil métallique", phase: "jour", weight: 6, effect: "blessure", actorStat: "intelligence", biomeIds: ["foret_boreale", "jungle", "marais", "canyon"], requiredToolId: "wire_coil", template: "{{actor}} tend un piège discret avec sa bobine de fil. {{target}} s'y prend au passage et se blesse en tentant de se dégager." },
+  { id: "night_campfire", title: "Un feu au cœur de la nuit", phase: "nuit", weight: 7, effect: "neutre", actorStat: "survie", requiredToolId: "matches", template: "{{actor}} allume un petit feu à l'abri du vent. La chaleur et les flammes lui permettent de reprendre son souffle pendant la nuit." },
   { id: "day_betrayal", title: "La trahison d'un allié", phase: "jour", weight: 6, effect: "elimination", relationshipEffect: "trahison", requiresAlliance: true, breakAlliance: true, actorStat: "force", variations: ["{{actor}} profite d'un instant d'inattention pour se retourner contre {{target}}. Leur alliance se termine dans le sang.", "La promesse ne vaut plus rien. {{actor}} attaque {{target}} et rompt leur alliance devant les caméras du Capitole."] , template: "{{actor}} trahit {{target}}." },
   { id: "night_betrayal", title: "Une promesse brisée dans la nuit", phase: "nuit", weight: 5, effect: "elimination", relationshipEffect: "trahison", requiresAlliance: true, breakAlliance: true, actorStat: "discretion", template: "Alors que {{target}} baisse sa garde, {{actor}} rompt leur alliance et l'attaque dans l'obscurité." },
   { id: "day_rival_attack", title: "Une vieille rancune éclate", phase: "jour", weight: 7, effect: "elimination", relationshipEffect: "agression", relationshipCondition: "hostile", requiresRivalry: true, actorStat: "force", template: "{{actor}} retrouve {{target}}. La rivalité qui les oppose éclate et le duel tourne à l'avantage de {{actor}}." },
@@ -376,6 +380,7 @@ function isEventAvailable(
   }
   if (definition.effect === "blessure" && !living.some((entry) => entry.condition === "indemne")) return false;
   if (definition.effect === "soin" && !living.some((entry) => entry.condition === "blesse")) return false;
+  if (definition.requiredToolId && !living.some((entry) => hasEquippedTool(entry, definition.requiredToolId!))) return false;
   if (definition.biomeIds && !definition.biomeIds.includes(state.arena.biomeId)) return false;
   if (definition.weatherIds && (!state.arena.weatherEnabled || !definition.weatherIds.includes(state.arena.weather.id))) return false;
   if (definition.hazardId && !state.arena.hazards.some((hazard) => hazard.id === definition.hazardId)) return false;
@@ -398,12 +403,17 @@ function isEventAvailable(
 }
 
 function actorCandidates(definition: EventDefinition, state: SimulationState, living: readonly SimulatedTribute[], tributes: readonly Tribute[]): SimulatedTribute[] {
-  const withRelationshipCondition = (candidates: SimulatedTribute[]) => definition.relationshipCondition
-    ? candidates.filter((entry) => living.some((other) =>
-        other.tributeId !== entry.tributeId &&
-        matchesRelationshipCondition(state, entry.tributeId, other.tributeId, definition.relationshipCondition!)
-      ))
-    : candidates;
+  const withRelationshipCondition = (candidates: SimulatedTribute[]) => {
+    const toolQualified = definition.requiredToolId
+      ? candidates.filter((entry) => hasEquippedTool(entry, definition.requiredToolId!))
+      : candidates;
+    return definition.relationshipCondition
+      ? toolQualified.filter((entry) => living.some((other) =>
+          other.tributeId !== entry.tributeId &&
+          matchesRelationshipCondition(state, entry.tributeId, other.tributeId, definition.relationshipCondition!)
+        ))
+      : toolQualified;
+  };
   if (definition.effect === "cadeau") {
     return withRelationshipCondition(living.filter((entry) => {
       const district = tributes.find((tribute) => tribute.id === entry.tributeId)?.district;
@@ -574,7 +584,8 @@ function chooseTarget(
       + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "survie") + getEquippedSponsorStatBonus(defender ?? entry, "survie"))
       + Math.min(10, getEffectiveStat(tribute, defender ?? entry, "discretion") + getEquippedSponsorStatBonus(defender ?? entry, "discretion"));
     const protection = getEquippedProtectionPower(defender ?? entry);
-    const baseWeight = Math.max(1, 31 - defence - protection * 1.15 + (entry.condition === "blesse" ? 4 : 0));
+    const observationBonus = hasEquippedTool(defender ?? entry, "binoculars") ? 1.8 : 0;
+    const baseWeight = Math.max(1, 31 - defence - protection * 1.15 - observationBonus + (entry.condition === "blesse" ? 4 : 0));
     const actorTribute = tributes.find((item) => item.id === actor.tributeId);
     const relationTypes = [
       ...(actorTribute?.relations.filter((relation) => relation.targetId === entry.tributeId).map((relation) => relation.type) ?? []),
@@ -934,7 +945,8 @@ export function advanceSimulation(
     return aptitudeWeight *
       getMentorStrategyAffinity(strategy, selected.id, selected.effect) *
       (person ? getTraitEventAffinity(person, selected) : 1) *
-      getNeedEventAffinity(entry, selected);
+      getNeedEventAffinity(entry, selected) *
+      getEquippedToolEventAffinity(entry, selected.id);
   });
   const target = selected.targetRequired || selected.effect === "elimination" || selected.effect === "alliance" || selected.effect === "blessure"
     ? chooseTarget(selected, current, actor, living, tributes, rng)
@@ -951,6 +963,7 @@ export function advanceSimulation(
     ? current.arena.hazards.find((hazard) => hazard.id === selected.hazardId)
     : undefined;
   const acquiredGift = selected.effect === "cadeau" ? chooseAutomaticSponsorGift(actor, rng) : undefined;
+  const resourceQuantity = selected.id === "day_spile_water" ? 2 : 1;
   const catastropheVictims = selected.effect === "catastrophe"
     ? chooseCatastropheVictims(actor, living, tributes, rng)
     : [];
@@ -967,6 +980,8 @@ export function advanceSimulation(
   let eliminatedTributeId: string | undefined;
   let resourceId: string | undefined;
   let protectedByEquipment = false;
+  let campfireUsed = false;
+  let wireTrapUsed = false;
 
   let affectedTributeIds: string[] = [];
   if (selected.effect === "elimination" && targetEntry) {
@@ -1004,13 +1019,27 @@ export function advanceSimulation(
       undefined,
       getEquippedProtectionPower(targetEntry)
     ));
+    if (selected.id === "day_wire_trap" && actorEntry) {
+      Object.assign(actorEntry, consumeInventoryItem(actorEntry, "wire_coil"));
+      wireTrapUsed = true;
+    }
     outcome = "blessure";
+  } else if (selected.id === "night_campfire" && actorEntry) {
+    const needs = { ...(actorEntry.needs ?? { hunger: 8, thirst: 8, fatigue: 5, health: 100, morale: 65, exposure: 0 }) };
+    const roughWeather = current.arena.weather.temperatureC <= 8 ||
+      ["pluie", "orage", "neige", "gel", "vent"].includes(current.arena.weather.id);
+    needs.fatigue = Math.max(0, needs.fatigue - 14);
+    needs.morale = Math.min(100, needs.morale + 8);
+    needs.exposure = Math.max(0, needs.exposure - (roughWeather ? 18 : 4));
+    Object.assign(actorEntry, { needs });
+    Object.assign(actorEntry, consumeInventoryItem(actorEntry, "matches"));
+    campfireUsed = true;
   } else if (selected.effect === "soin" && actorEntry) {
     Object.assign(actorEntry, healWounds(actorEntry, 1, 10));
     outcome = "soin";
   } else if (selected.effect === "ressource" && actorEntry && acquiredResource) {
     Object.assign(actorEntry, addInventoryItem(
-      actorEntry, acquiredResource.id, acquiredResource.label, 1,
+      actorEntry, acquiredResource.id, acquiredResource.label, resourceQuantity,
       selected.resourceId ? "custom" : "arena", current.sequence + 1
     ));
     resourceId = acquiredResource.id;
@@ -1110,8 +1139,10 @@ export function advanceSimulation(
     createdAt: now.toISOString(),
     consequences: [
       ...(protectedByEquipment ? ["Protection : l'équipement porté bloque le coup fatal ; la blessure est enregistrée."] : []),
+      ...(campfireUsed ? ["Feu de camp : fatigue réduite, moral et exposition améliorés ; une boîte d'allumettes est consommée."] : []),
+      ...(wireTrapUsed ? ["Piège : une bobine de fil métallique est consommée pour blesser la cible."] : []),
       ...(outcome === "blessure" ? ["Une blessure et ses effets durables sont enregistrés."] : []),
-      ...(resourceId ? ["Inventaire : +" + (acquiredResource?.label ?? resourceId) + " (poids pris en compte)."] : []),
+      ...(resourceId ? ["Inventaire : +" + resourceQuantity + " × " + (acquiredResource?.label ?? resourceId) + " (poids pris en compte)."] : []),
       ...(acquiredGift ? ["Colis reçu et conservé ; aucune utilisation automatique."] : [])
     ]
   };

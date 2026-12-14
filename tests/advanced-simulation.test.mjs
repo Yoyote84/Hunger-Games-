@@ -3,7 +3,7 @@ import test from "node:test";
 import { EVENT_LIBRARY, startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect, resolveCombatOutcome } from "../lib/narrative.ts";
 import { NARRATIVE_SCENE_LIBRARY, getContextualNarrativeVariants } from "../lib/narrative-library.ts";
 import { mulberry32 } from "../lib/random.ts";
-import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds, getEquippedWeaponCombatPower, getEquippedProtectionPower } from "../lib/tribute-state.ts";
+import { addInventoryItem, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds, getEquippedWeaponCombatPower, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool } from "../lib/tribute-state.ts";
 import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
 import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "../lib/mentor-commands.ts";
 import { archiveCompletedEdition, buildEditionChronicle } from "../lib/edition-archive.ts";
@@ -116,6 +116,115 @@ test("une protection réduit la gravité, la douleur et les dégâts d'une bless
   assert.equal(protectedState.wounds[0].severity, "moderee");
   assert.ok(protectedState.wounds[0].pain < unprotected.wounds[0].pain);
   assert.ok(protectedState.needs.health > unprotected.needs.health);
+});
+
+
+test("les outils équipés orientent réellement les actions auxquelles ils servent", () => {
+  const tribute = makeTributes()[0];
+  const base = createInitialSimulatedTribute(tribute.id);
+  const items = ["binoculars", "wire_coil", "spile", "matches", "glass_goblet"];
+  const equipped = items.reduce((state, itemId, index) => {
+    const supplied = addInventoryItem(state, itemId, itemId, 1, "sponsor", index + 1);
+    return { ...supplied, equipment: { ...supplied.equipment, toolItemIds: [...supplied.equipment.toolItemIds, itemId] } };
+  }, base);
+
+  assert.equal(hasEquippedTool(equipped, "binoculars"), true);
+  assert.ok(getEquippedToolEventAffinity(equipped, "day_tracks") > 1);
+  assert.ok(getEquippedToolEventAffinity(equipped, "day_wire_trap") > 1);
+  assert.ok(getEquippedToolEventAffinity(equipped, "day_spile_water") > 1);
+  assert.ok(getEquippedToolEventAffinity(equipped, "night_campfire") > 1);
+  assert.equal(getEquippedToolEventAffinity(equipped, "day_clash"), 1);
+});
+
+test("consommer un outil retire sa quantité, sa référence de ressource et son équipement vide", () => {
+  const tribute = makeTributes()[0];
+  const supplied = addInventoryItem(createInitialSimulatedTribute(tribute.id), "matches", "Boîte d'allumettes", 2, "sponsor", 1);
+  const equipped = { ...supplied, equipment: { ...supplied.equipment, toolItemIds: ["matches"] } };
+  const oneUsed = consumeInventoryItem(equipped, "matches");
+  assert.equal(oneUsed.inventory[0].quantity, 1);
+  assert.equal(hasEquippedTool(oneUsed, "matches"), true);
+  const exhausted = consumeInventoryItem(oneUsed, "matches");
+  assert.equal(exhausted.inventory.length, 0);
+  assert.equal(hasEquippedTool(exhausted, "matches"), false);
+  assert.deepEqual(exhausted.equipment.toolItemIds, []);
+  assert.equal(exhausted.sponsorItems.length, 0);
+});
+
+function prepareToolEvent(eventId, phase, biomeId, itemId, needs = {}) {
+  const tributes = makeTributes();
+  const date = new Date("2026-12-14T12:00:00.000Z");
+  const started = startSimulation(tributes, date, undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 6152026
+  });
+  const first = started.roster.find((entry) => entry.tributeId === tributes[0].id);
+  const supplied = addInventoryItem(first, itemId, itemId, 1, "sponsor", 1);
+  const equipped = {
+    ...supplied,
+    equipment: { ...supplied.equipment, toolItemIds: [...supplied.equipment.toolItemIds, itemId] },
+    needs: { ...supplied.needs, hunger: 10, thirst: 10, fatigue: 60, health: 100, morale: 40, exposure: 70, ...needs }
+  };
+  const state = {
+    ...started,
+    phase,
+    day: 1,
+    phaseEventCount: 0,
+    arena: {
+      ...started.arena,
+      biomeId,
+      weather: phase === "nuit"
+        ? { ...started.arena.weather, id: "gel", label: "Gel", temperatureC: -5, intensity: "forte" }
+        : { ...started.arena.weather, id: "clair", label: "Temps clair", temperatureC: 18, intensity: "faible" }
+    },
+    roster: started.roster.map((entry) => entry.tributeId === tributes[0].id ? equipped : entry)
+  };
+  const originalWeights = EVENT_LIBRARY.map((event) => event.weight);
+  EVENT_LIBRARY.forEach((event) => { event.weight = event.id === eventId ? 1 : 0; });
+  try {
+    const advanced = advanceSimulation(state, tributes, undefined, new Date(date.getTime() + 1000));
+    assert.equal(advanced.events.at(-1)?.definitionId, eventId);
+    return { advanced, tributes, event: advanced.events.at(-1) };
+  } finally {
+    EVENT_LIBRARY.forEach((event, index) => { event.weight = originalWeights[index]; });
+  }
+}
+
+test("les allumettes permettent un feu de camp utile et sont consommées", () => {
+  const { advanced, tributes, event } = prepareToolEvent(
+    "night_campfire", "nuit", "foret_boreale", "matches"
+  );
+  const camper = advanced.roster.find((entry) => entry.tributeId === tributes[0].id);
+  assert.ok(camper.needs.fatigue < 56, "le feu doit s'ajouter au repos nocturne normal");
+  assert.ok(camper.needs.morale > 40);
+  assert.ok(camper.needs.exposure < 70);
+  assert.equal(camper.inventory.some((item) => item.itemId === "matches"), false);
+  assert.equal(hasEquippedTool(camper, "matches"), false);
+  assert.ok(event.consequences.some((entry) => entry.includes("allumettes")));
+});
+
+test("une bobine de fil permet de piéger un adversaire et disparaît après usage", () => {
+  const { advanced, tributes, event } = prepareToolEvent(
+    "day_wire_trap", "jour", "foret_boreale", "wire_coil"
+  );
+  const actor = advanced.roster.find((entry) => entry.tributeId === event.participantIds[0]);
+  const target = advanced.roster.find((entry) => entry.tributeId === event.participantIds[1]);
+  assert.ok(target.wounds.length > 0);
+  assert.equal(actor.inventory.some((item) => item.itemId === "wire_coil"), false);
+  assert.equal(hasEquippedTool(actor, "wire_coil"), false);
+  assert.ok(event.consequences.some((entry) => entry.includes("bobine")));
+  assert.ok(tributes.some((tribute) => tribute.id === target.tributeId));
+});
+
+test("le robinet d'arbre rapporte deux unités d'eau dans les biomes boisés", () => {
+  const { advanced, tributes, event } = prepareToolEvent(
+    "day_spile_water", "jour", "foret_boreale", "spile", { thirst: 65 }
+  );
+  const collector = advanced.roster.find((entry) => entry.tributeId === tributes[0].id);
+  const water = collector.inventory.find((item) => item.itemId === "spile_water");
+  assert.equal(event.outcome, "ressource");
+  assert.equal(event.resourceId, "spile_water");
+  assert.equal(water.quantity, 2);
+  assert.equal(collector.resources.filter((item) => item === "spile_water").length, 2);
+  assert.equal(hasEquippedTool(collector, "spile"), true, "le robinet d'arbre reste réutilisable");
 });
 
 

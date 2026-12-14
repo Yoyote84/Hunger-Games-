@@ -147,6 +147,62 @@ export function doesWeaponOvercomeProtection(attacker: SimulatedTribute, defende
   return getEquippedWeaponCombatPower(attacker) >= getEquippedProtectionPower(defender);
 }
 
+export function hasEquippedTool(simulated: SimulatedTribute, itemId: string): boolean {
+  return Boolean(
+    simulated.equipment?.toolItemIds?.includes(itemId) &&
+    simulated.inventory?.some((item) => item.itemId === itemId && item.quantity > 0)
+  );
+}
+
+export function getEquippedToolEventAffinity(simulated: SimulatedTribute, eventId: string): number {
+  const id = normalized(eventId);
+  let affinity = 1;
+  if (hasEquippedTool(simulated, "binoculars") && /tracks|hidden_cache|scout|night_hide/.test(id)) affinity *= 1.35;
+  if (hasEquippedTool(simulated, "wire_coil") && /trap|sabotage|decoy/.test(id)) affinity *= 1.45;
+  if (hasEquippedTool(simulated, "spile") && /water|forage/.test(id)) affinity *= 1.5;
+  if (hasEquippedTool(simulated, "matches") && /campfire|night_watch|shelter/.test(id)) affinity *= 1.25;
+  if (hasEquippedTool(simulated, "glass_goblet") && /water|forage/.test(id)) affinity *= 1.12;
+  return Math.min(1.9, affinity);
+}
+
+/** Consomme un objet sans laisser de référence fantôme dans les équipements ou les ressources. */
+export function consumeInventoryItem(
+  simulated: SimulatedTribute,
+  itemId: string,
+  quantity = 1
+): SimulatedTribute {
+  const amount = Number.isFinite(quantity) ? Math.max(1, Math.floor(quantity)) : 1;
+  const inventory = [...(simulated.inventory ?? [])];
+  const index = inventory.findIndex((item) => item.itemId === itemId && item.quantity >= amount);
+  if (index < 0) return simulated;
+
+  const stack = inventory[index];
+  const remaining = stack.quantity - amount;
+  if (remaining > 0) inventory[index] = { ...stack, quantity: remaining };
+  else inventory.splice(index, 1);
+
+  const removeOccurrences = (entries: string[]) => {
+    const next = [...entries];
+    for (let count = 0; count < amount; count += 1) {
+      const occurrence = next.indexOf(itemId);
+      if (occurrence < 0) break;
+      next.splice(occurrence, 1);
+    }
+    return next;
+  };
+  const resources = stack.source === "arena" || stack.source === "custom"
+    ? removeOccurrences(simulated.resources ?? [])
+    : simulated.resources;
+  const sponsorItems = stack.source === "sponsor"
+    ? removeOccurrences(simulated.sponsorItems ?? [])
+    : simulated.sponsorItems;
+  const equipment = remaining === 0 && simulated.equipment?.toolItemIds.includes(itemId)
+    ? { ...simulated.equipment, toolItemIds: simulated.equipment.toolItemIds.filter((id) => id !== itemId) }
+    : simulated.equipment;
+
+  return { ...simulated, inventory, resources, sponsorItems, equipment };
+}
+
 export function createInitialSimulatedTribute(tributeId: string): SimulatedTribute {
   return {
     tributeId,
