@@ -23,6 +23,10 @@ type Props = {
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
   sponsorOffice: SponsorOfficeControl;
+  gameSoundEnabled: boolean;
+  gameVolume: number;
+  onToggleGameSound: () => void;
+  onChangeGameVolume: (volume: number) => void;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   overlay?: ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
