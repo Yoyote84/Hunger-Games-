@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
-import type { SponsorOfficeControl } from "@/components/panem/os/types";
+import type { MentorMonitorView, SponsorOfficeControl } from "@/components/panem/os/types";
 
 type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
@@ -23,6 +23,7 @@ type Props = {
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
   sponsorOffice: SponsorOfficeControl;
+  onOpenMentorMonitor: (view: MentorMonitorView) => void;
   gameSoundEnabled: boolean;
   gameVolume: number;
   onToggleGameSound: () => void;
