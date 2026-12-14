@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { OsColorPalette, OsTheme } from "./types";
 
 interface OsWallpaperProps {
@@ -15,28 +15,12 @@ interface OsWallpaperProps {
  */
 export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [width, setWidth] = useState(0);
-  const [height, setHeight] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    const resize = () => {
-      const parent = canvas!.parentElement;
-      const w = parent?.clientWidth ?? 0;
-      const h = parent?.clientHeight ?? 0;
-      setWidth(w);
-      setHeight(h);
-      canvas!.width = w;
-      canvas!.height = h;
-      draw();
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
 
     // Génération des étoiles fixes
     const starCount = 60;
@@ -49,6 +33,7 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
     }));
 
     let t = 0;
+    let animationFrame = 0;
     function draw() {
       if (!ctx || !canvas) return;
       const w = canvas.width;
@@ -128,10 +113,23 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, w, h);
 
-      requestAnimationFrame(draw);
+      animationFrame = window.requestAnimationFrame(draw);
     }
 
-    draw();
+    const resize = () => {
+      const parent = canvas.parentElement;
+      canvas.width = parent?.clientWidth ?? 0;
+      canvas.height = parent?.clientHeight ?? 0;
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      draw();
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("resize", resize);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    };
   }, [palette, theme]);
 
   return (
