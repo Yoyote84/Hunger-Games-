@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react";
 import { getItemProfile } from "@/lib/tribute-state";
 import type { Props as WorkspaceProps } from "@/components/pixi/scenes/PixiWorkspaceShared";
+import type { MentorMonitorView } from "./types";
 import { PanemCommandTile, PanemOsPanel, drawPanemOsFrame } from "./PanemOsVisuals";
 
 type PanemMentorDeskProps = Pick<
   WorkspaceProps,
   | "game" | "gameMode" | "selectedDistrict" | "mentorDistrict" | "notice" | "paused"
   | "canControlSimulation" | "canControlMentorInventory" | "onMentorInventoryAction"
-  | "onNavigate" | "onAdvance" | "onTogglePause"
+  | "onNavigate" | "onAdvance" | "onTogglePause" | "onOpenMentorMonitor"
 > & {
   width: number;
   height: number;
@@ -19,7 +20,7 @@ type PanemMentorDeskProps = Pick<
 export default function PanemMentorDesk({
   width, height, game, gameMode, selectedDistrict, mentorDistrict, notice, paused,
   canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate,
-  onAdvance, onTogglePause, creative = false
+  onAdvance, onTogglePause, onOpenMentorMonitor, creative = false
 }: PanemMentorDeskProps) {
   const safeWidth = Math.max(1, width);
   const safeHeight = Math.max(1, height);
@@ -145,7 +146,7 @@ export default function PanemMentorDesk({
   const top = mobile ? 80 : 92;
   const rosterHeight = mobile ? 128 : 150;
   const eventY = mobile ? 346 : 365;
-  const actionY = safeHeight - (mobile ? 112 : 130);
+  const actionY = safeHeight - (mobile ? 116 : 132);
   const tributeCols = mobile ? 2 : 4;
   const tributeGap = 7;
   const tributeWidth = (innerWidth - tributeGap * (tributeCols - 1)) / tributeCols;
@@ -286,24 +287,35 @@ export default function PanemMentorDesk({
       <PanemCommandTile
         x={pageMargin}
         y={safeHeight - (mobile ? 60 : 70)}
-        width={(innerWidth - 8) / 2}
+        width={(innerWidth - 12) / 3}
         height={mobile ? 44 : 52}
         code="RÉGIE"
-        title={canControlSimulation ? (paused ? "REPRENDRE" : "METTRE EN PAUSE") : "CONSULTATION"}
+        title={canControlSimulation ? (paused ? "REPRENDRE" : "PAUSE") : "CONSULTATION"}
         detail=""
         tone="burgundy"
         onPress={() => { if (canControlSimulation) onTogglePause(); }}
       />
       <PanemCommandTile
-        x={pageMargin + (innerWidth - 8) / 2 + 8}
+        x={pageMargin + (innerWidth - 12) / 3 + 6}
         y={safeHeight - (mobile ? 60 : 70)}
-        width={(innerWidth - 8) / 2}
+        width={(innerWidth - 12) / 3}
         height={mobile ? 44 : 52}
-        code="SUITE"
-        title="PASSER À L'ÉVÉNEMENT SUIVANT"
+        code="DIRECT"
+        title="ÉVÉNEMENT SUIVANT"
         detail=""
         tone="olive"
         onPress={() => { if (canControlSimulation) onAdvance(); }}
+      />
+      <PanemCommandTile
+        x={pageMargin + 2 * ((innerWidth - 12) / 3 + 6)}
+        y={safeHeight - (mobile ? 60 : 70)}
+        width={(innerWidth - 12) / 3}
+        height={mobile ? 44 : 52}
+        code="MONITEUR"
+        title="OBSERVATION & LIN"
+        detail=""
+        tone="paper"
+        onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
       />
       <pixiText
         text={notice || "PANEM OS · TOUTE ACTION EST JOURNALISÉE"}
