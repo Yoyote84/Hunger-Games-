@@ -383,9 +383,17 @@ test("le fond PANEM OS utilise un cadran orbital discret au lieu de la grille sy
   assert.doesNotMatch(osWallpaper, /Grille tridimensionnelle en fil de fer/);
 });
 
-test("la barre des tâches garde un libellé lisible pour la palette du Capitole", () => {
-  assert.match(osTaskbar, /themeLabel/);
-  assert.match(osTaskbar, /CAPITOLE/);
+test("la barre des tâches et le menu PANEM OS exposent leurs commandes aux lecteurs d’écran", () => {
+  assert.match(osTaskbar, /aria-expanded=\{startMenuOpen\}/);
+  assert.match(osTaskbar, /aria-controls="panem-os-start-menu"/);
+  assert.match(osTaskbar, /aria-label="Menu des outils intégrés de PANEM OS"/);
+  assert.match(osTaskbar, /aria-label=\{\x60\$\{w.title\}/);
+  assert.match(osStartMenu, /id="panem-os-start-menu"/);
+  assert.match(osStartMenu, /role="region"/);
+  assert.match(osStartMenu, /aria-label="Thème visuel de PANEM OS"/);
+  assert.match(osStartMenu, /aria-pressed=\{soundEnabled\}/);
+  assert.match(osStartMenu, /aria-label="Volume audio de la station"/);
+  assert.match(osStartMenu, /aria-valuetext=\{\x60\$\{volume\}%\x60\}/);
 });
 
 test("toutes les applications PANEM OS lisent la palette centrale du Capitole", () => {
