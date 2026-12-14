@@ -54,7 +54,7 @@ test("l'orchestration principale delegue l'environnement a Panem OS", () => {
   assert.match(app, /import \{ PanemOsDesktop \} from "@\/components\/panem\/os\/PanemOsDesktop"/);
   assert.match(app, /PanemOsDesktop/);
   // Le pont GameBridge relie le moteur de jeu aux applications Panem OS.
-  assert.match(app, /import type \{ GameBridge \} from "@\/components\/panem\/os\/types"/);
+    assert.match(app, /import type \\{ GameBridge, SponsorOfficeControl \\} from "@\\/components\\/panem\\/os\\/types"/);
 });
 
 test("le module Panem conserve les délais et le ciblage de l'écran d'ordinateur", () => {
