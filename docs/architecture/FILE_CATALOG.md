@@ -60,6 +60,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/PanemEditionOffice.tsx` | Bureau natif de sélection des éditions Solo, Multijoueur et Créative. |
 | `components/panem/os/PanemDistrictAdministration.tsx` | Écran d’administration des douze districts et création des dossiers de tributs. |
 | `components/panem/os/PanemTributeRegistry.tsx` | Registre paginé des tributs avec ouverture de leurs dossiers existants. |
+| `components/panem/os/PanemMentorDesk.tsx` | Poste natif du mentor : transmissions associées à son district, inventaire et commandes limitées par rôle. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
 | `components/panem/os/OsGameWorkspace.tsx` | Pont du moteur métier vers l’espace natif PixiJS de PANEM OS. |
@@ -97,6 +98,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `docs/design/GAME_UI_REDESIGN_REFERENCES.md` | Références de jeux et interfaces rétro pour la direction artistique. |
 | `docs/design/INTERFACE_DESIGN.md` | Principes, règles et architecture de conception des interfaces. |
 | `docs/design/STATION_PANEM_BLUEPRINT.md` | Plan fonctionnel et visuel de la Station Panem personnelle. |
+| `docs/design/PANEM_OS_NATIVE_REDESIGN.md` | Cahier des charges canonique de la refonte intégrale de PANEM OS et matrice de migration des fonctions existantes. |
 | `docs/guides/modifications-manuelles-fr/01_FICHIERS_MODIFIABLES.md` | Guide des fichiers modifiables sans toucher au moteur. |
 | `docs/guides/modifications-manuelles-fr/02_COULEURS_ET_AMBIANCES.md` | Guide de personnalisation des couleurs et ambiances. |
 | `docs/guides/modifications-manuelles-fr/03_TEXTES_VISIBLES.md` | Guide de modification des textes affichés. |
