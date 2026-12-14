@@ -27,7 +27,7 @@ import { MobileWorkspaceScene } from "./PixiMobileWorkspaceScene";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
   onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
