@@ -299,7 +299,7 @@ body:has(.panem-terminal-station) .tribute-cropper-error { color:#e7a69a; }
 }
 .panem-terminal-station .panem-game-monitor {
   display:grid;
-  grid-template-rows:auto minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr);
   min-height:100%;
   color:#e9e1d1;
   background:linear-gradient(145deg,#202c20,#0e160f);
