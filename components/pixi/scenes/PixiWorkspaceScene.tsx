@@ -236,6 +236,7 @@ export default function PixiWorkspaceScene({
         paused={paused}
         canControlSimulation={canControlSimulation}
         canControlMentorInventory={canControlMentorInventory}
+        sponsorOffice={sponsorOffice}
         onMentorInventoryAction={onMentorInventoryAction}
         onNavigate={onNavigate}
         onAdvance={onAdvance}
@@ -414,7 +415,7 @@ export default function PixiWorkspaceScene({
                       x={8} y={34 + index * 54} width={144} height={46}
                       label={item.label}
                       compact
-                      variant={activeTab === item.tab ? "burgundy" : "olive"}
+                      variant={legacyActiveTab === item.tab ? "burgundy" : "olive"}
                       onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab); }}
                     />
                   ))}
@@ -431,8 +432,8 @@ export default function PixiWorkspaceScene({
                 <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={legacyActiveTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
                 <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={legacyActiveTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
                 <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={legacyActiveTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
-                <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={activeTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
-                <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={activeTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
+                <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={legacyActiveTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
+                <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={legacyActiveTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
                 <CanvasButton x={653} y={74} width={129} height={58} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
               </>
             )}
@@ -470,7 +471,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "rules" && (
+              {legacyActiveTab === "rules" && (
                 <>
                   <Panel x={18} y={104} width={(contentWidth - 46) / 2} height={92}
                     title="01 · VOTRE MISSION"
@@ -562,7 +563,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "creative" && (
+              {legacyActiveTab === "creative" && (
                 <>
                   <Panel x={18} y={105} width={contentWidth - 36} height={82}
                     title="ATELIER DE PERSONNAGES"
@@ -715,13 +716,13 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "multiplayer" && (
+              {legacyActiveTab === "multiplayer" && (
                 <>
                   <Panel x={18} y={108} width={contentWidth - 36} height={122} title="RÉSEAU DES MENTORS" detail="La salle multijoueur s'affiche dans le panneau de gestion ci-dessous." lines={["Les mentors humains choisissent leurs tributs et les représentants de district.", "Les salons, rôles, votes et décisions restent synchronisés."]} />
                 </>
               )}
 
-              {activeTab === "foundation" && (
+              {legacyActiveTab === "foundation" && (
                 <>
                   {selectedDesktopArchive ? (
                     <>
@@ -786,7 +787,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "memorial" && (
+              {legacyActiveTab === "memorial" && (
                 <>
                   <pixiText text={memorialEntries.length + " histoire(s) conservée(s) · PAGE " + (safeDesktopMemorialPage + 1) + "/" + desktopMemorialPageCount}
                     x={18} y={104} style={{ fontFamily: "Courier New", fontSize: 13, fill: palette.mutedInk }} />
@@ -818,7 +819,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "settings" && (
+              {legacyActiveTab === "settings" && (
                 <>
                   <Panel x={18} y={104} width={contentWidth - 36} height={68}
                     title="PRÉFÉRENCES DE L'ÉDITION"
@@ -840,7 +841,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "district-guide" && (
+              {legacyActiveTab === "district-guide" && (
                 <>
                   {([
                     ["identity", "IDENTITÉ"], ["territory", "TERRITOIRE"], ["society", "VIE"],
@@ -868,7 +869,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "arena-guide" && (
+              {legacyActiveTab === "arena-guide" && (
                 <>
                   <Panel x={18} y={124} width={contentWidth - 36} height={288}
                     title={selectedBiome.name}
@@ -882,7 +883,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "sponsors-guide" && (
+              {legacyActiveTab === "sponsors-guide" && (
                 <>
                   <Panel x={18} y={124} width={contentWidth - 36} height={288}
                     title={selectedSponsorGift.name}
@@ -896,7 +897,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "creative-records" && (
+              {legacyActiveTab === "creative-records" && (
                 <>
                   <Panel x={18} y={104} width={contentWidth - 36} height={76}
                     title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
@@ -925,7 +926,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "creative-arena" && (
+              {legacyActiveTab === "creative-arena" && (
                 <>
                   <Panel x={18} y={108} width={contentWidth - 36} height={135} title="PRÉPARATION DE L'ÉDITION" detail="Les personnages créés restent dans votre registre." lines={["Sélection du format, choix du district mentor et tribut représentant.", "Présentation aux sponsors, puis compte à rebours."]} />
                   <CanvasButton x={18} y={270} width={contentWidth - 36} height={72} label="LANCER LA PRÉPARATION" variant="burgundy" onPress={onOpenArena} />
@@ -972,7 +973,7 @@ export default function PixiWorkspaceScene({
                         x={18 + column * (cellWidth + 8)} y={104 + row * 66}
                         width={cellWidth} height={58}
                         label={conciseLabels[item.tab]} detail={item.detail}
-                        compact variant={activeTab === item.tab ? "burgundy" : (row % 2 === 0 ? "olive" : "paper")}
+                        compact variant={legacyActiveTab === item.tab ? "burgundy" : (row % 2 === 0 ? "olive" : "paper")}
                         onPress={() => {
                           setDesktopMenuOpen(false);
                           if (item.tab === "foundation") {
