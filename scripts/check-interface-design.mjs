@@ -42,6 +42,7 @@ const gamepad = read("components/input/useGamepadNavigation.ts");
 const audio = read("components/audio/usePanemAudio.ts");
 const persistence = read("components/persistence/useGamePersistence.ts");
 const navigation = read("components/navigation/usePanemNavigation.ts");
+const tributeEditor = read("components/tributes/useTributeEditor.ts");
 
 includes(layout, [
   '"./globals.css"',
@@ -159,6 +160,10 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
+  'import useTributeEditor from "@/components/tributes/useTributeEditor";',
+  "useTributeEditor({",
+  "saveDraft,",
+  "assignReserveTribute,",
   'import usePanemNavigation, { type PanemTab } from "@/components/navigation/usePanemNavigation";',
   "usePanemNavigation({",
   "resetNavigationToHome()",
@@ -427,6 +432,22 @@ includes(overlays, [
 includes(monitor, ["panem-tribute-dossiers", "panem-game-monitor"], "Moniteur mentor");
 includes(commands, ["panem-command-view"], "Commandes du mentor");
 includes(cropper, ["handlePointerDown", "handlePointerMove", "onConfirm(canvas.toDataURL"], "Recadrage du portrait");
+
+includes(tributeEditor, [
+  "openEditor",
+  "addTribute",
+  "createTributeInDistrict",
+  "assignReserveTribute",
+  "updateDraftParticipation",
+  "saveDraft",
+  "deleteDraft",
+  "duplicateDraft",
+  "addTrait",
+  "addRelationship",
+  "handlePortrait",
+  "submit_hg_tribute",
+  "setPortraitFile(null)"
+], "Gestion des fiches de tributs isolée");
 
 includes(navigation, [
   'window.addEventListener("popstate", handleBrowserBack)',
