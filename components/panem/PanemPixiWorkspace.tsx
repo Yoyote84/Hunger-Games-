@@ -20,6 +20,8 @@ type Props = {
   notice: string;
   paused: boolean;
   canControlSimulation: boolean;
+  canControlMentorInventory: boolean;
+  onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   overlay?: ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
   onBack: () => void;
