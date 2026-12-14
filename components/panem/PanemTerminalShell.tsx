@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 export type ComputerWorkspace =
   | "dashboard" | "foundation" | "districts" | "tributes"
   | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings"
-  | "home" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide";
+  | "home" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "mentor";
 
 type Props = {
   children: ReactNode;
