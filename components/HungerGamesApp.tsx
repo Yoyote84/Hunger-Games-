@@ -41,7 +41,8 @@ import {
   STORAGE_KEY,
   GameMode,
 } from "@/lib/model";
-import { advanceSimulation, getNextEventIntervalSeconds, getPhaseLabel, startSimulation } from "@/lib/narrative";
+import { advanceSimulation, getPhaseLabel, startSimulation } from "@/lib/narrative";
+import useGameProgression from "@/components/simulation/useGameProgression";
 import MultiplayerPanel from "@/components/multiplayer/MultiplayerPanel";
 import ArenaBroadcast from "@/components/panem/ArenaBroadcast";
 import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
@@ -1228,26 +1229,20 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     setNotice("La simulation a été réinitialisée. Les fiches de tributs sont conservées.");
   }
 
-  useEffect(() => {
-    const activeSimulation = game.simulation;
-    const soloLive = activeSimulation?.origin === "solo";
-    if (!ready || (multiplayerSession && multiplayerSession.role !== "organisateur") ||
-      (!game.settings.automaticProgression && !soloLive) || (!soloLive && autoPaused) ||
-      !activeSimulation || activeSimulation.status !== "running") return;
-    const intervalMs = getNextEventIntervalSeconds(game.settings.eventIntervalSeconds, activeSimulation) * 1000;
-    const previousUpdate = Date.parse(activeSimulation.updatedAt);
-    const scheduledAt = Number.isFinite(previousUpdate) ? previousUpdate + intervalMs : Date.now() + intervalMs;
-    const timer = window.setTimeout(() => advanceGame(new Date(scheduledAt)), Math.max(0, scheduledAt - Date.now()));
-    return () => window.clearTimeout(timer);
-  }, [ready, multiplayerSession, game.settings.automaticProgression, game.settings.eventIntervalSeconds, autoPaused, game.simulation, game.tributes]);
-
-  useEffect(() => {
-    if (!ready || activeTab !== "creative-simulation" || !game.settings.automaticProgression || creativeAutoPaused ||
-      !game.creativeSimulation || game.creativeSimulation.status !== "running") return;
-    const intervalMs = getNextEventIntervalSeconds(game.settings.eventIntervalSeconds, game.creativeSimulation) * 1000;
-    const timer = window.setTimeout(advanceCreativeGame, intervalMs);
-    return () => window.clearTimeout(timer);
-  }, [ready, activeTab, game.settings.automaticProgression, game.settings.eventIntervalSeconds, creativeAutoPaused, game.creativeSimulation]);
+  useGameProgression({
+    ready,
+    activeTab,
+    automaticProgression: game.settings.automaticProgression,
+    eventIntervalSeconds: game.settings.eventIntervalSeconds,
+    autoPaused,
+    creativeAutoPaused,
+    multiplayerRole: multiplayerSession?.role ?? null,
+    simulation: game.simulation,
+    creativeSimulation: game.creativeSimulation,
+    tributes: game.tributes,
+    advanceGame,
+    advanceCreativeGame
+  });
 
   const gamepadConnected = useGamepadNavigation(() => {
     if (draft) setDraft(null);

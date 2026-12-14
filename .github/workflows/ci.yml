@@ -40,6 +40,8 @@ jobs:
         run: npm run test:arena-countdown
       - name: Tester l'isolation de la préparation des arènes
         run: npm run test:arena-preparation
+      - name: Tester l'isolation de la progression automatique
+        run: npm run test:game-progression
       - name: Tester le découpage des scènes PixiJS
         run: npm run test:pixi-workspace
       - name: Vérifier les interfaces de l’ordinateur Panem
