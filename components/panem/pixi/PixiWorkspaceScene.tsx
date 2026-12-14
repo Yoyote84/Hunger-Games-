@@ -7,6 +7,7 @@ import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_ENCYCLOPEDIA } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
 import { SPONSOR_GIFTS } from "@/lib/sponsorship";
+import { getItemProfile } from "@/lib/tributes/tribute-state";
 import {
   Background,
   CanvasButton,
@@ -27,7 +28,7 @@ import { MobileWorkspaceScene } from "./PixiMobileWorkspaceScene";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
   onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -45,6 +46,8 @@ export default function PixiWorkspaceScene({
   const [desktopMemorialPage, setDesktopMemorialPage] = useState(0);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [selectedSimulationTributeId, setSelectedSimulationTributeId] = useState<string | null>(null);
+  const [mentorTributePage, setMentorTributePage] = useState(0);
+  const [selectedMentorInventoryIndex, setSelectedMentorInventoryIndex] = useState(0);
 
   useEffect(() => {
     // @pixi/react peut rendre les enfants une fois avant la fin de app.init()
@@ -81,9 +84,36 @@ export default function PixiWorkspaceScene({
         return state ? [{ tribute, state }] : [];
       })
     : [];
+  const mentorTributePageCount = Math.max(1, Math.ceil(mentorTributeRecords.length / 4));
+  const safeMentorTributePage = mentorTributePage % mentorTributePageCount;
+  const visibleMentorTributeRecords = mentorTributeRecords.slice(safeMentorTributePage * 4, safeMentorTributePage * 4 + 4);
   const selectedMentorRecord = mentorTributeRecords.find((entry) => entry.tribute.id === selectedSimulationTributeId)
     ?? mentorTributeRecords[0]
     ?? null;
+  const mentorInventory = selectedMentorRecord?.state.inventory ?? [];
+  const safeMentorInventoryIndex = mentorInventory.length ? selectedMentorInventoryIndex % mentorInventory.length : 0;
+  const selectedMentorInventoryItem = mentorInventory[safeMentorInventoryIndex] ?? null;
+  const mentorInventoryProfile = selectedMentorInventoryItem
+    ? getItemProfile(selectedMentorInventoryItem.itemId, selectedMentorInventoryItem.label)
+    : null;
+  const mentorEquipment = selectedMentorRecord?.state.equipment;
+  const mentorItemIsEquipped = Boolean(selectedMentorInventoryItem && mentorEquipment && (
+    mentorEquipment.backpackItemId === selectedMentorInventoryItem.itemId ||
+    mentorEquipment.weaponItemId === selectedMentorInventoryItem.itemId ||
+    mentorEquipment.protectionItemId === selectedMentorInventoryItem.itemId ||
+    (mentorEquipment.toolItemIds ?? []).includes(selectedMentorInventoryItem.itemId)
+  ));
+  const mentorItemCanUse = Boolean(selectedMentorInventoryItem && (
+    ["eau", "nourriture", "medecine"].includes(selectedMentorInventoryItem.category) ||
+    selectedMentorInventoryItem.itemId === "sleep_syrup" ||
+    selectedMentorInventoryItem.itemId === "fog_ointment"
+  ));
+  const mentorItemCanEquip = Boolean(mentorInventoryProfile?.equipmentSlot);
+  const mentorItemActions = [
+    ...(mentorItemCanUse ? [{ action: "use" as const, label: "UTILISER" }] : []),
+    ...(mentorItemCanEquip ? [{ action: mentorItemIsEquipped ? "unequip" as const : "equip" as const, label: mentorItemIsEquipped ? "RETIRER" : "ÉQUIPER" }] : [])
+  ];
+  const mentorItemCanBeCommanded = canControlMentorInventory && simulation?.status === "running" && selectedMentorRecord?.state.alive === true;
   const currentTitle = labels[activeTab] ?? "L'Expiation";
   const districtInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
   const selectedBiome = BIOME_LIBRARY[arenaGuideIndex % BIOME_LIBRARY.length];
@@ -175,13 +205,21 @@ export default function PixiWorkspaceScene({
   const contentY = mobile ? 164 : 92;
   const contentWidth = mobile ? W - 36 : W - 210;
   const contentHeight = mobile ? H - 190 : H - 122;
+  const mentorPanelX = Math.max(255, contentWidth * 0.46);
+  const mentorPanelWidth = contentWidth - Math.max(273, contentWidth * 0.46 + 18);
+  const mentorItemHasNavigation = mentorInventory.length > 1;
+  const mentorItemNavigationWidth = mentorItemHasNavigation ? 34 : 0;
+  const mentorItemActionX = mentorPanelX + mentorItemNavigationWidth + (mentorItemHasNavigation ? 4 : 0);
+  const mentorItemActionWidth = mentorPanelWidth - mentorItemNavigationWidth * 2 - (mentorItemHasNavigation ? 8 : 0);
+  const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
+
 
   if (mobile) {
     return (
       <MobileWorkspaceScene
         {...{
           edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-          paused, canControlSimulation, onNavigate, onBack, onOpenProgram, onSwitchMode,
+          paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
           onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
           onEditTribute, onAdvance, onTogglePause, onResetCreative,
           onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -507,7 +545,7 @@ export default function PixiWorkspaceScene({
                         style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.burgundy, letterSpacing: 0.7 }}
                       />
                       <pixiContainer>
-                        {mentorTributeRecords.slice(0, 4).map((entry, index) => (
+                        {visibleMentorTributeRecords.map((entry, index) => (
                           <CanvasButton
                             key={entry.tribute.id}
                             x={18} y={202 + index * 48}
@@ -529,11 +567,22 @@ export default function PixiWorkspaceScene({
                             title="AUCUN DOSSIER DANS CE DISTRICT"
                             detail="Aucun tribut de votre district n'est présent dans cette édition." />
                         )}
+                        {mentorTributePageCount > 1 && (
+                          <>
+                            <CanvasButton x={18} y={398} width={Math.max(80, (contentWidth * 0.43 - 12) / 2)} height={26}
+                              label="‹ PRÉCÉDENT" compact variant="paper"
+                              onPress={() => setMentorTributePage((page) => page <= 0 ? mentorTributePageCount - 1 : page - 1)} />
+                            <CanvasButton x={24 + Math.max(80, (contentWidth * 0.43 - 12) / 2)} y={398}
+                              width={Math.max(80, (contentWidth * 0.43 - 12) / 2)} height={26}
+                              label="SUIVANT ›" compact variant="paper"
+                              onPress={() => setMentorTributePage((page) => (page + 1) % mentorTributePageCount)} />
+                          </>
+                        )}
                       </pixiContainer>
                       <Panel
-                        x={Math.max(255, contentWidth * 0.46)} y={202}
-                        width={contentWidth - Math.max(273, contentWidth * 0.46 + 18)}
-                        height={188}
+                        x={mentorPanelX} y={202}
+                        width={mentorPanelWidth}
+                        height={132}
                         title={selectedMentorRecord?.tribute.name ?? "FICHE DU TRIBUT"}
                         detail={selectedMentorRecord
                           ? "DISTRICT " + String(selectedMentorRecord.tribute.district).padStart(2, "0") + " · " + (selectedMentorRecord.state.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + selectedMentorRecord.state.condition.toUpperCase()
@@ -544,28 +593,59 @@ export default function PixiWorkspaceScene({
                           "BLESSURES · " + ((selectedMentorRecord.state.wounds ?? []).map((wound) => wound.kind + " (" + wound.severity + ")").join(" · ") || "Aucune blessure inscrite"),
                           "BESOINS · " + (selectedMentorRecord.state.needs
                             ? "FAIM " + selectedMentorRecord.state.needs.hunger + " · SOIF " + selectedMentorRecord.state.needs.thirst + " · FATIGUE " + selectedMentorRecord.state.needs.fatigue + " · SANTÉ " + selectedMentorRecord.state.needs.health
-                            : "Aucune donnée de besoin enregistrée"),
-                          "INVENTAIRE · " + ((selectedMentorRecord.state.inventory ?? []).slice(0, 3).map((item) => item.label + " ×" + item.quantity).join(" · ") || selectedMentorRecord.state.resources.slice(0, 3).join(" · ") || "Aucun objet enregistré")
+                            : "Aucune donnée de besoin enregistrée")
                         ] : ["Les informations de suivi apparaîtront ici lorsque des tributs seront inscrits dans votre district."]}
                       />
                       <Panel
-                        x={18} y={396} width={contentWidth - 36} height={40}
+                        x={mentorPanelX} y={340} width={mentorPanelWidth} height={48}
+                        title={selectedMentorInventoryItem
+                          ? "SAC · " + selectedMentorInventoryItem.label + " ×" + selectedMentorInventoryItem.quantity
+                          : "SAC · INVENTAIRE VIDE"}
+                        detail={selectedMentorInventoryItem
+                          ? selectedMentorInventoryItem.category.toUpperCase() + (mentorItemIsEquipped ? " · ÉQUIPÉ" : "") + " · OBJET " + (safeMentorInventoryIndex + 1) + "/" + mentorInventory.length
+                          : "Aucun objet actuellement transporté."}
+                      />
+                      {mentorItemHasNavigation && (
+                        <>
+                          <CanvasButton x={mentorPanelX} y={394} width={34} height={30} label="‹" compact variant="paper"
+                            onPress={() => setSelectedMentorInventoryIndex((index) => index <= 0 ? mentorInventory.length - 1 : index - 1)} />
+                          <CanvasButton x={mentorPanelX + mentorPanelWidth - 34} y={394} width={34} height={30} label="›" compact variant="paper"
+                            onPress={() => setSelectedMentorInventoryIndex((index) => (index + 1) % mentorInventory.length)} />
+                        </>
+                      )}
+                      {mentorItemCanBeCommanded && selectedMentorRecord && mentorItemActions.map((itemAction, index) => (
+                        <CanvasButton key={itemAction.action}
+                          x={mentorItemActionX + index * (mentorItemButtonWidth + 6)} y={394}
+                          width={mentorItemButtonWidth} height={30}
+                          label={itemAction.label} compact variant={itemAction.action === "use" ? "burgundy" : "olive"}
+                          onPress={() => onMentorInventoryAction(itemAction.action, selectedMentorRecord.tribute.id, selectedMentorInventoryItem!.itemId)}
+                        />
+                      ))}
+                      {selectedMentorInventoryItem && mentorItemActions.length === 0 && (
+                        <pixiText
+                          text={canControlMentorInventory ? "OBJET À CONSERVER · AUCUNE ACTION DIRECTE" : "COMMANDES RÉSERVÉES AU MENTOR"}
+                          x={mentorItemActionX + 4} y={403}
+                          style={{ fontFamily: "Courier New", fontSize: 8, fill: palette.mutedInk }}
+                        />
+                      )}
+                      <Panel
+                        x={18} y={435} width={contentWidth - 36} height={34}
                         title="DERNIÈRES TRANSMISSIONS"
                         detail={events.slice(0, 2).map((event) => "J" + event.day + " · " + event.title).join("   /   ") || "Aucun événement enregistré."}
                       />
                       {canControlSimulation && simulation.status === "running" ? (
                         <>
-                          <CanvasButton x={18} y={442} width={(contentWidth - 46) / 2} height={34}
+                          <CanvasButton x={18} y={477} width={(contentWidth - 46) / 2} height={34}
                             label="FAIT SUIVANT" compact onPress={onAdvance} variant="burgundy" />
-                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={442} width={(contentWidth - 46) / 2} height={34}
+                          <CanvasButton x={28 + (contentWidth - 46) / 2} y={477} width={(contentWidth - 46) / 2} height={34}
                             label={paused ? "REPRENDRE" : "PAUSE"} compact onPress={onTogglePause} variant="olive" />
                         </>
                       ) : activeTab === "creative-simulation" && simulation.status === "finished" ? (
-                        <CanvasButton x={18} y={442} width={contentWidth - 36} height={34}
+                        <CanvasButton x={18} y={477} width={contentWidth - 36} height={34}
                           label="EFFACER L'ÉDITION CRÉATIVE" compact onPress={onResetCreative} variant="burgundy" />
                       ) : (
                         <pixiText text="CONSULTATION · JOURNAL ET DOSSIERS CONSERVÉS"
-                          x={18} y={450} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.mutedInk }} />
+                          x={18} y={485} style={{ fontFamily: "Courier New", fontSize: 10, fill: palette.mutedInk }} />
                       )}
                     </>
                   )}

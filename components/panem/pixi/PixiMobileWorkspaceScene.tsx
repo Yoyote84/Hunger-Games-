@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getItemProfile } from "@/lib/tributes/tribute-state";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_ENCYCLOPEDIA } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
@@ -20,7 +21,7 @@ import {
 
 export function MobileWorkspaceScene({
   width, height, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, onNavigate, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
   onEditTribute, onAdvance, onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -43,9 +44,13 @@ export function MobileWorkspaceScene({
   const eliminated = (simulation?.roster.length ?? 0) - living;
   const lastEvent = simulation?.events[simulation.events.length - 1];
   const selectedTribute = game.tributes.find((tribute) => tribute.district === selectedDistrict);
-  const mobileMentorTribute = simulation?.participantTributes.find((tribute) =>
+  const [mobileMentorTributeIndex, setMobileMentorTributeIndex] = useState(0);
+  const mobileMentorTributes = simulation?.participantTributes.filter((tribute) =>
     mentorDistrict !== null && tribute.district === mentorDistrict
-  ) ?? null;
+  ) ?? [];
+  const mobileMentorTribute = mobileMentorTributes.length
+    ? mobileMentorTributes[mobileMentorTributeIndex % mobileMentorTributes.length]
+    : null;
   const mobileMentorState = mobileMentorTribute
     ? simulation?.roster.find((entry) => entry.tributeId === mobileMentorTribute.id) ?? null
     : null;
@@ -53,9 +58,93 @@ export function MobileWorkspaceScene({
   const [mobileDistrictSection, setMobileDistrictSection] = useState<DistrictGuideSectionId>("identity");
   const [mobileBiomeIndex, setMobileBiomeIndex] = useState(0);
   const [mobileSponsorIndex, setMobileSponsorIndex] = useState(0);
+  const [mobileMentorInventoryIndex, setMobileMentorInventoryIndex] = useState(0);
   const mobileDistrictInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
   const mobileBiome = BIOME_LIBRARY[mobileBiomeIndex % BIOME_LIBRARY.length];
   const mobileSponsorGift = SPONSOR_GIFTS[mobileSponsorIndex % SPONSOR_GIFTS.length];
+  const mobileMentorInventory = mobileMentorState?.inventory ?? [];
+  const safeMobileMentorInventoryIndex = mobileMentorInventory.length ? mobileMentorInventoryIndex % mobileMentorInventory.length : 0;
+  const selectedMobileMentorItem = mobileMentorInventory[safeMobileMentorInventoryIndex] ?? null;
+  const mobileMentorItemProfile = selectedMobileMentorItem
+    ? getItemProfile(selectedMobileMentorItem.itemId, selectedMobileMentorItem.label)
+    : null;
+  const mobileMentorEquipment = mobileMentorState?.equipment;
+  const mobileMentorItemIsEquipped = Boolean(selectedMobileMentorItem && mobileMentorEquipment && (
+    mobileMentorEquipment.backpackItemId === selectedMobileMentorItem.itemId ||
+    mobileMentorEquipment.weaponItemId === selectedMobileMentorItem.itemId ||
+    mobileMentorEquipment.protectionItemId === selectedMobileMentorItem.itemId ||
+    (mobileMentorEquipment.toolItemIds ?? []).includes(selectedMobileMentorItem.itemId)
+  ));
+  const mobileMentorItemCanUse = Boolean(selectedMobileMentorItem && (
+    ["eau", "nourriture", "medecine"].includes(selectedMobileMentorItem.category) ||
+    selectedMobileMentorItem.itemId === "sleep_syrup" ||
+    selectedMobileMentorItem.itemId === "fog_ointment"
+  ));
+  const mobileMentorItemCanEquip = Boolean(mobileMentorItemProfile?.equipmentSlot);
+  const mobileMentorItemActions = [
+    ...(mobileMentorItemCanUse ? [{ action: "use" as const, label: "UTILISER" }] : []),
+    ...(mobileMentorItemCanEquip ? [{ action: mobileMentorItemIsEquipped ? "unequip" as const : "equip" as const, label: mobileMentorItemIsEquipped ? "RETIRER" : "ÉQUIPER" }] : [])
+  ];
+  const mobileMentorCommandAllowed = Boolean(canControlMentorInventory && simulation?.status === "running" && mobileMentorState?.alive);
+  const mobileMentorItemHasNavigation = mobileMentorInventory.length > 1;
+  const mobileMentorItemNavWidth = mobileMentorItemHasNavigation ? 34 : 0;
+  const mobileMentorActionX = 10 + mobileMentorItemNavWidth + (mobileMentorItemHasNavigation ? 4 : 0);
+  const mobileMentorActionWidth = buttonWidth - mobileMentorItemNavWidth * 2 - (mobileMentorItemHasNavigation ? 8 : 0);
+  const mobileMentorButtonWidth = mobileMentorItemActions.length > 1
+    ? (mobileMentorActionWidth - 6) / 2
+    : mobileMentorActionWidth;
+  const mobileMentorItemPanelY = contentY + (compactViewport ? 85 : 188);
+  const mobileMentorActionY = contentY + (compactViewport ? 110 : 232);
+  const mobileMentorTributeNavY = contentY + (compactViewport ? 64 : 156);
+  const mobileSimulationControlY = contentY + (compactViewport ? 135 : 270);
+  useEffect(() => { setMobileMentorInventoryIndex(0); }, [mobileMentorTribute?.id]);
+  const mobileMentorInventoryControls = mobileMentorTribute && mobileMentorState ? (
+    <>
+      {mobileMentorTributes.length > 1 && (
+        <>
+          <CanvasButton x={10} y={mobileMentorTributeNavY} width={34} height={compactViewport ? 20 : 28}
+            label="‹" compact variant="paper"
+            onPress={() => setMobileMentorTributeIndex((index) => index <= 0 ? mobileMentorTributes.length - 1 : index - 1)} />
+          <Panel x={48} y={mobileMentorTributeNavY} width={buttonWidth - 96} height={compactViewport ? 20 : 28}
+            title={mobileMentorTribute.name + " · " + (mobileMentorTributeIndex % mobileMentorTributes.length + 1) + "/" + mobileMentorTributes.length} />
+          <CanvasButton x={buttonWidth - 24} y={mobileMentorTributeNavY} width={34} height={compactViewport ? 20 : 28}
+            label="›" compact variant="paper"
+            onPress={() => setMobileMentorTributeIndex((index) => (index + 1) % mobileMentorTributes.length)} />
+        </>
+      )}
+      <Panel x={10} y={mobileMentorItemPanelY} width={buttonWidth} height={compactViewport ? 22 : 40}
+        title={selectedMobileMentorItem
+          ? selectedMobileMentorItem.label + " ×" + selectedMobileMentorItem.quantity
+          : "INVENTAIRE VIDE"}
+        detail={compactViewport ? undefined : selectedMobileMentorItem
+          ? selectedMobileMentorItem.category.toUpperCase() + (mobileMentorItemIsEquipped ? " · ÉQUIPÉ" : "") + " · OBJET " + (safeMobileMentorInventoryIndex + 1) + "/" + mobileMentorInventory.length
+          : "Aucun objet actuellement transporté."} />
+      {mobileMentorItemHasNavigation && (
+        <>
+          <CanvasButton x={10} y={mobileMentorActionY} width={34} height={compactViewport ? 22 : 30} label="‹"
+            compact variant="paper"
+            onPress={() => setMobileMentorInventoryIndex((index) => index <= 0 ? mobileMentorInventory.length - 1 : index - 1)} />
+          <CanvasButton x={buttonWidth - 24} y={mobileMentorActionY} width={34} height={compactViewport ? 22 : 30} label="›"
+            compact variant="paper"
+            onPress={() => setMobileMentorInventoryIndex((index) => (index + 1) % mobileMentorInventory.length)} />
+        </>
+      )}
+      {mobileMentorCommandAllowed && selectedMobileMentorItem && mobileMentorItemActions.map((itemAction, index) => (
+        <CanvasButton key={itemAction.action}
+          x={mobileMentorActionX + index * (mobileMentorButtonWidth + 6)} y={mobileMentorActionY}
+          width={mobileMentorButtonWidth} height={compactViewport ? 22 : 30}
+          label={itemAction.label} compact variant={itemAction.action === "use" ? "burgundy" : "olive"}
+          onPress={() => onMentorInventoryAction(itemAction.action, mobileMentorTribute.id, selectedMobileMentorItem.itemId)}
+        />
+      ))}
+      {selectedMobileMentorItem && mobileMentorItemActions.length === 0 && (
+        <pixiText text={canControlMentorInventory ? "OBJET À CONSERVER" : "COMMANDES RÉSERVÉES AU MENTOR"}
+          x={mobileMentorActionX + 4} y={mobileMentorActionY + 5}
+          style={{ fontFamily: "Courier New", fontSize: compactViewport ? 7 : 9, fill: palette.mutedInk }} />
+      )}
+    </>
+  ) : null;
+
   const mobileDistrictRecords = game.tributes.concat(game.unassignedTributes);
   const [mobileDistrictRecordIndex, setMobileDistrictRecordIndex] = useState(0);
   const [mobileCreativeRecordIndex, setMobileCreativeRecordIndex] = useState(0);
@@ -265,13 +354,15 @@ export function MobileWorkspaceScene({
                     detail={mobileMentorTribute && mobileMentorState
                       ? "DIST. " + String(mentorDistrict).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S) · " + ((mobileMentorState.inventory ?? []).length) + " OBJET(S)"
                       : "Aucun dossier de mentorat n'est disponible."} />
+                  {mobileMentorInventoryControls}
                 </>
               )}
+              {compactViewport && mobileMentorInventoryControls}
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
+                  <CanvasButton x={10} y={mobileSimulationControlY} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={mobileSimulationControlY} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
@@ -346,18 +437,20 @@ export function MobileWorkspaceScene({
                     detail={mobileMentorTribute && mobileMentorState
                       ? "DIST. " + String(mobileMentorTribute.district).padStart(2, "0") + " · " + (mobileMentorState.alive ? "EN VIE" : "ÉLIMINÉ") + " · " + mobileMentorState.condition.toUpperCase() + " · " + ((mobileMentorState.wounds ?? []).length) + " BLESSURE(S)"
                       : "Le dossier du mentor apparaîtra ici."} />
+                  {mobileMentorInventoryControls}
                 </>
               )}
+              {compactViewport && mobileMentorInventoryControls}
               {canControlSimulation && simulation.status === "running" && (
                 <>
-                  <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
+                  <CanvasButton x={10} y={mobileSimulationControlY} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label="FAIT SUIVANT" compact variant="burgundy" onPress={onAdvance} />
-                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={contentY + (compactViewport ? 76 : 158)} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
+                  <CanvasButton x={18 + (buttonWidth - 8) / 2} y={mobileSimulationControlY} width={(buttonWidth - 8) / 2} height={compactViewport ? 22 : 42}
                     label={paused ? "REPRENDRE" : "PAUSE"} compact variant="olive" onPress={onTogglePause} />
                 </>
               )}
               {simulation.status === "finished" && (
-                <CanvasButton x={10} y={contentY + (compactViewport ? 76 : 158)} width={buttonWidth} height={compactViewport ? 22 : 42}
+                <CanvasButton x={10} y={mobileSimulationControlY} width={buttonWidth} height={compactViewport ? 22 : 42}
                   label="EFFACER L'ÉDITION" compact variant="burgundy" onPress={onResetCreative} />
               )}
             </>

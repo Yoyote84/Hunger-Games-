@@ -118,3 +118,37 @@ export function equipMentorInventoryItem(
     roster: state.roster.map((entry) => entry.tributeId === tribute.id ? { ...simulated, equipment } : entry)
   };
 }
+
+export function unequipMentorInventoryItem(
+  state: SimulationState,
+  tribute: Tribute,
+  itemId: string,
+  mentorDistrict: number,
+  allTributes: readonly Tribute[],
+  now = new Date()
+): SimulationState {
+  const simulated = assertMentorAuthority(state, tribute, mentorDistrict, allTributes);
+  const current = simulated.equipment;
+  const isEquipped = Boolean(
+    current &&
+    (current.backpackItemId === itemId ||
+      current.weaponItemId === itemId ||
+      current.protectionItemId === itemId ||
+      (current.toolItemIds ?? []).includes(itemId))
+  );
+  if (!isEquipped) throw new Error("Cet objet n'est pas actuellement équipé.");
+
+  const equipment: EquipmentLoadout = {
+    backpackItemId: current?.backpackItemId === itemId ? null : current?.backpackItemId ?? null,
+    weaponItemId: current?.weaponItemId === itemId ? null : current?.weaponItemId ?? null,
+    protectionItemId: current?.protectionItemId === itemId ? null : current?.protectionItemId ?? null,
+    toolItemIds: (current?.toolItemIds ?? []).filter((equippedId) => equippedId !== itemId)
+  };
+
+  return {
+    ...state,
+    updatedAt: now.toISOString(),
+    sequence: state.sequence + 1,
+    roster: state.roster.map((entry) => entry.tributeId === tribute.id ? { ...simulated, equipment } : entry)
+  };
+}

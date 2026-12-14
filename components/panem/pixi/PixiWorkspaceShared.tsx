@@ -22,6 +22,8 @@ export type Props = {
   notice: string;
   paused: boolean;
   canControlSimulation: boolean;
+  canControlMentorInventory: boolean;
+  onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   multiplayerContent?: React.ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
   onBack: () => void;

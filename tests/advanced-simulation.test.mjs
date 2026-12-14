@@ -5,7 +5,7 @@ import { NARRATIVE_SCENE_LIBRARY, getContextualNarrativeVariants } from "../lib/
 import { mulberry32 } from "../lib/random.ts";
 import { addInventoryItem, advanceTributeNeeds, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds } from "../lib/tribute-state.ts";
 import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
-import { useMentorInventoryItem, equipMentorInventoryItem } from "../lib/mentor-commands.ts";
+import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "../lib/mentor-commands.ts";
 import { archiveCompletedEdition, buildEditionChronicle } from "../lib/edition-archive.ts";
 import { createInitialGame, parseGame } from "../lib/model.ts";
 
@@ -132,6 +132,22 @@ test("un mentor peut équiper un objet présent dans l'inventaire sans le suppri
   const equipped = equipMentorInventoryItem(simulation, tributes[0], "backpack", 1, tributes);
   assert.equal(equipped.roster[0].equipment.backpackItemId, "backpack");
   assert.equal(equipped.roster[0].inventory[0].quantity, 1);
+});
+
+test("un mentor peut retirer un équipement sans perdre l'objet de l'inventaire", () => {
+  const tributes = makeTributes();
+  let simulation = startSimulation(tributes, new Date("2026-12-11T12:00:00.000Z"), undefined, true, {
+    origin: "solo", mentorDistrict: 1, seed: 46
+  });
+  const first = simulation.roster[0];
+  const bag = addInventoryItem(first, "backpack", "Sac à dos", 1, "custom", 1);
+  simulation = { ...simulation, roster: simulation.roster.map((entry) => entry.tributeId === first.tributeId ? bag : entry) };
+  const equipped = equipMentorInventoryItem(simulation, tributes[0], "backpack", 1, tributes);
+  const removed = unequipMentorInventoryItem(equipped, tributes[0], "backpack", 1, tributes);
+  assert.equal(removed.roster[0].equipment.backpackItemId, null);
+  assert.equal(removed.roster[0].inventory[0].itemId, "backpack");
+  assert.equal(removed.roster[0].inventory[0].quantity, 1);
+  assert.throws(() => unequipMentorInventoryItem(removed, tributes[0], "backpack", 1, tributes), /pas actuellement équipé/i);
 });
 
 test("les événements personnalisés sont importables, validés et conditionnels", () => {
