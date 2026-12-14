@@ -243,7 +243,7 @@ export default function PanemArenaControlRoom({
         </>
       )}
 
-      <PanemOsPanel      <PanemOsPanel
+      <PanemOsPanel
         x={margin}
         y={rosterTop}
         width={leftWidth}
