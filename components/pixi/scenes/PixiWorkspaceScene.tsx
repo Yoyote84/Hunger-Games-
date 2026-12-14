@@ -249,20 +249,20 @@ export default function PixiWorkspaceScene({
       <layoutContainer layout={{ width: W, height: H, flexDirection: "column" }}>
         <Background width={W} height={H} />
         <pixiText
-          text={activeTab === "home" ? "PANEM PERSONAL COMPUTER" : "PANEM PERSONAL COMPUTER  /  L'EXPIATION"}
+          text={"PANEM OS  /  STATION CENTRALE DES JEUX"}
           x={18}
           y={11}
           style={{ fontFamily: "Courier New", fontSize: 17, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 2 }}
         />
         <pixiText
-          text={activeTab === "home" ? "BUREAU PERSONNEL · SYSTÈME LOCAL" : "APPLICATION · LES JEUX DE PANEM"}
+          text={"SYSTÈME NATIF · " + (labels[activeTab] ?? "CENTRE DE COMMANDEMENT").toUpperCase()}
           x={18}
           y={36}
           style={{ fontFamily: "Courier New", fontSize: 12, fill: 0xc9bea3, letterSpacing: 1 }}
         />
         <CanvasButton
           x={W - 145} y={10} width={126} height={40}
-          label="BUREAU PERSONNEL" compact variant="paper"
+          label="CENTRE PANEM" compact variant="paper"
           onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }}
         />
 
@@ -288,7 +288,7 @@ export default function PixiWorkspaceScene({
             />
             <CanvasButton
               x={42} y={198} width={158} height={72}
-              label="L'EXPIATION" detail="Jeux et mentorat"
+              label="CENTRE DE COMMANDEMENT" detail="Modules natifs des Jeux"
               variant="burgundy" onPress={onOpenProgram}
             />
             <CanvasButton
@@ -358,7 +358,7 @@ export default function PixiWorkspaceScene({
               <>
                 <pixiContainer x={18} y={82}>
                   <pixiGraphics draw={drawSidebar} />
-                  <pixiText text="APPLICATION" x={14} y={12} style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.brassLight }} />
+                  <pixiText text="MODULES PANEM OS" x={14} y={12} style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.brassLight }} />
                   {navButtons.map((item, index) => (
                     <CanvasButton
                       key={item.tab}
@@ -370,10 +370,10 @@ export default function PixiWorkspaceScene({
                     />
                   ))}
                   <CanvasButton x={8} y={H - 190} width={144} height={24}
-                    label="AUTRES RUBRIQUES" compact variant="paper"
+                    label="TOUS LES MODULES" compact variant="paper"
                     onPress={() => setDesktopMenuOpen(true)} />
                   <CanvasButton x={8} y={H - 164} width={144} height={42}
-                    label="BUREAU PERSONNEL" compact variant="paper"
+                    label="CENTRE PANEM" compact variant="paper"
                     onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }} />
                 </pixiContainer>
               </>
@@ -891,30 +891,30 @@ export default function PixiWorkspaceScene({
                     g.rect(0, 0, contentWidth, 8).fill({ color: palette.burgundy });
                     g.rect(0, 8, contentWidth, 2).fill({ color: palette.brass });
                   }} />
-                  <pixiText text="MENU DU PANEM PC" x={18} y={20}
+                  <pixiText text="RÉPERTOIRE PANEM OS" x={18} y={20}
                     style={{ fontFamily: "Georgia", fontSize: 29, fontWeight: "bold", fill: palette.ink }} />
-                  <pixiText text="ORDINATEUR PERSONNEL · APPLICATIONS ET DOSSIERS"
+                  <pixiText text="SYSTÈME CENTRAL · MODULES ET DOSSIERS"
                     x={18} y={58} style={{ fontFamily: "Courier New", fontSize: 12, fill: palette.mutedInk }} />
                   {desktopMenuItems.map((item, index) => {
                     const column = index % 3;
                     const row = Math.floor(index / 3);
                     const cellWidth = (contentWidth - 52) / 3;
                     const conciseLabels: Record<WorkspaceTab, string> = {
-                      home: "BUREAU",
-                      dashboard: "JEUX",
+                      home: "CENTRE PANEM",
+                      dashboard: "ÉDITIONS",
                       rules: "RÈGLEMENT",
                       tributes: "DISTRICTS",
-                      districts: "DOSSIERS",
+                      districts: "TRIBUTS",
                       creative: "ATELIER",
                       "creative-records": "REGISTRE CRÉA",
-                      simulation: "ARÈNE",
+                      simulation: "DIRECT",
                       multiplayer: "RÉSEAU",
                       foundation: "ARCHIVES",
-                      memorial: "COMMÉMORATION",
+                      memorial: "MÉMORIAL",
                       "district-guide": "GUIDE DISTRICTS",
                       "arena-guide": "ATLAS ARÈNES",
                       "sponsors-guide": "SPONSORS",
-                      settings: "RÉGLAGES",
+                      settings: "SYSTÈME",
                       "creative-arena": "PRÉPARATION",
                       "creative-simulation": "DIRECT CRÉATIF"
                     };
