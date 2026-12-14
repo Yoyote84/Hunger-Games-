@@ -253,18 +253,44 @@ export function getTraitStatBonus(tribute: Tribute, stat: StatKey): number {
     total + (TRAIT_STAT_BONUSES[normalized(trait)]?.[stat] ?? 0), 0)));
 }
 
+function getWoundSeverityWeight(wound: TributeWound): number {
+  return wound.severity === "grave" ? 2 : wound.severity === "moderee" ? 1 : 0.5;
+}
+
 export function getEffectiveStat(tribute: Tribute, simulated: SimulatedTribute, stat: StatKey): number {
   const needs = simulated.needs ?? DEFAULT_TRIBUTE_NEEDS;
   const metrics = getInventoryMetrics(tribute, simulated);
   const wounds = simulated.wounds ?? [];
+  const totalPain = wounds.reduce((total, wound) => total + Math.max(0, Math.min(100, wound.pain ?? 0)), 0);
+  const legLoad = wounds.filter((wound) => wound.location === "jambe")
+    .reduce((total, wound) => total + getWoundSeverityWeight(wound), 0);
+  const armLoad = wounds.filter((wound) => ["bras", "epaule", "main"].includes(wound.location))
+    .reduce((total, wound) => total + getWoundSeverityWeight(wound), 0);
+  const torsoLoad = wounds.filter((wound) => wound.location === "torse")
+    .reduce((total, wound) => total + getWoundSeverityWeight(wound), 0);
   let value = (tribute.stats[stat] ?? 5) + getTraitStatBonus(tribute, stat);
-  if (stat === "survie") value -= Math.floor(Math.max(0, needs.hunger - 60) / 25) + Math.floor(Math.max(0, needs.thirst - 50) / 20);
-  if (stat === "force") value -= Math.floor(Math.max(0, needs.fatigue - 55) / 25);
-  if (stat === "agilite") value -= Math.floor(Math.max(0, metrics.loadRatio - 0.75) * 4) + Math.min(2, wounds.filter((wound) => wound.location === "jambe").length);
-  if (stat === "discretion") value -= Math.floor(Math.max(0, metrics.loadRatio - 0.65) * 3);
-  if (stat === "intelligence") value -= needs.fatigue >= 90 ? 2 : needs.fatigue >= 75 ? 1 : 0;
+  if (stat === "survie") {
+    value -= Math.floor(Math.max(0, needs.hunger - 60) / 25) + Math.floor(Math.max(0, needs.thirst - 50) / 20);
+    value -= Math.min(2, torsoLoad * 0.75);
+  }
+  if (stat === "force") {
+    value -= Math.floor(Math.max(0, needs.fatigue - 55) / 25);
+    value -= Math.min(2, armLoad * 0.65);
+  }
+  if (stat === "agilite") {
+    value -= Math.floor(Math.max(0, metrics.loadRatio - 0.75) * 4);
+    value -= Math.min(2.5, legLoad * 1.1 + armLoad * 0.2);
+  }
+  if (stat === "discretion") {
+    value -= Math.floor(Math.max(0, metrics.loadRatio - 0.65) * 3);
+    value -= Math.min(2, Math.floor(totalPain / 90));
+  }
+  if (stat === "intelligence") {
+    value -= needs.fatigue >= 90 ? 2 : needs.fatigue >= 75 ? 1 : 0;
+    value -= Math.min(2, Math.floor(totalPain / 70));
+  }
   if (wounds.length && (stat === "force" || stat === "agilite")) {
-    value -= Math.min(3, wounds.reduce((total, wound) => total + (wound.severity === "grave" ? 2 : wound.severity === "moderee" ? 1 : 0.5), 0));
+    value -= Math.min(3, wounds.reduce((total, wound) => total + getWoundSeverityWeight(wound), 0));
   }
   return Math.min(10, Math.max(0, value));
 }
@@ -326,22 +352,32 @@ export function advanceTributeNeeds(
   const atNight = phase === "nuit";
   const hungerRate = traits.has("patient") ? 1.7 : 2.2;
   const thirstRate = hot ? 4.2 : cold ? 1.8 : 2.8;
+  const wounds = [...(simulated.wounds ?? [])];
+  const painBurden = Math.min(2, wounds.reduce((total, wound) =>
+    total + Math.max(0, Math.min(100, wound.pain ?? 0)) / 100, 0));
   needs.hunger = clampNeed(needs.hunger + hungerRate);
   needs.thirst = clampNeed(needs.thirst + thirstRate);
-  needs.fatigue = clampNeed(needs.fatigue + (atNight ? -5 : 3.2) + (metrics.loadRatio > 1 ? 2.4 : 0));
+  needs.fatigue = clampNeed(needs.fatigue + (atNight ? -5 : 3.2) +
+    (metrics.loadRatio > 1 ? 2.4 : 0) + painBurden * 0.6);
   needs.exposure = clampNeed(needs.exposure + (hot ? 3.2 : cold ? 3.8 : weather.intensity === "forte" ? 1.4 : -1.2));
-  needs.morale = clampNeed(needs.morale - (needs.hunger > 75 || needs.thirst > 75 ? 1.3 : 0.35));
+  needs.morale = clampNeed(needs.morale -
+    (needs.hunger > 75 || needs.thirst > 75 ? 1.3 : 0.35) - painBurden * 0.6);
 
   if (needs.hunger > 78) needs.health -= 1.2;
   if (needs.thirst > 68) needs.health -= 2.1;
   if (needs.exposure > 82) needs.health -= 1.1;
   if (needs.fatigue > 96) needs.health -= 0.8;
 
-  let wounds = [...(simulated.wounds ?? [])];
   if (atNight && needs.hunger < 65 && needs.thirst < 65 && needs.health > 30) {
     needs.health = Math.min(100, needs.health + 1);
-    wounds = wounds.map((wound) => ({ ...wound, recovery: Math.min(100, wound.recovery + (traits.has("endurant") ? 8 : 5)) }))
-      .filter((wound) => wound.recovery < 100);
+    const recoveryGain = traits.has("endurant") ? 8 : 5;
+    const painRelief = Math.max(1, Math.round(recoveryGain * 1.25));
+    const recoveringWounds = wounds.map((wound) => ({
+      ...wound,
+      recovery: Math.min(100, wound.recovery + recoveryGain),
+      pain: Math.max(0, (wound.pain ?? 0) - painRelief)
+    }));
+    wounds.splice(0, wounds.length, ...recoveringWounds.filter((wound) => wound.recovery < 100));
   }
   if (traits.has("calme")) needs.morale = clampNeed(needs.morale + 0.7);
   needs.health = clampNeed(needs.health);
