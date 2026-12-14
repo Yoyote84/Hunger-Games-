@@ -61,7 +61,7 @@ const PixiWorkspaceCanvas = dynamic(() => import("../pixi/PixiWorkspaceCanvas"),
 export default function PanemPixiWorkspace({ overlay, ...props }: Props) {
   return (
     <section
-      aria-label="Interface de L'Expiation"
+      aria-label="Interface native de PANEM OS"
       data-interface-engine="pixijs"
       data-interface-edition={props.edition}
       style={{
