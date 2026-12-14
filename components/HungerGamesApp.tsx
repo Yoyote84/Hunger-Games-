@@ -8,6 +8,7 @@ import usePanemAudio from "@/components/audio/usePanemAudio";
 import useGamePersistence from "@/components/persistence/useGamePersistence";
 import usePanemNavigation, { type PanemTab } from "@/components/navigation/usePanemNavigation";
 import useTributeEditor from "@/components/tributes/useTributeEditor";
+import usePanemComputer from "@/components/panem/usePanemComputer";
 import { readRetiredPersonalTributeIds, RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY } from "@/lib/persistence/personal-tribute-storage";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
@@ -18,7 +19,6 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { chooseIntroVideo, choosePcIntroVideo, choosePcLockVideo } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
@@ -54,7 +54,7 @@ import type { MentorStrategyRequest, MultiplayerSession, SponsorDistrictWallet, 
 import type { MentorStrategyId } from "@/lib/model";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import type { SponsorPresentationState } from "@/lib/model";
-import { getHungerGamesProgramDestination, isLiveSoloSimulation, shouldReturnToHomeAfterPowerOff, shouldRunComputerStartupIntro } from "@/lib/computer-power";
+import { getHungerGamesProgramDestination, isLiveSoloSimulation } from "@/lib/computer-power";
 
 type ArenaCountdownLaunchTarget =
   | { kind: "solo"; generatedTributes: 23 | 47 }
@@ -184,24 +184,15 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const [sponsorGuideGiftId, setSponsorGuideGiftId] = useState("water_bottle");
   const [sponsorGiftPageOpen, setSponsorGiftPageOpen] = useState(false);
   const [biomeAtlasOpen, setBiomeAtlasOpen] = useState(false);
-  const [computerPoweredOn, setComputerPoweredOn] = useState(false);
-  const computerPoweredOnRef = useRef(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [search, setSearch] = useState("");
   const [districtFilter, setDistrictFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [introEnabled, setIntroEnabled] = useState(true);
   const appearanceStyle = { "--user-accent": "#b9a16f" } as CSSProperties;
-  const [introVisible, setIntroVisible] = useState(false);
-  const [introLeaving, setIntroLeaving] = useState(false);
-  const [introPhase, setIntroPhase] = useState<"blackout" | "broadcast" | "boot" | "title">("blackout");
-  const [introPlaybackStarted, setIntroPlaybackStarted] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const [creativeAutoPaused, setCreativeAutoPaused] = useState(false);
   const [gameMonitorView, setGameMonitorView] = useState<"tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive" | null>(null);
-  const [introVideoUnavailable, setIntroVideoUnavailable] = useState(false);
-  const [introVideoSrc, setIntroVideoSrc] = useState<string | null>(null);
-  const [pcLockVideoSrc, setPcLockVideoSrc] = useState<string | null>(null);
   const [sponsorPackageSlots, setSponsorPackageSlots] = useState<Array<string | null>>(() => Array.from({ length: SPONSOR_HARDWARE_SLOT_COUNT }, () => null));
   const [activeSponsorSlot, setActiveSponsorSlot] = useState(0);
   const [selectedSponsorRecipientId, setSelectedSponsorRecipientId] = useState("");
@@ -259,16 +250,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   });
   const gameRef = useRef(game);
   const {
-    gameSoundEnabled,
-    gameVolume,
-    cannonAudioRef,
-    toggleGameSound,
-    changeGameVolume,
-    unlockGameAudioFromGesture,
-    playCannonSound,
-    playParachuteSound
-  } = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
-  const {
     ready,
     appearanceReady,
     soloTributesForMultiplayer,
@@ -285,6 +266,44 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     setIntroEnabled,
     onNotice: setNotice
   });
+  const {
+    computerPoweredOn,
+    computerPoweredOnRef,
+    introVisible,
+    introLeaving,
+    introPhase,
+    introPlaybackStarted,
+    introVideoUnavailable,
+    introVideoSrc,
+    pcLockVideoSrc,
+    introVideo,
+    setIntroPlaybackStarted,
+    setIntroVideoSrc,
+    setIntroVideoUnavailable,
+    startChannelChange,
+    closeIntro,
+    skipIntro,
+    toggleComputerPower: togglePanemComputerPower
+  } = usePanemComputer({
+    edition,
+    appearanceReady,
+    introEnabled,
+    gameRef,
+    onReturnHome: () => {
+      resetNavigationToHome();
+      setArenaPreflightOpen(false);
+    }
+  });
+  const {
+    gameSoundEnabled,
+    gameVolume,
+    cannonAudioRef,
+    toggleGameSound,
+    changeGameVolume,
+    unlockGameAudioFromGesture,
+    playCannonSound,
+    playParachuteSound
+  } = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
   const sponsorQueue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => { gameRef.current = game; }, [game]);
 
@@ -300,30 +319,12 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
-  const introVideo = useRef<HTMLVideoElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
 
 
 
 
-  useEffect(() => {
-    setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
-  }, []);
-
-  useEffect(() => {
-    if (!appearanceReady || !computerPoweredOn || !introEnabled || !introVisible) return;
-
-    if (introPhase === "blackout") {
-      const timeout = window.setTimeout(() => setIntroPhase("broadcast"), 3000);
-      return () => window.clearTimeout(timeout);
-    }
-
-    if (introPhase === "boot") {
-      const timeout = window.setTimeout(() => setIntroPhase("title"), 5200);
-      return () => window.clearTimeout(timeout);
-    }
-  }, [appearanceReady, computerPoweredOn, introEnabled, introVisible, introPhase]);
 
   useEffect(() => {
     if (!ready) return;
@@ -657,81 +658,13 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     reader.readAsText(file);
   }
 
-  function resetComputerViewport() {
-    const viewport = document.querySelector<HTMLElement>(".panem-terminal-station .panem-computer-viewport");
-    if (!viewport) return;
-    viewport.scrollTop = 0;
-    viewport.scrollLeft = 0;
-  }
-
-  function powerOnComputer() {
-    if (computerPoweredOnRef.current) return;
-    resetComputerViewport();
-    computerPoweredOnRef.current = true;
-    setComputerPoweredOn(true);
-    if (gameSoundEnabled && gameVolume > 0) {
-      // The physical power switch is also a trusted user gesture. Unlock
-      // output here so the startup MP4 soundtrack can play on mobile browsers.
-      unlockGameAudioFromGesture(true);
-    }
-    setIntroLeaving(false);
-    setPcLockVideoSrc(choosePcLockVideo());
-    if (!shouldRunComputerStartupIntro(gameRef.current.simulation, introEnabled)) {
-      setIntroVisible(false);
-      return;
-    }
-    setIntroVideoSrc(edition === "pc" ? choosePcIntroVideo() : chooseIntroVideo());
-    setIntroVideoUnavailable(false);
-    setIntroPlaybackStarted(false);
-    setIntroPhase("blackout");
-    setIntroVisible(true);
-  }
-
-  function powerOffComputer() {
-    if (!computerPoweredOnRef.current) return;
-    computerPoweredOnRef.current = false;
-    setComputerPoweredOn(false);
-    if (shouldReturnToHomeAfterPowerOff(gameRef.current.simulation)) {
-      resetNavigationToHome();
-      setArenaPreflightOpen(false);
-    }
-    introVideo.current?.pause();
-    const audio = cannonAudioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
-    setIntroVisible(false);
-    setIntroLeaving(false);
-    setIntroPhase("blackout");
-    setIntroPlaybackStarted(false);
-    setIntroVideoUnavailable(false);
-  }
-
   function toggleComputerPower() {
-    if (computerPoweredOnRef.current) powerOffComputer();
-    else powerOnComputer();
-  }
-
-  function startChannelChange() {
-    if (introPhase !== "broadcast") return;
-    introVideo.current?.pause();
-    setIntroPhase("boot");
-  }
-
-  function closeIntro() {
-    if (introLeaving) return;
-    resetComputerViewport();
-    if (introVideo.current) introVideo.current.pause();
-    setIntroLeaving(true);
-    window.setTimeout(() => {
-      setIntroVisible(false);
-      setIntroLeaving(false);
-    }, 480);
-  }
-
-  function skipIntro() {
-    startChannelChange();
+    togglePanemComputerPower({
+      gameSoundEnabled,
+      gameVolume,
+      unlockGameAudioFromGesture,
+      cannonAudioRef
+    });
   }
 
 
