@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été vérifié sur le commit `7bfa41027a035b763ceffdeacd5c755f50bd7905` et énumère individuellement les **250 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire a été vérifié sur le commit `48507cd3a09b3124d5b6690b057a16920d17a6d9` et énumère individuellement les **251 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
@@ -61,6 +61,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/PanemDistrictAdministration.tsx` | Écran d’administration des douze districts et création des dossiers de tributs. |
 | `components/panem/os/PanemTributeRegistry.tsx` | Registre paginé des tributs avec ouverture de leurs dossiers existants. |
 | `components/panem/os/PanemMentorDesk.tsx` | Poste natif du mentor : transmissions associées à son district, inventaire et commandes limitées par rôle. |
+| `components/panem/os/PanemArenaControlRoom.tsx` | Régie native du direct : progression, météo, événements publics et commandes réservées aux rôles autorisés. |
 | `components/panem/os/PanemArenaAtlas.tsx` | Atlas natif des biomes, conditions, ressources et dangers des arènes. |
 | `components/panem/os/PanemSponsorOffice.tsx` | Bureau natif des sponsors : fonds du district, catalogue tarifé et historique des livraisons. |
 | `components/panem/os/PanemArchiveOffice.tsx` | Archives nationales des éditions clôturées, vainqueurs, arènes et chronologies. |
