@@ -68,6 +68,7 @@ export function OsGameWorkspace({ bridge }: OsGameWorkspaceProps) {
       {mounted ? (
         <PanemPixiWorkspace
           edition="pc"
+          overlay={bridge.overlay}
           activeTab={(bridge.activeTab || "home") as any}
           game={bridge.game}
           gameMode={bridge.gameMode}
