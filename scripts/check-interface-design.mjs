@@ -159,7 +159,7 @@ includes(canvas, [
 ], "Navigation PC/Android, bureau personnel et suivi des tributs");
 
 includes(page, [
-  'import usePanemNavigation from "@/components/navigation/usePanemNavigation";',
+  'import usePanemNavigation, { type PanemTab } from "@/components/navigation/usePanemNavigation";',
   "usePanemNavigation({",
   "resetNavigationToHome()",
   'import useGamePersistence from "@/components/persistence/useGamePersistence";',

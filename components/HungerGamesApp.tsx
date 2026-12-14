@@ -6,7 +6,7 @@ import IntroOverlay from "@/components/intro/IntroOverlay";
 import useGamepadNavigation from "@/components/input/useGamepadNavigation";
 import usePanemAudio from "@/components/audio/usePanemAudio";
 import useGamePersistence from "@/components/persistence/useGamePersistence";
-import usePanemNavigation from "@/components/navigation/usePanemNavigation";
+import usePanemNavigation, { type PanemTab } from "@/components/navigation/usePanemNavigation";
 import { readRetiredPersonalTributeIds, RETIRED_PERSONAL_TRIBUTES_STORAGE_KEY } from "@/lib/persistence/personal-tribute-storage";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
@@ -351,7 +351,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
 
 
-  function switchGameMode(nextMode: GameMode, destination?: Tab) {
+  function switchGameMode(nextMode: GameMode, destination?: PanemTab) {
     if (nextMode === "solo") {
       const mustRestoreSolo = gameMode !== "solo" || Boolean(multiplayerSession);
       if (mustRestoreSolo) {
