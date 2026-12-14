@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePanemOsContext } from "./OsContext";
-import { APP_REGISTRY, registerOsApps } from "./OsEngine";
+import { APP_REGISTRY } from "./OsEngine";
 import type { OsWindow, OsColorPalette, OsTheme } from "./types";
 import { OS_PALETTES, toCss } from "./types";
 import { OsIcon } from "./OsIcon";
@@ -13,7 +13,7 @@ import { OsWallpaper } from "./OsWallpaper";
 import { OsNotificationList } from "./OsNotificationList";
 
 // Enregistre les applications Panem OS (effet de bord : remplit APP_REGISTRY)
-import "./apps/registry";
+import { registerOsApps } from "./apps/registry";
 
 interface OsDesktopProps {
   bridge?: any;
