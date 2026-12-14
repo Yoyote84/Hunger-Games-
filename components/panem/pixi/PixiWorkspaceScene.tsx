@@ -46,6 +46,7 @@ export default function PixiWorkspaceScene({
   const [desktopMemorialPage, setDesktopMemorialPage] = useState(0);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [selectedSimulationTributeId, setSelectedSimulationTributeId] = useState<string | null>(null);
+  const [mentorTributePage, setMentorTributePage] = useState(0);
   const [selectedMentorInventoryIndex, setSelectedMentorInventoryIndex] = useState(0);
 
   useEffect(() => {
@@ -83,6 +84,9 @@ export default function PixiWorkspaceScene({
         return state ? [{ tribute, state }] : [];
       })
     : [];
+  const mentorTributePageCount = Math.max(1, Math.ceil(mentorTributeRecords.length / 4));
+  const safeMentorTributePage = mentorTributePage % mentorTributePageCount;
+  const visibleMentorTributeRecords = mentorTributeRecords.slice(safeMentorTributePage * 4, safeMentorTributePage * 4 + 4);
   const selectedMentorRecord = mentorTributeRecords.find((entry) => entry.tribute.id === selectedSimulationTributeId)
     ?? mentorTributeRecords[0]
     ?? null;
@@ -541,7 +545,7 @@ export default function PixiWorkspaceScene({
                         style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.burgundy, letterSpacing: 0.7 }}
                       />
                       <pixiContainer>
-                        {mentorTributeRecords.slice(0, 4).map((entry, index) => (
+                        {visibleMentorTributeRecords.map((entry, index) => (
                           <CanvasButton
                             key={entry.tribute.id}
                             x={18} y={202 + index * 48}
