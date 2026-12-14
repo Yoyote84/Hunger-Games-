@@ -3,6 +3,7 @@
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import TributePortraitCropper from "@/components/tributes/TributePortraitCropper";
 import IntroOverlay from "@/components/intro/IntroOverlay";
+import useGamepadNavigation from "@/components/input/useGamepadNavigation";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
@@ -307,7 +308,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   const gameVolumeRef = useRef(70);
   const computerPoweredOnRef = useRef(false);
   const cannonAudioUnlocking = useRef(false);
-  const [gamepadConnected, setGamepadConnected] = useState(false);
   const [gameMode, setGameMode] = useState<GameMode>("solo");
   const [draft, setDraft] = useState<Tribute | null>(null);
   const [portraitFile, setPortraitFile] = useState<File | null>(null);
@@ -2159,92 +2159,18 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     return () => document.removeEventListener("click", playSignal, true);
   }, [gameSoundEnabled, computerPoweredOn, gameVolume]);
 
-  useEffect(() => {
-    if (typeof navigator.getGamepads !== "function") return;
-    let animationFrame = 0;
-    let connected = false;
-    let previousDirection = "";
-    const previousButtons = new Map<number, boolean>();
-    const getFocusableControls = () => {
-      const overlay = document.querySelector<HTMLElement>(".crt-intro:not(.is-leaving), .modal-backdrop");
-      const selector = overlay?.classList.contains("crt-intro")
-        ? ".crt-intro button:not(:disabled)"
-        : overlay
-          ? ".modal-backdrop button:not(:disabled), .modal-backdrop input:not(:disabled), .modal-backdrop select:not(:disabled), .modal-backdrop textarea:not(:disabled)"
-          : ".main-panel button:not(:disabled), .main-panel a[href], .main-panel input:not(:disabled), .main-panel select:not(:disabled), .main-panel textarea:not(:disabled)";
-      return Array.from(document.querySelectorAll<HTMLElement>(selector))
-        .filter((element) => element.getClientRects().length > 0 && !element.closest("[aria-hidden='true']"));
-    };
-    const moveFocus = (direction: string) => {
-      const controls = getFocusableControls();
-      if (!controls.length) return;
-      const currentIndex = controls.indexOf(document.activeElement as HTMLElement);
-      const forward = direction === "right" || direction === "down";
-      const nextIndex = currentIndex < 0 ? 0 : (currentIndex + (forward ? 1 : -1) + controls.length) % controls.length;
-      controls[nextIndex]?.focus({ preventScroll: true });
-    };
-    const pollController = () => {
-      const pad = Array.from(navigator.getGamepads()).find((candidate): candidate is Gamepad => Boolean(candidate?.connected));
-      const hasPad = Boolean(pad);
-      if (hasPad !== connected) {
-        connected = hasPad;
-        setGamepadConnected(hasPad);
+  const gamepadConnected = useGamepadNavigation(() => {
+    if (draft) setDraft(null);
+    else {
+      const intro = document.querySelector<HTMLElement>(".crt-intro:not(.is-leaving)");
+      if (intro) {
+        const backControl = intro.querySelector<HTMLElement>(".crt-skip-button, .crt-entry-image-button");
+        backControl?.click();
+      } else if (activeTab !== "dashboard") {
+        navigateTo(gameMode === "multijoueur" ? "multiplayer" : "dashboard");
       }
-      if (pad) {
-        const edge = (index: number) => {
-          const pressed = Boolean(pad.buttons[index]?.pressed);
-          const wasPressed = previousButtons.get(index) ?? false;
-          previousButtons.set(index, pressed);
-          return pressed && !wasPressed;
-        };
-        let dpadDirection = "";
-        if (edge(12)) dpadDirection = "up";
-        else if (edge(13)) dpadDirection = "down";
-        else if (edge(14)) dpadDirection = "left";
-        else if (edge(15)) dpadDirection = "right";
-        const axisX = pad.axes[0] ?? 0;
-        const axisY = pad.axes[1] ?? 0;
-        const direction = dpadDirection || (Math.abs(axisX) > 0.65 ? axisX > 0 ? "right" : "left" : Math.abs(axisY) > 0.65 ? axisY > 0 ? "down" : "up" : "");
-        if (direction && direction !== previousDirection) moveFocus(direction);
-        previousDirection = direction;
-        if (edge(0)) {
-          const active = document.activeElement;
-          if (active instanceof HTMLElement && active !== document.body) active.click();
-          else {
-            const first = getFocusableControls()[0];
-            first?.focus({ preventScroll: true });
-            first?.click();
-          }
-        }
-        if (edge(1)) {
-          if (draft) setDraft(null);
-          else {
-            const intro = document.querySelector<HTMLElement>(".crt-intro:not(.is-leaving)");
-            if (intro) {
-              const backControl = intro.querySelector<HTMLElement>(".crt-skip-button, .crt-entry-image-button");
-              backControl?.click();
-            } else if (activeTab !== "dashboard") {
-              navigateTo(gameMode === "multijoueur" ? "multiplayer" : "dashboard");
-            }
-          }
-        }
-      } else {
-        previousButtons.clear();
-        previousDirection = "";
-      }
-      animationFrame = window.requestAnimationFrame(pollController);
-    };
-    const onConnected = () => setGamepadConnected(true);
-    const onDisconnected = () => setGamepadConnected(Array.from(navigator.getGamepads()).some((candidate) => Boolean(candidate?.connected)));
-    window.addEventListener("gamepadconnected", onConnected);
-    window.addEventListener("gamepaddisconnected", onDisconnected);
-    animationFrame = window.requestAnimationFrame(pollController);
-    return () => {
-      window.cancelAnimationFrame(animationFrame);
-      window.removeEventListener("gamepadconnected", onConnected);
-      window.removeEventListener("gamepaddisconnected", onDisconnected);
-    };
-  }, [draft, activeTab, gameMode]);
+    }
+  }, draft, activeTab, gameMode);
 
   const isPlayer = gameMode === "multijoueur" && Boolean(multiplayerSession && ["joueur", "organisateur"].includes(multiplayerSession.role));
   const editorSource = draftCollection === "creative" ? game.creativeTributes : draftCollection === "reserve" ? game.unassignedTributes : game.tributes;
