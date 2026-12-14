@@ -56,6 +56,10 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/os.module.css` | Mise en page responsive du bureau, des fenêtres et du canvas PixiJS de PANEM OS. |
 | `components/panem/os/PanemOsDesktop.tsx` | Point d'entrée de PANEM OS intégré à la Station Panem. |
 | `components/panem/os/PanemCommandCenter.tsx` | Centre de commandement principal de PANEM OS et accès direct aux modules natifs. |
+| `components/panem/os/PanemOsVisuals.tsx` | Primitives graphiques partagées : plaques de commande, panneaux, cadre et interactions accessibles. |
+| `components/panem/os/PanemEditionOffice.tsx` | Bureau natif de sélection des éditions Solo, Multijoueur et Créative. |
+| `components/panem/os/PanemDistrictAdministration.tsx` | Écran d’administration des douze districts et création des dossiers de tributs. |
+| `components/panem/os/PanemTributeRegistry.tsx` | Registre paginé des tributs avec ouverture de leurs dossiers existants. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
 | `components/panem/os/OsGameWorkspace.tsx` | Pont du moteur métier vers l’espace natif PixiJS de PANEM OS. |
