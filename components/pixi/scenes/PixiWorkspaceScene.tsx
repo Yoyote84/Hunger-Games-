@@ -39,6 +39,8 @@ import PanemDistrictAtlas from "@/components/panem/os/PanemDistrictAtlas";
 import PanemMemorialOffice from "@/components/panem/os/PanemMemorialOffice";
 import PanemRulesLibrary from "@/components/panem/os/PanemRulesLibrary";
 import PanemSystemAdministration from "@/components/panem/os/PanemSystemAdministration";
+import PanemMentorNetwork from "@/components/panem/os/PanemMentorNetwork";
+import PanemArenaPreparation from "@/components/panem/os/PanemArenaPreparation";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
@@ -324,6 +326,34 @@ export default function PixiWorkspaceScene({
         onEditTribute={onEditTribute}
         onSwitchMode={onSwitchMode}
         recordsOnly={activeTab === "creative-records"}
+      />
+    );
+  }
+
+  if (activeTab === "multiplayer") {
+    return (
+      <PanemMentorNetwork
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        mentorDistrict={mentorDistrict}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "creative-arena") {
+    return (
+      <PanemArenaPreparation
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        selectedDistrict={selectedDistrict}
+        mentorDistrict={mentorDistrict}
+        onNavigate={onNavigate}
+        onOpenArena={onOpenArena}
       />
     );
   }
