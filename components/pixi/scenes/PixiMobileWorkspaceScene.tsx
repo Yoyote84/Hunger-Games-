@@ -177,7 +177,7 @@ export function MobileWorkspaceScene({
   const mobileTitleFontSize = Math.max(10, Math.min(18, (screenWidth - 22) / Math.max(1, mobileTitle.length * 0.56)));
   const descriptionFontSize = Math.max(8, Math.min(11, screenWidth * 0.0275));
   const descriptionMaxChars = Math.max(12, Math.floor((screenWidth - 22) / (descriptionFontSize * 0.58)));
-  const showDescription = (notice || pageDescriptions[activeTab] || "Programme personnel · édition Panem.").slice(0, descriptionMaxChars);
+  const showDescription = (notice || pageDescriptions[activeTab] || "Module natif de PANEM OS.").slice(0, descriptionMaxChars);
 
   const mobileNav: Array<{ label: string; tab: WorkspaceTab; menu?: boolean }> = [
     { label: "ÉDIT.", tab: "dashboard" },
@@ -242,14 +242,14 @@ export function MobileWorkspaceScene({
       />
 
       {activeTab === "home" && (
-        <>
-          <CanvasButton x={12} y={contentY} width={buttonWidth} height={48}
-            label="OUVRIR LE CENTRE DE COMMANDEMENT" variant="burgundy" compact onPress={onOpenProgram} />
-          <CanvasButton x={12} y={contentY + 54} width={(buttonWidth - 8) / 2} height={44}
-            label="ARCHIVES" variant="paper" compact onPress={() => onNavigate("foundation")} />
-          <CanvasButton x={20 + (buttonWidth - 8) / 2} y={contentY + 54} width={(buttonWidth - 8) / 2} height={44}
-            label="PRÉFÉRENCES" variant="olive" compact onPress={() => onNavigate("settings")} />
-        </>
+        <PanemCommandCenter
+          width={screenWidth}
+          height={screenHeight}
+          game={game}
+          gameMode={gameMode}
+          onNavigate={onNavigate}
+          onOpenProgram={onOpenProgram}
+        />
       )}
 
       {activeTab === "dashboard" && (
