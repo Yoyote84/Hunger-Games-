@@ -36,15 +36,14 @@ export default function PanemArenaAtlas({
 
   if (mobile) {
     const top = 70;
-    const columns = 2;
+    const columns = 3;
     const gap = 6;
-    const tileWidth = (innerWidth - gap) / 2;
-    const tileHeight = safeHeight < 560 ? 34 : 40;
+    const tileWidth = (innerWidth - gap * (columns - 1)) / columns;
+    const tileHeight = 28;
     const listTop = 150;
-    const shown = BIOME_LIBRARY.slice(
-      Math.floor(selectedBiomeIndex / 6) * 6,
-      Math.floor(selectedBiomeIndex / 6) * 6 + 6
-    );
+    const shown = BIOME_LIBRARY;
+    const detailsY = listTop + Math.ceil(shown.length / columns) * (tileHeight + gap) + 8;
+    const detailsHeight = Math.max(68, safeHeight - detailsY - 130);
     return (
       <pixiContainer>
         <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
@@ -83,9 +82,9 @@ export default function PanemArenaAtlas({
         })}
         <PanemOsPanel
           x={margin}
-          y={listTop + 3 * (tileHeight + gap)}
+          y={detailsY}
           width={innerWidth}
-          height={Math.max(90, safeHeight - (listTop + 3 * (tileHeight + gap)) - 130)}
+          height={detailsHeight}
           title={biome.name.toUpperCase() + " · " + biome.climate.toUpperCase()}
           detail={selectedDetails}
           tone="paper"
@@ -113,7 +112,7 @@ export default function PanemArenaAtlas({
           onPress={() => onNavigate("simulation")}
         />
         <pixiText
-          text={"DOSSIER " + (selectedBiomeIndex + 1) + " / " + BIOME_LIBRARY.length + " · PAGE " + (Math.floor(selectedBiomeIndex / 6) + 1) + "/2"}
+          text={"DOSSIER " + (selectedBiomeIndex + 1) + " / " + BIOME_LIBRARY.length + " · 12 ENVIRONNEMENTS DISPONIBLES"}
           x={margin + 2}
           y={safeHeight - 14}
           style={{ fontFamily: "Courier New", fontSize: 8, fill: 0xc9b98f }}
