@@ -230,6 +230,65 @@ body:has(.panem-terminal-station) .tribute-cropper-footer { display:flex; justif
 body:has(.panem-terminal-station) .tribute-cropper-footer { margin-top:13px; padding-top:11px; border-top:1px solid rgba(196,161,106,.25); }
 body:has(.panem-terminal-station) .tribute-cropper-error { color:#e7a69a; }
 
+/* Navigation du moniteur mentor — modules PANEM OS accessibles sur PC et Android. */
+.panem-terminal-station .panem-game-monitor-navigation {
+  display:flex;
+  align-items:stretch;
+  gap:5px;
+  min-width:0;
+  overflow-x:auto;
+  padding:7px 10px;
+  border-bottom:1px solid rgba(196,161,106,.3);
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 5px),
+    #20291f;
+  scrollbar-color:#94794e #1b241b;
+  scrollbar-width:thin;
+}
+.panem-terminal-station .panem-game-monitor-navigation button {
+  flex:0 0 auto;
+  min-height:34px;
+  padding:6px 10px;
+  border:1px solid #806c47;
+  border-radius:0;
+  background:linear-gradient(180deg,#454a3b,#30382c);
+  color:#e4d8c0;
+  font:700 9px/1.2 "Courier New",monospace;
+  letter-spacing:.06em;
+  white-space:nowrap;
+  touch-action:manipulation;
+}
+.panem-terminal-station .panem-game-monitor-navigation button.is-active {
+  border-color:#c3a36a;
+  background:linear-gradient(180deg,#7a463a,#59352f);
+  color:#fff0d3;
+  box-shadow:inset 0 0 0 1px rgba(245,224,184,.16);
+}
+.panem-terminal-station .panem-game-monitor-navigation button:focus-visible {
+  outline:2px solid #e0c58f;
+  outline-offset:2px;
+}
+.panem-terminal-station .panem-game-monitor-topbar {
+  min-width:0;
+}
+.panem-terminal-station .panem-game-monitor-brand {
+  display:grid;
+  min-width:0;
+  gap:2px;
+}
+.panem-terminal-station .panem-game-monitor-brand > span {
+  color:#c8b58c;
+  font:700 8px "Courier New",monospace;
+  letter-spacing:.1em;
+}
+.panem-terminal-station .panem-game-monitor-brand > strong {
+  overflow:hidden;
+  color:#f0e5cc;
+  font:700 11px "Courier New",monospace;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
 /* Moniteur mentor superposé : un poste de consultation indépendant du programme principal. */
 .panem-terminal-station .panem-game-monitor-layer {
   position:absolute;
