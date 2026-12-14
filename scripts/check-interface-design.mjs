@@ -48,6 +48,7 @@ const arenaCountdown = read("components/panem/useArenaCountdown.ts");
 const arenaPreparation = read("components/panem/useArenaPreparation.ts");
 const pixiShared = read("components/panem/pixi/PixiWorkspaceShared.tsx");
 const pixiMobile = read("components/panem/pixi/PixiMobileWorkspaceScene.tsx");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile].join("\n");
 
 includes(layout, [
   '"./globals.css"',
@@ -98,7 +99,7 @@ for (let district = 1; district <= 12; district += 1) {
   if (!existsSync(poster)) errors.push("Affiche du district absente : " + poster);
 }
 
-includes(canvas, [
+includes(pixiWorkspaceAll, [
   'from "@pixi/react"',
   'from "@pixi/layout/components"',
   '"pixi.js/accessibility"',
@@ -138,7 +139,7 @@ excludes(canvas, [
   "HP "
 ], "Réalisme du point de vue mentor");
 
-includes(canvas, [
+includes(pixiWorkspaceAll, [
   "01 · LE RÔLE DU MENTOR",
   "02 · SURVIE ET INVENTAIRE",
   "03 · RELATIONS ET CONSÉQUENCES",
@@ -146,7 +147,7 @@ includes(canvas, [
   "05 · TRANSMISSIONS ET ARCHIVES"
 ], "Guide du mentor reconstruit PC/Android");
 
-includes(canvas, [
+includes(pixiWorkspaceAll, [
   "mobileMenuItems",
   "mobileMenuPageCount",
   "mobileArchiveEvents",
@@ -368,7 +369,7 @@ excludes(overlays, [
   ".pixi-native-overlay::before",
   ".multiplayer-content[hidden]"
 ], "Suppression des bandeaux injectés et du forçage des panneaux masqués");
-includes(canvas, [
+includes(pixiWorkspaceAll, [
   "const screenWidth = Math.max(1, width);",
   "const screenHeight = Math.max(1, height);",
   "const navWidth = Math.max(30,",
