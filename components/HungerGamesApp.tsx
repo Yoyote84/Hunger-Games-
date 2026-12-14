@@ -2,6 +2,7 @@
 
 import { ChangeEvent, CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import TributePortraitCropper from "@/components/tributes/TributePortraitCropper";
+import IntroOverlay from "@/components/intro/IntroOverlay";
 import { normalizePortraitsToSquare } from "@/lib/image";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import { DISTRICT_PROFILES, getDistrictProfile } from "@/lib/districts";
@@ -11,7 +12,7 @@ import { recordEliminationInMemorial } from "@/lib/memorial";
 import { archiveCompletedEdition } from "@/lib/edition-archive";
 import { DISTRICT_ENCYCLOPEDIA, DISTRICT_GUIDE_SECTIONS } from "@/lib/district-encyclopedia";
 import type { DistrictGuideSectionId } from "@/lib/district-encyclopedia";
-import { chooseIntroVideo, choosePcIntroVideo, choosePcLockVideo, PC_LOCK_VIDEO_PATHS } from "@/lib/intro";
+import { chooseIntroVideo, choosePcIntroVideo, choosePcLockVideo } from "@/lib/intro";
 import { SPONSOR_GIFTS, claimLegacySponsorReserve, createSponsorPresentation, getAvailableSponsorGifts, getDailySponsorFunding, getEligibleSponsorTributes, getMentorDistrictLivingCount, getSponsorDistrictFund, getSponsorGift, getSponsorGiftPrice, isMentorDistrictEliminated, sendSponsorGift } from "@/lib/sponsorship";
 import {
   createId,
@@ -363,7 +364,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [sponsorGiftPageOpen]);
   const introVideo = useRef<HTMLVideoElement | null>(null);
-  const introTitle = "L’EXPIATION";
   const cannonAudio = useRef<HTMLAudioElement | null>(null);
   const importInput = useRef<HTMLInputElement | null>(null);
 
@@ -2297,151 +2297,33 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     )
     : null;
 
-  const introOverlay = introEnabled && introVisible ? (
-        <section
-          className={`intro-screen crt-intro crt-phase-${introPhase}${introLeaving ? " is-leaving" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Introduction de L’Expiation"
-        >
-          <div className="crt-tube">
-            {introPhase === "broadcast" && (
-              <>
-                <div className="crt-broadcast">
-                {introVideoSrc && !introVideoUnavailable ? (
-                  <video
-                    key={introVideoSrc}
-                    ref={introVideo}
-                    className="crt-broadcast-video"
-                    autoPlay
-                    muted={!gameSoundEnabled}
-                    playsInline
-                    preload="auto"
-                    onPlay={() => setIntroPlaybackStarted(true)}
-                    onEnded={startChannelChange}
-                    onError={() => {
-                      if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
-                        setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
-                        setIntroPlaybackStarted(false);
-                      } else {
-                        setIntroVideoUnavailable(true);
-                      }
-                    }}
-                  >
-                    <source src={introVideoSrc} type="video/mp4" />
-                  </video>
-                ) : (
-                  <div className="crt-broadcast-fallback" role="status">
-                    <span>SÉQUENCE INTROUVABLE</span>
-                    <small>Les archives locales ne peuvent pas être lues sur cet appareil.</small>
-                  </div>
-                )}
-
-                {!introPlaybackStarted && !introVideoUnavailable && (
-                  <button
-                    className="crt-play-button"
-                    type="button"
-                    onClick={() => {
-                      const playback = introVideo.current?.play();
-                      if (playback) void playback.catch(() => setIntroPlaybackStarted(false));
-                    }}
-                  >
-                    Lancer la séquence
-                  </button>
-                )}
-
-              </div>
-              <button
-                className="crt-skip-button"
-                type="button"
-                onClick={skipIntro}
-                aria-label="Passer la vidéo et démarrer le PC"
-                title="Passer la vidéo et démarrer le PC"
-              >
-                  PASSER <span aria-hidden="true">›</span>
-                </button>
-              </>
-            )}
-
-            {introPhase === "boot" && (
-              <div className="panem-boot-sequence" role="status" aria-live="polite">
-                <div className="panem-boot-heading">
-                  <strong>DÉMARRAGE DU SYSTÈME</strong>
-                  <span>PANEM / TERMINAL CENTRAL</span>
-                </div>
-                <div className="panem-boot-lines">
-                  <div className="panem-boot-line"><span>NOYAU PANEM.SYS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>INDEX DES ARCHIVES</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>REGISTRE DES 12 DISTRICTS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>FICHIER DES TRIBUTS</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>MODULE DE L’ARÈNE</span><b>[ OK ]</b></div>
-                  <div className="panem-boot-line"><span>CONSOLE DU CAPITOLE</span><b>[ OK ]</b></div>
-                </div>
-                <div className="panem-boot-progress" aria-hidden="true"><i /></div>
-                <div className="panem-boot-footer">
-                  <span>CHARGEMENT DES MODULES SYSTÈME</span>
-                  <span>EN COURS</span>
-                </div>
-                <div className="panem-boot-prompt" aria-hidden="true">
-                  <span>PANEM &gt;</span><i className="panem-boot-cursor" />
-                </div>
-              </div>
-            )}
-
-            {introPhase === "title" && (
-              <div className="crt-title-screen">
-                <video
-                  key={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
-                  className="crt-title-video"
-                  src={pcLockVideoSrc ?? PC_LOCK_VIDEO_PATHS[0]}
-                  autoPlay
-                  loop
-                  muted={!gameSoundEnabled}
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                />
-                <div className="crt-title-shade" aria-hidden="true" />
-                <div className="crt-title-layout">
-                  <div className="crt-title-identity">
-                    <p className="crt-title-slogan">LE SOLEIL SE LÈVE.<br />LA MOISSON COMMENCE.</p>
-                    <div className="crt-title-ornament" aria-hidden="true"><span /><i>✦</i><span /></div>
-                    <h1>{introTitle}</h1>
-
-
-                  </div>
-                  <button
-                    className="crt-entry-image-button"
-                    type="button"
-                    onClick={(event) => {
-                      event.currentTarget.blur();
-                      closeIntro();
-                    }}
-                    aria-label="Entrer dans L’Expiation"
-                    title="Entrer dans L’Expiation"
-                  >
-                    <img
-                      className="crt-entry-image"
-                      src="https://static.wikia.nocookie.net/thehungergames/images/e/ed/Panema_Emblem.png/revision/latest?cb=20250623064923"
-                      alt=""
-                      width="2500"
-                      height="2345"
-                      draggable={false}
-                      fetchPriority="high"
-                    />
-                  </button>
-                </div>
-
-              </div>
-            )}
-          </div>
-
-          <div className="crt-glass-reflection" aria-hidden="true" />
-          <div className="crt-scanlines" aria-hidden="true" />
-          <div className="crt-rgb-fringe" aria-hidden="true" />
-          <div className="crt-vignette" aria-hidden="true" />
-        </section>
-  ) : null;
+  const introOverlay = (
+    <IntroOverlay
+      enabled={introEnabled}
+      visible={introVisible}
+      phase={introPhase}
+      leaving={introLeaving}
+      videoSrc={introVideoSrc}
+      videoUnavailable={introVideoUnavailable}
+      soundEnabled={gameSoundEnabled}
+      playbackStarted={introPlaybackStarted}
+      videoRef={introVideo}
+      pcLockVideoSrc={pcLockVideoSrc}
+      onPlaybackStarted={() => setIntroPlaybackStarted(true)}
+      onPlaybackFailed={() => setIntroPlaybackStarted(false)}
+      onChannelChange={startChannelChange}
+      onVideoError={() => {
+        if (introVideoSrc !== "/media/Intro/Intro_HungerGames.mp4") {
+          setIntroVideoSrc("/media/Intro/Intro_HungerGames.mp4");
+          setIntroPlaybackStarted(false);
+        } else {
+          setIntroVideoUnavailable(true);
+        }
+      }}
+      onSkip={skipIntro}
+      onClose={closeIntro}
+    />
+  );
 
   return (
     <div className={`hg-edition hg-edition--${edition}`}>
