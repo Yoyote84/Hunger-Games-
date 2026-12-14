@@ -209,6 +209,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `supabase/migrations/20261211235710_panem_mentor_action_requests.sql` | File sécurisée des demandes de commandes de mentor. |
 | `supabase/migrations/20261212010255_panem_mentor_strategy_control.sql` | Persistance et sécurité des stratégies des mentors. |
 | `tests/README.md` | Carte des tests rangés par domaine et description des responsabilités vérifiées. |
+| `tests/architecture/repository-structure.test.mjs` | Vérifie les dossiers spécialisés, les façades, les anciens chemins retirés et les scripts de tests. |
 | `tests/architecture/change-scope.test.mjs` | Tests unitaires du contrôle des chemins autorisés dans une PR. |
 | `tests/arenas/arena-countdown-contract.test.mjs` | Vérifie l'isolation du compte à rebours d'arène. |
 | `tests/arenas/arena-preparation-contract.test.mjs` | Vérifie l'isolation des opérations de préparation d'arène. |

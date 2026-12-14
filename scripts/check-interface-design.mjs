@@ -56,7 +56,7 @@ includes(layout, [
   '"./styles/panem/hardware.css"',
   '"./styles/panem/peripherals.css"',
   '"./styles/pixi/game-overlays.css"',
-  "\"./styles/panem/dossier-editor.css\""
+  "\"./interfaces/panem-dossier-editor.css\""
 ], "Chargement de l'architecture graphique");
 
 excludes(layout, [
