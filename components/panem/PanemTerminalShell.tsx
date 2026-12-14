@@ -134,6 +134,7 @@ export default function PanemTerminalShell({
             <button type="button" role="switch" aria-checked={computerPoweredOn}
               className="panem-power-switch-assembly panem-power-switch-assembly--vintage"
               onClick={onPowerToggle}
+              style={{ border: 0, padding: 0, background: "transparent", cursor: "pointer" }}
               aria-label={computerPoweredOn ? "Éteindre l’ordinateur" : "Démarrer l’ordinateur"}>
               <span className="panem-power-switch-pusher panem-power-switch-pusher--vintage" />
               <span className="panem-power-switch-pusher-glow panem-power-switch-pusher-glow--vintage" />
