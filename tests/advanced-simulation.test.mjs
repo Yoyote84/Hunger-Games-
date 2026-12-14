@@ -512,7 +512,8 @@ test("une santé déjà nulle dans une sauvegarde entraîne une élimination dé
   assert.equal(first.status, "finished");
   const archive = archiveCompletedEdition([], first, date);
   const chronicle = buildEditionChronicle(archive[0].simulation);
-  assert.ok(chronicle.days.some((day) => day.events.some((entry) => entry.definitionId === "survival_deprivation")));
+  assert.ok(archive[0].simulation.events.some((entry) => entry.definitionId === "survival_deprivation"));
+  assert.ok(chronicle.days.some((day) => day.events.some((entry) => entry.title === "Les privations deviennent fatales")));
 });
 
 test("les besoins qui font tomber la santé à zéro éliminent le tribut pendant le même événement", () => {
