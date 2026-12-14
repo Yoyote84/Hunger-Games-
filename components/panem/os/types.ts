@@ -135,7 +135,7 @@ export const OS_PALETTES: Record<OsTheme, OsColorPalette> = {
     orange: 0xff6b6b,
     cyan: 0x00e5ff,
     turquoise: 0x50c878,
-    text: 0x2c3e50,
+    text: 0xfff2c2,
     border: 0xffd700,
     scanline: 0xff8c00
   },
