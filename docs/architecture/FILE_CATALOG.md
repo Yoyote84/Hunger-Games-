@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été généré à partir de l'arbre Git `f1d46f0a6b2c`. Il énumère individuellement les **218 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire a été généré à partir de l'arbre Git `9b3658f49654`. Il énumère individuellement les **219 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
