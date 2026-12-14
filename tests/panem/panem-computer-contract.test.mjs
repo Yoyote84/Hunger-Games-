@@ -47,7 +47,7 @@ const appManifest = readFileSync(new URL("../../app/manifest.ts", import.meta.ur
 const osEngine = readFileSync(new URL("../../components/panem/os/OsEngine.ts", import.meta.url), "utf8");
 const osWallpaper = readFileSync(new URL("../../components/panem/os/OsWallpaper.tsx", import.meta.url), "utf8");
 const osSettings = readFileSync(new URL("../../components/panem/os/apps/Settings.tsx", import.meta.url), "utf8");
-const osStartMenu = readFileSync(new URL("../../components/panem/os/OsStartMenu.tsx", import.meta.url), "utf8");
+
 const osTaskbar = readFileSync(new URL("../../components/panem/os/OsTaskbar.tsx", import.meta.url), "utf8");
 const fileCatalog = readFileSync(new URL("../../docs/architecture/FILE_CATALOG.md", import.meta.url), "utf8");
 
@@ -58,7 +58,7 @@ test("l'orchestration principale delegue l'environnement a Panem OS", () => {
   assert.match(app, /import \{ PanemOsDesktop \} from "@\/components\/panem\/os\/PanemOsDesktop"/);
   assert.match(app, /PanemOsDesktop/);
   // Le pont GameBridge relie le moteur de jeu aux applications Panem OS.
-    assert.match(app, /import type \\{ GameBridge, SponsorOfficeControl \\} from "@\\/components\\/panem\\/os\\/types"/);
+    assert.ok(app.includes('import type { GameBridge, SponsorOfficeControl } from "@/components/panem/os/types"'));
 });
 
 test("le module Panem conserve les délais et le ciblage de l'écran d'ordinateur", () => {
