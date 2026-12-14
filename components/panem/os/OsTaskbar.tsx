@@ -65,7 +65,6 @@ export function OsTaskbar({
 
   // Applications ouvertes (groupées par appId, une entrée par fenêtre)
   const windowButtons = openWindows
-    .filter((w) => !w.minimized)
     .map((w) => {
       const isFocused = w.id === focusedWindowId;
       return (
@@ -87,6 +86,8 @@ export function OsTaskbar({
             fontFamily: '"Courier New", monospace',
             fontSize: 10,
             fontWeight: isFocused ? "bold" : "normal",
+            opacity: w.minimized ? 0.55 : 1,
+            borderStyle: w.minimized ? "dashed" : "solid",
             textShadow: isFocused ? `0 0 6px rgba(${g},${gr2},${gr3},0.35)` : "none"
           }}
         >
