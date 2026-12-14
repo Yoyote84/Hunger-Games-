@@ -6569,3 +6569,22 @@ transition:none
 .panem-terminal-station .crt-intro .panem-boot-line:nth-child(4) b { animation-delay: 1.51s; }
 .panem-terminal-station .crt-intro .panem-boot-line:nth-child(5) b { animation-delay: 1.86s; }
 .panem-terminal-station .crt-intro .panem-boot-line:nth-child(6) b { animation-delay: 2.21s; }
+
+
+/* Seul le poussoir carré est une commande d'alimentation. */
+.panem-terminal-station.is-station-panem .panem-power-switch-assembly--vintage {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-assembly--vintage:focus-visible {
+  outline: 2px solid #d8d0be;
+  outline-offset: 4px;
+}
+
+.panem-terminal-station.is-station-panem .panem-power-switch-assembly--vintage:active .panem-power-switch-pusher--vintage {
+  transform: translateY(1px);
+}
