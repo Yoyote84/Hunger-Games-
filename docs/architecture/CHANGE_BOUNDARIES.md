@@ -61,4 +61,4 @@ Les grands composants comme HungerGamesApp.tsx et PixiWorkspaceCanvas.tsx seront
 
 ## Contrôle automatisé
 
-Le workflow CI lit les rubriques « Objectif exact », « Fichiers autorisés », « Ce qui doit rester inchangé » et « Tests / vérifications prévues » de la description d'une PR. Chaque chemin modifié doit correspondre à un chemin ou motif explicitement autorisé. Une PR qui élargit son diff sans mettre à jour et justifier son périmètre est refusée par le contrôle.
+Le workflow CI lit les rubriques « Objectif exact », « Fichiers autorisés », « Ce qui doit rester inchangé » et « Tests / vérifications prévues » de la description d'une PR. Chaque chemin modifié doit correspondre à un chemin ou motif explicitement autorisé. Une PR qui élargit son diff sans mettre à jour et justifier son périmètre est refusée par le contrôle. Toute évolution de la liste des fichiers doit être inscrite dans la description de la PR avant le prochain déclenchement CI, afin que le contrôle travaille toujours sur le périmètre à jour.
