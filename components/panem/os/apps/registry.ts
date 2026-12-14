@@ -9,13 +9,10 @@ import { Media } from "./Media";
 import { Archives } from "./Archives";
 
 /**
- * Registre des applications Panem OS.
- * Chaque application est déclarée ici avec son icône, sa catégorie,
- * ses dimensions par défaut et son composant React.
- *
- * Les composants sont importés directement. PanemPixiWorkspace (moteur de jeu)
- * est déjà chargé dynamiquement en interne, donc aucune dépendance lourde
- * n'est ajoutée au chargement initial du bureau.
+ * Registre des outils système fenêtrés de PANEM OS.
+ * Le moteur de jeu PixiJS n'est volontairement pas enregistré ici : il est
+ * rendu comme espace de travail principal du bureau, sans tuile ni fenêtre dédiée.
+ * Les composants du registre restent les outils système secondaires.
  */
 
 const APPS: OsAppDefinition[] = [

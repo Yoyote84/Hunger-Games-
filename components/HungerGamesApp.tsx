@@ -1392,9 +1392,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
 
   /* ========================================================================
      Panem OS — environnement informatique virtuel (1980s)
-     Le bridge expose le moteur de jeu existant aux applications de Panem OS.
+     Le bridge relie le moteur au workspace natif et aux outils de PANEM OS.
      ======================================================================== */
   const osBridge: GameBridge = {
+    overlay: gameMonitorOverlay,
     game,
     setGame,
     activeTab,

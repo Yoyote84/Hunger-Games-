@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { GameState, Tribute, GameMode } from "@/lib/model";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
@@ -263,8 +264,10 @@ export interface OsContextValue {
   actions: OsActions;
 }
 
-// Application bridge: Panem OS can call into the existing Hunger Games engine
+// Pont du moteur : l'espace de jeu natif et les outils PANEM OS partagent le moteur des Jeux.
 export interface GameBridge {
+  /** Overlay de suivi Panem affiché au-dessus du jeu, si un moniteur est ouvert. */
+  overlay?: ReactNode;
   game: GameState;
   setGame: (next: GameState | ((prev: GameState) => GameState)) => void;
   activeTab: string;

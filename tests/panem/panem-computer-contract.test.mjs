@@ -11,14 +11,13 @@ const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.cs
 const osDesktop = readFileSync(new URL("../../components/panem/os/OsDesktop.tsx", import.meta.url), "utf8");
 const osRegistry = readFileSync(new URL("../../components/panem/os/apps/registry.ts", import.meta.url), "utf8");
 const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", import.meta.url), "utf8");
-const osGame = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
 const osStyles = readFileSync(new URL("../../components/panem/os/os.module.css", import.meta.url), "utf8");
 const osBridgeTypes = readFileSync(new URL("../../components/panem/os/types.ts", import.meta.url), "utf8");
 const osTerminalApp = readFileSync(new URL("../../components/panem/os/apps/Terminal.tsx", import.meta.url), "utf8");
 const osExplorerApp = readFileSync(new URL("../../components/panem/os/apps/Explorer.tsx", import.meta.url), "utf8");
 const osMediaApp = readFileSync(new URL("../../components/panem/os/apps/Media.tsx", import.meta.url), "utf8");
 const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archives.tsx", import.meta.url), "utf8");
-const osGameApp = readFileSync(new URL("../../components/panem/os/apps/Game.tsx", import.meta.url), "utf8");
+const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
 const osEngine = readFileSync(new URL("../../components/panem/os/OsEngine.ts", import.meta.url), "utf8");
 const osWallpaper = readFileSync(new URL("../../components/panem/os/OsWallpaper.tsx", import.meta.url), "utf8");
 const osSettings = readFileSync(new URL("../../components/panem/os/apps/Settings.tsx", import.meta.url), "utf8");
@@ -66,6 +65,8 @@ test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () =
   assert.match(osDesktop, /import styles from "\.\/os\.module\.css"/);
   assert.match(osDesktop, /className=.*styles\.root/);
   assert.match(osWindow, /display: win\.minimized \? "none" : "flex"/);
+  assert.match(osWindow, /zIndex: win\.zIndex/);
+  assert.ok(osDesktop.includes('className="os-native-workspace"'));
   assert.match(osWindow, /flexDirection: "column"/);
   assert.match(osWindow, /maxHeight: "calc\(100% - 46px\)"/);
   assert.ok(osStyles.includes(".os-window-content"));
@@ -76,7 +77,7 @@ test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () =
   assert.ok(osStyles.includes("grid-template-columns: repeat(auto-fill, 64px)"));
 });
 
-test("PANEM OS reste un système dédié sans application Hunger Games dans son bureau", () => {
+test("PANEM OS reste un système dédié et le jeu occupe directement le bureau", () => {
   assert.equal(osRegistry.includes('id: "game"'), false);
   const desktopStart = osDesktop.indexOf("const desktopApps = [");
   const desktopEnd = osDesktop.indexOf("\n  ];", desktopStart);
@@ -84,21 +85,38 @@ test("PANEM OS reste un système dédié sans application Hunger Games dans son 
   const desktopApps = osDesktop.slice(desktopStart, desktopEnd);
   assert.equal(desktopApps.includes('id: "game"'), false);
   assert.equal(desktopApps.includes("HUNGER GAMES"), false);
+  assert.ok(osDesktop.includes("<OsGameWorkspace bridge={bridge} />"));
+  assert.ok(osGameWorkspace.includes("data-os-native-module"));
 });
 
-test("le module de compatibilité conserve les commandes réelles du moteur sans être exposé au bureau", () => {
+test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
   assert.match(osBridgeTypes, /onAdvance: \(\) => void/);
   assert.match(osBridgeTypes, /onCreateTribute: \(district: number\) => void/);
   assert.match(osBridgeTypes, /onMentorInventoryAction:/);
-  assert.match(osGame, /selectedDistrict=\{bridge\.selectedDistrict\}/);
-  assert.match(osGame, /paused=\{bridge\.paused\}/);
-  assert.match(osGame, /canControlMentorInventory=\{bridge\.canControlMentorInventory\}/);
-  assert.match(osGame, /onMentorInventoryAction=\{bridge\.onMentorInventoryAction\}/);
-  assert.match(osGame, /onCreateTribute=\{bridge\.onCreateTribute\}/);
-  assert.match(osGame, /onEditTribute=\{bridge\.onEditTribute\}/);
-  assert.match(osGame, /onAdvance=\{bridge\.onAdvance\}/);
-  assert.match(osGame, /onTogglePause=\{bridge\.onTogglePause\}/);
-  assert.doesNotMatch(osGame, /on(?:MentorInventoryAction|SelectDistrict|CreateTribute|AddCreativeTribute|EditTribute|Advance|TogglePause|ResetCreative|ToggleAutomatic|CycleEventInterval|ToggleWeather)=\{\([^)]*\) => \{\}\}/);
+  assert.ok(osDesktop.includes('import { OsGameWorkspace } from "./OsGameWorkspace";'));
+  assert.ok(osDesktop.includes("<OsGameWorkspace bridge={bridge} />"));
+  assert.ok(osGameWorkspace.includes('data-os-native-module="game"'));
+  assert.ok(osGameWorkspace.includes("<PanemPixiWorkspace"));
+  assert.ok(osGameWorkspace.includes("overlay={bridge.overlay}"));
+  assert.ok(app.includes("overlay: gameMonitorOverlay"));
+  const forwardedCommands = [
+    "selectedDistrict={bridge.selectedDistrict}",
+    "paused={bridge.paused}",
+    "canControlMentorInventory={bridge.canControlMentorInventory}",
+    "onMentorInventoryAction={bridge.onMentorInventoryAction}",
+    "onCreateTribute={bridge.onCreateTribute}",
+    "onEditTribute={bridge.onEditTribute}",
+    "onAdvance={bridge.onAdvance}",
+    "onTogglePause={bridge.onTogglePause}",
+    "onResetCreative={bridge.onResetCreative}",
+    "onToggleAutomatic={bridge.onToggleAutomatic}",
+    "onCycleEventInterval={bridge.onCycleEventInterval}",
+    "onToggleWeather={bridge.onToggleWeather}"
+  ];
+  for (const command of forwardedCommands) {
+    assert.ok(osGameWorkspace.includes(command), "commande moteur absente : " + command);
+  }
+  assert.doesNotMatch(osGameWorkspace, /on(?:MentorInventoryAction|SelectDistrict|CreateTribute|AddCreativeTribute|EditTribute|Advance|TogglePause|ResetCreative|ToggleAutomatic|CycleEventInterval|ToggleWeather)=\{\([^)]*\) => \{\}\}/);
 });
 
 test("le PC utilise un scale séparé X et Y pour remplir le viewport", () => {
@@ -239,7 +257,7 @@ test("la barre des tâches garde un libellé lisible pour la palette du Capitole
 });
 
 test("toutes les applications PANEM OS lisent la palette centrale du Capitole", () => {
-  for (const app of [osTerminalApp, osExplorerApp, osMediaApp, osArchivesApp, osGameApp]) {
+  for (const app of [osTerminalApp, osExplorerApp, osMediaApp, osArchivesApp]) {
     assert.match(app, /OS_PALETTES\[state\.theme\]/);
     assert.doesNotMatch(app, /themes\[state\.theme\]\s*\?\?\s*themes\["phosphor-green"\]/);
   }
@@ -249,7 +267,7 @@ test("toutes les applications PANEM OS lisent la palette centrale du Capitole", 
   assert.match(osExplorerApp, /palette\.border/);
   assert.match(osMediaApp, /palette\.border/);
   assert.match(osArchivesApp, /palette\.border/);
-  assert.match(osGameApp, /palette\.border/);
+  assert.ok(osGameWorkspace.includes('background: "#20291f"'));
 });
 
 test("les sous-applications gardent leur apparence dans le langage du Capitole", () => {
@@ -257,6 +275,7 @@ test("les sous-applications gardent leur apparence dans le langage du Capitole",
   assert.match(osStyles, /\.os-explorer-toolbar/);
   assert.match(osStyles, /\.os-archives-header/);
   assert.match(osStyles, /\.os-media-controls/);
-  assert.match(osStyles, /\.os-game-header/);
+  assert.match(osStyles, /\.os-native-workspace/);
+  assert.match(osStyles, /\.os-game-container/);
   assert.match(osStyles, /border-radius: 0 !important/);
 });
