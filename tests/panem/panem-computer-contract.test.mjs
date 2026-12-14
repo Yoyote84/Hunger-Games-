@@ -19,6 +19,10 @@ const osMediaApp = readFileSync(new URL("../../components/panem/os/apps/Media.ts
 const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archives.tsx", import.meta.url), "utf8");
 const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
 const commandCenter = readFileSync(new URL("../../components/panem/os/PanemCommandCenter.tsx", import.meta.url), "utf8");
+const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
+const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
+const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
+const osVisuals = readFileSync(new URL("../../components/panem/os/PanemOsVisuals.tsx", import.meta.url), "utf8");
 const pixiWorkspaceScene = readFileSync(new URL("../../components/pixi/scenes/PixiWorkspaceScene.tsx", import.meta.url), "utf8");
 const pixiMobileScene = readFileSync(new URL("../../components/pixi/scenes/PixiMobileWorkspaceScene.tsx", import.meta.url), "utf8");
 const appLayout = readFileSync(new URL("../../app/layout.tsx", import.meta.url), "utf8");
@@ -100,17 +104,26 @@ test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ou
   assert.match(commandCenter, /CENTRE DE COMMANDEMENT/);
   for (const moduleName of [
     "REGISTRE DES TRIBUTS",
-    "DISTRICTS DE PANEM",
+    "ADMINISTRATION DES DISTRICTS",
     "POSTE DU MENTOR",
     "ATLAS DES ARÈNES",
     "RÉSEAU DES MENTORS",
     "ARCHIVES NATIONALES",
     "ATELIER DE CRÉATION",
-    "BIBLIOTHÈQUE"
+    "BUREAU DES SPONSORS"
   ]) {
     assert.ok(commandCenter.includes(moduleName), "module natif absent du centre : " + moduleName);
   }
   assert.match(commandCenter, /moduleStart = nav/);
+  assert.match(pixiWorkspaceScene, /activeTab === "dashboard"[\\s\\S]*?<PanemEditionOffice/);
+  assert.match(pixiWorkspaceScene, /activeTab === "tributes"[\\s\\S]*?<PanemDistrictAdministration/);
+  assert.match(pixiWorkspaceScene, /activeTab === "districts"[\\s\\S]*?<PanemTributeRegistry/);
+  assert.match(editionOffice, /onSwitchMode\("solo"\)/);
+  assert.match(editionOffice, /onSwitchMode\("multijoueur"\)/);
+  assert.match(editionOffice, /onSwitchMode\("solo", "creative"\)/);
+  assert.match(districtAdministration, /onCreateTribute\(district\)/);
+  assert.match(tributeRegistry, /onEditTribute\(tribute\)/);
+  assert.match(osVisuals, /drawPanemOsFrame/);
   assert.match(pixiWorkspaceScene, /PANEM OS  \/  STATION CENTRALE DES JEUX/);
   assert.match(pixiMobileScene, /PANEM OS · STATION CENTRALE/);
   assert.match(appLayout, /title: "PANEM OS — Station des Jeux de Panem"/);
