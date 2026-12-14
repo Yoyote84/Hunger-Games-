@@ -25,6 +25,7 @@ import {
   type WorkspaceTab
 } from "./PixiWorkspaceShared";
 import { MobileWorkspaceScene } from "./PixiMobileWorkspaceScene";
+import PanemCommandCenter from "@/components/panem/os/PanemCommandCenter";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
@@ -213,6 +214,19 @@ export default function PixiWorkspaceScene({
   const mentorItemActionWidth = mentorPanelWidth - mentorItemNavigationWidth * 2 - (mentorItemHasNavigation ? 8 : 0);
   const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
 
+
+  if (activeTab === "home") {
+    return (
+      <PanemCommandCenter
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        onNavigate={onNavigate}
+        onOpenProgram={onOpenProgram}
+      />
+    );
+  }
 
   if (mobile) {
     return (
