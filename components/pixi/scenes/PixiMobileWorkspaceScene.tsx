@@ -248,7 +248,6 @@ export function MobileWorkspaceScene({
           game={game}
           gameMode={gameMode}
           onNavigate={onNavigate}
-          onOpenProgram={onOpenProgram}
         />
       )}
 
