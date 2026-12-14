@@ -3,10 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import { usePanemOsContext } from "./OsContext";
 import { APP_REGISTRY } from "./OsEngine";
-import type { OsWindow, OsColorPalette, OsTheme } from "./types";
+import type { OsWindow, OsColorPalette, OsTheme, GameBridge } from "./types";
 import { OS_PALETTES, toCss } from "./types";
 import { OsIcon } from "./OsIcon";
 import { OsWindowComponent } from "./OsWindow";
+import { OsGameWorkspace } from "./OsGameWorkspace";
 import { OsTaskbar } from "./OsTaskbar";
 import { OsStartMenu } from "./OsStartMenu";
 import { OsWallpaper } from "./OsWallpaper";
@@ -17,13 +18,14 @@ import styles from "./os.module.css";
 import "./apps/registry";
 
 interface OsDesktopProps {
-  bridge?: any;
+  bridge?: GameBridge;
   isDesktop?: boolean;
 }
 
 /**
  * Bureau PANEM OS — poste administratif rétrofuturiste du Capitole.
- * Rendu dans la vitre 4:3 du PC Panem, après le clic sur le logo d'entrée.
+ * L'espace PixiJS des Jeux constitue directement le bureau jouable ; les outils
+ * système restent accessibles depuis le menu Démarrer et en fenêtres superposées.
  * Le châssis physique, les vidéos d'intro et les sons restent intacts.
  */
 export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
@@ -68,7 +70,7 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
     [state.notifications, actions]
   );
 
-  // Les icônes de bureau : applications enregistrées + fichiers
+  // Outils système du menu Démarrer ; le bureau lui-même est l'espace de jeu.
   const desktopApps = [
     { id: "terminal", label: "TERMINAL" },
     { id: "explorer", label: "EXPLORATEUR" },
@@ -119,37 +121,16 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
         onMarkRead={actions.markNotificationRead}
       />
 
-      {/* Icônes du bureau (fichiers + applications) */}
-      <div className="os-desktop-icons" style={{ color: toCss(palette.text) }}>
-        {state.desktopIcons.map((fileId) => {
-          const file = state.files.find((f) => f.id === fileId);
-          if (!file) return null;
-          const app = desktopApps.find((a) => a.id === fileId);
-          return (
-            <OsIcon
-              key={file.id}
-              id={file.id}
-              label={app ? app.label : file.name.toUpperCase()}
-              type={file.type}
-              onClick={() => {
-                if (app) openApp(app.id);
-                else actions.notify("EXPLORATEUR", `Ouverture de ${file.name}.`, "explorer");
-              }}
-              palette={palette}
-            />
-          );
-        })}
-        {/* Applications du bureau non-fichier */}
-        {desktopApps.filter((a) => !state.desktopIcons.includes(a.id)).map((app) => (
-          <OsIcon
-            key={app.id}
-            id={app.id}
-            label={app.label}
-            type="application"
-            onClick={() => openApp(app.id)}
-            palette={palette}
-          />
-        ))}
+      {/* Le jeu est l'espace de travail principal, pas une application à lancer. */}
+      <div
+        className="os-native-workspace"
+        aria-label="Espace principal des Jeux de Panem"
+        style={{
+          background: "#20291f",
+          borderColor: toCss(palette.border)
+        }}
+      >
+        <OsGameWorkspace bridge={bridge} />
       </div>
 
       {/* Gestionnaire de fenêtres — chaque fenêtre ouverte est rendue ici */}
