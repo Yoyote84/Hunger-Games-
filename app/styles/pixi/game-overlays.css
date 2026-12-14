@@ -557,6 +557,20 @@
   .panem-network-body .multiplayer-history-stats strong { font-size: 16px; }
   .panem-network-body .multiplayer-history-stats small { font-size: 9px; }
 }
+.pixi-launch-screen::before {
+  content: "PANEM OS   /   RÉGIE CENTRALE DES JEUX";
+  display: block;
+  margin: calc(clamp(10px,2.8cqw,20px) * -1) calc(clamp(10px,2.8cqw,20px) * -1) 3px;
+  padding: 9px 12px;
+  border-bottom: 3px double #b8a071;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),
+    #3d4537;
+  color: #f0e5cc;
+  font: 700 10px/1.35 "Courier New",monospace;
+  letter-spacing: .12em;
+}
+
 .pixi-launch-screen {
   display: grid;
   align-content: start;
