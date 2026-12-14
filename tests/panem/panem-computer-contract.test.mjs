@@ -52,7 +52,12 @@ test("le PC est un châssis 16:9 unique réduit avec un seul facteur uniforme", 
   assert.match(pcStyles, /"masthead masthead masthead"/);
   assert.match(pcStyles, /"side display expansion"/);
   assert.match(pcStyles, /"controls controls controls"/);
+  assert.ok(pcStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"));
+  assert.ok(pcStyles.includes("grid-template-rows: repeat(4, minmax(0, 1fr)) !important"));
+  assert.match(pcStyles, /panem-sponsor-hardware-grid/);
+  assert.match(pcStyles, /panem-mentor-expansion-modules/);
   assert.doesNotMatch(pcStyles, /clamp\([^)]*(?:vw|vh)/);
+  assert.doesNotMatch(pcStyles, /@media/);
 });
 
 test("la réduction du PC conserve les proportions du châssis et de chaque périphérique", () => {

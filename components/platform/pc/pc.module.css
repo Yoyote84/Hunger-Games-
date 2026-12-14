@@ -261,3 +261,137 @@
   min-width: 30px !important;
   font-size: 8px !important;
 }
+
+
+/*
+ * Les media queries historiques du fichier matériel ciblent le viewport.
+ * Dans l'édition PC, elles ne doivent jamais réorganiser ni compacter les
+ * périphériques : toutes les dimensions internes restent celles du canevas
+ * 1600 × 900 et suivent uniquement le transform du châssis.
+ */
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-station-sticker--district) {
+  display: grid !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion > .panem-computer-sidecar) {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  align-self: stretch !important;
+  width: var(--terminal-side-width) !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  padding: 14px !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-game-hardware-status) {
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-game-status-strip) {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: auto !important;
+  gap: 7px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-game-status-bar) {
+  min-height: 56px !important;
+  padding: 5px !important;
+  gap: 3px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-game-status-bar > span) {
+  font-size: 8px !important;
+  letter-spacing: .035em !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-game-status-bar > strong) {
+  font-size: 14px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-game-status-bar > small) {
+  font-size: 7px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-hardware-rail) {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  gap: 7px !important;
+  overflow: hidden !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-hardware-heading) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  padding-bottom: 6px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-hardware-heading strong) {
+  font-size: 10px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-hardware-grid) {
+  display: grid !important;
+  flex: 1 1 auto !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  align-content: stretch !important;
+  gap: 9px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-hardware-slot) {
+  grid-template-rows: minmax(0, 1fr) 24px !important;
+  gap: 4px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-mini-screen) {
+  width: auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border-width: 5px !important;
+  padding: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-mini-screen-caption) {
+  font-size: 9px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-mini-screen-price) {
+  font-size: 7px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-package-picker) {
+  gap: 7px !important;
+  padding-top: 6px !important;
+  font-size: 9px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-package-picker select) {
+  min-height: 31px !important;
+  padding: 4px 6px !important;
+  font-size: 9px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-mentor-expansion-modules) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  min-height: 0 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-mentor-expansion-copy strong) {
+  font-size: 9px !important;
+}
