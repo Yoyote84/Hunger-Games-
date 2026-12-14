@@ -414,8 +414,8 @@ test("les sous-applications gardent leur apparence dans le langage du Capitole",
 
 
 test("les commandes Pixi exposent des noms accessibles indépendants des glyphes", () => {
-  assert.match(pixiSharedControls, /accessibilityLabel\\?: string/);
-  assert.match(pixiSharedControls, /node\\.accessibleTitle = accessibilityLabel \\?\\? label/);
+  assert.ok(pixiSharedControls.includes("accessibilityLabel?: string"));
+  assert.ok(pixiSharedControls.includes("node.accessibleTitle = accessibilityLabel ?? label"));
   for (const label of [
     "Tribut précédent", "Tribut suivant", "Objet précédent", "Objet suivant",
     "District précédent", "District suivant", "Dossier de tribut précédent",
