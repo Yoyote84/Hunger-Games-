@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import type { GameBridge } from "../types";
 import { usePanemOsContext } from "../OsContext";
 import type { OsColorPalette } from "../types";
 import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
 
 interface GameProps {
-  bridge?: any;
+  bridge?: GameBridge;
   window?: any;
   onClose?: () => void;
 }
@@ -28,9 +28,6 @@ export function Game({ bridge, window, onClose }: GameProps) {
     };
     return themes[state.theme] ?? themes["phosphor-green"];
   })();
-
-  const [mounted, setMounted] = useState(false);
-  const pixiRef = useRef<HTMLDivElement>(null);
 
   const g = (palette.green >> 16) & 255;
   const gr2 = (palette.green >> 8) & 255;
@@ -110,36 +107,34 @@ export function Game({ bridge, window, onClose }: GameProps) {
           overflow: "hidden"
         }}
       >
-        {mounted && (
-          <PanemPixiWorkspace
+        <PanemPixiWorkspace
             edition="pc"
             activeTab={pixiTab as any}
             game={bridge.game}
             gameMode={bridge.gameMode}
-            selectedDistrict={12}
+            selectedDistrict={bridge.selectedDistrict}
             mentorDistrict={bridge.mentorDistrict ?? null}
             notice={bridge.notice ?? ""}
-            paused={false}
-            canControlSimulation={!bridge.multiplayerSession || bridge.multiplayerSession.role === "organisateur"}
-            canControlMentorInventory={false}
-            onMentorInventoryAction={(_action, _tributeId, _itemId) => {}}
-            onNavigate={bridge.navigateTo}
+            paused={bridge.paused}
+            canControlSimulation={bridge.canControlSimulation}
+            canControlMentorInventory={bridge.canControlMentorInventory}
+            onMentorInventoryAction={bridge.onMentorInventoryAction}
+            onNavigate={bridge.navigateTo as any}
             onBack={bridge.navigateBack}
-            onOpenProgram={() => bridge.navigateTo("dashboard")}
-            onSwitchMode={bridge.setGameMode}
-            onOpenArena={() => bridge.navigateTo("simulation")}
-            onSelectDistrict={() => {}}
-            onCreateTribute={() => {}}
-            onAddCreativeTribute={() => {}}
-            onEditTribute={() => {}}
-            onAdvance={() => {}}
-            onTogglePause={() => {}}
-            onResetCreative={() => {}}
-            onToggleAutomatic={() => {}}
-            onCycleEventInterval={() => {}}
-            onToggleWeather={() => {}}
-          />
-        )}
+            onOpenProgram={bridge.onOpenProgram}
+            onSwitchMode={bridge.setGameMode as any}
+            onOpenArena={bridge.onOpenArena}
+            onSelectDistrict={bridge.onSelectDistrict}
+            onCreateTribute={bridge.onCreateTribute}
+            onAddCreativeTribute={bridge.onAddCreativeTribute}
+            onEditTribute={bridge.onEditTribute}
+            onAdvance={bridge.onAdvance}
+            onTogglePause={bridge.onTogglePause}
+            onResetCreative={bridge.onResetCreative}
+            onToggleAutomatic={bridge.onToggleAutomatic}
+            onCycleEventInterval={bridge.onCycleEventInterval}
+            onToggleWeather={bridge.onToggleWeather}
+        />
       </div>
     </div>
   );
