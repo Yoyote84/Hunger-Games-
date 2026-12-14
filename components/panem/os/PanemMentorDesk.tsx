@@ -145,7 +145,7 @@ export default function PanemMentorDesk({
   const top = mobile ? 80 : 92;
   const rosterHeight = mobile ? 128 : 150;
   const eventY = mobile ? 346 : 365;
-  const actionY = mobile ? safeHeight - 112 : safeHeight - 70;
+  const actionY = mobile ? safeHeight - 112 : eventY + 112;
   const tributeCols = mobile ? 2 : 4;
   const tributeGap = 7;
   const tributeWidth = (innerWidth - tributeGap * (tributeCols - 1)) / tributeCols;
