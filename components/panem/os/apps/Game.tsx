@@ -32,6 +32,10 @@ export function Game({ bridge, window, onClose }: GameProps) {
   const [mounted, setMounted] = useState(false);
   const pixiRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const g = (palette.green >> 16) & 255;
   const gr2 = (palette.green >> 8) & 255;
   const gr3 = palette.green & 255;

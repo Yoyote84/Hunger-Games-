@@ -153,7 +153,7 @@ function osReducer(state: OsState, action: OsAction): OsState {
       return {
         ...state,
         openWindows: state.openWindows.map((w) =>
-          w.id === id ? { ...w, focused: true, zIndex: state.nextZIndex + 1 } : { ...w, focused: false }
+          w.id === id ? { ...w, focused: true, minimized: false, zIndex: state.nextZIndex + 1 } : { ...w, focused: false }
         ),
         focusedWindowId: id,
         nextZIndex: state.nextZIndex + 1
