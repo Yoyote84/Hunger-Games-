@@ -633,8 +633,10 @@ function chooseCatastropheVictims(
       const tribute = tributes.find((item) => item.id === entry.tributeId);
       const survival = tribute ? getEffectiveStat(tribute, entry, "survie") : 5;
       const agility = tribute ? getEffectiveStat(tribute, entry, "agilite") : 5;
-      const protection = getEquippedProtectionPower(entry);
-      return Math.max(1, 17 - survival - agility * 0.35 - protection * 1.25 + (entry.condition === "blesse" ? 5 : 0));
+      const equippedSurvivalBonus = getEquippedSponsorStatBonus(entry, "survie");
+      const protectionPower = getEquippedProtectionPower(entry);
+      return Math.max(1, 17 - survival - agility * 0.35 - equippedSurvivalBonus * 1.8 - protectionPower * 1.25 +
+        (entry.condition === "blesse" ? 5 : 0));
     });
     selected.push(victim);
     remaining.splice(remaining.findIndex((entry) => entry.tributeId === victim.tributeId), 1);
