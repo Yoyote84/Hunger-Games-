@@ -124,7 +124,7 @@ export default function PanemCreativeWorkshop({
           width={innerWidth}
           height={mobile ? 42 : 50}
           code="NOUVEAU DOSSIER"
-          title="CRÉER UN TRIBUT POUR LE DISTRICT " + String(district).padStart(2, "0")
+          title={"CRÉER UN TRIBUT POUR LE DISTRICT " + String(district).padStart(2, "0")}
           detail=""
           tone="burgundy"
           onPress={() => onAddCreativeTribute(district)}
