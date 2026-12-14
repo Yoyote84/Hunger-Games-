@@ -153,7 +153,7 @@ function osReducer(state: OsState, action: OsAction): OsState {
       return {
         ...state,
         openWindows: state.openWindows.map((w) =>
-          w.id === id ? { ...w, focused: true, zIndex: state.nextZIndex + 1 } : { ...w, focused: false }
+          w.id === id ? { ...w, focused: true, minimized: false, zIndex: state.nextZIndex + 1 } : { ...w, focused: false }
         ),
         focusedWindowId: id,
         nextZIndex: state.nextZIndex + 1
@@ -368,6 +368,11 @@ export function usePanemOsContext(): OsContextValue {
 export const APP_REGISTRY: OsAppDefinition[] = [];
 
 export function registerApp(app: OsAppDefinition) {
+  const existingIndex = APP_REGISTRY.findIndex((entry) => entry.id === app.id);
+  if (existingIndex >= 0) {
+    APP_REGISTRY[existingIndex] = app;
+    return;
+  }
   APP_REGISTRY.push(app);
 }
 
