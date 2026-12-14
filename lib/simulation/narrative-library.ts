@@ -1,4 +1,4 @@
-import type { TributeNeeds } from "../model.ts";
+import type { TributeNeeds } from "../tributes/model.ts";
 
 export interface NarrativeVariantContext {
   day: number;

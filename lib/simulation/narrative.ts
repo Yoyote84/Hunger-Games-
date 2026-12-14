@@ -18,14 +18,14 @@ import type {
   RelationshipCondition,
   RelationshipDynamics,
   RelationshipEffect
-} from "../model.ts";
+} from "../tributes/model.ts";
 import { advanceArenaWeather, generateArena } from "../arenas/arena.ts";
-import { hashString, mulberry32, normalizeSeed, stableSimulationId } from "../random.ts";
-import { normalizeCustomEvents } from "../custom-events.ts";
-import { addInventoryItem, addWound, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, doesWeaponOvercomeProtection, getEffectiveStat, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool, healWounds } from "../tribute-state.ts";
-import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "../sponsorship.ts";
-import { createInitialRelationshipDynamics, getInitialRelationshipDynamics, relationshipPairKey } from "../relationships.ts";
-import { getContextualNarrativeVariants } from "../narrative-library.ts";
+import { hashString, mulberry32, normalizeSeed, stableSimulationId } from "./random.ts";
+import { normalizeCustomEvents } from "./custom-events.ts";
+import { addInventoryItem, addWound, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, doesWeaponOvercomeProtection, getEffectiveStat, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool, healWounds } from "../tributes/tribute-state.ts";
+import { applyDailySponsorFunding, createSponsorshipState, getEquippedSponsorStatBonus, SPONSOR_GIFTS } from "./sponsorship.ts";
+import { createInitialRelationshipDynamics, getInitialRelationshipDynamics, relationshipPairKey } from "../tributes/relationships.ts";
+import { getContextualNarrativeVariants } from "./narrative-library.ts";
 
 
 type EventEffect = "neutre" | "elimination" | "alliance" | "blessure" | "soin" | "ressource" | "cadeau" | "catastrophe";

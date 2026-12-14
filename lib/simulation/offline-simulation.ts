@@ -1,6 +1,6 @@
-import type { GameState } from "../model.ts";
-import { advanceSimulation, getNextEventIntervalSeconds } from "../narrative.ts";
-import { recordEliminationInMemorial } from "../memorial.ts";
+import type { GameState } from "../tributes/model.ts";
+import { advanceSimulation, getNextEventIntervalSeconds } from "./narrative.ts";
+import { recordEliminationInMemorial } from "../panem/memorial.ts";
 import { archiveCompletedEdition } from "../archives/edition-archive.ts";
 
 export interface OfflineCatchUpResult {

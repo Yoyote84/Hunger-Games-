@@ -1,4 +1,4 @@
-import type { GameState } from "../model.ts";
+import type { GameState } from "../tributes/model.ts";
 
 type SimulationState = GameState["simulation"];
 

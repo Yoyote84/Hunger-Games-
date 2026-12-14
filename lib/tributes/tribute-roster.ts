@@ -1,7 +1,7 @@
-import { createId, emptyTribute, type Tribute } from "../model.ts";
-import { getDistrictProfile } from "../districts.ts";
-import { safeRandom, type RandomSource } from "../arena.ts";
-import { generateTributeBiography } from "../tribute-biography.ts";
+import { createId, emptyTribute, type Tribute } from "./model.ts";
+import { getDistrictProfile } from "./districts.ts";
+import { safeRandom, type RandomSource } from "../arenas/arena.ts";
+import { generateTributeBiography } from "./tribute-biography.ts";
 
 const FIRST_NAMES = [
   "Aline", "Alma", "Anouk", "Ariane", "Basile", "Célian", "Clara", "Dorian",
