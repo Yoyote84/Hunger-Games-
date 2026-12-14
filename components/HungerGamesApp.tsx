@@ -1481,7 +1481,7 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
         appearanceStyle={appearanceStyle}
         screenOverlay={introOverlay}
       >
-        {computerPoweredOn && !introVisible ? (
+        {edition === "pc" && computerPoweredOn && !introVisible ? (
           <PanemOsDesktop bridge={osBridge} />
         ) : (
           <PanemPixiWorkspace
