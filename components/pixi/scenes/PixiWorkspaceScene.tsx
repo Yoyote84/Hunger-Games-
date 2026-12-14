@@ -29,6 +29,7 @@ import PanemCommandCenter from "@/components/panem/os/PanemCommandCenter";
 import PanemEditionOffice from "@/components/panem/os/PanemEditionOffice";
 import PanemDistrictAdministration from "@/components/panem/os/PanemDistrictAdministration";
 import PanemTributeRegistry from "@/components/panem/os/PanemTributeRegistry";
+import PanemMentorDesk from "@/components/panem/os/PanemMentorDesk";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
@@ -217,6 +218,32 @@ export default function PixiWorkspaceScene({
   const mentorItemActionWidth = mentorPanelWidth - mentorItemNavigationWidth * 2 - (mentorItemHasNavigation ? 8 : 0);
   const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
 
+
+  if (activeTab === "simulation" || activeTab === "creative-simulation") {
+    return (
+      <PanemMentorDesk
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        selectedDistrict={selectedDistrict}
+        mentorDistrict={mentorDistrict}
+        notice={notice}
+        paused={paused}
+        canControlSimulation={canControlSimulation}
+        canControlMentorInventory={canControlMentorInventory}
+        onMentorInventoryAction={onMentorInventoryAction}
+        onNavigate={onNavigate}
+        onAdvance={onAdvance}
+        onTogglePause={onTogglePause}
+        onToggleAutomatic={onToggleAutomatic}
+        onCycleEventInterval={onCycleEventInterval}
+        onToggleWeather={onToggleWeather}
+        onOpenArena={onOpenArena}
+        creative={activeTab === "creative-simulation"}
+      />
+    );
+  }
 
   if (activeTab === "tributes") {
     return (
