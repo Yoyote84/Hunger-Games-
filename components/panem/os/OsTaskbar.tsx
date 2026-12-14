@@ -86,6 +86,7 @@ export function OsTaskbar({
             onCloseWindow(w.id);
           }}
           title={w.title}
+          aria-label={`${w.title} · ${w.minimized ? "réduite" : isFocused ? "au premier plan" : "ouverte"}`}
           style={{
             background: w.minimized
               ? `rgba(${g},${gr2},${gr3},0.04)`
@@ -129,6 +130,10 @@ export function OsTaskbar({
       {/* Bouton Démarrer */}
       <button
         className="os-taskbar-start"
+        aria-haspopup="true"
+        aria-expanded={startMenuOpen}
+        aria-controls="panem-os-start-menu"
+        aria-label="Menu des outils intégrés de PANEM OS"
         onClick={() => setStartMenuOpen(!startMenuOpen)}
         style={{
           background: `rgba(${g},${gr2},${gr3},0.18)`,
