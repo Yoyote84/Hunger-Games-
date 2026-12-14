@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { MultiplayerSession } from "@/components/multiplayer/MultiplayerPanel";
 import type { EditionArchiveRecord, MentorStrategyId, SimulationEventLog, SimulationState, SimulatedTribute, Tribute } from "@/lib/model";
+import type { MentorMonitorView } from "@/components/panem/os/types";
 import { PanemMentorArchive, PanemMentorArena, PanemMentorEquipment, PanemMentorEvents, PanemMentorHealth, PanemMentorJournal, PanemMentorObservation, PanemMentorStrategy } from "@/components/panem/PanemCommandModules";
 import { getPhaseLabel } from "@/lib/narrative";
 
 type Props = {
-  view: "tributes" | "live" | "observation" | "health" | "equipment" | "strategy" | "arena" | "events" | "journal" | "archive";
+  view: MentorMonitorView;
   canChangeStrategy: boolean;
   onStrategyChange: (strategy: MentorStrategyId) => void;
   simulation: SimulationState | null;
@@ -16,6 +17,7 @@ type Props = {
   multiplayerSession: MultiplayerSession | null;
   archives: EditionArchiveRecord[];
   onClose: () => void;
+  onChangeView: (view: MentorMonitorView) => void;
 };
 
 function initials(name: string): string {
@@ -387,13 +389,40 @@ function PanemMonitorStandby({ view }: { view: Props["view"] }) {
   );
 }
 
-export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, canChangeStrategy, onStrategyChange, archives, onClose }: Props) {
+export default function PanemGameMonitor({ view, simulation, mentorDistrict, multiplayerSession, canChangeStrategy, onStrategyChange, archives, onClose, onChangeView }: Props) {
   return (
     <section className="panem-game-monitor" data-view={view} aria-label={view === "live" ? "LIN · Messagerie des mentors" : view === "observation" ? "Observation des tributs" : view === "health" ? "Santé observée" : view === "equipment" ? "Colis sponsor envoyés" : view === "strategy" ? "Stratégie du mentor" : view === "arena" ? "Conditions de l’arène" : view === "events" ? "Événements conditionnels" : view === "journal" ? "Journal de l’édition" : view === "archive" ? "Archives de l’édition" : "Dossiers des tributs du district"}>
       <header className="panem-game-monitor-topbar">
-        <span className="panem-game-monitor-brand"><i /> {view === "live" ? "LIN · RÉSEAU DES MENTORS" : view === "observation" ? "OBSERVATION · PANEM" : view === "health" ? "SANTÉ · PANEM" : view === "equipment" ? "ÉQUIPE · PANEM" : view === "strategy" ? "STRATÉGIE · PANEM" : view === "arena" ? "ARÈNE · PANEM" : view === "events" ? "ÉVÉN. · PANEM" : view === "journal" ? "JOURNAL · PANEM" : view === "archive" ? "ARCHIVES · PANEM" : "DOSSIERS DE TRIBUTS · PANEM"}</span>
-        <button type="button" onClick={onClose} aria-label="Fermer le panneau de suivi">FERMER ×</button>
+        <div className="panem-game-monitor-brand">
+          <span>PANEM OS · POSTE DE CONSULTATION</span>
+          <strong>{view === "live" ? "LIN · RÉSEAU DES MENTORS" : view === "observation" ? "OBSERVATION · PANEM" : view === "health" ? "SANTÉ · PANEM" : view === "equipment" ? "ÉQUIPE · PANEM" : view === "strategy" ? "STRATÉGIE · PANEM" : view === "arena" ? "ARÈNE · PANEM" : view === "events" ? "ÉVÉNEMENTS CONDITIONNELS" : view === "journal" ? "JOURNAL · PANEM" : view === "archive" ? "ARCHIVES · PANEM" : "DOSSIERS DE TRIBUTS · PANEM"}</strong>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Fermer le moniteur">FERMER ×</button>
       </header>
+      <nav className="panem-game-monitor-navigation" aria-label="Modules de consultation du mentor">
+        {([
+          ["tributes", "TRIBUTS"],
+          ["live", "LIN"],
+          ["observation", "OBSERVATION"],
+          ["health", "SANTÉ"],
+          ["equipment", "ÉQUIPEMENT"],
+          ["strategy", "STRATÉGIE"],
+          ["arena", "ARÈNE"],
+          ["events", "ÉVÉNEMENTS"],
+          ["journal", "JOURNAL"],
+          ["archive", "ARCHIVES"]
+        ] as const).map(([target, label]) => (
+          <button
+            key={target}
+            type="button"
+            className={view === target ? "is-active" : ""}
+            aria-pressed={view === target}
+            onClick={() => onChangeView(target)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
       {!simulation
         ? <PanemMonitorStandby view={view} />
         : view === "live"
