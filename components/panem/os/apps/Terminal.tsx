@@ -109,7 +109,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
       }
       case "theme": {
         const next = args[0];
-        const valid: OsTheme[] = ["capitol", "phosphor-green", "amber", "cyan", "orange"];
+        const valid = ["capitol", "phosphor-green", "amber", "cyan", "orange"];
         if (!next || !valid.includes(next)) {
           addLine(`Thèmes : ${valid.join(", ")}`, "error");
         } else {
