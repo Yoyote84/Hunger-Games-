@@ -43,6 +43,7 @@ import PanemGameMonitor from "@/components/panem/PanemGameMonitor";
 import PanemMentorExpansion from "@/components/panem/PanemMentorExpansion";
 import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
+import useMentorDistrict from "@/components/mentors/useMentorDistrict";
 import { PanemOsDesktop } from "@/components/panem/os/PanemOsDesktop";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
 import type { GameBridge } from "@/components/panem/os/types";
@@ -466,60 +467,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     }
   }, [appearanceReady, computerPoweredOn, introEnabled, introVisible, introPhase]);
 
-  useEffect(() => {
-    if (!ready) return;
-    if (multiplayerSession) {
-      setMentorDistrict(multiplayerSession.mentorDistrict);
-      return;
-    }
-    const currentMentorSimulation = activeTab === "creative-simulation"
-      ? game.creativeSimulation
-      : game.simulation;
-    if (!currentMentorSimulation) {
-      setMentorDistrict(null);
-      return;
-    }
-    if (currentMentorSimulation.origin === "solo") {
-      const personalTributeId = currentMentorSimulation.memorialEligibleTributeIds[0];
-      const personalTribute = game.tributes.find((tribute) => tribute.id === personalTributeId)
-        ?? currentMentorSimulation.participantTributes.find((tribute) => tribute.id === personalTributeId)
-        ?? game.tributes[0];
-      const district = personalTribute?.district ?? NaN;
-      const represented = currentMentorSimulation.participantTributes.some((tribute) =>
-        tribute.district === district && currentMentorSimulation.roster.some((entry) => entry.tributeId === tribute.id)
-      );
-      const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented;
-      setMentorDistrict(validDistrict ? district : null);
-      if (validDistrict && currentMentorSimulation.sponsorship.legacyReserve) {
-        setGame((current) => current.simulation
-          ? { ...current, simulation: claimLegacySponsorReserve(current.simulation, district) }
-          : current);
-      }
-      return;
-    }
-    try {
-      const stored = window.localStorage.getItem("hunger-games-mentor-district:" + currentMentorSimulation.id);
-      const district = stored ? Number(stored) : NaN;
-      const represented = new Set(currentMentorSimulation.roster.map((entry) =>
-        currentMentorSimulation.participantTributes.find((tribute) => tribute.id === entry.tributeId)?.district
-      ));
-      const validDistrict = Number.isInteger(district) && district >= 1 && district <= 12 && represented.has(district);
-      setMentorDistrict(validDistrict ? district : null);
-      if (validDistrict && currentMentorSimulation.sponsorship.legacyReserve) {
-        const creativeSimulationActive = activeTab === "creative-simulation";
-        setGame((current) => {
-          const selectedSimulation = creativeSimulationActive ? current.creativeSimulation : current.simulation;
-          if (!selectedSimulation) return current;
-          const claimed = claimLegacySponsorReserve(selectedSimulation, district);
-          return creativeSimulationActive
-            ? { ...current, creativeSimulation: claimed }
-            : { ...current, simulation: claimed };
-        });
-      }
-    } catch {
-      setMentorDistrict(null);
-    }
-  }, [ready, activeTab, game.simulation?.id, game.creativeSimulation?.id, multiplayerSession]);
+  useMentorDistrict({ ready, activeTab, game, multiplayerSession, setMentorDistrict, setGame });
+
 
   useEffect(() => {
     if (!ready) return;
