@@ -58,6 +58,7 @@ export default function PanemMentorDesk({
   const canEquip = Boolean(itemProfile?.equipmentSlot);
   const inventoryAction = canUse ? "use" : itemIsEquipped ? "unequip" : "equip";
   const inventoryActionLabel = canUse ? "UTILISER" : itemIsEquipped ? "RETIRER" : "ÉQUIPER";
+  const canCommandInventory = Boolean(canControlMentorInventory && simulation?.status === "running" && selected?.state.alive === true);
   const ownTributeIds = new Set(ownTributes.map((entry) => entry.tribute.id));
   const visibleEvents = (simulation?.events ?? [])
     .filter((event) => event.participantIds.some((id) => ownTributeIds.has(id)))
@@ -280,7 +281,7 @@ export default function PanemMentorDesk({
             tone="paper"
             onPress={() => setInventoryIndex((current) => (current + 1) % inventory.length)}
           />
-          {canControlMentorInventory && (canUse || canEquip) ? (
+          {canCommandInventory && (canUse || canEquip) ? (
             <PanemCommandTile
               x={(mobile ? pageMargin : inventoryPanelX) + (itemActionWidth + 4) * 2}
               y={actionY}
