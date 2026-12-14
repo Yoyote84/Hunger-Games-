@@ -18,7 +18,7 @@ interface GameProps {
  * restent intacts — seul le conteneur change (fenêtre OS au lieu de plein écran).
  */
 export function Game({ bridge, window, onClose }: GameProps) {
-  const { state, actions } = usePanemOsContext();
+  const { state } = usePanemOsContext();
   const palette = /*@__PURE__*/ (() => {
     const themes: Record<string, OsColorPalette> = {
       "phosphor-green": { bg: 0x020204, panel: 0x070b08, panelRaised: 0x0c1410, green: 0x4dff88, greenDim: 0x1d5c3a, amber: 0xffb000, orange: 0xff4d2e, cyan: 0x00e5ff, turquoise: 0x00ffcc, text: 0xcfeee0, border: 0x4dff88, scanline: 0x4dff88 },
@@ -96,7 +96,6 @@ export function Game({ bridge, window, onClose }: GameProps) {
       </div>
 
       <div
-        ref={pixiRef}
         className="os-game-container"
         style={{
           flex: 1,
@@ -108,7 +107,7 @@ export function Game({ bridge, window, onClose }: GameProps) {
         }}
       >
         <PanemPixiWorkspace
-            edition="pc"
+          edition="pc"
             activeTab={pixiTab as any}
             game={bridge.game}
             gameMode={bridge.gameMode}
