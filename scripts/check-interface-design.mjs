@@ -56,12 +56,16 @@ const arenaAtlas = read("components/panem/os/PanemArenaAtlas.tsx");
 const sponsorOffice = read("components/panem/os/PanemSponsorOffice.tsx");
 const archiveOffice = read("components/panem/os/PanemArchiveOffice.tsx");
 const creativeWorkshop = read("components/panem/os/PanemCreativeWorkshop.tsx");
+const districtAtlas = read("components/panem/os/PanemDistrictAtlas.tsx");
+const memorialOffice = read("components/panem/os/PanemMemorialOffice.tsx");
+const rulesLibrary = read("components/panem/os/PanemRulesLibrary.tsx");
+const systemAdministration = read("components/panem/os/PanemSystemAdministration.tsx");
 const editionOffice = read("components/panem/os/PanemEditionOffice.tsx");
 const districtAdministration = read("components/panem/os/PanemDistrictAdministration.tsx");
 const tributeRegistry = read("components/panem/os/PanemTributeRegistry.tsx");
 const osVisuals = read("components/panem/os/PanemOsVisuals.tsx");
 const manifest = read("app/manifest.ts");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, arenaControlRoom, arenaAtlas, sponsorOffice, archiveOffice, creativeWorkshop, osVisuals].join("\n");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, arenaControlRoom, arenaAtlas, sponsorOffice, archiveOffice, creativeWorkshop, districtAtlas, memorialOffice, rulesLibrary, systemAdministration, osVisuals].join("\n");
 
 includes(layout, [
   'title: "PANEM OS — Station des Jeux de Panem"',
@@ -117,6 +121,29 @@ includes(archiveOffice, [
   "winner?.name",
   "game.memorial"
 ], "Archives nationales et mémorial");
+includes(districtAtlas, [
+  "DISTRICT_ENCYCLOPEDIA",
+  "DISTRICT_GUIDE_SECTIONS",
+  "SOURCES ET FIABILITÉ"
+], "Atlas documentaire des douze districts");
+includes(memorialOffice, [
+  "game.memorial",
+  "eventTitle",
+  "ÉDITIONS TERMINÉES"
+], "Mémorial national des tributs");
+includes(rulesLibrary, [
+  "CONSTITUTION D'UNE ÉDITION",
+  "OBSERVATION DU MENTOR",
+  "SPONSORS ET LIVRAISONS"
+], "Bibliothèque réglementaire intégrée");
+includes(systemAdministration, [
+  "onToggleGameSound",
+  "onChangeGameVolume",
+  "onToggleAutomatic",
+  "onCycleEventInterval",
+  "onToggleWeather"
+], "Administration audio et paramètres du système");
+
 includes(creativeWorkshop, [
   "game.creativeTributes",
   "onAddCreativeTribute",
