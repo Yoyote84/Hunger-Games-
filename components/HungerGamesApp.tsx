@@ -49,6 +49,7 @@ import PanemTerminalShell from "@/components/panem/PanemTerminalShell";
 import PanemPixiWorkspace from "@/components/panem/PanemPixiWorkspace";
 import useMentorDistrict from "@/components/mentors/useMentorDistrict";
 import useTributeEditor from "@/components/tributes/useTributeEditor";
+import usePanemNavigation, { type PanemTab } from "@/components/navigation/usePanemNavigation";
 import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "@/lib/mentors/mentor-commands";
 import { PanemOsDesktop } from "@/components/panem/os/PanemOsDesktop";
 import TributeDossierEditor from "@/components/panem/TributeDossierEditor";
@@ -61,7 +62,7 @@ import type { SponsorGiftCategory } from "@/lib/sponsorship";
 import { catchUpSoloSimulationAfterShutdown } from "@/lib/offline-simulation";
 import { getHungerGamesProgramDestination, isLiveSoloSimulation } from "@/lib/computer-power";
 
-type Tab = "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide" | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative" | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
+type Tab = PanemTab;
 type RulesGuideSection = "modes" | "tributes" | "phases" | "simulation" | "victory";
 type ArenaGuideSection = "overview" | "resources" | "hazards" | "weather";
 type SponsorGuideSection = "principles" | "funds" | "delivery" | "catalog";
@@ -124,38 +125,10 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
   });
   const [game, setGame] = useState<GameState>(() => createInitialGame());
   const [ready, setReady] = useState(false);
-  const [activeTab, setActiveTab] = useState<Tab>("home");
   const [arenaPreflightOpen, setArenaPreflightOpen] = useState(false);
   const [arenaGameEntryFade, setArenaGameEntryFade] = useState(false);
 
-  const navigationHistoryRef = useRef<Tab[]>([]);
-  const navigationPathRef = useRef<Tab[]>(["home"]);
-  const navigationIndexRef = useRef(0);
-  const activeTabRef = useRef<Tab>("home");
   const simulationNavigationLockedRef = useRef(false);
-  function navigateTo(nextTab: Tab) {
-    const currentTab = activeTabRef.current;
-    if (simulationNavigationLockedRef.current && currentTab === "simulation" && nextTab !== "simulation") return;
-    if (simulationNavigationLockedRef.current && currentTab === "creative-arena" && nextTab !== "creative-simulation") return;
-    if (simulationNavigationLockedRef.current && currentTab === "creative-simulation" && nextTab !== "creative-simulation") return;
-    if (currentTab === nextTab) return;
-    if (currentTab === "simulation" && nextTab !== "simulation") {
-      stopArenaCountdown();
-      setArenaPreflightOpen(false);
-    }
-    if (currentTab === "creative-arena" && nextTab !== "creative-arena" && !simulationNavigationLockedRef.current) stopArenaCountdown();
-    navigationHistoryRef.current.push(currentTab);
-    const nextIndex = navigationIndexRef.current + 1;
-    navigationPathRef.current = navigationPathRef.current.slice(0, nextIndex);
-    navigationPathRef.current[nextIndex] = nextTab;
-    navigationIndexRef.current = nextIndex;
-    activeTabRef.current = nextTab;
-    setActiveTab(nextTab);
-    if (typeof window !== "undefined") {
-      window.history.pushState({ ...(window.history.state ?? {}), panemTab: nextTab, panemIndex: nextIndex }, "");
-    }
-  }
-
   function openHungerGamesProgram() {
     const destination = getHungerGamesProgramDestination(gameRef.current.simulation);
     if (destination === "simulation") {
@@ -174,64 +147,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     navigateTo("simulation");
   }
 
-  function navigateBack() {
-    if (simulationNavigationLockedRef.current) return;
-    if (navigationHistoryRef.current.length === 0) return;
-    if (typeof window !== "undefined" && navigationIndexRef.current > 0 && window.history.state?.panemIndex === navigationIndexRef.current) {
-      window.history.back();
-      return;
-    }
-    const previousTab = navigationHistoryRef.current.pop() ?? "home";
-    if (activeTabRef.current === "simulation" && previousTab !== "simulation") {
-      stopArenaCountdown();
-      setArenaPreflightOpen(false);
-    }
-    if (activeTabRef.current === "creative-arena" && previousTab !== "creative-arena" && !simulationNavigationLockedRef.current) stopArenaCountdown();
-    navigationIndexRef.current = Math.max(0, navigationIndexRef.current - 1);
-    activeTabRef.current = previousTab;
-    setActiveTab(previousTab);
-    navigationPathRef.current[navigationIndexRef.current] = previousTab;
-    if (typeof window !== "undefined") {
-      window.history.replaceState({ ...(window.history.state ?? {}), panemTab: previousTab, panemIndex: navigationIndexRef.current }, "");
-    }
-  }
-
-  useEffect(() => {
-    window.history.replaceState({ ...(window.history.state ?? {}), panemTab: activeTabRef.current, panemIndex: 0 }, "");
-    const handleBrowserBack = (event: PopStateEvent) => {
-      const nextIndex = typeof event.state?.panemIndex === "number" && Number.isInteger(event.state.panemIndex)
-        ? Math.max(0, event.state.panemIndex)
-        : 0;
-      const validTabs: Tab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
-      const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as Tab : "home";
-      if (simulationNavigationLockedRef.current && (
-        (activeTabRef.current === "simulation" && nextTab !== "simulation") ||
-        (activeTabRef.current === "creative-arena" && nextTab !== "creative-simulation") ||
-        (activeTabRef.current === "creative-simulation" && nextTab !== "creative-simulation")
-      )) {
-        window.history.pushState({ ...(window.history.state ?? {}), panemTab: activeTabRef.current, panemIndex: navigationIndexRef.current }, "");
-        return;
-      }
-      if (nextIndex < navigationIndexRef.current) {
-        while (navigationHistoryRef.current.length > nextIndex) navigationHistoryRef.current.pop();
-      } else if (nextIndex > navigationIndexRef.current) {
-        for (let index = navigationIndexRef.current; index < nextIndex; index += 1) {
-          const previousTab = navigationPathRef.current[index];
-          if (previousTab) navigationHistoryRef.current.push(previousTab);
-        }
-      }
-      navigationIndexRef.current = nextIndex;
-      navigationPathRef.current[nextIndex] = nextTab;
-      if (activeTabRef.current === "simulation" && nextTab !== "simulation") {
-        stopArenaCountdown();
-        setArenaPreflightOpen(false);
-      }
-      activeTabRef.current = nextTab;
-      setActiveTab(nextTab);
-    };
-    window.addEventListener("popstate", handleBrowserBack);
-    return () => window.removeEventListener("popstate", handleBrowserBack);
-  }, []);
   const [selectedDistrict, setSelectedDistrict] = useState(12);
   const [selectedDistrictTributeId, setSelectedDistrictTributeId] = useState<string | null>(null);
   const [districtSubTab, setDistrictSubTab] = useState<"dossier" | "reserve">("dossier");
@@ -335,6 +250,12 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     clearPreparedLocalArena();
   }
 
+  const { activeTab, navigateTo, navigateBack, resetNavigationToHome } = usePanemNavigation({
+    simulationNavigationLockedRef,
+    stopArenaCountdown,
+    setArenaPreflightOpen
+  });
+
   const {
     computerPoweredOn,
     computerPoweredOnRef,
@@ -359,16 +280,8 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
     introEnabled,
     gameRef,
     onReturnHome: () => {
-      activeTabRef.current = "home";
-      setActiveTab("home");
-      navigationHistoryRef.current = [];
-      navigationPathRef.current = ["home"];
-      navigationIndexRef.current = 0;
-      simulationNavigationLockedRef.current = false;
+      resetNavigationToHome();
       setArenaPreflightOpen(false);
-      if (typeof window !== "undefined") {
-        window.history.replaceState({ ...(window.history.state ?? {}), panemTab: "home", panemIndex: 0 }, "");
-      }
     }
   });
   const panemAudio = usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice });
