@@ -36,7 +36,7 @@ test("la création et la jonction d'un salon passent par les RPC prévues", () =
   assert.match(schema, /v_code := upper\(substr\(md5\(random\(\)::text \|\| clock_timestamp\(\)::text\),1,6\)\)/i);
   assert.match(schema, /v_role := case when p_role='spectateur' then 'spectateur' else 'joueur' end/i);
   assert.match(client, /p_role: "joueur"/);
-  assert.match(client, /Tu rejoins la partie en tant que mentor/);
+  assert.match(client, /Tu rejoins ce salon en tant que mentor/);
 });
 
 test("les membres reçoivent le registre, le jury, les sponsors et leur portefeuille en temps réel", () => {
