@@ -161,7 +161,6 @@ includes(page, [
   'import useGamePersistence from "@/components/persistence/useGamePersistence";',
   "useGamePersistence({",
   "setSoloTributesForMultiplayer,",
-  "setMultiplayerMemorial,",
   'import usePanemAudio from "@/components/audio/usePanemAudio";',
   "usePanemAudio({ computerPoweredOn, computerPoweredOnRef, onNotice: setNotice })",
   "ref={cannonAudioRef}",
@@ -432,6 +431,7 @@ includes(persistence, [
   "MULTIPLAYER_MEMORIAL_STORAGE_KEY",
   "hunger-games-appearance:v1",
   "setReady(true)",
+  "setMultiplayerMemorial",
   "setAppearanceReady(true)",
   "mergeNormalizedGamePortraits"
 ], "Restauration et sauvegardes locales isolées");
