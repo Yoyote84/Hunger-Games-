@@ -48,7 +48,8 @@ const arenaCountdown = read("components/panem/useArenaCountdown.ts");
 const arenaPreparation = read("components/panem/useArenaPreparation.ts");
 const pixiShared = read("components/panem/pixi/PixiWorkspaceShared.tsx");
 const pixiMobile = read("components/panem/pixi/PixiMobileWorkspaceScene.tsx");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile].join("\n");
+const pixiScene = read("components/panem/pixi/PixiWorkspaceScene.tsx");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene].join("\n");
 
 includes(layout, [
   '"./globals.css"',
@@ -494,6 +495,14 @@ includes(pixiMobile, [
   "mobileArchiveEvents",
   "mobileMentorTribute"
 ], "Scène mobile PixiJS extraite");
+includes(pixiScene, [
+  "export default function PixiWorkspaceScene(",
+  "useApplication()",
+  "app.renderer.on(\"resize\", resize)",
+  "MobileWorkspaceScene",
+  "activeTab === \"home\"",
+  "activeTab === \"simulation\""
+], "Orchestration des scènes PixiJS séparée du moteur de rendu");
 
 includes(navigation, [
   'window.addEventListener("popstate", handleBrowserBack)',
