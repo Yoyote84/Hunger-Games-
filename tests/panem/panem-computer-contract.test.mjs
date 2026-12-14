@@ -20,6 +20,10 @@ const osArchivesApp = readFileSync(new URL("../../components/panem/os/apps/Archi
 const osGameWorkspace = readFileSync(new URL("../../components/panem/os/OsGameWorkspace.tsx", import.meta.url), "utf8");
 const commandCenter = readFileSync(new URL("../../components/panem/os/PanemCommandCenter.tsx", import.meta.url), "utf8");
 const mentorDesk = readFileSync(new URL("../../components/panem/os/PanemMentorDesk.tsx", import.meta.url), "utf8");
+const arenaAtlas = readFileSync(new URL("../../components/panem/os/PanemArenaAtlas.tsx", import.meta.url), "utf8");
+const sponsorOffice = readFileSync(new URL("../../components/panem/os/PanemSponsorOffice.tsx", import.meta.url), "utf8");
+const archiveOffice = readFileSync(new URL("../../components/panem/os/PanemArchiveOffice.tsx", import.meta.url), "utf8");
+const creativeWorkshop = readFileSync(new URL("../../components/panem/os/PanemCreativeWorkshop.tsx", import.meta.url), "utf8");
 const editionOffice = readFileSync(new URL("../../components/panem/os/PanemEditionOffice.tsx", import.meta.url), "utf8");
 const districtAdministration = readFileSync(new URL("../../components/panem/os/PanemDistrictAdministration.tsx", import.meta.url), "utf8");
 const tributeRegistry = readFileSync(new URL("../../components/panem/os/PanemTributeRegistry.tsx", import.meta.url), "utf8");
@@ -133,6 +137,18 @@ test("PANEM OS est l'interface complète des Jeux, sans programme séparé à ou
   assert.match(appManifest, /name: "PANEM OS — Station Panem"/);
   assert.doesNotMatch(appLayout, /L’Expiation/);
   assert.doesNotMatch(appManifest, /L’Expiation/);
+});
+
+test("tous les modules natifs PANEM OS sont raccordés aux fonctions existantes", () => {
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "arena-guide")') && pixiWorkspaceScene.includes("<PanemArenaAtlas"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "sponsors-guide")') && pixiWorkspaceScene.includes("<PanemSponsorOffice"));
+  assert.ok(pixiWorkspaceScene.includes('if (activeTab === "foundation")') && pixiWorkspaceScene.includes("<PanemArchiveOffice"));
+  assert.ok(pixiWorkspaceScene.includes('activeTab === "creative" || activeTab === "creative-records"') && pixiWorkspaceScene.includes("<PanemCreativeWorkshop"));
+  assert.ok(arenaAtlas.includes("BIOME_LIBRARY") && arenaAtlas.includes("onOpenArena"));
+  assert.ok(sponsorOffice.includes("sponsorOffice.onSelectGift") && sponsorOffice.includes("sponsorOffice.onSelectRecipient") && sponsorOffice.includes("sponsorOffice.onDispatch"));
+  assert.ok(archiveOffice.includes("game.completedEditions") && archiveOffice.includes("winner?.name"));
+  assert.ok(creativeWorkshop.includes("game.creativeTributes") && creativeWorkshop.includes("onAddCreativeTribute(district)"));
+  assert.ok(app.includes("sponsorOfficeControl") && app.includes("dispatchSponsorGift") && app.includes("request_hg_sponsor_action"));
 });
 
 test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
