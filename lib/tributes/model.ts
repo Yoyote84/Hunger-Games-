@@ -1,6 +1,6 @@
-import { normalizeCustomEvents } from "../custom-events.ts";
-import { normalizeRelationshipDynamics } from "../relationships.ts";
-import { getItemProfile } from "../tribute-state.ts";
+import { normalizeCustomEvents } from "../simulation/custom-events.ts";
+import { normalizeRelationshipDynamics } from "./relationships.ts";
+import { getItemProfile } from "./tribute-state.ts";
 export const STORAGE_KEY = "hunger-games-multiplayer:v1";
 export const DISTRICT_COUNT = 12;
 

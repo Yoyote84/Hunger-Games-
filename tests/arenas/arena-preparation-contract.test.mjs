@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
-const preparation = readFileSync(new URL("../components/panem/useArenaPreparation.ts", import.meta.url), "utf8");
+const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const preparation = readFileSync(new URL("../../components/panem/useArenaPreparation.ts", import.meta.url), "utf8");
 
 test("l'orchestrateur utilise le propriétaire unique de la préparation locale", () => {
   assert.match(app, /import useArenaPreparation, \{ type PreparedLocalArenaLaunch \} from "@\/components\/panem\/useArenaPreparation"/);

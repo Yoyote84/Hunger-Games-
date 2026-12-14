@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const migrationPath = new URL("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql", import.meta.url);
+const migrationPath = new URL("../../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql", import.meta.url);
 const sql = await readFile(migrationPath, "utf8");
 
 test("l'historique serveur archive une simulation terminée sans doublon", () => {
@@ -35,7 +35,7 @@ test("les fonctions RPC gardent un search_path explicite et refusent anon", () =
   assert.match(sql, /grant execute on function public\.submit_hg_tribute\(uuid, jsonb\) to authenticated/i);
 });
 
-const rpcMigrationPath = new URL("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql", import.meta.url);
+const rpcMigrationPath = new URL("../../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql", import.meta.url);
 const rpcSql = await readFile(rpcMigrationPath, "utf8");
 
 test("les fonctions privilégiées résident dans private et les RPC publics sont invoker", () => {

@@ -1,5 +1,5 @@
-import type { EquipmentLoadout, SimulationState, SimulatedTribute, Tribute } from "../model.ts";
-import { getItemProfile, healWounds } from "../tribute-state.ts";
+import type { EquipmentLoadout, SimulationState, SimulatedTribute, Tribute } from "../tributes/model.ts";
+import { getItemProfile, healWounds } from "../tributes/tribute-state.ts";
 
 function assertMentorAuthority(
   state: SimulationState,

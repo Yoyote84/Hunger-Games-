@@ -1,6 +1,6 @@
 # Règles des modules métier
 
-- lib/simulation/, lib/tributes/, lib/panem/, lib/persistence/ et lib/shared/ sont les domaines canoniques.
+- Les domaines canoniques sont lib/simulation/, lib/arenas/, lib/tributes/, lib/mentors/, lib/archives/, lib/panem/, lib/persistence/ et lib/shared/.
 - Les fichiers lib/*.ts qui réexportent ces domaines sont des façades de compatibilité : ne pas dupliquer leur logique.
 - Une demande d'interface seule ne doit pas modifier le moteur, les modèles, les archives, les sauvegardes ou les clés de stockage.
 - Une modification d'un domaine ne doit pas entraîner de changement dans les autres domaines sans dépendance démontrée.

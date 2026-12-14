@@ -22,18 +22,18 @@ const excludes = (source, tokens, label) => {
 const layout = read("app/layout.tsx");
 const packageJson = JSON.parse(read("package.json"));
 const page = read("components/HungerGamesApp.tsx");
-const canvas = read("components/panem/PixiWorkspaceCanvas.tsx");
+const canvas = read("components/pixi/PixiWorkspaceCanvas.tsx");
 const workspace = read("components/panem/PanemPixiWorkspace.tsx");
 const shell = read("components/panem/PanemTerminalShell.tsx");
-const hardware = read("app/interfaces/panem-hardware.css");
-const peripheral = read("app/interfaces/panem-peripheral-ui.css");
-const overlays = read("app/interfaces/pixi-game-overlays.css");
+const hardware = read("app/styles/panem/hardware.css");
+const peripheral = read("app/styles/panem/peripherals.css");
+const overlays = read("app/styles/pixi/game-overlays.css");
 const pc = read("components/platform/pc/pc.module.css");
 const mobile = read("components/platform/mobile/mobile.module.css");
 const multiplayer = read("components/multiplayer/MultiplayerPanel.tsx");
 const launch = read("components/panem/ArenaLaunchTerminal.tsx");
 const dossierEditor = read("components/panem/TributeDossierEditor.tsx");
-const dossierCss = read("app/interfaces/panem-dossier-editor.css");
+const dossierCss = read("app/styles/panem/dossier-editor.css");
 const monitor = read("components/panem/PanemGameMonitor.tsx");
 const commands = read("components/panem/PanemCommandModules.tsx");
 const cropper = read("components/tributes/TributePortraitCropper.tsx");
@@ -46,17 +46,17 @@ const tributeEditor = read("components/tributes/useTributeEditor.ts");
 const panemComputer = read("components/panem/usePanemComputer.ts");
 const arenaCountdown = read("components/panem/useArenaCountdown.ts");
 const arenaPreparation = read("components/panem/useArenaPreparation.ts");
-const pixiShared = read("components/panem/pixi/PixiWorkspaceShared.tsx");
-const pixiMobile = read("components/panem/pixi/PixiMobileWorkspaceScene.tsx");
-const pixiScene = read("components/panem/pixi/PixiWorkspaceScene.tsx");
+const pixiShared = read("components/pixi/scenes/PixiWorkspaceShared.tsx");
+const pixiMobile = read("components/pixi/scenes/PixiMobileWorkspaceScene.tsx");
+const pixiScene = read("components/pixi/scenes/PixiWorkspaceScene.tsx");
 const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene].join("\n");
 
 includes(layout, [
   '"./globals.css"',
-  '"./interfaces/panem-hardware.css"',
-  '"./interfaces/panem-peripheral-ui.css"',
-  '"./interfaces/pixi-game-overlays.css"',
-  "\"./interfaces/panem-dossier-editor.css\""
+  '"./styles/panem/hardware.css"',
+  '"./styles/panem/peripherals.css"',
+  '"./styles/pixi/game-overlays.css"',
+  "\"./styles/panem/dossier-editor.css\""
 ], "Chargement de l'architecture graphique");
 
 excludes(layout, [
@@ -78,7 +78,7 @@ excludes(layout, [
   "game-interface-redesign.css"
 ], "Import de feuilles d'interface historiques");
 
-if (existsSync("app/interfaces/capitol-game-ui.css")) {
+if (existsSync("app/styles/capitol-game-ui.css")) {
   errors.push("L'ancienne feuille générale capitol-game-ui.css doit être supprimée.");
 }
 
@@ -88,7 +88,7 @@ if (packageJson.dependencies?.["@pixi/react"] !== "8.0.5") errors.push("@pixi/re
 if (packageJson.dependencies?.["@pixi/layout"] !== "3.2.1") errors.push("@pixi/layout 3.2.1 n'est pas épinglé.");
 
 includes(workspace, [
-  'dynamic(() => import("./PixiWorkspaceCanvas")',
+  'dynamic(() => import("../pixi/PixiWorkspaceCanvas")',
   "ssr: false",
   'data-interface-engine="pixijs"',
   'className="panem-pixi-react-overlay"',

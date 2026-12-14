@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EVENT_LIBRARY, startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect, resolveCombatOutcome } from "../lib/narrative.ts";
-import { NARRATIVE_SCENE_LIBRARY, getContextualNarrativeVariants } from "../lib/narrative-library.ts";
-import { mulberry32 } from "../lib/random.ts";
-import { addInventoryItem, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds, getEquippedWeaponCombatPower, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool } from "../lib/tribute-state.ts";
-import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../lib/custom-events.ts";
-import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "../lib/mentor-commands.ts";
-import { archiveCompletedEdition, buildEditionChronicle } from "../lib/edition-archive.ts";
-import { createInitialGame, parseGame } from "../lib/model.ts";
+import { EVENT_LIBRARY, startSimulation, advanceSimulation, getMentorStrategyAffinity, getRelationshipDynamicsForPair, applyRelationshipEffect, resolveCombatOutcome } from "../../lib/narrative.ts";
+import { NARRATIVE_SCENE_LIBRARY, getContextualNarrativeVariants } from "../../lib/narrative-library.ts";
+import { mulberry32 } from "../../lib/random.ts";
+import { addInventoryItem, advanceTributeNeeds, consumeInventoryItem, createInitialSimulatedTribute, getEffectiveStat, getInventoryMetrics, addWound, healWounds, getEquippedWeaponCombatPower, getEquippedProtectionPower, getEquippedToolEventAffinity, hasEquippedTool } from "../../lib/tribute-state.ts";
+import { exportCustomEventBundle, importCustomEventBundle, normalizeCustomEvents } from "../../lib/custom-events.ts";
+import { useMentorInventoryItem, equipMentorInventoryItem, unequipMentorInventoryItem } from "../../lib/mentor-commands.ts";
+import { archiveCompletedEdition, buildEditionChronicle } from "../../lib/edition-archive.ts";
+import { createInitialGame, parseGame } from "../../lib/model.ts";
 
 function makeTributes() {
   return [

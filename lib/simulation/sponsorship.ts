@@ -1,6 +1,6 @@
-import { createId } from "../model.ts";
-import { addInventoryItem } from "../tribute-state.ts";
-import type { SimulationEventLog, SimulationState, SponsorDistrictFund, SponsorPresentationState, StatKey, Tribute } from "../model.ts";
+import { createId } from "../tributes/model.ts";
+import { addInventoryItem } from "../tributes/tribute-state.ts";
+import type { SimulationEventLog, SimulationState, SponsorDistrictFund, SponsorPresentationState, StatKey, Tribute } from "../tributes/model.ts";
 
 export type SponsorGiftCategory = "Eau" | "Nourriture" | "Médecine" | "Outil" | "Arme" | "Protection";
 export type SponsorGiftEffect = "eau" | "vivres" | "soin" | "protection" | "outil" | "arme";

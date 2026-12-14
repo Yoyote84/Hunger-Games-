@@ -1,4 +1,4 @@
-import type { EditionArchiveRecord, RelationshipChange, SimulationState } from "../model.ts";
+import type { EditionArchiveRecord, RelationshipChange, SimulationState } from "../tributes/model.ts";
 
 export function archiveCompletedEdition(
   current: readonly EditionArchiveRecord[],

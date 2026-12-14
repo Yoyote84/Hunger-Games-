@@ -1,4 +1,4 @@
-import type { ArenaBiomeId, ArenaWeatherId, CustomEventConditions, CustomSimulationEvent, RelationshipCondition, RelationshipEffect } from "../model.ts";
+import type { ArenaBiomeId, ArenaWeatherId, CustomEventConditions, CustomSimulationEvent, RelationshipCondition, RelationshipEffect } from "../tributes/model.ts";
 
 const BIOMES: ArenaBiomeId[] = [
   "foret_boreale", "desert_rouge", "toundra", "marais", "volcan", "cite_ruinee",

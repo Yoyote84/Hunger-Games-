@@ -34,6 +34,8 @@ jobs:
         run: npm run typecheck
       - name: Tester le contrôle du périmètre de modification
         run: npm run test:scope
+      - name: Vérifier l'organisation des dossiers et les points d'entrée
+        run: npm run test:structure
       - name: Tester l'isolation des commandes de la station Panem
         run: npm run test:panem-computer
       - name: Tester l'isolation du compte à rebours des arènes

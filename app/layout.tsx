@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import "./interfaces/panem-hardware.css";
-import "./interfaces/panem-peripheral-ui.css";
-import "./interfaces/pixi-game-overlays.css";
-import "./interfaces/panem-dossier-editor.css";
+import "./styles/panem/hardware.css";
+import "./styles/panem/peripherals.css";
+import "./styles/pixi/game-overlays.css";
+import "./styles/panem/dossier-editor.css";
 
 export const metadata: Metadata = {
   title: "L’Expiation — Hunger Games Multiplayer",

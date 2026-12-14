@@ -1,4 +1,4 @@
-import type { MemorialRecord, SimulationState, Tribute } from "../model.ts";
+import type { MemorialRecord, SimulationState, Tribute } from "../tributes/model.ts";
 
 export interface MemorialRecordingOptions {
   /** Le compte courant possède ce tribut dans la session multijoueur. */

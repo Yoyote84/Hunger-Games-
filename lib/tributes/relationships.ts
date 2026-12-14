@@ -1,4 +1,4 @@
-import type { RelationshipDynamics, RelationshipEffect, Tribute } from "../model.ts";
+import type { RelationshipDynamics, RelationshipEffect, Tribute } from "./model.ts";
 
 const EFFECTS: RelationshipEffect[] = [
   "confiance", "solidarite", "trahison", "agression", "reconciliation"

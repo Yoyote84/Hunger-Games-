@@ -1,6 +1,6 @@
-import { safeRandom, type RandomSource } from "../arena.ts";
-import type { DistrictProfile } from "../districts.ts";
-import type { Tribute } from "../model.ts";
+import { safeRandom, type RandomSource } from "../arenas/arena.ts";
+import type { DistrictProfile } from "./districts.ts";
+import type { Tribute } from "./model.ts";
 
 type StatKey = keyof Tribute["stats"];
 const STAT_LABELS: Record<StatKey, string> = {

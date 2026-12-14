@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isAllowedPath } from "../scripts/change-scope-utils.mjs";
+import { isAllowedPath } from "../../scripts/change-scope-utils.mjs";
 
 test("autorise un fichier précisément listé", () => {
   assert.equal(isAllowedPath("components/panem/ArenaBroadcast.tsx", [

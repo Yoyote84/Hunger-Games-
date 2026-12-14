@@ -3,20 +3,20 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const read = async (path) => readFile(new URL(path, import.meta.url), "utf8");
-const client = await read("../components/multiplayer/MultiplayerPanel.tsx");
-const monitor = await read("../components/panem/PanemGameMonitor.tsx");
-const page = await read("../components/HungerGamesApp.tsx");
-const persistence = await read("../components/persistence/useGamePersistence.ts");
-const schema = await read("../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
-const privileged = await read("../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
-const history = await read("../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
-const sponsorship = await read("../supabase/migrations/20261211053715_multiplayer_shared_district_sponsorship.sql");
-const model = await read("../lib/model.ts");
-const sponsorLogic = await read("../lib/simulation/sponsorship.ts");
-const narrative = await read("../lib/simulation/narrative.ts");
-const chatMigration = await read("../supabase/migrations/20261211143948_multiplayer_human_chat.sql");
-const strategyMigration = await read("../supabase/migrations/20261212010255_panem_mentor_strategy_control.sql");
-const commandModules = await read("../components/panem/PanemCommandModules.tsx");
+const client = await read("../../components/multiplayer/MultiplayerPanel.tsx");
+const monitor = await read("../../components/panem/PanemGameMonitor.tsx");
+const page = await read("../../components/HungerGamesApp.tsx");
+const persistence = await read("../../components/persistence/useGamePersistence.ts");
+const schema = await read("../../supabase/migrations/20261208230735_hunger_games_multiplayer.sql");
+const privileged = await read("../../supabase/migrations/20261209012307_move_privileged_hg_rpc_implementations_private.sql");
+const history = await read("../../supabase/migrations/20261209010838_step6_finalization_full_tribute_history_security.sql");
+const sponsorship = await read("../../supabase/migrations/20261211053715_multiplayer_shared_district_sponsorship.sql");
+const model = await read("../../lib/model.ts");
+const sponsorLogic = await read("../../lib/simulation/sponsorship.ts");
+const narrative = await read("../../lib/simulation/narrative.ts");
+const chatMigration = await read("../../supabase/migrations/20261211143948_multiplayer_human_chat.sql");
+const strategyMigration = await read("../../supabase/migrations/20261212010255_panem_mentor_strategy_control.sql");
+const commandModules = await read("../../components/panem/PanemCommandModules.tsx");
 
 test("les salons séparent membres, rôles, mentors, demandes et portefeuilles", () => {
   for (const table of ["hg_rooms", "hg_room_members", "hg_sponsor_requests"]) {
@@ -61,7 +61,7 @@ test("seul le créateur publie l'état de jeu, sans publier les soldes privés",
 });
 
 test("les joueurs apportent leur tribut puis votent pour un représentant de leur district", async () => {
-  const phase = await read("../supabase/migrations/20261211061300_multiplayer_district_representatives.sql");
+  const phase = await read("../../supabase/migrations/20261211061300_multiplayer_district_representatives.sql");
   assert.match(sponsorship, /set tribute = v_tribute, mentor_district = v_district/i);
   assert.match(client, /rpc\("submit_hg_tribute"/);
   assert.match(client, /rpc\("select_hg_district_representative"/);
@@ -85,7 +85,7 @@ test("le jury donne des favoris différents selon les profils et un tirage aléa
   assert.match(sponsorship, /random\(\)/i);
   assert.match(sponsorship, /biography/i);
   assert.match(sponsorship, /'percentage'/i);
-  const phase = await read("../supabase/migrations/20261211061300_multiplayer_district_representatives.sql");
+  const phase = await read("../../supabase/migrations/20261211061300_multiplayer_district_representatives.sql");
   assert.match(phase, /random\(\) < 0\.30/);
   assert.match(phase, /'representatives', coalesce\(v_representative_summary/);
   assert.match(client, /sponsorPreview\.representatives/);

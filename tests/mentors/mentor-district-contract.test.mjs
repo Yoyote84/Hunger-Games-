@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const app = readFileSync(new URL("../components/HungerGamesApp.tsx", import.meta.url), "utf8");
-const hook = readFileSync(new URL("../components/simulation/useMentorDistrict.ts", import.meta.url), "utf8");
+const app = readFileSync(new URL("../../components/HungerGamesApp.tsx", import.meta.url), "utf8");
+const hook = readFileSync(new URL("../../components/mentors/useMentorDistrict.ts", import.meta.url), "utf8");
 
 test("l'application délègue la réconciliation du mentor au hook dédié", () => {
-  assert.ok(app.includes('import useMentorDistrict from "@/components/simulation/useMentorDistrict";'));
+  assert.ok(app.includes('import useMentorDistrict from "@/components/mentors/useMentorDistrict";'));
   assert.ok(app.includes("useMentorDistrict({ ready, activeTab, game, multiplayerSession, setMentorDistrict, setGame });"));
   assert.equal(app.includes("currentMentorSimulation"), false);
   assert.equal(app.includes("currentMentorSimulation"), false);

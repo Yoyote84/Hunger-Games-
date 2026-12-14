@@ -1,2 +1,2 @@
-/** Compatibility entry point. Implementation: lib/simulation/arena.ts */
-export * from "./simulation/arena.ts";
+/** Façade de compatibilité. Implémentation : lib/arenas/arena.ts */
+export * from "./arenas/arena.ts";

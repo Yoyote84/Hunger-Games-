@@ -1,2 +1,2 @@
-/** Compatibility entry point. Implementation: lib/panem/mentor-commands.ts */
-export * from "./panem/mentor-commands.ts";
+/** Façade de compatibilité. Implémentation : lib/mentors/mentor-commands.ts */
+export * from "./mentors/mentor-commands.ts";

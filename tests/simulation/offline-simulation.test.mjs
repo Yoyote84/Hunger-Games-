@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInitialGame } from "../lib/model.ts";
-import { advanceSimulation, getNextEventIntervalSeconds, startSimulation } from "../lib/narrative.ts";
-import { catchUpSoloSimulationAfterShutdown } from "../lib/offline-simulation.ts";
+import { createInitialGame } from "../../lib/model.ts";
+import { advanceSimulation, getNextEventIntervalSeconds, startSimulation } from "../../lib/narrative.ts";
+import { catchUpSoloSimulationAfterShutdown } from "../../lib/offline-simulation.ts";
 import {
   getHungerGamesProgramDestination,
   isLiveSoloSimulation,
   shouldReturnToHomeAfterPowerOff,
   shouldRunComputerStartupIntro
-} from "../lib/computer-power.ts";
+} from "../../lib/computer-power.ts";
 
 function makeTributes(count = 24) {
   return Array.from({ length: count }, (_, index) => ({
