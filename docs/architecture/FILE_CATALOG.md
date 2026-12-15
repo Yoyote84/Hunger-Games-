@@ -57,7 +57,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/PanemOsDesktop.tsx` | Point d'entrée de PANEM OS intégré à la Station Panem. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
-| `components/panem/os/OsGameWorkspace.tsx` | Espace de jeu PixiJS natif affiché directement sur le bureau PANEM OS. |
+| `components/panem/os/apps/Game.tsx` | Application de jeu fenêtrée de PANEM OS, reliée aux commandes réelles du moteur. |
 | `components/panem/os/apps/Media.tsx` | Application de consultation et lecture des médias. |
 | `components/panem/os/apps/Settings.tsx` | Application des réglages et préférences du système. |
 | `components/panem/os/apps/Terminal.tsx` | Terminal de commandes et console de diagnostic du système. |
