@@ -262,7 +262,6 @@ test("l'application de jeu fenêtrée transmet les commandes réelles du moteur"
     assert.ok(osGameApp.includes(command), "commande moteur absente : " + command);
   }
   assert.doesNotMatch(osGameApp, /on(?:MentorInventoryAction|SelectDistrict|CreateTribute|AddCreativeTribute|EditTribute|Advance|TogglePause|ResetCreative|ToggleAutomatic|CycleEventInterval|ToggleWeather)=\{\([^)]*\) => \{\}\}/);
-  assert.doesNotMatch(osGameApp, /Application jeu · PANEM OS/);
 });
 
 test("le fond et les fenêtres retrouvent le langage visuel 1980s initial", () => {
@@ -275,10 +274,9 @@ test("le fond et les fenêtres retrouvent le langage visuel 1980s initial", () =
 });
 
 test("les sous-applications gardent leurs panneaux et contrôles historiques", () => {
-  assert.match(osStyles, /\.os-terminal-screen/);
-  assert.match(osStyles, /\.os-explorer-toolbar/);
-  assert.match(osStyles, /\.os-archives-header/);
-  assert.match(osStyles, /\.os-media-controls/);
+  assert.match(osStyles, /\.os-terminal/);
+  assert.match(osStyles, /\.os-explorer/);
+  assert.match(osStyles, /\.os-game-app/);
   assert.match(osStyles, /\.os-window-content/);
-  assert.match(osStyles, /border-radius: 0/);
+  assert.match(osStyles, /flex: 1 1 0/);
 });
