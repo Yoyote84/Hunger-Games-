@@ -100,7 +100,7 @@ export default function ArenaLaunchTerminalContents({
       />
 
       {countdownActive ? (
-        <div className="arena-countdown-fullscreen" aria-label="Compte à rebours avant le départ des Jeux">
+        <div className="arena-countdown-fullscreen" aria-label="Compte à rebours officiel de PANEM OS">
           {countdownValue > 0 ? (
             <div className="arena-countdown-stage" key={countdownValue}>
               <div
@@ -109,24 +109,24 @@ export default function ArenaLaunchTerminalContents({
                 aria-hidden="true"
               />
               <div className="arena-countdown-reading" role="timer" aria-live="off">
-                <span className="arena-countdown-title">DÉPART DES JEUX</span>
+                <span className="arena-countdown-title">SIGNAL OFFICIEL · DÉPART DES JEUX</span>
                 <strong>{String(countdownValue).padStart(2, "0")}</strong>
                 <span className="arena-countdown-unit">SECONDES</span>
               </div>
             </div>
           ) : (
             <div className="arena-countdown-reveal" aria-label="Signal de départ confirmé">
-              <span className="arena-countdown-reveal-kicker">PANEM · ARÈNE CENTRALE</span>
+              <span className="arena-countdown-reveal-kicker">PANEM OS · RÉGIE CENTRALE DU CAPITOLE</span>
               <strong>LE SIGNAL EST DONNÉ</strong>
-              <span>OUVERTURE DES JEUX</span>
+              <span>OUVERTURE DE L’ARÈNE</span>
             </div>
           )}
         </div>
       ) : sponsorPresentation ? (
         <section className="arena-sponsor-presentation" aria-labelledby="arena-sponsor-presentation-title">
           <header className="arena-sponsor-presentation-heading">
-            <span className="eyebrow">AVANT LE DÉPART · PRÉSENTATION OFFICIELLE</span>
-            <h2 id="arena-sponsor-presentation-title">Les sponsors ont <em>délibéré.</em></h2>
+            <span className="eyebrow">PANEM OS · PROCÉDURE OFFICIELLE AVANT LE DÉPART</span>
+            <h2 id="arena-sponsor-presentation-title">Le Capitole a <em>délibéré.</em></h2>
             <p>Le jury et les mécènes ont évalué les mêmes tributs qui entreront dans l’arène. Leurs décisions sont maintenant enregistrées.</p>
             {creativeMentorSelection && selectedCreativeMentorTribute && (
               <div className="arena-creative-mentor-summary">
@@ -183,7 +183,7 @@ export default function ArenaLaunchTerminalContents({
             {creativeMentorSelection && onChangeCreativeMentorSelection && (
               <button type="button" className="button button-outline" onClick={onChangeCreativeMentorSelection}>← MODIFIER LE DISTRICT / TRIBUT</button>
             )}
-            <button type="button" className="button button-outline" onClick={onChangeSelection}>← MODIFIER LE FORMAT</button>
+            <button type="button" className="button button-outline" onClick={onChangeSelection}>← MODIFIER LE PROTOCOLE</button>
             <button type="button" className="button button-primary" disabled={!canStartCountdown || !onStartCountdown} onClick={onStartCountdown}>
               {canStartCountdown ? "LANCER LE COMPTE À REBOURS" : "PRÉPARATION DU SIGNAL…"}
             </button>
@@ -192,7 +192,7 @@ export default function ArenaLaunchTerminalContents({
       ) : creativeMentorSelection ? (
         <section className="creative-mentor-selection" aria-labelledby="creative-mentor-selection-title">
           <header className="creative-mentor-selection-heading">
-            <span className="eyebrow">ÉDITION CRÉATIVE · AVANT LA PRÉSENTATION</span>
+            <span className="eyebrow">PANEM OS · ATELIER CRÉATIF · AVANT LA PRÉSENTATION</span>
             <h2 id="creative-mentor-selection-title">Choisis ton <em>district.</em></h2>
             <p>Tu seras le mentor de ce district pendant toute la partie. Tu choisiras ensuite le tribut qui le représentera auprès des sponsors.</p>
           </header>
@@ -257,7 +257,7 @@ export default function ArenaLaunchTerminalContents({
             )}
           </section>
           <div className="creative-mentor-selection-actions">
-            <button type="button" className="button button-outline" onClick={onChangeSelection} disabled={!onChangeSelection}>← RETOUR AUX FORMATS</button>
+            <button type="button" className="button button-outline" onClick={onChangeSelection} disabled={!onChangeSelection}>← RETOUR AUX PROTOCOLES</button>
             <button
               type="button"
               className="button button-primary"
@@ -272,7 +272,7 @@ export default function ArenaLaunchTerminalContents({
         <>
           <button type="button" className="arena-format-return" onClick={onBack}>← RETOUR</button>
 
-          <nav className="panem-os-menu" aria-label={optionsLabel}>
+          <nav className="panem-os-menu" aria-label={optionsLabel + " · PANEM OS"}>
             <div className="panem-os-menu-options panem-home-options arena-roster-options">
               {options.map((option) => (
                 <button

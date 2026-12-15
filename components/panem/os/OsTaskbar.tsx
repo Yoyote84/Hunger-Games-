@@ -63,7 +63,7 @@ export function OsTaskbar({
   const borderColor = `rgb(${(palette.border >> 16) & 255},${(palette.border >> 8) & 255},${palette.border & 255})`;
   const textColor = `rgb(${t},${t2},${t3})`;
   const themeLabel = theme === "capitol"
-    ? "IVOIRE & OR"
+    ? "PHOSPHORE & AMBRE"
     : theme === "phosphor-green"
       ? "VERT PHOSPHORE"
       : theme === "amber"
@@ -86,6 +86,7 @@ export function OsTaskbar({
             onCloseWindow(w.id);
           }}
           title={w.title}
+          aria-label={`${w.title} · ${w.minimized ? "réduite" : isFocused ? "au premier plan" : "ouverte"}`}
           style={{
             background: w.minimized
               ? `rgba(${g},${gr2},${gr3},0.04)`
@@ -129,6 +130,10 @@ export function OsTaskbar({
       {/* Bouton Démarrer */}
       <button
         className="os-taskbar-start"
+        aria-haspopup="true"
+        aria-expanded={startMenuOpen}
+        aria-controls="panem-os-start-menu"
+        aria-label="Menu des outils intégrés de PANEM OS"
         onClick={() => setStartMenuOpen(!startMenuOpen)}
         style={{
           background: `rgba(${g},${gr2},${gr3},0.18)`,

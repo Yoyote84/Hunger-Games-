@@ -1,5 +1,8 @@
 # Charte canonique — Panem PC et L'Expiation
 
+> **STATUT : DOCUMENT HISTORIQUE REMPLACÉ.** Les sections ci-dessous décrivent une ancienne séparation entre Panem PC et l'application « L'Expiation ». Cette architecture n'est plus la cible du projet. Pour toute conception ou modification actuelle, appliquer exclusivement [PANEM OS — refonte native intégrale](./PANEM_OS_NATIVE_REDESIGN.md) : le système est le jeu, ses modules sont natifs, et il n'existe pas d'application Hunger Games séparée. Les éléments matériels, visuels ou techniques anciens ne sont conservés que lorsqu'ils ne contredisent pas ce document canonique.
+
+
 ## Deux identités distinctes
 
 **Panem est notre ordinateur personnel.** Le boîtier, son bureau local, son stockage, ses réglages et ses extensions appartiennent à son propriétaire. L'ordinateur n'est pas un terminal du Capitole.

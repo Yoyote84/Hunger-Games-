@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 
 export type PanemTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide" | "sponsors-guide"
-  | "foundation" | "districts" | "tributes" | "simulation" | "multiplayer" | "creative"
+  | "foundation" | "districts" | "tributes" | "simulation" | "mentor" | "multiplayer" | "creative"
   | "creative-records" | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 
 interface UsePanemNavigationOptions {
@@ -49,7 +49,9 @@ export default function usePanemNavigation({
 
   function navigateBack() {
     if (simulationNavigationLockedRef.current) return;
-    if (navigationHistoryRef.current.length === 0) return;
+    // Même si un écran a été ouvert sans historique exploitable, le bouton
+    // de retour doit toujours permettre de retrouver le centre de commandement.
+    if (navigationHistoryRef.current.length === 0 && activeTabRef.current === "home") return;
     if (typeof window !== "undefined" && navigationIndexRef.current > 0 && window.history.state?.panemIndex === navigationIndexRef.current) {
       window.history.back();
       return;
@@ -87,7 +89,7 @@ export default function usePanemNavigation({
       const nextIndex = typeof event.state?.panemIndex === "number" && Number.isInteger(event.state.panemIndex)
         ? Math.max(0, event.state.panemIndex)
         : 0;
-      const validTabs: PanemTab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
+      const validTabs: PanemTab[] = ["home", "dashboard", "rules", "district-guide", "arena-guide", "sponsors-guide", "foundation", "districts", "tributes", "simulation", "mentor", "multiplayer", "creative", "creative-records", "creative-arena", "creative-simulation", "memorial", "settings"];
       const nextTab = validTabs.includes(event.state?.panemTab) ? event.state.panemTab as PanemTab : "home";
       if (simulationNavigationLockedRef.current && (
         (activeTabRef.current === "simulation" && nextTab !== "simulation") ||

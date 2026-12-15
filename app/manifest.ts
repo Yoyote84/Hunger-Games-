@@ -5,9 +5,9 @@ export const dynamic = "force-static";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "L’Expiation",
-    short_name: "L’Expiation",
-    description: "L’Expiation : les Jeux de Panem, en multijoueur.",
+    name: "PANEM OS — Station Panem",
+    short_name: "PANEM OS",
+    description: "Système dédié aux Hunger Games : préparation, régie, mentorat et archives.",
     start_url: "/",
     scope: "/",
     display: "standalone",

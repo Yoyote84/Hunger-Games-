@@ -32,7 +32,7 @@ export function Settings({ bridge, window, onClose }: SettingsProps) {
   const borderColor = `rgba(${b},${b2},${b3},0.45)`;
 
   const themes: Array<{ id: string; label: string }> = [
-    { id: "capitol", label: "CAPITOLE · IVOIRE & OR" },
+    { id: "capitol", label: "CAPITOLE · PHOSPHORE & AMBRE" },
     { id: "phosphor-green", label: "VERT PHOSPHORE CRT" },
     { id: "amber", label: "AMBRE MONOCHROME" },
     { id: "cyan", label: "CYAN TECHNIQUE" },

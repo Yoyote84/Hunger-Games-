@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useApplication } from "@pixi/react";
 import type { Graphics } from "pixi.js";
 import { BIOME_LIBRARY } from "@/lib/arena";
@@ -25,12 +25,28 @@ import {
   type WorkspaceTab
 } from "./PixiWorkspaceShared";
 import { MobileWorkspaceScene } from "./PixiMobileWorkspaceScene";
+import PanemCommandCenter from "@/components/panem/os/PanemCommandCenter";
+import PanemEditionOffice from "@/components/panem/os/PanemEditionOffice";
+import PanemDistrictAdministration from "@/components/panem/os/PanemDistrictAdministration";
+import PanemTributeRegistry from "@/components/panem/os/PanemTributeRegistry";
+import PanemMentorDesk from "@/components/panem/os/PanemMentorDesk";
+import PanemArenaControlRoom from "@/components/panem/os/PanemArenaControlRoom";
+import PanemArenaAtlas from "@/components/panem/os/PanemArenaAtlas";
+import PanemSponsorOffice from "@/components/panem/os/PanemSponsorOffice";
+import PanemArchiveOffice from "@/components/panem/os/PanemArchiveOffice";
+import PanemCreativeWorkshop from "@/components/panem/os/PanemCreativeWorkshop";
+import PanemDistrictAtlas from "@/components/panem/os/PanemDistrictAtlas";
+import PanemMemorialOffice from "@/components/panem/os/PanemMemorialOffice";
+import PanemRulesLibrary from "@/components/panem/os/PanemRulesLibrary";
+import PanemSystemAdministration from "@/components/panem/os/PanemSystemAdministration";
+import PanemMentorNetwork from "@/components/panem/os/PanemMentorNetwork";
+import PanemArenaPreparation from "@/components/panem/os/PanemArenaPreparation";
 
 export default function PixiWorkspaceScene({
   edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, sponsorOffice, gameSoundEnabled, gameVolume, onToggleGameSound, onChangeGameVolume, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute, onEditTribute, onAdvance,
-  onTogglePause, onResetCreative,
+  onTogglePause, onResetCreative, onOpenMentorMonitor,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
 }: Props) {
   const { app, isInitialised } = useApplication();
@@ -73,6 +89,29 @@ export default function PixiWorkspaceScene({
   const offsetY = Math.max(0, (viewport.height - H * scale) / 2);
   const mobile = edition === "mobile";
 
+  // Tous les modules natifs disposent du même accès de retour.
+  const withBackNavigation = (screen: ReactNode) => {
+    const backWidth = Math.min(104, Math.max(76, viewport.width * 0.28));
+    return (
+      <pixiContainer>
+        {screen}
+        {activeTab !== "home" ? (
+          <CanvasButton
+            x={Math.max(8, viewport.width - backWidth - 8)}
+            y={7}
+            width={backWidth}
+            height={34}
+            label="← RETOUR"
+            accessibilityLabel="Retour à l'écran précédent"
+            compact
+            variant="burgundy"
+            onPress={onBack}
+          />
+        ) : null}
+      </pixiContainer>
+    );
+  };
+
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
   const eliminated = (simulation?.roster.length ?? 0) - living;
@@ -114,7 +153,7 @@ export default function PixiWorkspaceScene({
     ...(mentorItemCanEquip ? [{ action: mentorItemIsEquipped ? "unequip" as const : "equip" as const, label: mentorItemIsEquipped ? "RETIRER" : "ÉQUIPER" }] : [])
   ];
   const mentorItemCanBeCommanded = canControlMentorInventory && simulation?.status === "running" && selectedMentorRecord?.state.alive === true;
-  const currentTitle = labels[activeTab] ?? "L'Expiation";
+  const currentTitle = labels[activeTab] ?? "PANEM OS";
   const districtInfo = DISTRICT_ENCYCLOPEDIA.find((entry) => entry.district === selectedDistrict);
   const selectedBiome = BIOME_LIBRARY[arenaGuideIndex % BIOME_LIBRARY.length];
   const selectedSponsorGift = SPONSOR_GIFTS[sponsorGuideIndex % SPONSOR_GIFTS.length];
@@ -195,9 +234,12 @@ export default function PixiWorkspaceScene({
     drawBox(g, 160, H - 116, palette.olive, palette.brass, 2);
   }, []);
 
+  const directTab: WorkspaceTab = game.simulation?.status === "running"
+    ? "simulation"
+    : game.creativeSimulation ? "creative-simulation" : "simulation";
   const navButtons = navItems.filter((item) => {
     if (item.tab === "multiplayer") return true;
-    if (item.tab === "simulation") return Boolean(game.simulation);
+    if (item.tab === "simulation") return Boolean(game.simulation || game.creativeSimulation);
     return true;
   });
 
@@ -214,12 +256,245 @@ export default function PixiWorkspaceScene({
   const mentorItemButtonWidth = mentorItemActions.length > 1 ? (mentorItemActionWidth - 6) / 2 : mentorItemActionWidth;
 
 
+  if (activeTab === "simulation" || activeTab === "creative-simulation") {
+    return withBackNavigation(
+      <PanemArenaControlRoom
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        mentorDistrict={mentorDistrict}
+        notice={notice}
+        paused={paused}
+        canControlSimulation={canControlSimulation}
+        onNavigate={onNavigate}
+        onOpenArena={onOpenArena}
+        onAdvance={onAdvance}
+        onTogglePause={onTogglePause}
+        onToggleAutomatic={onToggleAutomatic}
+        onCycleEventInterval={onCycleEventInterval}
+        onToggleWeather={onToggleWeather}
+        creative={activeTab === "creative-simulation"}
+      />
+    );
+  }
+
+  if (activeTab === "mentor") {
+    return withBackNavigation(
+      <PanemMentorDesk
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        selectedDistrict={selectedDistrict}
+        mentorDistrict={mentorDistrict}
+        notice={notice}
+        paused={paused}
+        canControlSimulation={canControlSimulation}
+        canControlMentorInventory={canControlMentorInventory}
+        onMentorInventoryAction={onMentorInventoryAction}
+        onOpenMentorMonitor={onOpenMentorMonitor}
+        onNavigate={onNavigate}
+        onAdvance={onAdvance}
+        onTogglePause={onTogglePause}
+        creative={Boolean(game.creativeSimulation?.status === "running" && game.simulation?.status !== "running")}
+      />
+    );
+  }
+
+  if (activeTab === "arena-guide") {
+    return withBackNavigation(
+      <PanemArenaAtlas
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onOpenArena={onOpenArena}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "sponsors-guide") {
+    return withBackNavigation(
+      <PanemSponsorOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        selectedDistrict={selectedDistrict}
+        mentorDistrict={mentorDistrict}
+        sponsorOffice={sponsorOffice}
+        creative={Boolean(game.creativeSimulation?.status === "running" && game.simulation?.status !== "running")}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "foundation") {
+    return withBackNavigation(
+      <PanemArchiveOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "creative" || activeTab === "creative-records") {
+    return withBackNavigation(
+      <PanemCreativeWorkshop
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={onSelectDistrict}
+        onAddCreativeTribute={onAddCreativeTribute}
+        onEditTribute={onEditTribute}
+        onSwitchMode={onSwitchMode}
+        recordsOnly={activeTab === "creative-records"}
+      />
+    );
+  }
+
+  if (activeTab === "multiplayer") {
+    return withBackNavigation(
+      <PanemMentorNetwork
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        mentorDistrict={mentorDistrict}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "creative-arena") {
+    return withBackNavigation(
+      <PanemArenaPreparation
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        selectedDistrict={selectedDistrict}
+        mentorDistrict={mentorDistrict}
+        onNavigate={onNavigate}
+        onOpenArena={onOpenArena}
+      />
+    );
+  }
+
+  if (activeTab === "rules") {
+    return withBackNavigation(
+      <PanemRulesLibrary
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "district-guide") {
+    return withBackNavigation(
+      <PanemDistrictAtlas
+        width={viewport.width}
+        height={viewport.height}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={onSelectDistrict}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "memorial") {
+    return withBackNavigation(
+      <PanemMemorialOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "settings") {
+    return withBackNavigation(
+      <PanemSystemAdministration
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        gameSoundEnabled={gameSoundEnabled}
+        gameVolume={gameVolume}
+        onToggleGameSound={onToggleGameSound}
+        onChangeGameVolume={onChangeGameVolume}
+        onToggleAutomatic={onToggleAutomatic}
+        onCycleEventInterval={onCycleEventInterval}
+        onToggleWeather={onToggleWeather}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "tributes") {
+    return withBackNavigation(
+      <PanemDistrictAdministration
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        selectedDistrict={selectedDistrict}
+        onSelectDistrict={onSelectDistrict}
+        onCreateTribute={onCreateTribute}
+      />
+    );
+  }
+
+  if (activeTab === "districts") {
+    return withBackNavigation(
+      <PanemTributeRegistry
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        onEditTribute={onEditTribute}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+
+  if (activeTab === "dashboard") {
+    return withBackNavigation(
+      <PanemEditionOffice
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        onNavigate={onNavigate}
+        onSwitchMode={onSwitchMode}
+      />
+    );
+  }
+
+  if (activeTab === "home") {
+    return (
+      <PanemCommandCenter
+        width={viewport.width}
+        height={viewport.height}
+        game={game}
+        gameMode={gameMode}
+        onNavigate={onNavigate}
+              />
+    );
+  }
+
   if (mobile) {
     return (
       <MobileWorkspaceScene
         {...{
           edition, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-          paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
+          paused, canControlSimulation, canControlMentorInventory, sponsorOffice, onOpenMentorMonitor, gameSoundEnabled, gameVolume, onToggleGameSound, onChangeGameVolume, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
           onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
           onEditTribute, onAdvance, onTogglePause, onResetCreative,
           onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -230,146 +505,71 @@ export default function PixiWorkspaceScene({
     );
   }
 
+  const legacyActiveTab = activeTab as WorkspaceTab;
+
   return (
     <pixiContainer x={offsetX} y={offsetY} scale={scale}>
       <layoutContainer layout={{ width: W, height: H, flexDirection: "column" }}>
         <Background width={W} height={H} />
         <pixiText
-          text={activeTab === "home" ? "PANEM PERSONAL COMPUTER" : "PANEM PERSONAL COMPUTER  /  L'EXPIATION"}
+          text={"PANEM OS  /  STATION CENTRALE DES JEUX"}
           x={18}
           y={11}
           style={{ fontFamily: "Courier New", fontSize: 17, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 2 }}
         />
         <pixiText
-          text={activeTab === "home" ? "BUREAU PERSONNEL · SYSTÈME LOCAL" : "APPLICATION · LES JEUX DE PANEM"}
+          text={"SYSTÈME NATIF · " + (labels[legacyActiveTab] ?? "CENTRE DE COMMANDEMENT").toUpperCase()}
           x={18}
           y={36}
           style={{ fontFamily: "Courier New", fontSize: 12, fill: 0xc9bea3, letterSpacing: 1 }}
         />
         <CanvasButton
           x={W - 145} y={10} width={126} height={40}
-          label="BUREAU PERSONNEL" compact variant="paper"
-          onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }}
+          label="← RETOUR" accessibilityLabel="Retour à l'écran précédent"
+          compact variant="burgundy"
+          onPress={() => { setDesktopMenuOpen(false); onBack(); }}
         />
 
-        {activeTab === "home" ? (
-          <>
-            <pixiText
-              text="BUREAU PERSONNEL"
-              x={42}
-              y={102}
-              style={{ fontFamily: "Georgia", fontSize: 35, fontWeight: "bold", fill: palette.ink }}
-            />
-            <pixiText
-              text="Vos applications, vos dossiers et vos archives."
-              x={44}
-              y={145}
-              style={{ fontFamily: "Georgia", fontSize: 18, fill: palette.mutedInk }}
-            />
-            <pixiText
-              text="PROGRAMMES INSTALLÉS"
-              x={44}
-              y={177}
-              style={{ fontFamily: "Courier New", fontSize: 11, fontWeight: "bold", fill: palette.burgundy, letterSpacing: 1.2 }}
-            />
-            <CanvasButton
-              x={42} y={198} width={158} height={72}
-              label="L'EXPIATION" detail="Jeux et mentorat"
-              variant="burgundy" onPress={onOpenProgram}
-            />
-            <CanvasButton
-              x={211} y={198} width={158} height={72}
-              label="FICHES" detail={game.tributes.length + game.unassignedTributes.length + " dossier(s)"}
-              variant="paper" onPress={() => onNavigate("districts")}
-            />
-            <CanvasButton
-              x={380} y={198} width={158} height={72}
-              label="DISTRICTS" detail="Registre des 12 districts"
-              variant="olive" onPress={() => onNavigate("tributes")}
-            />
-            <CanvasButton
-              x={42} y={283} width={158} height={72}
-              label="ENCYCLOPÉDIE" detail="Histoire de Panem"
-              variant="paper" onPress={() => onNavigate("district-guide")}
-            />
-            <CanvasButton
-              x={211} y={283} width={158} height={72}
-              label="ATLAS DES ARÈNES" detail="Biomes et dangers"
-              variant="olive" onPress={() => onNavigate("arena-guide")}
-            />
-            <CanvasButton
-              x={380} y={283} width={158} height={72}
-              label="RÉSEAU" detail="Salle des mentors"
-              variant="burgundy" onPress={() => onNavigate("multiplayer")}
-            />
-            <CanvasButton
-              x={42} y={368} width={158} height={72}
-              label="ARCHIVES" detail={(game.completedEditions?.length ?? 0) + " édition(s)"}
-              variant="paper" onPress={() => onNavigate("foundation")}
-            />
-            <CanvasButton
-              x={211} y={368} width={158} height={72}
-              label="COMMÉMORATION" detail={game.memorial.length + " histoire(s)"}
-              variant="paper" onPress={() => onNavigate("memorial")}
-            />
-            <CanvasButton
-              x={380} y={368} width={158} height={72}
-              label="PRÉFÉRENCES" detail="Système et sauvegardes"
-              variant="olive" onPress={() => onNavigate("settings")}
-            />
-
-            <Panel
-              x={556} y={198} width={200} height={242}
-              title="ÉTAT DU POSTE"
-              detail="PANEM PC · LOCAL"
-              tone="olive"
-              lines={[
-                "Programme : installé",
-                "Tributs : " + game.tributes.length,
-                "Réserve : " + game.unassignedTributes.length,
-                "Atelier : " + game.creativeTributes.length,
-                "Archives : " + (game.completedEditions?.length ?? 0)
-              ]}
-            />
-            <Panel
-              x={42} y={458} width={714} height={78}
-              title="ESPACE PERSONNEL"
-              detail="Les dossiers et préférences sont conservés sur cet appareil."
-              lines={["Ouvrez une application depuis le bureau. Vos éditions restent indépendantes des autres mentors."]}
-            />
-          </>
+        {legacyActiveTab === "home" ? (
+          <PanemCommandCenter
+            width={viewport.width}
+            height={viewport.height}
+            game={game}
+            gameMode={gameMode}
+            onNavigate={onNavigate}
+          />
         ) : (
           <>
             {!mobile ? (
               <>
                 <pixiContainer x={18} y={82}>
                   <pixiGraphics draw={drawSidebar} />
-                  <pixiText text="APPLICATION" x={14} y={12} style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.brassLight }} />
+                  <pixiText text="MODULES PANEM OS" x={14} y={12} style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.brassLight }} />
                   {navButtons.map((item, index) => (
                     <CanvasButton
                       key={item.tab}
                       x={8} y={34 + index * 54} width={144} height={46}
                       label={item.label}
                       compact
-                      variant={activeTab === item.tab ? "burgundy" : "olive"}
-                      onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab); }}
+                      variant={legacyActiveTab === item.tab ? "burgundy" : "olive"}
+                      onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab === "simulation" ? directTab : item.tab); }}
                     />
                   ))}
                   <CanvasButton x={8} y={H - 190} width={144} height={24}
-                    label="AUTRES RUBRIQUES" compact variant="paper"
+                    label="TOUS LES MODULES" compact variant="paper"
                     onPress={() => setDesktopMenuOpen(true)} />
                   <CanvasButton x={8} y={H - 164} width={144} height={42}
-                    label="BUREAU PERSONNEL" compact variant="paper"
+                    label="CENTRE PANEM" compact variant="paper"
                     onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }} />
                 </pixiContainer>
               </>
             ) : (
               <>
-                <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={activeTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
-                <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={activeTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
-                <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={activeTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
-                <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={activeTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
-                <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={activeTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
+                <CanvasButton x={18} y={74} width={118} height={58} label="JEUX" compact variant={legacyActiveTab === "dashboard" ? "burgundy" : "olive"} onPress={() => onNavigate("dashboard")} />
+                <CanvasButton x={145} y={74} width={118} height={58} label="TRIBUTS" compact variant={legacyActiveTab === "tributes" ? "burgundy" : "olive"} onPress={() => onNavigate("tributes")} />
+                <CanvasButton x={272} y={74} width={118} height={58} label="ARÈNE" compact variant={legacyActiveTab === "simulation" ? "burgundy" : "olive"} onPress={() => onNavigate("simulation")} />
+                <CanvasButton x={399} y={74} width={118} height={58} label="ARCHIVES" compact variant={legacyActiveTab === "foundation" ? "burgundy" : "olive"} onPress={() => onNavigate("foundation")} />
+                <CanvasButton x={526} y={74} width={118} height={58} label="RÉGLAGES" compact variant={legacyActiveTab === "settings" ? "burgundy" : "olive"} onPress={() => onNavigate("settings")} />
                 <CanvasButton x={653} y={74} width={129} height={58} label="BUREAU" compact variant="paper" onPress={() => onNavigate("home")} />
               </>
             )}
@@ -382,9 +582,9 @@ export default function PixiWorkspaceScene({
                 g.rect(0, 7, contentWidth, 2).fill({ color: palette.brass });
               }} />
               <pixiText text={currentTitle.toUpperCase()} x={18} y={19} style={{ fontFamily: "Georgia", fontSize: 28, fontWeight: "bold", fill: palette.ink }} />
-              <pixiText text={pageDescriptions[activeTab] ?? "Programme personnel · édition Panem"} x={18} y={55} style={{ fontFamily: "Georgia", fontSize: 16, fill: palette.mutedInk }} />
+              <pixiText text={pageDescriptions[activeTab] ?? "Module natif de PANEM OS"} x={18} y={55} style={{ fontFamily: "Georgia", fontSize: 16, fill: palette.mutedInk }} />
 
-              {activeTab === "dashboard" && (
+              {legacyActiveTab === "dashboard" && (
                 <>
                   <CanvasButton x={18} y={108} width={(contentWidth - 58) / 3} height={78}
                     label="SOLO" detail="Partie locale." variant="olive" onPress={() => onSwitchMode("solo")} />
@@ -407,7 +607,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "rules" && (
+              {legacyActiveTab === "rules" && (
                 <>
                   <Panel x={18} y={104} width={(contentWidth - 46) / 2} height={92}
                     title="01 · VOTRE MISSION"
@@ -440,7 +640,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "tributes" && (
+              {legacyActiveTab === "tributes" && (
                 <>
                   {Array.from({ length: 12 }, (_, index) => {
                     const district = index + 1;
@@ -465,7 +665,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "districts" && (
+              {legacyActiveTab === "districts" && (
                 <>
                   {visibleDistrictRecords.map((tribute, index) => (
                     <pixiContainer key={tribute.id}>
@@ -499,7 +699,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "creative" && (
+              {legacyActiveTab === "creative" && (
                 <>
                   <Panel x={18} y={105} width={contentWidth - 36} height={82}
                     title="ATELIER DE PERSONNAGES"
@@ -520,7 +720,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {(activeTab === "simulation" || activeTab === "creative-simulation") && (
+              {(legacyActiveTab === "simulation" || legacyActiveTab === "creative-simulation") && (
                 <>
                   {!simulation ? (
                     <>
@@ -607,9 +807,9 @@ export default function PixiWorkspaceScene({
                       />
                       {mentorItemHasNavigation && (
                         <>
-                          <CanvasButton x={mentorPanelX} y={394} width={34} height={30} label="‹" compact variant="paper"
+                          <CanvasButton x={mentorPanelX} y={394} width={34} height={30} label="‹" accessibilityLabel="Objet précédent" compact variant="paper"
                             onPress={() => setSelectedMentorInventoryIndex((index) => index <= 0 ? mentorInventory.length - 1 : index - 1)} />
-                          <CanvasButton x={mentorPanelX + mentorPanelWidth - 34} y={394} width={34} height={30} label="›" compact variant="paper"
+                          <CanvasButton x={mentorPanelX + mentorPanelWidth - 34} y={394} width={34} height={30} label="›" accessibilityLabel="Objet suivant" compact variant="paper"
                             onPress={() => setSelectedMentorInventoryIndex((index) => (index + 1) % mentorInventory.length)} />
                         </>
                       )}
@@ -640,7 +840,7 @@ export default function PixiWorkspaceScene({
                           <CanvasButton x={28 + (contentWidth - 46) / 2} y={477} width={(contentWidth - 46) / 2} height={34}
                             label={paused ? "REPRENDRE" : "PAUSE"} compact onPress={onTogglePause} variant="olive" />
                         </>
-                      ) : activeTab === "creative-simulation" && simulation.status === "finished" ? (
+                      ) : legacyActiveTab === "creative-simulation" && simulation.status === "finished" ? (
                         <CanvasButton x={18} y={477} width={contentWidth - 36} height={34}
                           label="EFFACER L'ÉDITION CRÉATIVE" compact onPress={onResetCreative} variant="burgundy" />
                       ) : (
@@ -652,13 +852,13 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "multiplayer" && (
+              {legacyActiveTab === "multiplayer" && (
                 <>
                   <Panel x={18} y={108} width={contentWidth - 36} height={122} title="RÉSEAU DES MENTORS" detail="La salle multijoueur s'affiche dans le panneau de gestion ci-dessous." lines={["Les mentors humains choisissent leurs tributs et les représentants de district.", "Les salons, rôles, votes et décisions restent synchronisés."]} />
                 </>
               )}
 
-              {activeTab === "foundation" && (
+              {legacyActiveTab === "foundation" && (
                 <>
                   {selectedDesktopArchive ? (
                     <>
@@ -723,7 +923,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "memorial" && (
+              {legacyActiveTab === "memorial" && (
                 <>
                   <pixiText text={memorialEntries.length + " histoire(s) conservée(s) · PAGE " + (safeDesktopMemorialPage + 1) + "/" + desktopMemorialPageCount}
                     x={18} y={104} style={{ fontFamily: "Courier New", fontSize: 13, fill: palette.mutedInk }} />
@@ -755,7 +955,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "settings" && (
+              {legacyActiveTab === "settings" && (
                 <>
                   <Panel x={18} y={104} width={contentWidth - 36} height={68}
                     title="PRÉFÉRENCES DE L'ÉDITION"
@@ -777,7 +977,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "district-guide" && (
+              {legacyActiveTab === "district-guide" && (
                 <>
                   {([
                     ["identity", "IDENTITÉ"], ["territory", "TERRITOIRE"], ["society", "VIE"],
@@ -805,7 +1005,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "arena-guide" && (
+              {legacyActiveTab === "arena-guide" && (
                 <>
                   <Panel x={18} y={124} width={contentWidth - 36} height={288}
                     title={selectedBiome.name}
@@ -819,7 +1019,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "sponsors-guide" && (
+              {legacyActiveTab === "sponsors-guide" && (
                 <>
                   <Panel x={18} y={124} width={contentWidth - 36} height={288}
                     title={selectedSponsorGift.name}
@@ -833,7 +1033,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "creative-records" && (
+              {legacyActiveTab === "creative-records" && (
                 <>
                   <Panel x={18} y={104} width={contentWidth - 36} height={76}
                     title="REGISTRE CRÉATIF" detail={game.creativeTributes.length + " / 48 personnages"} />
@@ -862,7 +1062,7 @@ export default function PixiWorkspaceScene({
                 </>
               )}
 
-              {activeTab === "creative-arena" && (
+              {legacyActiveTab === "creative-arena" && (
                 <>
                   <Panel x={18} y={108} width={contentWidth - 36} height={135} title="PRÉPARATION DE L'ÉDITION" detail="Les personnages créés restent dans votre registre." lines={["Sélection du format, choix du district mentor et tribut représentant.", "Présentation aux sponsors, puis compte à rebours."]} />
                   <CanvasButton x={18} y={270} width={contentWidth - 36} height={72} label="LANCER LA PRÉPARATION" variant="burgundy" onPress={onOpenArena} />
@@ -877,30 +1077,31 @@ export default function PixiWorkspaceScene({
                     g.rect(0, 0, contentWidth, 8).fill({ color: palette.burgundy });
                     g.rect(0, 8, contentWidth, 2).fill({ color: palette.brass });
                   }} />
-                  <pixiText text="MENU DU PANEM PC" x={18} y={20}
+                  <pixiText text="RÉPERTOIRE PANEM OS" x={18} y={20}
                     style={{ fontFamily: "Georgia", fontSize: 29, fontWeight: "bold", fill: palette.ink }} />
-                  <pixiText text="ORDINATEUR PERSONNEL · APPLICATIONS ET DOSSIERS"
+                  <pixiText text="SYSTÈME CENTRAL · MODULES ET DOSSIERS"
                     x={18} y={58} style={{ fontFamily: "Courier New", fontSize: 12, fill: palette.mutedInk }} />
                   {desktopMenuItems.map((item, index) => {
                     const column = index % 3;
                     const row = Math.floor(index / 3);
                     const cellWidth = (contentWidth - 52) / 3;
                     const conciseLabels: Record<WorkspaceTab, string> = {
-                      home: "BUREAU",
-                      dashboard: "JEUX",
+                      home: "CENTRE PANEM",
+                      dashboard: "ÉDITIONS",
                       rules: "RÈGLEMENT",
                       tributes: "DISTRICTS",
-                      districts: "DOSSIERS",
+                      districts: "TRIBUTS",
                       creative: "ATELIER",
                       "creative-records": "REGISTRE CRÉA",
-                      simulation: "ARÈNE",
+                      simulation: "DIRECT",
+                      mentor: "POSTE MENTOR",
                       multiplayer: "RÉSEAU",
                       foundation: "ARCHIVES",
-                      memorial: "COMMÉMORATION",
+                      memorial: "MÉMORIAL",
                       "district-guide": "GUIDE DISTRICTS",
                       "arena-guide": "ATLAS ARÈNES",
                       "sponsors-guide": "SPONSORS",
-                      settings: "RÉGLAGES",
+                      settings: "SYSTÈME",
                       "creative-arena": "PRÉPARATION",
                       "creative-simulation": "DIRECT CRÉATIF"
                     };
@@ -909,7 +1110,7 @@ export default function PixiWorkspaceScene({
                         x={18 + column * (cellWidth + 8)} y={104 + row * 66}
                         width={cellWidth} height={58}
                         label={conciseLabels[item.tab]} detail={item.detail}
-                        compact variant={activeTab === item.tab ? "burgundy" : (row % 2 === 0 ? "olive" : "paper")}
+                        compact variant={legacyActiveTab === item.tab ? "burgundy" : (row % 2 === 0 ? "olive" : "paper")}
                         onPress={() => {
                           setDesktopMenuOpen(false);
                           if (item.tab === "foundation") {

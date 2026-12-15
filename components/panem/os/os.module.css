@@ -659,3 +659,47 @@
     transition: none;
   }
 }
+
+
+/* PANEM OS — nouvelle identité CRT : terminal technique, phosphore, ambre et alertes corail. */
+.root {
+  --capitol-ink:#d9ffe9; --capitol-panel:#08121a; --capitol-panel-raised:#0d1d25;
+  --capitol-gold:#e9b64d; --capitol-gold-bright:#ffd878; --capitol-ivory:#d9ffe9;
+  --capitol-cyan:#59d9f2; --capitol-muted:#8db7a4;
+  color:var(--capitol-ivory)!important; background:#02060b!important;
+  font-family:"Courier New","Lucida Console",monospace!important;
+}
+.root::before {
+ border-color:rgba(85,220,161,.38)!important;
+ background:repeating-linear-gradient(0deg,rgba(98,245,165,.025) 0 1px,transparent 1px 4px),
+ linear-gradient(90deg,transparent 49.9%,rgba(89,217,242,.055) 50%,transparent 50.1%),
+ linear-gradient(0deg,transparent 49.9%,rgba(85,220,161,.045) 50%,transparent 50.1%)!important;
+}
+.root :global(.os-wallpaper){opacity:.62!important;filter:saturate(1.25) contrast(1.08)!important;}
+.root :global(.os-command-header){top:6px!important;height:34px!important;border:1px solid rgba(85,220,161,.72)!important;background:linear-gradient(90deg,rgba(4,12,15,.98),rgba(7,16,25,.96))!important;box-shadow:inset 0 0 0 1px rgba(89,217,242,.08),0 0 12px rgba(85,220,161,.1)!important;}
+.root :global(.os-command-seal){border-color:var(--capitol-cyan)!important;border-radius:0!important;background:rgba(89,217,242,.08)!important;box-shadow:0 0 8px rgba(89,217,242,.24)!important;}
+.root :global(.os-command-seal)::before,.root :global(.os-command-seal)::after{border-color:var(--capitol-cyan)!important;border-radius:0!important;}
+.root :global(.os-command-seal-core){background:#ff6d83!important;box-shadow:0 0 8px #ff6d83!important;}
+.root :global(.os-command-kicker),.root :global(.os-command-station span){color:var(--capitol-cyan)!important;font-family:"Courier New",monospace!important;letter-spacing:.12em!important;}
+.root :global(.os-command-identity strong){color:#d9ffe9!important;font-family:"Courier New",monospace!important;letter-spacing:.2em!important;text-shadow:0 0 9px rgba(98,245,165,.24)!important;}
+.root :global(.os-command-subtitle),.root :global(.os-command-station strong){color:var(--capitol-gold-bright)!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-native-workspace){inset:45px 9px 37px!important;border:1px solid rgba(85,220,161,.72)!important;background:#02060b!important;box-shadow:inset 0 0 0 2px rgba(89,217,242,.07),0 0 22px rgba(0,0,0,.7)!important;}
+.root :global(.os-window){border:1px solid rgba(89,217,242,.82)!important;border-radius:0!important;background:rgba(4,10,15,.985)!important;box-shadow:inset 0 0 0 2px rgba(89,217,242,.07),0 14px 36px rgba(0,0,0,.72),0 0 13px rgba(85,220,161,.1)!important;}
+.root :global(.os-window-frame){border-color:rgba(85,220,161,.22)!important;}
+.root :global(.os-window-titlebar){border-bottom:1px solid rgba(85,220,161,.78)!important;border-radius:0!important;background:linear-gradient(90deg,rgba(12,38,31,.98),rgba(6,18,25,.98))!important;}
+.root :global(.os-window-titlebar-icon),.root :global(.os-window-title){color:#d9ffe9!important;font-family:"Courier New",monospace!important;text-shadow:0 0 7px rgba(98,245,165,.22)!important;}
+.root :global(.os-window-content){color:#d9ffe9!important;background:#050b10!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-taskbar){height:32px!important;border-top:1px solid rgba(233,182,77,.84)!important;background:rgba(2,6,11,.98)!important;font-family:"Courier New",monospace!important;letter-spacing:.06em;}
+.root :global(.os-taskbar-start),.root :global(.os-taskbar-button){border-radius:0!important;border-color:rgba(85,220,161,.72)!important;background:rgba(85,220,161,.1)!important;color:#d9ffe9!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-taskbar-start:hover),.root :global(.os-taskbar-button:hover){background:rgba(85,220,161,.22)!important;box-shadow:0 0 9px rgba(85,220,161,.18);}
+.root :global(.os-start-menu){border:1px solid rgba(85,220,161,.88)!important;border-radius:0!important;background:rgba(3,9,13,.985)!important;box-shadow:0 12px 32px rgba(0,0,0,.72),0 0 14px rgba(85,220,161,.12)!important;}
+.root :global(.os-start-menu-header),.root :global(.os-start-menu-settings){background:rgba(85,220,161,.07)!important;}
+.root :global(.os-start-menu-app){border-radius:0!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-start-menu-app:hover),.root :global(.os-start-menu-app:focus-visible){background:rgba(89,217,242,.13)!important;border-color:rgba(89,217,242,.7)!important;}
+.root :global(.os-window-control){border-radius:0!important;}
+@media(max-width:760px){
+ .root :global(.os-command-header){right:6px!important;left:6px!important;height:31px!important;}
+ .root :global(.os-command-subtitle),.root :global(.os-command-station){display:none!important;}
+ .root :global(.os-native-workspace){inset:40px 5px 36px!important;}
+ .root :global(.os-taskbar-status){display:none!important;}
+}
