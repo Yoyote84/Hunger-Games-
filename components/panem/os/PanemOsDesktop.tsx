@@ -13,9 +13,9 @@ interface PanemOsDesktopProps {
 
 /**
  * Point d'entrée de Panem OS.
- * Enregistre les outils système, fournit le contexte et rend le bureau PANEM OS.
- * L'espace PixiJS jouable est intégré au bureau dès que le PC est allumé et
- * que l'introduction est terminée ; il n'est pas lancé comme une application.
+ * Enregistre les applications, fournit le contexte OS et rend le bureau.
+ * À utiliser à la place de PanemPixiWorkspace quand le PC est allumé
+ * et que l'introduction est terminée (après le clic sur le logo).
  */
 export function PanemOsDesktop({ bridge, isDesktop = true }: PanemOsDesktopProps) {
   // Enregistre les applications une seule fois
