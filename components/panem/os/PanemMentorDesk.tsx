@@ -255,7 +255,7 @@ export default function PanemMentorDesk({
             : "Aucun objet à consulter pour ce tribut."}
           tone="alert"
         />
-        {selectedItem ? (
+        {inventory.length > 1 ? (
           <>
             <PanemCommandTile
               x={margin}
@@ -294,39 +294,55 @@ export default function PanemMentorDesk({
             ) : null}
           </>
         ) : null}
-        <PanemCommandTile
-          x={margin}
-          y={footerY}
-          width={(innerWidth - 8) / 3}
-          height={40}
-          code="RÉGIE"
-          title={canControlSimulation ? (paused ? "REPRENDRE" : "PAUSE") : "LECTURE"}
-          detail=""
-          tone="burgundy"
-          onPress={() => { if (canControlSimulation) onTogglePause(); }}
-        />
-        <PanemCommandTile
-          x={margin + (innerWidth - 8) / 3 + 4}
-          y={footerY}
-          width={(innerWidth - 8) / 3}
-          height={40}
-          code="DIRECT"
-          title="ÉVÉNEMENT SUIVANT"
-          detail=""
-          tone="cyan"
-          onPress={() => { if (canControlSimulation) onAdvance(); }}
-        />
-        <PanemCommandTile
-          x={margin + 2 * ((innerWidth - 8) / 3 + 4)}
-          y={footerY}
-          width={(innerWidth - 8) / 3}
-          height={40}
-          code="MONITEUR"
-          title="OBSERVER"
-          detail=""
-          tone="cyan"
-          onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
-        />
+        {canControlSimulation ? (
+          <>
+            <PanemCommandTile
+              x={margin}
+              y={footerY}
+              width={(innerWidth - 8) / 3}
+              height={40}
+              code="RÉGIE"
+              title={paused ? "REPRENDRE" : "PAUSE"}
+              detail=""
+              tone="burgundy"
+              onPress={onTogglePause}
+            />
+            <PanemCommandTile
+              x={margin + (innerWidth - 8) / 3 + 4}
+              y={footerY}
+              width={(innerWidth - 8) / 3}
+              height={40}
+              code="DIRECT"
+              title="ÉVÉNEMENT SUIVANT"
+              detail=""
+              tone="cyan"
+              onPress={onAdvance}
+            />
+            <PanemCommandTile
+              x={margin + 2 * ((innerWidth - 8) / 3 + 4)}
+              y={footerY}
+              width={(innerWidth - 8) / 3}
+              height={40}
+              code="MONITEUR"
+              title="OBSERVER"
+              detail=""
+              tone="cyan"
+              onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
+            />
+          </>
+        ) : (
+          <PanemCommandTile
+            x={margin}
+            y={footerY}
+            width={innerWidth}
+            height={40}
+            code="MONITEUR"
+            title="OBSERVER"
+            detail=""
+            tone="cyan"
+            onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
+          />
+        )}
         <pixiText
           text={statusLine}
           x={margin + 2}
@@ -434,6 +450,8 @@ export default function PanemMentorDesk({
           : "Aucun objet à consulter pour ce tribut."}
         tone="alert"
       />
+      {inventory.length > 1 ? (
+        <>
       <PanemCommandTile
         x={rightX}
         y={mainY + 120}
@@ -456,6 +474,8 @@ export default function PanemMentorDesk({
         tone="cyan"
         onPress={() => { if (inventory.length) setInventoryIndex((current) => (current + 1) % inventory.length); }}
       />
+        </>
+      ) : null}
       {canCommandInventory && selectedItem && itemAction ? (
         <PanemCommandTile
           x={rightX + (inventoryActionWidth + 4) * 2}
@@ -479,39 +499,55 @@ export default function PanemMentorDesk({
           "\n" + (canCommandInventory ? "GESTION DU SAC AUTORISÉE" : "GESTION DU SAC VERROUILLÉE")}
         tone="cyan"
       />
-      <PanemCommandTile
-        x={margin}
-        y={footerY}
-        width={(innerWidth - 16) / 3}
-        height={44}
-        code="RÉGIE"
-        title={canControlSimulation ? (paused ? "REPRENDRE" : "METTRE EN PAUSE") : "CONSULTATION"}
-        detail=""
-        tone="burgundy"
-        onPress={() => { if (canControlSimulation) onTogglePause(); }}
-      />
-      <PanemCommandTile
-        x={margin + (innerWidth - 16) / 3 + 8}
-        y={footerY}
-        width={(innerWidth - 16) / 3}
-        height={44}
-        code="DIRECT"
-        title="ÉVÉNEMENT SUIVANT"
-        detail=""
-        tone="cyan"
-        onPress={() => { if (canControlSimulation) onAdvance(); }}
-      />
-      <PanemCommandTile
-        x={margin + 2 * ((innerWidth - 16) / 3 + 8)}
-        y={footerY}
-        width={(innerWidth - 16) / 3}
-        height={44}
-        code="MONITEUR"
-        title="OUVRIR OBSERVATION"
-        detail=""
-        tone="cyan"
-        onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
-      />
+      {canControlSimulation ? (
+        <>
+          <PanemCommandTile
+            x={margin}
+            y={footerY}
+            width={(innerWidth - 16) / 3}
+            height={44}
+            code="RÉGIE"
+            title={paused ? "REPRENDRE" : "METTRE EN PAUSE"}
+            detail=""
+            tone="burgundy"
+            onPress={onTogglePause}
+          />
+          <PanemCommandTile
+            x={margin + (innerWidth - 16) / 3 + 8}
+            y={footerY}
+            width={(innerWidth - 16) / 3}
+            height={44}
+            code="DIRECT"
+            title="ÉVÉNEMENT SUIVANT"
+            detail=""
+            tone="cyan"
+            onPress={onAdvance}
+          />
+          <PanemCommandTile
+            x={margin + 2 * ((innerWidth - 16) / 3 + 8)}
+            y={footerY}
+            width={(innerWidth - 16) / 3}
+            height={44}
+            code="MONITEUR"
+            title="OUVRIR OBSERVATION"
+            detail=""
+            tone="cyan"
+            onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
+          />
+        </>
+      ) : (
+        <PanemCommandTile
+          x={margin}
+          y={footerY}
+          width={innerWidth}
+          height={44}
+          code="MONITEUR"
+          title="OUVRIR OBSERVATION"
+          detail=""
+          tone="cyan"
+          onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
+        />
+      )}
       <pixiText
         text={statusLine}
         x={margin + 2}
