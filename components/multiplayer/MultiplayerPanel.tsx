@@ -605,8 +605,8 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     <header className="panem-network-header" aria-label="Réseau personnel Panem">
       <div className="panem-network-device-mark" aria-hidden="true">P</div>
       <div className="panem-network-heading">
-        <span>ORDINATEUR PERSONNEL · MODEM DE COMMUNICATION</span>
-        <strong>Réseau des mentors</strong>
+        <span>PANEM OS · LIAISON INTERDISTRICT DU CAPITOLE</span>
+        <strong>Réseau des mentors · Station Panem</strong>
         <small>Un salon partagé entre les districts, administré par ses participants.</small>
       </div>
       <div className="panem-network-status" data-status="offline">
@@ -628,14 +628,26 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
     <header className="panem-network-header" aria-label="Réseau personnel Panem">
       <div className="panem-network-device-mark" aria-hidden="true">P</div>
       <div className="panem-network-heading">
-        <span>ORDINATEUR PERSONNEL · MODEM DE COMMUNICATION</span>
-        <strong>Réseau des mentors</strong>
+        <span>PANEM OS · LIAISON INTERDISTRICT DU CAPITOLE</span>
+        <strong>Réseau des mentors · Station Panem</strong>
         <small>{session ? "Salon partagé · " + members.length + " participant(s) relié(s)" : "Ouvrir un salon privé ou rejoindre une édition existante."}</small>
       </div>
-      <div className="panem-network-status" data-status="online">
+      <div
+        className="panem-network-status"
+        data-status={session ? "online" : client ? "ready" : isSupabaseConfigured() ? "connecting" : "offline"}
+        aria-live="polite"
+      >
         <span className="panem-network-status-light" aria-hidden="true" />
-        <strong>EN LIGNE</strong>
-        <small>{session ? "Liaison établie" : "Service prêt"}</small>
+        <strong>{session ? "LIAISON ÉTABLIE" : client ? "SERVICE PRÊT" : isSupabaseConfigured() ? "INITIALISATION" : "HORS LIGNE"}</strong>
+        <small>
+          {session
+            ? "Salon actif · " + session.role
+            : client
+              ? "En attente d'un salon"
+              : isSupabaseConfigured()
+                ? "Connexion au service sécurisé"
+                : "Supabase non configuré"}
+        </small>
       </div>
     </header>
     
@@ -644,19 +656,19 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
       <section className="network-access-board">
  <label className="multiplayer-field">Pseudo<input value={displayName} onChange={(e)=>setDisplayName(e.target.value)} maxLength={32} placeholder="Ton pseudo" /></label>
         <div className="network-control-bank">
-          <form className="network-control-module network-open-module" onSubmit={createRoom}><h2>Créer</h2><label className="multiplayer-field">Nom<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Créer la partie</button></form>
-          <form className="network-control-module network-join-module" onSubmit={joinRoom}><h2>Rejoindre</h2><label className="multiplayer-field">Code<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><p className="multiplayer-message">Tu rejoins la partie en tant que mentor.</p><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre la partie</button></form>
+          <form className="network-control-module network-open-module" onSubmit={createRoom}><h2>Établir une liaison</h2><label className="multiplayer-field">Nom<input value={roomName} onChange={(e)=>setRoomName(e.target.value)} maxLength={60}/></label><button className="button button-primary" disabled={!client||busy}>Créer le salon</button></form>
+          <form className="network-control-module network-join-module" onSubmit={joinRoom}><h2>Rejoindre un salon</h2><label className="multiplayer-field">Code<input value={roomCodeInput} onChange={(e)=>setRoomCodeInput(e.target.value.toUpperCase().slice(0,6))} maxLength={6} placeholder="ABC123"/></label><p className="multiplayer-message">Tu rejoins ce salon en tant que mentor.</p><button className="button button-outline" disabled={!client||busy||roomCodeInput.trim().length!==6}>Rejoindre le salon</button></form>
         </div>
       </section>
     </> : <>
       <section className="network-session-board">
-        <div className="network-session-heading"><div className="network-session-identity"><span className="eyebrow">{session.role === "organisateur" && ownMember?.tribute ? "MENTOR" : session.role.toUpperCase()} · SESSION ACTIVE</span><strong className="network-session-code">{session.code}</strong></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le code de session</button></div>
+        <div className="network-session-heading"><div className="network-session-identity"><span className="eyebrow">{session.role === "organisateur" && ownMember?.tribute ? "MENTOR" : session.role.toUpperCase()} · SESSION ACTIVE</span><strong className="network-session-code">{session.code}</strong></div><button className="button button-outline" onClick={()=>void navigator.clipboard?.writeText(session.code)}>Copier le code du salon</button></div>
         <div className="multiplayer-room-meta"><span>{members.length} membre(s)</span><span>{game.tributes.filter((tribute) => tribute.selectedForGame && tribute.name.trim()).length} tribut(s)</span></div>
         <div className="network-member-frequency-list">{members.map((member)=><div className="multiplayer-member" key={member.user_id}><span className="multiplayer-member-mark">{member.role==="spectateur"?"S":member.tribute?"M":"O"}</span><div><strong>{member.display_name}</strong><small>{member.role==="spectateur"?"Observateur":member.tribute?"Mentor du District "+member.tribute.district:(member.role==="organisateur"?"Créateur de la partie":"Mentor en attente de tribut")}</small></div>{member.tribute&&<b>{member.tribute.name}{retiredMultiplayerIds.has(member.tribute.id)?" · ÉLIMINÉ":""}</b>}</div>)}</div>
         {sponsorRequests.filter((request)=>request.district===ownMentorDistrict && request.action==="cadeau").length>0 && <div className="multiplayer-requests"><h3>Commandes de colis de ton district</h3>{sponsorRequests.filter((request)=>request.district===ownMentorDistrict && request.action==="cadeau").slice(0,8).map((request)=><div className="multiplayer-request" key={request.id}><strong>Parachute · District {request.district}</strong><small>{request.status==="accepte"?"Livré":request.status==="refuse"?"Refusé":"En attente de livraison"}{request.result?" · "+request.result:""}</small></div>)}</div>}
         <section className="network-access-board multiplayer-preparation-board">
           <div className="multiplayer-history-heading">
-            <div><span className="eyebrow">AVANT LE DÉPART</span><h3>La présentation aux sponsors</h3></div>
+            <div><span className="eyebrow">PROTOCOLE DU CAPITOLE · AVANT LE DÉPART</span><h3>Présentation officielle aux sponsors</h3></div>
             <span className="multiplayer-history-count">{readyMentorCount} / {humanMembers.length} mentors</span>
           </div>
           {!sponsorPreview?.prepared ? (
@@ -821,7 +833,7 @@ export default function MultiplayerPanel({ active, mode, game, availableSavedTri
             </>
           )}
         </div>}
-        {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter</button>}
+        {session.role !== "organisateur" && <button className="text-button multiplayer-leave" onClick={()=>void leaveRoom()}>Quitter le salon</button>}
       </section>
     </>}
     </div>

@@ -3,11 +3,12 @@
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
+import type { MentorMonitorView, SponsorOfficeControl } from "@/components/panem/os/types";
 
 type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
   | "sponsors-guide" | "foundation" | "districts" | "tributes"
-  | "simulation" | "multiplayer" | "creative" | "creative-records"
+  | "simulation" | "mentor" | "multiplayer" | "creative" | "creative-records"
   | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 
 type Props = {
@@ -21,6 +22,12 @@ type Props = {
   paused: boolean;
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
+  sponsorOffice: SponsorOfficeControl;
+  onOpenMentorMonitor: (view: MentorMonitorView) => void;
+  gameSoundEnabled: boolean;
+  gameVolume: number;
+  onToggleGameSound: () => void;
+  onChangeGameVolume: (volume: number) => void;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   overlay?: ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
@@ -61,7 +68,7 @@ const PixiWorkspaceCanvas = dynamic(() => import("../pixi/PixiWorkspaceCanvas"),
 export default function PanemPixiWorkspace({ overlay, ...props }: Props) {
   return (
     <section
-      aria-label="Interface de L'Expiation"
+      aria-label="Interface native de PANEM OS"
       data-interface-engine="pixijs"
       data-interface-edition={props.edition}
       style={{

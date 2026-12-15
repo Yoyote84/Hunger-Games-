@@ -69,12 +69,12 @@ const initialFiles: OsFile[] = [
     modifiedAt: Date.now(),
     parentId: null,
     content:
-      "PANEM OS — Système d'exploitation expérimental v1.0\n\nOrdinateur militaire et scientifique des années 1980.\nToutes les applications partagent les services du système central.\nLe jeu Hunger Games s'exécute comme une application parmi d'autres."
+      "PANEM OS — Système d'exploitation expérimental v1.0\n\nOrdinateur militaire et scientifique des années 1980.\nToutes les applications partagent les services du système central.\nL'espace de jeu constitue le cœur du système et s'ouvre directement sur le bureau."
   }
 ];
 
 const initialState: OsState = {
-  theme: "phosphor-green",
+  theme: "capitol",
   desktopIcons: ["fs-004", "fs-001", "fs-002", "fs-003", "fs-005"],
   openWindows: [],
   focusedWindowId: null,
@@ -128,7 +128,7 @@ function osReducer(state: OsState, action: OsAction): OsState {
         name: app.name,
         state: "running",
         cpu: 5,
-        memory: app.id === "game" ? 40 : 12,
+        memory: 12,
         startedAt: Date.now()
       });
       return next;

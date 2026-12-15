@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   manifest: "/manifest-pc.webmanifest",
-  applicationName: "L’Expiation PC",
+  applicationName: "PANEM OS",
   appleWebApp: {
     capable: true,
-    title: "L’Expiation PC",
+    title: "PANEM OS",
     statusBarStyle: "black-translucent"
   }
 };

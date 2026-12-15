@@ -19,9 +19,7 @@ interface OsWindowProps {
 }
 
 /**
- * Une fenêtre Panem OS. Style 1980s militaire/scientifique :
- * bordures géométriques, barre de titre couleur selon le thème,
- * pas d'aspect Windows (pas de coins arrondis excessifs, pas d'aéro).
+ * Fenêtre applicative PANEM OS : cadre technique, filets métalliques et commandes de supervision.
  */
 export function OsWindowComponent({
   window: win,
@@ -149,7 +147,7 @@ export function OsWindowComponent({
         onMouseDown={handleMouseDown}
       >
         <div className="os-window-titlebar-icon" aria-hidden="true">
-          ▧
+          ◈
         </div>
         <span className="os-window-title" style={{ color: textCss }}>
           {win.title}
@@ -203,7 +201,7 @@ export function OsWindowComponent({
       {/* Ligne de statut bas */}
       <div className="os-window-statusbar">
         <span className="os-window-status" style={{ color: cyanCss }}>
-          {win.appId.toUpperCase()} · READY
+          {win.appId.toUpperCase()} · SYSTÈME PRÊT
         </span>
       </div>
     </div>

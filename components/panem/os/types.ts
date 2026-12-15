@@ -1,8 +1,13 @@
+import type { ReactNode } from "react";
 import type { GameState, Tribute, GameMode } from "@/lib/model";
 import type { MultiplayerSession } from "@/components/MultiplayerPanel";
 import type { SponsorGiftCategory } from "@/lib/sponsorship";
 
-export type OsTheme = "phosphor-green" | "amber" | "cyan" | "orange";
+export type MentorMonitorView =
+  | "tributes" | "live" | "observation" | "health" | "equipment"
+  | "strategy" | "arena" | "events" | "journal" | "archive";
+
+export type OsTheme = "capitol" | "phosphor-green" | "amber" | "cyan" | "orange" | "midnight" | "ivory" | "pearl" | "gold" | "chrome";
 
 export interface OsColorPalette {
   bg: number;
@@ -20,6 +25,12 @@ export interface OsColorPalette {
 }
 
 export const OS_PALETTES: Record<OsTheme, OsColorPalette> = {
+  capitol: {
+    bg: 0x02060b, panel: 0x08121a, panelRaised: 0x0d1d25,
+    green: 0x62f5a5, greenDim: 0x245d49, amber: 0xe9b64d,
+    orange: 0xff6d83, cyan: 0x59d9f2, turquoise: 0x45e6c1,
+    text: 0xd9ffe9, border: 0x55dca1, scanline: 0x59d9a8
+  },
   "phosphor-green": {
     bg: 0x020204,
     panel: 0x070b08,
@@ -75,6 +86,77 @@ export const OS_PALETTES: Record<OsTheme, OsColorPalette> = {
     text: 0xffd0c0,
     border: 0xff4d2e,
     scanline: 0xff4d2e
+  },
+  // Nouveaux thèmes inspirés de l'identité du Capitole
+  midnight: {
+    bg: 0x050510,
+    panel: 0x0a0a14,
+    panelRaised: 0x101020,
+    green: 0x4dff88,
+    greenDim: 0x1a5c3a,
+    amber: 0xffd700,
+    orange: 0xff8c00,
+    cyan: 0x00e5ff,
+    turquoise: 0x00ffcc,
+    text: 0xe0e8f0,
+    border: 0x9999ff,
+    scanline: 0x5566aa
+  },
+  ivory: {
+    bg: 0xf5f0e0,
+    panel: 0xebe5d0,
+    panelRaised: 0xd4c8bc,
+    green: 0x2a7a44,
+    greenDim: 0x1a5c3a,
+    amber: 0xc9a966,
+    orange: 0xe57373,
+    cyan: 0x81a1c1,
+    turquoise: 0x78c8d8,
+    text: 0x2c3e50,
+    border: 0x84a98c,
+    scanline: 0x84a98c
+  },
+  pearl: {
+    bg: 0xe8e4f0,
+    panel: 0xd0c8dc,
+    panelRaised: 0xb5a0c4,
+    green: 0x7df9ff,
+    greenDim: 0x5c96d6,
+    amber: 0xffd18a,
+    orange: 0xff9ff2,
+    cyan: 0x7dcfea,
+    turquoise: 0x5bbdd9,
+    text: 0x2c3e50,
+    border: 0x5d6d7e,
+    scanline: 0x5d6d7e
+  },
+  gold: {
+    bg: 0x202010,
+    panel: 0x303020,
+    panelRaised: 0x404030,
+    green: 0x32cd32,
+    greenDim: 0x2e8b57,
+    amber: 0xffbf00,
+    orange: 0xff6b6b,
+    cyan: 0x00e5ff,
+    turquoise: 0x50c878,
+    text: 0xfff2c2,
+    border: 0xffd700,
+    scanline: 0xff8c00
+  },
+  chrome: {
+    bg: 0x18181b,
+    panel: 0x202025,
+    panelRaised: 0x2a2a30,
+    green: 0x2ecc71,
+    greenDim: 0x1e8449,
+    amber: 0xf1c40f,
+    orange: 0xe67e22,
+    cyan: 0x00e5ff,
+    turquoise: 0x1abc9c,
+    text: 0xecf0f1,
+    border: 0x95a5a6,
+    scanline: 0x7f8c8d
   }
 };
 
@@ -186,8 +268,24 @@ export interface OsContextValue {
   actions: OsActions;
 }
 
-// Application bridge: Panem OS can call into the existing Hunger Games engine
+// Pont du moteur : l'espace de jeu natif et les outils PANEM OS partagent le moteur des Jeux.
+export interface SponsorOfficeControl {
+  availableGiftIds: string[];
+  recipients: Tribute[];
+  day: number;
+  balance: number | null;
+  selectedGiftId: string | null;
+  selectedRecipientId: string;
+  disabled: boolean;
+  canDispatch: boolean;
+  onSelectGift: (giftId: string) => void;
+  onSelectRecipient: (tributeId: string) => void;
+  onDispatch: () => void;
+}
+
 export interface GameBridge {
+  /** Overlay de suivi Panem affiché au-dessus du jeu, si un moniteur est ouvert. */
+  overlay?: ReactNode;
   game: GameState;
   setGame: (next: GameState | ((prev: GameState) => GameState)) => void;
   activeTab: string;
@@ -211,6 +309,8 @@ export interface GameBridge {
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
+  sponsorOffice: SponsorOfficeControl;
+  openMentorMonitor: (view: MentorMonitorView) => void;
   onOpenProgram: () => void;
   onOpenArena: () => void;
   onSelectDistrict: (district: number) => void;

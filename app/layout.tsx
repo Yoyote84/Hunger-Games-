@@ -6,15 +6,15 @@ import "./styles/pixi/game-overlays.css";
 import "./styles/panem/dossier-editor.css";
 
 export const metadata: Metadata = {
-  title: "L’Expiation — Hunger Games Multiplayer",
-  description: "L’Expiation : crée tes tributs et partage une simulation multijoueur des Jeux de Panem.",
-  applicationName: "L’Expiation",
+  title: "PANEM OS — Station des Jeux de Panem",
+  description: "PANEM OS : système dédié à la préparation, à la gestion et au déroulement des Hunger Games.",
+  applicationName: "PANEM OS",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "192x192" }],
     apple: [{ url: "/icons/panem-192.png", type: "image/png", sizes: "180x180" }]
   },
-  appleWebApp: { capable: true, title: "L’Expiation", statusBarStyle: "black-translucent" }
+  appleWebApp: { capable: true, title: "PANEM OS", statusBarStyle: "black-translucent" }
 };
 export const viewport: Viewport = {
   width: "device-width",

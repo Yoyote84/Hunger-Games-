@@ -36,7 +36,7 @@ test("la création et la jonction d'un salon passent par les RPC prévues", () =
   assert.match(schema, /v_code := upper\(substr\(md5\(random\(\)::text \|\| clock_timestamp\(\)::text\),1,6\)\)/i);
   assert.match(schema, /v_role := case when p_role='spectateur' then 'spectateur' else 'joueur' end/i);
   assert.match(client, /p_role: "joueur"/);
-  assert.match(client, /Tu rejoins la partie en tant que mentor/);
+  assert.match(client, /Tu rejoins ce salon en tant que mentor/);
 });
 
 test("les membres reçoivent le registre, le jury, les sponsors et leur portefeuille en temps réel", () => {
@@ -210,4 +210,16 @@ test("la doctrine est réservée au district du mentor et appliquée par la rég
   assert.match(page, /resolve_hg_mentor_strategy_request/);
   assert.match(narrative, /getMentorStrategyAffinity/);
   assert.match(narrative, /mentorStrategies\?\.\[String\(person\.district\)\]/);
+});
+
+
+test("la console de liaison affiche un état Supabase réel et le vocabulaire PANEM OS", () => {
+  assert.match(client, /data-status=\{session \? "online" : client \? "ready" : isSupabaseConfigured\(\) \? "connecting" : "offline"\}/);
+  assert.match(client, /LIAISON ÉTABLIE/);
+  assert.match(client, /INITIALISATION/);
+  assert.match(client, /HORS LIGNE/);
+  assert.match(client, /PANEM OS · LIAISON INTERDISTRICT DU CAPITOLE/);
+  assert.match(client, /Créer le salon/);
+  assert.match(client, /Rejoindre le salon/);
+  assert.doesNotMatch(client, /<strong>EN LIGNE<\/strong>/);
 });

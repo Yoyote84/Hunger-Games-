@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { GameMode, GameState, Tribute } from "@/lib/model";
+import type { MentorMonitorView, SponsorOfficeControl } from "@/components/panem/os/types";
 
 export type WorkspaceTab =
   | "home" | "dashboard" | "rules" | "district-guide" | "arena-guide"
   | "sponsors-guide" | "foundation" | "districts" | "tributes"
-  | "simulation" | "multiplayer" | "creative" | "creative-records"
+  | "simulation" | "mentor" | "multiplayer" | "creative" | "creative-records"
   | "creative-arena" | "creative-simulation" | "memorial" | "settings";
 
 export type Edition = "pc" | "mobile";
@@ -23,6 +24,12 @@ export type Props = {
   paused: boolean;
   canControlSimulation: boolean;
   canControlMentorInventory: boolean;
+  sponsorOffice: SponsorOfficeControl;
+  onOpenMentorMonitor: (view: MentorMonitorView) => void;
+  gameSoundEnabled: boolean;
+  gameVolume: number;
+  onToggleGameSound: () => void;
+  onChangeGameVolume: (volume: number) => void;
   onMentorInventoryAction: (action: "use" | "equip" | "unequip", tributeId: string, itemId: string) => void;
   multiplayerContent?: React.ReactNode;
   onNavigate: (tab: WorkspaceTab) => void;
@@ -46,71 +53,74 @@ export const W = 800;
 export const H = 600;
 
 export const palette = {
-  shell: 0x34372e,
-  shellLight: 0x55584a,
-  olive: 0x303a2d,
-  oliveDeep: 0x20291f,
-  oliveRaised: 0x414939,
-  paper: 0xe6dcc2,
-  paperLight: 0xf0e7d2,
-  paperDark: 0xd3c5a5,
-  ink: 0x28291f,
-  mutedInk: 0x68634e,
-  brass: 0xa88e5d,
-  brassLight: 0xc3aa77,
-  burgundy: 0x783c39,
-  burgundyDark: 0x532c2b,
-  line: 0x9b895f,
-  white: 0xf5eddc
+  shell: 0x071019,
+  shellLight: 0x0d1b25,
+  olive: 0x07110f,
+  oliveDeep: 0x02060b,
+  oliveRaised: 0x0c1d1b,
+  paper: 0x09151a,
+  paperLight: 0xd9ffe9,
+  paperDark: 0x102720,
+  ink: 0xd9ffe9,
+  mutedInk: 0x8db7a4,
+  brass: 0xe9b64d,
+  brassLight: 0xffd878,
+  burgundy: 0x512033,
+  burgundyDark: 0x210c17,
+  line: 0x55dca1,
+  white: 0xf0fff7
 };
 
 export const labels: Record<WorkspaceTab, string> = {
-  home: "Bureau personnel",
-  dashboard: "L'Expiation",
-  rules: "Règlement des Jeux",
-  "district-guide": "Encyclopédie de Panem",
+  home: "Centre de commandement",
+  dashboard: "Bureau des éditions",
+  rules: "Bibliothèque réglementaire",
+  "district-guide": "Atlas des districts",
   "arena-guide": "Atlas des arènes",
-  "sponsors-guide": "Registre des sponsors",
+  "sponsors-guide": "Bureau des sponsors",
   foundation: "Archives nationales",
-  districts: "Dossiers des tributs",
-  tributes: "Choix du district",
-  simulation: "Édition en cours",
-  multiplayer: "Salle multijoueur",
-  creative: "Atelier créatif",
-  "creative-records": "Registre créatif",
+  districts: "Registre des tributs",
+  tributes: "Administration des districts",
+  simulation: "Régie centrale des arènes",
+  mentor: "Poste du mentor",
+  multiplayer: "Réseau des mentors",
+  creative: "Atelier de création",
+  "creative-records": "Réserve créative",
   "creative-arena": "Préparation de l'arène",
-  "creative-simulation": "Édition créative",
-  memorial: "Commémoration",
-  settings: "Préférences"
+  "creative-simulation": "Direct de l’édition créative",
+  memorial: "Mémorial des tributs",
+  settings: "Administration système"
 };
 
 export const pageDescriptions: Partial<Record<WorkspaceTab, string>> = {
-  dashboard: "Choisissez votre mode de participation.",
-  rules: "Règlement et déroulement d'une édition.",
-  "district-guide": "Dossiers documentaires des douze districts.",
-  "arena-guide": "Environnements, ressources et dangers connus.",
-  "sponsors-guide": "Catalogue des soutiens et des livraisons.",
-  foundation: "Chroniques et éditions conservées.",
-  districts: "Registres personnels et fiches en réserve.",
-  tributes: "Choisissez le district de votre personnage.",
-  simulation: "Suivi de l'édition et des transmissions publiques.",
-  multiplayer: "Une salle de mentors, avec les participants réellement présents.",
-  creative: "Créez les personnages et composez votre propre édition.",
-  "creative-records": "Personnages créés et fiches en réserve.",
-  "creative-arena": "Format, mentorat et présentation avant le départ.",
-  "creative-simulation": "Suivi des faits publics de votre édition.",
-  memorial: "Histoire individuelle des tributs éliminés.",
-  settings: "Préférences du programme et de la simulation."
+  dashboard: "Créer, préparer et gérer les éditions de Panem.",
+  rules: "Protocoles officiels, règlements et procédures des Jeux.",
+  "district-guide": "Atlas documentaire des douze districts.",
+  "arena-guide": "Biomes, conditions, ressources et dangers des arènes.",
+  "sponsors-guide": "Catalogue, fonds, soutiens et livraisons du Capitole.",
+  foundation: "Chroniques, éditions terminées et dossiers conservés.",
+  districts: "Registre, sélection et gestion des dossiers de tributs.",
+  tributes: "Administration des districts et désignation du mentor.",
+  simulation: "Direct, tableau des tributs et commandes de progression.",
+  mentor: "Dossiers du district, transmissions autorisées et inventaire du mentor.",
+  multiplayer: "Salons, rôles, votes et communications entre mentors humains.",
+  creative: "Créer des personnages et composer une édition personnalisée.",
+  "creative-records": "Registre et réserve des personnages personnalisés.",
+  "creative-arena": "Constitution du roster et préparation avant le départ.",
+  "creative-simulation": "Direct et suivi de l’édition personnalisée.",
+  memorial: "Dossiers commémoratifs et histoire des tributs.",
+  settings: "Paramètres de la station et de l’édition."
 };
 
 export const navItems: Array<{ tab: WorkspaceTab; label: string; group: string }> = [
-  { tab: "dashboard", label: "JEUX", group: "PROGRAMME" },
-  { tab: "tributes", label: "DISTRICTS", group: "PROGRAMME" },
-  { tab: "districts", label: "DOSSIERS", group: "PROGRAMME" },
-  { tab: "simulation", label: "ARÈNE", group: "PROGRAMME" },
-  { tab: "multiplayer", label: "RÉSEAU", group: "PROGRAMME" },
-  { tab: "foundation", label: "ARCHIVES", group: "CONSULTATION" },
-  { tab: "settings", label: "RÉGLAGES", group: "SYSTÈME" }
+  { tab: "dashboard", label: "ÉDITIONS", group: "COMMANDES" },
+  { tab: "tributes", label: "DISTRICTS", group: "REGISTRES" },
+  { tab: "districts", label: "TRIBUTS", group: "REGISTRES" },
+  { tab: "simulation", label: "DIRECT", group: "RÉGIE" },
+  { tab: "mentor", label: "MENTOR", group: "RÉGIE" },
+  { tab: "multiplayer", label: "RÉSEAU", group: "LIAISONS" },
+  { tab: "foundation", label: "ARCHIVES", group: "MÉMOIRE" },
+  { tab: "settings", label: "SYSTÈME", group: "ADMINISTRATION" }
 ];
 
 export function drawBox(
@@ -259,10 +269,10 @@ export function Panel({
 }
 
 export function CanvasButton({
-  x, y, width, height, label, detail, onPress, variant = "olive", compact = false
+  x, y, width, height, label, detail, accessibilityLabel, onPress, variant = "olive", compact = false
 }: {
   x: number; y: number; width: number; height: number; label: string;
-  detail?: string; onPress: () => void; variant?: "olive" | "paper" | "burgundy";
+  detail?: string; accessibilityLabel?: string; onPress: () => void; variant?: "olive" | "paper" | "burgundy";
   compact?: boolean;
 }) {
   const ref = useRef<Container>(null);
@@ -304,13 +314,13 @@ export function CanvasButton({
     node.hitArea = new Rectangle(0, 0, width, height);
     node.accessible = true;
     node.accessibleType = "button";
-    node.accessibleTitle = label;
+    node.accessibleTitle = accessibilityLabel ?? label;
     const onTap = () => callbackRef.current();
     node.on("pointertap", onTap);
     return () => {
       node.off("pointertap", onTap);
     };
-  }, [height, label, width]);
+  }, [accessibilityLabel, height, label, width]);
 
   return (
     <pixiContainer ref={ref} x={x} y={y} eventMode="static">

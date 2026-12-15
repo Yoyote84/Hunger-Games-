@@ -1,11 +1,19 @@
 /*
- * Mise en page dédiée aux fenêtres Panem OS.
- * Le bureau est monté dans la vitre CRT : les fenêtres et leurs contenus
- * doivent disposer d'une hauteur calculable pour que PixiJS puisse mesurer
- * son conteneur et créer correctement son canvas.
+ * Peau visuelle locale de PANEM OS.
+ * Le bureau adopte le langage du Capitole : bleu nuit laqué, ivoire et or brossé,
+ * avec une instrumentation HUD rétro-SF. Toutes les règles restent confinées
+ * au bureau pour ne pas recolorer le jeu, les périphériques ou Android.
  */
 
 .root {
+  --capitol-ink: #080d18;
+  --capitol-panel: #111b2b;
+  --capitol-panel-raised: #1b2939;
+  --capitol-gold: #c9ad73;
+  --capitol-gold-bright: #ead7a8;
+  --capitol-ivory: #f2ecdf;
+  --capitol-cyan: #84c8d7;
+  --capitol-muted: #9cabb9;
   position: relative;
   width: 100%;
   height: 100%;
@@ -13,11 +21,166 @@
   min-height: 0;
   overflow: hidden;
   isolation: isolate;
+  color: var(--capitol-ivory);
+  color-scheme: dark;
+  background: var(--capitol-ink);
+  font-family: "Arial Narrow", "Trebuchet MS", sans-serif;
+}
+
+.root::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid rgba(201, 173, 115, 0.22);
+  background:
+    linear-gradient(90deg, transparent 49.9%, rgba(132, 200, 215, 0.035) 50%, transparent 50.1%),
+    linear-gradient(0deg, transparent 49.9%, rgba(132, 200, 215, 0.035) 50%, transparent 50.1%);
+  content: "";
+  pointer-events: none;
+}
+
+.root :global(.os-wallpaper) {
+  opacity: 0.92;
+  filter: saturate(0.86);
+}
+
+.root :global(.os-command-header) {
+  position: absolute;
+  z-index: 8;
+  top: 7px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 2px 9px;
+  border: 1px solid rgba(201, 173, 115, 0.5);
+  background: linear-gradient(100deg, rgba(22, 32, 48, 0.94), rgba(8, 14, 25, 0.88));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07), 0 2px 12px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+}
+
+.root :global(.os-command-seal) {
+  position: relative;
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--capitol-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(234, 215, 168, 0.12), transparent 68%);
+  box-shadow: 0 0 7px rgba(201, 173, 115, 0.18);
+}
+
+.root :global(.os-command-seal)::before,
+.root :global(.os-command-seal)::after {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(234, 215, 168, 0.65);
+  border-radius: 50%;
+  content: "";
+}
+
+.root :global(.os-command-seal)::after {
+  inset: 7px;
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+.root :global(.os-command-seal-core) {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--capitol-gold-bright);
+  box-shadow: 0 0 5px var(--capitol-gold);
+}
+
+.root :global(.os-command-identity) {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 7px;
+  line-height: 1;
+}
+
+.root :global(.os-command-kicker) {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--capitol-gold);
+  font: 700 6px/1.1 "Courier New", monospace;
+  letter-spacing: 0.15em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root :global(.os-command-identity strong) {
+  color: var(--capitol-ivory);
+  font: 700 11px/1 "Arial Narrow", "Trebuchet MS", sans-serif;
+  letter-spacing: 0.17em;
+  text-shadow: 0 0 9px rgba(234, 215, 168, 0.18);
+}
+
+.root :global(.os-command-subtitle) {
+  overflow: hidden;
+  color: var(--capitol-muted);
+  font: 6px/1.1 "Courier New", monospace;
+  letter-spacing: 0.09em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root :global(.os-command-station) {
+  display: grid;
+  gap: 2px;
+  margin-left: auto;
+  padding-left: 10px;
+  border-left: 1px solid rgba(201, 173, 115, 0.3);
+  text-align: right;
+}
+
+.root :global(.os-command-station span) {
+  color: var(--capitol-muted);
+  font: 6px/1 "Courier New", monospace;
+  letter-spacing: 0.14em;
+}
+
+.root :global(.os-command-station strong) {
+  color: var(--capitol-gold-bright);
+  font: 700 8px/1 "Courier New", monospace;
+  letter-spacing: 0.12em;
+}
+
+.root :global(.os-native-workspace) {
+  position: absolute;
+  inset: 42px 10px 38px;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(201, 173, 115, 0.66);
+  background: #20291f;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 0 18px rgba(0, 0, 0, 0.32);
+}
+
+.root :global(.os-native-workspace .os-game-container) {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .root :global(.os-desktop-icons) {
   position: absolute;
-  inset: 12px 12px 42px;
+  inset: 46px 12px 42px;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(auto-fill, 64px);
@@ -29,6 +192,42 @@
   min-width: 0;
   min-height: 0;
   padding: 2px;
+  scrollbar-color: rgba(201, 173, 115, 0.45) transparent;
+  scrollbar-width: thin;
+}
+
+.root :global(.os-desktop-icon) {
+  min-width: 0;
+  max-width: 64px;
+  padding: 3px 1px;
+  border: 1px solid transparent;
+  background: linear-gradient(145deg, rgba(18, 30, 47, 0.17), rgba(7, 13, 24, 0.04));
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.root :global(.os-desktop-icon:hover),
+.root :global(.os-desktop-icon:focus-visible) {
+  border-color: rgba(201, 173, 115, 0.65);
+  outline: none;
+  background: linear-gradient(145deg, rgba(201, 173, 115, 0.16), rgba(20, 42, 56, 0.28));
+  transform: translateY(-1px);
+}
+
+.root :global(.os-icon-face) {
+  border: 1px solid rgba(201, 173, 115, 0.72) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(145deg, rgba(41, 58, 76, 0.94), rgba(10, 17, 29, 0.96)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.12), inset 0 -7px 12px rgba(0, 0, 0, 0.22), 0 0 9px rgba(201, 173, 115, 0.1) !important;
+}
+
+.root :global(.os-icon-label) {
+  max-width: 100%;
+  padding: 2px 3px;
+  color: var(--capitol-ivory);
+  font: 700 8px/1.25 "Courier New", monospace;
+  letter-spacing: 0.035em;
+  text-shadow: 0 1px 3px #050912, 0 0 5px rgba(0, 0, 0, 0.8);
+  overflow-wrap: anywhere;
 }
 
 .root :global(.os-window) {
@@ -40,37 +239,96 @@
   max-width: calc(100% - 16px);
   max-height: calc(100% - 46px);
   overflow: hidden;
-  border: 1px solid rgba(77, 255, 136, 0.55);
-  background: rgba(3, 6, 7, 0.98);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48), 0 0 12px rgba(77, 255, 136, 0.08);
+  border: 1px solid rgba(201, 173, 115, 0.78);
+  background: rgba(7, 13, 24, 0.985);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 3px rgba(201, 173, 115, 0.055),
+    0 12px 34px rgba(0, 0, 0, 0.58),
+    0 0 15px rgba(132, 200, 215, 0.075);
 }
+
+.root :global(.os-window-frame) {
+  position: absolute;
+  z-index: 5;
+  inset: 3px;
+  border: 1px solid rgba(201, 173, 115, 0.15);
+  pointer-events: none;
+}
+
+.root :global(.os-window-border-top),
+.root :global(.os-window-border-bottom),
+.root :global(.os-window-border-left),
+.root :global(.os-window-border-right) {
+  position: absolute;
+  z-index: 5;
+  background: rgba(234, 215, 168, 0.28);
+  pointer-events: none;
+}
+
+.root :global(.os-window-border-top),
+.root :global(.os-window-border-bottom) {
+  right: 10px;
+  left: 10px;
+  height: 1px;
+}
+
+.root :global(.os-window-border-top) { top: 3px; }
+.root :global(.os-window-border-bottom) { bottom: 3px; }
+
+.root :global(.os-window-border-left),
+.root :global(.os-window-border-right) {
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+}
+
+.root :global(.os-window-border-left) { left: 3px; }
+.root :global(.os-window-border-right) { right: 3px; }
 
 .root :global(.os-window-titlebar) {
   position: relative;
   z-index: 2;
   display: flex;
-  flex: 0 0 28px;
+  flex: 0 0 30px;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
   min-width: 0;
-  height: 28px;
-  padding: 0 7px;
+  height: 30px;
+  padding: 0 9px;
+  border-bottom: 1px solid rgba(201, 173, 115, 0.74) !important;
+  background: linear-gradient(100deg, rgba(201, 173, 115, 0.24), rgba(28, 44, 64, 0.97) 42%, rgba(10, 18, 31, 0.98)) !important;
   cursor: move;
   user-select: none;
 }
 
+.root :global(.os-window-titlebar)::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(234, 215, 168, 0.7), transparent);
+  content: "";
+  pointer-events: none;
+}
+
 .root :global(.os-window-titlebar-icon) {
   flex: 0 0 auto;
+  color: var(--capitol-gold-bright);
   font-size: 13px;
   line-height: 1;
+  text-shadow: 0 0 8px rgba(234, 215, 168, 0.34);
 }
 
 .root :global(.os-window-title) {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  color: var(--capitol-ivory) !important;
   font: 700 10px/1.2 "Courier New", monospace;
+  letter-spacing: 0.09em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -88,10 +346,16 @@
   height: 20px;
   place-items: center;
   padding: 0;
-  border: 1px solid currentColor;
-  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(201, 173, 115, 0.66);
+  background: linear-gradient(145deg, #26354a, #101a2b);
   font: 700 14px/1 "Courier New", monospace;
   cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+
+.root :global(.os-window-control:hover) {
+  filter: brightness(1.35);
+  transform: translateY(-1px);
 }
 
 .root :global(.os-window-content) {
@@ -104,6 +368,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  background: linear-gradient(135deg, rgba(17, 27, 43, 0.97), rgba(6, 12, 22, 0.99));
 }
 
 .root :global(.os-window-statusbar) {
@@ -115,14 +380,16 @@
   box-sizing: border-box;
   min-width: 0;
   height: 18px;
-  padding: 0 8px;
-  border-top: 1px solid rgba(77, 255, 136, 0.28);
-  background: rgba(3, 6, 7, 0.92);
-  font: 8px/1 "Courier New", monospace;
+  padding: 0 9px;
+  border-top: 1px solid rgba(201, 173, 115, 0.42);
+  background: linear-gradient(90deg, #131e2f, #09111f);
+  font: 700 8px/1 "Courier New", monospace;
+  letter-spacing: 0.08em;
 }
 
 .root :global(.os-window-status) {
   overflow: hidden;
+  color: var(--capitol-cyan) !important;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -131,22 +398,12 @@
   position: absolute;
   right: 1px;
   bottom: 19px;
-  z-index: 4;
+  z-index: 6;
   width: 14px;
   height: 14px;
+  border-color: transparent transparent var(--capitol-gold) var(--capitol-gold) !important;
   cursor: nwse-resize;
   touch-action: none;
-}
-
-.root :global(.os-game-app) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
 }
 
 .root :global(.os-game-container) {
@@ -176,32 +433,273 @@
   overflow: hidden;
 }
 
-.root :global(.os-start-menu),
+/* Les applications intégrées reprennent la finition institutionnelle du shell. */
+.root :global(.os-terminal),
+.root :global(.os-explorer),
+.root :global(.os-media),
+.root :global(.os-archives),
+.root :global(.os-game-app) {
+  border-color: rgba(201, 173, 115, 0.48) !important;
+  box-shadow: none !important;
+}
+
+.root :global(.os-terminal-screen) {
+  background: linear-gradient(145deg, rgba(20, 31, 48, 0.98), rgba(6, 12, 22, 0.99));
+}
+
+.root :global(.os-terminal-input),
+.root :global(.os-explorer-toolbar),
+.root :global(.os-archives-header),
+.root :global(.os-media-header) {
+  border-color: rgba(201, 173, 115, 0.52) !important;
+  background: linear-gradient(100deg, rgba(201, 173, 115, 0.13), rgba(17, 29, 45, 0.72)) !important;
+}
+
+.root :global(.os-explorer-sidebar),
+.root :global(.os-archives-tabs),
+.root :global(.os-media-list) {
+  border-color: rgba(201, 173, 115, 0.35) !important;
+}
+
+.root :global(.os-media-audio),
+.root :global(.os-media-video),
+.root :global(.os-media-controls) {
+  border-radius: 0 !important;
+}
+
+.root :global(.os-media-controls),
+.root :global(.os-explorer-preview) {
+  border-color: rgba(201, 173, 115, 0.48) !important;
+}
+
+.root :global(.os-taskbar) {
+  z-index: 1000;
+  border-top: 1px solid rgba(201, 173, 115, 0.72) !important;
+  background: linear-gradient(90deg, rgba(22, 31, 46, 0.99), rgba(7, 13, 24, 0.99) 58%, rgba(20, 29, 43, 0.99)) !important;
+  box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.3), inset 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.root :global(.os-taskbar-start) {
+  border: 1px solid rgba(201, 173, 115, 0.8) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(145deg, #3c4651, #172438 60%, #101a2a) !important;
+  color: var(--capitol-gold-bright) !important;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 7px rgba(234, 215, 168, 0.2) !important;
+}
+
+.root :global(.os-taskbar-button) {
+  min-width: 0;
+  border-radius: 0;
+  border-color: rgba(201, 173, 115, 0.4) !important;
+  background-image: linear-gradient(145deg, rgba(43, 57, 73, 0.8), rgba(14, 23, 37, 0.95));
+}
+
+.root :global(.os-taskbar-clock) {
+  color: var(--capitol-ivory) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.root :global(.os-taskbar-status) {
+  color: var(--capitol-gold) !important;
+  font: 700 8px/1 "Courier New", monospace;
+  letter-spacing: 0.09em;
+}
+
+.root :global(.os-start-menu) {
+  max-width: calc(100% - 16px);
+  border: 1px solid rgba(201, 173, 115, 0.85) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(145deg, rgba(26, 38, 55, 0.99), rgba(6, 12, 22, 0.99)) !important;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.64), inset 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+.root :global(.os-start-menu-header) {
+  border-bottom: 1px solid rgba(201, 173, 115, 0.55) !important;
+  background: linear-gradient(100deg, rgba(201, 173, 115, 0.17), rgba(25, 41, 57, 0.3)) !important;
+}
+
+.root :global(.os-start-menu-header > div:first-child) {
+  color: var(--capitol-gold-bright);
+  font: 700 12px/1 "Arial Narrow", "Trebuchet MS", sans-serif;
+  letter-spacing: 0.16em;
+}
+
+.root :global(.os-start-menu-app) {
+  border-radius: 0 !important;
+  border-bottom-color: rgba(201, 173, 115, 0.14) !important;
+}
+
+.root :global(.os-start-menu-app:hover),
+.root :global(.os-start-menu-app:focus-visible) {
+  outline: none;
+  background: rgba(201, 173, 115, 0.14) !important;
+  border-color: rgba(201, 173, 115, 0.52) !important;
+}
+
+.root :global(.os-start-menu-settings) {
+  border-top: 1px solid rgba(201, 173, 115, 0.42) !important;
+  background: rgba(4, 9, 17, 0.58) !important;
+}
+
+.root :global(.os-start-menu select),
+.root :global(.os-start-menu input),
+.root :global(.os-start-menu button) {
+  border-radius: 0;
+}
+
 .root :global(.os-notifications) {
+  z-index: 2100;
+  max-width: calc(100% - 20px);
+}
+
+.root :global(.os-notification) {
+  border: 1px solid rgba(201, 173, 115, 0.76) !important;
+  border-left: 3px solid var(--capitol-gold) !important;
+  background: linear-gradient(145deg, rgba(25, 37, 54, 0.98), rgba(5, 11, 20, 0.98)) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.44), inset 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+.root :global(.os-notification strong) {
+  color: var(--capitol-gold-bright) !important;
+  letter-spacing: 0.08em;
+}
+
+.root :global(.os-start-menu) {
   z-index: 2000;
 }
 
+.root :global(.os-window-content),
+.root :global(.os-start-menu-apps),
+.root :global(.os-settings-body) {
+  scrollbar-color: rgba(201, 173, 115, 0.46) rgba(7, 13, 24, 0.45);
+  scrollbar-width: thin;
+}
+
 .root :global(.os-desktop-icon) {
-  min-width: 0;
-  max-width: 64px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (max-width: 560px) {
+  .root :global(.os-command-header) {
+    right: 6px;
+    left: 6px;
+    gap: 6px;
+    padding: 2px 6px;
+  }
+
+  .root :global(.os-command-kicker) {
+    font-size: 5px;
+  }
+
+  .root :global(.os-command-subtitle) {
+    display: none;
+  }
+
+  .root :global(.os-command-station) {
+    padding-left: 6px;
+  }
+
+  .root :global(.os-command-station span) {
+    font-size: 5px;
+  }
+
+  .root :global(.os-command-station strong) {
+    font-size: 7px;
+  }
+
+  .root :global(.os-desktop-icons) {
+    inset: 44px 6px 38px;
+    grid-template-columns: repeat(auto-fill, 58px);
+    grid-auto-rows: 76px;
+    gap: 4px;
+  }
+
+  .root :global(.os-desktop-icon) {
+    width: 58px !important;
+    height: 72px !important;
+    font-size: 9px !important;
+  }
+
   .root :global(.os-window) {
     max-width: calc(100% - 8px);
     max-height: calc(100% - 38px);
   }
 
-  .root :global(.os-desktop-icons) {
-    inset: 6px 6px 38px;
-    grid-template-columns: repeat(auto-fill, 58px);
-    grid-auto-rows: 74px;
-    gap: 5px;
+  .root :global(.os-taskbar) {
+    gap: 3px;
+    padding: 0 4px !important;
   }
 
-  .root :global(.os-desktop-icon) {
-    width: 58px !important;
-    height: 74px !important;
-    font-size: 9px !important;
+  .root :global(.os-taskbar-status) {
+    display: none;
   }
+
+  .root :global(.os-start-menu) {
+    right: 6px !important;
+    left: 6px !important;
+    width: auto !important;
+  }
+
+  .root :global(.os-notifications) {
+    top: 42px !important;
+    right: 6px !important;
+    left: 6px !important;
+  }
+
+  .root :global(.os-notification) {
+    width: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.os-desktop-icon),
+  .root :global(.os-window-control) {
+    transition: none;
+  }
+}
+
+
+/* PANEM OS — nouvelle identité CRT : terminal technique, phosphore, ambre et alertes corail. */
+.root {
+  --capitol-ink:#d9ffe9; --capitol-panel:#08121a; --capitol-panel-raised:#0d1d25;
+  --capitol-gold:#e9b64d; --capitol-gold-bright:#ffd878; --capitol-ivory:#d9ffe9;
+  --capitol-cyan:#59d9f2; --capitol-muted:#8db7a4;
+  color:var(--capitol-ivory)!important; background:#02060b!important;
+  font-family:"Courier New","Lucida Console",monospace!important;
+}
+.root::before {
+ border-color:rgba(85,220,161,.38)!important;
+ background:repeating-linear-gradient(0deg,rgba(98,245,165,.025) 0 1px,transparent 1px 4px),
+ linear-gradient(90deg,transparent 49.9%,rgba(89,217,242,.055) 50%,transparent 50.1%),
+ linear-gradient(0deg,transparent 49.9%,rgba(85,220,161,.045) 50%,transparent 50.1%)!important;
+}
+.root :global(.os-wallpaper){opacity:.62!important;filter:saturate(1.25) contrast(1.08)!important;}
+.root :global(.os-command-header){top:6px!important;height:34px!important;border:1px solid rgba(85,220,161,.72)!important;background:linear-gradient(90deg,rgba(4,12,15,.98),rgba(7,16,25,.96))!important;box-shadow:inset 0 0 0 1px rgba(89,217,242,.08),0 0 12px rgba(85,220,161,.1)!important;}
+.root :global(.os-command-seal){border-color:var(--capitol-cyan)!important;border-radius:0!important;background:rgba(89,217,242,.08)!important;box-shadow:0 0 8px rgba(89,217,242,.24)!important;}
+.root :global(.os-command-seal)::before,.root :global(.os-command-seal)::after{border-color:var(--capitol-cyan)!important;border-radius:0!important;}
+.root :global(.os-command-seal-core){background:#ff6d83!important;box-shadow:0 0 8px #ff6d83!important;}
+.root :global(.os-command-kicker),.root :global(.os-command-station span){color:var(--capitol-cyan)!important;font-family:"Courier New",monospace!important;letter-spacing:.12em!important;}
+.root :global(.os-command-identity strong){color:#d9ffe9!important;font-family:"Courier New",monospace!important;letter-spacing:.2em!important;text-shadow:0 0 9px rgba(98,245,165,.24)!important;}
+.root :global(.os-command-subtitle),.root :global(.os-command-station strong){color:var(--capitol-gold-bright)!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-native-workspace){inset:45px 9px 37px!important;border:1px solid rgba(85,220,161,.72)!important;background:#02060b!important;box-shadow:inset 0 0 0 2px rgba(89,217,242,.07),0 0 22px rgba(0,0,0,.7)!important;}
+.root :global(.os-window){border:1px solid rgba(89,217,242,.82)!important;border-radius:0!important;background:rgba(4,10,15,.985)!important;box-shadow:inset 0 0 0 2px rgba(89,217,242,.07),0 14px 36px rgba(0,0,0,.72),0 0 13px rgba(85,220,161,.1)!important;}
+.root :global(.os-window-frame){border-color:rgba(85,220,161,.22)!important;}
+.root :global(.os-window-titlebar){border-bottom:1px solid rgba(85,220,161,.78)!important;border-radius:0!important;background:linear-gradient(90deg,rgba(12,38,31,.98),rgba(6,18,25,.98))!important;}
+.root :global(.os-window-titlebar-icon),.root :global(.os-window-title){color:#d9ffe9!important;font-family:"Courier New",monospace!important;text-shadow:0 0 7px rgba(98,245,165,.22)!important;}
+.root :global(.os-window-content){color:#d9ffe9!important;background:#050b10!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-taskbar){height:32px!important;border-top:1px solid rgba(233,182,77,.84)!important;background:rgba(2,6,11,.98)!important;font-family:"Courier New",monospace!important;letter-spacing:.06em;}
+.root :global(.os-taskbar-start),.root :global(.os-taskbar-button){border-radius:0!important;border-color:rgba(85,220,161,.72)!important;background:rgba(85,220,161,.1)!important;color:#d9ffe9!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-taskbar-start:hover),.root :global(.os-taskbar-button:hover){background:rgba(85,220,161,.22)!important;box-shadow:0 0 9px rgba(85,220,161,.18);}
+.root :global(.os-start-menu){border:1px solid rgba(85,220,161,.88)!important;border-radius:0!important;background:rgba(3,9,13,.985)!important;box-shadow:0 12px 32px rgba(0,0,0,.72),0 0 14px rgba(85,220,161,.12)!important;}
+.root :global(.os-start-menu-header),.root :global(.os-start-menu-settings){background:rgba(85,220,161,.07)!important;}
+.root :global(.os-start-menu-app){border-radius:0!important;font-family:"Courier New",monospace!important;}
+.root :global(.os-start-menu-app:hover),.root :global(.os-start-menu-app:focus-visible){background:rgba(89,217,242,.13)!important;border-color:rgba(89,217,242,.7)!important;}
+.root :global(.os-window-control){border-radius:0!important;}
+@media(max-width:760px){
+ .root :global(.os-command-header){right:6px!important;left:6px!important;height:31px!important;}
+ .root :global(.os-command-subtitle),.root :global(.os-command-station){display:none!important;}
+ .root :global(.os-native-workspace){inset:40px 5px 36px!important;}
+ .root :global(.os-taskbar-status){display:none!important;}
 }

@@ -82,10 +82,10 @@ export default function TributeDossierEditor({
         <header className="panem-dossier-titlebar">
           <div className="panem-dossier-window-mark" aria-hidden="true">P</div>
           <div className="panem-dossier-title-copy">
-            <span>ORDINATEUR PERSONNEL · REGISTRE PERSONNEL</span>
+            <span>PANEM OS · REGISTRE CENTRAL DES TRIBUTS</span>
             <strong id="panem-dossier-title">{draft.name || "Nouveau dossier de tribut"}</strong>
           </div>
-          <span className="panem-dossier-edition-stamp">{isPlayer ? "INSCRIPTION JOUEUR" : "FICHE INDIVIDUELLE"}</span>
+          <span className="panem-dossier-edition-stamp">{isPlayer ? "INSCRIPTION AU REGISTRE" : "DOSSIER DE TRIBUT"}</span>
           <button className="panem-dossier-close" type="button" onClick={onClose} aria-label="Fermer le dossier">×</button>
         </header>
 
@@ -108,7 +108,7 @@ export default function TributeDossierEditor({
               <strong>{draft.selectedForGame ? "INSCRIT" : "EN RÉSERVE"}</strong>
             </div>
             <div className="panem-dossier-sidebar-note">
-              <span>NOTE DU REGISTRE</span>
+              <span>NOTE ADMINISTRATIVE DU CAPITOLE</span>
               <p>Les caractéristiques décrivent le personnage. Elles n'imposent pas ses décisions pendant les Jeux.</p>
             </div>
           </aside>
