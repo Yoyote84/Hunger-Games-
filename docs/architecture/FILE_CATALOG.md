@@ -110,6 +110,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `docs/design/INTERFACE_DESIGN.md` | Principes, règles et architecture de conception des interfaces. |
 | `docs/design/STATION_PANEM_BLUEPRINT.md` | Plan fonctionnel et visuel de la Station Panem personnelle. |
 | `docs/design/PANEM_OS_NATIVE_REDESIGN.md` | Cahier des charges canonique de la refonte intégrale de PANEM OS et matrice de migration des fonctions existantes. |
+| `docs/design/PANEM_OS_VISUAL_REFERENCE_MATRIX.md` | Traduction des neuf références visuelles utilisateur en règles et familles d'interfaces PANEM OS. |
 | `docs/guides/modifications-manuelles-fr/01_FICHIERS_MODIFIABLES.md` | Guide des fichiers modifiables sans toucher au moteur. |
 | `docs/guides/modifications-manuelles-fr/02_COULEURS_ET_AMBIANCES.md` | Guide de personnalisation des couleurs et ambiances. |
 | `docs/guides/modifications-manuelles-fr/03_TEXTES_VISIBLES.md` | Guide de modification des textes affichés. |
