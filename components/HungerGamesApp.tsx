@@ -1395,7 +1395,6 @@ export default function Home({ edition }: { edition: "pc" | "mobile" }) {
      Le bridge relie le moteur au workspace natif et aux outils de PANEM OS.
      ======================================================================== */
   const osBridge: GameBridge = {
-    overlay: gameMonitorOverlay,
     game,
     setGame,
     activeTab,
