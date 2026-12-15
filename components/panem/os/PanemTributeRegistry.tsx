@@ -42,7 +42,7 @@ export default function PanemTributeRegistry({
   }, [page, safePage]);
 
   const visible = records.slice(safePage * pageSize, safePage * pageSize + pageSize);
-  const selected = records.find((tribute) => tribute.id === selectedTributeId) ?? visible[0] ?? null;
+  const selected = visible.find((tribute) => tribute.id === selectedTributeId) ?? visible[0] ?? null;
   const selectedIsReserved = selected
     ? game.unassignedTributes.some((tribute) => tribute.id === selected.id)
     : false;
