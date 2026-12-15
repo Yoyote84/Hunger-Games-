@@ -60,17 +60,8 @@ export function OsTaskbar({
   const t2 = (palette.text >> 8) & 255;
   const t3 = palette.text & 255;
 
-  const borderColor = `rgb(${(palette.border >> 16) & 255},${(palette.border >> 8) & 255},${palette.border & 255})`;
+  const borderColor = `rgb(${g},${gr2},${gr3})`;
   const textColor = `rgb(${t},${t2},${t3})`;
-  const themeLabel = theme === "capitol"
-    ? "IVOIRE & OR"
-    : theme === "phosphor-green"
-      ? "VERT PHOSPHORE"
-      : theme === "amber"
-        ? "AMBRE"
-        : theme === "cyan"
-          ? "CYAN"
-          : "ORANGE";
 
   // Applications ouvertes (groupées par appId, une entrée par fenêtre)
   const windowButtons = openWindows
@@ -178,7 +169,7 @@ export function OsTaskbar({
 
       {/* Indicateur de thème / son */}
       <span className="os-taskbar-status" style={{ color: `rgba(${t},${t2},${t3},0.6)`, marginLeft: 10 }}>
-        {theme === "capitol" ? "CAPITOLE" : "SYSTÈME"} · {themeLabel}
+        {theme}
       </span>
     </div>
   );
