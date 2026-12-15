@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire a été vérifié sur le commit `ea15e7cfdedb1a5743ca1d5530c4b34d4e847072` et énumère individuellement les **257 fichiers** suivis à cet instant. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire énumère individuellement les **257 fichiers** actuellement suivis par Git dans cette branche. Le test `test:structure` compare chaque chemin à `git ls-files` et échoue si un fichier manque ou si un chemin n’est plus suivi. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
