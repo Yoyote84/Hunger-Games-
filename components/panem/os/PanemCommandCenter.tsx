@@ -61,7 +61,7 @@ export default function PanemCommandCenter({
     const rows = Math.ceil(MODULES.length / columns);
     const tileGap = 7;
     const availableHeight = Math.max(42, screenHeight - modulesY - 28);
-    const tileHeight = Math.max(38, Math.min(54, (availableHeight - (rows - 1) * tileGap) / rows));
+    const tileHeight = Math.max(28, Math.min(54, (availableHeight - (rows - 1) * tileGap) / rows));
     const tileWidth = (innerWidth - gap) / columns;
 
     return (
