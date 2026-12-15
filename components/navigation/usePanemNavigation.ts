@@ -49,7 +49,9 @@ export default function usePanemNavigation({
 
   function navigateBack() {
     if (simulationNavigationLockedRef.current) return;
-    if (navigationHistoryRef.current.length === 0) return;
+    // Même si un écran a été ouvert sans historique exploitable, le bouton
+    // de retour doit toujours permettre de retrouver le centre de commandement.
+    if (navigationHistoryRef.current.length === 0 && activeTabRef.current === "home") return;
     if (typeof window !== "undefined" && navigationIndexRef.current > 0 && window.history.state?.panemIndex === navigationIndexRef.current) {
       window.history.back();
       return;
