@@ -180,16 +180,19 @@ export function MobileWorkspaceScene({
   const descriptionMaxChars = Math.max(12, Math.floor((screenWidth - 22) / (descriptionFontSize * 0.58)));
   const showDescription = (notice || pageDescriptions[activeTab] || "Module natif de PANEM OS.").slice(0, descriptionMaxChars);
 
+  const directTab: WorkspaceTab = game.simulation?.status === "running"
+    ? "simulation"
+    : game.creativeSimulation ? "creative-simulation" : "simulation";
   const mobileNav: Array<{ label: string; tab: WorkspaceTab; menu?: boolean }> = [
     { label: "ÉDIT.", tab: "dashboard" },
     { label: "TRIB.", tab: "tributes" },
-    { label: "DIRECT", tab: "simulation" },
+    { label: "DIRECT", tab: directTab },
     { label: "PLUS", tab: activeTab, menu: true }
   ];
   const mobileMenuItems: Array<{ tab: WorkspaceTab; label: string }> = [
     { tab: "home", label: "CENTRE PANEM" }, { tab: "dashboard", label: "ÉDITIONS" }, { tab: "rules", label: "RÈGLEMENT" },
     { tab: "tributes", label: "DISTRICTS" }, { tab: "districts", label: "REGISTRE TRIBUTS" }, { tab: "creative", label: "ATELIER" },
-    { tab: "creative-records", label: "RÉSERVE CRÉATIVE" }, { tab: "simulation", label: "POSTE MENTOR" },
+    { tab: "creative-records", label: "RÉSERVE CRÉATIVE" }, { tab: "mentor", label: "POSTE MENTOR" },
     { tab: "creative-simulation", label: "DIRECT CRÉATIF" }, { tab: "creative-arena", label: "PRÉPARATION" },
     { tab: "multiplayer", label: "RÉSEAU MENTORS" }, { tab: "foundation", label: "ARCHIVES" },
     { tab: "memorial", label: "MÉMORIAL" }, { tab: "district-guide", label: "ATLAS DISTRICTS" },
@@ -633,7 +636,7 @@ export function MobileWorkspaceScene({
       {mobileMenuOpen && (
         <>
           <Panel x={8} y={84} width={screenWidth - 16} height={screenHeight - 94}
-            title="MENU DU PANEM PC"
+            title="MENU PANEM OS"
             detail={"APPLICATIONS · PAGE " + (mobileMenuPage + 1) + "/" + mobileMenuPageCount}
             tone="paper" />
           {visibleMobileMenuItems.map((item, index) => {
