@@ -24,9 +24,12 @@ export function PanemCommandTile({x,y,width,height,code,title,detail,onPress,ton
   useEffect(()=>{
     const node=ref.current; if(!node)return;
     node.eventMode="static"; node.cursor="pointer"; node.hitArea=new Rectangle(0,0,width,height);
-    node.accessible=true; node.accessibleType="button"; node.accessibleTitle=title;
-    const tap=()=>callbackRef.current(); node.on("pointertap",tap);
-    return()=>{node.off("pointertap",tap);};
+    node.accessible = true;
+    node.accessibleType = "button";
+    node.accessibleTitle = title;
+    const handleTap = () => callbackRef.current();
+    node.on("pointertap", handleTap);
+    return () => { node.off("pointertap", handleTap); };
   },[height,title,width]);
   const titleSize=Math.max(8,Math.min(12,width*.068));
   const detailSize=Math.max(7,Math.min(9,width*.047));
