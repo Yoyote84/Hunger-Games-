@@ -29,3 +29,18 @@ Ce document traduit les neuf références visuelles transmises le 15 décembre 2
 ## Critère de rejet
 
 Une page qui conserve ses anciennes tuiles, ses anciens panneaux ou sa hiérarchie et ne change que les couleurs, la police ou les bordures ne satisfait pas la demande. Elle doit être reconstruite autour de sa fonction, de ses données, de ses commandes et de ses états.
+
+
+## Compositions métier implémentées
+
+Les familles de modules métier utilisent désormais des compositions distinctes ; le même gabarit de tuiles n'est plus appliqué partout.
+
+| Poste | Composition propre | Données et interactions conservées |
+|---|---|---|
+| Mentor | Index des tributs du district, journal des transmissions et inventaire du tribut sélectionné ; contrôles de régie en bandeau inférieur. | Dossiers filtrés par district autorisé, événements liés aux participants du mentor, inventaire et droits existants, accès aux dix vues du moniteur. |
+| Réseau | Schéma de topologie des services PANEM, état de session et protocole de liaison. | Aucun participant simulé : présence, rôles et état réel restent issus de la salle connectée et des droits disponibles. |
+| Archives | Explorateur chronologique des éditions, sélection d'un dossier et fiche de clôture avec dernières entrées de chronologie. | Éditions terminées, vainqueur, arène, biome, durée, participants et mémorial existants. |
+| Sponsors | Compte du district, filtres de catalogue, index de colis, fiche de l'article, destinataire et journal des livraisons. | Fonds et prix calculés, colis réellement disponibles, sélection du destinataire, vérification des droits et transmission existante. |
+| Atelier | Index de personnages par district, fiche de personnage, statut de participation et commandes d'édition. | Registre créatif, sélection de district, édition de fiche, ajout de tribut et accès à la préparation d'arène. |
+
+Chaque composition adapte le nombre de lignes, la hauteur des panneaux et l'emplacement des commandes au viewport mobile. Les vues PC utilisent des colonnes et panneaux simultanés. Les changements de présentation ne doivent ni fabriquer de données ni élargir les autorisations du moteur.

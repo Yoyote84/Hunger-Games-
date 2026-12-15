@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { Props as WorkspaceProps } from "@/components/pixi/scenes/PixiWorkspaceShared";
-import { PanemCommandTile, PanemOsPanel, drawPanemOsFrame } from "./PanemOsVisuals";
+import { PanemCommandTile, PanemFileRow, PanemOsPanel, drawPanemOsFrame } from "./PanemOsVisuals";
 
 type PanemArchiveOfficeProps = Pick<WorkspaceProps, "game" | "onNavigate"> & {
   width: number;
   height: number;
 };
 
+/** Explorateur historique : index des éditions et fiche de clôture consultable. */
 export default function PanemArchiveOffice({
   width, height, game, onNavigate
 }: PanemArchiveOfficeProps) {
@@ -20,14 +21,14 @@ export default function PanemArchiveOffice({
     [game.completedEditions]
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = archives.find((entry) => entry.id === selectedId) ?? archives[0] ?? null;
-  const selectedSimulation = selected?.simulation ?? null;
-  const winner = selectedSimulation?.participantTributes.find((tribute) => tribute.id === selectedSimulation.winnerTributeId);
-  const pageSize = mobile ? 4 : 6;
+  const pageSize = mobile ? Math.max(1, Math.min(4, Math.floor((safeHeight - 300) / 42))) : 6;
   const pageCount = Math.max(1, Math.ceil(archives.length / pageSize));
   const [page, setPage] = useState(0);
   const safePage = Math.min(page, pageCount - 1);
   const visible = archives.slice(safePage * pageSize, safePage * pageSize + pageSize);
+  const selected = visible.find((entry) => entry.id === selectedId) ?? visible[0] ?? null;
+  const selectedSimulation = selected?.simulation ?? null;
+  const winner = selectedSimulation?.participantTributes.find((tribute) => tribute.id === selectedSimulation.winnerTributeId);
   const margin = mobile ? 12 : 24;
   const innerWidth = safeWidth - margin * 2;
   const selectedDetail = selected && selectedSimulation
@@ -42,99 +43,193 @@ export default function PanemArchiveOffice({
         "VICTORIEUX · " + (winner?.name ?? "NON RENSEIGNÉ")
       ].join("\n")
     : "Aucune édition archivée. Les éditions terminées apparaîtront ici sans effacer leurs chronologies.";
-  const selectedSummary = selectedSimulation?.events.slice(-3).reverse().map((event) =>
-    "J" + event.day + " · " + event.title + " · " + event.text
-  ).join("\n") ?? "";
+  const selectedSummary = selectedSimulation?.events.slice(-4).reverse().map((event) =>
+    "J" + event.day + " · " + event.title + "\n" + event.text
+  ).join("\n\n") ?? "";
+  const detailTitle = selectedSimulation ? "FICHE DE CLÔTURE · " + (winner?.name ?? "VICTOIRE NON RENSEIGNÉE") : "FICHE EN ATTENTE";
+
+  if (mobile) {
+    const footerY = safeHeight - 58;
+    const listTop = 146;
+    const rowHeight = 35;
+    const rowGap = 4;
+    const detailY = listTop + visible.length * (rowHeight + rowGap) + 8;
+    const detailHeight = Math.max(48, footerY - detailY - 8);
+
+    return (
+      <pixiContainer>
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiText
+          text="PANEM OS · ARCHIVES NATIONALES"
+          x={margin + 2}
+          y={16}
+          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xd9ffe9 }}
+        />
+        <pixiText text="INDEX DES ÉDITIONS CLÔTURÉES · MÉMOIRE DES JEUX" x={margin + 2} y={38}
+          style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x59d9f2 }} />
+        <PanemOsPanel
+          x={margin}
+          y={56}
+          width={innerWidth}
+          height={72}
+          title={archives.length + " ÉDITION(S) CONSERVÉE(S)"}
+          detail={game.memorial.length + " notice(s) commémorative(s) · chronologies préservées"}
+          tone="dark"
+        />
+        <pixiText text="DOSSIERS ARCHIVÉS" x={margin + 2} y={listTop - 13}
+          style={{ fontFamily: "Courier New", fontSize: 8, fontWeight: "bold", fill: 0xffd878 }} />
+        {visible.length ? visible.map((entry, index) => {
+          const sim = entry.simulation;
+          return (
+            <PanemFileRow
+              key={entry.id}
+              x={margin}
+              y={listTop + index * (rowHeight + rowGap)}
+              width={innerWidth}
+              height={rowHeight}
+              code={"ÉD. " + String(safePage * pageSize + index + 1).padStart(3, "0")}
+              name={sim.arena.arenaName}
+              metadata={"J" + sim.day + " · " + sim.origin.toUpperCase() + " · " + new Date(entry.archivedAt).toLocaleDateString("fr-FR")}
+              selected={selected?.id === entry.id}
+              onPress={() => setSelectedId(entry.id)}
+            />
+          );
+        }) : (
+          <PanemOsPanel
+            x={margin}
+            y={listTop}
+            width={innerWidth}
+            height={72}
+            title="AUCUNE ÉDITION ARCHIVÉE"
+            detail="Les éditions terminées apparaîtront ici. Les sauvegardes actives restent accessibles depuis le bureau des éditions."
+          />
+        )}
+        <PanemOsPanel
+          x={margin}
+          y={detailY}
+          width={innerWidth}
+          height={detailHeight}
+          title={detailTitle}
+          detail={selectedDetail + (selectedSummary ? "\n\nDERNIÈRES ENTRÉES\n" + selectedSummary : "")}
+          tone="paper"
+        />
+        <PanemCommandTile
+          x={margin}
+          y={footerY}
+          width={(innerWidth - 8) / 2}
+          height={42}
+          code="MÉMOIRE"
+          title="OUVRIR LE MÉMORIAL"
+          detail=""
+          tone="paper"
+          onPress={() => onNavigate("memorial")}
+        />
+        <PanemCommandTile
+          x={margin + (innerWidth - 8) / 2 + 8}
+          y={footerY}
+          width={(innerWidth - 8) / 2}
+          height={42}
+          code="PAGE"
+          title={pageCount > 1 ? "SUIVANTE · " + (safePage + 1) + "/" + pageCount : "BUREAU DES ÉDITIONS"}
+          detail=""
+          tone="burgundy"
+          onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onNavigate("dashboard")}
+        />
+        <pixiText text="PANEM OS · MÉMOIRE OFFICIELLE DES JEUX" x={margin + 2} y={safeHeight - 8}
+          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0x8db7a4 }} />
+      </pixiContainer>
+    );
+  }
+
+  const listWidth = innerWidth * 0.53;
+  const detailX = margin + listWidth + 10;
+  const detailWidth = innerWidth - listWidth - 10;
+  const listTop = 176;
+  const rowHeight = 42;
+  const footerY = safeHeight - 68;
 
   return (
     <pixiContainer>
       <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
       <pixiText
-        text={mobile ? "PANEM OS · ARCHIVES NATIONALES" : "PANEM OS  /  ARCHIVES NATIONALES"}
+        text="PANEM OS  /  ARCHIVES NATIONALES"
         x={margin + 2}
-        y={17}
-        style={{ fontFamily: "Courier New", fontSize: mobile ? Math.max(9, Math.min(12, innerWidth * 0.035)) : 17, fontWeight: "bold", fill: 0xf0e7d2 }}
+        y={16}
+        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 1.2 }}
       />
-      <pixiText
-        text="REGISTRE HISTORIQUE · ÉDITIONS TERMINÉES · MÉMOIRE DES JEUX"
-        x={margin + 2}
-        y={mobile ? 40 : 45}
-        style={{ fontFamily: "Courier New", fontSize: mobile ? 7 : 10, fill: 0xc9b98f }}
-      />
-
+      <pixiText text="REGISTRE HISTORIQUE · CLASSEMENT CHRONOLOGIQUE · DOSSIERS DE CLÔTURE"
+        x={margin + 2} y={43} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0x59d9f2 }} />
       <PanemOsPanel
         x={margin}
-        y={mobile ? 58 : 72}
-        width={mobile ? innerWidth : innerWidth * 0.48}
-        height={mobile ? 54 : 86}
+        y={66}
+        width={listWidth}
+        height={86}
         title={archives.length + " ÉDITION(S) CONSERVÉE(S)"}
-        detail="Les dossiers historiques sont classés par date de clôture."
+        detail="Les chronologies et les résultats des éditions terminées sont conservés dans le registre."
+        tone="dark"
+      />
+      <PanemOsPanel
+        x={detailX}
+        y={66}
+        width={detailWidth}
+        height={86}
+        title="MÉMOIRE DES TRIBUTS"
+        detail={game.memorial.length + " notice(s) commémorative(s) · dossiers non supprimés lors de la clôture"}
         tone="paper"
       />
-
-      {!mobile ? (
-        <PanemOsPanel
-          x={margin + innerWidth * 0.48 + 10}
-          y={72}
-          width={innerWidth * 0.52 - 10}
-          height={86}
-          title="MÉMOIRE DES TRIBUTS"
-          detail={game.memorial.length + " notice(s) commémorative(s) enregistrée(s)."}
-          tone="dark"
-        />
-      ) : null}
-
-      <pixiText
-        text="REGISTRE DES ÉDITIONS"
-        x={margin + 2}
-        y={mobile ? 122 : 170}
-        style={{ fontFamily: "Courier New", fontSize: mobile ? 8 : 10, fontWeight: "bold", fill: 0xc9b98f }}
-      />
-
+      <pixiText text="INDEX DES DOSSIERS" x={margin + 2} y={listTop - 14}
+        style={{ fontFamily: "Courier New", fontSize: 9, fontWeight: "bold", fill: 0xffd878 }} />
       {visible.length ? visible.map((entry, index) => {
         const sim = entry.simulation;
-        const x = mobile ? margin : margin;
-        const y = (mobile ? 136 : 188) + index * (mobile ? 44 : 52);
         return (
-          <PanemCommandTile
+          <PanemFileRow
             key={entry.id}
-            x={x}
-            y={y}
-            width={mobile ? innerWidth : innerWidth * 0.48}
-            height={mobile ? 38 : 46}
-            code={String(safePage * pageSize + index + 1).padStart(3, "0")}
-            title={sim.arena.arenaName.toUpperCase()}
-            detail={"J" + sim.day + " · " + sim.origin.toUpperCase() + " · " + new Date(entry.archivedAt).toLocaleDateString("fr-FR")}
-            tone={selected?.id === entry.id ? "burgundy" : index % 2 ? "paper" : "olive"}
+            x={margin}
+            y={listTop + index * (rowHeight + 5)}
+            width={listWidth}
+            height={rowHeight}
+            code={"ÉD. " + String(safePage * pageSize + index + 1).padStart(3, "0")}
+            name={sim.arena.arenaName}
+            metadata={"J" + sim.day + " · " + sim.origin.toUpperCase() + " · " + new Date(entry.archivedAt).toLocaleDateString("fr-FR")}
+            selected={selected?.id === entry.id}
             onPress={() => setSelectedId(entry.id)}
           />
         );
       }) : (
         <PanemOsPanel
           x={margin}
-          y={mobile ? 136 : 188}
-          width={mobile ? innerWidth : innerWidth * 0.48}
-          height={100}
+          y={listTop}
+          width={listWidth}
+          height={120}
           title="AUCUNE ÉDITION ARCHIVÉE"
-          detail="Les éditions clôturées apparaîtront ici. Les sauvegardes actives restent accessibles depuis le bureau des éditions."
+          detail="Les éditions terminées apparaîtront ici. Les sauvegardes actives ne sont pas supprimées."
         />
       )}
-
       <PanemOsPanel
-        x={mobile ? margin : margin + innerWidth * 0.48 + 10}
-        y={mobile ? 322 : 170}
-        width={mobile ? innerWidth : innerWidth * 0.52 - 10}
-        height={mobile ? Math.max(72, safeHeight - 440) : 255}
-        title={selected ? "DOSSIER HISTORIQUE" : "DOSSIER EN ATTENTE"}
-        detail={selectedDetail + (selectedSummary ? "\n" + selectedSummary : "")}
+        x={detailX}
+        y={listTop - 4}
+        width={detailWidth}
+        height={Math.max(180, footerY - listTop - 10)}
+        title={detailTitle}
+        detail={selectedDetail + (selectedSummary ? "\n\nCHRONOLOGIE RÉCENTE\n" + selectedSummary : "")}
         tone="paper"
       />
-
+      <PanemCommandTile
+        x={detailX + 8}
+        y={footerY - 58}
+        width={detailWidth - 16}
+        height={46}
+        code="DOSSIER"
+        title={selected ? "FICHE D'ÉDITION SÉLECTIONNÉE" : "AUCUN DOSSIER"}
+        detail=""
+        tone="burgundy"
+        onPress={() => { if (selected) setSelectedId(selected.id); }}
+      />
       <PanemCommandTile
         x={margin}
-        y={safeHeight - (mobile ? 62 : 70)}
-        width={(innerWidth - 8) / 2}
-        height={mobile ? 44 : 52}
+        y={footerY}
+        width={(listWidth - 8) / 2}
+        height={48}
         code="MÉMOIRE"
         title="OUVRIR LE MÉMORIAL"
         detail=""
@@ -142,22 +237,18 @@ export default function PanemArchiveOffice({
         onPress={() => onNavigate("memorial")}
       />
       <PanemCommandTile
-        x={margin + (innerWidth - 8) / 2 + 8}
-        y={safeHeight - (mobile ? 62 : 70)}
-        width={(innerWidth - 8) / 2}
-        height={mobile ? 44 : 52}
-        code={pageCount > 1 ? "PAGE" : "ÉDITIONS"}
-        title={pageCount > 1 ? "PAGE SUIVANTE " + (safePage + 1) + "/" + pageCount : "BUREAU DES ÉDITIONS"}
+        x={margin + (listWidth - 8) / 2 + 8}
+        y={footerY}
+        width={(listWidth - 8) / 2}
+        height={48}
+        code="PAGE"
+        title={pageCount > 1 ? "SUIVANTE · " + (safePage + 1) + "/" + pageCount : "BUREAU DES ÉDITIONS"}
         detail=""
         tone="burgundy"
         onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onNavigate("dashboard")}
       />
-      <pixiText
-        text="PANEM OS · MÉMOIRE OFFICIELLE DES JEUX"
-        x={margin + 2}
-        y={safeHeight - 12}
-        style={{ fontFamily: "Courier New", fontSize: mobile ? 7 : 9, fill: 0xc9b98f }}
-      />
+      <pixiText text="PANEM OS · MÉMOIRE OFFICIELLE DES JEUX" x={margin + 2} y={safeHeight - 8}
+        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x8db7a4 }} />
     </pixiContainer>
   );
 }

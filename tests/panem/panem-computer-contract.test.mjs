@@ -490,3 +490,48 @@ test("le registre des tributs utilise un index de dossiers de type explorateur r
   assert.ok(tributeRegistry.includes("FICHE DU TRIBUT"));
   assert.match(tributeRegistry, /onEditTribute\(tribute\)/);
 });
+
+
+test("le poste du mentor adopte une composition dossier, journal et inventaire", () => {
+  assert.ok(mentorDesk.includes("<PanemFileRow"));
+  assert.ok(mentorDesk.includes("INDEX DU DISTRICT"));
+  assert.ok(mentorDesk.includes("JOURNAL DES TRANSMISSIONS"));
+  assert.ok(mentorDesk.includes("SAC ET ÉQUIPEMENT"));
+  assert.ok(mentorDesk.includes("onMentorInventoryAction"));
+  assert.ok(mentorDesk.includes('onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")'));
+});
+
+test("la console réseau représente la topologie des services sans inventer des participants", () => {
+  assert.ok(mentorNetwork.includes("TOPOLOGIE DES SERVICES PANEM"));
+  assert.ok(mentorNetwork.includes("La liste des mentors et leur présence proviennent de la salle réellement connectée."));
+  assert.ok(mentorNetwork.includes("Aucun participant fictif"));
+  assert.ok(mentorNetwork.includes('onNavigate("dashboard")'));
+  assert.ok(mentorNetwork.includes('onNavigate("mentor")'));
+});
+
+test("les archives sont présentées comme un explorateur d'éditions et de chronologies", () => {
+  assert.ok(archiveOffice.includes("<PanemFileRow"));
+  assert.ok(archiveOffice.includes("INDEX DES DOSSIERS"));
+  assert.ok(archiveOffice.includes("FICHE DE CLÔTURE"));
+  assert.ok(archiveOffice.includes("CHRONOLOGIE RÉCENTE"));
+  assert.ok(archiveOffice.includes("winner?.name"));
+});
+
+test("le bureau des sponsors distingue le compte, le catalogue, le destinataire et la transmission", () => {
+  assert.ok(sponsorOffice.includes("<PanemFileRow"));
+  assert.ok(sponsorOffice.includes("INDEX DES COLIS"));
+  assert.ok(sponsorOffice.includes("COMPTE ET DISPONIBILITÉ DU DISTRICT"));
+  assert.ok(sponsorOffice.includes("JOURNAL DES LIVRAISONS"));
+  assert.ok(sponsorOffice.includes("preparedGiftLabel"));
+  assert.ok(sponsorOffice.includes("sponsorOffice.onSelectGift"));
+  assert.ok(sponsorOffice.includes("sponsorOffice.onSelectRecipient"));
+  assert.ok(sponsorOffice.includes("sponsorOffice.onDispatch"));
+});
+
+test("l'atelier créatif sépare l'index, la fiche du personnage et la préparation de l'édition", () => {
+  assert.ok(creativeWorkshop.includes("<PanemFileRow"));
+  assert.ok(creativeWorkshop.includes("INDEX DES PERSONNAGES"));
+  assert.ok(creativeWorkshop.includes("DOSSIER ·"));
+  assert.ok(creativeWorkshop.includes("onAddCreativeTribute(district)"));
+  assert.ok(creativeWorkshop.includes('onSwitchMode("solo", "creative-arena")'));
+});
