@@ -2,12 +2,10 @@
 
 Le projet Cloudflare Pages `hunger-games-multiplayer` est créé dans le compte Cloudflare et relié au dépôt GitHub. Le PR de mise en place a été fusionné dans `main`. La branche de production est `main`. Le site est exporté par Next.js et servi comme fichiers statiques ; aucune Cloudflare Function n'est utilisée.
 
-Adresse publique de production : https://hunger-games-multiplayer.pages.dev
-
-Prévisualisation de la branche PANEM PC (PR #70) :
+Lien de travail à utiliser pour vérifier les modifications PANEM PC :
 https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
 
-La prévisualisation suit les derniers commits de cette branche. La production reste exclusivement reliée à `main`.
+Ce lien suit les derniers commits de la branche PANEM PC. Le site de production reste séparé et continue de suivre exclusivement `main`.
 
 ## Paramètres actuellement configurés dans Cloudflare
 
@@ -74,7 +72,7 @@ La CI vérifie TypeScript, les tests narratifs, les tests de finalisation et le 
 ## Validation réelle obligatoire
 
 - [ ] Le premier build Pages finit avec succès.
-- [ ] L'adresse `hunger-games-multiplayer.pages.dev` renvoie la page d'accueil.
+- [ ] Le lien de prévisualisation de la branche concernée ouvre la dernière version de travail publiée.
 - [ ] Images, vidéo d'introduction, musiques et canon fonctionnent.
 - [ ] Le navigateur utilise la bonne URL et la clé publique Supabase.
 - [ ] Deux appareils peuvent créer/rejoindre un salon et voir les mises à jour Realtime.
@@ -88,7 +86,7 @@ Cloudflare Pages est l'unique cible de publication du site. Le Worker `hunger-ga
 
 ## État de publication au 9 décembre 2026
 
-Le site est publiquement accessible à `https://hunger-games-multiplayer.pages.dev`. Un déploiement Cloudflare Pages a compilé et publié avec succès le site statique et les 31 fichiers de la version initiale, dont les vidéos, l'image de fond et le MP3 du canon. La branche de production Pages est maintenant `main`. Les déploiements de prévisualisation sont activés pour toutes les branches ; Cloudflare publie automatiquement le lien de chaque branche dans le commentaire de sa pull request GitHub.
+Le site de production utilise le sous-domaine Cloudflare Pages du projet ; les liens de test des branches de travail sont distincts et sont publiés automatiquement dans les pull requests. La branche de production Pages est maintenant `main`. Les déploiements de prévisualisation sont activés pour toutes les branches ; Cloudflare publie automatiquement le lien de chaque branche dans le commentaire de sa pull request GitHub.
 
 La page d'accueil a été ouverte depuis une connexion publique. Le test complet des actions multijoueurs avec deux appareils physiques reste nécessaire avant de déclarer la finalisation achevée.
 
