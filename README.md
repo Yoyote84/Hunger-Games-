@@ -46,6 +46,12 @@ https://hunger-games-multiplayer.pages.dev
 
 Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
+## Prévisualisation en direct des modifications
+
+Pour vérifier les changements non fusionnés sur la branche PANEM PC (PR #70), ouvre la [prévisualisation de PANEM PC](https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev). Cette adresse suit les derniers commits de cette branche et se met à jour après chaque déploiement réussi. Elle est distincte du site public de production indiqué ci-dessus, qui continue de suivre `main`.
+
+Pour les autres branches, Cloudflare publie automatiquement l'adresse de prévisualisation dans le commentaire de leur pull request GitHub.
+
 ## État réel
 Consulter `docs/project/PROJECT_STATUS.md`, `docs/project/ROADMAP.md` et `docs/project/CHANGELOG.md`. La version applicative de travail est 0.8.0 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
