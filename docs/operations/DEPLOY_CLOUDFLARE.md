@@ -2,7 +2,12 @@
 
 Le projet Cloudflare Pages `hunger-games-multiplayer` est créé dans le compte Cloudflare et relié au dépôt GitHub. Le PR de mise en place a été fusionné dans `main`. La branche de production est `main`. Le site est exporté par Next.js et servi comme fichiers statiques ; aucune Cloudflare Function n'est utilisée.
 
-Adresse publique : https://hunger-games-multiplayer.pages.dev
+Adresse publique de production : https://hunger-games-multiplayer.pages.dev
+
+Prévisualisation de la branche PANEM PC (PR #70) :
+https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
+
+La prévisualisation suit les derniers commits de cette branche. La production reste exclusivement reliée à `main`.
 
 ## Paramètres actuellement configurés dans Cloudflare
 
@@ -15,7 +20,8 @@ Adresse publique : https://hunger-games-multiplayer.pages.dev
 | Répertoire racine | `/` |
 | Commande de build | `npm run build` |
 | Répertoire de sortie | `out` |
-| Déploiements de prévisualisation | Désactivés |
+| Déploiements de prévisualisation | Activés pour toutes les branches (`all`) |
+| Commentaires automatiques sur les PR | Activés |
 | Fonctions Pages | Aucune |
 
 Les variables de build de production `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` ont été configurées dans Pages. Elles sont intégrées au JavaScript généré par Next.js.
@@ -82,6 +88,16 @@ Cloudflare Pages est l'unique cible de publication du site. Le Worker `hunger-ga
 
 ## État de publication au 9 décembre 2026
 
-Le site est publiquement accessible à `https://hunger-games-multiplayer.pages.dev`. Un déploiement Cloudflare Pages a compilé et publié avec succès le site statique et les 31 fichiers de la version initiale, dont les vidéos, l'image de fond et le MP3 du canon. La branche de production Pages est maintenant `main`. Les déploiements de prévisualisation restent désactivés.
+Le site est publiquement accessible à `https://hunger-games-multiplayer.pages.dev`. Un déploiement Cloudflare Pages a compilé et publié avec succès le site statique et les 31 fichiers de la version initiale, dont les vidéos, l'image de fond et le MP3 du canon. La branche de production Pages est maintenant `main`. Les déploiements de prévisualisation sont activés pour toutes les branches ; Cloudflare publie automatiquement le lien de chaque branche dans le commentaire de sa pull request GitHub.
 
 La page d'accueil a été ouverte depuis une connexion publique. Le test complet des actions multijoueurs avec deux appareils physiques reste nécessaire avant de déclarer la finalisation achevée.
+
+
+## Prévisualisation des branches — état vérifié le 15 décembre 2026
+
+Cloudflare Pages accepte les déploiements de prévisualisation pour toutes les branches (`preview_deployment_setting: all`). Les commentaires automatiques sur les pull requests sont activés. Chaque pull request reçoit ainsi une adresse de déploiement et une adresse stable de branche.
+
+Pour la branche `refonte/panem-pc-structure-android-desktop` (PR #70), l'adresse stable est :
+https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
+
+L'adresse du déploiement précis change à chaque publication ; l'adresse de branche reste le lien à utiliser pour retrouver la dernière version de cette branche. La branche de production reste `main` : une prévisualisation ne remplace ni ne publie sur le site public.
