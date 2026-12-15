@@ -42,13 +42,13 @@ Prerequis : Node.js 20.9 ou superieur.
 
 GitHub affiche les fichiers et ce README, mais n'exécute pas l'application Next.js. Pour jouer, Cloudflare Pages publie automatiquement une copie compilée de ce même dépôt depuis la branche `main` :
 
-https://hunger-games-multiplayer.pages.dev
+ https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
 
-Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
+Ce lien est l'adresse de prévisualisation à utiliser pour vérifier les modifications en cours sur la branche PANEM PC. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
 ## Prévisualisation en direct des modifications
 
-Pour vérifier les changements non fusionnés sur la branche PANEM PC (PR #70), ouvre la [prévisualisation de PANEM PC](https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev). Cette adresse suit les derniers commits de cette branche et se met à jour après chaque déploiement réussi. Elle est distincte du site public de production indiqué ci-dessus, qui continue de suivre `main`.
+Le lien ci-dessus est celui à utiliser pour vérifier les changements de PANEM PC. Il suit les derniers commits de cette branche et se met à jour après chaque déploiement réussi.
 
 Pour les autres branches, Cloudflare publie automatiquement l'adresse de prévisualisation dans le commentaire de leur pull request GitHub.
 
@@ -106,5 +106,5 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 
 ## Hébergement Cloudflare Pages
 
-Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `docs/operations/DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
+Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub. La prévisualisation PANEM PC indiquée plus haut suit la branche de travail ; le site de production reste séparé et suit exclusivement `main`. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `docs/operations/DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
 
