@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BIOME_LIBRARY } from "@/lib/arena";
 import type { Props as WorkspaceProps } from "@/components/pixi/scenes/PixiWorkspaceShared";
-import { PanemCommandTile, PanemOsPanel, drawPanemOsFrame } from "./PanemOsVisuals";
+import { PanemCommandTile, PanemOsPanel, PanemTerrainPreview, drawPanemOsFrame } from "./PanemOsVisuals";
 
 type PanemArenaAtlasProps = Pick<WorkspaceProps, "game" | "onOpenArena" | "onNavigate"> & {
   width: number;
@@ -53,18 +53,16 @@ export default function PanemArenaAtlas({
           y={17}
           style={{ fontFamily: "Courier New", fontSize: titleSize, fontWeight: "bold", fill: 0xf0e7d2 }}
         />
-        <PanemOsPanel
+        <PanemTerrainPreview
           x={margin}
           y={top}
           width={innerWidth}
           height={68}
-          title={simulation ? "ARÈNE EN DIRECT · " + simulation.arena.arenaName : "DOUZE BIOMES RÉPERTORIÉS"}
-          detail={simulation
-            ? simulation.arena.weather.label + " · " + simulation.arena.weather.temperatureC + " °C"
-            : "Sélectionnez un environnement pour consulter son dossier."}
+          seed={selectedBiomeIndex}
+          label={biome.name}
         />
         {shown.map((entry, index) => {
-          const absoluteIndex = Math.floor(selectedBiomeIndex / 6) * 6 + index;
+          const absoluteIndex = index;
           return (
             <PanemCommandTile
               key={entry.id}
@@ -171,12 +169,20 @@ export default function PanemArenaAtlas({
           />
         );
       })}
-      <PanemOsPanel
+      <PanemTerrainPreview
         x={rightX}
         y={72}
         width={rightWidth}
-        height={safeHeight - 170}
-        title={biome.name.toUpperCase()}
+        height={Math.min(220, Math.max(132, (safeHeight - 170) * 0.42))}
+        seed={selectedBiomeIndex}
+        label={biome.name}
+      />
+      <PanemOsPanel
+        x={rightX}
+        y={80 + Math.min(220, Math.max(132, (safeHeight - 170) * 0.42))}
+        width={rightWidth}
+        height={Math.max(90, safeHeight - (80 + Math.min(220, Math.max(132, (safeHeight - 170) * 0.42))) - 102)}
+        title={biome.name.toUpperCase() + " · " + biome.climate.toUpperCase()}
         detail={selectedDetails}
         tone="paper"
       />

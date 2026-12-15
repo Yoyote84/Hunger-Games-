@@ -470,3 +470,14 @@ test("le centre de commande mobile répartit les modules sur trois colonnes pour
   assert.match(commandCenter, /column=index%3,row=Math\.floor\(index\/3\)/);
   assert.match(commandCenter, /Math\.max\(24,Math\.min\(42/);
 });
+
+
+test("l'atlas des arènes affiche un relief filaire et conserve une sélection de biome stable sur mobile", () => {
+  assert.ok(osVisuals.includes("export function PanemTerrainPreview"));
+  assert.ok(osVisuals.includes("const columns = 19"));
+  assert.ok(osVisuals.includes("const rows = 10"));
+  assert.ok(arenaAtlas.includes("PanemTerrainPreview"));
+  assert.ok(arenaAtlas.includes("label={biome.name}"));
+  assert.ok(arenaAtlas.includes("seed={selectedBiomeIndex}"));
+  assert.match(arenaAtlas, /const absoluteIndex = index/);
+});

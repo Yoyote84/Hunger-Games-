@@ -70,3 +70,90 @@ export function drawPanemOsFrame(g:Graphics,width:number,height:number){
   for(let x=14;x<width-12;x+=24)g.rect(x,7,1,38).fill({color:0x59d9f2,alpha:.045});
   for(let y=58;y<height-27;y+=4)g.rect(9,y,width-18,1).fill({color:0x62f5a5,alpha:.018});
 }
+
+
+/** Vue topographique filaire schématique, inspirée des consoles de cartographie du Capitole. */
+export function PanemTerrainPreview({
+  x, y, width, height, seed, label
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  seed: number;
+  label: string;
+}) {
+  const draw = useCallback((g: Graphics) => {
+    g.clear();
+    g.rect(0, 0, width, height).fill({ color: 0x02070d });
+    g.rect(0.5, 0.5, width - 1, height - 1).stroke({ color: 0x59d9f2, width: 1 });
+    g.rect(6, 6, width - 12, height - 12).stroke({ color: 0x55dca1, alpha: 0.18, width: 0.7 });
+
+    const columns = 19;
+    const rows = 10;
+    const mesh: Array<Array<{ x: number; y: number }>> = [];
+    for (let row = 0; row < rows; row += 1) {
+      const depth = row / (rows - 1);
+      const points: Array<{ x: number; y: number }> = [];
+      for (let column = 0; column < columns; column += 1) {
+        const across = column / (columns - 1) - 0.5;
+        const ridge =
+          Math.sin(column * 0.47 + seed * 1.31) * 0.055 +
+          Math.cos(column * 0.21 + row * 0.43 + seed * 0.7) * 0.035 +
+          Math.sin((column + row) * 0.29 + seed) * 0.022;
+        points.push({
+          x: width * 0.5 + across * width * (0.3 + depth * 0.64),
+          y: height * (0.19 + depth * 0.69) - ridge * height * (1.05 - depth * 0.18)
+        });
+      }
+      mesh.push(points);
+    }
+
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns - 1; column += 1) {
+        const from = mesh[row][column];
+        const to = mesh[row][column + 1];
+        g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({
+          color: row % 3 === 0 ? 0x59d9f2 : 0x62f5a5,
+          alpha: row % 3 === 0 ? 0.56 : 0.39,
+          width: 0.8
+        });
+      }
+    }
+
+    for (let column = 0; column < columns; column += 1) {
+      for (let row = 0; row < rows - 1; row += 1) {
+        const from = mesh[row][column];
+        const to = mesh[row + 1][column];
+        g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({
+          color: column % 5 === 0 ? 0xff6d83 : 0x55dca1,
+          alpha: column % 5 === 0 ? 0.48 : 0.34,
+          width: 0.75
+        });
+      }
+    }
+
+    const center = mesh[Math.floor(rows * 0.42)][Math.floor(columns * 0.5)];
+    g.circle(center.x, center.y, 4).stroke({ color: 0xff6d83, alpha: 0.95, width: 1.1 });
+    g.moveTo(center.x - 12, center.y).lineTo(center.x + 12, center.y)
+      .stroke({ color: 0xe9b64d, alpha: 0.72, width: 0.8 });
+    g.moveTo(center.x, center.y - 12).lineTo(center.x, center.y + 12)
+      .stroke({ color: 0xe9b64d, alpha: 0.72, width: 0.8 });
+
+    for (let scan = 8; scan < height - 7; scan += 4) {
+      g.rect(7, scan, width - 14, 1).fill({ color: 0x62f5a5, alpha: 0.025 });
+    }
+  }, [height, seed, width]);
+
+  return (
+    <pixiContainer x={x} y={y}>
+      <pixiGraphics draw={draw} />
+      <pixiText
+        text={"SCHÉMA TOPOGRAPHIQUE · " + label.toUpperCase()}
+        x={10}
+        y={8}
+        style={{ fontFamily: "Courier New", fontSize: Math.max(7, Math.min(10, width * 0.025)), fontWeight: "bold", fill: 0xffd878 }}
+      />
+    </pixiContainer>
+  );
+}
