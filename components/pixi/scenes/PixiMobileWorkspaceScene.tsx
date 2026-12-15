@@ -31,7 +31,7 @@ export function MobileWorkspaceScene({
   const screenHeight = Math.max(1, height);
   const navGap = 5;
   const navX = 9;
-  const navWidth = Math.max(30, (screenWidth - navX * 2 - navGap * 4) / 5);
+  const navWidth = Math.max(30, (screenWidth - navX * 2 - navGap * 3) / 4);
   const compactViewport = screenHeight < 250 || screenWidth < 330;
   const navY = 48;
   const titleY = compactViewport ? 82 : 98;
@@ -182,10 +182,9 @@ export function MobileWorkspaceScene({
 
   const mobileNav: Array<{ label: string; tab: WorkspaceTab; menu?: boolean }> = [
     { label: "ÉDIT.", tab: "dashboard" },
-    { label: "DIST.", tab: "tributes" },
+    { label: "TRIB.", tab: "tributes" },
     { label: "DIRECT", tab: "simulation" },
-    { label: "ATEL.", tab: "creative" },
-    { label: "MODULES", tab: activeTab, menu: true }
+    { label: "PLUS", tab: activeTab, menu: true }
   ];
   const mobileMenuItems: Array<{ tab: WorkspaceTab; label: string }> = [
     { tab: "home", label: "CENTRE PANEM" }, { tab: "dashboard", label: "ÉDITIONS" }, { tab: "rules", label: "RÈGLEMENT" },
@@ -203,6 +202,8 @@ export function MobileWorkspaceScene({
   return (
     <pixiContainer>
       <Background width={screenWidth} height={screenHeight} />
+      {activeTab !== "home" ? (
+        <>
       <pixiText
         text={screenWidth < 430 ? "PANEM OS" : "PANEM OS · STATION CENTRALE"}
         x={10}
@@ -254,6 +255,8 @@ export function MobileWorkspaceScene({
         y={copyY}
         style={{ fontFamily: "Georgia", fontSize: descriptionFontSize, fill: 0xd4c7ad }}
       />
+        </>
+      ) : null}
 
       {activeTab === "home" && (
         <PanemCommandCenter
