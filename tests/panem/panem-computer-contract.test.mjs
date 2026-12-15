@@ -218,3 +218,23 @@ test("l'atelier créatif sépare l'index, la fiche du personnage et la préparat
   assert.ok(creativeWorkshop.includes("onAddCreativeTribute(district)"));
   assert.ok(creativeWorkshop.includes('onSwitchMode("solo", "creative-arena")'));
 });
+
+test("le raccourci mobile POSTE MENTOR ouvre le bon écran et DIRECT suit l'édition active", () => {
+  assert.ok(pixiMobileScene.includes('{ tab: "mentor", label: "POSTE MENTOR" }'));
+  assert.doesNotMatch(pixiMobileScene, /\{ tab: "simulation", label: "POSTE MENTOR" \}/);
+  assert.ok(pixiMobileScene.includes('const directTab: WorkspaceTab ='));
+  assert.ok(pixiWorkspaceScene.includes('const directTab: WorkspaceTab ='));
+  assert.ok(commandCenter.includes('creativeSimulationActive ? "creative-simulation" : "simulation"'));
+});
+
+test("les onglets du moniteur sont masqués lorsqu'aucun direct n'est chargé", () => {
+  assert.ok(mentorMonitor.includes('{simulation ? ('));
+  assert.ok(mentorMonitor.includes('className="panem-game-monitor-navigation"'));
+  assert.ok(mentorMonitor.includes(') : null}'));
+});
+
+test("le poste mentor ne présente plus de commandes cliquables sans autorisation ou contenu", () => {
+  assert.ok(mentorDesk.includes('{canControlSimulation ? ('));
+  assert.ok(mentorDesk.includes('{inventory.length > 1 ? ('));
+  assert.doesNotMatch(mentorDesk, /title="CONSULTATION"[\s\S]*onPress=\{\(\) => \{ if \(canControlSimulation\)/);
+});
