@@ -5,45 +5,49 @@ export type PanemAppProfile = "system" | "mentor" | "network" | "archive" | "spo
 export type PanemCommandTone = "olive" | "paper" | "burgundy" | "amber" | "cyan" | "violet";
 export type PanemCommandTileProps = { x:number; y:number; width:number; height:number; code:string; title:string; detail:string; onPress:()=>void; tone?:PanemCommandTone };
 
-/** Tuile d'application façon icône de logiciel sur terminal des années 80. */
-export function PanemCommandTile({x,y,width,height,code,title,detail,onPress,tone="olive"}:PanemCommandTileProps) {
+/** Tuile sobre : un intitulé lisible, une seule action, aucun texte décoratif superflu. */
+export function PanemCommandTile({x,y,width,height,title,onPress,tone="olive"}:PanemCommandTileProps) {
   const ref=useRef<Container>(null);
   const callbackRef=useRef(onPress); callbackRef.current=onPress;
   const colors=tone==="paper" || tone==="olive"
-    ? {fill:0x09151a,ink:0xd9ffe9,line:0x55dca1,led:0x62f5a5}
+    ? {fill:0x09151a,ink:0xd9ffe9,line:0x55dca1}
     : tone==="burgundy"
-      ? {fill:0x180b13,ink:0xffdce4,line:0xff6d83,led:0xff6d83}
+      ? {fill:0x180b13,ink:0xffe8ed,line:0xff6d83}
       : tone==="amber"
-        ? {fill:0x1b1206,ink:0xffe6aa,line:0xe9b64d,led:0xffd878}
+        ? {fill:0x1b1206,ink:0xffe6aa,line:0xe9b64d}
         : tone==="violet"
-          ? {fill:0x100b23,ink:0xf0dcff,line:0xc58cff,led:0xff75cf}
-          : {fill:0x06121d,ink:0xd7f8ff,line:0x59d9f2,led:0x62f5a5};
+          ? {fill:0x100b23,ink:0xf0dcff,line:0xc58cff}
+          : {fill:0x06121d,ink:0xd7f8ff,line:0x59d9f2};
+  const fontSize=Math.max(9,Math.min(14,(width-24)/Math.max(1,Array.from(title).length*.62),height*.34));
+  const capacity=Math.max(5,Math.floor((width-24)/(fontSize*.62)));
+  const visibleTitle=Array.from(title).length>capacity
+    ? Array.from(title).slice(0,Math.max(1,capacity-1)).join("").trimEnd()+"…"
+    : title;
   const draw=useCallback((g:Graphics)=>{
-    g.clear(); g.rect(0,0,width,height).fill({color:colors.fill});
-    g.rect(.5,.5,width-1,height-1).stroke({color:colors.line,width:1.15});
-    g.rect(1,1,width-2,3).fill({color:colors.line,alpha:.82});
-    g.rect(7,9,7,7).fill({color:colors.led,alpha:.9});
-    g.rect(width-16,8,8,8).stroke({color:colors.line,alpha:.9,width:1});
-    g.rect(7,height-5,width-14,1).fill({color:colors.line,alpha:.34});
-  },[colors.fill,colors.led,colors.line,height,width]);
+    g.clear();
+    g.rect(0,0,width,height).fill({color:colors.fill});
+    g.rect(.5,.5,width-1,height-1).stroke({color:colors.line,width:1});
+    g.rect(0,0,width,3).fill({color:colors.line,alpha:.8});
+  },[colors.fill,colors.line,height,width]);
   useEffect(()=>{
     const node=ref.current; if(!node)return;
     node.eventMode="static"; node.cursor="pointer"; node.hitArea=new Rectangle(0,0,width,height);
-    node.accessible = true;
-    node.accessibleType = "button";
-    node.accessibleTitle = title;
-    const handleTap = () => callbackRef.current();
-    node.on("pointertap", handleTap);
-    return () => { node.off("pointertap", handleTap); };
+    node.accessible=true; node.accessibleType="button"; node.accessibleTitle=title;
+    const handleTap=()=>callbackRef.current();
+    node.on("pointertap",handleTap);
+    return()=>{node.off("pointertap",handleTap);};
   },[height,title,width]);
-  const titleSize=Math.max(8,Math.min(12,width*.068));
-  const detailSize=Math.max(7,Math.min(9,width*.047));
-  return <pixiContainer ref={ref} x={x} y={y} eventMode="static">
-    <pixiGraphics draw={draw}/>
-    <pixiText text={code} x={width-30} y={height>44?20:6} style={{fontFamily:"Courier New",fontSize:8,fill:colors.line}}/>
-    <pixiText text={title} x={8} y={height>44?23:Math.max(12,height*.28)} style={{fontFamily:"Courier New",fontSize:titleSize,fontWeight:"bold",fill:colors.ink}}/>
-    {height>=44&&detail?<pixiText text={detail} x={8} y={height-17} style={{fontFamily:"Courier New",fontSize:detailSize,fill:colors.line}}/>:null}
-  </pixiContainer>;
+  return (
+    <pixiContainer ref={ref} x={x} y={y} eventMode="static">
+      <pixiGraphics draw={draw}/>
+      <pixiText
+        text={visibleTitle}
+        x={12}
+        y={Math.max(5,(height-fontSize*1.25)/2)}
+        style={{fontFamily:"Courier New",fontSize,fontWeight:"bold",fill:colors.ink}}
+      />
+    </pixiContainer>
+  );
 }
 
 /** Panneau de télémétrie : fond noir, trame cathodique et accent lumineux. */
