@@ -45,11 +45,156 @@ const navigation = read("components/navigation/usePanemNavigation.ts");
 const tributeEditor = read("components/tributes/useTributeEditor.ts");
 const panemComputer = read("components/panem/usePanemComputer.ts");
 const arenaCountdown = read("components/panem/useArenaCountdown.ts");
-const arenaPreparation = read("components/panem/useArenaPreparation.ts");
+const arenaPreparationHook = read("components/panem/useArenaPreparation.ts");
 const pixiShared = read("components/pixi/scenes/PixiWorkspaceShared.tsx");
 const pixiMobile = read("components/pixi/scenes/PixiMobileWorkspaceScene.tsx");
 const pixiScene = read("components/pixi/scenes/PixiWorkspaceScene.tsx");
-const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene].join("\n");
+const commandCenter = read("components/panem/os/PanemCommandCenter.tsx");
+const mentorDesk = read("components/panem/os/PanemMentorDesk.tsx");
+const arenaControlRoom = read("components/panem/os/PanemArenaControlRoom.tsx");
+const arenaAtlas = read("components/panem/os/PanemArenaAtlas.tsx");
+const sponsorOffice = read("components/panem/os/PanemSponsorOffice.tsx");
+const archiveOffice = read("components/panem/os/PanemArchiveOffice.tsx");
+const creativeWorkshop = read("components/panem/os/PanemCreativeWorkshop.tsx");
+const districtAtlas = read("components/panem/os/PanemDistrictAtlas.tsx");
+const memorialOffice = read("components/panem/os/PanemMemorialOffice.tsx");
+const rulesLibrary = read("components/panem/os/PanemRulesLibrary.tsx");
+const systemAdministration = read("components/panem/os/PanemSystemAdministration.tsx");
+const mentorNetwork = read("components/panem/os/PanemMentorNetwork.tsx");
+const arenaPreparation = read("components/panem/os/PanemArenaPreparation.tsx");
+const editionOffice = read("components/panem/os/PanemEditionOffice.tsx");
+const districtAdministration = read("components/panem/os/PanemDistrictAdministration.tsx");
+const tributeRegistry = read("components/panem/os/PanemTributeRegistry.tsx");
+const osVisuals = read("components/panem/os/PanemOsVisuals.tsx");
+const manifest = read("app/manifest.ts");
+const pixiWorkspaceAll = [canvas, pixiShared, pixiMobile, pixiScene, commandCenter, editionOffice, districtAdministration, tributeRegistry, mentorDesk, arenaControlRoom, arenaAtlas, sponsorOffice, archiveOffice, creativeWorkshop, districtAtlas, memorialOffice, rulesLibrary, systemAdministration, mentorNetwork, arenaPreparation, osVisuals].join("\n");
+
+includes(layout, [
+  'title: "PANEM OS — Station des Jeux de Panem"',
+  'applicationName: "PANEM OS"'
+], "Identité de PANEM OS dans les métadonnées");
+includes(manifest, [
+  'name: "PANEM OS — Station Panem"',
+  'short_name: "PANEM OS"',
+  'orientation: "portrait"'
+], "Manifeste PANEM OS");
+includes(commandCenter, [
+  "CENTRE DE COMMANDEMENT",
+  'title: "TRIBUTS"',
+  'title: "DISTRICTS"',
+  'title: "MENTOR"',
+  'title: "RÉGIE"',
+  'title: "ARÈNES"',
+  'title: "RÉSEAU"',
+  'title: "ARCHIVES"',
+  'title: "CRÉATION"',
+  'title: "SPONSORS"',
+  'title: "RÈGLEMENT"',
+  'title: "ATLAS"',
+  "MODULES.map",
+  "PRÉPARER UNE ÉDITION"
+], "Centre de commandement épuré et accès aux modules natifs");
+includes(editionOffice, [
+  "ÉDITION SOLO",
+  "RÉSEAU MULTIJOUEUR",
+  "ATELIER DE CRÉATION",
+  'onSwitchMode("solo", "tributes")',
+  'onSwitchMode("multijoueur", "multiplayer")',
+  'onSwitchMode("solo", "creative")'
+], "Bureau des éditions et parcours de jeu");
+includes(arenaControlRoom, [
+  "RÉGIE CENTRALE DES ARÈNES",
+  "onAdvance",
+  "onTogglePause",
+  "onToggleAutomatic",
+  "onCycleEventInterval",
+  "onToggleWeather",
+  "event.participantIds.some"
+], "Régie des arènes et commandes selon les droits");
+includes(arenaAtlas, [
+  "BIOME_LIBRARY",
+  "RESSOURCES",
+  "DANGERS",
+  "onOpenArena"
+], "Atlas des arènes fondé sur la bibliothèque des biomes");
+includes(sponsorOffice, [
+  "sponsorOffice.onSelectGift",
+  "sponsorOffice.onSelectRecipient",
+  "sponsorOffice.onDispatch"
+], "Bureau sponsor relié aux actions réelles du jeu");
+includes(archiveOffice, [
+  "game.completedEditions",
+  "winner?.name",
+  "game.memorial"
+], "Archives nationales et mémorial");
+includes(districtAtlas, [
+  "DISTRICT_ENCYCLOPEDIA",
+  "DISTRICT_GUIDE_SECTIONS",
+  "Sources et fiabilité"
+], "Atlas documentaire des douze districts");
+includes(memorialOffice, [
+  "game.memorial",
+  "eventTitle",
+  "ÉDITIONS TERMINÉES"
+], "Mémorial national des tributs");
+includes(rulesLibrary, [
+  "CONSTITUTION D'UNE ÉDITION",
+  "OBSERVATION DU MENTOR",
+  "SPONSORS ET LIVRAISONS"
+], "Bibliothèque réglementaire intégrée");
+includes(mentorNetwork, [
+  "RÉSEAU CENTRAL DES MENTORS",
+  "présence proviennent de la salle réellement connectée",
+  "onNavigate(\"mentor\")"
+], "Réseau des mentors et présence réelle");
+includes(arenaPreparation, [
+  "PROTOCOLE DE PRÉPARATION DE L'ARÈNE",
+  "selectedForGame",
+  "onOpenArena",
+  "compte à rebours"
+], "Préparation native des arènes et lancement");
+
+includes(systemAdministration, [
+  "onToggleGameSound",
+  "onChangeGameVolume",
+  "onToggleAutomatic",
+  "onCycleEventInterval",
+  "onToggleWeather"
+], "Administration audio et paramètres du système");
+
+includes(creativeWorkshop, [
+  "game.creativeTributes",
+  "onAddCreativeTribute",
+  "onEditTribute",
+  "creative-arena"
+], "Atelier de création relié aux dossiers existants");
+
+includes(mentorDesk, [
+  "simulation.participantTributes",
+  "event.participantIds.some",
+  "canControlMentorInventory",
+  "onMentorInventoryAction",
+  "simulation.arena.weather.label"
+], "Poste du mentor limité à son district et à ses permissions");
+
+includes(districtAdministration, [
+  "DISTRICT_PROFILES",
+  "onSelectDistrict(district)",
+  "onCreateTribute(district)"
+], "Administration des douze districts");
+includes(tributeRegistry, [
+  "game.tributes",
+  "game.unassignedTributes",
+  "onEditTribute(tribute)",
+  "PAGE SUIVANTE"
+], "Registre des tributs et édition des dossiers");
+includes(osVisuals, [
+  "PanemCommandTile",
+  "PanemOsPanel",
+  "drawPanemOsFrame",
+  'node.on("pointertap", handleTap)',
+  'node.accessible = true'
+], "Système visuel commun de PANEM OS");
 
 includes(layout, [
   '"./globals.css"',
@@ -158,13 +303,13 @@ includes(pixiWorkspaceAll, [
   "desktopMenuOpen",
   "desktopArchiveEvents",
   "visibleDesktopMemorials",
-  "Vos applications, vos dossiers et vos archives.",
+  "PANEM OS · STATION CENTRALE",
   "DOSSIER DE MENTORAT",
   "BLESSURES",
   "INVENTAIRE",
   "mobileMentorTribute",
   "compactViewport"
-], "Navigation PC/Android, bureau personnel et suivi des tributs");
+], "Navigation native PC/Android et suivi des tributs");
 
 includes(page, [
   'import useTributeEditor from "@/components/tributes/useTributeEditor";',
@@ -231,7 +376,7 @@ includes(page, [
   "PanemMentorExpansion",
   "SponsorHardwarePreparationRail",
   "PanemTerminalShell"
-], "Montage des extensions physiques du PC personnel");
+], "Montage des périphériques physiques de la Station Panem");
 includes(monitor, [
   "PanemGameMonitor",
   "panem-game-monitor"
@@ -300,10 +445,10 @@ includes(shell, [
   "panem-computer-controls",
   "panem-power-switch-assembly--vintage",
   "panem-power-switch-pusher--vintage",
-  "ORDINATEUR PERSONNEL",
-  "SYSTÈME LOCAL",
-  "PROPRIÉTÉ PERSONNELLE"
-], "Identité et commandes du PC personnel Panem");
+  "PANEM OS · SYSTÈME CENTRAL",
+  "STATION PANEM · ADMINISTRATION DES JEUX",
+  "Station Panem du Capitole"
+], "Identité et commandes de la Station Panem");
 
 includes(hardware, [
   ".panem-station-masthead",
@@ -456,7 +601,7 @@ includes(tributeEditor, [
   "setPortraitFile(null)"
 ], "Gestion des fiches de tributs isolée");
 
-includes(arenaPreparation, [
+includes(arenaPreparationHook, [
   "generateQuickSoloRoster(player, generatedTributes)",
   "generateCreativeRoster(creativeTributes, generatedCount)",
   "getSelectedCreativeTributes(creativeTributes)",
@@ -466,6 +611,15 @@ includes(arenaPreparation, [
   "createSponsorPresentation(current.participants)",
   "preparedRef"
 ], "Préparation des arènes isolée des règles de lancement");
+includes(page, [
+  "useArenaPreparation({ onNotice: setNotice })",
+  "prepareSolo: prepareSoloArena",
+  "prepareCreative: prepareCreativeArena",
+  "updateMentorDistrict: updatePreparedMentorDistrict",
+  "updateMentorTribute: updatePreparedMentorTribute",
+  "prepareCreativeSponsorPresentation: prepareCreativeSponsorPresentationController",
+  "prepareCreativeSponsorPresentationController()"
+], "Orchestration des préparations via le hook dédié");
 
 includes(arenaCountdown, [
   "LAUNCH_AT_SECONDS = 50",

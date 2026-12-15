@@ -178,6 +178,17 @@ export function OsWallpaper({ palette, theme }: OsWallpaperProps) {
         ctx.fill();
       });
 
+      // Sol filaire en perspective : langage des consoles de surveillance analogiques.
+      ctx.save();
+      const horizonY=height*.68, horizonX=width*.5;
+      ctx.strokeStyle=alphaColor(accent,.22); ctx.lineWidth=.8;
+      for(let ray=0;ray<=16;ray++){const edgeX=ray/16*width;ctx.beginPath();ctx.moveTo(horizonX,horizonY);ctx.lineTo(edgeX,height);ctx.stroke();}
+      for(let band=0;band<11;band++){const progress=(band+1)/11,y=horizonY+Math.pow(progress,2)*(height-horizonY);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+      ctx.restore();
+      // Balayage CRT fin, visible sans masquer les éléments de bureau.
+      ctx.fillStyle=alphaColor(palette.scanline,.025);
+      for(let y=0;y<height;y+=4)ctx.fillRect(0,y,width,1);
+
       // Vignettage pour conserver la lisibilité des fenêtres.
       const vignette = ctx.createRadialGradient(
         width * 0.5, height * 0.48, Math.min(width, height) * 0.18,

@@ -104,7 +104,7 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
         <div className="os-command-identity">
           <span className="os-command-kicker">CAPITOLE DE PANEM · ADMINISTRATION CENTRALE</span>
           <strong>PANEM OS</strong>
-          <span className="os-command-subtitle">SYSTÈME INFORMATIQUE DE SUPERVISION</span>
+          <span className="os-command-subtitle">SYSTÈME CENTRAL D’ADMINISTRATION DES JEUX</span>
         </div>
         <div className="os-command-station">
           <span>DIRECTION DES JEUX</span>
@@ -153,7 +153,7 @@ export function OsDesktop({ bridge, isDesktop = true }: OsDesktopProps) {
               <App bridge={bridge} window={window} onClose={() => actions.closeWindow(window.id)} />
             ) : (
               <div style={{ padding: 12, color: toCss(palette.text), fontFamily: '"Courier New", monospace', fontSize: 11 }}>
-                Application "{window.appId}" introuvable.
+                UTILITAIRE SYSTÈME INDISPONIBLE · {window.appId}
               </div>
             )}
           </OsWindowComponent>

@@ -1,5 +1,8 @@
 # Panem PC — ordinateur personnel et extensions
 
+> **STATUT : DOCUMENT HISTORIQUE REMPLACÉ.** Les sections ci-dessous décrivent une ancienne séparation entre Panem PC et l'application « L'Expiation ». Cette architecture n'est plus la cible du projet. Pour toute conception ou modification actuelle, appliquer exclusivement [PANEM OS — refonte native intégrale](./PANEM_OS_NATIVE_REDESIGN.md) : le système est le jeu, ses modules sont natifs, et il n'existe pas d'application Hunger Games séparée. Les éléments matériels, visuels ou techniques anciens ne sont conservés que lorsqu'ils ne contredisent pas ce document canonique.
+
+
 ## Identité
 
 Panem est l'ordinateur personnel du propriétaire : son boîtier, son bureau local, ses préférences, son stockage et ses périphériques lui appartiennent. Il n'est pas la propriété du Capitole et ne doit pas être présenté comme un terminal gouvernemental. L'Expiation est une application installée sur cet ordinateur ; c'est cette application qui adopte l'identité visuelle du Capitole rétro 1970–1989. Le jeu reste réaliste et le joueur agit comme mentor de son district.
