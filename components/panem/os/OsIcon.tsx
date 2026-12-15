@@ -22,12 +22,13 @@ const ICON_GLYPHS: Record<string, string> = {
   explorer: "◱",
   settings: "⚙",
   media: "▶",
-  archives: "▤",
-  game: "✧"
+  archives: "🗄",
+  game: "▲"
 };
 
 /**
- * Icône de bureau PANEM OS — plaque technique à finition métallique.
+ * Icône de bureau Panem OS — style 1980s.
+ * Petit carré phosphore avec texte monospace dessous.
  */
 export function OsIcon({ id, label, type, onClick, palette }: OsIconProps) {
   const g = (palette.green >> 16) & 255;
