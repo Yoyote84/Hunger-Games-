@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire énumère individuellement les **239 fichiers** suivis par Git au moment de sa dernière mise à jour. Le test `test:structure` compare automatiquement chaque chemin du catalogue à `git ls-files` et échoue si un fichier manque, si un chemin est périmé ou si le nombre annoncé ne correspond plus. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire énumère individuellement les **240 fichiers** suivis par Git au moment de sa dernière mise à jour. Le test `test:structure` compare automatiquement chaque chemin du catalogue à `git ls-files` et échoue si un fichier manque, si un chemin est périmé ou si le nombre annoncé ne correspond plus. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
