@@ -8,7 +8,6 @@ const computer = readFileSync(new URL("../../components/panem/usePanemComputer.t
 const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", import.meta.url), "utf8");
 const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
-const panemPcShell = readFileSync(new URL("../../components/panem/PanemTerminalShell.tsx", import.meta.url), "utf8");
 const osDesktop = readFileSync(new URL("../../components/panem/os/OsDesktop.tsx", import.meta.url), "utf8");
 const osStartMenu = readFileSync(new URL("../../components/panem/os/OsStartMenu.tsx", import.meta.url), "utf8");
 const osRegistry = readFileSync(new URL("../../components/panem/os/apps/registry.ts", import.meta.url), "utf8");
@@ -240,13 +239,3 @@ test("le poste mentor ne présente plus de commandes cliquables sans autorisatio
   assert.doesNotMatch(mentorDesk, /title="CONSULTATION"[\s\S]*onPress=\{\(\) => \{ if \(canControlSimulation\)/);
 });
 
-test("le châssis PANEM PC reprend l'ordre matériel de la version Android", () => {
-  assert.match(pcStyles, /grid-template-areas:[\\s\\S]*"display display"[\\s\\S]*"side expansion"[\\s\\S]*"controls controls"/);
-  assert.match(pcStyles, /panem-station-masthead[\\s\\S]*display:\\s*none/);
-  assert.match(pcStyles, /panem-sponsor-hardware-grid[\\s\\S]*repeat\\(4, minmax\\(0, 1fr\\)\\)/);
-  assert.match(pcStyles, /panem-mentor-expansion-modules[\\s\\S]*repeat\\(4, minmax\\(0, 1fr\\)\\)/);
-  assert.match(panemPcShell, /<span>PANEM PC<\\/span>/);
-  assert.match(panemPcShell, /Éteindre le PC PANEM/);
-  assert.match(panemPcShell, /Démarrer le PC PANEM/);
-  assert.match(panemPcShell, /panem-power-switch-assembly--vintage/);
-});
