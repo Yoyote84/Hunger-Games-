@@ -7,12 +7,16 @@ import { Explorer } from "./Explorer";
 import { Settings } from "./Settings";
 import { Media } from "./Media";
 import { Archives } from "./Archives";
+import { Game } from "./Game";
 
 /**
- * Registre des outils système fenêtrés de PANEM OS.
- * Le moteur de jeu PixiJS n'est volontairement pas enregistré ici : il est
- * rendu comme espace de travail principal du bureau, sans tuile ni fenêtre dédiée.
- * Les composants du registre restent les outils système secondaires.
+ * Registre des applications Panem OS.
+ * Chaque application est déclarée ici avec son icône, sa catégorie,
+ * ses dimensions par défaut et son composant React.
+ *
+ * Les composants sont importés directement. PanemPixiWorkspace (moteur de jeu)
+ * est déjà chargé dynamiquement en interne, donc aucune dépendance lourde
+ * n'est ajoutée au chargement initial du bureau.
  */
 
 const APPS: OsAppDefinition[] = [
@@ -81,6 +85,20 @@ const APPS: OsAppDefinition[] = [
     defaultWidth: 560,
     defaultHeight: 420,
     minWidth: 300,
+    minHeight: 240,
+    resizable: true,
+    movable: true,
+    closable: true
+  },
+  {
+    id: "game",
+    name: "Hunger Games",
+    icon: "▲",
+    category: "game",
+    component: Game,
+    defaultWidth: 760,
+    defaultHeight: 560,
+    minWidth: 320,
     minHeight: 240,
     resizable: true,
     movable: true,
