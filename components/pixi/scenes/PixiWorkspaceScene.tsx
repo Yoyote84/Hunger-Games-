@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useApplication } from "@pixi/react";
 import type { Graphics } from "pixi.js";
 import { BIOME_LIBRARY } from "@/lib/arena";
@@ -88,6 +88,29 @@ export default function PixiWorkspaceScene({
   const offsetX = Math.max(0, (viewport.width - W * scale) / 2);
   const offsetY = Math.max(0, (viewport.height - H * scale) / 2);
   const mobile = edition === "mobile";
+
+  // Tous les modules natifs disposent du même accès de retour.
+  const withBackNavigation = (screen: ReactNode) => {
+    const backWidth = Math.min(104, Math.max(76, viewport.width * 0.28));
+    return (
+      <pixiContainer>
+        {screen}
+        {activeTab !== "home" ? (
+          <CanvasButton
+            x={Math.max(8, viewport.width - backWidth - 8)}
+            y={7}
+            width={backWidth}
+            height={34}
+            label="← RETOUR"
+            accessibilityLabel="Retour à l'écran précédent"
+            compact
+            variant="burgundy"
+            onPress={onBack}
+          />
+        ) : null}
+      </pixiContainer>
+    );
+  };
 
   const simulation = activeTab === "creative-simulation" ? game.creativeSimulation : game.simulation;
   const living = simulation?.roster.filter((entry) => entry.alive).length ?? 0;
@@ -231,7 +254,7 @@ export default function PixiWorkspaceScene({
 
 
   if (activeTab === "simulation" || activeTab === "creative-simulation") {
-    return (
+    return withBackNavigation(
       <PanemArenaControlRoom
         width={viewport.width}
         height={viewport.height}
@@ -254,7 +277,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "mentor") {
-    return (
+    return withBackNavigation(
       <PanemMentorDesk
         width={viewport.width}
         height={viewport.height}
@@ -277,7 +300,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "arena-guide") {
-    return (
+    return withBackNavigation(
       <PanemArenaAtlas
         width={viewport.width}
         height={viewport.height}
@@ -289,7 +312,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "sponsors-guide") {
-    return (
+    return withBackNavigation(
       <PanemSponsorOffice
         width={viewport.width}
         height={viewport.height}
@@ -305,7 +328,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "foundation") {
-    return (
+    return withBackNavigation(
       <PanemArchiveOffice
         width={viewport.width}
         height={viewport.height}
@@ -316,7 +339,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "creative" || activeTab === "creative-records") {
-    return (
+    return withBackNavigation(
       <PanemCreativeWorkshop
         width={viewport.width}
         height={viewport.height}
@@ -332,7 +355,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "multiplayer") {
-    return (
+    return withBackNavigation(
       <PanemMentorNetwork
         width={viewport.width}
         height={viewport.height}
@@ -345,7 +368,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "creative-arena") {
-    return (
+    return withBackNavigation(
       <PanemArenaPreparation
         width={viewport.width}
         height={viewport.height}
@@ -360,7 +383,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "rules") {
-    return (
+    return withBackNavigation(
       <PanemRulesLibrary
         width={viewport.width}
         height={viewport.height}
@@ -372,7 +395,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "district-guide") {
-    return (
+    return withBackNavigation(
       <PanemDistrictAtlas
         width={viewport.width}
         height={viewport.height}
@@ -384,7 +407,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "memorial") {
-    return (
+    return withBackNavigation(
       <PanemMemorialOffice
         width={viewport.width}
         height={viewport.height}
@@ -395,7 +418,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "settings") {
-    return (
+    return withBackNavigation(
       <PanemSystemAdministration
         width={viewport.width}
         height={viewport.height}
@@ -414,7 +437,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "tributes") {
-    return (
+    return withBackNavigation(
       <PanemDistrictAdministration
         width={viewport.width}
         height={viewport.height}
@@ -427,7 +450,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "districts") {
-    return (
+    return withBackNavigation(
       <PanemTributeRegistry
         width={viewport.width}
         height={viewport.height}
@@ -439,7 +462,7 @@ export default function PixiWorkspaceScene({
   }
 
   if (activeTab === "dashboard") {
-    return (
+    return withBackNavigation(
       <PanemEditionOffice
         width={viewport.width}
         height={viewport.height}
@@ -499,8 +522,9 @@ export default function PixiWorkspaceScene({
         />
         <CanvasButton
           x={W - 145} y={10} width={126} height={40}
-          label="CENTRE PANEM" compact variant="paper"
-          onPress={() => { setDesktopMenuOpen(false); onNavigate("home"); }}
+          label="← RETOUR" accessibilityLabel="Retour à l'écran précédent"
+          compact variant="burgundy"
+          onPress={() => { setDesktopMenuOpen(false); onBack(); }}
         />
 
         {legacyActiveTab === "home" ? (
