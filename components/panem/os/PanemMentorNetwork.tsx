@@ -59,7 +59,7 @@ export default function PanemMentorNetwork({
     <pixiContainer>
       <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
       <pixiText
-        text={mobile ? "PANEM OS · RÉSEAU DES MENTORS" : "PANEM OS  /  CONSOLE DU RÉSEAU DES MENTORS"}
+        text={mobile ? "PANEM OS · RÉSEAU CENTRAL DES MENTORS" : "PANEM OS  /  RÉSEAU CENTRAL DES MENTORS"}
         x={margin + 2}
         y={16}
         style={{ fontFamily: "Courier New", fontSize: mobile ? Math.max(9, Math.min(12, innerWidth * 0.035)) : 17, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 0.65 }}

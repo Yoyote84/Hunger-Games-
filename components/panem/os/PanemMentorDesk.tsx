@@ -200,7 +200,7 @@ export default function PanemMentorDesk({
           width={innerWidth}
           height={76}
           title={"DIRECT · JOUR " + simulation.day + " · " + phaseLabel}
-          detail={simulation.arena.arenaName + " · " + (paused ? "PAUSE" : "TRANSMISSION ACTIVE") + " · " + living + " EN VIE / " + eliminated + " ÉLIMINÉ(S)"}
+          detail={simulation.arena.arenaName + " · " + (paused ? "PAUSE" : "TRANSMISSION ACTIVE") + " · " + living + " EN VIE / " + eliminated + " ÉLIMINÉ(S) · MÉTÉO · " + simulation.arena.weather.label}
           tone="dark"
         />
         <pixiText
@@ -368,7 +368,7 @@ export default function PanemMentorDesk({
         width={innerWidth}
         height={78}
         title={"TRANSMISSION · JOUR " + simulation.day + " · " + phaseLabel}
-        detail={simulation.arena.arenaName + " · " + (paused ? "PAUSE" : "DIRECT ACTIF") + " · " + living + " TRIBUT(S) EN VIE / " + eliminated + " ÉLIMINÉ(S)"}
+        detail={simulation.arena.arenaName + " · " + (paused ? "PAUSE" : "DIRECT ACTIF") + " · " + living + " TRIBUT(S) EN VIE / " + eliminated + " ÉLIMINÉ(S) · MÉTÉO · " + simulation.arena.weather.label}
         tone="dark"
       />
       <PanemOsPanel
