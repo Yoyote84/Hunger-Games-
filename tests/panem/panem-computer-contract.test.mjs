@@ -359,9 +359,9 @@ test("PANEM OS adopte la charte du Capitole par défaut sans supprimer les thèm
     assert.equal(osStartMenu.includes('id: "' + theme + '"'), true);
   }
   assert.match(osEngine, /theme:\s*"capitol"/);
-  assert.match(osStartMenu, /CAPITOLE · IVOIRE & OR/);
+  assert.match(osStartMenu, /CAPITOLE · PHOSPHORE & AMBRE/);
   assert.match(osSettings, /OS_PALETTES\[state\.theme\]/);
-  assert.match(osSettings, /CAPITOLE · IVOIRE & OR/);
+  assert.match(osSettings, /CAPITOLE · PHOSPHORE & AMBRE/);
   assert.match(osSettings, /VERT PHOSPHORE CRT/);
   assert.match(osSettings, /AMBRE MONOCHROME/);
 });
