@@ -399,6 +399,7 @@ export default function PanemGameMonitor({ view, simulation, mentorDistrict, mul
         </div>
         <button type="button" onClick={onClose} aria-label="Fermer le moniteur">FERMER ×</button>
       </header>
+      {simulation ? (
       <nav className="panem-game-monitor-navigation" aria-label="Modules de consultation du mentor">
         {([
           ["tributes", "TRIBUTS"],
@@ -423,6 +424,7 @@ export default function PanemGameMonitor({ view, simulation, mentorDistrict, mul
           </button>
         ))}
       </nav>
+      ) : null}
       {!simulation
         ? <PanemMonitorStandby view={view} />
         : view === "live"
