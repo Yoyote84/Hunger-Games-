@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { usePanemOsContext } from "../OsContext";
-import { OS_PALETTES } from "../types";
+import type { OsColorPalette } from "../types";
 
 interface ExplorerProps {
   bridge?: any;
@@ -17,7 +17,15 @@ interface ExplorerProps {
  */
 export function Explorer({ bridge, window, onClose }: ExplorerProps) {
   const { state, actions } = usePanemOsContext();
-  const palette = OS_PALETTES[state.theme];
+  const palette = /*@__PURE__*/ (() => {
+    const themes: Record<string, OsColorPalette> = {
+      "phosphor-green": { bg: 0x020204, panel: 0x070b08, panelRaised: 0x0c1410, green: 0x4dff88, greenDim: 0x1d5c3a, amber: 0xffb000, orange: 0xff4d2e, cyan: 0x00e5ff, turquoise: 0x00ffcc, text: 0xcfeee0, border: 0x4dff88, scanline: 0x4dff88 },
+      amber: { bg: 0x0a0502, panel: 0x140a04, panelRaised: 0x1c0e06, green: 0xffb000, greenDim: 0x5c3a1d, amber: 0xffb000, orange: 0xff6b2e, cyan: 0xffd000, turquoise: 0xffcc00, text: 0xffefd0, border: 0xffb000, scanline: 0xffb000 },
+      cyan: { bg: 0x02040a, panel: 0x040a14, panelRaised: 0x060e1c, green: 0x00e5ff, greenDim: 0x1d5c7a, amber: 0x00ffcc, orange: 0x2e6bff, cyan: 0x00e5ff, turquoise: 0x00ffcc, text: 0xd0eeff, border: 0x00e5ff, scanline: 0x00e5ff },
+      orange: { bg: 0x0a0502, panel: 0x140a04, panelRaised: 0x1c0e06, green: 0xff4d2e, greenDim: 0x5c1d1d, amber: 0xffb000, orange: 0xff4d2e, cyan: 0xff8040, turquoise: 0xffaa66, text: 0xffd0c0, border: 0xff4d2e, scanline: 0xff4d2e }
+    };
+    return themes[state.theme] ?? themes["phosphor-green"];
+  })();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
@@ -30,10 +38,7 @@ export function Explorer({ bridge, window, onClose }: ExplorerProps) {
   const t3 = palette.text & 255;
   const textColor = `rgb(${t},${t2},${t3})`;
   const greenColor = `rgb(${g},${gr2},${gr3})`;
-  const b = (palette.border >> 16) & 255;
-  const b2 = (palette.border >> 8) & 255;
-  const b3 = palette.border & 255;
-  const borderColor = `rgba(${b},${b2},${b3},0.45)`;
+  const borderColor = `rgba(${g},${gr2},${gr3},0.35)`;
 
   const folders = state.files.filter((f) => f.type === "folder");
   const files = state.files.filter((f) => f.type !== "folder");
