@@ -53,22 +53,22 @@ export const W = 800;
 export const H = 600;
 
 export const palette = {
-  shell: 0x34372e,
-  shellLight: 0x55584a,
-  olive: 0x303a2d,
-  oliveDeep: 0x20291f,
-  oliveRaised: 0x414939,
-  paper: 0xe6dcc2,
-  paperLight: 0xf0e7d2,
-  paperDark: 0xd3c5a5,
-  ink: 0x28291f,
-  mutedInk: 0x68634e,
-  brass: 0xa88e5d,
-  brassLight: 0xc3aa77,
-  burgundy: 0x783c39,
-  burgundyDark: 0x532c2b,
-  line: 0x9b895f,
-  white: 0xf5eddc
+  shell: 0x071019,
+  shellLight: 0x0d1b25,
+  olive: 0x07110f,
+  oliveDeep: 0x02060b,
+  oliveRaised: 0x0c1d1b,
+  paper: 0x09151a,
+  paperLight: 0xd9ffe9,
+  paperDark: 0x102720,
+  ink: 0xd9ffe9,
+  mutedInk: 0x8db7a4,
+  brass: 0xe9b64d,
+  brassLight: 0xffd878,
+  burgundy: 0x512033,
+  burgundyDark: 0x210c17,
+  line: 0x55dca1,
+  white: 0xf0fff7
 };
 
 export const labels: Record<WorkspaceTab, string> = {

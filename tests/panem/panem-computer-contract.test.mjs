@@ -449,3 +449,17 @@ test("les commandes Pixi exposent des noms accessibles indépendants des glyphes
   assert.deepEqual(unlabelledMobileArrows, [], "un bouton fléché mobile doit porter un libellé descriptif");
   assert.deepEqual(unlabelledDesktopArrows, [], "un bouton fléché PC doit porter un libellé descriptif");
 });
+
+
+test("la direction artistique PANEM OS reprend les références de terminaux CRT", () => {
+  assert.ok(osStyles.includes("#d9ffe9"));
+  assert.ok(osStyles.includes("repeating-linear-gradient(0deg"));
+  assert.ok(osStyles.includes("rgba(85,220,161"));
+  assert.ok(commandCenter.includes("TACTICAL GRID / ARENA TELEMETRY"));
+  assert.ok(commandCenter.includes("SYSTEM INFORMATION"));
+  assert.ok(commandCenter.includes("NATIVE SYSTEM MODULES"));
+  assert.ok(osVisuals.includes("0x02060b"));
+  assert.ok(osVisuals.includes("0x59d9f2"));
+  assert.ok(pixiSharedControls.includes("oliveDeep: 0x02060b"));
+  assert.ok(osWallpaper.includes("Sol filaire en perspective"));
+});

@@ -63,7 +63,7 @@ export function OsTaskbar({
   const borderColor = `rgb(${(palette.border >> 16) & 255},${(palette.border >> 8) & 255},${palette.border & 255})`;
   const textColor = `rgb(${t},${t2},${t3})`;
   const themeLabel = theme === "capitol"
-    ? "IVOIRE & OR"
+    ? "PHOSPHORE & AMBRE"
     : theme === "phosphor-green"
       ? "VERT PHOSPHORE"
       : theme === "amber"

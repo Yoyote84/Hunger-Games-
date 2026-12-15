@@ -42,7 +42,7 @@ export function OsStartMenu({
   const textColor = `rgb(${t},${t2},${t3})`;
 
   const themes: Array<{ id: string; label: string }> = [
-    { id: "capitol", label: "CAPITOLE · IVOIRE & OR" },
+    { id: "capitol", label: "CAPITOLE · PHOSPHORE & AMBRE" },
     { id: "phosphor-green", label: "VERT PHOSPHORE" },
     { id: "amber", label: "AMBRE" },
     { id: "cyan", label: "CYAN" },

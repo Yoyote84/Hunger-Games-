@@ -26,10 +26,10 @@ export interface OsColorPalette {
 
 export const OS_PALETTES: Record<OsTheme, OsColorPalette> = {
   capitol: {
-    bg: 0x080d18, panel: 0x101a29, panelRaised: 0x1b2939,
-    green: 0x79c6b5, greenDim: 0x315e58, amber: 0xd8b875,
-    orange: 0xc76c58, cyan: 0x84c8d7, turquoise: 0xa2d7ca,
-    text: 0xf2ecdf, border: 0xb69b67, scanline: 0x9ca9b4
+    bg: 0x02060b, panel: 0x08121a, panelRaised: 0x0d1d25,
+    green: 0x62f5a5, greenDim: 0x245d49, amber: 0xe9b64d,
+    orange: 0xff6d83, cyan: 0x59d9f2, turquoise: 0x45e6c1,
+    text: 0xd9ffe9, border: 0x55dca1, scanline: 0x59d9a8
   },
   "phosphor-green": {
     bg: 0x020204,
