@@ -234,9 +234,12 @@ export default function PixiWorkspaceScene({
     drawBox(g, 160, H - 116, palette.olive, palette.brass, 2);
   }, []);
 
+  const directTab: WorkspaceTab = game.simulation?.status === "running"
+    ? "simulation"
+    : game.creativeSimulation ? "creative-simulation" : "simulation";
   const navButtons = navItems.filter((item) => {
     if (item.tab === "multiplayer") return true;
-    if (item.tab === "simulation") return Boolean(game.simulation);
+    if (item.tab === "simulation") return Boolean(game.simulation || game.creativeSimulation);
     return true;
   });
 
@@ -549,7 +552,7 @@ export default function PixiWorkspaceScene({
                       label={item.label}
                       compact
                       variant={legacyActiveTab === item.tab ? "burgundy" : "olive"}
-                      onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab); }}
+                      onPress={() => { setDesktopMenuOpen(false); onNavigate(item.tab === "simulation" ? directTab : item.tab); }}
                     />
                   ))}
                   <CanvasButton x={8} y={H - 190} width={144} height={24}
