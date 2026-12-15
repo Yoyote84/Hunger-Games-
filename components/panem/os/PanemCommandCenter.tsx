@@ -35,13 +35,14 @@ export default function PanemCommandCenter({
   const finished = !activeSimulation && (
     game.simulation?.status === "finished" || game.creativeSimulation?.status === "finished"
   );
+  const creativeSimulationActive = game.simulation?.status !== "running" && game.creativeSimulation?.status === "running";
   const tributeCount = game.tributes.length + game.unassignedTributes.length;
   const archiveCount = game.completedEditions?.length ?? 0;
   const primaryLabel = activeSimulation
     ? "REPRENDRE LE DIRECT"
     : finished ? "PRÉPARER LA PROCHAINE ÉDITION" : "PRÉPARER UNE ÉDITION";
   const primaryAction = activeSimulation
-    ? () => onNavigate("simulation")
+    ? () => onNavigate(creativeSimulationActive ? "creative-simulation" : "simulation")
     : () => onNavigate("dashboard");
   const status = activeSimulation
     ? "ÉDITION EN COURS · JOUR " + activeSimulation.day + " · " + activeSimulation.phase.toUpperCase()
@@ -107,7 +108,7 @@ export default function PanemCommandCenter({
               title={item.title}
               detail=""
               tone={item.tone}
-              onPress={() => onNavigate(item.tab)}
+              onPress={() => onNavigate(item.tab === "simulation" && creativeSimulationActive ? "creative-simulation" : item.tab)}
             />
           );
         })}
