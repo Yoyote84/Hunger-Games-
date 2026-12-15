@@ -110,11 +110,11 @@ export default function PanemSponsorOffice({
 
     return (
       <pixiContainer>
-        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "sponsor")} />
         <pixiText text="PANEM OS · BUREAU DES SPONSORS" x={margin + 2} y={16}
-          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xd9ffe9 }} />
+          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xffe6aa }} />
         <pixiText text={"DISTRICT " + String(district).padStart(2, "0") + " · " + gameMode.toUpperCase() + " · JOUR " + day}
-          x={margin + 2} y={38} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x59d9f2 }} />
+          x={margin + 2} y={38} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xffc857 }} />
         <PanemOsPanel
           x={margin} y={accountY} width={innerWidth} height={accountHeight}
           title="COMPTE DU DISTRICT"
@@ -123,7 +123,7 @@ export default function PanemSponsorOffice({
             : sponsorOffice.balance !== null
               ? "SOLDE PARTAGÉ · " + money(sponsorOffice.balance)
               : "Aucun compte sponsor actif pour ce district."}
-          tone="dark"
+          tone="amber"
         />
         <pixiText text="CATÉGORIES DU CATALOGUE" x={margin + 2} y={categoryTop - 10}
           style={{ fontFamily: "Courier New", fontSize: 7, fontWeight: "bold", fill: 0xffd878 }} />
@@ -140,7 +140,7 @@ export default function PanemSponsorOffice({
               code={String(index + 1).padStart(2, "0")}
               title={entry}
               detail=""
-              tone={category === entry ? "burgundy" : index % 2 ? "paper" : "olive"}
+              tone={category === entry ? "amber" : "cyan"}
               onPress={() => { setCategory(entry); setSelectedGiftIndex(0); }}
             />
           );
@@ -152,6 +152,7 @@ export default function PanemSponsorOffice({
           return (
             <PanemFileRow
               key={entry.id}
+              profile="sponsor"
               x={margin}
               y={giftTop + index * (giftRowHeight + 4)}
               width={innerWidth}
@@ -173,7 +174,7 @@ export default function PanemSponsorOffice({
             code="INDEX"
             title={String(safeIndex + 1) + "/" + filteredGifts.length}
             detail=""
-            tone="paper"
+            tone="amber"
             onPress={() => browseGift(safeIndex + giftPageSize)}
           />
         ) : null}
@@ -183,7 +184,7 @@ export default function PanemSponsorOffice({
           detail={gift
             ? gift.category.toUpperCase() + " · " + money(price) + " · " + (giftIsAvailable ? "DISPONIBLE" : "NON FINANCÉ") + preparedGiftLabel + "\n" + gift.description
             : "Aucun colis dans cette catégorie."}
-          tone="paper"
+          tone="amber"
         />
         <PanemOsPanel
           x={margin} y={recipientY} width={innerWidth} height={recipientHeight}
@@ -191,18 +192,18 @@ export default function PanemSponsorOffice({
           detail={selectedRecipient
             ? "DISTRICT " + String(selectedRecipient.district).padStart(2, "0") + " · " + recipients.length + " TRIBUT(S) ÉLIGIBLE(S)"
             : "Le mentor doit disposer d'un tribut vivant dans le district."}
-          tone="dark"
+          tone="amber"
         />
         {recipients.length ? (
           <>
             <PanemCommandTile
               x={margin} y={recipientControlsY} width={(innerWidth - 4) / 2} height={recipientControlsHeight}
-              code="DESTINATAIRE" title="PRÉCÉDENT" detail="" tone="paper"
+              code="DESTINATAIRE" title="PRÉCÉDENT" detail="" tone="amber"
               onPress={() => setRecipient(recipientIndex - 1)}
             />
             <PanemCommandTile
               x={margin + (innerWidth - 4) / 2 + 4} y={recipientControlsY} width={(innerWidth - 4) / 2} height={recipientControlsHeight}
-              code="DESTINATAIRE" title="SUIVANT" detail="" tone="paper"
+              code="DESTINATAIRE" title="SUIVANT" detail="" tone="amber"
               onPress={() => setRecipient(recipientIndex + 1)}
             />
           </>
@@ -212,7 +213,7 @@ export default function PanemSponsorOffice({
             x={margin} y={historyY} width={innerWidth} height={historyHeight}
             title="JOURNAL DES LIVRAISONS"
             detail={selectedDeliveryText}
-            tone="dark"
+            tone="amber"
           />
         ) : null}
         <PanemCommandTile
@@ -223,7 +224,7 @@ export default function PanemSponsorOffice({
           onPress={() => { if (sponsorOffice.canDispatch) sponsorOffice.onDispatch(); }}
         />
         <pixiText text={liveStatus} x={margin + 2} y={safeHeight - 8}
-          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0x8db7a4 }} />
+          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0xd7b66f }} />
       </pixiContainer>
     );
   }
@@ -248,11 +249,11 @@ export default function PanemSponsorOffice({
 
   return (
     <pixiContainer>
-      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "sponsor")} />
       <pixiText text="PANEM OS  /  BUREAU CENTRAL DES SPONSORS" x={margin + 2} y={16}
-        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 1 }} />
+        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xffe6aa, letterSpacing: 1 }} />
       <pixiText text={"DISTRICT " + String(district).padStart(2, "0") + " · " + gameMode.toUpperCase() + " · JOUR " + day}
-        x={margin + 2} y={43} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0x59d9f2 }} />
+        x={margin + 2} y={43} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0xffc857 }} />
       <PanemOsPanel
         x={margin} y={top} width={innerWidth} height={78}
         title="COMPTE ET DISPONIBILITÉ DU DISTRICT"
@@ -261,7 +262,7 @@ export default function PanemSponsorOffice({
           : sponsorOffice.balance !== null
             ? "SOLDE PARTAGÉ · " + money(sponsorOffice.balance)
             : "Aucun compte sponsor actif pour ce district ou aucune édition n'a encore été préparée."}
-        tone="dark"
+        tone="amber"
       />
       <pixiText text="FILTRES DU CATALOGUE" x={margin + 2} y={161}
         style={{ fontFamily: "Courier New", fontSize: 9, fontWeight: "bold", fill: 0xffd878 }} />
@@ -275,7 +276,7 @@ export default function PanemSponsorOffice({
           code={String(index + 1).padStart(2, "0")}
           title={entry}
           detail=""
-          tone={category === entry ? "burgundy" : index % 2 ? "paper" : "olive"}
+          tone={category === entry ? "amber" : "cyan"}
           onPress={() => { setCategory(entry); setSelectedGiftIndex(0); }}
         />
       ))}
@@ -286,6 +287,7 @@ export default function PanemSponsorOffice({
         return (
           <PanemFileRow
             key={entry.id}
+            profile="sponsor"
             x={margin}
             y={catalogTop + index * (giftRowHeight + 4)}
             width={leftWidth}
@@ -305,7 +307,7 @@ export default function PanemSponsorOffice({
           ? gift.category.toUpperCase() + " · " + money(price) + " · " + (giftIsAvailable ? "DISPONIBLE" : "NON FINANCÉ") + preparedGiftLabel +
             "\n" + gift.description + "\nPROVENANCE · " + gift.source
           : "Aucun colis dans cette catégorie."}
-        tone="paper"
+        tone="amber"
       />
       <PanemCommandTile
         x={rightX} y={catalogTop + 158} width={rightWidth} height={40}
@@ -317,7 +319,7 @@ export default function PanemSponsorOffice({
         x={rightX} y={catalogTop + 208} width={rightWidth} height={Math.max(76, dispatchY - catalogTop - 224)}
         title="JOURNAL DES LIVRAISONS"
         detail={selectedDeliveryText}
-        tone="dark"
+        tone="amber"
       />
       <PanemOsPanel
         x={margin} y={recipientY} width={leftWidth} height={48}
@@ -330,12 +332,12 @@ export default function PanemSponsorOffice({
         <>
           <PanemCommandTile
             x={margin} y={recipientControlsY} width={(leftWidth - 8) / 2} height={34}
-            code="DESTINATAIRE" title="PRÉCÉDENT" detail="" tone="paper"
+            code="DESTINATAIRE" title="PRÉCÉDENT" detail="" tone="amber"
             onPress={() => setRecipient(recipientIndex - 1)}
           />
           <PanemCommandTile
             x={margin + (leftWidth - 8) / 2 + 8} y={recipientControlsY} width={(leftWidth - 8) / 2} height={34}
-            code="DESTINATAIRE" title="SUIVANT" detail="" tone="paper"
+            code="DESTINATAIRE" title="SUIVANT" detail="" tone="amber"
             onPress={() => setRecipient(recipientIndex + 1)}
           />
         </>
@@ -349,7 +351,7 @@ export default function PanemSponsorOffice({
         onPress={() => { if (sponsorOffice.canDispatch) sponsorOffice.onDispatch(); }}
       />
       <pixiText text={"PANEM OS · " + SPONSOR_GIFTS.length + " RÉFÉRENCE(S) · " + liveStatus}
-        x={margin + 2} y={safeHeight - 8} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x8db7a4 }} />
+        x={margin + 2} y={safeHeight - 8} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xd7b66f }} />
     </pixiContainer>
   );
 }
