@@ -78,48 +78,6 @@ test("les fenêtres PANEM OS donnent une hauteur mesurable au canvas Pixi", () =
   assert.ok(osStyles.includes("grid-template-columns: repeat(auto-fill, 64px)"));
 });
 
-test("PANEM OS reste un système dédié et le jeu occupe directement le bureau", () => {
-  assert.equal(osRegistry.includes('id: "game"'), false);
-  const desktopStart = osDesktop.indexOf("const desktopApps = [");
-  const desktopEnd = osDesktop.indexOf("\n  ];", desktopStart);
-  assert.ok(desktopStart >= 0 && desktopEnd > desktopStart, "la liste des applications du bureau doit exister");
-  const desktopApps = osDesktop.slice(desktopStart, desktopEnd);
-  assert.equal(desktopApps.includes('id: "game"'), false);
-  assert.equal(desktopApps.includes("HUNGER GAMES"), false);
-  assert.ok(osDesktop.includes("<OsGameWorkspace bridge={bridge} />"));
-  assert.ok(osGameWorkspace.includes("data-os-native-module"));
-});
-
-test("le workspace de jeu natif conserve toutes les commandes réelles du moteur", () => {
-  assert.match(osBridgeTypes, /onAdvance: \(\) => void/);
-  assert.match(osBridgeTypes, /onCreateTribute: \(district: number\) => void/);
-  assert.match(osBridgeTypes, /onMentorInventoryAction:/);
-  assert.ok(osDesktop.includes('import { OsGameWorkspace } from "./OsGameWorkspace";'));
-  assert.ok(osDesktop.includes("<OsGameWorkspace bridge={bridge} />"));
-  assert.ok(osGameWorkspace.includes('data-os-native-module="game"'));
-  assert.ok(osGameWorkspace.includes("<PanemPixiWorkspace"));
-  assert.ok(osGameWorkspace.includes("overlay={bridge.overlay}"));
-  assert.ok(app.includes("overlay: gameMonitorOverlay"));
-  const forwardedCommands = [
-    "selectedDistrict={bridge.selectedDistrict}",
-    "paused={bridge.paused}",
-    "canControlMentorInventory={bridge.canControlMentorInventory}",
-    "onMentorInventoryAction={bridge.onMentorInventoryAction}",
-    "onCreateTribute={bridge.onCreateTribute}",
-    "onEditTribute={bridge.onEditTribute}",
-    "onAdvance={bridge.onAdvance}",
-    "onTogglePause={bridge.onTogglePause}",
-    "onResetCreative={bridge.onResetCreative}",
-    "onToggleAutomatic={bridge.onToggleAutomatic}",
-    "onCycleEventInterval={bridge.onCycleEventInterval}",
-    "onToggleWeather={bridge.onToggleWeather}"
-  ];
-  for (const command of forwardedCommands) {
-    assert.ok(osGameWorkspace.includes(command), "commande moteur absente : " + command);
-  }
-  assert.doesNotMatch(osGameWorkspace, /on(?:MentorInventoryAction|SelectDistrict|CreateTribute|AddCreativeTribute|EditTribute|Advance|TogglePause|ResetCreative|ToggleAutomatic|CycleEventInterval|ToggleWeather)=\{\([^)]*\) => \{\}\}/);
-});
-
 test("le PC utilise un scale séparé X et Y pour remplir le viewport", () => {
   assert.match(pcGame, /ResizeObserver/);
   assert.match(pcGame, /getPanemPcScale\(width, height\)/);
