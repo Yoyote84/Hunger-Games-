@@ -237,6 +237,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `tests/multiplayer/finalization.test.mjs` | Vérifie les migrations SQL et les contrats de finalisation et d'archives. |
 | `tests/multiplayer/multiplayer.test.mjs` | Vérifie les rôles, salons, synchronisation, chat, RPC et contrats multijoueur. |
 | `tests/panem/panem-computer-contract.test.mjs` | Vérifie l'alimentation, le démarrage et les transitions de l'ordinateur Panem. |
+| `tests/panem/panem-pc-chassis.test.mjs` | Vérifie la disposition du châssis PANEM PC sur desktop, ses extensions et ses commandes physiques. |
 | `tests/pixi/pixi-workspace-contract.test.mjs` | Vérifie le découpage des scènes, le canvas Pixi et les interactions PC/mobile. |
 | `tests/simulation/advanced-simulation.test.mjs` | Tests avancés de la graine, de l'inventaire, des blessures, événements, relations et archives. |
 | `tests/simulation/game-progression-contract.test.mjs` | Vérifie la séparation des horloges Solo et créatives. |
