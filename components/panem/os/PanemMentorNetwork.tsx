@@ -38,9 +38,9 @@ export default function PanemMentorNetwork({
     const centerY = topologyHeight * 0.52;
     const nodePoints = [
       { x: topologyWidth * 0.22, y: topologyHeight * 0.28, color: 0x62f5a5 },
-      { x: topologyWidth * 0.78, y: topologyHeight * 0.28, color: 0xe9b64d },
-      { x: topologyWidth * 0.22, y: topologyHeight * 0.77, color: 0x59d9f2 },
-      { x: topologyWidth * 0.78, y: topologyHeight * 0.77, color: 0xff6d83 }
+      { x: topologyWidth * 0.78, y: topologyHeight * 0.28, color: 0x59d9f2 },
+      { x: topologyWidth * 0.22, y: topologyHeight * 0.77, color: 0x62f5a5 },
+      { x: topologyWidth * 0.78, y: topologyHeight * 0.77, color: 0x62f5a5 }
     ];
     for (const point of nodePoints) {
       g.moveTo(centerX, centerY).lineTo(point.x, point.y).stroke({ color: point.color, alpha: 0.58, width: 1.1 });
@@ -57,7 +57,7 @@ export default function PanemMentorNetwork({
 
   return (
     <pixiContainer>
-      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "network")} />
       <pixiText
         text={mobile ? "PANEM OS · RÉSEAU CENTRAL DES MENTORS" : "PANEM OS  /  RÉSEAU CENTRAL DES MENTORS"}
         x={margin + 2}
@@ -82,7 +82,7 @@ export default function PanemMentorNetwork({
           "\nÉDITION · " + (liveSimulation ? "DIRECT ACTIF" : "EN ATTENTE") +
           "\nDROITS · DÉFINIS PAR LE RÔLE"
         }
-        tone="dark"
+        tone="cyan"
       />
       <pixiContainer x={topologyX} y={topologyY}>
         <pixiGraphics draw={topologyDraw} />
@@ -90,12 +90,12 @@ export default function PanemMentorNetwork({
           text="TOPOLOGIE DES SERVICES PANEM"
           x={10}
           y={9}
-          style={{ fontFamily: "Courier New", fontSize: mobile ? 8 : 10, fontWeight: "bold", fill: 0xffd878 }}
+          style={{ fontFamily: "Courier New", fontSize: mobile ? 8 : 10, fontWeight: "bold", fill: 0x62f5a5 }}
         />
         <pixiText text="MENTORS" x={topologyWidth * 0.08} y={topologyHeight * 0.18} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x62f5a5 }} />
-        <pixiText text="DISTRICTS" x={topologyWidth * 0.66} y={topologyHeight * 0.18} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xe9b64d }} />
+        <pixiText text="DISTRICTS" x={topologyWidth * 0.66} y={topologyHeight * 0.18} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x62f5a5 }} />
         <pixiText text="TRANSMISSIONS" x={topologyWidth * 0.08} y={topologyHeight * 0.86} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x59d9f2 }} />
-        <pixiText text="RÉGIE" x={topologyWidth * 0.72} y={topologyHeight * 0.86} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xff6d83 }} />
+        <pixiText text="RÉGIE" x={topologyWidth * 0.72} y={topologyHeight * 0.86} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x59d9f2 }} />
         <pixiText text="PANEM" x={topologyWidth * 0.5 - 17} y={topologyHeight * 0.52 - 5} style={{ fontFamily: "Courier New", fontSize: 8, fontWeight: "bold", fill: 0xd9ffe9 }} />
       </pixiContainer>
 
@@ -118,7 +118,7 @@ export default function PanemMentorNetwork({
             code="SESSION"
             title="OUVRIR LE BUREAU DE SESSION"
             detail="Créer ou rejoindre une salle depuis le parcours multijoueur."
-            tone="burgundy"
+            tone="cyan"
             onPress={() => onNavigate("dashboard")}
           />
           <PanemCommandTile
@@ -129,7 +129,7 @@ export default function PanemMentorNetwork({
             code="MENTOR"
             title="OUVRIR MON POSTE DE MENTOR"
             detail=""
-            tone="olive"
+            tone="paper"
             onPress={() => onNavigate("mentor")}
           />
         </>
@@ -153,7 +153,7 @@ export default function PanemMentorNetwork({
             detail={liveSimulation
               ? "UNE ÉDITION EST ACTIVE · LES COMMANDES DÉPENDENT DU RÔLE ET DU DISTRICT CONFIRMÉS."
               : "AUCUNE ÉDITION ACTIVE · LE RÉSEAU ATTEND LA CRÉATION OU LA REPRISE D'UNE SESSION."}
-            tone="dark"
+            tone="cyan"
           />
           <PanemCommandTile
             x={topologyX}
@@ -163,7 +163,7 @@ export default function PanemMentorNetwork({
             code="SESSION"
             title="OUVRIR LE BUREAU DE SESSION"
             detail=""
-            tone="burgundy"
+            tone="cyan"
             onPress={() => onNavigate("dashboard")}
           />
           <PanemCommandTile
@@ -174,7 +174,7 @@ export default function PanemMentorNetwork({
             code="MENTOR"
             title="OUVRIR MON POSTE"
             detail=""
-            tone="olive"
+            tone="paper"
             onPress={() => onNavigate("mentor")}
           />
         </>
