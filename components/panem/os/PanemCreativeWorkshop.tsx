@@ -63,27 +63,27 @@ export default function PanemCreativeWorkshop({
 
     return (
       <pixiContainer>
-        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "workshop")} />
         <pixiText text={"PANEM OS · " + title} x={margin + 2} y={16}
-          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xd9ffe9 }} />
+          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xf0dcff }} />
         <pixiText text={"DISTRICT " + String(district).padStart(2, "0") + " · " + selected.length + " RETENU(S) POUR L'ÉDITION"}
-          x={margin + 2} y={38} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x59d9f2 }} />
+          x={margin + 2} y={38} style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xcaa7ff }} />
         <PanemOsPanel
           x={margin} y={56} width={innerWidth} height={66}
           title={records.length + " DOSSIER(S) CRÉATIF(S)"}
           detail={recordsOnly
             ? "Réserve des personnages · fiches conservées indépendamment du mode Solo."
             : "Registre personnel de création · les personnages restent distincts des tributs du mode Solo."}
-          tone="dark"
+          tone="violet"
         />
         <PanemCommandTile
           x={margin} y={130} width={(innerWidth - 6) / 2} height={34}
-          code="DISTRICT" title="PRÉCÉDENT" detail="" tone="paper"
+          code="DISTRICT" title="PRÉCÉDENT" detail="" tone="violet"
           onPress={() => updateDistrict(district - 1)}
         />
         <PanemCommandTile
           x={margin + (innerWidth - 6) / 2 + 6} y={130} width={(innerWidth - 6) / 2} height={34}
-          code="DISTRICT" title="SUIVANT" detail="" tone="paper"
+          code="DISTRICT" title="SUIVANT" detail="" tone="violet"
           onPress={() => updateDistrict(district + 1)}
         />
         <pixiText text="INDEX DES PERSONNAGES" x={margin + 2} y={listTop - 12}
@@ -91,6 +91,7 @@ export default function PanemCreativeWorkshop({
         {visible.length ? visible.map((tribute, index) => (
           <PanemFileRow
             key={tribute.id}
+            profile="workshop"
             x={margin}
             y={listTop + index * (rowHeight + rowGap)}
             width={innerWidth}
@@ -112,14 +113,14 @@ export default function PanemCreativeWorkshop({
           x={margin} y={detailY} width={innerWidth} height={detailHeight}
           title={selectedRecord ? selectedRecord.name.toUpperCase() : "FICHE EN ATTENTE"}
           detail={recordDetail}
-          tone="paper"
+          tone="violet"
         />
         {!recordsOnly ? (
           <PanemCommandTile
             x={margin} y={createY} width={innerWidth} height={42}
             code="NOUVEAU DOSSIER"
             title={"CRÉER UN TRIBUT · DISTRICT " + String(district).padStart(2, "0")}
-            detail="" tone="burgundy"
+            detail="" tone="violet"
             onPress={() => onAddCreativeTribute(district)}
           />
         ) : null}
@@ -127,16 +128,16 @@ export default function PanemCreativeWorkshop({
           x={margin} y={footerY} width={(innerWidth - 8) / 2} height={42}
           code={pageCount > 1 ? "PAGE" : "ATELIER"}
           title={pageCount > 1 ? "SUIVANTE · " + (safePage + 1) + "/" + pageCount : "RETOUR À L'ATELIER"}
-          detail="" tone="paper"
+          detail="" tone="violet"
           onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onSwitchMode("solo", "creative")}
         />
         <PanemCommandTile
           x={margin + (innerWidth - 8) / 2 + 8} y={footerY} width={(innerWidth - 8) / 2} height={42}
-          code="ARÈNE" title="PRÉPARER L'ÉDITION" detail="" tone="burgundy"
+          code="ARÈNE" title="PRÉPARER L'ÉDITION" detail="" tone="violet"
           onPress={() => onSwitchMode("solo", "creative-arena")}
         />
         <pixiText text="PANEM OS · REGISTRE CRÉATIF INDÉPENDANT" x={margin + 2} y={safeHeight - 8}
-          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0x8db7a4 }} />
+          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0xbda2df }} />
       </pixiContainer>
     );
   }
@@ -151,27 +152,27 @@ export default function PanemCreativeWorkshop({
 
   return (
     <pixiContainer>
-      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "workshop")} />
       <pixiText text={"PANEM OS  /  " + title} x={margin + 2} y={16}
-        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 1.1 }} />
+        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xf0dcff, letterSpacing: 1.1 }} />
       <pixiText text={"DISTRICT " + String(district).padStart(2, "0") + " · " + selected.length + " PERSONNAGE(S) RETENU(S) POUR L'ÉDITION"}
-        x={margin + 2} y={44} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0x59d9f2 }} />
+        x={margin + 2} y={44} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0xcaa7ff }} />
       <PanemOsPanel
         x={margin} y={70} width={innerWidth} height={92}
         title={records.length + " DOSSIER(S) CRÉATIF(S) · " + forDistrict.length + " DANS LE DISTRICT"}
         detail={recordsOnly
           ? "Réserve des personnages · sélectionnez un dossier pour modifier sa fiche et son statut de participation."
           : "Atelier de composition · identités, affectations et participation à l'édition restent sous votre contrôle."}
-        tone="dark"
+        tone="violet"
       />
       <PanemCommandTile
         x={margin} y={170} width={(listWidth - 8) / 2} height={30}
-        code="DISTRICT" title="PRÉCÉDENT" detail="" tone="paper"
+        code="DISTRICT" title="PRÉCÉDENT" detail="" tone="violet"
         onPress={() => updateDistrict(district - 1)}
       />
       <PanemCommandTile
         x={margin + (listWidth - 8) / 2 + 8} y={170} width={(listWidth - 8) / 2} height={30}
-        code="DISTRICT" title="SUIVANT" detail="" tone="paper"
+        code="DISTRICT" title="SUIVANT" detail="" tone="violet"
         onPress={() => updateDistrict(district + 1)}
       />
       <pixiText text="INDEX DES PERSONNAGES" x={margin + 2} y={listTop - 14}
@@ -179,6 +180,7 @@ export default function PanemCreativeWorkshop({
       {visible.length ? visible.map((tribute, index) => (
         <PanemFileRow
           key={tribute.id}
+          profile="workshop"
           x={margin}
           y={listTop + index * (rowHeight + 5)}
           width={listWidth}
@@ -200,14 +202,14 @@ export default function PanemCreativeWorkshop({
         x={detailX} y={listTop - 4} width={detailWidth} height={Math.max(170, footerY - listTop - 10)}
         title={selectedRecord ? "DOSSIER · " + selectedRecord.name.toUpperCase() : "FICHE EN ATTENTE"}
         detail={recordDetail + (selectedRecord ? "\n\nSTATUT · " + (selectedRecord.selectedForGame ? "PARTICIPANT SÉLECTIONNÉ" : "PERSONNAGE NON RETENU") : "")}
-        tone="paper"
+        tone="violet"
       />
       {!recordsOnly ? (
         <PanemCommandTile
           x={margin} y={createY} width={listWidth} height={48}
           code="NOUVEAU DOSSIER"
           title={"CRÉER UN TRIBUT · DISTRICT " + String(district).padStart(2, "0")}
-          detail="" tone="burgundy"
+          detail="" tone="violet"
           onPress={() => onAddCreativeTribute(district)}
         />
       ) : null}
@@ -215,16 +217,16 @@ export default function PanemCreativeWorkshop({
         x={margin} y={footerY} width={(listWidth - 8) / 2} height={48}
         code={pageCount > 1 ? "PAGE" : "ATELIER"}
         title={pageCount > 1 ? "SUIVANTE · " + (safePage + 1) + "/" + pageCount : "RETOUR À L'ATELIER"}
-        detail="" tone="paper"
+        detail="" tone="violet"
         onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onSwitchMode("solo", "creative")}
       />
       <PanemCommandTile
         x={margin + (listWidth - 8) / 2 + 8} y={footerY} width={(listWidth - 8) / 2} height={48}
-        code="ARÈNE" title="PRÉPARER L'ÉDITION" detail="" tone="burgundy"
+        code="ARÈNE" title="PRÉPARER L'ÉDITION" detail="" tone="violet"
         onPress={() => onSwitchMode("solo", "creative-arena")}
       />
       <pixiText text="PANEM OS · REGISTRE CRÉATIF INDÉPENDANT" x={margin + 2} y={safeHeight - 8}
-        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x8db7a4 }} />
+        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xbda2df }} />
     </pixiContainer>
   );
 }
