@@ -35,7 +35,7 @@ export default function PanemCommandCenter({width,height,game,gameMode,onNavigat
   const heroHeight=Math.min(104,Math.max(82,safeHeight*.18));
   const actionY=top+heroHeight+7,actionHeight=38,moduleY=actionY+actionHeight+9,rowGap=5;
   const columns=3,rows=Math.ceil(nav.length/columns),tileHeight=Math.max(24,Math.min(42,(safeHeight-moduleY-34)/rows-rowGap));
-  const tileWidth=(innerWidth-gap)/2;
+  const tileWidth=(innerWidth-gap*2)/3;
   const moduleStart = nav;
   const footerY=moduleY+rows*(tileHeight+rowGap);
   return <pixiContainer>
