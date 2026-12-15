@@ -1,6 +1,6 @@
 # Inventaire exhaustif des fichiers du dépôt
 
-Cet inventaire énumère individuellement les **240 fichiers** suivis par Git au moment de sa dernière mise à jour. Le test `test:structure` compare automatiquement chaque chemin du catalogue à `git ls-files` et échoue si un fichier manque, si un chemin est périmé ou si le nombre annoncé ne correspond plus. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
+Cet inventaire énumère individuellement les **259 fichiers** actuellement suivis par Git dans cette branche. Le test `test:structure` compare chaque chemin à `git ls-files` et échoue si un fichier manque ou si un chemin n’est plus suivi. Chaque chemin figure sur sa propre ligne, y compris les ressources binaires, les migrations SQL, les tests et les fichiers de configuration.
 
 Les descriptions distinguent les implémentations canoniques des façades de compatibilité. Les ressources sous `public/` sont servies par URL : leur chemin de fichier est conservé comme contrat d'exécution.
 
@@ -42,10 +42,10 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/PanemCommandModules.tsx` | Modules et commandes fonctionnels du bureau personnel Panem. |
 | `components/panem/PanemGameMonitor.tsx` | Moniteur de suivi des tributs, événements et état des Jeux. |
 | `components/panem/PanemMentorExpansion.tsx` | Extension matérielle et fonctionnelle dédiée au poste de mentor. |
-| `components/panem/PanemPixiWorkspace.tsx` | Adaptateur Panem vers le bureau PixiJS ; transmet propriétés et actions. |
-| `components/panem/PanemTerminalShell.tsx` | Coque visuelle et structure de la station/ordinateur personnel Panem. |
+| `components/panem/PanemPixiWorkspace.tsx` | Adaptateur de l’interface native PANEM OS vers les scènes PixiJS ; transmet propriétés et actions. |
+| `components/panem/PanemTerminalShell.tsx` | Châssis physique de la Station Panem : CRT, commandes, audio et périphériques. |
 | `components/panem/os/OsContext.tsx` | Contexte partagé de l'environnement PANEM OS et de ses états. |
-| `components/panem/os/OsDesktop.tsx` | Bureau virtuel, surface de travail et organisation des icônes. |
+| `components/panem/os/OsDesktop.tsx` | Surface de travail et environnement natif de PANEM OS. |
 | `components/panem/os/OsEngine.ts` | Moteur de gestion des fenêtres, applications et commandes du système. |
 | `components/panem/os/OsIcon.tsx` | Icône interactive d'application ou de dossier du bureau. |
 | `components/panem/os/OsNotificationList.tsx` | Liste des notifications et messages système du bureau. |
@@ -55,9 +55,26 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/os/OsWindow.tsx` | Fenêtre applicative, déplacement, réduction et fermeture. |
 | `components/panem/os/os.module.css` | Mise en page responsive du bureau, des fenêtres et du canvas PixiJS de PANEM OS. |
 | `components/panem/os/PanemOsDesktop.tsx` | Point d'entrée de PANEM OS intégré à la Station Panem. |
+| `components/panem/os/PanemCommandCenter.tsx` | Centre de commandement principal de PANEM OS et accès direct aux modules natifs. |
+| `components/panem/os/PanemOsVisuals.tsx` | Primitives graphiques partagées : plaques de commande, panneaux, cadre et interactions accessibles. |
+| `components/panem/os/PanemEditionOffice.tsx` | Bureau natif de sélection des éditions Solo, Multijoueur et Créative. |
+| `components/panem/os/PanemDistrictAdministration.tsx` | Écran d’administration des douze districts et création des dossiers de tributs. |
+| `components/panem/os/PanemTributeRegistry.tsx` | Registre paginé des tributs avec ouverture de leurs dossiers existants. |
+| `components/panem/os/PanemMentorDesk.tsx` | Poste natif du mentor : transmissions associées à son district, inventaire et commandes limitées par rôle. |
+| `components/panem/os/PanemArenaControlRoom.tsx` | Régie native du direct : progression, météo, événements publics et commandes réservées aux rôles autorisés. |
+| `components/panem/os/PanemArenaAtlas.tsx` | Atlas natif des biomes, conditions, ressources et dangers des arènes. |
+| `components/panem/os/PanemSponsorOffice.tsx` | Bureau natif des sponsors : fonds du district, catalogue tarifé et historique des livraisons. |
+| `components/panem/os/PanemArchiveOffice.tsx` | Archives nationales des éditions clôturées, vainqueurs, arènes et chronologies. |
+| `components/panem/os/PanemCreativeWorkshop.tsx` | Atelier des personnages et éditions personnalisées, avec réserve et sélection des tributs. |
+| `components/panem/os/PanemDistrictAtlas.tsx` | Atlas documentaire natif des douze districts : territoires, sociétés, histoire, figures et sources. |
+| `components/panem/os/PanemMemorialOffice.tsx` | Mémorial natif : notices des tributs, événements, jours et archives associées. |
+| `components/panem/os/PanemRulesLibrary.tsx` | Bibliothèque réglementaire native des protocoles de préparation, direct, mentorat, sponsors et archives. |
+| `components/panem/os/PanemSystemAdministration.tsx` | Administration native de la station : audio, volume, progression automatique, intervalle et météo. |
+| `components/panem/os/PanemMentorNetwork.tsx` | Réseau natif des mentors : console de salon, rôles, synchronisation et présence réelle via la session active. |
+| `components/panem/os/PanemArenaPreparation.tsx` | Préparation native d’une arène : roster, mentorat, biome, sponsors, audio et compte à rebours. |
 | `components/panem/os/apps/Archives.tsx` | Application du système pour consulter les archives des éditions. |
 | `components/panem/os/apps/Explorer.tsx` | Explorateur des dossiers et ressources virtuelles. |
-| `components/panem/os/apps/Game.tsx` | Application de jeu fenêtrée de PANEM OS, reliée aux commandes réelles du moteur. |
+| `components/panem/os/OsGameWorkspace.tsx` | Pont du moteur métier vers l’espace natif PixiJS de PANEM OS. |
 | `components/panem/os/apps/Media.tsx` | Application de consultation et lecture des médias. |
 | `components/panem/os/apps/Settings.tsx` | Application des réglages et préférences du système. |
 | `components/panem/os/apps/Terminal.tsx` | Terminal de commandes et console de diagnostic du système. |
@@ -70,9 +87,9 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `components/panem/usePanemComputer.ts` | Hook d'alimentation, allumage, extinction et séquences du PC Panem. |
 | `components/persistence/useGamePersistence.ts` | Hook de chargement, normalisation et sauvegarde des états du jeu. |
 | `components/pixi/PixiWorkspaceCanvas.tsx` | Canvas PixiJS React, charge Yoga et installe le renderer et la scène. |
-| `components/pixi/scenes/PixiMobileWorkspaceScene.tsx` | Scène de bureau PixiJS adaptée au format mobile tactile. |
-| `components/pixi/scenes/PixiWorkspaceScene.tsx` | Scène principale PixiJS du bureau et de ses interactions. |
-| `components/pixi/scenes/PixiWorkspaceShared.tsx` | Types, palette, libellés, dimensions et composants graphiques partagés. |
+| `components/pixi/scenes/PixiMobileWorkspaceScene.tsx` | Scènes des modules PANEM OS adaptées à Android portrait et aux interactions tactiles. |
+| `components/pixi/scenes/PixiWorkspaceScene.tsx` | Orchestration PixiJS des modules natifs PANEM OS et de leurs interactions. |
+| `components/pixi/scenes/PixiWorkspaceShared.tsx` | Contrats, palette, navigation et primitives graphiques partagées des modules PANEM OS. |
 | `components/platform/mobile/Game.tsx` | Composition de l'écran du jeu pour mobile et Android. |
 | `components/platform/mobile/mobile.module.css` | Styles propres à l'écran mobile et à l'ergonomie tactile. |
 | `components/platform/pc/Game.tsx` | Composition de l'écran PC et mise à l'échelle uniforme du châssis complet selon la fenêtre. |
@@ -92,6 +109,8 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `docs/design/GAME_UI_REDESIGN_REFERENCES.md` | Références de jeux et interfaces rétro pour la direction artistique. |
 | `docs/design/INTERFACE_DESIGN.md` | Principes, règles et architecture de conception des interfaces. |
 | `docs/design/STATION_PANEM_BLUEPRINT.md` | Plan fonctionnel et visuel de la Station Panem personnelle. |
+| `docs/design/PANEM_OS_NATIVE_REDESIGN.md` | Cahier des charges canonique de la refonte intégrale de PANEM OS et matrice de migration des fonctions existantes. |
+| `docs/design/PANEM_OS_VISUAL_REFERENCE_MATRIX.md` | Traduction des neuf références visuelles utilisateur en règles et familles d'interfaces PANEM OS. |
 | `docs/guides/modifications-manuelles-fr/01_FICHIERS_MODIFIABLES.md` | Guide des fichiers modifiables sans toucher au moteur. |
 | `docs/guides/modifications-manuelles-fr/02_COULEURS_ET_AMBIANCES.md` | Guide de personnalisation des couleurs et ambiances. |
 | `docs/guides/modifications-manuelles-fr/03_TEXTES_VISIBLES.md` | Guide de modification des textes affichés. |
@@ -237,7 +256,7 @@ Les descriptions distinguent les implémentations canoniques des façades de com
 | `tests/multiplayer/finalization.test.mjs` | Vérifie les migrations SQL et les contrats de finalisation et d'archives. |
 | `tests/multiplayer/multiplayer.test.mjs` | Vérifie les rôles, salons, synchronisation, chat, RPC et contrats multijoueur. |
 | `tests/panem/panem-computer-contract.test.mjs` | Vérifie l'alimentation, le démarrage et les transitions de l'ordinateur Panem. |
-| `tests/panem/panem-pc-chassis.test.mjs` | Vérifie la disposition du châssis PANEM PC sur desktop, ses extensions et ses commandes physiques. |
+| `tests/panem/panem-pc-chassis.test.mjs` | Vérifie la structure matérielle desktop de PANEM PC et la présence des commandes physiques. |
 | `tests/pixi/pixi-workspace-contract.test.mjs` | Vérifie le découpage des scènes, le canvas Pixi et les interactions PC/mobile. |
 | `tests/simulation/advanced-simulation.test.mjs` | Tests avancés de la graine, de l'inventaire, des blessures, événements, relations et archives. |
 | `tests/simulation/game-progression-contract.test.mjs` | Vérifie la séparation des horloges Solo et créatives. |
