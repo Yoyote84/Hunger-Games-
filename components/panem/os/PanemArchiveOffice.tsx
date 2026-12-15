@@ -58,15 +58,15 @@ export default function PanemArchiveOffice({
 
     return (
       <pixiContainer>
-        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "archive")} />
         <pixiText
           text="PANEM OS · ARCHIVES NATIONALES"
           x={margin + 2}
           y={16}
-          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xd9ffe9 }}
+          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xffe6aa }}
         />
         <pixiText text="INDEX DES ÉDITIONS CLÔTURÉES · MÉMOIRE DES JEUX" x={margin + 2} y={38}
-          style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x59d9f2 }} />
+          style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xffd878 }} />
         <PanemOsPanel
           x={margin}
           y={56}
@@ -74,7 +74,7 @@ export default function PanemArchiveOffice({
           height={72}
           title={archives.length + " ÉDITION(S) CONSERVÉE(S)"}
           detail={game.memorial.length + " notice(s) commémorative(s) · chronologies préservées"}
-          tone="dark"
+          tone="amber"
         />
         <pixiText text="DOSSIERS ARCHIVÉS" x={margin + 2} y={listTop - 13}
           style={{ fontFamily: "Courier New", fontSize: 8, fontWeight: "bold", fill: 0xffd878 }} />
@@ -83,6 +83,7 @@ export default function PanemArchiveOffice({
           return (
             <PanemFileRow
               key={entry.id}
+              profile="archive"
               x={margin}
               y={listTop + index * (rowHeight + rowGap)}
               width={innerWidth}
@@ -111,7 +112,7 @@ export default function PanemArchiveOffice({
           height={detailHeight}
           title={detailTitle}
           detail={selectedDetail + (selectedSummary ? "\n\nDERNIÈRES ENTRÉES\n" + selectedSummary : "")}
-          tone="paper"
+          tone="amber"
         />
         <PanemCommandTile
           x={margin}
@@ -121,7 +122,7 @@ export default function PanemArchiveOffice({
           code="MÉMOIRE"
           title="OUVRIR LE MÉMORIAL"
           detail=""
-          tone="paper"
+          tone="amber"
           onPress={() => onNavigate("memorial")}
         />
         <PanemCommandTile
@@ -132,11 +133,11 @@ export default function PanemArchiveOffice({
           code="PAGE"
           title={pageCount > 1 ? "SUIVANTE · " + (safePage + 1) + "/" + pageCount : "BUREAU DES ÉDITIONS"}
           detail=""
-          tone="burgundy"
+          tone="amber"
           onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onNavigate("dashboard")}
         />
         <pixiText text="PANEM OS · MÉMOIRE OFFICIELLE DES JEUX" x={margin + 2} y={safeHeight - 8}
-          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0x8db7a4 }} />
+          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0xd7b66f }} />
       </pixiContainer>
     );
   }
@@ -150,15 +151,15 @@ export default function PanemArchiveOffice({
 
   return (
     <pixiContainer>
-      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "archive")} />
       <pixiText
         text="PANEM OS  /  ARCHIVES NATIONALES"
         x={margin + 2}
         y={16}
-        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 1.2 }}
+        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xffe6aa, letterSpacing: 1.2 }}
       />
       <pixiText text="REGISTRE HISTORIQUE · CLASSEMENT CHRONOLOGIQUE · DOSSIERS DE CLÔTURE"
-        x={margin + 2} y={43} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0x59d9f2 }} />
+        x={margin + 2} y={43} style={{ fontFamily: "Courier New", fontSize: 9, fill: 0xffd878 }} />
       <PanemOsPanel
         x={margin}
         y={66}
@@ -166,7 +167,7 @@ export default function PanemArchiveOffice({
         height={86}
         title={archives.length + " ÉDITION(S) CONSERVÉE(S)"}
         detail="Les chronologies et les résultats des éditions terminées sont conservés dans le registre."
-        tone="dark"
+        tone="amber"
       />
       <PanemOsPanel
         x={detailX}
@@ -175,7 +176,7 @@ export default function PanemArchiveOffice({
         height={86}
         title="MÉMOIRE DES TRIBUTS"
         detail={game.memorial.length + " notice(s) commémorative(s) · dossiers non supprimés lors de la clôture"}
-        tone="paper"
+        tone="amber"
       />
       <pixiText text="INDEX DES DOSSIERS" x={margin + 2} y={listTop - 14}
         style={{ fontFamily: "Courier New", fontSize: 9, fontWeight: "bold", fill: 0xffd878 }} />
@@ -184,6 +185,7 @@ export default function PanemArchiveOffice({
         return (
           <PanemFileRow
             key={entry.id}
+            profile="archive"
             x={margin}
             y={listTop + index * (rowHeight + 5)}
             width={listWidth}
@@ -212,7 +214,7 @@ export default function PanemArchiveOffice({
         height={Math.max(180, footerY - listTop - 10)}
         title={detailTitle}
         detail={selectedDetail + (selectedSummary ? "\n\nCHRONOLOGIE RÉCENTE\n" + selectedSummary : "")}
-        tone="paper"
+        tone="amber"
       />
       <PanemCommandTile
         x={detailX + 8}
@@ -222,7 +224,7 @@ export default function PanemArchiveOffice({
         code="DOSSIER"
         title={selected ? "FICHE D'ÉDITION SÉLECTIONNÉE" : "AUCUN DOSSIER"}
         detail=""
-        tone="burgundy"
+        tone="amber"
         onPress={() => { if (selected) setSelectedId(selected.id); }}
       />
       <PanemCommandTile
@@ -233,7 +235,7 @@ export default function PanemArchiveOffice({
         code="MÉMOIRE"
         title="OUVRIR LE MÉMORIAL"
         detail=""
-        tone="paper"
+        tone="amber"
         onPress={() => onNavigate("memorial")}
       />
       <PanemCommandTile
@@ -244,11 +246,11 @@ export default function PanemArchiveOffice({
         code="PAGE"
         title={pageCount > 1 ? "SUIVANTE · " + (safePage + 1) + "/" + pageCount : "BUREAU DES ÉDITIONS"}
         detail=""
-        tone="burgundy"
+        tone="amber"
         onPress={() => pageCount > 1 ? setPage((current) => (current + 1) % pageCount) : onNavigate("dashboard")}
       />
       <pixiText text="PANEM OS · MÉMOIRE OFFICIELLE DES JEUX" x={margin + 2} y={safeHeight - 8}
-        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x8db7a4 }} />
+        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xd7b66f }} />
     </pixiContainer>
   );
 }
