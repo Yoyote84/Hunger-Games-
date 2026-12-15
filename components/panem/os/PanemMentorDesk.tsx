@@ -76,12 +76,12 @@ export default function PanemMentorDesk({
   if (!simulation || simulation.status !== "running") {
     return (
       <pixiContainer>
-        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "mentor")} />
         <pixiText
           text="PANEM OS · POSTE DU MENTOR"
           x={margin + 2}
           y={17}
-          style={{ fontFamily: "Courier New", fontSize: mobile ? 11 : 17, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 0.7 }}
+          style={{ fontFamily: "Courier New", fontSize: mobile ? 11 : 17, fontWeight: "bold", fill: 0xffdce4, letterSpacing: 0.7 }}
         />
         <PanemOsPanel
           x={margin}
@@ -90,7 +90,7 @@ export default function PanemMentorDesk({
           height={mobile ? 88 : 112}
           title="LIAISON EN ATTENTE · AUCUN DIRECT"
           detail="Le poste du mentor s'active lorsqu'une édition est en cours. Les dossiers et inventaires restent masqués hors de leur contexte autorisé."
-          tone="dark"
+          tone="alert"
         />
         <PanemCommandTile
           x={margin}
@@ -111,7 +111,7 @@ export default function PanemMentorDesk({
           code="ARCHIVES"
           title="CONSULTER LES ARCHIVES NATIONALES"
           detail=""
-          tone="paper"
+          tone="cyan"
           onPress={() => onNavigate("foundation")}
         />
       </pixiContainer>
@@ -121,12 +121,12 @@ export default function PanemMentorDesk({
   if (!hasDistrictAuthority) {
     return (
       <pixiContainer>
-        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "mentor")} />
         <pixiText
           text="PANEM OS · POSTE DU MENTOR"
           x={margin + 2}
           y={17}
-          style={{ fontFamily: "Courier New", fontSize: mobile ? 11 : 17, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 0.7 }}
+          style={{ fontFamily: "Courier New", fontSize: mobile ? 11 : 17, fontWeight: "bold", fill: 0xffdce4, letterSpacing: 0.7 }}
         />
         <PanemOsPanel
           x={margin}
@@ -135,7 +135,7 @@ export default function PanemMentorDesk({
           height={mobile ? 112 : 136}
           title="AFFECTATION NON CONFIRMÉE"
           detail="Aucun district n'est actuellement attribué à cette liaison. Les dossiers privés restent masqués tant que le rôle n'est pas confirmé."
-          tone="dark"
+          tone="alert"
         />
         <PanemCommandTile
           x={margin}
@@ -181,12 +181,12 @@ export default function PanemMentorDesk({
 
     return (
       <pixiContainer>
-        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+        <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "mentor")} />
         <pixiText
           text="PANEM OS · POSTE DU MENTOR"
           x={margin + 2}
           y={16}
-          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 0.5 }}
+          style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, innerWidth * 0.035)), fontWeight: "bold", fill: 0xffdce4, letterSpacing: 0.5 }}
         />
         <pixiText
           text={"DISTRICT " + String(district).padStart(2, "0") + " · " + (creative ? "ÉDITION CRÉATIVE" : gameMode.toUpperCase())}
@@ -201,7 +201,7 @@ export default function PanemMentorDesk({
           height={76}
           title={"DIRECT · JOUR " + simulation.day + " · " + phaseLabel}
           detail={simulation.arena.arenaName + " · " + (paused ? "PAUSE" : "TRANSMISSION ACTIVE") + " · " + living + " EN VIE / " + eliminated + " ÉLIMINÉ(S) · MÉTÉO · " + simulation.arena.weather.label}
-          tone="dark"
+          tone="alert"
         />
         <pixiText
           text={"INDEX DES TRIBUTS · " + ownTributes.length + " DOSSIER(S) DE VOTRE DISTRICT"}
@@ -212,6 +212,7 @@ export default function PanemMentorDesk({
         {roster.length ? roster.map((entry, index) => (
           <PanemFileRow
             key={entry.tribute.id}
+            profile="mentor"
             x={margin}
             y={rosterY + index * (rowHeight + rowGap)}
             width={innerWidth}
@@ -241,7 +242,7 @@ export default function PanemMentorDesk({
           detail={visibleEvents.length
             ? visibleEvents.slice(0, 2).map((event) => "J" + event.day + " · " + event.title + " · " + event.text).join("\n")
             : "Aucune transmission associée à vos tributs dans les derniers événements."}
-          tone="paper"
+          tone="cyan"
         />
         <PanemOsPanel
           x={margin}
@@ -252,7 +253,7 @@ export default function PanemMentorDesk({
           detail={selectedItem
             ? selectedItem.label + " · x" + selectedItem.quantity + " · " + selectedItem.category.toUpperCase()
             : "Aucun objet à consulter pour ce tribut."}
-          tone="dark"
+          tone="alert"
         />
         {selectedItem ? (
           <>
@@ -264,7 +265,7 @@ export default function PanemMentorDesk({
               code="SAC"
               title="PRÉCÉDENT"
               detail=""
-              tone="paper"
+              tone="cyan"
               onPress={() => setInventoryIndex((current) => current <= 0 ? inventory.length - 1 : current - 1)}
             />
             <PanemCommandTile
@@ -275,7 +276,7 @@ export default function PanemMentorDesk({
               code="SAC"
               title="SUIVANT"
               detail=""
-              tone="paper"
+              tone="cyan"
               onPress={() => setInventoryIndex((current) => (current + 1) % inventory.length)}
             />
             {canCommandInventory && itemAction ? (
@@ -312,7 +313,7 @@ export default function PanemMentorDesk({
           code="DIRECT"
           title="ÉVÉNEMENT SUIVANT"
           detail=""
-          tone="olive"
+          tone="cyan"
           onPress={() => { if (canControlSimulation) onAdvance(); }}
         />
         <PanemCommandTile
@@ -323,14 +324,14 @@ export default function PanemMentorDesk({
           code="MONITEUR"
           title="OBSERVER"
           detail=""
-          tone="paper"
+          tone="cyan"
           onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
         />
         <pixiText
           text={statusLine}
           x={margin + 2}
           y={safeHeight - 8}
-          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0x8db7a4 }}
+          style={{ fontFamily: "Courier New", fontSize: 6, fill: 0xff9bb0 }}
         />
       </pixiContainer>
     );
@@ -349,12 +350,12 @@ export default function PanemMentorDesk({
 
   return (
     <pixiContainer>
-      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight)} />
+      <pixiGraphics draw={(g) => drawPanemOsFrame(g, safeWidth, safeHeight, "mentor")} />
       <pixiText
         text="PANEM OS  /  POSTE DU MENTOR"
         x={margin + 2}
         y={16}
-        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xd9ffe9, letterSpacing: 1.1 }}
+        style={{ fontFamily: "Courier New", fontSize: 18, fontWeight: "bold", fill: 0xffdce4, letterSpacing: 1.1 }}
       />
       <pixiText
         text={"DISTRICT " + String(district).padStart(2, "0") + " · " + (creative ? "ÉDITION CRÉATIVE" : gameMode.toUpperCase()) + " · LIAISON PRIVÉE"}
@@ -369,7 +370,7 @@ export default function PanemMentorDesk({
         height={78}
         title={"TRANSMISSION · JOUR " + simulation.day + " · " + phaseLabel}
         detail={simulation.arena.arenaName + " · " + (paused ? "PAUSE" : "DIRECT ACTIF") + " · " + living + " TRIBUT(S) EN VIE / " + eliminated + " ÉLIMINÉ(S) · MÉTÉO · " + simulation.arena.weather.label}
-        tone="dark"
+        tone="alert"
       />
       <PanemOsPanel
         x={margin}
@@ -382,6 +383,7 @@ export default function PanemMentorDesk({
       {desktopRoster.map((entry, index) => (
         <PanemFileRow
           key={entry.tribute.id}
+          profile="mentor"
           x={margin}
           y={mainY + index * (rowHeight + 4)}
           width={leftWidth}
@@ -400,7 +402,7 @@ export default function PanemMentorDesk({
         height={27}
         title="JOURNAL DES TRANSMISSIONS"
         detail=""
-        tone="dark"
+        tone="alert"
       />
       <PanemOsPanel
         x={centerX}
@@ -411,7 +413,7 @@ export default function PanemMentorDesk({
         detail={visibleEvents.length
           ? visibleEvents.map((event) => "J" + event.day + " · " + event.title + "\n" + event.text).join("\n\n")
           : "Aucun événement récent ne concerne les tributs de cette affectation."}
-        tone="paper"
+        tone="cyan"
       />
       <PanemOsPanel
         x={rightX}
@@ -430,7 +432,7 @@ export default function PanemMentorDesk({
         detail={selectedItem
           ? "OBJET · " + selectedItem.label + "\nQUANTITÉ · " + selectedItem.quantity + "\nCATÉGORIE · " + selectedItem.category.toUpperCase() + "\nÉQUIPEMENT · " + (itemIsEquipped ? "ÉQUIPÉ" : "NON ÉQUIPÉ")
           : "Aucun objet à consulter pour ce tribut."}
-        tone="dark"
+        tone="alert"
       />
       <PanemCommandTile
         x={rightX}
@@ -440,7 +442,7 @@ export default function PanemMentorDesk({
         code="SAC"
         title="PRÉCÉDENT"
         detail=""
-        tone="paper"
+        tone="cyan"
         onPress={() => { if (inventory.length) setInventoryIndex((current) => current <= 0 ? inventory.length - 1 : current - 1); }}
       />
       <PanemCommandTile
@@ -451,7 +453,7 @@ export default function PanemMentorDesk({
         code="SAC"
         title="SUIVANT"
         detail=""
-        tone="paper"
+        tone="cyan"
         onPress={() => { if (inventory.length) setInventoryIndex((current) => (current + 1) % inventory.length); }}
       />
       {canCommandInventory && selectedItem && itemAction ? (
@@ -475,7 +477,7 @@ export default function PanemMentorDesk({
         title="AUTORISATIONS"
         detail={(canControlSimulation ? "PAUSE ET PROGRESSION AUTORISÉES" : "CONSULTATION SEULE") +
           "\n" + (canCommandInventory ? "GESTION DU SAC AUTORISÉE" : "GESTION DU SAC VERROUILLÉE")}
-        tone="paper"
+        tone="cyan"
       />
       <PanemCommandTile
         x={margin}
@@ -496,7 +498,7 @@ export default function PanemMentorDesk({
         code="DIRECT"
         title="ÉVÉNEMENT SUIVANT"
         detail=""
-        tone="olive"
+        tone="cyan"
         onPress={() => { if (canControlSimulation) onAdvance(); }}
       />
       <PanemCommandTile
@@ -507,14 +509,14 @@ export default function PanemMentorDesk({
         code="MONITEUR"
         title="OUVRIR OBSERVATION"
         detail=""
-        tone="paper"
+        tone="cyan"
         onPress={() => onOpenMentorMonitor(gameMode === "multijoueur" ? "live" : "observation")}
       />
       <pixiText
         text={statusLine}
         x={margin + 2}
         y={safeHeight - 8}
-        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0x8db7a4 }}
+        style={{ fontFamily: "Courier New", fontSize: 7, fill: 0xff9bb0 }}
       />
     </pixiContainer>
   );
