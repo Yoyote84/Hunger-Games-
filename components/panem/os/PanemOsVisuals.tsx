@@ -157,3 +157,74 @@ export function PanemTerrainPreview({
     </pixiContainer>
   );
 }
+
+
+/** Ligne de fichier rétro, pour les registres et les archives de PANEM OS. */
+export function PanemFileRow({
+  x, y, width, height, code, name, metadata, selected = false, onPress
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  code: string;
+  name: string;
+  metadata: string;
+  selected?: boolean;
+  onPress: () => void;
+}) {
+  const ref = useRef<Container>(null);
+  const callbackRef = useRef(onPress);
+  callbackRef.current = onPress;
+  const border = selected ? 0x59d9f2 : 0x245d49;
+  const ink = selected ? 0xf0fff7 : 0xd9ffe9;
+
+  const draw = useCallback((g: Graphics) => {
+    g.clear();
+    g.rect(0, 0, width, height).fill({ color: selected ? 0x10272a : 0x061018 });
+    g.rect(0.5, 0.5, width - 1, height - 1).stroke({ color: border, alpha: selected ? 0.95 : 0.68, width: 0.85 });
+    if (selected) g.rect(1, 1, 3, height - 2).fill({ color: 0xff6d83 });
+    g.rect(11, Math.max(8, height * 0.5 - 8), 13, 16).stroke({ color: selected ? 0x59d9f2 : 0x62f5a5, width: 0.9 });
+    g.rect(13, Math.max(7, height * 0.5 - 10), 6, 3).fill({ color: 0xe9b64d });
+    g.rect(30, 7, 1, height - 14).fill({ color: border, alpha: 0.36 });
+    g.rect(width - 8, 6, 2, 2).fill({ color: selected ? 0xff6d83 : 0x62f5a5 });
+  }, [border, height, selected, width]);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    node.eventMode = "static";
+    node.cursor = "pointer";
+    node.hitArea = new Rectangle(0, 0, width, height);
+    node.accessible = true;
+    node.accessibleType = "button";
+    node.accessibleTitle = name + " · " + metadata;
+    const handleTap = () => callbackRef.current();
+    node.on("pointertap", handleTap);
+    return () => { node.off("pointertap", handleTap); };
+  }, [height, metadata, name, width]);
+
+  return (
+    <pixiContainer ref={ref} x={x} y={y} eventMode="static">
+      <pixiGraphics draw={draw} />
+      <pixiText
+        text={code}
+        x={38}
+        y={Math.max(4, height * 0.15)}
+        style={{ fontFamily: "Courier New", fontSize: Math.max(7, Math.min(9, width * 0.018)), fill: selected ? 0x59d9f2 : 0xe9b64d }}
+      />
+      <pixiText
+        text={name.toUpperCase()}
+        x={38}
+        y={Math.max(14, height * 0.36)}
+        style={{ fontFamily: "Courier New", fontSize: Math.max(9, Math.min(12, width * 0.025)), fontWeight: "bold", fill: ink }}
+      />
+      <pixiText
+        text={metadata.toUpperCase()}
+        x={38}
+        y={Math.max(27, height * 0.68)}
+        style={{ fontFamily: "Courier New", fontSize: Math.max(7, Math.min(9, width * 0.019)), fill: 0x8db7a4 }}
+      />
+    </pixiContainer>
+  );
+}

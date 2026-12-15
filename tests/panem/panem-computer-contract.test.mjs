@@ -481,3 +481,12 @@ test("l'atlas des arènes affiche un relief filaire et conserve une sélection d
   assert.ok(arenaAtlas.includes("seed={selectedBiomeIndex}"));
   assert.match(arenaAtlas, /const absoluteIndex = index/);
 });
+
+
+test("le registre des tributs utilise un index de dossiers de type explorateur rétro", () => {
+  assert.ok(osVisuals.includes("export function PanemFileRow"));
+  assert.ok(tributeRegistry.includes("<PanemFileRow"));
+  assert.ok(tributeRegistry.includes("INDEX DES DOSSIERS"));
+  assert.ok(tributeRegistry.includes("FICHE DU TRIBUT"));
+  assert.match(tributeRegistry, /onEditTribute\(tribute\)/);
+});
