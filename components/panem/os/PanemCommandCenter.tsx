@@ -34,7 +34,7 @@ export default function PanemCommandCenter({width,height,game,gameMode,onNavigat
   const margin=12,gap=6,innerWidth=safeWidth-margin*2,top=58;
   const heroHeight=Math.min(104,Math.max(82,safeHeight*.18));
   const actionY=top+heroHeight+7,actionHeight=38,moduleY=actionY+actionHeight+9,rowGap=5;
-  const rows=Math.ceil(nav.length/2),tileHeight=Math.max(31,Math.min(46,(safeHeight-moduleY-34)/rows-rowGap));
+  const columns=3,rows=Math.ceil(nav.length/columns),tileHeight=Math.max(24,Math.min(42,(safeHeight-moduleY-34)/rows-rowGap));
   const tileWidth=(innerWidth-gap)/2;
   const moduleStart = nav;
   const footerY=moduleY+rows*(tileHeight+rowGap);
@@ -45,7 +45,7 @@ export default function PanemCommandCenter({width,height,game,gameMode,onNavigat
    <PanemOsPanel x={margin} y={top} width={innerWidth} height={heroHeight} title={activeSimulation?"LIVE BROADCAST":"SYSTEM INFORMATION"} detail={editionStatus+"\nTRIBUTES "+tributeCount+" · ARCHIVES "+archiveCount} tone="dark"/>
    <PanemCommandTile x={margin} y={actionY} width={innerWidth} height={actionHeight} code="RUN" title={primaryLabel} detail="" tone="burgundy" onPress={primaryAction}/>
    {moduleStart.map((item,index)=>{
-    const column=index%2,row=Math.floor(index/2);
+    const column=index%3,row=Math.floor(index/3);
     return <PanemCommandTile key={item.code} x={margin+column*(tileWidth+gap)} y={moduleY+row*(tileHeight+rowGap)} width={tileWidth} height={tileHeight} code={item.code} title={item.title} detail={item.detail} tone={item.tone} onPress={()=>onNavigate(item.tab)}/>;
    })}
    {footerY<safeHeight-8?<pixiText text={"SYSTEM "+gameMode.toUpperCase()+" · LOCAL STORAGE · "+(activeSimulation?"ONLINE":"STANDBY")} x={margin+2} y={footerY+2} style={{fontFamily:"Courier New",fontSize:7,fill:0x8db7a4}}/>:null}

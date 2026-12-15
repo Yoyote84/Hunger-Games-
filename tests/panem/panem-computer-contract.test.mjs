@@ -463,3 +463,10 @@ test("la direction artistique PANEM OS reprend les références de terminaux CRT
   assert.ok(pixiSharedControls.includes("oliveDeep: 0x02060b"));
   assert.ok(osWallpaper.includes("Sol filaire en perspective"));
 });
+
+
+test("le centre de commande mobile répartit les modules sur trois colonnes pour éviter le débordement vertical", () => {
+  assert.match(commandCenter, /const columns=3,rows=Math\.ceil\(nav\.length\/columns\)/);
+  assert.match(commandCenter, /column=index%3,row=Math\.floor\(index\/3\)/);
+  assert.match(commandCenter, /Math\.max\(24,Math\.min\(42/);
+});
