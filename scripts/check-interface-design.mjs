@@ -80,16 +80,20 @@ includes(manifest, [
 ], "Manifeste PANEM OS");
 includes(commandCenter, [
   "CENTRE DE COMMANDEMENT",
-  "REGISTRE DES TRIBUTS",
-  "ADMINISTRATION DES DISTRICTS",
-  "POSTE DU MENTOR",
-  "RÉGIE DES ARÈNES",
-  "ATLAS DES ARÈNES",
-  "RÉSEAU DES MENTORS",
-  "ARCHIVES NATIONALES",
-  "ATELIER DE CRÉATION",
-  "BUREAU DES SPONSORS"
-], "Centre de commandement et accès aux modules natifs");
+  'title: "TRIBUTS"',
+  'title: "DISTRICTS"',
+  'title: "MENTOR"',
+  'title: "RÉGIE"',
+  'title: "ARÈNES"',
+  'title: "RÉSEAU"',
+  'title: "ARCHIVES"',
+  'title: "CRÉATION"',
+  'title: "SPONSORS"',
+  'title: "RÈGLEMENT"',
+  'title: "ATLAS"',
+  "MODULES.map",
+  "PRÉPARER UNE ÉDITION"
+], "Centre de commandement épuré et accès aux modules natifs");
 includes(editionOffice, [
   "ÉDITION SOLO",
   "RÉSEAU MULTIJOUEUR",
