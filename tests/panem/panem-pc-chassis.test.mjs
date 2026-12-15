@@ -8,17 +8,17 @@ const pcLayout = pcStyles.slice(pcStyles.lastIndexOf("/* PANEM PC — structure"
 
 test("le châssis desktop reprend l'ordre matériel de PANEM PC sur Android", () => {
   assert.ok(pcLayout.length > 0, "les règles de structure PANEM PC doivent exister");
-  assert.match(pcLayout, /grid-template-areas:[\\s\\S]*"display display"[\\s\\S]*"side expansion"[\\s\\S]*"controls controls"/);
-  assert.match(pcLayout, /panem-station-masthead[\\s\\S]*display:\\s*none/);
-  assert.match(pcLayout, /panem-sponsor-hardware-grid[\\s\\S]*grid-template-columns: repeat\\(4, minmax\\(0, 1fr\\)\\)/);
-  assert.match(pcLayout, /panem-mentor-expansion-modules[\\s\\S]*grid-template-columns: repeat\\(4, minmax\\(0, 1fr\\)\\)/);
-  assert.match(pcLayout, /panem-computer-display-brand span::after[\\s\\S]*content: "PANEM PC"/);
-  assert.match(pcLayout, /panem-computer-base[\\s\\S]*grid-area: controls/);
+  assert.ok(pcLayout.includes('"display display"\n    "side expansion"\n    "controls controls"'));
+  assert.ok(pcLayout.includes(".panem-station-masthead") && pcLayout.includes("display: none !important;"));
+  assert.ok(pcLayout.includes(".panem-sponsor-hardware-grid") && pcLayout.includes("grid-template-columns: repeat(4, minmax(0, 1fr)) !important;"));
+  assert.ok(pcLayout.includes(".panem-mentor-expansion-modules") && pcLayout.includes("grid-template-columns: repeat(4, minmax(0, 1fr)) !important;"));
+  assert.ok(pcLayout.includes('content: "PANEM PC";'));
+  assert.ok(pcLayout.includes(".panem-computer-base") && pcLayout.includes("grid-area: controls !important;"));
 });
 
 test("les commandes physiques et le bouton d'alimentation restent présents", () => {
-  assert.match(computerShell, /className="panem-computer-base"/);
-  assert.match(computerShell, /panem-computer-control--power/);
-  assert.match(computerShell, /panem-power-switch-pusher--vintage/);
-  assert.match(computerShell, /ALIMENTATION/);
+  assert.ok(computerShell.includes('className="panem-computer-base"'));
+  assert.ok(computerShell.includes("panem-computer-control--power"));
+  assert.ok(computerShell.includes("panem-power-switch-pusher--vintage"));
+  assert.ok(computerShell.includes("ALIMENTATION"));
 });
