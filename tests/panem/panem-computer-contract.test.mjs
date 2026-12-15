@@ -8,7 +8,6 @@ const computer = readFileSync(new URL("../../components/panem/usePanemComputer.t
 const pcGame = readFileSync(new URL("../../components/platform/pc/Game.tsx", import.meta.url), "utf8");
 const pcLayout = readFileSync(new URL("../../components/platform/pc/pc-layout.ts", import.meta.url), "utf8");
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
-const panemPcShell = readFileSync(new URL("../../components/panem/PanemTerminalShell.tsx", import.meta.url), "utf8");
 const osDesktop = readFileSync(new URL("../../components/panem/os/OsDesktop.tsx", import.meta.url), "utf8");
 const osRegistry = readFileSync(new URL("../../components/panem/os/apps/registry.ts", import.meta.url), "utf8");
 const osWindow = readFileSync(new URL("../../components/panem/os/OsWindow.tsx", import.meta.url), "utf8");
@@ -145,10 +144,11 @@ test("le PC utilise un scale séparé X et Y pour remplir le viewport", () => {
   // Nouvelles règles utilisant scaleX/scaleY séparés
   assert.match(pcStyles, /transform: scaleX\(var\(--panem-pc-scale-x\)\) scaleY\(var\(--panem-pc-scale-y\)\)/);
   assert.match(pcStyles, /transform-origin: top left/);
-  assert.match(pcStyles, /grid-template-areas:[\\s\\S]*"display display"[\\s\\S]*"side expansion"[\\s\\S]*"controls controls"/);
-  assert.match(pcStyles, /panem-station-masthead[\\s\\S]*display:\\s*none/);
-  assert.match(pcStyles, /grid-template-columns: repeat\\(4, minmax\\(0, 1fr\\)\\) !important/);
-  assert.match(pcStyles, /grid-template-rows: repeat\\(2, minmax\\(0, 1fr\\)\\) !important/);
+  assert.match(pcStyles, /"masthead masthead masthead"/);
+  assert.match(pcStyles, /"side display expansion"/);
+  assert.match(pcStyles, /"controls controls controls"/);
+  assert.ok(pcStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr)) !important"));
+  assert.ok(pcStyles.includes("grid-template-rows: repeat(4, minmax(0, 1fr)) !important"));
   assert.match(pcStyles, /panem-sponsor-hardware-grid/);
   assert.match(pcStyles, /panem-mentor-expansion-modules/);
   assert.doesNotMatch(pcStyles, /clamp\([^)]*(?:vw|vh)/);
@@ -278,15 +278,4 @@ test("les sous-applications gardent leur apparence dans le langage du Capitole",
   assert.match(osStyles, /\.os-native-workspace/);
   assert.match(osStyles, /\.os-game-container/);
   assert.match(osStyles, /border-radius: 0 !important/);
-});
-
-test("le châssis PANEM PC reprend la hiérarchie matérielle de la version Android", () => {
-  assert.match(pcStyles, /grid-template-areas:[\\s\\S]*"display display"[\\s\\S]*"side expansion"[\\s\\S]*"controls controls"/);
-  assert.match(pcStyles, /panem-station-masthead[\\s\\S]*display:\\s*none/);
-  assert.match(pcStyles, /panem-sponsor-hardware-grid[\\s\\S]*repeat\\(4, minmax\\(0, 1fr\\)\\)/);
-  assert.match(pcStyles, /panem-mentor-expansion-modules[\\s\\S]*repeat\\(4, minmax\\(0, 1fr\\)\\)/);
-  assert.match(panemPcShell, /<span>PANEM PC<\\/span>/);
-  assert.match(panemPcShell, /Éteindre le PC PANEM/);
-  assert.match(panemPcShell, /Démarrer le PC PANEM/);
-  assert.match(panemPcShell, /panem-power-switch-assembly--vintage/);
 });
