@@ -22,7 +22,7 @@ import {
 
 export function MobileWorkspaceScene({
   width, height, activeTab, game, gameMode, selectedDistrict, mentorDistrict, notice,
-  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onOpenProgram, onSwitchMode,
+  paused, canControlSimulation, canControlMentorInventory, onMentorInventoryAction, onNavigate, onBack, onOpenProgram, onSwitchMode,
   onOpenArena, onSelectDistrict, onCreateTribute, onAddCreativeTribute,
   onEditTribute, onAdvance, onTogglePause, onResetCreative,
   onToggleAutomatic, onCycleEventInterval, onToggleWeather
@@ -204,11 +204,24 @@ export function MobileWorkspaceScene({
     <pixiContainer>
       <Background width={screenWidth} height={screenHeight} />
       <pixiText
-        text="PANEM OS · STATION CENTRALE"
+        text={screenWidth < 430 ? "PANEM OS" : "PANEM OS · STATION CENTRALE"}
         x={10}
         y={10}
         style={{ fontFamily: "Courier New", fontSize: 12, fontWeight: "bold", fill: palette.paperLight, letterSpacing: 0.7 }}
       />
+      {activeTab !== "home" ? (
+        <CanvasButton
+          x={screenWidth - 92}
+          y={5}
+          width={84}
+          height={32}
+          label="← RETOUR"
+          accessibilityLabel="Retour à l'écran précédent"
+          compact
+          variant="burgundy"
+          onPress={onBack}
+        />
+      ) : null}
       <pixiText
         text={"MODULE NATIF · " + labels[activeTab].toUpperCase()}
         x={10}
