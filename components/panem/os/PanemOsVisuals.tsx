@@ -257,7 +257,7 @@ export function PanemFileRow({
     g.rect(13, Math.max(7, height * 0.5 - 10), 6, 3).fill({ color: rowTheme.marker });
     g.rect(30, 7, 1, height - 14).fill({ color: border, alpha: 0.36 });
     g.rect(width - 8, 6, 2, 2).fill({ color: selected ? 0xff6d83 : 0x62f5a5 });
-  }, [border, height, selected, width]);
+  }, [border, height, profile, selected, width]);
 
   useEffect(() => {
     const node = ref.current;
