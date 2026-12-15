@@ -202,9 +202,7 @@ export function MobileWorkspaceScene({
   return (
     <pixiContainer>
       <Background width={screenWidth} height={screenHeight} />
-      {activeTab !== "home" ? (
-        <>
-      <pixiText
+            <pixiText
         text={screenWidth < 430 ? "PANEM OS" : "PANEM OS · STATION CENTRALE"}
         x={10}
         y={10}
@@ -255,8 +253,6 @@ export function MobileWorkspaceScene({
         y={copyY}
         style={{ fontFamily: "Georgia", fontSize: descriptionFontSize, fill: 0xd4c7ad }}
       />
-        </>
-      ) : null}
 
       {activeTab === "home" && (
         <PanemCommandCenter
