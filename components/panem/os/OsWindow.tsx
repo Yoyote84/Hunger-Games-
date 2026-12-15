@@ -106,6 +106,7 @@ export function OsWindowComponent({
     top: win.y,
     width: win.width,
     height: win.height,
+    zIndex: win.zIndex,
     maxWidth: "calc(100% - 16px)",
     maxHeight: "calc(100% - 46px)",
     minWidth: 0,
