@@ -1,6 +1,6 @@
-# L’Expiation
+# PANEM OS
 
-Site web francophone de simulation multijoueur : **L’Expiation**, une édition de Panem où les joueurs créent leurs propres tributs.
+Système francophone dédié aux Hunger Games : **PANEM OS** est l’environnement complet où les éditions sont préparées, administrées, jouées, suivies et archivées.
 
 ![Image de fond officielle de l'introduction](public/media/Images%20fond.jpg)
 
@@ -42,18 +42,14 @@ Prerequis : Node.js 20.9 ou superieur.
 
 GitHub affiche les fichiers et ce README, mais n'exécute pas l'application Next.js. Pour jouer, Cloudflare Pages publie automatiquement une copie compilée de ce même dépôt depuis la branche `main` :
 
- https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
+https://hunger-games-multiplayer.pages.dev
 
-Ce lien est l'adresse de prévisualisation à utiliser pour vérifier les modifications en cours sur la branche PANEM PC. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
+Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
-## Prévisualisation en direct des modifications
-
-Le lien ci-dessus est celui à utiliser pour vérifier les changements de PANEM PC. Il suit les derniers commits de cette branche et se met à jour après chaque déploiement réussi.
-
-Pour les autres branches, Cloudflare publie automatiquement l'adresse de prévisualisation dans le commentaire de leur pull request GitHub.
+**Prévisualisation des changements PANEM OS + PANEM PC :** https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
 
 ## État réel
-Consulter `docs/project/PROJECT_STATUS.md`, `docs/project/ROADMAP.md` et `docs/project/CHANGELOG.md`. La version applicative de travail est 0.8.0 ; le nom du jeu affiché est **L’Expiation**. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
+Consulter `docs/project/PROJECT_STATUS.md`, `docs/project/ROADMAP.md` et `docs/project/CHANGELOG.md`. La version applicative de travail est 0.8.0 ; l’identité de l’expérience est **PANEM OS — Station Panem**. Le jeu ne doit pas être présenté comme une application distincte à l’intérieur du système. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
 
 ## Guide de modification manuelle
 
@@ -67,23 +63,22 @@ L'arborescence détaillée et l'inventaire des fonctions de chaque fichier sont 
 
 ## Architecture de l'interface
 
-**Panem PC est l'ordinateur personnel du propriétaire** : bureau local, boîtier beige-gris, écran CRT 4:3, commandes et extensions physiques. Il n'appartient pas au Capitole.
+**PANEM OS est l'interface même des Hunger Games.** Il n'y a pas de programme « Hunger Games » ou « L'Expiation » à lancer depuis un bureau générique. La Station Panem démarre directement dans son centre de commandement ; tributs, districts, mentors, arènes, sponsors, direct, réseau multijoueur, archives et bibliothèque sont des modules natifs du système.
 
-**L'Expiation est l'application de jeu installée sur Panem.** Ses écrans adoptent une direction artistique Capitol rétro 1970–1989 — dossiers, papier, tampons, bois, laiton, vert olive, ivoire et bordeaux — sans esthétique futuriste, cyberpunk, néon ou hologramme.
+La direction artistique reprend les références fournies : terminaux CRT noirs au phosphore vert, panneaux classifiés ambre, accents cyan/turquoise et corail, typographie monospacée, fenêtres rétro superposées, explorateur de fichiers pixelisé, grilles tactiques, radars, graphiques et cartes filaires 3D. Le papier, le laiton et les codes administratifs du Capitole restent des matières secondaires, jamais le thème olive/beige dominant de l'ancienne interface.
 
-L'interface des rubriques est dessinée par PixiJS 8 avec React 19 et @pixi/layout. React DOM reste utilisé pour les formulaires accessibles, le recadrage des portraits, la salle multijoueur et certaines séquences interactives. Le PC conserve une composition 4:3 ; Android dispose d'une composition portrait tactile distincte. Le moteur de simulation, les sauvegardes, les médias et les commandes matérielles de Panem restent séparés de cette couche graphique.
+PixiJS 8 avec React 19 et @pixi/layout assure le rendu des scènes et des modules. React DOM reste disponible pour les formulaires accessibles, les dossiers complexes, le recadrage des portraits, la messagerie et les interactions qui le nécessitent. PC et Android partagent la même identité et les mêmes fonctions, avec des compositions adaptées à la taille et à l'ergonomie de chaque écran.
 
-La charte complète est définie dans [docs/design/INTERFACE_DESIGN.md](./docs/design/INTERFACE_DESIGN.md) et [docs/design/DESIGN-GUIDELINES-PANEM-PC.md](./docs/design/DESIGN-GUIDELINES-PANEM-PC.md). Les jeux rétro et projets ouverts étudiés sont listés dans [docs/design/GAME_UI_REDESIGN_REFERENCES.md](./docs/design/GAME_UI_REDESIGN_REFERENCES.md).
-
+La spécification active et la matrice de migration sont dans [docs/design/PANEM_OS_NATIVE_REDESIGN.md](./docs/design/PANEM_OS_NATIVE_REDESIGN.md). Les anciennes chartes Panem PC / L'Expiation sont conservées comme archives historiques et ne définissent plus l'architecture cible.
 
 ## Étape 3 — Moteur narratif
 
-La console **Simulation** permet de lancer une partie avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (15 secondes par défaut, réglables de 8 à 60), avec commandes de pause, reprise et passage manuel immédiat. Le fichier `public/audio/canon/The_Hunger_Games_Canon.mp3` est présent dans le dépôt ; le lecteur le relance à chaque élimination après activation dans la console. La bibliothèque contient désormais 69 définitions d'événements préécrits. Le moteur tire les événements selon leur phase, leur poids, les aptitudes effectives, les relations, la météo, le biome, les besoins et les blessures. La graine et le curseur du générateur sont sauvegardés : reprendre une édition ne relance pas une nouvelle séquence aléatoire. Les objets trouvés et reçus sont conservés dans l'inventaire personnel du tribut avec quantité, provenance et poids ; une surcharge pénalise ses aptitudes et sa fatigue, mais ne supprime jamais les objets. Les besoins et blessures évoluent à chaque événement et la récupération peut se produire au repos. Les colis sponsors sont reçus, journalisés et ne sont pas utilisés automatiquement. Les éditions locales terminées sont archivées sous forme d'instantanés complets ; les salons multijoueurs disposent en plus de leurs archives serveur. Les événements personnalisés sont validés, importables et exportables dans le format JSON du moteur.
+La **Régie de PANEM OS** permet de lancer une édition avec 2 à 48 tributs sélectionnés et nommés, chacun affecté à l'un des 12 districts fixes. Plusieurs tributs peuvent partager un district. Les autres fiches restent en réserve. Les événements défilent automatiquement (15 secondes par défaut, réglables de 8 à 60), avec commandes de pause, reprise et passage manuel immédiat. Le fichier `public/audio/canon/The_Hunger_Games_Canon.mp3` est présent dans le dépôt ; le lecteur le relance à chaque élimination après activation dans la console. La bibliothèque contient désormais 69 définitions d'événements préécrits. Le moteur tire les événements selon leur phase, leur poids, les aptitudes effectives, les relations, la météo, le biome, les besoins et les blessures. La graine et le curseur du générateur sont sauvegardés : reprendre une édition ne relance pas une nouvelle séquence aléatoire. Les objets trouvés et reçus sont conservés dans l'inventaire personnel du tribut avec quantité, provenance et poids ; une surcharge pénalise ses aptitudes et sa fatigue, mais ne supprime jamais les objets. Les besoins et blessures évoluent à chaque événement et la récupération peut se produire au repos. Les colis sponsors sont reçus, journalisés et ne sont pas utilisés automatiquement. Les éditions locales terminées sont archivées sous forme d'instantanés complets ; les salons multijoueurs disposent en plus de leurs archives serveur. Les événements personnalisés sont validés, importables et exportables dans le format JSON du moteur.
 
 Pour lancer une partie :
-1. Dans **Configuration**, choisir le nombre de tributs (2 à 48). Les 12 districts de Panem restent fixes.
-2. Dans **Mes tributs**, choisir les personnages qui participent, compléter leurs noms et affecter chacun à l'un des 12 districts.
-3. Ouvrir **Simulation** et lancer les Jeux.
+1. Dans le **Bureau des éditions**, choisir Solo, Multijoueur ou Atelier de création.
+2. Dans l'**Administration des districts** et le **Registre des tributs**, composer le roster et affecter chaque personnage à l'un des 12 districts fixes.
+3. Dans la **Régie des arènes**, préparer l'édition, le mentorat et les sponsors, puis lancer le compte à rebours.
 4. La narration avance automatiquement ; utilise **Mettre en pause**, **Reprendre la narration** ou **Passer l'événement maintenant** selon le rythme souhaité.
 
 La synchronisation entre plusieurs appareils n'est pas encore disponible ; elle sera construite à l'étape 5.
@@ -106,5 +101,5 @@ Cette archive de partie ne constitue pas une sauvegarde de secours de toute la b
 
 ## Hébergement Cloudflare Pages
 
-Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub. La prévisualisation PANEM PC indiquée plus haut suit la branche de travail ; le site de production reste séparé et suit exclusivement `main`. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `docs/operations/DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
+Le projet Cloudflare Pages `hunger-games-multiplayer` est relié à GitHub et suit la branche `main`. Le site public est accessible à https://hunger-games-multiplayer.pages.dev. La version Next.js exportée dans `out/` est servie comme site statique. Les requêtes et la bande passante des assets statiques sont gratuites et illimitées ; les builds sont limités à 500 par mois sur le forfait Free. Le multijoueur continue d'utiliser Supabase dans le navigateur, avec les quotas propres à Supabase. Voir `docs/operations/DEPLOY_CLOUDFLARE.md` pour la configuration et les limites exactes.
 
