@@ -46,7 +46,7 @@ https://hunger-games-multiplayer.pages.dev
 
 Ce lien est l'adresse du site en fonctionnement, pas un autre dépôt. Les modifications du jeu doivent toujours être faites et conservées dans ce dépôt GitHub.
 
-**Prévisualisation des changements PANEM OS + PANEM PC :** https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
+**Prévisualisation de la dernière version PANEM OS intégrée au châssis PANEM PC :** https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
 
 ## État réel
 Consulter `docs/project/PROJECT_STATUS.md`, `docs/project/ROADMAP.md` et `docs/project/CHANGELOG.md`. La version applicative de travail est 0.8.0 ; l’identité de l’expérience est **PANEM OS — Station Panem**. Le jeu ne doit pas être présenté comme une application distincte à l’intérieur du système. Les modes solo et multijoueur sont séparés. Les salons utilisent Supabase Auth anonyme, Realtime et une sauvegarde serveur de leur état. Les simulations multijoueurs terminées sont archivées côté serveur ; les éditions locales terminées sont également conservées avec leur chronique complète. Les six étapes restent en attente de validation finale tant que les parcours navigateur et l'essai réel à deux appareils ne sont pas validés.
