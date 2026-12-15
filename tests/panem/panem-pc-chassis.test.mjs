@@ -4,7 +4,7 @@ import test from "node:test";
 
 const pcStyles = readFileSync(new URL("../../components/platform/pc/pc.module.css", import.meta.url), "utf8");
 const computerShell = readFileSync(new URL("../../components/panem/PanemTerminalShell.tsx", import.meta.url), "utf8");
-const pcLayout = pcStyles.slice(pcStyles.lastIndexOf("/* PANEM PC — structure"));
+const pcLayout = pcStyles.slice(pcStyles.indexOf("/* PANEM PC — structure du châssis alignée"));
 
 test("le châssis desktop reprend l'ordre matériel de PANEM PC sur Android", () => {
   assert.ok(pcLayout.length > 0, "les règles de structure PANEM PC doivent exister");
