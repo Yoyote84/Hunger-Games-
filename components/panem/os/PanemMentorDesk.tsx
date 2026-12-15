@@ -255,35 +255,39 @@ export default function PanemMentorDesk({
             : "Aucun objet à consulter pour ce tribut."}
           tone="alert"
         />
-        {inventory.length > 1 ? (
+        {selectedItem ? (
           <>
-            <PanemCommandTile
-              x={margin}
-              y={itemControlsY}
-              width={itemButtonWidth}
-              height={30}
-              code="SAC"
-              title="PRÉCÉDENT"
-              detail=""
-              tone="cyan"
-              onPress={() => setInventoryIndex((current) => current <= 0 ? inventory.length - 1 : current - 1)}
-            />
-            <PanemCommandTile
-              x={margin + itemButtonWidth + 4}
-              y={itemControlsY}
-              width={itemButtonWidth}
-              height={30}
-              code="SAC"
-              title="SUIVANT"
-              detail=""
-              tone="cyan"
-              onPress={() => setInventoryIndex((current) => (current + 1) % inventory.length)}
-            />
+            {inventory.length > 1 ? (
+              <>
+                <PanemCommandTile
+                  x={margin}
+                  y={itemControlsY}
+                  width={itemButtonWidth}
+                  height={30}
+                  code="SAC"
+                  title="PRÉCÉDENT"
+                  detail=""
+                  tone="cyan"
+                  onPress={() => setInventoryIndex((current) => current <= 0 ? inventory.length - 1 : current - 1)}
+                />
+                <PanemCommandTile
+                  x={margin + itemButtonWidth + 4}
+                  y={itemControlsY}
+                  width={itemButtonWidth}
+                  height={30}
+                  code="SAC"
+                  title="SUIVANT"
+                  detail=""
+                  tone="cyan"
+                  onPress={() => setInventoryIndex((current) => (current + 1) % inventory.length)}
+                />
+              </>
+            ) : null}
             {canCommandInventory && itemAction ? (
               <PanemCommandTile
-                x={margin + (itemButtonWidth + 4) * 2}
+                x={inventory.length > 1 ? margin + (itemButtonWidth + 4) * 2 : margin}
                 y={itemControlsY}
-                width={itemButtonWidth}
+                width={inventory.length > 1 ? itemButtonWidth : innerWidth}
                 height={30}
                 code="ACTION"
                 title={inventoryActionLabel}
