@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePanemOsContext } from "../OsContext";
-import { OS_PALETTES, type OsTheme } from "../types";
+import type { OsColorPalette, OsTheme } from "../types";
 
 interface TerminalProps {
   bridge?: any;
@@ -16,10 +16,18 @@ interface TerminalProps {
  */
 export function Terminal({ bridge, window, onClose }: TerminalProps) {
   const { state, actions } = usePanemOsContext();
-  const palette = OS_PALETTES[state.theme];
+  const palette = /*@__PURE__*/ (() => {
+    const themes: Record<string, OsColorPalette> = {
+      "phosphor-green": { bg: 0x020204, panel: 0x070b08, panelRaised: 0x0c1410, green: 0x4dff88, greenDim: 0x1d5c3a, amber: 0xffb000, orange: 0xff4d2e, cyan: 0x00e5ff, turquoise: 0x00ffcc, text: 0xcfeee0, border: 0x4dff88, scanline: 0x4dff88 },
+      amber: { bg: 0x0a0502, panel: 0x140a04, panelRaised: 0x1c0e06, green: 0xffb000, greenDim: 0x5c3a1d, amber: 0xffb000, orange: 0xff6b2e, cyan: 0xffd000, turquoise: 0xffcc00, text: 0xffefd0, border: 0xffb000, scanline: 0xffb000 },
+      cyan: { bg: 0x02040a, panel: 0x040a14, panelRaised: 0x060e1c, green: 0x00e5ff, greenDim: 0x1d5c7a, amber: 0x00ffcc, orange: 0x2e6bff, cyan: 0x00e5ff, turquoise: 0x00ffcc, text: 0xd0eeff, border: 0x00e5ff, scanline: 0x00e5ff },
+      orange: { bg: 0x0a0502, panel: 0x140a04, panelRaised: 0x1c0e06, green: 0xff4d2e, greenDim: 0x5c1d1d, amber: 0xffb000, orange: 0xff4d2e, cyan: 0xff8040, turquoise: 0xffaa66, text: 0xffd0c0, border: 0xff4d2e, scanline: 0xff4d2e }
+    };
+    return themes[state.theme] ?? themes["phosphor-green"];
+  })();
 
   const [lines, setLines] = useState<Array<{ text: string; type: "prompt" | "output" | "error" | "system" }>>([
-    { text: "CAPITOLE DE PANEM — TERMINAL ADMINISTRATIF", type: "system" },
+    { text: "PANEM OS v1.0 — Terminal expérimental (1984)", type: "system" },
     { text: "Tapez 'help' pour la liste des commandes.", type: "system" },
     { text: "PANEM OS > ", type: "prompt" }
   ]);
@@ -37,10 +45,6 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
   const t3 = palette.text & 255;
   const textColor = `rgb(${t},${t2},${t3})`;
   const greenColor = `rgb(${g},${gr2},${gr3})`;
-  const b = (palette.border >> 16) & 255;
-  const b2 = (palette.border >> 8) & 255;
-  const b3 = palette.border & 255;
-  const borderColor = `rgba(${b},${b2},${b3},0.55)`;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -77,7 +81,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
         addLine("  clear      — efface l'écran");
         addLine("  whoami     — identité de la session");
         addLine("  date       — date et heure système");
-        addLine("  theme      — change le thème (capitol|phosphor-green|amber|cyan|orange)");
+        addLine("  theme      — change le thème (phosphor-green|amber|cyan|orange)");
         addLine("  volume     — règle le volume (0-100)");
         addLine("  sound      — active/désactive le son");
         addLine("  reboot     — redémarre l'environnement");
@@ -109,7 +113,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
       }
       case "theme": {
         const next = args[0];
-        const valid = ["capitol", "phosphor-green", "amber", "cyan", "orange"];
+        const valid = ["phosphor-green", "amber", "cyan", "orange"];
         if (!next || !valid.includes(next)) {
           addLine(`Thèmes : ${valid.join(", ")}`, "error");
         } else {
@@ -187,7 +191,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        border: `1px solid ${borderColor}`,
+        border: `1px solid ${greenColor}`,
         boxShadow: `0 0 12px rgba(${g},${gr2},${gr3},0.10)`
       }}
     >
@@ -222,7 +226,7 @@ export function Terminal({ bridge, window, onClose }: TerminalProps) {
         className="os-terminal-input"
         style={{
           padding: "6px 12px",
-          borderTop: `1px solid ${borderColor}`,
+          borderTop: `1px solid ${greenColor}`,
           background: `rgba(${g},${gr2},${gr3},0.08)`
         }}
       >
