@@ -63,7 +63,7 @@ L'arborescence détaillée et l'inventaire des fonctions de chaque fichier sont 
 
 **PANEM OS est l'interface même des Hunger Games.** Il n'y a pas de programme « Hunger Games » ou « L'Expiation » à lancer depuis un bureau générique. La Station Panem démarre directement dans son centre de commandement ; tributs, districts, mentors, arènes, sponsors, direct, réseau multijoueur, archives et bibliothèque sont des modules natifs du système.
 
-La direction artistique est intégralement inspirée du Capitole rétrofuturiste analogique des années 1970–1980 : verre cathodique, cadrans, boutons mécaniques, voyants, dossiers administratifs, papier ivoire, vert olive, bordeaux, brun tabac et laiton vieilli. Chaque module a sa propre composition et ses commandes, mais tous appartiennent à une seule station.
+La direction artistique reprend les références fournies : terminaux CRT noirs au phosphore vert, panneaux classifiés ambre, accents cyan/turquoise et corail, typographie monospacée, fenêtres rétro superposées, explorateur de fichiers pixelisé, grilles tactiques, radars, graphiques et cartes filaires 3D. Le papier, le laiton et les codes administratifs du Capitole restent des matières secondaires, jamais le thème olive/beige dominant de l'ancienne interface.
 
 PixiJS 8 avec React 19 et @pixi/layout assure le rendu des scènes et des modules. React DOM reste disponible pour les formulaires accessibles, les dossiers complexes, le recadrage des portraits, la messagerie et les interactions qui le nécessitent. PC et Android partagent la même identité et les mêmes fonctions, avec des compositions adaptées à la taille et à l'ergonomie de chaque écran.
 

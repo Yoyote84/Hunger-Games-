@@ -51,21 +51,52 @@ La reconstruction porte sur la présentation et l'organisation. Elle ne doit pas
 
 Les composants actuels peuvent servir d'adaptateurs temporaires vers les données et actions. Leur apparence historique n'est pas une contrainte à conserver. Un composant ancien n'est supprimé qu'après migration de toutes ses interactions et vérification de non-régression.
 
-## 3. Direction artistique
+## 3. Direction artistique — références visuelles de l'utilisateur
 
-L'ensemble doit évoquer une véritable station informatique dédiée aux Jeux, conçue dans l'univers du Capitole et inspirée de l'esthétique rétro des années 1970–1980, avec une lecture rétrofuturiste analogique.
+Les neuf images de référence envoyées le 15 décembre 2026 constituent la source de vérité visuelle de cette refonte. La capture de l'ancien écran olive/beige avec ses tuiles d'application est explicitement rejetée comme modèle. Il ne faut ni la reproduire ni simplement la recolorer.
 
-Langage visuel :
-- verre cathodique, écrans de contrôle, cadrans, boutons mécaniques, voyants, sérigraphie et panneaux gravés ;
-- papier ivoire, dossiers d'administration, registres, tampons, formulaires imprimés et plaques signalétiques ;
-- vert profond et olive, ivoire chaud, bordeaux, brun tabac, laiton vieilli, charbon et touches d'ambre ;
-- typographies éditoriales et sérif pour les titres, caractères lisibles pour les textes, monospace pour les codes, références et données techniques ;
-- textures discrètes, grain, lumière chaude, reflets de verre et balayage CRT maîtrisé ;
-- transitions et sons cohérents avec une station analogique haut de gamme.
+PANEM OS doit évoquer une station informatique spécialisée du Capitole, mélangeant logiciels des années 1980, systèmes de surveillance, terminaux classifiés et infographie technique rétrofuturiste.
 
-À éviter : bureau Windows générique, cartes SaaS standards, interface web d'administration contemporaine, néons cyberpunk, hologrammes, HUD spatial, dégradés futuristes gratuits et panneaux flottants sans logique matérielle.
+### Langage graphique commun
 
-Chaque module doit avoir une composition et une personnalité propres tout en appartenant au même système. Il ne faut pas simplement réutiliser le même panneau générique partout.
+- **Fonds :** noir profond, graphite et bleu-noir très sombre ; éviter les grandes surfaces crème ou papier.
+- **Couleurs de signal :** vert phosphore, ambre/jaune terminal, cyan et turquoise, avec corail/rose pour alertes et états critiques. Les accents restent lumineux, mais leur usage est hiérarchisé.
+- **Typographie :** monospace lisible pour la majorité des interfaces, codes, horodatages et journaux ; titres condensés ou pixelisés selon le module. Les textes français restent parfaitement lisibles.
+- **Structure :** fenêtres rétro superposées, bandeaux d'état, cadres rectangulaires fins, séparateurs techniques, listes de fichiers, barres de commandes, boutons physiques stylisés et icônes pixel-art.
+- **Effets CRT :** balayage horizontal discret, léger phosphore, grain maîtrisé, halo lumineux localisé et petites imperfections d'écran. Aucun filtre ne doit réduire le contraste ou la lisibilité.
+- **Infographie :** grilles de perspective, trajectoires, radar, graphiques, jauges, formes géométriques, signaux, cartes tactiques et reliefs filaires 3D.
+- **Matérialité Capitole :** plaques signalétiques, identifiants de terminal, références de dossiers, cachets administratifs et quelques détails laiton/papier peuvent compléter l'ensemble. Ils ne doivent pas ramener l'interface à un bureau beige ou à des cartes de bibliothèque.
+
+### Identité par famille de modules
+
+| Famille | Traitement attendu |
+|---|---|
+| Bureau PANEM OS et explorateur | Bureau informatique 1980s, fenêtres indépendantes, icônes pixel-art, listes de fichiers, barre système et menu contextuel. |
+| Centre de commandement | Dashboard multi-panneaux, informations système, état des éditions, journaux et raccourcis natifs. |
+| Régie et surveillance des arènes | Bleu-noir, cyan/vert, alertes corail, radar, grilles tactiques, données de diffusion et cartes filaires. |
+| Tributs et administration | Dossiers sécurisés et registres informatiques, profils, statistiques, données autorisées, journaux et indicateurs. |
+| Mentors et réseau | Terminaux phosphore vert, communications, files de messages, états de connexion et journaux horodatés. |
+| Archives et bibliothèque | Explorateur rétro, dossiers classés, fenêtres de consultation, listes d'événements et chronologies. |
+| Sponsors et ressources | Terminaux ambre, comptes, transferts, confirmations et suivis de livraison. |
+
+Ces familles partagent les mêmes règles de grille, typographie, bordure, interaction et animations. Il ne faut pas multiplier des thèmes arbitraires ou des palettes incohérentes.
+
+### PC et Android
+
+- **PC :** exploiter les surfaces larges avec des panneaux simultanés, fenêtres, listes et visualisations denses ; préserver la lisibilité et la hiérarchie. La station conserve ses contraintes matérielles déjà présentes.
+- **Android :** reconstruire les compositions en portrait, en panneaux empilés ou onglets adaptés, avec des cibles tactiles confortables. Ne pas réduire la maquette PC et ne pas couper les modules hors écran.
+- Les données affichées, actions et autorisations restent identiques entre plateformes ; seule leur composition change.
+
+### À éviter
+
+- la capture d'écran olive/beige rejetée par l'utilisateur ;
+- le simple remplacement des couleurs des anciennes pages ;
+- le bureau Windows générique ou les cartes SaaS standards ;
+- les tuiles papier/beige comme navigation principale ;
+- les néons décoratifs sans hiérarchie, le cyberpunk générique et les hologrammes sans fonction ;
+- les panneaux flottants sans logique, les effets CRT excessifs et les textes minuscules.
+
+Chaque écran doit être réellement recomposé selon sa fonction. Une refonte n'est validée que lorsque la composition, l'information, les commandes, les interactions et les états de l'écran ont été retravaillés, pas seulement sa palette.
 
 ## 4. Architecture fonctionnelle cible
 
