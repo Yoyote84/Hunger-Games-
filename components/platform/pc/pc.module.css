@@ -395,3 +395,108 @@
 .scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-mentor-expansion-copy strong) {
   font-size: 9px !important;
 }
+
+
+/* PANEM PC — châssis organisé comme sur Android :
+   écran cathodique en haut, extensions physiques sous l'écran,
+   commandes et interrupteur d'alimentation sur la base. */
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion) {
+  --terminal-case-pad: 14px !important;
+  --terminal-display-pad-top: 11px !important;
+  --terminal-display-pad-x: 11px !important;
+  --terminal-bezel-pad: 11px !important;
+  --terminal-base-height: 86px !important;
+  --terminal-side-width: auto !important;
+  --terminal-side-gap: 14px !important;
+  --terminal-expansion-width: auto !important;
+  --terminal-expansion-gap: 14px !important;
+  --terminal-screen-height: 400px !important;
+  --terminal-display-width: calc(var(--terminal-screen-height) * 1.333333 + 58px) !important;
+  --terminal-display-height: 465px !important;
+
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
+  grid-template-rows: 465px minmax(0, 1fr) var(--terminal-base-height) !important;
+  grid-template-areas:
+    "display display"
+    "side expansion"
+    "controls controls" !important;
+  column-gap: 14px !important;
+  row-gap: 8px !important;
+}
+
+/* Le bandeau supérieur spécifique à l'ancienne disposition desktop disparaît :
+   l'identification du PC reste sur sa façade, pas dans l'interface du système. */
+.scope :global(.hg-edition--pc .panem-station-masthead) {
+  display: none !important;
+}
+
+.scope :global(.hg-edition--pc .panem-computer-display) {
+  grid-area: display !important;
+  justify-self: center !important;
+  align-self: center !important;
+  width: var(--terminal-display-width) !important;
+  height: var(--terminal-display-height) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-computer-sidecar) {
+  grid-area: side !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+}
+
+.scope :global(.hg-edition--pc .panem-mentor-expansion) {
+  grid-area: expansion !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+}
+
+/* Les huit écrans sponsors prennent place dans la baie inférieure en 4 × 2. */
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-hardware-grid) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  align-content: stretch !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-sponsor-mini-screen) {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+/* Le rack E-08 reste une vraie extension raccordée au châssis, en 4 × 2. */
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-mentor-expansion-modules) {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  min-height: 0 !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion .panem-mentor-expansion-module) {
+  grid-template-columns: 22px minmax(0, 1fr) 7px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 6px !important;
+}
+
+.scope :global(.hg-edition--pc .panem-terminal-station.is-station-panem.has-game-hardware.has-mentor-expansion > .panem-computer-base) {
+  grid-area: controls !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  height: var(--terminal-base-height) !important;
+  min-height: var(--terminal-base-height) !important;
+  max-height: var(--terminal-base-height) !important;
+}
