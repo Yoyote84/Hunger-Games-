@@ -12,6 +12,7 @@ test("le châssis desktop reprend l'ordre matériel de PANEM PC sur Android", ()
   assert.ok(pcLayout.includes(".panem-station-masthead") && pcLayout.includes("display: none !important;"));
   assert.ok(pcLayout.includes(".panem-sponsor-hardware-grid") && pcLayout.includes("grid-template-columns: repeat(4, minmax(0, 1fr)) !important;"));
   assert.ok(pcLayout.includes(".panem-mentor-expansion-modules") && pcLayout.includes("grid-template-columns: repeat(4, minmax(0, 1fr)) !important;"));
+  assert.ok(pcLayout.includes(".panem-mentor-expansion-modules") && pcLayout.includes("grid-template-rows: repeat(2, minmax(0, 1fr)) !important;"));
   assert.ok(pcLayout.includes('content: "PANEM PC";'));
   assert.ok(pcLayout.includes(".panem-computer-base") && pcLayout.includes("grid-area: controls !important;"));
 });
