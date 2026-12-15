@@ -2,8 +2,10 @@
 
 Le site en ligne utilise Cloudflare Pages. Le dépôt GitHub est la source du code.
 
-Adresse actuelle du jeu :
-https://hunger-games-multiplayer.pages.dev
+Lien à utiliser pour tester les dernières modifications :
+https://refonte-panem-pc-structure-a.hunger-games-multiplayer.pages.dev
+
+Ce lien suit la branche PANEM PC et se met à jour après une publication Cloudflare réussie. Le site de production reste distinct et suit `main`.
 
 Le guide de déploiement technique du projet est dans `DEPLOY_CLOUDFLARE.md`.
 
