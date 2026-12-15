@@ -37,7 +37,6 @@ export default function PanemTerminalShell({
 }: Props) {
   return (
     <main
-      aria-label="Ordinateur personnel PANEM PC"
       className={"panem-capitol-station panem-computer-station panem-terminal-station" + (computerPoweredOn ? " is-powered-on" : " is-powered-off") + (gameExperience ? " is-game-interface" : "") + (gameHardwareEnabled ? " has-game-hardware" : "") + (mentorExpansion ? " has-mentor-expansion" : "") + (stationMode ? " is-station-panem" : "") + " scene-interface scene-interface--" + activeChannel}
       data-interface={activeChannel}
       data-interface-mode={gameExperience ? "game" : "terminal"}
@@ -71,7 +70,7 @@ export default function PanemTerminalShell({
           {gameHardwareSide}
         </aside>
       )}
-      <section className="panem-computer-display" aria-label="Écran cathodique du PC PANEM">
+      <section className="panem-computer-display" aria-label="Écran cathodique PANEM OS">
         <div className="panem-computer-bezel">
           <div className="panem-computer-glass">
             <div className="panem-computer-viewport">
@@ -89,15 +88,15 @@ export default function PanemTerminalShell({
             )}
           </div>
         </div>
-        <div className="panem-computer-display-brand" aria-label="PANEM PC">
+        <div className="panem-computer-display-brand" aria-label="PANEM OS">
           <img src="/icons/panem-192.png" alt="" />
-          <span>PANEM PC</span>
+          <span>PANEM OS</span>
         </div>
       </section>
 
       {mentorExpansion}
 
-      <footer className="panem-computer-base" aria-label="Commandes physiques du PC PANEM">
+      <footer className="panem-computer-base" aria-label="Commandes physiques de la Station Panem">
         <div className="panem-computer-drive-slot" aria-hidden="true"><i /></div>
         <div className="panem-computer-controls">
           <button type="button" className="panem-computer-control panem-computer-control--sound"
@@ -136,7 +135,7 @@ export default function PanemTerminalShell({
               className="panem-power-switch-assembly panem-power-switch-assembly--vintage"
               onClick={onPowerToggle}
               style={{ border: 0, padding: 0, background: "transparent", cursor: "pointer" }}
-              aria-label={computerPoweredOn ? "Éteindre le PC PANEM" : "Démarrer le PC PANEM"}>
+              aria-label={computerPoweredOn ? "Éteindre la Station Panem" : "Démarrer la Station Panem"}>
               <span className="panem-power-switch-pusher panem-power-switch-pusher--vintage" />
               <span className="panem-power-switch-pusher-glow panem-power-switch-pusher-glow--vintage" />
             </button>
